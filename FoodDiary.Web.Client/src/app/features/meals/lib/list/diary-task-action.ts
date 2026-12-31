@@ -19,18 +19,10 @@ type DiaryTaskAction = {
 );
 
 export function diaryTaskAction(task: ClientTask, entries: readonly Meal[], zone: string, today: boolean): DiaryTaskAction {
-    const type = normalizeMealType(task.mealType) ?? 'OTHER';
     if (task.status === 'Completed') {
-        const linked = entries.find(meal => meal.id === task.linkedMealId);
-        return {
-            kind: 'done',
-            label: linked !== undefined ? `${PREFIX}OPEN.${type}` : 'RECOMMENDATIONS.PLAN.DETAILS',
-            icon: linked !== undefined ? 'restaurant' : 'info_outline',
-            meal: linked,
-            hint: linked !== undefined ? `${PREFIX}LINKED` : `${PREFIX}COMPLETE`,
-            time: '',
-        };
+        return completedAction(task, entries);
     }
+    const type = normalizeMealType(task.mealType) ?? 'OTHER';
     const choices = entries.filter(meal => taskMatchesMealDayAndType(task, meal, zone));
     const meal = choices[0];
     if (meal === undefined) {
@@ -42,16 +34,30 @@ export function diaryTaskAction(task: ClientTask, entries: readonly Meal[], zone
     return existingAction(task, meal, type, zone);
 }
 
+function completedAction(task: ClientTask, entries: readonly Meal[]): DiaryTaskAction {
+    const hasLink = task.linkedMealId !== undefined && task.linkedMealId !== null;
+    const linked = entries.find(meal => meal.id === task.linkedMealId);
+    const linkedType = normalizeMealType(linked?.mealType) ?? 'OTHER';
+    return {
+        kind: 'done',
+        label: hasLink ? `${PREFIX}OPEN.${linkedType}` : 'RECOMMENDATIONS.PLAN.DETAILS',
+        icon: hasLink ? 'restaurant' : 'info_outline',
+        meal: linked,
+        hint: hasLink ? `${PREFIX}LINKED` : `${PREFIX}COMPLETE`,
+        time: '',
+    };
+}
+
 function createAction(task: ClientTask, type: string, today: boolean, zone: string): DiaryTaskAction {
     const needsPhoto = task.requiresPhoto === true;
-    const due = task.dueAtUtc;
+    const deadline = task.dueAtUtc === null ? null : profileInputFields(new Date(task.dueAtUtc), zone);
     const hint = needsPhoto ? 'NEED_PHOTO' : 'NEED_ENTRY';
     return {
         kind: 'create',
         label: `${PREFIX}ADD.${type}`,
         icon: needsPhoto ? 'photo_camera' : 'add',
-        hint: PREFIX + (today && due !== null ? 'DUE' : hint),
-        time: due !== null ? profileInputFields(new Date(due), zone).time : '',
+        hint: PREFIX + (today && deadline !== null && deadline.date === task.mealDate ? 'DUE' : hint),
+        time: deadline?.time ?? '',
     };
 }
 

@@ -1122,7 +1122,7 @@ public partial class DietologistFeatureTests {
 
     [Fact]
     public async Task GetMyClients_WhenCurrentUserAccessFails_ReturnsFailure() {
-        var service = new DietologistInvitationReadService(new InMemoryInvitationRepository(), new InMemoryUserRepository());
+        var service = new DietologistInvitationReadService(new InMemoryInvitationRepository(), new InMemoryUserRepository(), TimeProvider.System);
 
         Result<IReadOnlyList<ClientSummaryModel>> result = await service.GetMyClientsAsync(
             UserId.New(),
@@ -1133,7 +1133,7 @@ public partial class DietologistFeatureTests {
 
     [Fact]
     public async Task GetMyRelationship_WhenCurrentUserAccessFails_ReturnsFailure() {
-        var service = new DietologistInvitationReadService(new InMemoryInvitationRepository(), new InMemoryUserRepository());
+        var service = new DietologistInvitationReadService(new InMemoryInvitationRepository(), new InMemoryUserRepository(), TimeProvider.System);
 
         Result<DietologistRelationshipModel?> result = await service.GetMyRelationshipAsync(
             UserId.New(),
@@ -1150,7 +1150,7 @@ public partial class DietologistFeatureTests {
         invitationRepository.Seed(CreateAcceptedInvitation(clientId, dietologistId));
         var users = new InMemoryUserRepository();
         users.Seed(CreateUser(clientId, "client-profile@example.com"));
-        var service = new DietologistInvitationReadService(invitationRepository, users);
+        var service = new DietologistInvitationReadService(invitationRepository, users, TimeProvider.System);
 
         Result<ProfileDietologistRelationshipModel?> result = await ((IProfileDietologistReadService)service)
             .GetRelationshipAsync(clientId, CancellationToken.None);
@@ -1165,7 +1165,7 @@ public partial class DietologistFeatureTests {
 
     [Fact]
     public async Task ProfileDietologistReadService_WhenAccessFails_PropagatesFailure() {
-        var service = new DietologistInvitationReadService(new InMemoryInvitationRepository(), new InMemoryUserRepository());
+        var service = new DietologistInvitationReadService(new InMemoryInvitationRepository(), new InMemoryUserRepository(), TimeProvider.System);
 
         Result<ProfileDietologistRelationshipModel?> result = await ((IProfileDietologistReadService)service)
             .GetRelationshipAsync(UserId.New(), CancellationToken.None);

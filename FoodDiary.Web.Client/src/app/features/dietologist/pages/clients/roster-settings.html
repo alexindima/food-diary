@@ -1,0 +1,24 @@
+<form method="post" [formRoot]="controls" (submit)="apply()">
+    <fd-ui-dialog size="sm" [title]="'ATTENTION.SETTINGS' | translate">
+        <div class="fd-stack fd-gap-card-section">
+            <p class="fd-ui-body-sm fd-ui-text-muted">{{ 'DIETOLOGIST.ROSTER.PERIOD' | translate }}</p>
+            @for (field of fields; track field.key) {
+                <fd-ui-input
+                    type="number"
+                    [id]="field.id"
+                    [label]="field.label | translate"
+                    [minimum]="field.minimum"
+                    [maximum]="field.maximum"
+                    [step]="field.step"
+                    [formField]="controls[field.key]"
+                />
+            }
+        </div>
+        <div fdUiDialogFooter class="fd-row fd-justify-end fd-wrap fd-gap-card-item">
+            <fd-ui-button variant="secondary" fill="outline" type="button" (click)="ref.close()">{{
+                'COMMON.CANCEL' | translate
+            }}</fd-ui-button>
+            <fd-ui-button data-testid="apply-settings" type="submit">{{ 'ATTENTION.APPLY' | translate }}</fd-ui-button>
+        </div>
+    </fd-ui-dialog>
+</form>

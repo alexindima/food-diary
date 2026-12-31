@@ -190,6 +190,19 @@ public sealed class FastingOccurrenceRepository(DbSet<FastingOccurrence> entries
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<CompletedFastReadModel>> GetRecentCompletedFastsAsync(
+        UserId userId, DateTime fromUtc, DateTime toUtc, int limit, CancellationToken cancellationToken) {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(limit);
+        return await entries.AsNoTracking()
+            .Where(row => row.UserId == userId && row.Status == FastingOccurrenceStatus.Completed &&
+                (row.Kind == FastingOccurrenceKind.FastingWindow || row.Kind == FastingOccurrenceKind.FastDay) &&
+                row.EndedAtUtc >= fromUtc && row.EndedAtUtc <= toUtc)
+            .OrderByDescending(row => row.EndedAtUtc).ThenByDescending(row => row.Id)
+            .Take(limit)
+            .Select(row => new CompletedFastReadModel(row.StartedAtUtc, row.EndedAtUtc!.Value))
+            .ToListAsync(cancellationToken);
+    }
+
     public async IAsyncEnumerable<FastingOutcomeReadModel> GetOutcomesAsync(
         UserId userId, [EnumeratorCancellation] CancellationToken cancellationToken) {
         IQueryable<FastingOutcomeReadModel> outcomes = entries.AsNoTracking()

@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 765,
-    "componentsWithoutDirectSpecs": 314,
-    "inputs": 2623,
-    "outputs": 868,
-    "apiCalls": 389,
-    "templatesWithTranslations": 578,
-    "translationKeys": 3071,
-    "consumerEdges": 2209,
-    "consumedComponents": 549,
-    "unconsumedComponents": 215
+    "components": 786,
+    "componentsWithoutDirectSpecs": 331,
+    "inputs": 2740,
+    "outputs": 926,
+    "apiCalls": 390,
+    "templatesWithTranslations": 598,
+    "translationKeys": 3120,
+    "consumerEdges": 2304,
+    "consumedComponents": 564,
+    "unconsumedComponents": 220
   },
   "components": [
     {
@@ -4532,6 +4532,11 @@
           "required": true
         },
         {
+          "name": "mobileLayout",
+          "type": "boolean",
+          "required": true
+        },
+        {
           "name": "isSaving",
           "type": "",
           "required": false
@@ -6128,6 +6133,19 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/weight-trend-card.spec.ts"
     },
     {
+      "class": "BulkRecommendationDialogComponent",
+      "selector": "fd-bulk-recommendation-dialog",
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/dialogs/bulk-recommendation-dialog/bulk-recommendation-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/dialogs/bulk-recommendation-dialog/bulk-recommendation-dialog.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dietologist/dialogs/bulk-recommendation-dialog/bulk-recommendation-dialog.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/src/app/features/dietologist/dialogs/bulk-recommendation-dialog/bulk-recommendation-dialog.spec.ts"
+    },
+    {
       "class": "BulkRecommendationReviewComponent",
       "selector": "fd-bulk-recommendation-review",
       "feature": "dietologist",
@@ -6136,9 +6154,135 @@
       "stylePaths": [
         "FoodDiary.Web.Client/src/app/features/dietologist/dialogs/bulk-recommendation-review/bulk-recommendation-review.scss"
       ],
-      "inputs": [],
+      "inputs": [
+        {
+          "name": "data",
+          "type": "BulkRecommendationReviewData",
+          "required": true
+        }
+      ],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/features/dietologist/dialogs/bulk-recommendation-review/bulk-recommendation-review.spec.ts"
+    },
+    {
+      "class": "ClientAccessSummaryComponent",
+      "selector": "fd-client-access-summary",
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-access-summary.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-access-summary.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard-sections.scss"
+      ],
+      "inputs": [
+        {
+          "name": "client",
+          "type": "ClientSummary",
+          "required": true
+        },
+        {
+          "name": "profileDetails",
+          "type": "ClientProfileDetail[]",
+          "required": true
+        },
+        {
+          "name": "visibleSections",
+          "type": "ClientDashboardSection[]",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "ClientAdviceListComponent",
+      "selector": "fd-client-advice-list",
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-advice-list.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-advice-list.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard-sections.scss"
+      ],
+      "inputs": [
+        {
+          "name": "recommendations",
+          "type": "readonly DietologistRecommendation[]",
+          "required": true
+        },
+        {
+          "name": "selectedTopic",
+          "type": "DietologistRecommendation | null",
+          "required": true
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "hasMore",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "shareMeals",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "relatedTasks",
+          "type": "readonly ClientTask[]",
+          "required": true
+        },
+        {
+          "name": "relatedBusy",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "moreRelated",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "loadRelated",
+          "type": ""
+        },
+        {
+          "name": "loadMore",
+          "type": ""
+        },
+        {
+          "name": "discussionSelected",
+          "type": "RecommendationId"
+        },
+        {
+          "name": "backRequested",
+          "type": ""
+        },
+        {
+          "name": "mealSelected",
+          "type": "DietologistRecommendation"
+        },
+        {
+          "name": "taskSelected",
+          "type": "ClientTask"
+        },
+        {
+          "name": "taskRequested",
+          "type": "RecommendationId"
+        },
+        {
+          "name": "opened",
+          "type": "{ recommendationId: RecommendationId; lastCommentId: RecommendationCommentId | null }"
+        },
+        {
+          "name": "replied",
+          "type": "RecommendationComment"
+        }
+      ],
+      "specPath": null
     },
     {
       "class": "ClientDashboardComponent",
@@ -6170,8 +6314,18 @@
       ],
       "inputs": [
         {
+          "name": "timeZoneId",
+          "type": "string | null | undefined",
+          "required": false
+        },
+        {
           "name": "fasting",
           "type": "ClientFastingView | null",
+          "required": false
+        },
+        {
+          "name": "history",
+          "type": "Array<{ startedAtUtc: UtcInstant; endedAtUtc: UtcInstant }>",
           "required": false
         },
         {
@@ -6181,7 +6335,7 @@
         }
       ],
       "outputs": [],
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-fasting-card.spec.ts"
     },
     {
       "class": "ClientDashboardHeaderComponent",
@@ -6247,17 +6401,52 @@
       ],
       "inputs": [
         {
-          "name": "meals",
-          "type": "readonly ClientMealView[]",
+          "name": "client",
+          "type": "ClientSummary",
+          "required": true
+        },
+        {
+          "name": "snapshot",
+          "type": "DietologistDashboardSnapshot | null",
           "required": false
         },
         {
-          "name": "total",
-          "type": "",
+          "name": "periodSnapshot",
+          "type": "DietologistDashboardSnapshot | null",
           "required": false
         },
         {
-          "name": "showEmptyState",
+          "name": "goals",
+          "type": "DietologistClientGoals | null",
+          "required": false
+        },
+        {
+          "name": "dateFrom",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "dateTo",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "selectedDay",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "selectedMealId",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "name": "returnLabel",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "name": "canRecommend",
           "type": "",
           "required": false
         },
@@ -6267,12 +6456,37 @@
           "required": false
         },
         {
-          "name": "loadError",
+          "name": "loadingMore",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "moreError",
           "type": "",
           "required": false
         }
       ],
       "outputs": [
+        {
+          "name": "choosePeriod",
+          "type": ""
+        },
+        {
+          "name": "daySelected",
+          "type": "string"
+        },
+        {
+          "name": "mealSelected",
+          "type": "string"
+        },
+        {
+          "name": "recommend",
+          "type": "string"
+        },
+        {
+          "name": "returnRequested",
+          "type": ""
+        },
         {
           "name": "loadMore",
           "type": ""
@@ -6344,17 +6558,60 @@
       ],
       "inputs": [
         {
-          "name": "titleKey",
+          "name": "client",
+          "type": "ClientSummary",
+          "required": true
+        },
+        {
+          "name": "snapshot",
+          "type": "DietologistDashboardSnapshot | null",
+          "required": false
+        },
+        {
+          "name": "goals",
+          "type": "DietologistClientGoals | null",
+          "required": false
+        },
+        {
+          "name": "dateFrom",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "dateTo",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "selectedDay",
           "type": "",
           "required": false
         },
         {
-          "name": "summary",
-          "type": "ClientBodyMeasurementView | null",
+          "name": "loading",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "comparePrevious",
+          "type": "",
           "required": false
         }
       ],
-      "outputs": [],
+      "outputs": [
+        {
+          "name": "choosePeriod",
+          "type": ""
+        },
+        {
+          "name": "daySelected",
+          "type": "string"
+        },
+        {
+          "name": "comparePreviousChange",
+          "type": ""
+        }
+      ],
       "specPath": null
     },
     {
@@ -6396,6 +6653,660 @@
       "specPath": null
     },
     {
+      "class": "ClientDiaryDaysComponent",
+      "selector": "fd-client-diary-days",
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-days.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-days.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-days.scss"
+      ],
+      "inputs": [
+        {
+          "name": "dateFrom",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "dateTo",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "days",
+          "type": "readonly ClientNutritionDay[]",
+          "required": true
+        },
+        {
+          "name": "selectedDay",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "choosePeriod",
+          "type": ""
+        },
+        {
+          "name": "daySelected",
+          "type": "string"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "ClientDiaryMealDetailComponent",
+      "selector": "fd-client-diary-meal-detail",
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-meal-detail.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-meal-detail.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-meal-detail.scss"
+      ],
+      "inputs": [
+        {
+          "name": "meal",
+          "type": "DiaryMeal",
+          "required": true
+        },
+        {
+          "name": "inline",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "canRecommend",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "returnLabel",
+          "type": "string | null",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "recommend",
+          "type": "string"
+        },
+        {
+          "name": "returnRequested",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "ClientDiaryMealListComponent",
+      "selector": "fd-client-diary-meal-list",
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-meal-list.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-meal-list.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-meal-list.scss"
+      ],
+      "inputs": [
+        {
+          "name": "meals",
+          "type": "readonly DiaryMeal[]",
+          "required": true
+        },
+        {
+          "name": "selectedMealId",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "name": "dayLabel",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "calories",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "name": "target",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "name": "returnLabel",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "name": "canRecommend",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "hasMore",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "loadingMore",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "moreError",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mealSelected",
+          "type": "string"
+        },
+        {
+          "name": "recommend",
+          "type": "string"
+        },
+        {
+          "name": "returnRequested",
+          "type": ""
+        },
+        {
+          "name": "loadMore",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "ClientLatestReplyComponent",
+      "selector": "fd-client-latest-reply",
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-latest-reply.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-latest-reply.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard-sections.scss"
+      ],
+      "inputs": [
+        {
+          "name": "reply",
+          "type": "DietologistRecommendation | null",
+          "required": false
+        },
+        {
+          "name": "recent",
+          "type": "DietologistRecommendation",
+          "required": false
+        },
+        {
+          "name": "busy",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "shareMeals",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "discussionSelected",
+          "type": "string"
+        },
+        {
+          "name": "mealSelected",
+          "type": "DietologistRecommendation"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "ClientMealLinkComponent",
+      "selector": "fd-client-meal-link",
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-meal-link.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-meal-link.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard-sections.scss"
+      ],
+      "inputs": [
+        {
+          "name": "topic",
+          "type": "DietologistRecommendation",
+          "required": true
+        },
+        {
+          "name": "shareMeals",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "mealSelected",
+          "type": "DietologistRecommendation"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "ClientNutritionAveragesComponent",
+      "selector": "fd-client-nutrition-averages",
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-averages.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-averages.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-averages.scss"
+      ],
+      "inputs": [
+        {
+          "name": "data",
+          "type": "ClientNutritionComparison",
+          "required": true
+        },
+        {
+          "name": "formatter",
+          "type": "Intl.NumberFormat",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "ClientNutritionPeriodComponent",
+      "selector": "fd-client-nutrition-period",
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-period.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-period.html",
+      "stylePaths": [],
+      "inputs": [
+        {
+          "name": "dateFrom",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "dateTo",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "choosePeriod",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "ClientNutritionTrendComponent",
+      "selector": "fd-client-nutrition-trend",
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-trend.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-trend.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-trend.scss"
+      ],
+      "inputs": [
+        {
+          "name": "days",
+          "type": "readonly ClientNutritionDay[]",
+          "required": true
+        },
+        {
+          "name": "comparison",
+          "type": "ClientNutritionComparison | null",
+          "required": false
+        },
+        {
+          "name": "selectedDay",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "clientId",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "goal",
+          "type": "number | null",
+          "required": false
+        },
+        {
+          "name": "shareGoals",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "canOpen",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "daySelected",
+          "type": "string"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "ClientNutritionWeekComponent",
+      "selector": "fd-client-nutrition-week",
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-week.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-week.html",
+      "stylePaths": [],
+      "inputs": [
+        {
+          "name": "week",
+          "type": "ReturnType<typeof nutritionWeek>",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "changeWeek",
+          "type": "CalendarDate"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "ClientOverviewComponent",
+      "selector": "fd-client-overview",
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-overview.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-overview.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard-sections.scss"
+      ],
+      "inputs": [
+        {
+          "name": "client",
+          "type": "ClientSummary",
+          "required": true
+        },
+        {
+          "name": "dateFrom",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "dateTo",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "selectedDay",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "snapshot",
+          "type": "DietologistDashboardSnapshot | null",
+          "required": false
+        },
+        {
+          "name": "goals",
+          "type": "DietologistClientGoals | null",
+          "required": false
+        },
+        {
+          "name": "hydration",
+          "type": "ClientHydrationView | null",
+          "required": false
+        },
+        {
+          "name": "fasting",
+          "type": "ClientFastingView | null",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "comparePrevious",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "hasNutrition",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "hasPeriodFilterPermission",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "hasAnyPermission",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "choosePeriod",
+          "type": ""
+        },
+        {
+          "name": "daySelected",
+          "type": "string"
+        },
+        {
+          "name": "comparePreviousChange",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "ClientOverviewExtrasComponent",
+      "selector": "fd-client-overview-extras",
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-overview-extras.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-overview-extras.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard-sections.scss"
+      ],
+      "inputs": [
+        {
+          "name": "permissions",
+          "type": "DietologistPermissions",
+          "required": true
+        },
+        {
+          "name": "timeZoneId",
+          "type": "string | null | undefined",
+          "required": false
+        },
+        {
+          "name": "showPeriod",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "dateFrom",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "dateTo",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "comparePrevious",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "comparison",
+          "type": "ClientPeriodComparison | null",
+          "required": false
+        },
+        {
+          "name": "hasAnyPermission",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "hydration",
+          "type": "ClientHydrationView | null",
+          "required": false
+        },
+        {
+          "name": "fasting",
+          "type": "ClientFastingView | null",
+          "required": false
+        },
+        {
+          "name": "history",
+          "type": "NonNullable<DietologistDashboardSnapshot['recentCompletedFasts']>",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "choosePeriod",
+          "type": ""
+        },
+        {
+          "name": "comparePreviousChange",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "ClientPeriodMetricsComponent",
+      "selector": "fd-client-period-metrics",
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-period-metrics.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-period-metrics.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-period-metrics.scss"
+      ],
+      "inputs": [
+        {
+          "name": "comparison",
+          "type": "ClientPeriodComparison",
+          "required": true
+        },
+        {
+          "name": "permissions",
+          "type": "DietologistPermissions",
+          "required": true
+        },
+        {
+          "name": "dateFrom",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "dateTo",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "ClientTaskListComponent",
+      "selector": "fd-client-task-list",
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-list.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-list.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard-sections.scss",
+        "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-list.scss"
+      ],
+      "inputs": [
+        {
+          "name": "tasks",
+          "type": "readonly ClientTask[]",
+          "required": true
+        },
+        {
+          "name": "selectedTask",
+          "type": "ClientTask | null",
+          "required": true
+        },
+        {
+          "name": "recommendations",
+          "type": "readonly DietologistRecommendation[]",
+          "required": false
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "hasMore",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "shareMeals",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "changingTaskIds",
+          "type": "ReadonlySet<string>",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "loadMore",
+          "type": ""
+        },
+        {
+          "name": "assignRequested",
+          "type": ""
+        },
+        {
+          "name": "taskSelected",
+          "type": "ClientTask"
+        },
+        {
+          "name": "backRequested",
+          "type": ""
+        },
+        {
+          "name": "mealSelected",
+          "type": "ClientTask"
+        },
+        {
+          "name": "discussionSelected",
+          "type": "RecommendationId"
+        },
+        {
+          "name": "cancelRequested",
+          "type": "ClientTask"
+        }
+      ],
+      "specPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-list.spec.ts"
+    },
+    {
       "class": "ClientTaskMealDialogComponent",
       "selector": "fd-client-task-meal-dialog",
       "feature": "dietologist",
@@ -6406,6 +7317,87 @@
       ],
       "inputs": [],
       "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "ClientTaskRowsComponent",
+      "selector": "fd-client-task-rows",
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-rows.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-rows.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard-sections.scss",
+        "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-rows.scss"
+      ],
+      "inputs": [
+        {
+          "name": "tasks",
+          "type": "readonly ClientTask[]",
+          "required": true
+        },
+        {
+          "name": "busy",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "selectedTask",
+          "type": "ClientTask | null",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "taskSelected",
+          "type": "ClientTask"
+        },
+        {
+          "name": "assignRequested",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "ClientTasksPreviewComponent",
+      "selector": "fd-client-tasks-preview",
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-tasks-preview.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-tasks-preview.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard-sections.scss"
+      ],
+      "inputs": [
+        {
+          "name": "counts",
+          "type": "{ open: number; done: number }",
+          "required": true
+        },
+        {
+          "name": "tasks",
+          "type": "ClientTask[]",
+          "required": true
+        },
+        {
+          "name": "busy",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "taskSelected",
+          "type": "ClientTask"
+        },
+        {
+          "name": "showAll",
+          "type": ""
+        },
+        {
+          "name": "assignRequested",
+          "type": ""
+        }
+      ],
       "specPath": null
     },
     {
@@ -6420,11 +7412,32 @@
       "inputs": [
         {
           "name": "item",
-          "type": "ClientCardViewModel",
+          "type": "RosterRow",
           "required": true
+        },
+        {
+          "name": "busy",
+          "type": "",
+          "required": false
         }
       ],
       "outputs": [
+        {
+          "name": "section",
+          "type": "'diary' | 'tasks'"
+        },
+        {
+          "name": "write",
+          "type": ""
+        },
+        {
+          "name": "back",
+          "type": ""
+        },
+        {
+          "name": "signalSelected",
+          "type": "AttentionSignal"
+        },
         {
           "name": "clientOpen",
           "type": "ClientSummary"
@@ -6438,23 +7451,66 @@
       "feature": "dietologist",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-list/dietologist-clients-list.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-list/dietologist-clients-list.html",
-      "stylePaths": [],
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-list/dietologist-clients-list.scss"
+      ],
       "inputs": [
         {
-          "name": "loading",
-          "type": "boolean",
+          "name": "items",
+          "type": "RosterRow[]",
           "required": true
         },
         {
-          "name": "items",
-          "type": "ClientCardViewModel[]",
-          "required": true
+          "name": "selected",
+          "type": "UserId | null",
+          "required": false
+        },
+        {
+          "name": "search",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "order",
+          "type": "RosterOrder",
+          "required": false
+        },
+        {
+          "name": "filter",
+          "type": "RosterFilter",
+          "required": false
+        },
+        {
+          "name": "empty",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "waiting",
+          "type": "",
+          "required": false
         }
       ],
       "outputs": [
         {
           "name": "clientOpen",
           "type": "ClientSummary"
+        },
+        {
+          "name": "quickReply",
+          "type": "RosterRow"
+        },
+        {
+          "name": "resetList",
+          "type": ""
+        },
+        {
+          "name": "searchChange",
+          "type": ""
+        },
+        {
+          "name": "orderChange",
+          "type": "RosterOrder"
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-list/dietologist-clients-list.spec.ts"
@@ -6490,6 +7546,61 @@
       ],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/invitation/dietologist-invitation-page.spec.ts"
+    },
+    {
+      "class": "RosterItemComponent",
+      "selector": "fd-roster-item",
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-list/roster-item.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-list/roster-item.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-list/roster-item.scss"
+      ],
+      "inputs": [
+        {
+          "name": "item",
+          "type": "RosterRow",
+          "required": true
+        },
+        {
+          "name": "active",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "choose",
+          "type": ""
+        },
+        {
+          "name": "reply",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "RosterMessageComponent",
+      "selector": "fd-roster-message",
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/roster-message.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/roster-message.html",
+      "stylePaths": [],
+      "inputs": [],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/roster-message.spec.ts"
+    },
+    {
+      "class": "RosterSettingsComponent",
+      "selector": "fd-roster-settings",
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/roster-settings.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/roster-settings.html",
+      "stylePaths": [],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
     },
     {
       "class": "ReportDialogComponent",
@@ -11854,6 +12965,11 @@
         },
         {
           "name": "dense",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "showValues",
           "type": "",
           "required": false
         }
@@ -17799,7 +18915,8 @@
       "path": "FoodDiary.Web.Client/src/app/features/profile/dialogs/change-password-dialog/change-password-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/profile/dialogs/change-password-dialog/change-password-dialog.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/profile/dialogs/change-password-dialog/change-password-dialog.scss"
+        "FoodDiary.Web.Client/src/app/features/profile/dialogs/change-password-dialog/change-password-dialog.scss",
+        "FoodDiary.Web.Client/src/app/features/profile/dialogs/profile-dialog.scss"
       ],
       "inputs": [],
       "outputs": [],
@@ -17921,7 +19038,9 @@
       "feature": "profile",
       "path": "FoodDiary.Web.Client/src/app/features/profile/dialogs/password-success-dialog/password-success-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/profile/dialogs/password-success-dialog/password-success-dialog.html",
-      "stylePaths": [],
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/dialogs/profile-dialog.scss"
+      ],
       "inputs": [],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/features/profile/dialogs/password-success-dialog/password-success-dialog.spec.ts"
@@ -18271,7 +19390,9 @@
       "feature": "profile",
       "path": "FoodDiary.Web.Client/src/app/features/profile/dialogs/telegram-disconnect-dialog/telegram-disconnect-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/profile/dialogs/telegram-disconnect-dialog/telegram-disconnect-dialog.html",
-      "stylePaths": [],
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/profile/dialogs/profile-dialog.scss"
+      ],
       "inputs": [],
       "outputs": [],
       "specPath": null
@@ -21833,6 +22954,11 @@
           "required": false
         },
         {
+          "name": "dietitian",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "canComment",
           "type": "",
           "required": false
@@ -23780,7 +24906,7 @@
         },
         {
           "name": "errorDisplay",
-          "type": "'inline' | 'toast'",
+          "type": "'inline' | 'toast' | 'external'",
           "required": false
         },
         {
@@ -23881,8 +25007,8 @@
           "type": ""
         },
         {
-          "name": "hasErrorChange",
-          "type": "boolean"
+          "name": "uploadErrorChange",
+          "type": "ImageUploadError | null"
         },
         {
           "name": "valueChange",
@@ -25400,7 +26526,9 @@
       "feature": "shared",
       "path": "FoodDiary.Web.Client/src/app/components/shared/weekly-analysis-offer/weekly-analysis-offer.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/components/shared/weekly-analysis-offer/weekly-analysis-offer.html",
-      "stylePaths": [],
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/components/shared/weekly-analysis-offer/weekly-analysis-offer.scss"
+      ],
       "inputs": [
         {
           "name": "active",
@@ -25417,7 +26545,9 @@
       "feature": "shared",
       "path": "FoodDiary.Web.Client/src/app/components/shared/weekly-analysis-offer/weekly-analysis-offer-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/components/shared/weekly-analysis-offer/weekly-analysis-offer-dialog.html",
-      "stylePaths": [],
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/components/shared/weekly-analysis-offer/weekly-analysis-offer-dialog.scss"
+      ],
       "inputs": [],
       "outputs": [],
       "specPath": null
@@ -28648,7 +29778,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/relationship",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 63,
+      "line": 65,
       "publicMethod": "getRelationship",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -28660,7 +29790,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/invitations/{invitationId}/current-user",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 69,
+      "line": 71,
       "publicMethod": "getInvitationForCurrentUser",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -28670,9 +29800,21 @@
       "feature": "dietologist",
       "method": "GET",
       "responseType": null,
+      "urlExpression": "/api/v{version}/dietologist/clients/{clientUserId}",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
+      "line": 77,
+      "publicMethod": "getClientProfile",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": "environment.apiUrls.dietologist",
+      "resolvedUrlExpression": "/api/v{version}/dietologist/clients/{clientUserId}"
+    },
+    {
+      "feature": "dietologist",
+      "method": "GET",
+      "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/clients",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 76,
+      "line": 99,
       "publicMethod": "getMyClients",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -28684,7 +29826,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/clients/attention",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 83,
+      "line": 106,
       "publicMethod": "getAttentionSignals",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -28696,7 +29838,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/clients/attention/{signalId}/state",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 93,
+      "line": 116,
       "publicMethod": "setAttentionSignalState",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -28708,7 +29850,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/clients/{clientUserId}/dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 121,
+      "line": 147,
       "publicMethod": "getClientDashboard",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -28720,7 +29862,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/clients/{clientUserId}/goals",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 127,
+      "line": 153,
       "publicMethod": "getClientGoals",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -28732,7 +29874,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/clients/{clientUserId}/recommendations",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 134,
+      "line": 159,
       "publicMethod": "getRecommendationsForClient",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -28744,7 +29886,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/clients/{clientUserId}",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 141,
+      "line": 171,
       "publicMethod": "disconnectClient",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -28756,7 +29898,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/clients/{clientUserId}/recommendations",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 146,
+      "line": 176,
       "publicMethod": "createRecommendation",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -28768,7 +29910,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/clients/{clientUserId}/tasks",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 157,
+      "line": 186,
       "publicMethod": "getTasksForClient",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -28780,7 +29922,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/clients/{clientUserId}/tasks",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 165,
+      "line": 199,
       "publicMethod": "createTask",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -28792,7 +29934,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/clients/tasks/{taskId}/cancel",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 175,
+      "line": 209,
       "publicMethod": "cancelTask",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -28804,7 +29946,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/recommendation-templates",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 180,
+      "line": 220,
       "publicMethod": "searchRecommendationTemplates",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -28816,7 +29958,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/recommendation-templates",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 188,
+      "line": 228,
       "publicMethod": "createRecommendationTemplate",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -28828,7 +29970,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/recommendation-templates/{templateId}",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 200,
+      "line": 240,
       "publicMethod": "updateRecommendationTemplate",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -28840,7 +29982,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/recommendation-templates/{templateId}",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 210,
+      "line": 250,
       "publicMethod": "archiveRecommendationTemplate",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -28852,7 +29994,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/recommendations/bulk",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 214,
+      "line": 259,
       "publicMethod": "bulkCreateRecommendations",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -28864,7 +30006,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/invite",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 223,
+      "line": 273,
       "publicMethod": "invite",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -28876,7 +30018,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/invitations/{invitationId}/accept-current-user",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 227,
+      "line": 277,
       "publicMethod": "acceptInvitationForCurrentUser",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -28888,7 +30030,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/invitations/{invitationId}/decline-current-user",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 231,
+      "line": 281,
       "publicMethod": "declineInvitationForCurrentUser",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -28900,7 +30042,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/permissions",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 239,
+      "line": 289,
       "publicMethod": "updatePermissions",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -28912,7 +30054,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/relationship",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 247,
+      "line": 297,
       "publicMethod": "revokeRelationship",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -29800,7 +30942,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/weekly-check-in/analyses",
       "path": "FoodDiary.Web.Client/src/app/features/premium/api/premium-trial-progress.service.ts",
-      "line": 27,
+      "line": 28,
       "publicMethod": "read",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": null,
@@ -34048,7 +35190,6 @@
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-edit-hint/dashboard-edit-hint.html",
       "keys": [
         "DASHBOARD.SETTINGS.HINT",
-        "DASHBOARD.SETTINGS.MOBILE_HINT",
         "DASHBOARD.SETTINGS.SAVE_ERROR",
         "DASHBOARD.SETTINGS.SAVING",
         "DASHBOARD.SETTINGS.TITLE"
@@ -34092,14 +35233,26 @@
     },
     {
       "feature": "dietologist",
-      "path": "FoodDiary.Web.Client/src/app/features/dietologist/dialogs/bulk-recommendation-review/bulk-recommendation-review.html",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/dialogs/bulk-recommendation-dialog/bulk-recommendation-dialog.html",
       "keys": [
-        "BULK_RECOMMENDATIONS.CONFIRM",
-        "BULK_RECOMMENDATIONS.CONFIRM_MESSAGE",
-        "BULK_RECOMMENDATIONS.CONFIRM_TITLE",
+        "BULK_RECOMMENDATIONS.DESCRIPTION",
         "BULK_RECOMMENDATIONS.RECIPIENTS",
         "BULK_RECOMMENDATIONS.TEXT",
-        "COMMON.CANCEL"
+        "DIETOLOGIST.BULK.EMPTY",
+        "DIETOLOGIST.BULK.LIMIT",
+        "DIETOLOGIST.BULK.NO_ACCESS",
+        "DIETOLOGIST.BULK.RETRY",
+        "DIETOLOGIST.BULK.SEARCH",
+        "DISABLED_HINTS.OPERATION_BUSY"
+      ]
+    },
+    {
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/dialogs/bulk-recommendation-review/bulk-recommendation-review.html",
+      "keys": [
+        "BULK_RECOMMENDATIONS.CONFIRM_MESSAGE",
+        "BULK_RECOMMENDATIONS.RECIPIENTS",
+        "BULK_RECOMMENDATIONS.TEXT"
       ]
     },
     {
@@ -34117,14 +35270,23 @@
       "feature": "dietologist",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
       "keys": [
+        "CLIENT_CARD.ADVICE",
+        "CLIENT_CARD.CLIENTS",
+        "CLIENT_CARD.MORE",
+        "CLIENT_CARD.MORE_ADVICE",
+        "CLIENT_CARD.NEW_ADVICE",
+        "CLIENT_CARD.NEW_TASK",
+        "CLIENT_CARD.PERIOD",
+        "CLIENT_CARD.RETRY",
+        "CLIENT_CARD.SECTIONS",
+        "CLIENT_CARD.TASK",
         "CLIENT_TASKS.FORM.COMPLETION",
         "CLIENT_TASKS.FORM.CREATE",
         "CLIENT_TASKS.FORM.DETAILS",
         "CLIENT_TASKS.FORM.PHOTO",
         "CLIENT_TASKS.FORM.SHARING",
         "CLIENT_TASKS.FORM.TITLE",
-        "CLIENT_TASKS.TITLE",
-        "DIETOLOGIST.CLIENT_DASHBOARD.BACK",
+        "COMMON.CANCEL",
         "DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.APPLY",
         "DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.FROM_LABEL",
         "DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.FROM_PLACEHOLDER",
@@ -34134,24 +35296,19 @@
         "DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.LAST_7",
         "DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.NEXT_PERIOD",
         "DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.PREVIOUS_PERIOD",
-        "DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.TIME_ZONE_HINT",
         "DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.TODAY",
         "DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.TO_LABEL",
         "DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.TO_PLACEHOLDER",
         "DIETOLOGIST.CLIENT_DASHBOARD.DISCONNECT",
-        "DIETOLOGIST.CLIENT_DASHBOARD.LOADING",
         "DIETOLOGIST.CLIENT_DASHBOARD.NOT_FOUND",
-        "DIETOLOGIST.CLIENT_DASHBOARD.NO_DATA",
-        "DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.EMPTY",
         "DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.LIMIT",
         "DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.PERMISSIONS_REQUIRED",
         "DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.SEND",
         "DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.TEXT_LABEL",
         "DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.TEXT_PLACEHOLDER",
-        "DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.TITLE",
+        "DIETOLOGIST.CLIENT_DASHBOARD.TITLE",
         "DIETOLOGIST.CLIENT_DASHBOARD.TOUR.START_TOUR",
         "DISABLED_HINTS.OPERATION_BUSY",
-        "RECOMMENDATIONS.DISCUSSION.TITLE",
         "RECOMMENDATIONS.PLAN.LINK",
         "RECOMMENDATION_TEMPLATES.NAME",
         "RECOMMENDATION_TEMPLATES.SAVE"
@@ -34159,8 +35316,29 @@
     },
     {
       "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-access-summary.html",
+      "keys": [
+        "CLIENT_CARD.ACCESS",
+        "CLIENT_CARD.NO_ACCESS"
+      ]
+    },
+    {
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-advice-list.html",
+      "keys": [
+        "CLIENT_CARD.LOAD",
+        "CLIENT_CARD.RECOMMENDATIONS",
+        "CLIENT_CARD.SELECT_TOPIC",
+        "CLIENT_CARD.TASK",
+        "CLIENT_CARD.UNREAD",
+        "DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.EMPTY"
+      ]
+    },
+    {
+      "feature": "dietologist",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-fasting-card.html",
       "keys": [
+        "CLIENT_CARD.FAST_HISTORY",
         "DIETOLOGIST.CLIENT_DASHBOARD.FASTING.EMPTY",
         "DIETOLOGIST.CLIENT_DASHBOARD.FASTING.PLANNED",
         "DIETOLOGIST.CLIENT_DASHBOARD.FASTING.PROTOCOL",
@@ -34180,10 +35358,7 @@
       "feature": "dietologist",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-meals-card.html",
       "keys": [
-        "DIETOLOGIST.CLIENT_DASHBOARD.MEALS.EMPTY",
-        "DIETOLOGIST.CLIENT_DASHBOARD.MEALS.LOAD_MORE",
-        "DIETOLOGIST.CLIENT_DASHBOARD.MEALS.LOAD_MORE_ERROR",
-        "DIETOLOGIST.CLIENT_DASHBOARD.SECTIONS.MEALS_TITLE"
+        "DIETOLOGIST_NUTRITION.SKIP_EMPTY"
       ]
     },
     {
@@ -34197,7 +35372,131 @@
       "feature": "dietologist",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-summary-card.html",
       "keys": [
-        "DIETOLOGIST.CLIENT_DASHBOARD.BODY.DELTA"
+        "CLIENT_CARD.OVER_GOAL",
+        "CLIENT_TASKS.OPEN_DIARY",
+        "DIETOLOGIST.CLIENT_DASHBOARD.BODY.DELTA",
+        "DIETOLOGIST_NUTRITION.COMPARE.DIFFERENCE",
+        "DIETOLOGIST_NUTRITION.COMPARE.PER_DAY",
+        "DIETOLOGIST_NUTRITION.COMPARE.PREVIOUS",
+        "DIETOLOGIST_NUTRITION.COMPARE.TOGGLE",
+        "DIETOLOGIST_NUTRITION.GOAL",
+        "DIETOLOGIST_NUTRITION.NO_STATS",
+        "GENERAL.UNITS.G"
+      ]
+    },
+    {
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-days.html",
+      "keys": [
+        "DIETOLOGIST_NUTRITION.DIARY"
+      ]
+    },
+    {
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-meal-detail.html",
+      "keys": [
+        "DIETOLOGIST_NUTRITION.RECOMMEND",
+        "GENERAL.UNITS.KCAL"
+      ]
+    },
+    {
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-meal-list.html",
+      "keys": [
+        "CLIENT_TASKS.UNAVAILABLE",
+        "DIETOLOGIST.CLIENT_DASHBOARD.MEALS.LOAD_MORE",
+        "DIETOLOGIST.CLIENT_DASHBOARD.MEALS.LOAD_MORE_ERROR",
+        "DIETOLOGIST_NUTRITION.OF",
+        "GENERAL.UNITS.KCAL"
+      ]
+    },
+    {
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-latest-reply.html",
+      "keys": [
+        "CLIENT_CARD.DISCUSS",
+        "CLIENT_CARD.LATEST",
+        "CLIENT_CARD.NO_REPLIES",
+        "CLIENT_CARD.RECOMMENDATIONS",
+        "CLIENT_CARD.REPLY",
+        "CLIENT_CARD.UNREAD"
+      ]
+    },
+    {
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-meal-link.html",
+      "keys": [
+        "CLIENT_CARD.MEAL"
+      ]
+    },
+    {
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-averages.html",
+      "keys": [
+        "DIETOLOGIST_NUTRITION.COMPARE.DAYS",
+        "DIETOLOGIST_NUTRITION.COMPARE.DIFFERENCE",
+        "GENERAL.UNITS.KCAL"
+      ]
+    },
+    {
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-period.html",
+      "keys": [
+        "DIETOLOGIST_NUTRITION.PICK_PERIOD"
+      ]
+    },
+    {
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-trend.html",
+      "keys": [
+        "CLIENT_TASKS.OPEN_DIARY",
+        "DIETOLOGIST_NUTRITION.DAILY_AVERAGE",
+        "DIETOLOGIST_NUTRITION.GOAL",
+        "DIETOLOGIST_NUTRITION.INCOMPLETE",
+        "DIETOLOGIST_NUTRITION.RECORDED",
+        "GENERAL.NUTRIENTS.CALORIES",
+        "GENERAL.UNITS.KCAL"
+      ]
+    },
+    {
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-week.html",
+      "keys": [
+        "DIETOLOGIST_NUTRITION.NEXT_DAYS",
+        "DIETOLOGIST_NUTRITION.PREVIOUS_DAYS"
+      ]
+    },
+    {
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-overview-extras.html",
+      "keys": [
+        "CLIENT_CARD.NO_ACCESS",
+        "DIETOLOGIST_NUTRITION.COMPARE.TOGGLE"
+      ]
+    },
+    {
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-period-metrics.html",
+      "keys": [
+        "CLIENT_PERIODS.NO_CURRENT",
+        "CLIENT_PERIODS.TITLE"
+      ]
+    },
+    {
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-list.html",
+      "keys": [
+        "CLIENT_CARD.DISCUSS",
+        "CLIENT_CARD.LOAD",
+        "CLIENT_CARD.SELECT_TASK",
+        "CLIENT_CARD.TASKS",
+        "CLIENT_CARD.TASK_ADVICE",
+        "CLIENT_CARD.TASK_CREATED",
+        "CLIENT_TASKS.CANCEL",
+        "CLIENT_TASKS.DUE",
+        "CLIENT_TASKS.OPEN_MEAL",
+        "CLIENT_TASKS.TITLE",
+        "CLIENT_TASKS.WITH_PHOTO"
       ]
     },
     {
@@ -34212,18 +35511,51 @@
     },
     {
       "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-rows.html",
+      "keys": [
+        "CLIENT_CARD.ASSIGN_TASK",
+        "CLIENT_TASKS.EMPTY"
+      ]
+    },
+    {
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-tasks-preview.html",
+      "keys": [
+        "CLIENT_CARD.ALL",
+        "CLIENT_CARD.PROGRESS",
+        "CLIENT_CARD.TASKS"
+      ]
+    },
+    {
+      "feature": "dietologist",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-client-card/dietologist-client-card.html",
       "keys": [
         "ATTENTION.UNNAMED_CLIENT",
-        "DIETOLOGIST.CLIENTS.CONNECTED"
+        "CLIENT_CARD.LATEST",
+        "CLIENT_CARD.UNREAD",
+        "DIETOLOGIST.CLIENTS.CONNECTED",
+        "DIETOLOGIST.ROSTER.BACK",
+        "DIETOLOGIST.ROSTER.DIARY",
+        "DIETOLOGIST.ROSTER.OPEN"
       ]
     },
     {
       "feature": "dietologist",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-list/dietologist-clients-list.html",
       "keys": [
-        "DIETOLOGIST.CLIENTS.EMPTY",
-        "DIETOLOGIST.CLIENTS.LOADING"
+        "DIETOLOGIST.BULK.SEARCH",
+        "DIETOLOGIST.ROSTER.CLEAR",
+        "DIETOLOGIST.ROSTER.RESET"
+      ]
+    },
+    {
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-list/roster-item.html",
+      "keys": [
+        "ATTENTION.UNNAMED_CLIENT",
+        "DIETOLOGIST.CLIENTS.CONNECTED",
+        "DIETOLOGIST.ROSTER.ANSWER",
+        "DIETOLOGIST.ROSTER.YESTERDAY"
       ]
     },
     {
@@ -34231,26 +35563,37 @@
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-page.html",
       "keys": [
         "ATTENTION.ACKNOWLEDGE",
-        "ATTENTION.APPLY",
-        "ATTENTION.CALORIE_DEVIATION",
-        "ATTENTION.DESCRIPTION",
-        "ATTENTION.EMPTY",
-        "ATTENTION.INACTIVITY_DAYS",
         "ATTENTION.LOAD_ERROR",
         "ATTENTION.SETTINGS",
         "ATTENTION.SNOOZE",
-        "ATTENTION.TITLE",
         "ATTENTION.UNNAMED_CLIENT",
-        "ATTENTION.WEIGHT_CHANGE",
-        "BULK_RECOMMENDATIONS.DESCRIPTION",
-        "BULK_RECOMMENDATIONS.SEND",
-        "BULK_RECOMMENDATIONS.TEXT",
-        "BULK_RECOMMENDATIONS.TITLE",
-        "COMMON.LOADING",
+        "DIETOLOGIST.BULK.TITLE",
+        "DIETOLOGIST.CLIENTS.EMPTY",
         "DIETOLOGIST.CLIENTS.HEADING",
         "DIETOLOGIST.CLIENTS.LOAD_ERROR",
         "DIETOLOGIST.CLIENTS.RETRY",
-        "DIETOLOGIST.CLIENTS.TOUR.START_TOUR"
+        "DIETOLOGIST.CLIENTS.TOUR.START_TOUR",
+        "DIETOLOGIST.ROSTER.ALERT"
+      ]
+    },
+    {
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/roster-message.html",
+      "keys": [
+        "ATTENTION.UNNAMED_CLIENT",
+        "BULK_RECOMMENDATIONS.CONFIRM",
+        "COMMON.CANCEL",
+        "DISABLED_HINTS.OPERATION_BUSY"
+      ]
+    },
+    {
+      "feature": "dietologist",
+      "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/roster-settings.html",
+      "keys": [
+        "ATTENTION.APPLY",
+        "ATTENTION.SETTINGS",
+        "COMMON.CANCEL",
+        "DIETOLOGIST.ROSTER.PERIOD"
       ]
     },
     {
@@ -36007,7 +37350,8 @@
       "feature": "premium",
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-trial-report.html",
       "keys": [
-        "PREMIUM_PAGE.TRIAL_REPORT.ENABLE"
+        "PREMIUM_PAGE.TRIAL_REPORT.COMPARABLE",
+        "PREMIUM_PAGE.TRIAL_REPORT.DAYS"
       ]
     },
     {
@@ -41538,6 +42882,18 @@
       "outputsHandled": []
     },
     {
+      "component": "BulkRecommendationReviewComponent",
+      "selector": "fd-bulk-recommendation-review",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/dialogs/bulk-recommendation-review/bulk-recommendation-review.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/dialogs/bulk-recommendation-dialog/bulk-recommendation-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "data"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "CatalogBalanceComponent",
       "selector": "fd-catalog-balance",
       "componentPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-balance.ts",
@@ -41606,30 +42962,60 @@
       ]
     },
     {
-      "component": "ClientDashboardFastingCardComponent",
-      "selector": "fd-client-dashboard-fasting-card",
-      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-fasting-card.ts",
+      "component": "ClientAccessSummaryComponent",
+      "selector": "fd-client-access-summary",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-access-summary.ts",
       "consumerFeature": "dietologist",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
       "occurrences": 1,
       "inputsUsed": [
-        "fasting",
-        "visible"
+        "client",
+        "profileDetails",
+        "visibleSections"
       ],
       "outputsHandled": []
     },
     {
-      "component": "ClientDashboardHeaderComponent",
-      "selector": "fd-client-dashboard-header",
-      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-header.ts",
+      "component": "ClientAdviceListComponent",
+      "selector": "fd-client-advice-list",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-advice-list.ts",
       "consumerFeature": "dietologist",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
       "occurrences": 1,
       "inputsUsed": [
-        "chips",
-        "email",
-        "show",
-        "title"
+        "busy",
+        "hasMore",
+        "moreRelated",
+        "recommendations",
+        "relatedBusy",
+        "relatedTasks",
+        "selectedTopic",
+        "shareMeals"
+      ],
+      "outputsHandled": [
+        "backRequested",
+        "discussionSelected",
+        "loadMore",
+        "loadRelated",
+        "mealSelected",
+        "opened",
+        "replied",
+        "taskRequested",
+        "taskSelected"
+      ]
+    },
+    {
+      "component": "ClientDashboardFastingCardComponent",
+      "selector": "fd-client-dashboard-fasting-card",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-fasting-card.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-overview-extras.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "fasting",
+        "history",
+        "timeZoneId",
+        "visible"
       ],
       "outputsHandled": []
     },
@@ -41638,7 +43024,7 @@
       "selector": "fd-client-dashboard-hydration-card",
       "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-hydration-card.ts",
       "consumerFeature": "dietologist",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-overview-extras.html",
       "occurrences": 1,
       "inputsUsed": [
         "hydration"
@@ -41653,55 +43039,51 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
       "occurrences": 1,
       "inputsUsed": [
-        "loadError",
+        "canRecommend",
+        "client",
+        "dateFrom",
+        "dateTo",
+        "goals",
         "loading",
-        "meals",
-        "showEmptyState",
-        "total"
+        "loadingMore",
+        "moreError",
+        "periodSnapshot",
+        "returnLabel",
+        "selectedDay",
+        "selectedMealId",
+        "snapshot"
       ],
       "outputsHandled": [
-        "loadMore"
+        "choosePeriod",
+        "daySelected",
+        "loadMore",
+        "mealSelected",
+        "recommend",
+        "returnRequested"
       ]
-    },
-    {
-      "component": "ClientDashboardMetricListComponent",
-      "selector": "fd-client-dashboard-metric-list",
-      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-metric-list.ts",
-      "consumerFeature": "dietologist",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
-      "occurrences": 4,
-      "inputsUsed": [
-        "tiles",
-        "titleKey",
-        "wide"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "ClientDashboardNoticesComponent",
-      "selector": "fd-client-dashboard-notices",
-      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-notices.ts",
-      "consumerFeature": "dietologist",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "detailsLoading",
-        "sectionLoadError"
-      ],
-      "outputsHandled": []
     },
     {
       "component": "ClientDashboardSummaryCardComponent",
       "selector": "fd-client-dashboard-summary-card",
       "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-summary-card.ts",
       "consumerFeature": "dietologist",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
-      "occurrences": 2,
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-overview.html",
+      "occurrences": 1,
       "inputsUsed": [
-        "summary",
-        "titleKey"
+        "client",
+        "comparePrevious",
+        "dateFrom",
+        "dateTo",
+        "goals",
+        "loading",
+        "selectedDay",
+        "snapshot"
       ],
-      "outputsHandled": []
+      "outputsHandled": [
+        "choosePeriod",
+        "comparePreviousChange",
+        "daySelected"
+      ]
     },
     {
       "component": "ClientDashboardTemplatesComponent",
@@ -41719,6 +43101,291 @@
         "archiveRequested",
         "selected"
       ]
+    },
+    {
+      "component": "ClientDiaryDaysComponent",
+      "selector": "fd-client-diary-days",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-days.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-meals-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "dateFrom",
+        "dateTo",
+        "days",
+        "selectedDay"
+      ],
+      "outputsHandled": [
+        "choosePeriod",
+        "daySelected"
+      ]
+    },
+    {
+      "component": "ClientDiaryMealDetailComponent",
+      "selector": "fd-client-diary-meal-detail",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-meal-detail.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-meal-list.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "canRecommend",
+        "inline",
+        "meal",
+        "returnLabel"
+      ],
+      "outputsHandled": [
+        "recommend",
+        "returnRequested"
+      ]
+    },
+    {
+      "component": "ClientDiaryMealListComponent",
+      "selector": "fd-client-diary-meal-list",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-meal-list.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-meals-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "calories",
+        "canRecommend",
+        "count",
+        "dayLabel",
+        "hasMore",
+        "loadingMore",
+        "meals",
+        "moreError",
+        "returnLabel",
+        "selectedMealId",
+        "target"
+      ],
+      "outputsHandled": [
+        "loadMore",
+        "mealSelected",
+        "recommend",
+        "returnRequested"
+      ]
+    },
+    {
+      "component": "ClientLatestReplyComponent",
+      "selector": "fd-client-latest-reply",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-latest-reply.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "busy",
+        "recent",
+        "reply",
+        "shareMeals"
+      ],
+      "outputsHandled": [
+        "discussionSelected",
+        "mealSelected"
+      ]
+    },
+    {
+      "component": "ClientMealLinkComponent",
+      "selector": "fd-client-meal-link",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-meal-link.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-advice-list.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "shareMeals",
+        "topic"
+      ],
+      "outputsHandled": [
+        "mealSelected"
+      ]
+    },
+    {
+      "component": "ClientMealLinkComponent",
+      "selector": "fd-client-meal-link",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-meal-link.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-latest-reply.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "shareMeals",
+        "topic"
+      ],
+      "outputsHandled": [
+        "mealSelected"
+      ]
+    },
+    {
+      "component": "ClientNutritionAveragesComponent",
+      "selector": "fd-client-nutrition-averages",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-averages.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-trend.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "data",
+        "formatter"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "ClientNutritionPeriodComponent",
+      "selector": "fd-client-nutrition-period",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-period.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-summary-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "dateFrom",
+        "dateTo"
+      ],
+      "outputsHandled": [
+        "choosePeriod"
+      ]
+    },
+    {
+      "component": "ClientNutritionPeriodComponent",
+      "selector": "fd-client-nutrition-period",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-period.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-days.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "dateFrom",
+        "dateTo"
+      ],
+      "outputsHandled": [
+        "choosePeriod"
+      ]
+    },
+    {
+      "component": "ClientNutritionPeriodComponent",
+      "selector": "fd-client-nutrition-period",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-period.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-overview-extras.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "dateFrom",
+        "dateTo"
+      ],
+      "outputsHandled": [
+        "choosePeriod"
+      ]
+    },
+    {
+      "component": "ClientNutritionTrendComponent",
+      "selector": "fd-client-nutrition-trend",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-trend.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-summary-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "canOpen",
+        "clientId",
+        "comparison",
+        "days",
+        "goal",
+        "selectedDay",
+        "shareGoals"
+      ],
+      "outputsHandled": [
+        "daySelected"
+      ]
+    },
+    {
+      "component": "ClientNutritionWeekComponent",
+      "selector": "fd-client-nutrition-week",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-week.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-days.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "week"
+      ],
+      "outputsHandled": [
+        "changeWeek"
+      ]
+    },
+    {
+      "component": "ClientNutritionWeekComponent",
+      "selector": "fd-client-nutrition-week",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-week.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-trend.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "week"
+      ],
+      "outputsHandled": [
+        "changeWeek"
+      ]
+    },
+    {
+      "component": "ClientOverviewComponent",
+      "selector": "fd-client-overview",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-overview.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "client",
+        "comparePrevious",
+        "dateFrom",
+        "dateTo",
+        "fasting",
+        "goals",
+        "hasAnyPermission",
+        "hasNutrition",
+        "hasPeriodFilterPermission",
+        "hydration",
+        "loading",
+        "selectedDay",
+        "snapshot"
+      ],
+      "outputsHandled": [
+        "choosePeriod",
+        "comparePreviousChange",
+        "daySelected"
+      ]
+    },
+    {
+      "component": "ClientOverviewExtrasComponent",
+      "selector": "fd-client-overview-extras",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-overview-extras.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-overview.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "comparePrevious",
+        "comparison",
+        "dateFrom",
+        "dateTo",
+        "fasting",
+        "hasAnyPermission",
+        "history",
+        "hydration",
+        "permissions",
+        "showPeriod",
+        "timeZoneId"
+      ],
+      "outputsHandled": [
+        "choosePeriod",
+        "comparePreviousChange"
+      ]
+    },
+    {
+      "component": "ClientPeriodMetricsComponent",
+      "selector": "fd-client-period-metrics",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-period-metrics.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-overview-extras.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "comparison",
+        "dateFrom",
+        "dateTo",
+        "permissions"
+      ],
+      "outputsHandled": []
     },
     {
       "component": "ClientTaskItemComponent",
@@ -41740,18 +43407,78 @@
     {
       "component": "ClientTaskListComponent",
       "selector": "fd-client-task-list",
-      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/client-task-list/client-task-list.ts",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-list.ts",
       "consumerFeature": "dietologist",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
       "occurrences": 1,
       "inputsUsed": [
-        "mode",
-        "pendingIds",
+        "busy",
+        "changingTaskIds",
+        "hasMore",
+        "recommendations",
+        "selectedTask",
+        "shareMeals",
         "tasks"
       ],
       "outputsHandled": [
-        "actionRequested",
-        "mealRequested"
+        "assignRequested",
+        "backRequested",
+        "cancelRequested",
+        "discussionSelected",
+        "loadMore",
+        "mealSelected",
+        "taskSelected"
+      ]
+    },
+    {
+      "component": "ClientTaskRowsComponent",
+      "selector": "fd-client-task-rows",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-rows.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-list.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "busy",
+        "selectedTask",
+        "tasks"
+      ],
+      "outputsHandled": [
+        "assignRequested",
+        "taskSelected"
+      ]
+    },
+    {
+      "component": "ClientTaskRowsComponent",
+      "selector": "fd-client-task-rows",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-rows.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-tasks-preview.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "busy",
+        "tasks"
+      ],
+      "outputsHandled": [
+        "assignRequested",
+        "taskSelected"
+      ]
+    },
+    {
+      "component": "ClientTasksPreviewComponent",
+      "selector": "fd-client-tasks-preview",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-tasks-preview.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "busy",
+        "counts",
+        "tasks"
+      ],
+      "outputsHandled": [
+        "assignRequested",
+        "showAll",
+        "taskSelected"
       ]
     },
     {
@@ -42554,6 +44281,7 @@
         "actionLabel",
         "compact",
         "isSaving",
+        "mobileLayout",
         "saveFailed"
       ],
       "outputsHandled": [
@@ -43133,13 +44861,18 @@
       "selector": "fd-dietologist-client-card",
       "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-client-card/dietologist-client-card.ts",
       "consumerFeature": "dietologist",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-list/dietologist-clients-list.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-page.html",
       "occurrences": 1,
       "inputsUsed": [
+        "busy",
         "item"
       ],
       "outputsHandled": [
-        "clientOpen"
+        "back",
+        "clientOpen",
+        "section",
+        "signalSelected",
+        "write"
       ]
     },
     {
@@ -43150,11 +44883,20 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-page.html",
       "occurrences": 1,
       "inputsUsed": [
+        "empty",
+        "filter",
         "items",
-        "loading"
+        "order",
+        "search",
+        "selected",
+        "waiting"
       ],
       "outputsHandled": [
-        "clientOpen"
+        "clientOpen",
+        "orderChange",
+        "quickReply",
+        "resetList",
+        "searchChange"
       ]
     },
     {
@@ -45709,6 +47451,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/image-gallery-editor/image-gallery-editor.html",
       "occurrences": 2,
       "inputsUsed": [
+        "ariaDescribedBy",
         "ariaLabel",
         "disabled",
         "disabledReason",
@@ -47067,10 +48810,13 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "dietologist",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/dialogs/bulk-recommendation-review/bulk-recommendation-review.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/dialogs/bulk-recommendation-dialog/bulk-recommendation-dialog.html",
       "occurrences": 2,
       "inputsUsed": [
+        "disabled",
+        "disabledReason",
         "fill",
+        "loading",
         "type",
         "variant"
       ],
@@ -47099,10 +48845,9 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "dietologist",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
-      "occurrences": 14,
+      "occurrences": 22,
       "inputsUsed": [
         "appearance",
-        "ariaExpanded",
         "ariaLabel",
         "disabled",
         "disabledReason",
@@ -47119,12 +48864,159 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-advice-list.html",
+      "occurrences": 5,
+      "inputsUsed": [
+        "fill",
+        "icon",
+        "loading",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dietologist",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-meals-card.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "fill",
+        "icon"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-summary-card.html",
       "occurrences": 1,
       "inputsUsed": [
         "fill",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-meal-detail.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "fill",
+        "fullWidth",
+        "icon"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-meal-list.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "fill",
+        "icon",
         "loading",
-        "type",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-latest-reply.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "fill",
+        "icon",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-meal-link.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "fill",
+        "icon",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-period.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaHasPopup",
+        "ariaLabel",
+        "fill",
+        "icon",
+        "iconSize",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-trend.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "fill",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-week.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-list.html",
+      "occurrences": 5,
+      "inputsUsed": [
+        "fill",
+        "icon",
+        "loading",
+        "size",
         "variant"
       ],
       "outputsHandled": []
@@ -47150,6 +49042,79 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-rows.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "icon",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-tasks-preview.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "fill",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-client-card/dietologist-client-card.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "fill",
+        "icon",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-list/dietologist-clients-list.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "ariaLabel",
+        "fill",
+        "icon",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-list/roster-item.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaLabel",
+        "icon",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dietologist",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-page.html",
       "occurrences": 7,
       "inputsUsed": [
@@ -47159,8 +49124,38 @@
         "disabledReason",
         "fill",
         "icon",
-        "loading",
         "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/roster-message.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "loading",
+        "type",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/roster-settings.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "fill",
         "type",
         "variant"
       ],
@@ -51906,7 +53901,17 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "dietologist",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
-      "occurrences": 3,
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-advice-list.html",
+      "occurrences": 2,
       "inputsUsed": [],
       "outputsHandled": []
     },
@@ -51965,6 +53970,66 @@
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-days.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-meal-list.html",
+      "occurrences": 2,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-latest-reply.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-period-metrics.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-list.html",
+      "occurrences": 2,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-tasks-preview.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "dietologist",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-client-card/dietologist-client-card.html",
       "occurrences": 1,
       "inputsUsed": [],
@@ -51975,8 +54040,18 @@
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-list/dietologist-clients-list.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "dietologist",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-page.html",
-      "occurrences": 2,
+      "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": []
     },
@@ -52596,9 +54671,7 @@
       "consumerFeature": "recommendations",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recommendations/pages/recommendations-page/recommendations-page.html",
       "occurrences": 3,
-      "inputsUsed": [
-        "density"
-      ],
+      "inputsUsed": [],
       "outputsHandled": []
     },
     {
@@ -52949,6 +55022,22 @@
       "selector": "fd-ui-checkbox",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/checkbox/fd-ui-checkbox.ts",
       "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/dialogs/bulk-recommendation-dialog/bulk-recommendation-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "checked",
+        "disabled",
+        "id"
+      ],
+      "outputsHandled": [
+        "checkedChange"
+      ]
+    },
+    {
+      "component": "FdUiCheckboxComponent",
+      "selector": "fd-ui-checkbox",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/checkbox/fd-ui-checkbox.ts",
+      "consumerFeature": "dietologist",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -52961,12 +55050,26 @@
       "selector": "fd-ui-checkbox",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/checkbox/fd-ui-checkbox.ts",
       "consumerFeature": "dietologist",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-page.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-summary-card.html",
       "occurrences": 1,
       "inputsUsed": [
         "checked",
         "disabled",
-        "id",
+        "label"
+      ],
+      "outputsHandled": [
+        "checkedChange"
+      ]
+    },
+    {
+      "component": "FdUiCheckboxComponent",
+      "selector": "fd-ui-checkbox",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/checkbox/fd-ui-checkbox.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-overview-extras.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "checked",
         "label"
       ],
       "outputsHandled": [
@@ -54058,7 +56161,62 @@
       "selector": "fd-ui-dialog",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
       "consumerFeature": "dietologist",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/dialogs/bulk-recommendation-review/bulk-recommendation-review.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/dialogs/bulk-recommendation-dialog/bulk-recommendation-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "disableClose",
+        "size",
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiDialogComponent",
+      "selector": "fd-ui-dialog",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "disableClose",
+        "size",
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiDialogComponent",
+      "selector": "fd-ui-dialog",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "size",
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiDialogComponent",
+      "selector": "fd-ui-dialog",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/roster-message.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "disableClose",
+        "size",
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiDialogComponent",
+      "selector": "fd-ui-dialog",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/roster-settings.html",
       "occurrences": 1,
       "inputsUsed": [
         "size",
@@ -55645,7 +57803,7 @@
       "selector": "fd-ui-form-error",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/form-error/fd-ui-form-error.ts",
       "consumerFeature": "dietologist",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-meals-card.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-meal-list.html",
       "occurrences": 1,
       "inputsUsed": [
         "error"
@@ -56815,11 +58973,249 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "dietologist",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-page.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-access-summary.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-advice-list.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-meals-card.html",
       "occurrences": 1,
       "inputsUsed": [
         "name",
         "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-summary-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-meal-list.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-latest-reply.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-meal-link.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-averages.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-period.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-trend.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-overview.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-period-metrics.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-list.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-rows.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-tasks-preview.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-client-card/dietologist-client-card.html",
+      "occurrences": 8,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-list/dietologist-clients-list.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-list/roster-item.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name"
       ],
       "outputsHandled": []
     },
@@ -59912,6 +62308,25 @@
       "selector": "fd-ui-input",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
       "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/dialogs/bulk-recommendation-dialog/bulk-recommendation-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "autocomplete",
+        "disabled",
+        "inputMode",
+        "label",
+        "prefixIcon",
+        "value"
+      ],
+      "outputsHandled": [
+        "valueChange"
+      ]
+    },
+    {
+      "component": "FdUiInputComponent",
+      "selector": "fd-ui-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
+      "consumerFeature": "dietologist",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
       "occurrences": 2,
       "inputsUsed": [
@@ -59925,10 +62340,32 @@
       "selector": "fd-ui-input",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
       "consumerFeature": "dietologist",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-page.html",
-      "occurrences": 3,
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-list/dietologist-clients-list.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "autocomplete",
+        "inputMode",
+        "label",
+        "prefixIcon",
+        "suffixButtonAriaLabel",
+        "suffixButtonIcon",
+        "value"
+      ],
+      "outputsHandled": [
+        "suffixButtonClicked",
+        "valueChange"
+      ]
+    },
+    {
+      "component": "FdUiInputComponent",
+      "selector": "fd-ui-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/roster-settings.html",
+      "occurrences": 1,
       "inputsUsed": [
         "id",
+        "label",
         "maximum",
         "minimum",
         "step",
@@ -61156,6 +63593,16 @@
       "selector": "fd-ui-loader",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/loader/fd-ui-loader.ts",
       "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/image-upload-field/image-upload-field.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiLoaderComponent",
+      "selector": "fd-ui-loader",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/loader/fd-ui-loader.ts",
+      "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/measurement-history-calendar/measurement-history-calendar.html",
       "occurrences": 1,
       "inputsUsed": [],
@@ -61327,6 +63774,16 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu.ts",
       "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-episode-history/cycle-episode-history.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiMenuComponent",
+      "selector": "fd-ui-menu",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-list/dietologist-clients-list.html",
       "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": []
@@ -61535,6 +63992,18 @@
         "disabledReason",
         "variant"
       ],
+      "outputsHandled": [
+        "itemClick"
+      ]
+    },
+    {
+      "component": "FdUiMenuItemComponent",
+      "selector": "fd-ui-menu-item",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu-item.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-list/dietologist-clients-list.html",
+      "occurrences": 1,
+      "inputsUsed": [],
       "outputsHandled": [
         "itemClick"
       ]
@@ -61980,6 +64449,22 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/pagination/fd-ui-pagination.ts",
       "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/food-recognition-history/food-recognition-history.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "length",
+        "pageIndex",
+        "pageSize"
+      ],
+      "outputsHandled": [
+        "pageIndexChange"
+      ]
+    },
+    {
+      "component": "FdUiPaginationComponent",
+      "selector": "fd-ui-pagination",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/pagination/fd-ui-pagination.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/dialogs/bulk-recommendation-dialog/bulk-recommendation-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
         "length",
@@ -62484,6 +64969,26 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-goals.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "fullWidth",
+        "options",
+        "selectedValue",
+        "size",
+        "stackOnNarrow"
+      ],
+      "outputsHandled": [
+        "selectedValueChange"
+      ]
+    },
+    {
+      "component": "FdUiSegmentedToggleComponent",
+      "selector": "fd-ui-segmented-toggle",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
       "occurrences": 1,
       "inputsUsed": [
         "appearance",
@@ -64119,6 +66624,18 @@
       "component": "FdUiStatusBadgeComponent",
       "selector": "fd-ui-status-badge",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/status-badge/fd-ui-status-badge.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-list.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "tone"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiStatusBadgeComponent",
+      "selector": "fd-ui-status-badge",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/status-badge/fd-ui-status-badge.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/components/privacy-consent-row/privacy-assistant-link.html",
       "occurrences": 1,
@@ -64628,6 +67145,20 @@
       "selector": "fd-ui-textarea",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/textarea/fd-ui-textarea.ts",
       "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/dialogs/bulk-recommendation-dialog/bulk-recommendation-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "error",
+        "label",
+        "rows"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiTextareaComponent",
+      "selector": "fd-ui-textarea",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/textarea/fd-ui-textarea.ts",
+      "consumerFeature": "dietologist",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
       "occurrences": 2,
       "inputsUsed": [
@@ -64642,7 +67173,7 @@
       "selector": "fd-ui-textarea",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/textarea/fd-ui-textarea.ts",
       "consumerFeature": "dietologist",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-page.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/roster-message.html",
       "occurrences": 1,
       "inputsUsed": [
         "error",
@@ -65035,6 +67566,28 @@
         "mode",
         "referenceValue",
         "referenceValues",
+        "title"
+      ],
+      "outputsHandled": [
+        "categorySelected"
+      ]
+    },
+    {
+      "component": "FdUiTrendChartComponent",
+      "selector": "fd-ui-trend-chart",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/trend-chart/fd-ui-trend-chart.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-nutrition-trend.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "allowZeroReference",
+        "axisUnit",
+        "axisValueFormatter",
+        "categories",
+        "comparisonValues",
+        "referenceValue",
+        "referenceValues",
+        "showValues",
         "title"
       ],
       "outputsHandled": [
@@ -65622,7 +68175,8 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/image-gallery-editor/image-gallery-editor.html",
       "occurrences": 1,
       "inputsUsed": [
-        "acceptedTypes"
+        "acceptedTypes",
+        "errorDisplay"
       ],
       "outputsHandled": []
     },
@@ -67549,6 +70103,26 @@
       "component": "PageBodyComponent",
       "selector": "fd-page-body",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-body/page-body.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "PageBodyComponent",
+      "selector": "fd-page-body",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-body/page-body.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-page.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "PageBodyComponent",
+      "selector": "fd-page-body",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-body/page-body.ts",
       "consumerFeature": "fasting",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.html",
       "occurrences": 1,
@@ -67827,6 +70401,34 @@
       "inputsUsed": [
         "compactActions",
         "subtitle",
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "PageHeaderComponent",
+      "selector": "fd-page-header",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-header/page-header.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "backAriaLabel",
+        "backVisible",
+        "title"
+      ],
+      "outputsHandled": [
+        "back"
+      ]
+    },
+    {
+      "component": "PageHeaderComponent",
+      "selector": "fd-page-header",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-header/page-header.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
         "title"
       ],
       "outputsHandled": []
@@ -68178,6 +70780,46 @@
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "PageSkeletonComponent",
+      "selector": "fd-page-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "PageSkeletonComponent",
+      "selector": "fd-page-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-meals-card.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "PageSkeletonComponent",
+      "selector": "fd-page-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-summary-card.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "PageSkeletonComponent",
+      "selector": "fd-page-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-page.html",
       "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": []
@@ -70210,12 +72852,17 @@
       "selector": "fd-recommendation-thread",
       "componentPath": "FoodDiary.Web.Client/src/app/features/recommendations/components/recommendation-thread/recommendation-thread.ts",
       "consumerFeature": "dietologist",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-advice-list.html",
       "occurrences": 1,
       "inputsUsed": [
-        "recommendationId"
+        "canComment",
+        "dietitian",
+        "recommendation"
       ],
-      "outputsHandled": []
+      "outputsHandled": [
+        "opened",
+        "replied"
+      ]
     },
     {
       "component": "RecommendationThreadComponent",
@@ -70232,6 +72879,22 @@
       "outputsHandled": [
         "opened",
         "replied"
+      ]
+    },
+    {
+      "component": "RosterItemComponent",
+      "selector": "fd-roster-item",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-list/roster-item.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-list/dietologist-clients-list.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "active",
+        "item"
+      ],
+      "outputsHandled": [
+        "choose",
+        "reply"
       ]
     },
     {
@@ -70725,10 +73388,103 @@
       "selector": "fd-skeleton",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
       "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "height",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-advice-list.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "height",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-meals-card.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "height",
+        "variant",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-summary-card.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "height",
+        "variant",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-latest-reply.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "height",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "dietologist",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-meal-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
         "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-task-rows.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "height",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-page.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "height",
+        "variant"
       ],
       "outputsHandled": []
     },

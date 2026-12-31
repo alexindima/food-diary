@@ -1,4 +1,5 @@
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Dietologist.Application.AttentionSignals.Models;
 using FoodDiary.Modules.Dietologist.Application.Common;
 using FoodDiary.Modules.Dietologist.Application.Models;
@@ -12,8 +13,11 @@ public sealed class GetAttentionSignalsQueryHandler(
     IDietologistInvitationReadService invitationReadService,
     AttentionSignalReader signals,
     ICurrentUserAccessService currentUserAccessService,
-    TimeProvider timeProvider)
+    TimeProvider timeProvider,
+    IReadSnapshotExecutor snapshots)
     : IQueryHandler<GetAttentionSignalsQuery, Result<IReadOnlyList<AttentionSignalModel>>> {
+    private static readonly ReadSnapshotBudget Budget = new(TimeSpan.FromSeconds(10), MaximumQueries: 10);
+
     public async Task<Result<IReadOnlyList<AttentionSignalModel>>> Handle(
         GetAttentionSignalsQuery query,
         CancellationToken cancellationToken) {
@@ -25,7 +29,12 @@ public sealed class GetAttentionSignalsQueryHandler(
             return CurrentUserAccessResolver.ToFailure<IReadOnlyList<AttentionSignalModel>>(dietologistIdResult);
         }
 
-        UserId dietologistId = dietologistIdResult.Value;
+        return await snapshots.ExecuteAsync(Budget,
+            token => ReadSignalsAsync(dietologistIdResult.Value, query, token), cancellationToken);
+    }
+
+    private async Task<Result<IReadOnlyList<AttentionSignalModel>>> ReadSignalsAsync(
+        UserId dietologistId, GetAttentionSignalsQuery query, CancellationToken cancellationToken) {
         Result<IReadOnlyList<ClientSummaryModel>> clientsResult = await invitationReadService.GetMyClientsAsync(
             dietologistId,
             cancellationToken);

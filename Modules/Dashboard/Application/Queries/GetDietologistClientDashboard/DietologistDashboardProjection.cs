@@ -73,5 +73,6 @@ internal static class DietologistDashboardProjection {
             CarbGoal: goals ? day.CarbGoal : null,
             FiberGoal: goals ? day.FiberGoal : null,
             HasMeals: day.HasMeals,
-            CalendarDate: day.CalendarDate))];
+            CalendarDate: day.CalendarDate,
+            HasIncompleteCaloriesOrMacros: day.HasIncompleteCaloriesOrMacros))];
 }

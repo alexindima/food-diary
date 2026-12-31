@@ -194,7 +194,20 @@ describe('Recommendations route', () => {
     });
 });
 
-describe('Recommendation task routes', () => {
+describe('Recommendation task calendar', () => {
+    it('keeps meals on their assigned Sunday and shows the full Monday deadline after a zone change', async () => {
+        const harness = await renderRecommendationsAsync(`${RECOMMENDATIONS_PATH}?day=2026-03-08`);
+        const http = TestBed.inject(HttpTestingController);
+        const scheduled = { ...firstTask, mealDate: '2026-03-08', mealType: 'Lunch', dueAtUtc: '2026-03-09T09:59:59Z' };
+        loadBase(http, list, [scheduled]);
+        await waitForAsyncTasksAsync();
+        const root = view(harness);
+        const deadline = root.querySelector('fd-task-week fd-task-deadline');
+        assert.instanceOf(deadline, HTMLElement);
+        expect(deadline.textContent).toContain('9 Mar 2026');
+        expect(deadline.textContent).toContain('02:59');
+        expect(root.querySelector('.days button:last-child')?.getAttribute('aria-pressed')).toBe('true');
+    });
     it('keeps a Sunday appointment and its time in the client calendar across the DST boundary', async () => {
         const harness = await renderRecommendationsAsync(`${RECOMMENDATIONS_PATH}?day=2026-03-08`);
         const http = TestBed.inject(HttpTestingController);
@@ -228,6 +241,9 @@ describe('Recommendation task routes', () => {
         });
         expect(view(harness).querySelector('.days [aria-current="date"][aria-pressed="true"]')).toBeInstanceOf(HTMLButtonElement);
     });
+});
+
+describe('Recommendation task routes', () => {
     it('opens the precise notification task even outside this week and serializes a double click', async () => {
         const harness = await renderRecommendationsAsync(`${RECOMMENDATIONS_PATH}?taskId=${FIRST_TASK_ID}`);
         const http = TestBed.inject(HttpTestingController);

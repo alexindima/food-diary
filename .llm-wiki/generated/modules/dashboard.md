@@ -28,14 +28,14 @@ sources:
 | --- | --- | --- |
 | Dashboard | `BodyMetrics.Contracts` | `Modules/Dashboard/Application/Services/DashboardBodyMapper.cs:3` |
 | Dashboard | `Cycles.Contracts` | `Modules/Dashboard/Application/Services/DashboardCycleProjection.cs:1` |
-| Dashboard | `DailyAdvices.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:14` |
+| Dashboard | `DailyAdvices.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:15` |
 | Dashboard | `Dietologist.Contracts` | `Modules/Dashboard/Application/Queries/GetDietologistClientDashboard/DietologistDashboardProjection.cs:2` |
 | Dashboard | `Exercises.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:2` |
 | Dashboard | `Fasting.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:5` |
 | Dashboard | `Hydration.Contracts` | `Modules/Dashboard/Application/Queries/GetDietologistClientDashboard/DietologistDashboardProjection.cs:3` |
 | Dashboard | `Meals.Contracts` | `Modules/Dashboard/Application/Services/DashboardStatisticsReadService.cs:3` |
 | Dashboard | `Meals.Service.Contracts` | `Modules/Dashboard/Application/Services/DashboardMealsMapper.cs:3` |
-| Dashboard | `Tdee.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:18` |
+| Dashboard | `Tdee.Contracts` | `Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs:19` |
 | Dashboard | `Users.Contracts` | `Modules/Dashboard/Application/Services/DashboardSnapshotBuilder.cs:12` |
 | Dashboard | `Users.Domain.Contracts` | `Modules/Dashboard/Application/Common/IDashboardUserContextService.cs:4` |
 
@@ -62,25 +62,28 @@ Source: `Modules/Dashboard/Presentation/Controllers/DashboardController.cs`
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: not yet enumerated
-- Public contract files: 29
+- Public contract files: 34
 - Observed external consumer groups: 3
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 29
-- Interfaces: 4
-- DTO/read-model/projection types: 22
+- Public contract types: 34
+- Interfaces: 5
+- DTO/read-model/projection types: 26
 - Enums: 0
 - Exported repository-shaped contracts: 0
 - Contracts referencing domain entities: 0
 - `interface IDashboardBodyReadService`
 - `interface IDashboardMealsReadService`
+- `interface IDashboardPeriodMetricsReadService`
 - `interface IDashboardReadService`
 - `interface IDashboardStatisticsReadService`
 - `record DailyCaloriesModel`
 - `record DashboardBodyReadModel`
 - `record DashboardCalendarRange`
+- `record DashboardComparisonDayModel`
+- `record DashboardComparisonModel`
 - `record DashboardHydrationEntryModel`
 - `record DashboardHydrationHistoryModel`
 - `record DashboardMealAiItemReadModel`
@@ -89,6 +92,8 @@ Source: `Modules/Dashboard/Presentation/Controllers/DashboardController.cs`
 - `record DashboardMealReadModel`
 - `record DashboardMealsModel`
 - `record DashboardMealsReadModel`
+- `record DashboardPeriodMetricModel`
+- `record DashboardPeriodMetricsModel`
 - `record DashboardReadModel`
 - `record DashboardReadSections`
 - `record DashboardSnapshotModel`
@@ -99,16 +104,13 @@ Source: `Modules/Dashboard/Presentation/Controllers/DashboardController.cs`
 - `record DashboardWaistSummaryReadModel`
 - `record DashboardWeightModel`
 - `record DashboardWeightPointReadModel`
-- `record DashboardWeightSummaryReadModel`
-- `record GetDietologistClientDashboardQuery`
-- `record WaistPointModel`
-- `record WeightPointModel`
+- ... 4 more type(s)
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 22 of 22 matching test files across 5 layers.
+Showing 25 of 25 matching test files across 5 layers.
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/DashboardCancellationIntegrationTests.cs`
 - [application] `Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/ApplicationDependencyInjectionTests.cs`
 - [presentation] `Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Presentation.Tests/DashboardControllerTests.cs`
@@ -120,11 +122,14 @@ Showing 22 of 22 matching test files across 5 layers.
 - [infrastructure] `Platform/tests/FoodDiary.Infrastructure.Tests/Persistence/Dashboard/DashboardMealsReadServiceTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/DashboardQueryBudgetIntegrationTests.cs`
 - [application] `Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardCalendarTests.cs`
-- [infrastructure] `Platform/tests/FoodDiary.Infrastructure.Tests/Persistence/Dashboard/DashboardStatisticsReadServiceTests.cs`
+- [infrastructure] `Platform/tests/FoodDiary.Infrastructure.Tests/Persistence/Dashboard/DashboardPeriodMetricsReadServiceTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/DashboardTimeZoneIntegrationTests.cs`
+- [application] `Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardComparisonTests.cs`
+- [infrastructure] `Platform/tests/FoodDiary.Infrastructure.Tests/Persistence/Dashboard/DashboardStatisticsReadServiceTests.cs`
 - [application] `Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardCompositionTests.cs`
-- [application] `Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardCycleProjectionTests.cs`
 - [integration] `Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/DashboardBodyReadServiceIntegrationTests.cs`
+- [application] `Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardCycleProjectionTests.cs`
+- [integration] `Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/DashboardPeriodMetricsReadServiceIntegrationTests.cs`
 - [application] `Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardFeatureTests.cs`
 - [application] `Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardGoalHistoryTests.cs`
 - [application] `Modules/Dashboard/tests/FoodDiary.Modules.Dashboard.Application.Tests/DashboardReadBoundaryTests.cs`

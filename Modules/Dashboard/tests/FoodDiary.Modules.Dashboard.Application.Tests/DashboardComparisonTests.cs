@@ -5,6 +5,8 @@ using FoodDiary.Modules.Dashboard.Application.Common;
 using FoodDiary.Modules.Dashboard.Application.Models;
 using FoodDiary.Modules.Dashboard.Application.Services;
 using FoodDiary.Modules.Dashboard.Contracts.Models;
+using FoodDiary.Modules.Meals.Contracts.Common;
+using FoodDiary.Modules.Meals.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -55,24 +57,38 @@ public sealed class DashboardComparisonTests {
         Assert.Empty(_metrics.ReceivedCalls());
     }
 
-    [Fact]
-    public async Task SingleDay_UsesOnlyYesterdayFromTheExistingWeeklyRead() {
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task SingleDay_UsesOneWeeklyReadAndPreservesNutritionQualityByDay(bool previousIncomplete, bool currentIncomplete) {
         DateTime yesterday = PreviousStartUtc.AddDays(6);
-        _statistics.GetStatisticsAsync(_owner, PreviousStartUtc.AddDays(1), CurrentStartUtc.AddDays(1).AddTicks(-1), 1,
+        IMealNutritionStatisticsReadService meals = Substitute.For<IMealNutritionStatisticsReadService>();
+        meals.GetStatisticsAsync(_owner, PreviousStartUtc.AddDays(1), CurrentStartUtc.AddDays(1).AddTicks(-1), 1,
                 Arg.Any<CancellationToken>(), Arg.Any<TimeZoneInfo?>())
-            .Returns(Result.Success<IReadOnlyList<DashboardStatisticsBucketReadModel>>([
+            .Returns(Result.Success<IReadOnlyList<MealNutritionStatisticsBucket>>([
                 new(yesterday.AddDays(-1), yesterday.AddTicks(-1), 2000, 0, 0, 0, 0, TotalProteins: 150, TrackedDayCount: 1),
-                new(yesterday, CurrentStartUtc.AddTicks(-1), 1500, 0, 0, 0, 0, TotalProteins: 90, TrackedDayCount: 1),
-                new(CurrentStartUtc, CurrentStartUtc.AddDays(1).AddTicks(-1), 1800, 0, 0, 0, 0, TotalProteins: 120, TrackedDayCount: 1),
+                new(yesterday, CurrentStartUtc.AddTicks(-1), 1500, 0, 0, 0, 0, TotalProteins: 90, TrackedDayCount: 1) {
+                    HasIncompleteCaloriesOrMacros = previousIncomplete,
+                },
+                new(CurrentStartUtc, CurrentStartUtc.AddDays(1).AddTicks(-1), 1800, 0, 0, 0, 0, TotalProteins: 120, TrackedDayCount: 1) {
+                    HasIncompleteCaloriesOrMacros = currentIncomplete,
+                },
             ]));
 
-        DashboardSnapshotModel snapshot = ResultAssert.Success(await BuildAsync(Current, 1));
+        DashboardSnapshotModel snapshot = ResultAssert.Success(await BuildAsync(Current, 1, reader: new DashboardStatisticsReadService(meals)));
         DashboardComparisonModel comparison = Assert.IsType<DashboardComparisonModel>(snapshot.Comparison);
 
-        Assert.Single(_statistics.ReceivedCalls());
+        Assert.Single(meals.ReceivedCalls());
         Assert.Equal(120, snapshot.Statistics.AverageProteins);
         Assert.Equal(90, comparison.AverageProteins);
-        Assert.Equal(new DashboardComparisonDayModel(new DateOnly(2026, 3, 8), 1500, HasMeals: true), Assert.Single(comparison.Days));
+        Assert.Equal(new DashboardComparisonDayModel(new DateOnly(2026, 3, 8), 1500, HasMeals: true,
+            HasIncompleteCaloriesOrMacros: previousIncomplete), Assert.Single(comparison.Days));
+        Assert.Collection(snapshot.WeeklyCalories,
+            day => Assert.False(day.HasIncompleteCaloriesOrMacros),
+            day => Assert.Equal(previousIncomplete, day.HasIncompleteCaloriesOrMacros),
+            day => Assert.Equal(currentIncomplete, day.HasIncompleteCaloriesOrMacros));
     }
 
     [Fact]
@@ -88,6 +104,7 @@ public sealed class DashboardComparisonTests {
 
         Assert.Equal(current, comparison.CurrentMetrics);
         Assert.Equal(previous, comparison.PreviousMetrics);
+        Assert.Empty(snapshot.WeeklyCalories);
         Assert.Empty(comparison.Days);
         Assert.Null(comparison.AverageProteins);
         Assert.Empty(_statistics.ReceivedCalls());
@@ -134,12 +151,13 @@ public sealed class DashboardComparisonTests {
             Arg.Any<CancellationToken>(), Arg.Any<TimeZoneInfo?>())
             .Returns(Result.Success<IReadOnlyList<DashboardStatisticsBucketReadModel>>([]));
 
-    private Task<Result<DashboardSnapshotModel>> BuildAsync(DateTime date, int days, bool statistics = true, bool compare = true) {
+    private Task<Result<DashboardSnapshotModel>> BuildAsync(DateTime date, int days, bool statistics = true, bool compare = true,
+        IDashboardStatisticsReadService? reader = null) {
         IDashboardBodyReadService body = Substitute.For<IDashboardBodyReadService>();
         body.GetBodyAsync(_owner, Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(), 1,
             includeWeight: !statistics, includeWaist: false, includeHydration: false, Arg.Any<CancellationToken>(), Arg.Any<DashboardCalendarRange?>())
             .Returns(new DashboardBodyReadModel([], [], [], [], 0));
-        var read = new ComposedDashboardReadService(_statistics, body, Substitute.For<IDashboardMealsReadService>(), _metrics);
+        var read = new ComposedDashboardReadService(reader ?? _statistics, body, Substitute.For<IDashboardMealsReadService>(), _metrics);
         var builder = new DashboardSnapshotBuilder(Substitute.For<ISender>(), Substitute.For<IDashboardUserContextService>(),
             read, NullLogger<DashboardSnapshotBuilder>.Instance);
         var sections = new DashboardSnapshotSections(IncludeStatistics: statistics, IncludeMeals: false, IncludeWeight: !statistics,

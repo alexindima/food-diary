@@ -323,7 +323,7 @@ public partial class DietologistFeatureTests {
         IDietologistInvitationReadModelRepository invitationRepository,
         IDietologistUserContextService userContextService,
         ICurrentUserAccessService currentUserAccessService) =>
-        new DietologistInvitationReadService(invitationRepository, currentUserAccessService);
+        new DietologistInvitationReadService(invitationRepository, currentUserAccessService, TimeProvider.System);
 
     private static GetDietologistClientDashboardQueryHandler CreateGetClientDashboardHandler(
         IDietologistInvitationReadModelRepository? invitationRepository = null,

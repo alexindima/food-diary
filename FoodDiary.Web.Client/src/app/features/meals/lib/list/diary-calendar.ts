@@ -1,7 +1,7 @@
 import { formatDateInputValue, normalizeStartOfLocalDay } from '../../../../shared/lib/local-date.utils';
 import { resolveAppLocale } from '../../../../shared/lib/locale.constants';
 import { dateInProfileZone } from '../../../../shared/platform/profile-calendar-day';
-import type { MealListStructuredFilters } from './meal-list.facade';
+import type { MealListStructuredFilters } from './meal-list-query';
 
 export function calendarDay(value: Date, formatter: Intl.DateTimeFormat | null): Date {
     return formatter === null ? normalizeStartOfLocalDay(value) : dateInProfileZone(formatter, value.getTime());

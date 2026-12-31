@@ -89,8 +89,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "6fe44780038ba6a9a8495eea9aa4280e5c1723190e1b69401b144449c0499ba5",
-          "reviewReason": "Reviewed user API generation and the dashboard adapter. The new optional ComparePrevious flag requests a nullable comparison field only on the dietologist client dashboard. Existing callers keep the previous defaults."
+          "sha256": "293b66d25f044f519fe0ca56f031d7109740cf93279374231bdacb349a8153f6",
+          "reviewReason": "Regenerated the user SDK from the host export. Client summaries now expose the latest reply, task preview and overdue flag. An optional list of invitation IDs binds reviewed group recipients to their current relationship. The adapter handles absent previews, and the prior daily nutrition completeness fields remain available. Application DI, SDK ownership and generation paths stay the same."
         },
         {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
@@ -98,10 +98,10 @@
           "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
         }
       ],
-      "reason": "Reviewed user API generation and the dashboard adapter. The new optional ComparePrevious flag requests a nullable comparison field only on the dietologist client dashboard. Existing callers keep the previous defaults.",
+      "reason": "Regenerated the user SDK from the host export. Client summaries now expose the latest reply, task preview and overdue flag. An optional list of invitation IDs binds reviewed group recipients to their current relationship. The adapter handles absent previews, and the prior daily nutrition completeness fields remain available. Application DI, SDK ownership and generation paths stay the same.",
       "baseRef": "HEAD",
-      "gitHead": "a7ba1cc0edf24dcf03feda843a6e6a7043fe8998",
-      "reviewedAtUtc": "2026-12-31T21:27:48.4775924Z"
+      "gitHead": "be0c18aa9d87a9792cdd64161bbdb1de6a820162",
+      "reviewedAtUtc": "2026-12-31T22:55:29.6915335Z"
     },
     {
       "pageId": "module.mail-services",
@@ -617,14 +617,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "d256d1c8afd34f31004a85437dd25b4a09391289cf3bdcc537d475c8b0141242",
-          "reviewReason": "Compared the full host snapshot with the user OpenAPI schema. The optional ComparePrevious query parameter and nullable DashboardSnapshotHttpResponse comparison with dates, days and authorized aggregates are additive. Routes, UTC timestamps, status codes and the documented compatibility procedure remain unchanged."
+          "sha256": "cfa9e9a2a2fcf443082f012798a754e2f1a4f39e9fe0d25f5755c82949e9cc41",
+          "reviewReason": "Verified the exported host schema and matching user SDK. The new ClientSummaryHttpResponse fields and optional expectedInvitationIds on BulkCreateRecommendationsHttpRequest are additive. Existing group requests remain valid, and the separate daily calorie completeness flags are preserved. No routes or status codes changed. Both OpenAPI export and snapshot checks passed."
         }
       ],
-      "reason": "Compared the full host snapshot with the user OpenAPI schema. The optional ComparePrevious query parameter and nullable DashboardSnapshotHttpResponse comparison with dates, days and authorized aggregates are additive. Routes, UTC timestamps, status codes and the documented compatibility procedure remain unchanged.",
+      "reason": "Verified the exported host schema and matching user SDK. The new ClientSummaryHttpResponse fields and optional expectedInvitationIds on BulkCreateRecommendationsHttpRequest are additive. Existing group requests remain valid, and the separate daily calorie completeness flags are preserved. No routes or status codes changed. Both OpenAPI export and snapshot checks passed.",
       "baseRef": "HEAD",
-      "gitHead": "a7ba1cc0edf24dcf03feda843a6e6a7043fe8998",
-      "reviewedAtUtc": "2026-12-31T21:27:49.1209224Z"
+      "gitHead": "be0c18aa9d87a9792cdd64161bbdb1de6a820162",
+      "reviewedAtUtc": "2026-12-31T22:55:30.2547223Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

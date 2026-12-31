@@ -1,3 +1,4 @@
+using System.Text.Json;
 using FoodDiary.Modules.WeeklyCheckIn.Presentation.Mappings;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Models;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Queries.GetWeeklyCheckIn;
@@ -14,12 +15,15 @@ public sealed class WeeklyCheckInHttpMappingsTests {
         var monday = new DateOnly(2026, 12, 7);
         var start = new DateTime(2026, 12, 9, 11, 15, 0, DateTimeKind.Utc);
         var trial = new AnalysisSummary(Guid.NewGuid(), Trial: true, "pending", monday.AddDays(2), monday.AddDays(9),
-            start, start.AddDays(7), "Asia/Tokyo", Viewed: false);
+            start, start.AddDays(7), "Asia/Tokyo", Viewed: false) { ComparableDays = 3 };
         WeeklyAnalysisHistoryHttpResponse response = new AnalysisHistory(trial, trial, 8, [], monday, "trial").ToHttpResponse();
         Assert.Equal("trial", response.Availability);
         Assert.Equal(start.AddDays(7), response.Trial!.EndUtc);
         Assert.Equal(trial.Id, response.Selected!.Id);
         Assert.Equal(8, response.TrialLoggedDays);
+        JsonElement wireTrial = JsonSerializer.SerializeToElement(response, JsonSerializerOptions.Web).GetProperty("trial");
+        Assert.Equal("pending", wireTrial.GetProperty("status").GetString());
+        Assert.Equal(3, wireTrial.GetProperty("comparableDays").GetInt32());
         Assert.Equal(monday, response.NextBefore);
     }
 

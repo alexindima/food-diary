@@ -7,6 +7,7 @@
     [class.trend--line]="mode() === 'line'"
     [class.trend--compare-bars]="comparisonBars() !== undefined"
     [style.--line-color]="lineColor()"
+    [style.--label-offset]="`${labelOffset()}px`"
 >
     @if (showScale()) {
         <fd-ui-bar-chart-axis class="trend__axis" aria-hidden="true" [axisUnit]="axisUnit()" [tickLabels]="tickLabels()" />
@@ -44,7 +45,7 @@
                     (keydown)="onColumnKey($event, index)"
                     (click)="categorySelected.emit($index)"
                 >
-                    <span class="trend__plot" aria-hidden="true">
+                    <span #plot class="trend__plot" aria-hidden="true">
                         <span
                             class="trend__comparison-bar"
                             [hidden]="column.comparisonHeight === null"
@@ -64,7 +65,7 @@
                                 [style.color]="point.color"
                             ></span>
                         }
-                        <span class="trend__value" [hidden]="!showValues() && !column.missing">{{ column.value }}</span>
+                        <span #valueLabel class="trend__value" [hidden]="!showValues() && !column.missing">{{ column.value }}</span>
                     </span>
                     <span
                         #dateLabel

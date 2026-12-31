@@ -13,4 +13,7 @@ public sealed record ClientSummaryHttpResponse(
     string? ActivityLevel,
     DietologistPermissionsHttpResponse Permissions,
     DateTime AcceptedAtUtc,
-    Guid InvitationId);
+    Guid InvitationId,
+    IReadOnlyList<ClientTaskHttpResponse>? TaskPreview = null,
+    RecommendationHttpResponse? LatestReply = null,
+    bool HasOverdueTasks = false);

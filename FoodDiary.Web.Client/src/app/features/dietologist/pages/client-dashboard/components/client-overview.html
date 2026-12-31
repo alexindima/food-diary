@@ -1,7 +1,12 @@
 @if (client().signals?.[0]; as signal) {
     <div class="insight"><fd-ui-icon name="info_outline" />{{ `ATTENTION.REASON.${signal.reason}` | translate }}</div>
 }
-<div class="overview" data-tour-id="client-dashboard-metrics" [class.minimal]="!hasNutrition()">
+<div
+    class="overview"
+    data-tour-id="client-dashboard-metrics"
+    [class.minimal]="!hasNutrition()"
+    [class.with-stats]="client().permissions.shareStatistics"
+>
     @if (hasNutrition()) {
         <fd-client-dashboard-summary-card
             class="summary"
@@ -18,18 +23,18 @@
         />
     }
     <ng-content />
+    <fd-client-overview-extras
+        [permissions]="client().permissions"
+        [timeZoneId]="client().permissions.shareProfile ? client().timeZoneId : null"
+        [showPeriod]="!hasNutrition() && hasPeriodFilterPermission()"
+        [dateFrom]="dateFrom()"
+        [dateTo]="dateTo()"
+        [comparison]="comparePrevious() && !loading() ? snapshot()?.comparison : null"
+        [hasAnyPermission]="hasAnyPermission()"
+        [hydration]="hydration()"
+        [fasting]="fasting()"
+        [history]="snapshot()?.recentCompletedFasts ?? []"
+        [(comparePrevious)]="comparePrevious"
+        (choosePeriod)="choosePeriod.emit()"
+    />
 </div>
-<fd-client-overview-extras
-    [permissions]="client().permissions"
-    [timeZoneId]="client().permissions.shareProfile ? client().timeZoneId : null"
-    [showPeriod]="!hasNutrition() && hasPeriodFilterPermission()"
-    [dateFrom]="dateFrom()"
-    [dateTo]="dateTo()"
-    [comparison]="comparePrevious() && !loading() ? snapshot()?.comparison : null"
-    [hasAnyPermission]="hasAnyPermission()"
-    [hydration]="hydration()"
-    [fasting]="fasting()"
-    [history]="snapshot()?.recentCompletedFasts ?? []"
-    [(comparePrevious)]="comparePrevious"
-    (choosePeriod)="choosePeriod.emit()"
-/>

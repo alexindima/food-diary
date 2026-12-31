@@ -2,8 +2,10 @@
     display: block;
 }
 .periods {
-    margin-block-start: var(--fd-space-card-section-gap);
     container-type: inline-size;
+}
+:host:not(:first-child) .periods {
+    margin-block-start: var(--fd-space-card-section-gap);
 }
 h2,
 h3 {

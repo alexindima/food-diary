@@ -377,9 +377,7 @@ public sealed class DietologistPersistenceIntegrationTests(PostgresDatabaseFixtu
         var service = new AttentionSignalMetricsReadService(context);
 
         IReadOnlyList<AttentionSignalMetricsReadModel> result = await service.GetAsync(
-            [first.Id, second.Id],
-            UtcNow.AddDays(-7),
-            UtcNow);
+            [new(first.Id, Diary: true, Calories: true, Weight: true), new(second.Id, Diary: true, Calories: true, Weight: true)], UtcNow, 7);
 
         Assert.Multiple(
             () => Assert.Equal(2, result.Count),
@@ -405,7 +403,7 @@ public sealed class DietologistPersistenceIntegrationTests(PostgresDatabaseFixtu
 
         var service = new AttentionSignalMetricsReadService(context);
         IReadOnlyList<AttentionSignalMetricsReadModel> result = await service.GetAsync(
-            [noMeals.Id, oldMeals.Id], UtcNow.AddDays(-7), UtcNow);
+            [new(noMeals.Id, Diary: true, Calories: true, Weight: true), new(oldMeals.Id, Diary: true, Calories: true, Weight: true)], UtcNow, 7);
 
         Assert.Equal(2, result.Count);
         AttentionSignalMetricsReadModel empty = Assert.Single(result, item => item.ClientUserId == noMeals.Id.Value);

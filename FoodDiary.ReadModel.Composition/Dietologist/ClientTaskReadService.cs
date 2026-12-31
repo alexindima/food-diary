@@ -1,3 +1,4 @@
+using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
@@ -56,11 +57,22 @@ internal sealed class ClientTaskReadService(ICompositionReadContext context) : I
             var id = new RecommendationId(recommendationId);
             tasks = tasks.Where(task => task.RecommendationId == id);
         }
-        if (filter?.FromUtc is { } start) {
-            tasks = tasks.Where(task => task.DueAtUtc >= start);
-        }
-        if (filter?.ToUtc is { } end) {
-            tasks = tasks.Where(task => task.DueAtUtc < end);
+        if (filter is { FromUtc: not null } or { ToUtc: not null }) {
+            string? zoneId = await context.Users.AsNoTracking().Where(user => user.Id == clientId)
+                .Select(user => user.Preferences.TimeZoneId).SingleOrDefaultAsync(cancellationToken);
+            TimeZoneInfo zone = UserCalendar.ResolveTimeZone(zoneId);
+            // The meal stays on its assigned diary day even when its original deadline now
+            // falls in another week. Keep exact deadline semantics for intraday filters.
+            if (filter.FromUtc is { } start) {
+                tasks = CalendarBoundary(start, zone) is { } first
+                    ? tasks.Where(task => task.MealDate.HasValue ? task.MealDate >= first : task.DueAtUtc >= start)
+                    : tasks.Where(task => task.DueAtUtc >= start);
+            }
+            if (filter.ToUtc is { } end) {
+                tasks = CalendarBoundary(end, zone) is { } afterLast
+                    ? tasks.Where(task => task.MealDate.HasValue ? task.MealDate < afterLast : task.DueAtUtc < end)
+                    : tasks.Where(task => task.DueAtUtc < end);
+            }
         }
         if (filter?.UndatedOnly is true) {
             tasks = tasks.Where(task => task.DueAtUtc == null);
@@ -141,5 +153,11 @@ internal sealed class ClientTaskReadService(ICompositionReadContext context) : I
                 UserCalendar.DateAt(row.Task.CreatedOnUtc, row.TimeZoneId),
                 row.Task.StatusChangedAtUtc.HasValue ? UserCalendar.DateAt(row.Task.StatusChangedAtUtc.Value, row.TimeZoneId) : null))
             .ToListAsync(cancellationToken);
+    }
+
+    private static DateOnly? CalendarBoundary(DateTime utc, TimeZoneInfo zone) {
+        DateOnly day = LocalCalendar.DateAt(utc, zone);
+        // The first instant of a day need not be 00:00 when the offset changes at midnight.
+        return utc == DateTime.MinValue || LocalCalendar.DateAt(utc.AddTicks(-1), zone) != day ? day : null;
     }
 }

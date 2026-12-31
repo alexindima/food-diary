@@ -96,6 +96,10 @@ public partial class FastingFeatureTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class InMemoryFastingOccurrenceRepository(FastingOccurrence? current = null) : IFastingOccurrenceRepository {
+        public Task<IReadOnlyList<CompletedFastReadModel>> GetRecentCompletedFastsAsync(
+            UserId userId, DateTime fromUtc, DateTime toUtc, int limit, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
         public IAsyncEnumerable<FastingOutcomeReadModel> GetOutcomesAsync(UserId userId, CancellationToken cancellationToken) =>
             StoredOccurrences.Where(row => row.UserId == userId).OrderByDescending(row => row.StartedAtUtc)
                 .Select(row => new FastingOutcomeReadModel(row.StartedAtUtc, row.EndedAtUtc, row.Kind,
@@ -211,6 +215,10 @@ public partial class FastingFeatureTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class PassthroughCurrentFastingOccurrenceRepository(FastingOccurrence current) : IFastingOccurrenceRepository {
+        public Task<IReadOnlyList<CompletedFastReadModel>> GetRecentCompletedFastsAsync(
+            UserId userId, DateTime fromUtc, DateTime toUtc, int limit, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
         public IAsyncEnumerable<FastingOutcomeReadModel> GetOutcomesAsync(UserId userId, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 

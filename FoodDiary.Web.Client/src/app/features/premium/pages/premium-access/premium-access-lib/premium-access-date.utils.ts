@@ -7,8 +7,11 @@ export function formatPremiumMediumDate(value: string | null | undefined, locale
     });
 }
 
-export function premiumTrialDaysLeft(end: string | null, now: number): number | null {
-    const remaining = end === null ? 0 : Date.parse(end) - now;
+export function premiumTrialDaysLeft(end: string | null, now: number, start?: string | null): number | null {
+    // The minute tick may predate a trial activated while this page was open.
+    const startedAt = Date.parse(start ?? '');
+    const reference = Number.isFinite(startedAt) ? Math.max(startedAt, now) : now;
+    const remaining = end === null ? 0 : Date.parse(end) - reference;
     return remaining > 0 ? Math.ceil(remaining / MS_PER_DAY) : null;
 }
 

@@ -18,6 +18,7 @@ import type { DietologistInvitationForCurrentUserHttpResponse } from './generate
 import type { DietologistPermissionsHttpResponse } from './generated/model/dietologist-permissions-http-response';
 import type { DietologistRelationshipHttpResponse } from './generated/model/dietologist-relationship-http-response';
 import type { RecommendationTemplateHttpResponse } from './generated/model/recommendation-template-http-response';
+import { clientTaskFromSdk, recommendationFromSdk } from './recommendation-sdk.mapper';
 import { requireSdkFields, sdkEnum, sdkNullableFields } from './sdk-response';
 
 function permissionsFromSdk(value: DietologistPermissionsHttpResponse): DietologistPermissions {
@@ -69,7 +70,10 @@ export function clientSummaryFromSdk(response: ClientSummaryHttpResponse): Clien
         invitationId: entityId<'dietologist-invitation'>(value.invitationId),
         birthDate: optionalCalendarDate(value.birthDate ?? null),
         acceptedAtUtc: utcInstant(value.acceptedAtUtc),
-
+        hasOverdueTasks: value.hasOverdueTasks,
+        taskPreview: value.taskPreview?.map(clientTaskFromSdk),
+        latestReply:
+            value.latestReply === undefined || value.latestReply === null ? value.latestReply : recommendationFromSdk(value.latestReply),
         permissions: permissionsFromSdk(value.permissions),
     };
 }

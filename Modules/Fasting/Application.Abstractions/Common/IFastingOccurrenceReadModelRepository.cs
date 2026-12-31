@@ -5,6 +5,9 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Fasting.Application.Abstractions.Common;
 
 public interface IFastingOccurrenceReadModelRepository {
+    Task<IReadOnlyList<CompletedFastReadModel>> GetRecentCompletedFastsAsync(
+        UserId userId, DateTime fromUtc, DateTime toUtc, int limit, CancellationToken cancellationToken);
+
     IAsyncEnumerable<FastingOutcomeReadModel> GetOutcomesAsync(UserId userId, CancellationToken cancellationToken);
 
     Task<FastingNotificationState?> GetActiveNotificationStateAsync(UserId userId, CancellationToken cancellationToken);

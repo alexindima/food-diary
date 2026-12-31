@@ -4,16 +4,17 @@
         <fd-skeleton width="92%" />
     } @else {
         @let days = progress.days();
+        @let comparable = progress.comparableDays();
         @if (days !== null) {
-            <span class="count">{{ progress.countLabel() | translate: { count: days, goal: steps.length } }}</span>
+            <span class="count">{{ 'PREMIUM_PAGE.TRIAL_REPORT.DAYS' | translate: { count: days } }}</span>
+        }
+        @if (comparable !== null) {
+            <span>{{ 'PREMIUM_PAGE.TRIAL_REPORT.COMPARABLE' | translate: { count: comparable, goal: steps.length } }}</span>
             <span class="meter fd-row fd-gap-card-inline" aria-hidden="true">
                 @for (step of steps; track step) {
-                    <span [class.filled]="step <= days"></span>
+                    <span [class.filled]="step <= comparable"></span>
                 }
             </span>
-        }
-        @if (progress.enable()) {
-            <span>{{ 'PREMIUM_PAGE.TRIAL_REPORT.ENABLE' | translate }}</span>
         }
         <span>{{ progress.hint() | translate }}</span>
     }

@@ -260,6 +260,49 @@ describe('Trend comparison', () => {
     });
 });
 
+it('moves labels clear of the target only when the actual plot is too short', async () => {
+    const callbacks = new Map<Element, () => void>();
+    class PlotObserver {
+        public readonly disconnect = vi.fn();
+        public constructor(private readonly update: () => void) {}
+        public observe(element: Element): void {
+            callbacks.set(element, this.update);
+        }
+    }
+    vi.stubGlobal('ResizeObserver', PlotObserver);
+    try {
+        const fixture = await createChartAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        const value = 1640;
+        const target = 2000;
+        fixture.componentRef.setInput('categories', [{ label: 'Mon', values: [{ label: 'Meal', value }] }]);
+        fixture.componentRef.setInput('referenceValue', target);
+        fixture.detectChanges();
+        const column = requiredElement(host, '.trend__column');
+        const plot = requiredElement(host, '.trend__plot');
+        const label = requiredElement(host, '.trend__value');
+        const height = vi.spyOn(plot, 'getBoundingClientRect');
+        const lineHeight = 16;
+        const compactHeight = 104;
+        const tallHeight = 240;
+        vi.spyOn(label, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 0, lineHeight));
+        const gap = (pixels: number): number => {
+            height.mockReturnValue(new DOMRect(0, 0, 0, pixels));
+            callbacks.get(plot)?.();
+            fixture.detectChanges();
+            return (
+                Number.parseFloat(column.style.getPropertyValue('--label-level')) -
+                Number.parseFloat(column.style.getPropertyValue('--level'))
+            );
+        };
+        expect(gap(compactHeight)).toBeGreaterThan(0);
+        expect(gap(tallHeight)).toBe(0);
+    } finally {
+        vi.unstubAllGlobals();
+        vi.restoreAllMocks();
+    }
+});
+
 describe('Trend data gaps and responsive labels', () => {
     afterEach(() => {
         vi.unstubAllGlobals();

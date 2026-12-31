@@ -22,6 +22,26 @@ public sealed class AnalysisSnapshotBuilder(IAnalysisMealReader meals, IUserDail
         bool includeQuality, CancellationToken cancellationToken) =>
         snapshots.ExecuteAsync(Budget, token => ReadSnapshotAsync(owner, period, includePrevious, includeQuality, token), cancellationToken);
 
+    // The history query owns the read snapshot. Reuse one meal read for both counters.
+    internal async Task<(int? LoggedDays, int? ComparableDays)> ReadTrialProgressAsync(UserId owner, WeeklyAnalysisPeriod period,
+        bool compareGoals, CancellationToken cancellationToken) {
+        IReadOnlyList<AnalysisMeal>? rows = await meals.ReadAsync(owner, period.StartUtc, period.EndUtc, cancellationToken);
+        if (rows is null) {
+            return (null, null);
+        }
+        if (!compareGoals || HasInvalidUnits(rows)) {
+            return (rows.Select(row => LocalCalendar.DateAt(row.AtUtc, period.Zone)).Distinct().Count(), null);
+        }
+        if (rows.Count < 2) {
+            return (rows.Count, 0);
+        }
+
+        DateOnly[] dates = Dates(period);
+        IReadOnlyDictionary<DateOnly, UserDailyGoals> daily = await goals.GetDailyGoalsAsync(owner, dates, cancellationToken);
+        AnalysisDay[] days = Build(period, dates, rows, daily);
+        return (days.Count(day => day.Meals.Count > 0), AnalysisFacts.BestComparableDays(days));
+    }
+
     private async Task<AnalysisSnapshot?> ReadSnapshotAsync(UserId owner, WeeklyAnalysisPeriod period, bool includePrevious,
         bool includeQuality, CancellationToken token) {
         DateTime cutoff = clock.GetUtcNow().UtcDateTime;

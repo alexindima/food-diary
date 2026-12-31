@@ -7,6 +7,7 @@ import {
     input,
     output,
     signal,
+    viewChild,
     viewChildren,
 } from '@angular/core';
 
@@ -18,13 +19,16 @@ import { trendCategory, trendCurve, trendOverlay, trendSeries, trendTicks } from
 
 const PERCENT = 100;
 const DATE_GAP_PX = 6;
-const LABEL_CLEARANCE_RATIO = 0.16;
+const LABEL_GAP_PX = 4;
+const BAR_OFFSET_PX = 6;
+const LINE_OFFSET_PX = 11;
+const FALLBACK_CLEARANCE_RATIO = 0.16;
 
-function labelHeight(value: number | null, goal: number, maximum: number): number {
+function labelHeight(value: number | null, goal: number, maximum: number, clearance: number): number {
     if (value === null) {
         return 0;
     }
-    const aboveGoal = goal > value && goal - value < maximum * LABEL_CLEARANCE_RATIO;
+    const aboveGoal = goal > value && goal - value < maximum * clearance;
     return ((aboveGoal ? goal : value) / maximum) * PERCENT;
 }
 
@@ -52,6 +56,10 @@ export class FdUiTrendChartComponent {
     public readonly categorySelected = output<number>();
 
     private readonly buttons = viewChildren<ElementRef<HTMLButtonElement>>('columnButton');
+    private readonly plot = viewChild<ElementRef<HTMLElement>>('plot');
+    private readonly valueLabel = viewChild<ElementRef<HTMLElement>>('valueLabel');
+    private readonly clearance = signal(FALLBACK_CLEARANCE_RATIO);
+    protected readonly labelOffset = computed(() => (this.mode() === 'line' ? LINE_OFFSET_PX : BAR_OFFSET_PX));
     private readonly dateLabels = viewChildren<ElementRef<HTMLElement>>('dateLabel');
     protected readonly hiddenDates = signal<ReadonlySet<number>>(new Set());
     protected readonly separate = computed(() => this.mode() === 'line' && this.multipleLines());
@@ -159,7 +167,7 @@ export class FdUiTrendChartComponent {
                 value,
                 height: ((item.total ?? 0) / max) * PERCENT,
                 comparisonHeight: previous === null ? null : (previous / max) * PERCENT,
-                labelHeight: labelHeight(visible, goal, max),
+                labelHeight: labelHeight(visible, goal, max, this.clearance()),
                 ariaLabel: item.ariaLabel ?? `${item.caption} ${item.label}, ${summary}`.trim(),
             };
         });
@@ -184,6 +192,27 @@ export class FdUiTrendChartComponent {
     });
 
     public constructor() {
+        // Every slot has the same plot and type size. Only the available plot height matters, not the axis or dates.
+        afterRenderEffect(onCleanup => {
+            const plot = this.plot()?.nativeElement;
+            const label = this.valueLabel()?.nativeElement;
+            const offset = this.labelOffset();
+            if (plot === undefined || label === undefined || typeof ResizeObserver === 'undefined' || !this.showValues()) {
+                return;
+            }
+            const observer = new ResizeObserver(() => {
+                const height = plot.getBoundingClientRect().height;
+                const textHeight = label.getBoundingClientRect().height;
+                if (height > 0 && textHeight > 0) {
+                    this.clearance.set((textHeight + offset + LABEL_GAP_PX) / height);
+                }
+            });
+            observer.observe(plot);
+            observer.observe(label);
+            onCleanup(() => {
+                observer.disconnect();
+            });
+        });
         afterRenderEffect(onCleanup => {
             const labels = this.dateLabels();
             if (!this.dense() || labels.length === 0) {

@@ -19,11 +19,16 @@ public sealed class AttentionSignalReader(
         DateTime nowUtc,
         CancellationToken cancellationToken) {
         int lookbackDays = Math.Clamp(query.LookbackDays, 7, 90);
+        AttentionSignalScope[] scopes = [.. clients.Select(client => new AttentionSignalScope(
+            new UserId(client.UserId), client.Permissions.ShareMeals,
+            client.Permissions.ShareStatistics && client.Permissions.ShareGoals, client.Permissions.ShareWeight))
+            .Where(scope => scope.Diary || scope.Calories || scope.Weight)];
+        if (scopes.Length == 0) {
+            return [];
+        }
+
         IReadOnlyList<AttentionSignalMetricsReadModel> metrics = await metricsReadService.GetAsync(
-            [.. clients.Select(client => new UserId(client.UserId))],
-            nowUtc.Date.AddDays(-(lookbackDays - 1)),
-            nowUtc.Date,
-            cancellationToken);
+            scopes, nowUtc, lookbackDays, cancellationToken);
         IReadOnlyDictionary<Guid, AttentionSignalMetricsReadModel> metricsByClient =
             metrics.ToDictionary(item => item.ClientUserId);
         var signals = new List<AttentionSignalModel>();
@@ -34,12 +39,13 @@ public sealed class AttentionSignalReader(
         }
 
         IReadOnlyDictionary<string, AttentionSignalState> states = await AttentionSignalAudit.ReadLatestAsync(
-            auditReadService, dietologistId, signals, cancellationToken);
+            auditReadService, dietologistId, signals, clients, cancellationToken);
         return [
             .. signals
                 .Where(signal => !states.TryGetValue(signal.Id, out AttentionSignalState? state) || state.IsVisibleAt(nowUtc))
                 .OrderByDescending(signal => AttentionSignalPolicy.SeverityOrder(signal.Severity))
-                .ThenByDescending(signal => signal.DetectedAtUtc),
+                .ThenByDescending(signal => signal.DetectedAtUtc)
+                .ThenBy(signal => signal.Id, StringComparer.Ordinal),
         ];
     }
 }

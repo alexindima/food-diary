@@ -1,5 +1,5 @@
 import { formatDateInputValue } from '../../../../shared/lib/local-date.utils';
-import type { MealListStructuredFilters } from './meal-list.facade';
+import type { MealListStructuredFilters } from './meal-list-query';
 
 export type MealFilterChip = { id: string; label: string };
 export function mealFilterChips(model: MealListStructuredFilters, translate: (key: string) => string, locale: string): MealFilterChip[] {

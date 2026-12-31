@@ -95,6 +95,7 @@ export class ClientDashboardSummaryCardComponent {
             shareGoals: this.access().shareGoals,
             hasMeals: this.days().some(day => day.hasMeals === true),
             comparison: this.compareNutrients() ? (this.snapshot()?.comparison ?? null) : null,
+            incomplete: this.comparison()?.incomplete === true,
         }),
     );
     protected readonly showExcess = computed(() => this.nutrients().some(metric => metric.excess > 0));

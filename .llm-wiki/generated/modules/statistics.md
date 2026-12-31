@@ -54,20 +54,21 @@ Source: `Modules/Statistics/Presentation/Controllers/StatisticsController.cs`
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: not yet enumerated
-- Public contract files: 17
+- Public contract files: 18
 - Observed external consumer groups: 3
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 17
-- Interfaces: 4
+- Public contract types: 18
+- Interfaces: 5
 - DTO/read-model/projection types: 11
 - Enums: 0
 - Exported repository-shaped contracts: 0
 - Contracts referencing domain entities: 0
 - `interface IDashboardBodyReadService`
 - `interface IDashboardMealsReadService`
+- `interface IDashboardPeriodMetricsReadService`
 - `interface IDashboardReadService`
 - `interface IDashboardStatisticsReadService`
 - `record DashboardBodyReadModel`

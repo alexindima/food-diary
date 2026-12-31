@@ -20,7 +20,7 @@
     "extractedApplicationModules": 37,
     "backendBusinessModules": 37,
     "controllers": 129,
-    "endpoints": 446,
+    "endpoints": 447,
     "agentGuides": 304,
     "documentationPages": 268
   },
@@ -17442,29 +17442,34 @@
             "line": 24
           },
           {
-            "verb": "DELETE",
+            "verb": "GET",
             "route": "/api/v{version:apiVersion}/dietologist/clients/{clientUserId:guid}",
             "line": 31
           },
           {
+            "verb": "DELETE",
+            "route": "/api/v{version:apiVersion}/dietologist/clients/{clientUserId:guid}",
+            "line": 38
+          },
+          {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/dietologist/clients/{clientUserId:guid}/dashboard",
-            "line": 42
+            "line": 49
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/dietologist/clients/{clientUserId:guid}/goals",
-            "line": 54
+            "line": 61
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/dietologist/clients/{clientUserId:guid}/recommendations",
-            "line": 60
+            "line": 68
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/dietologist/clients/{clientUserId:guid}/recommendations",
-            "line": 72
+            "line": 82
           }
         ]
       },
@@ -17481,12 +17486,12 @@
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/dietologist/clients/{clientUserId:guid}/tasks",
-            "line": 28
+            "line": 30
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/dietologist/clients/tasks/{taskId:guid}/cancel",
-            "line": 41
+            "line": 43
           }
         ]
       },

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { SkeletonComponent } from '../../../../../components/shared/skeleton/skeleton';
-import { MINIMUM_LOGGED_DAYS, PremiumTrialProgressFacade } from '../../../lib/premium-trial-progress.facade';
+import { MINIMUM_COMPARABLE_DAYS, PremiumTrialProgressFacade } from '../../../lib/premium-trial-progress.facade';
 
 @Component({
     selector: 'fd-premium-trial-report',
@@ -14,5 +14,5 @@ import { MINIMUM_LOGGED_DAYS, PremiumTrialProgressFacade } from '../../../lib/pr
 })
 export class PremiumTrialReportComponent {
     protected readonly progress = inject(PremiumTrialProgressFacade);
-    protected readonly steps = Array.from({ length: MINIMUM_LOGGED_DAYS }, (_, index) => index + 1);
+    protected readonly steps = Array.from({ length: MINIMUM_COMPARABLE_DAYS }, (_, index) => index + 1);
 }

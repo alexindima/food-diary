@@ -14,7 +14,8 @@ namespace FoodDiary.Modules.Dietologist.Application.Services;
 
 public sealed class DietologistInvitationReadService(
     IDietologistInvitationReadModelRepository invitationRepository,
-    ICurrentUserAccessService currentUserAccessService)
+    ICurrentUserAccessService currentUserAccessService,
+    TimeProvider timeProvider)
     : IDietologistInvitationReadService, IProfileDietologistReadService {
 
     public async Task<Result<IReadOnlyList<ClientSummaryModel>>> GetMyClientsAsync(
@@ -44,8 +45,12 @@ public sealed class DietologistInvitationReadService(
 
         IReadOnlyList<DietologistInvitationReadModel> invitations =
             await invitationRepository.GetActiveByDietologistPageReadModelsAsync(userId, page, limit, cancellationToken);
+        DateTime nowUtc = timeProvider.GetUtcNow().UtcDateTime;
         return Result.Success<IReadOnlyList<ClientSummaryModel>>(
-            invitations.Select(invitation => invitation.ToClientSummaryModel()).ToList());
+            invitations.Select(row => row.ToClientSummaryModel() with {
+                TaskPreview = row.PriorityTask is { } task ? [task.ToModel(nowUtc, forDietologist: true)] : [],
+                LatestReply = row.LatestReply?.ToModel(),
+            }).ToList());
     }
 
     public async Task<Result<DietologistRelationshipModel?>> GetMyRelationshipAsync(

@@ -1,0 +1,28 @@
+<form method="post" [formRoot]="message" (submit)="send()">
+    <fd-ui-dialog size="sm" [disableClose]="busy()" [title]="(topic ? 'CLIENT_CARD.REPLY' : 'DIETOLOGIST.ROSTER.WRITE') | translate">
+        <div class="fd-stack fd-gap-card-section">
+            <strong>{{ row.title ?? ('ATTENTION.UNNAMED_CLIENT' | translate) }}</strong>
+            @if (topic) {
+                <div class="fd-ui-body-sm">{{ topic.lastClientReplyText }}</div>
+            }
+            <fd-ui-textarea
+                [label]="(topic ? 'DIETOLOGIST.ROSTER.MESSAGE' : 'BULK_RECOMMENDATIONS.TEXT') | translate"
+                [formField]="message.text"
+                [rows]="4"
+                [error]="error()"
+            />
+        </div>
+        <div fdUiDialogFooter class="fd-row fd-wrap fd-justify-end fd-gap-card-item">
+            <fd-ui-button
+                type="button"
+                variant="secondary"
+                fill="outline"
+                [disabled]="busy()"
+                [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                (click)="ref.close()"
+                >{{ 'COMMON.CANCEL' | translate }}</fd-ui-button
+            >
+            <fd-ui-button type="submit" icon="send" [loading]="busy()">{{ 'BULK_RECOMMENDATIONS.CONFIRM' | translate }}</fd-ui-button>
+        </div></fd-ui-dialog
+    >
+</form>

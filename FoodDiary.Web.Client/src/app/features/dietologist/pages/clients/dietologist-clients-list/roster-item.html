@@ -1,0 +1,49 @@
+@let row = item();
+@let name = row.title ?? ('ATTENTION.UNNAMED_CLIENT' | translate);
+<div class="entry" [class.active]="active()" [class.quick]="quick()">
+    <!-- One native button keeps the multi-line identity, activity and badges a single selection target, separate from Reply. -->
+    <button class="dietologist-clients__card-content" type="button" [attr.aria-pressed]="active()" (click)="choose.emit()">
+        <span class="avatar fd-inline-center">
+            @if (row.client.profileImage) {
+                <img width="40" height="40" alt="" [ngSrc]="row.client.profileImage" />
+            } @else {
+                {{ row.initials }}
+            }
+        </span>
+        <span class="summary">
+            <span class="fd-row fd-justify-between fd-gap-card-inline">
+                <strong>{{ name }}</strong>
+                <time class="fd-ui-caption fd-ui-text-muted" [attr.datetime]="row.excerptAt">
+                    @if (day() === 'yesterday') {
+                        {{ 'DIETOLOGIST.ROSTER.YESTERDAY' | translate }}
+                    } @else {
+                        {{ row.excerptAt | userDateTime: (day() === 'today' ? 'HH:mm' : 'd MMM') : locale() }}
+                    }
+                </time>
+            </span>
+            <span class="excerpt fd-ui-body-sm fd-ui-text-muted">{{
+                row.excerpt || ('DIETOLOGIST.CLIENTS.CONNECTED' | translate: { date: row.connectedDateLabel })
+            }}</span>
+            <span class="tags fd-row fd-wrap fd-gap-card-inline">
+                @for (tag of tags(); track tag.key) {
+                    <span class="fd-inline-center fd-ui-caption" [attr.data-tag]="tag.key"
+                        ><fd-ui-icon size="sm" [name]="tag.icon" />{{
+                            `DIETOLOGIST.ROSTER.${tag.key}` | translate: { count: row.alerts.length }
+                        }}</span
+                    >
+                }
+            </span>
+        </span>
+        <fd-ui-icon class="chevron" name="chevron_right" size="sm" />
+    </button>
+    @if (quick()) {
+        <fd-ui-button
+            class="answer"
+            size="sm"
+            icon="reply"
+            variant="secondary"
+            [ariaLabel]="'DIETOLOGIST.ROSTER.ANSWER' | translate: { name }"
+            (click)="reply.emit()"
+        />
+    }
+</div>

@@ -7,7 +7,9 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { ClientTaskHttpResponse } from './client-task-http-response';
 import { DietologistPermissionsHttpResponse } from './dietologist-permissions-http-response';
+import { RecommendationHttpResponse } from './recommendation-http-response';
 
 export interface ClientSummaryHttpResponse {
     acceptedAtUtc?: string;
@@ -16,10 +18,13 @@ export interface ClientSummaryHttpResponse {
     email?: string | null;
     firstName?: string | null;
     gender?: string | null;
+    hasOverdueTasks?: boolean;
     heightCm?: number | null;
     invitationId?: string;
     lastName?: string | null;
+    latestReply?: RecommendationHttpResponse | null;
     permissions?: DietologistPermissionsHttpResponse;
     profileImage?: string | null;
+    taskPreview?: Array<ClientTaskHttpResponse> | null;
     userId?: string;
 }

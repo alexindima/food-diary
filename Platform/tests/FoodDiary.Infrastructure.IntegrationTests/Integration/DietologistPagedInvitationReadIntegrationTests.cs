@@ -20,6 +20,80 @@ namespace FoodDiary.Infrastructure.IntegrationTests.Integration;
 [ExcludeFromCodeCoverage]
 public sealed class DietologistPagedInvitationReadIntegrationTests(PostgresDatabaseFixture databaseFixture) {
     [RequiresDockerFact]
+    public async Task ClientPage_PicksPendingWorkWithinTheAcceptedInvitationInOneStatement() {
+        DateTime now = new(2026, 12, 9, 21, 0, 0, DateTimeKind.Utc);
+        using IDisposable time = DomainTime.Override(new FixedTimeProvider(now));
+        await using FoodDiaryDbContext writer = await databaseFixture.CreateDbContextAsync();
+        var coach = User.Create("roster-coach@example.test", "hash");
+        var client = User.Create("roster-client@example.test", "hash");
+        var other = User.Create("roster-other@example.test", "hash");
+        client.SetTimeZone("Asia/Tokyo");
+        client.RecordPrivacyConsent(PrivacyConsentPurpose.HealthTracking, granted: true, PrivacyNoticeVersions.Current, now);
+        other.RecordPrivacyConsent(PrivacyConsentPurpose.HealthTracking, granted: true, PrivacyNoticeVersions.Current, now);
+        DietologistInvitation Invite(User user) {
+            var invite = DietologistInvitation.Create(user.Id, coach.Email!, "hash", now.AddDays(1),
+                new DietologistPermissions(ShareMeals: false, ShareProfile: false));
+            invite.Accept(coach.Id);
+            return invite;
+        }
+        DietologistInvitation previous = Invite(client);
+        previous.Revoke();
+        DietologistInvitation active = Invite(client);
+        DietologistInvitation another = Invite(other);
+        var overdue = ClientTask.Create(coach.Id, client.Id, "First", details: null, now.AddDays(-1), active.Id);
+        var cancelled = ClientTask.Create(coach.Id, client.Id, "Cancelled", details: null, now.AddDays(-4), active.Id);
+        cancelled.Cancel();
+        var done = ClientTask.Create(coach.Id, other.Id, "Completed", details: null, now.AddDays(-3), another.Id);
+        done.Complete();
+        var unread = Recommendation.Create(coach.Id, client.Id, "First", active.Id);
+        var reply = RecommendationComment.Create(unread.Id, client.Id, "Please review");
+        var read = Recommendation.Create(coach.Id, client.Id, "Second", active.Id);
+        var former = Recommendation.Create(coach.Id, client.Id, "Before renewal", previous.Id);
+        writer.AddRange(coach, client, other, previous, active, another, overdue, cancelled, done, unread, reply, read, former,
+            ClientTask.Create(coach.Id, client.Id, "Old", details: null, now.AddDays(-5), previous.Id),
+            ClientTask.Create(coach.Id, client.Id, "No deadline", details: null, dueAtUtc: null, active.Id),
+            ClientTask.Create(coach.Id, client.Id, "Later", details: null, now.AddDays(1), active.Id));
+        using (DomainTime.Override(new FixedTimeProvider(now.AddHours(1)))) {
+            var newer = RecommendationComment.Create(read.Id, client.Id, "Already read");
+            read.MarkClientReplyAsRead(newer.Id);
+            writer.AddRange(newer, RecommendationComment.Create(former.Id, client.Id, "Private"),
+                RecommendationComment.Create(unread.Id, coach.Id, "Coach reply"));
+        }
+        await writer.SaveChangesAsync();
+
+        var capture = new DashboardFieldCountInterceptor();
+        await using var reader = new FoodDiaryDbContext(new DbContextOptionsBuilder<FoodDiaryDbContext>()
+            .UseNpgsql(writer.Database.GetConnectionString()).AddInterceptors(capture).Options);
+        var repository = new DietologistInvitationReadService(reader);
+        IReadOnlyList<DietologistInvitationReadModel> page = await repository.GetActiveByDietologistPageReadModelsAsync(coach.Id, 1, 10);
+        Assert.Single(capture.FieldCounts);
+        Assert.Equal(2, page.Count);
+        DietologistInvitationReadModel row = Assert.Single(page, i => i.InvitationId == active.Id.Value);
+        Assert.Equal(overdue.Id.Value, row.PriorityTask?.Id);
+        Assert.Equal(new DateOnly(2026, 12, 9), row.PriorityTask?.DueDate);
+        Assert.False(row.PriorityTask?.CanViewMeals);
+        Assert.True(row.LatestReply?.HasUnreadReplies);
+        Assert.Equal("Please review", row.LatestReply?.LastClientReplyText);
+        Assert.Equal("Coach reply", row.LatestReply?.LastCommentText);
+        Assert.Equal(2, row.LatestReply?.CommentCount);
+        DietologistInvitationReadModel second = Assert.Single(page, i => i.InvitationId == another.Id.Value);
+        Assert.Equal(done.Id.Value, second.PriorityTask?.Id);
+        Assert.Null(second.LatestReply);
+
+        unread.MarkClientReplyAsRead(reply.Id);
+        await writer.SaveChangesAsync();
+        IReadOnlyList<DietologistInvitationReadModel> refreshed = await repository.GetActiveByDietologistPageReadModelsAsync(coach.Id, 1, 10);
+        RecommendationReadModel? latest = Assert.Single(refreshed, i => i.InvitationId == active.Id.Value).LatestReply;
+        Assert.False(latest?.HasUnreadReplies);
+        Assert.Equal("Already read", latest?.LastClientReplyText);
+        client.RecordPrivacyConsent(PrivacyConsentPurpose.HealthTracking, granted: false, PrivacyNoticeVersions.Current, now.AddDays(1));
+        await writer.SaveChangesAsync();
+        DietologistInvitationReadModel remaining = Assert.Single(await repository.GetActiveByDietologistPageReadModelsAsync(coach.Id, 1, 10));
+        Assert.Equal(other.Id.Value, remaining.ClientUserId);
+        Assert.Empty(reader.ChangeTracker.Entries());
+    }
+
+    [RequiresDockerFact]
     public async Task DashboardInvitation_ReadsOnlyCurrentAccessAndSeesRevocationFromAnotherContext() {
         await using FoodDiaryDbContext writer = await databaseFixture.CreateDbContextAsync();
         var coach = User.Create("dashboard-coach@example.test", "hash");

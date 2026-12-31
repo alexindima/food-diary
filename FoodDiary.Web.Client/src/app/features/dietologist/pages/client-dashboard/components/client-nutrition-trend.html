@@ -3,7 +3,7 @@
     <div class="fd-stack fd-gap-card-tight">
         <span class="fd-ui-caption">{{ 'DIETOLOGIST_NUTRITION.DAILY_AVERAGE' | translate }}</span>
         <div class="fd-row fd-gap-card-inline" [hidden]="comparison()">
-            <strong class="average">{{ average().value ?? '—' }}</strong>
+            <strong class="average">{{ average().value ?? '—' }}{{ average().incomplete ? '*' : '' }}</strong>
             <span class="fd-ui-caption" [hidden]="!average().count">{{ unit }}</span>
         </div>
     </div>
@@ -16,6 +16,7 @@
 @if (comparison(); as comparisonView) {
     <fd-client-nutrition-averages [data]="comparisonView" [formatter]="formatter()" />
 }
+<span class="incomplete fd-ui-caption" role="status" [hidden]="!incomplete()">* {{ 'DIETOLOGIST_NUTRITION.INCOMPLETE' | translate }}</span>
 @if (pageable()) {
     <fd-client-nutrition-week [week]="week()" (changeWeek)="active.set($event)" />
 }

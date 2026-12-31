@@ -2036,7 +2036,7 @@ test.describe('deterministic authenticated feature fixtures', () => {
         await expect(page).toHaveURL(/\/dietologist$/);
         await expect(page.getByRole('heading', { name: 'My clients', level: 1 })).toBeVisible();
         await expect(page.getByRole('button', { name: /Taylor Example/ })).toBeVisible();
-        await expect(page.getByText('client@example.test')).toBeVisible();
+        await expect(page.locator('fd-dietologist-clients-list').getByText('client@example.test')).toBeVisible();
     });
 });
 

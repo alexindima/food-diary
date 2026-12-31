@@ -441,8 +441,16 @@ describe('PremiumAccessPageComponent overview and portal', () => {
     });
 
     it('starts premium trial and refreshes token', async () => {
+        const trialDays = 7;
+        const start = new Date();
+        const delaySeconds = 5;
+        start.setSeconds(start.getSeconds() + delaySeconds);
+        const end = new Date(start);
+        end.setUTCDate(end.getUTCDate() + trialDays);
         const trialOverview = {
             ...createOverview(),
+            premiumTrialStartUtc: start.toISOString(),
+            premiumTrialEndUtc: end.toISOString(),
             isPremium: true,
             subscriptionStatus: 'trialing',
             premiumTrialActive: true,
@@ -458,6 +466,7 @@ describe('PremiumAccessPageComponent overview and portal', () => {
         expect(billingService.startPremiumTrial).toHaveBeenCalled();
         expect(authService.refreshSession).toHaveBeenCalled();
         expect(component['overview']()).toEqual(trialOverview);
+        expect(component['overviewViewModel']().trialDaysLeft).toBe(trialDays);
         expect(component['trialLoading']()).toBe(false);
         expect(toastService.success).toHaveBeenCalledWith('PREMIUM_PAGE.BANNERS.TRIAL_STARTED_MESSAGE');
         expect(afterTrial).toHaveBeenCalledExactlyOnceWith('owner');

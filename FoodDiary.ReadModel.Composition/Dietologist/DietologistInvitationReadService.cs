@@ -12,7 +12,7 @@ using System.Linq.Expressions;
 
 namespace FoodDiary.ReadModel.Composition.Dietologist;
 
-internal sealed class DietologistInvitationReadService(ICompositionReadContext context) : IDietologistInvitationReadModelRepository {
+internal sealed partial class DietologistInvitationReadService(ICompositionReadContext context) : IDietologistInvitationReadModelRepository {
     internal static Expression<Func<DietologistInvitation, bool>> EligibleDelegatedClient(ICompositionReadContext context) =>
         invitation => invitation.Status == DietologistInvitationStatus.Accepted &&
             context.Users.AsNoTracking().Any(client => client.Id == invitation.ClientUserId &&
@@ -23,40 +23,59 @@ internal sealed class DietologistInvitationReadService(ICompositionReadContext c
     private Expression<Func<DietologistInvitation, bool>> EligibleDelegatedClient() => EligibleDelegatedClient(context);
 
     private IQueryable<DietologistInvitationReadModel> Project(IQueryable<DietologistInvitation> query) =>
+        InvitationRows(query).Select(row => row.Model);
+
+    private sealed class InvitationRow {
+        public required DietologistInvitationId Id { get; init; }
+        public required DateTime? AcceptedAtUtc { get; init; }
+        public required UserId ClientId { get; init; }
+        public required string? TimeZoneId { get; init; }
+        public required bool ShareMeals { get; init; }
+        public required DietologistInvitationReadModel Model { get; init; }
+    }
+
+    private IQueryable<InvitationRow> InvitationRows(IQueryable<DietologistInvitation> query) =>
         from invitation in query
         join client in context.Users.AsNoTracking() on invitation.ClientUserId equals client.Id
         join candidate in context.Users.AsNoTracking() on invitation.DietologistUserId equals (UserId?)candidate.Id into dietologists
         from dietologist in dietologists.DefaultIfEmpty()
         let clientProfileAvailable = client.IsActive && client.DeletedAt == null
-        select new DietologistInvitationReadModel(
-            invitation.Id.Value,
-            invitation.ClientUserId.Value,
-            invitation.DietologistUserId.HasValue ? invitation.DietologistUserId!.Value.Value : null,
-            invitation.DietologistEmail,
-            clientProfileAvailable ? client.Email : null,
-            clientProfileAvailable ? client.FirstName : null,
-            clientProfileAvailable ? client.LastName : null,
-            clientProfileAvailable ? client.ProfileImage : null,
-            client.NutritionProfile.BirthDate,
-            client.NutritionProfile.Gender,
-            client.NutritionProfile.HeightCm,
-            client.NutritionProfile.ActivityLevel,
-            dietologist == null ? null : dietologist.Email,
-            dietologist == null ? null : dietologist.FirstName,
-            dietologist == null ? null : dietologist.LastName,
-            invitation.Status,
-            new DietologistPermissionsReadModel(
-                invitation.ShareMeals,
-                invitation.ShareStatistics,
-                invitation.ShareWeight,
-                invitation.ShareWaist,
-                invitation.ShareGoals,
-                invitation.ShareHydration,
-                invitation.ShareProfile,
-                invitation.ShareFasting),
-            invitation.CreatedOnUtc,
-            invitation.ExpiresAtUtc,
-            invitation.AcceptedAtUtc);
+        select new InvitationRow {
+            Id = invitation.Id,
+            AcceptedAtUtc = invitation.AcceptedAtUtc,
+            ClientId = invitation.ClientUserId,
+            TimeZoneId = client.Preferences.TimeZoneId,
+            ShareMeals = invitation.ShareMeals,
+            Model = new DietologistInvitationReadModel(
+                invitation.Id.Value,
+                invitation.ClientUserId.Value,
+                invitation.DietologistUserId.HasValue ? invitation.DietologistUserId!.Value.Value : null,
+                invitation.DietologistEmail,
+                clientProfileAvailable ? client.Email : null,
+                clientProfileAvailable ? client.FirstName : null,
+                clientProfileAvailable ? client.LastName : null,
+                clientProfileAvailable ? client.ProfileImage : null,
+                client.NutritionProfile.BirthDate,
+                client.NutritionProfile.Gender,
+                client.NutritionProfile.HeightCm,
+                client.NutritionProfile.ActivityLevel,
+                dietologist == null ? null : dietologist.Email,
+                dietologist == null ? null : dietologist.FirstName,
+                dietologist == null ? null : dietologist.LastName,
+                invitation.Status,
+                new DietologistPermissionsReadModel(
+                    invitation.ShareMeals,
+                    invitation.ShareStatistics,
+                    invitation.ShareWeight,
+                    invitation.ShareWaist,
+                    invitation.ShareGoals,
+                    invitation.ShareHydration,
+                    invitation.ShareProfile,
+                    invitation.ShareFasting),
+                invitation.CreatedOnUtc,
+                invitation.ExpiresAtUtc,
+                invitation.AcceptedAtUtc),
+        };
 
     public async Task<DietologistInvitationReadModel?> GetByIdReadModelAsync(
         DietologistInvitationId id,
@@ -165,21 +184,6 @@ internal sealed class DietologistInvitationReadService(ICompositionReadContext c
             .Where(EligibleDelegatedClient())
             .Where(i => i.DietologistUserId == dietologistUserId)
             .OrderByDescending(i => i.AcceptedAtUtc))
-            .ToListAsync(cancellationToken);
-    }
-
-    public async Task<IReadOnlyList<DietologistInvitationReadModel>> GetActiveByDietologistPageReadModelsAsync(
-        UserId dietologistUserId,
-        int page,
-        int limit,
-        CancellationToken cancellationToken = default) {
-        return await Project(context.DietologistInvitations.AsNoTracking()
-            .Where(EligibleDelegatedClient())
-            .Where(i => i.DietologistUserId == dietologistUserId)
-            .OrderByDescending(i => i.AcceptedAtUtc)
-            .ThenBy(i => i.Id)
-            .Skip((page - 1) * limit)
-            .Take(limit))
             .ToListAsync(cancellationToken);
     }
 }

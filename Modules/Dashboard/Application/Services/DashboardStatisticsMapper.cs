@@ -45,7 +45,8 @@ internal static class DashboardStatisticsMapper {
                     goals.CarbTarget,
                     goals.FiberTarget,
                     HasMeals(response),
-                    day);
+                    day,
+                    response.HasIncompleteCaloriesOrMacros);
             })
             .ToList();
     }
@@ -63,7 +64,8 @@ internal static class DashboardStatisticsMapper {
             previousFrom,
             previousTo,
             [.. days.OrderBy(day => day.DateFrom).Select(day =>
-                new DashboardComparisonDayModel(LocalCalendar.DateAt(day.DateFrom, timeZone), day.TotalCalories, HasMeals(day)))],
+                new DashboardComparisonDayModel(
+                    LocalCalendar.DateAt(day.DateFrom, timeZone), day.TotalCalories, HasMeals(day), day.HasIncompleteCaloriesOrMacros))],
             recorded.Length > 0 ? recorded.Average(day => day.TotalProteins) : null,
             recorded.Length > 0 ? recorded.Average(day => day.TotalFats) : null,
             recorded.Length > 0 ? recorded.Average(day => day.TotalCarbs) : null,

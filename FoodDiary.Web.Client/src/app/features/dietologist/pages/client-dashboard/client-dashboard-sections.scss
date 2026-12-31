@@ -225,9 +225,25 @@ h2 {
     min-width: 0;
 }
 fd-client-latest-reply,
-fd-client-tasks-preview,
-fd-client-overview-extras {
+fd-client-tasks-preview {
     display: contents;
+}
+.overview fd-client-overview-extras {
+    grid-column: 1 / -1;
+
+    &:has(> :where(.extras:only-child:empty)) {
+        display: none;
+    }
+}
+@media (min-width: 961px) {
+    .overview.with-stats:has(fd-client-overview-extras > :where(fd-client-period-metrics, .extras:not(:empty))) {
+        grid-template-areas: 'summary reply' 'summary preview' 'summary metrics';
+        grid-template-rows: auto auto 1fr;
+
+        fd-client-overview-extras {
+            grid-area: metrics;
+        }
+    }
 }
 @media (max-width: 960px) {
     .overview,
@@ -272,7 +288,7 @@ fd-client-overview-extras {
         display: none;
     }
 }
-.extras:not(:empty) {
+.extras:not(:empty):not(:first-child) {
     margin-block-start: var(--fd-space-card-section-gap);
 }
 .insight {

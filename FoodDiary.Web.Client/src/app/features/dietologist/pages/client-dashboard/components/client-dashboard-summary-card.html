@@ -1,5 +1,5 @@
 <fd-ui-card [attr.aria-busy]="loading()">
-    <div class="summary fd-stack fd-justify-between fd-gap-card-section">
+    <div class="summary fd-stack fd-gap-card-section">
         <div class="fd-row fd-wrap fd-align-center fd-justify-between fd-gap-card-inline">
             <h2 class="fd-ui-card-title">{{ titleKey() | translate }}</h2>
             <fd-client-nutrition-period
@@ -28,6 +28,7 @@
             />
             @if (access().shareStatistics && snapshot()) {
                 <fd-client-nutrition-trend
+                    [clientId]="client().userId"
                     [days]="days()"
                     [comparison]="comparison()"
                     [goal]="calorieGoal()"

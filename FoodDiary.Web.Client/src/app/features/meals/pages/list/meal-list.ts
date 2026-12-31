@@ -66,9 +66,15 @@ import { AiMealCreateFacade } from '../../lib/ai/ai-meal-create.facade';
 import { calendarDay, diaryWeekStart, isDiaryHistory, shiftDay } from '../../lib/list/diary-calendar';
 import { injectDiaryRepeatSuggestion } from '../../lib/list/diary-repeat-suggestion';
 import { DiaryTasksFacade } from '../../lib/list/diary-tasks.facade';
-import { MealListFacade, type MealListStructuredFilters } from '../../lib/list/meal-list.facade';
+import { MealListFacade } from '../../lib/list/meal-list.facade';
 import { emptyMealFilters, mealFilterChips, removeMealFilter } from '../../lib/list/meal-list-filter-chips';
-import { type MealListQuery, mealListQueryKey, readMealListQuery, writeMealListQuery } from '../../lib/list/meal-list-query';
+import {
+    type MealListQuery,
+    mealListQueryKey,
+    type MealListStructuredFilters,
+    readMealListQuery,
+    writeMealListQuery,
+} from '../../lib/list/meal-list-query';
 import { MealListRouteStateFacade } from '../../lib/list/meal-list-route-state.facade';
 import { mealTypeForClock } from '../../lib/meal-date-input.utils';
 import type { MealRepeatDayDialogData, MealRepeatDayResult } from '../../lib/repeat-day/meal-repeat-day.types';

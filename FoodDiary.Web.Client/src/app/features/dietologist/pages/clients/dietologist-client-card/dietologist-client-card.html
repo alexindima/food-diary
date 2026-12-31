@@ -1,43 +1,97 @@
-@let itemView = item();
-@let title = itemView.title ?? ('ATTENTION.UNNAMED_CLIENT' | translate);
-
-<fd-ui-card class="dietologist-clients__card" fdUiActivate [attr.aria-label]="title" (fdUiActivated)="openClient()">
-    <div class="dietologist-clients__card-content fd-grid">
-        <div
-            class="dietologist-clients__avatar fd-inline-center"
-            [class.dietologist-clients__avatar--image]="!!itemView.client.profileImage"
-        >
-            @if (itemView.client.profileImage) {
-                <img width="64" height="64" [ngSrc]="itemView.client.profileImage" [alt]="title" />
-            } @else {
-                <span>{{ itemView.initials }}</span>
-            }
+@let row = item();
+@let client = row.client;
+@let name = row.title ?? ('ATTENTION.UNNAMED_CLIENT' | translate);
+<fd-ui-button class="back" variant="secondary" fill="text" icon="arrow_back" (click)="back.emit()">{{
+    'DIETOLOGIST.ROSTER.BACK' | translate
+}}</fd-ui-button>
+<fd-ui-card class="dietologist-clients__card" [attr.aria-label]="name">
+    <header class="identity fd-stack fd-gap-card-inline">
+        <img class="scene" src="assets/images/dietologist-client.svg" alt="" />
+        <h2 class="fd-ui-card-title">{{ name }}</h2>
+        @if (client.permissions.shareProfile) {
+            <div class="dietologist-clients__meta fd-row fd-wrap fd-gap-card-inline fd-ui-body-sm fd-ui-text-muted">
+                @for (chip of chips(); track $index) {
+                    <span class="dietologist-clients__chip">{{ chip }}</span>
+                }
+            </div>
+        }
+        <span class="fd-ui-caption fd-ui-text-muted" [hidden]="!client.email || name === client.email">{{ client.email }}</span>
+    </header>
+    <div class="segment fd-stack fd-gap-card-item">
+        @if (client.latestReply; as latest) {
+            <div class="fd-row fd-wrap fd-gap-card-inline">
+                <fd-ui-icon name="chat_bubble_outline" size="sm" />
+                <h3>{{ 'CLIENT_CARD.LATEST' | translate }}</h3>
+                <span class="dot" [hidden]="!row.unread" [attr.aria-label]="'CLIENT_CARD.UNREAD' | translate"></span>
+                <time class="fd-ui-caption fd-ui-text-muted">{{
+                    latest.lastClientReplyAtUtc | userDateTime: 'd MMM, HH:mm' : locale()
+                }}</time>
+            </div>
+            <div class="quote">{{ latest.lastClientReplyText }}</div>
+        } @else {
+            <span class="fd-ui-body-sm fd-ui-text-muted">{{
+                'DIETOLOGIST.CLIENTS.CONNECTED' | translate: { date: row.connectedDateLabel }
+            }}</span>
+        }
+        <div class="actions fd-row fd-wrap fd-justify-between fd-gap-card-item">
+            <fd-ui-button
+                size="sm"
+                variant="secondary"
+                fill="text"
+                icon="menu_book"
+                [hidden]="!client.permissions.shareMeals"
+                (click)="section.emit('diary')"
+                >{{ 'DIETOLOGIST.ROSTER.DIARY' | translate }}</fd-ui-button
+            >
+            <fd-ui-button
+                data-testid="write"
+                size="sm"
+                [hidden]="!row.canWrite"
+                [icon]="response() ? 'reply' : 'send'"
+                (click)="write.emit()"
+                >{{ (response() ? 'CLIENT_CARD.REPLY' : 'DIETOLOGIST.ROSTER.WRITE') | translate }}</fd-ui-button
+            >
         </div>
-        <div class="dietologist-clients__info fd-stack fd-gap-card-inline">
-            <span class="dietologist-clients__name fd-ui-action-text">{{ title }}</span>
-            <span class="dietologist-clients__email fd-ui-caption fd-ui-text-muted">{{ itemView.client.email }}</span>
-            @if (itemView.client.permissions.shareProfile) {
-                <div class="dietologist-clients__meta fd-row fd-wrap fd-gap-card-inline">
-                    @if (displayHeight(); as height) {
-                        <span class="dietologist-clients__chip fd-ui-pill fd-ui-pill--primary fd-ui-overline">
-                            {{ height }}
-                        </span>
-                    }
-                    @if (itemView.client.gender) {
-                        <span class="dietologist-clients__chip fd-ui-pill fd-ui-pill--primary fd-ui-overline">
-                            {{ genderTranslationKey() | translate }}
-                        </span>
-                    }
-                    @if (itemView.client.activityLevel) {
-                        <span class="dietologist-clients__chip fd-ui-pill fd-ui-pill--primary fd-ui-overline">
-                            {{ activityTranslationKey() | translate }}
-                        </span>
-                    }
-                </div>
-            }
-        </div>
-        <span class="dietologist-clients__date fd-ui-caption fd-ui-text-muted">
-            {{ 'DIETOLOGIST.CLIENTS.CONNECTED' | translate: { date: itemView.connectedDateLabel } }}
-        </span>
     </div>
+    <div class="segment" [hidden]="!row.alerts.length">
+        <h3 class="fd-row fd-gap-card-inline">
+            <fd-ui-icon name="notifications_none" size="sm" />{{ 'DIETOLOGIST.ROSTER.SHORT.signal' | translate }} · {{ row.alerts.length }}
+        </h3>
+        @for (alert of row.alerts; track alert.id) {
+            <!-- Structured detail rows expose a translated reason and keep the whole row keyboard accessible. -->
+            <button type="button" class="dietologist-clients__signal" [disabled]="busy()" (click)="signalSelected.emit(alert)">
+                <span class="marker"
+                    ><fd-ui-icon size="sm" [name]="alert.type === 'MaterialWeightChange' ? 'trending_up' : 'menu_book'"
+                /></span>
+                <span>{{ `DIETOLOGIST.ROSTER.REASONS.${alert.reason}` | translate }}</span>
+                <fd-ui-icon name="chevron_right" size="sm" />
+            </button>
+        }
+    </div>
+    @if (client.taskPreview?.[0]; as task) {
+        <div class="segment">
+            <h3 class="fd-row fd-gap-card-inline">
+                <fd-ui-icon name="assignment" size="sm" />{{
+                    (task.status === 'Completed' ? 'DIETOLOGIST.ROSTER.DONE' : 'DIETOLOGIST.ROSTER.TASK') | translate
+                }}
+            </h3>
+            <button type="button" class="task" (click)="section.emit('tasks')">
+                <span class="marker"><fd-ui-icon size="sm" [name]="task.status === 'Completed' ? 'check' : 'schedule'" /></span>
+                <span class="fd-stack fd-gap-card-inline"
+                    >{{ task.title }}
+                    <span
+                        class="fd-ui-caption fd-ui-text-muted"
+                        [class.overdue]="row.late"
+                        [hidden]="!task.dueDate || task.status !== 'Open'"
+                        >{{ (row.late ? 'DIETOLOGIST.ROSTER.LATE' : 'DIETOLOGIST.ROSTER.DUE') | translate }} ·
+                        {{ task.dueDate | calendarDate: 'mediumDate' : locale() }}</span
+                    >
+                </span>
+                <fd-ui-icon name="chevron_right" size="sm" />
+            </button>
+        </div>
+    }
+    <fd-ui-button data-testid="client-open" class="open" variant="secondary" (click)="openClient()"
+        >{{ 'DIETOLOGIST.ROSTER.OPEN' | translate }}<fd-ui-icon name="chevron_right" size="sm"
+    /></fd-ui-button>
 </fd-ui-card>

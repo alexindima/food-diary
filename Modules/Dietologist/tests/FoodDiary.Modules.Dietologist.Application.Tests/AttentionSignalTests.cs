@@ -68,8 +68,8 @@ public sealed class AttentionSignalTests {
         GetAttentionSignalsQueryHandler handler = CreateQueryHandler(
             CreateInvitationService(user.Id, client),
             CreateMetricsService(new AttentionSignalMetricsReadModel(
-                client.UserId, 2000, UtcNow.AddDays(-10),
-                [new(UtcNow.AddDays(-1), 1000), new(UtcNow.AddDays(-2), 1000)],
+                client.UserId, UtcNow.AddDays(-10),
+                [new(UtcNow.AddDays(-1), 1000, 2000), new(UtcNow.AddDays(-2), 1000, 2000)],
                 [new(UtcNow.AddDays(-8), 100), new(UtcNow, 90)])),
             userContext: CreateUserContext(user));
 
@@ -105,7 +105,7 @@ public sealed class AttentionSignalTests {
         GetAttentionSignalsQueryHandler handler = CreateQueryHandler(
             CreateInvitationService(user.Id, client),
             CreateMetricsService(new AttentionSignalMetricsReadModel(
-                client.UserId, 2000, UtcNow.AddDays(-3),
+                client.UserId, UtcNow.AddDays(-3),
                 [], [new(UtcNow.AddDays(-8), 100), new(UtcNow, 95)])),
             userContext: CreateUserContext(user));
 
@@ -133,7 +133,7 @@ public sealed class AttentionSignalTests {
             permissions: CreatePermissions(meals: true, statistics: false, weight: false));
         GetAttentionSignalsQueryHandler handler = CreateQueryHandler(
             CreateInvitationService(user.Id, client),
-            CreateMetricsService(new AttentionSignalMetricsReadModel(client.UserId, 2000, null, [], [])),
+            CreateMetricsService(new AttentionSignalMetricsReadModel(client.UserId, null, [], [])),
             userContext: CreateUserContext(user));
 
         Result<IReadOnlyList<AttentionSignalModel>> result = await handler.Handle(
@@ -184,7 +184,7 @@ public sealed class AttentionSignalTests {
             ]);
         GetAttentionSignalsQueryHandler handler = CreateQueryHandler(
             CreateInvitationService(user.Id, client),
-            CreateMetricsService(new AttentionSignalMetricsReadModel(client.UserId, 2000, null, [], [])),
+            CreateMetricsService(new AttentionSignalMetricsReadModel(client.UserId, null, [], [])),
             audits,
             CreateUserContext(user));
 
@@ -197,7 +197,7 @@ public sealed class AttentionSignalTests {
         await audits.Received(1).GetLatestForTargetsAsync(
             user.Id.Value,
             "AttentionSignal",
-            Arg.Is<IReadOnlyList<string>>(ids => ids.Count == 1 && ids[0] == signalId),
+            Arg.Is<IReadOnlyList<string>>(ids => ids.Count == 3 && ids.Contains(signalId)),
             Arg.Any<CancellationToken>());
     }
 
@@ -221,8 +221,8 @@ public sealed class AttentionSignalTests {
         GetAttentionSignalsQueryHandler handler = CreateQueryHandler(
             CreateInvitationService(user.Id, first, second),
             CreateMetricsService(
-                new AttentionSignalMetricsReadModel(first.UserId, 2000, null, [], []),
-                new AttentionSignalMetricsReadModel(second.UserId, 2000, null, [], [])),
+                new AttentionSignalMetricsReadModel(first.UserId, null, [], []),
+                new AttentionSignalMetricsReadModel(second.UserId, null, [], [])),
             audits,
             CreateUserContext(user));
 
@@ -233,11 +233,90 @@ public sealed class AttentionSignalTests {
         await audits.Received(1).GetLatestForTargetsAsync(
             user.Id.Value,
             "AttentionSignal",
-            Arg.Is<IReadOnlyList<string>>(ids => ids.Count == 2 && ids[0] == firstId && ids[1] == secondId),
+            Arg.Is<IReadOnlyList<string>>(ids => ids.Count == 6 && ids.Contains(firstId) && ids.Contains(secondId)),
             cancellation.Token);
 
         static AuditEntryReadModel Acknowledged(Guid actor, Guid client, string targetType, string? id) =>
             new(Guid.NewGuid(), actor, client, "dietologist.attention.acknowledged", targetType, id, null, UtcNow);
+    }
+
+    [Fact]
+    public async Task GetAttentionSignals_DecimalWeightChangeAtTheThresholdIsIncluded() {
+        var user = User.Create("dietologist@example.com", "hash");
+        ClientSummaryModel client = CreateClient(UtcNow.AddDays(-20), permissions: CreatePermissions(false, false, true));
+        GetAttentionSignalsQueryHandler handler = CreateQueryHandler(
+            CreateInvitationService(user.Id, client),
+            CreateMetricsService(new AttentionSignalMetricsReadModel(client.UserId, null, [], [
+                new(UtcNow.AddDays(-7), 70), new(UtcNow, 72.1)])), userContext: CreateUserContext(user));
+
+        AttentionSignalModel signal = Assert.Single(ResultAssert.Success(await handler.Handle(
+            CreateQuery(user.Id.Value) with { WeightChangePercent = 3 }, CancellationToken.None)));
+
+        Assert.Equal("MaterialWeightChange", signal.Type);
+        Assert.Equal("Medium", signal.Severity);
+    }
+
+    [Fact]
+    public async Task GetAttentionSignals_PartialOrUntargetedDaysDoNotImplyADeviation() {
+        var user = User.Create("dietologist@example.com", "hash");
+        ClientSummaryModel partial = CreateClient(UtcNow.AddDays(-20));
+        ClientSummaryModel noTarget = CreateClient(UtcNow.AddDays(-20));
+        ClientSummaryModel changed = CreateClient(UtcNow.AddDays(-20));
+        ClientSummaryModel hidden = CreateClient(UtcNow.AddDays(-20), permissions: CreatePermissions(false, false, false));
+        IAttentionSignalMetricsReadService metrics = CreateMetricsService(
+            new AttentionSignalMetricsReadModel(partial.UserId, UtcNow, [
+                new(UtcNow.AddDays(-1), 800, 2000, IsComplete: false), new(UtcNow.AddDays(-2), 900, 1800)], []),
+            new AttentionSignalMetricsReadModel(noTarget.UserId, UtcNow, [
+                new(UtcNow.AddDays(-1), 800, null), new(UtcNow.AddDays(-2), 900, 1800)], []),
+            new AttentionSignalMetricsReadModel(changed.UserId, UtcNow, [
+                new(UtcNow.AddDays(-1), 1500, 2000), new(UtcNow.AddDays(-2), 1000, 1000)], []));
+        GetAttentionSignalsQueryHandler handler = CreateQueryHandler(
+            CreateInvitationService(user.Id, partial, noTarget, changed, hidden), metrics, userContext: CreateUserContext(user));
+
+        Assert.Empty(ResultAssert.Success(await handler.Handle(CreateQuery(user.Id.Value), CancellationToken.None)));
+        await metrics.Received(1).GetAsync(Arg.Is<IReadOnlyCollection<AttentionSignalScope>>(scopes =>
+            scopes.Count == 3 && scopes.All(scope => scope.UserId.Value != hidden.UserId)), UtcNow, 14, CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task GetAttentionSignals_SnoozeFollowsNewMeasurementsButNeverANewInvitation() {
+        var user = User.Create("dietologist@example.com", "hash");
+        ClientSummaryModel client = CreateClient(UtcNow.AddDays(-5));
+        IAuditEntryReadService audits = Substitute.For<IAuditEntryReadService>();
+        string key = $"MaterialWeightChange:{client.InvitationId:N}";
+        audits.GetLatestForTargetsAsync(user.Id.Value, "AttentionSignal", Arg.Any<IReadOnlyList<string>>(), CancellationToken.None)
+            .Returns([new AuditEntryReadModel(Guid.NewGuid(), user.Id.Value, client.UserId, "dietologist.attention.snoozed",
+                "AttentionSignal", key, UtcNow.AddDays(6).ToString("O", CultureInfo.InvariantCulture), UtcNow.AddDays(-1))]);
+        IAttentionSignalMetricsReadService metrics = CreateMetricsService(
+            new AttentionSignalMetricsReadModel(client.UserId, UtcNow, [], [new(UtcNow.AddDays(-3), 100), new(UtcNow, 91)]));
+        GetAttentionSignalsQueryHandler original = CreateQueryHandler(
+            CreateInvitationService(user.Id, client), metrics, audits, CreateUserContext(user));
+        GetAttentionSignalsQueryHandler reconnected = CreateQueryHandler(
+            CreateInvitationService(user.Id, client with { InvitationId = Guid.NewGuid() }), metrics, audits, CreateUserContext(user));
+
+        Assert.Empty(ResultAssert.Success(await original.Handle(CreateQuery(user.Id.Value), CancellationToken.None)));
+        AttentionSignalModel signal = Assert.Single(ResultAssert.Success(await reconnected.Handle(
+            CreateQuery(user.Id.Value), CancellationToken.None)));
+        Assert.Equal("MaterialWeightChange", signal.Type);
+    }
+
+    [Fact]
+    public async Task SetAttentionSignalState_RejectsOtherInvitationsAndUnsharedMetricsUnderLock() {
+        var user = User.Create("dietologist@example.com", "hash");
+        var clientId = UserId.New();
+        IDietologistInvitationReadModelRepository active = CreateActiveInvitationRepository(user.Id, clientId, shareWeight: false);
+        IDietologistInvitationCreationRepository locks = Substitute.For<IDietologistInvitationCreationRepository>();
+        IAuditEntryWriter writer = Substitute.For<IAuditEntryWriter>();
+        var handler = new SetAttentionSignalStateCommandHandler(locks, active, writer, CreateUserContext(user), new FixedTimeProvider(UtcNow));
+        var command = new SetAttentionSignalStateCommand(user.Id.Value, clientId.Value,
+            $"MaterialWeightChange:{clientId.Value:N}:20260725", "Acknowledge", null);
+        Result denied = await handler.Handle(command, CancellationToken.None);
+        Result stale = await handler.Handle(command with { SignalId = $"DiaryInactivity:{Guid.NewGuid():N}:20260725" }, CancellationToken.None);
+
+        ResultAssert.Failure(denied, DietologistErrors.PermissionDenied.Code);
+        ResultAssert.Failure(stale, DietologistErrors.PermissionDenied.Code);
+        await locks.Received(2).LockClientAsync(clientId, CancellationToken.None);
+        Assert.Empty(writer.ReceivedCalls());
     }
 
     [Fact]
@@ -249,7 +328,7 @@ public sealed class AttentionSignalTests {
         GetAttentionSignalsQueryHandler handler = CreateQueryHandler(
             CreateInvitationService(user.Id, first, second),
             CreateMetricsService(new AttentionSignalMetricsReadModel(
-                second.UserId, 0, null, [new(UtcNow, 100)], [new(UtcNow, 0)])),
+                second.UserId, null, [new(UtcNow, 100, 0)], [new(UtcNow, 0)])),
             audits,
             userContext: CreateUserContext(user));
 
@@ -275,11 +354,11 @@ public sealed class AttentionSignalTests {
             CreateInvitationService(user.Id, first, second),
             CreateMetricsService(
                 new AttentionSignalMetricsReadModel(
-                    first.UserId, 2000, null,
-                    [new(UtcNow, 1000)], [new(UtcNow.AddDays(-1), 100), new(UtcNow, 99)]),
+                    first.UserId, null,
+                    [new(UtcNow, 1000, 2000)], [new(UtcNow.AddDays(-1), 100), new(UtcNow, 99)]),
                 new AttentionSignalMetricsReadModel(
-                    second.UserId, 2000, null,
-                    [new(UtcNow, 2000), new(UtcNow.AddDays(-1), 1000)], [])),
+                    second.UserId, null,
+                    [new(UtcNow, 2000, 2000), new(UtcNow.AddDays(-1), 1000, 2000)], [])),
             userContext: CreateUserContext(user));
 
         Result<IReadOnlyList<AttentionSignalModel>> result = await handler.Handle(
@@ -299,13 +378,13 @@ public sealed class AttentionSignalTests {
         var clientId = UserId.New();
         IAuditEntryWriter writer = Substitute.For<IAuditEntryWriter>();
         var handler = new SetAttentionSignalStateCommandHandler(
+            Substitute.For<IDietologistInvitationCreationRepository>(),
             CreateActiveInvitationRepository(user.Id, clientId),
             writer,
-            CreateUserContext(user),
-            new FixedTimeProvider(UtcNow));
+            CreateUserContext(user), new FixedTimeProvider(UtcNow));
 
         Result result = await handler.Handle(
-            new SetAttentionSignalStateCommand(user.Id.Value, clientId.Value, "signal", "Acknowledge", suppliedUntilUtc),
+            new SetAttentionSignalStateCommand(user.Id.Value, clientId.Value, $"DiaryInactivity:{clientId.Value:N}:20260725", "Acknowledge", suppliedUntilUtc),
             CancellationToken.None);
 
         ResultAssert.Success(result);
@@ -314,8 +393,7 @@ public sealed class AttentionSignalTests {
             clientId.Value,
             "dietologist.attention.acknowledged",
             "AttentionSignal",
-            "signal",
-            suppliedUntilUtc?.ToString("O", CultureInfo.InvariantCulture),
+            $"DiaryInactivity:{clientId.Value:N}:20260725", suppliedUntilUtc?.ToString("O", CultureInfo.InvariantCulture),
             Arg.Any<CancellationToken>());
     }
 
@@ -325,14 +403,14 @@ public sealed class AttentionSignalTests {
         var clientId = UserId.New();
         IAuditEntryWriter writer = Substitute.For<IAuditEntryWriter>();
         var handler = new SetAttentionSignalStateCommandHandler(
+            Substitute.For<IDietologistInvitationCreationRepository>(),
             CreateActiveInvitationRepository(user.Id, clientId),
             writer,
-            CreateUserContext(user),
-            new FixedTimeProvider(UtcNow));
+            CreateUserContext(user), new FixedTimeProvider(UtcNow));
         DateTime localEnd = new(2026, 7, 26, 16, 0, 0, DateTimeKind.Local);
 
         Result result = await handler.Handle(
-            new SetAttentionSignalStateCommand(user.Id.Value, clientId.Value, "signal", "snooze", localEnd),
+            new SetAttentionSignalStateCommand(user.Id.Value, clientId.Value, $"DiaryInactivity:{clientId.Value:N}:20260725", "snooze", localEnd),
             CancellationToken.None);
 
         ResultAssert.Success(result);
@@ -341,8 +419,7 @@ public sealed class AttentionSignalTests {
             clientId.Value,
             "dietologist.attention.snoozed",
             "AttentionSignal",
-            "signal",
-            localEnd.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture),
+            $"DiaryInactivity:{clientId.Value:N}", localEnd.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture),
             Arg.Any<CancellationToken>());
     }
 
@@ -351,10 +428,10 @@ public sealed class AttentionSignalTests {
         var user = User.Create("dietologist@example.com", "hash");
         IAuditEntryWriter writer = Substitute.For<IAuditEntryWriter>();
         var handler = new SetAttentionSignalStateCommandHandler(
+            Substitute.For<IDietologistInvitationCreationRepository>(),
             Substitute.For<IDietologistInvitationReadModelRepository>(),
             writer,
-            CreateUserContext(user),
-            new FixedTimeProvider(UtcNow));
+            CreateUserContext(user), new FixedTimeProvider(UtcNow));
 
         Result emptyClient = await handler.Handle(
             new SetAttentionSignalStateCommand(user.Id.Value, Guid.Empty, "signal", "Acknowledge", null),
@@ -365,10 +442,10 @@ public sealed class AttentionSignalTests {
         var activeClient = UserId.New();
         IDietologistInvitationReadModelRepository active = CreateActiveInvitationRepository(user.Id, activeClient);
         var pastHandler = new SetAttentionSignalStateCommandHandler(
+            Substitute.For<IDietologistInvitationCreationRepository>(),
             active,
             writer,
-            CreateUserContext(user),
-            new FixedTimeProvider(UtcNow));
+            CreateUserContext(user), new FixedTimeProvider(UtcNow));
         Result past = await pastHandler.Handle(
             new SetAttentionSignalStateCommand(user.Id.Value, activeClient.Value, "signal", "Snooze", UtcNow),
             CancellationToken.None);
@@ -388,10 +465,10 @@ public sealed class AttentionSignalTests {
         var clientId = UserId.New();
         IAuditEntryWriter writer = Substitute.For<IAuditEntryWriter>();
         var handler = new SetAttentionSignalStateCommandHandler(
+            Substitute.For<IDietologistInvitationCreationRepository>(),
             CreateActiveInvitationRepository(user.Id, clientId),
             writer,
-            CreateUserContext(user),
-            new FixedTimeProvider(UtcNow));
+            CreateUserContext(user), new FixedTimeProvider(UtcNow));
 
         Result result = await handler.Handle(
             new SetAttentionSignalStateCommand(user.Id.Value, clientId.Value, "signal", action, null),
@@ -407,6 +484,7 @@ public sealed class AttentionSignalTests {
         userContext.EnsureCanAccessAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>())
             .Returns(AuthenticationErrors.InvalidToken);
         var handler = new SetAttentionSignalStateCommandHandler(
+            Substitute.For<IDietologistInvitationCreationRepository>(),
             Substitute.For<IDietologistInvitationReadModelRepository>(),
             Substitute.For<IAuditEntryWriter>(),
             userContext,
@@ -460,22 +538,20 @@ public sealed class AttentionSignalTests {
             invitations,
             new AttentionSignalReader(metrics ?? CreateMetricsService(), audits),
             userContext ?? Substitute.For<IUserContextService>(),
-            new FixedTimeProvider(UtcNow));
+            new FixedTimeProvider(UtcNow), new CommentReadSnapshot());
     }
 
     private static IAttentionSignalMetricsReadService CreateMetricsService(params AttentionSignalMetricsReadModel[] metrics) {
         IAttentionSignalMetricsReadService service = Substitute.For<IAttentionSignalMetricsReadService>();
         service.GetAsync(
-                Arg.Any<IReadOnlyCollection<UserId>>(),
-                Arg.Any<DateTime>(),
-                Arg.Any<DateTime>(),
+                Arg.Any<IReadOnlyCollection<AttentionSignalScope>>(), Arg.Any<DateTime>(), Arg.Any<int>(),
                 Arg.Any<CancellationToken>())
             .Returns((IReadOnlyList<AttentionSignalMetricsReadModel>)metrics);
         return service;
     }
 
     private static string InactivityId(ClientSummaryModel client) =>
-        string.Create(CultureInfo.InvariantCulture, $"DiaryInactivity:{client.UserId:N}:{client.AcceptedAtUtc:yyyyMMdd}");
+        string.Create(CultureInfo.InvariantCulture, $"DiaryInactivity:{client.InvitationId:N}:{client.AcceptedAtUtc:yyyyMMdd}");
 
     private static GetAttentionSignalsQuery CreateQuery(Guid userId) =>
         new(userId, 3, 25, 2, 5, 14);
@@ -500,14 +576,14 @@ public sealed class AttentionSignalTests {
 
     private static IDietologistInvitationReadModelRepository CreateActiveInvitationRepository(
         UserId dietologistId,
-        UserId clientId) {
+        UserId clientId, bool shareWeight = true) {
         IDietologistInvitationReadModelRepository repository = Substitute.For<IDietologistInvitationReadModelRepository>();
         repository.GetActiveByClientAndDietologistReadModelAsync(
                 clientId,
                 dietologistId,
                 Arg.Any<CancellationToken>())
             .Returns(new DietologistInvitationReadModel(
-                Guid.NewGuid(),
+                clientId.Value,
                 clientId.Value,
                 dietologistId.Value,
                 "dietologist@example.com",
@@ -523,7 +599,7 @@ public sealed class AttentionSignalTests {
                 null,
                 null,
                 DietologistInvitationStatus.Accepted,
-                new DietologistPermissionsReadModel(true, true, true, true, true, true, true, true),
+                new DietologistPermissionsReadModel(true, true, shareWeight, true, true, true, true, true),
                 UtcNow.AddDays(-10),
                 UtcNow.AddDays(10),
                 UtcNow.AddDays(-9)));
@@ -560,8 +636,8 @@ public sealed class AttentionSignalTests {
         GetAttentionSignalsQueryHandler handler = CreateQueryHandler(
             CreateInvitationService(user.Id, client),
             CreateMetricsService(new AttentionSignalMetricsReadModel(
-                client.UserId, 2000, null,
-                [new(UtcNow.AddDays(-1), 1000), new(UtcNow.AddDays(-2), 1000)], [])),
+                client.UserId, null,
+                [new(UtcNow.AddDays(-1), 1000, 2000), new(UtcNow.AddDays(-2), 1000, 2000)], [])),
             userContext: CreateUserContext(user));
 
         Result<IReadOnlyList<AttentionSignalModel>> result = await handler.Handle(CreateQuery(user.Id.Value), CancellationToken.None);

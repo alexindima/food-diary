@@ -19,6 +19,7 @@ export interface DailyCaloriesHttpResponse {
     fats?: number;
     fiber?: number;
     fiberGoal?: number | null;
+    hasIncompleteCaloriesOrMacros?: boolean;
     hasMeals?: boolean;
     proteinGoal?: number | null;
     proteins?: number;

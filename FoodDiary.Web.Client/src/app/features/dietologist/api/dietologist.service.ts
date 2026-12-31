@@ -250,11 +250,21 @@ export class DietologistService {
         return this.sdk.client.deleteDietologistRecommendationTemplatesByTemplateId({ version: this.sdk.version, templateId });
     }
 
-    public bulkCreateRecommendations(clientUserIds: UserId[], text: string, idempotencyKey: string): Observable<BulkRecommendationResult> {
+    public bulkCreateRecommendations(
+        clientUserIds: UserId[],
+        text: string,
+        idempotencyKey: string,
+        expectedInvitationIds?: DietologistInvitationId[],
+    ): Observable<BulkRecommendationResult> {
         return this.sdk.client
             .postDietologistRecommendationsBulk({
                 version: this.sdk.version,
-                bulkCreateRecommendationsHttpRequest: { clientUserIds, text, idempotencyKey },
+                bulkCreateRecommendationsHttpRequest: {
+                    clientUserIds,
+                    text,
+                    idempotencyKey,
+                    ...(expectedInvitationIds !== undefined ? { expectedInvitationIds } : {}),
+                },
             })
             .pipe(map(bulkRecommendationsFromSdk));
     }

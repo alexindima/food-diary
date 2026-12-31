@@ -6,13 +6,13 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2158,
+    "candidateFields": 2170,
     "credential": 203,
     "identity": 241,
-    "health": 1041,
+    "health": 1053,
     "financial": 222,
     "privateContent": 451,
-    "boundaryFiles": 286,
+    "boundaryFiles": 288,
     "potentialLoggingLeads": 8,
     "externalTransferLeads": 4
   },
@@ -3179,14 +3179,21 @@
       "name": "Calories",
       "type": "double",
       "path": "FoodDiary.ReadModel.Composition/Dietologist/AttentionSignalMetricsReadService.cs",
-      "line": 89
+      "line": 113
     },
     {
       "category": "health",
-      "name": "WeightKg",
-      "type": "double",
+      "name": "FirstWeightDate",
+      "type": "DateTime",
       "path": "FoodDiary.ReadModel.Composition/Dietologist/AttentionSignalMetricsReadService.cs",
-      "line": 91
+      "line": 125
+    },
+    {
+      "category": "health",
+      "name": "Weights",
+      "type": "List<AttentionSignalWeightPointReadModel>",
+      "path": "FoodDiary.ReadModel.Composition/Dietologist/AttentionSignalMetricsReadService.cs",
+      "line": 132
     },
     {
       "category": "health",
@@ -4863,6 +4870,41 @@
     },
     {
       "category": "health",
+      "name": "Calories",
+      "type": "double",
+      "path": "Modules/Dashboard/Contracts/Models/DashboardComparisonDayModel.cs",
+      "line": 5
+    },
+    {
+      "category": "health",
+      "name": "Weight",
+      "type": "DashboardPeriodMetricModel?",
+      "path": "Modules/Dashboard/Contracts/Models/DashboardPeriodMetricsModel.cs",
+      "line": 4
+    },
+    {
+      "category": "health",
+      "name": "Waist",
+      "type": "DashboardPeriodMetricModel?",
+      "path": "Modules/Dashboard/Contracts/Models/DashboardPeriodMetricsModel.cs",
+      "line": 5
+    },
+    {
+      "category": "health",
+      "name": "Hydration",
+      "type": "DashboardPeriodMetricModel?",
+      "path": "Modules/Dashboard/Contracts/Models/DashboardPeriodMetricsModel.cs",
+      "line": 6
+    },
+    {
+      "category": "health",
+      "name": "Fasting",
+      "type": "DashboardPeriodMetricModel?",
+      "path": "Modules/Dashboard/Contracts/Models/DashboardPeriodMetricsModel.cs",
+      "line": 7
+    },
+    {
+      "category": "health",
       "name": "WeeklyCalories",
       "type": "IReadOnlyList<DailyCaloriesModel>",
       "path": "Modules/Dashboard/Contracts/Models/DashboardSnapshotModel.cs",
@@ -4982,73 +5024,108 @@
     },
     {
       "category": "health",
+      "name": "Calories",
+      "type": "double",
+      "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardComparisonDayHttpResponse.cs",
+      "line": 5
+    },
+    {
+      "category": "health",
+      "name": "Weight",
+      "type": "DashboardPeriodMetricHttpResponse?",
+      "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardPeriodMetricsHttpResponse.cs",
+      "line": 4
+    },
+    {
+      "category": "health",
+      "name": "Waist",
+      "type": "DashboardPeriodMetricHttpResponse?",
+      "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardPeriodMetricsHttpResponse.cs",
+      "line": 5
+    },
+    {
+      "category": "health",
+      "name": "Hydration",
+      "type": "DashboardPeriodMetricHttpResponse?",
+      "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardPeriodMetricsHttpResponse.cs",
+      "line": 6
+    },
+    {
+      "category": "health",
+      "name": "Fasting",
+      "type": "DashboardPeriodMetricHttpResponse?",
+      "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardPeriodMetricsHttpResponse.cs",
+      "line": 7
+    },
+    {
+      "category": "health",
       "name": "WeeklyCalories",
       "type": "IReadOnlyList<DailyCaloriesHttpResponse>",
       "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardSnapshotHttpResponse.cs",
-      "line": 17
+      "line": 18
     },
     {
       "category": "health",
       "name": "Weight",
       "type": "DashboardWeightHttpResponse",
       "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardSnapshotHttpResponse.cs",
-      "line": 18
+      "line": 19
     },
     {
       "category": "health",
       "name": "Waist",
       "type": "DashboardWaistHttpResponse",
       "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardSnapshotHttpResponse.cs",
-      "line": 19
+      "line": 20
     },
     {
       "category": "health",
       "name": "Hydration",
       "type": "HydrationDailyHttpResponse?",
       "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardSnapshotHttpResponse.cs",
-      "line": 21
+      "line": 22
     },
     {
       "category": "health",
       "name": "CurrentFastingSession",
       "type": "FastingSessionHttpResponse?",
       "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardSnapshotHttpResponse.cs",
-      "line": 23
+      "line": 24
     },
     {
       "category": "health",
       "name": "WeightTrend",
       "type": "IReadOnlyList<WeightEntrySummaryHttpResponse>?",
       "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardSnapshotHttpResponse.cs",
-      "line": 24
+      "line": 25
     },
     {
       "category": "health",
       "name": "WaistTrend",
       "type": "IReadOnlyList<WaistEntrySummaryHttpResponse>?",
       "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardSnapshotHttpResponse.cs",
-      "line": 25
+      "line": 26
     },
     {
       "category": "health",
       "name": "TdeeInsight",
       "type": "TdeeInsightHttpResponse?",
       "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardSnapshotHttpResponse.cs",
-      "line": 28
+      "line": 29
     },
     {
       "category": "health",
       "name": "CurrentCycle",
       "type": "CycleHttpResponse?",
       "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardSnapshotHttpResponse.cs",
-      "line": 29
+      "line": 30
     },
     {
       "category": "health",
       "name": "HydrationHistory",
       "type": "DashboardHydrationHistoryHttpResponse?",
       "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardSnapshotHttpResponse.cs",
-      "line": 31
+      "line": 32
     },
     {
       "category": "health",
@@ -5090,14 +5167,28 @@
       "name": "DailyCalories",
       "type": "IReadOnlyList<AttentionSignalDailyCaloriesReadModel>",
       "path": "Modules/Dietologist/Application.Abstractions/Models/AttentionSignalMetricsReadModel.cs",
-      "line": 7
+      "line": 6
     },
     {
       "category": "health",
       "name": "WeightPoints",
       "type": "IReadOnlyList<AttentionSignalWeightPointReadModel>",
       "path": "Modules/Dietologist/Application.Abstractions/Models/AttentionSignalMetricsReadModel.cs",
-      "line": 8
+      "line": 7
+    },
+    {
+      "category": "health",
+      "name": "Calories",
+      "type": "bool",
+      "path": "Modules/Dietologist/Application.Abstractions/Models/AttentionSignalScope.cs",
+      "line": 5
+    },
+    {
+      "category": "health",
+      "name": "Weight",
+      "type": "bool",
+      "path": "Modules/Dietologist/Application.Abstractions/Models/AttentionSignalScope.cs",
+      "line": 5
     },
     {
       "category": "health",
@@ -5161,13 +5252,6 @@
       "type": "ActivityLevel?",
       "path": "Modules/Dietologist/Application.Abstractions/Models/DietologistInvitationReadModel.cs",
       "line": 19
-    },
-    {
-      "category": "health",
-      "name": "WeightChangePercent",
-      "type": "double",
-      "path": "Modules/Dietologist/Application/AttentionSignals/Queries/GetAttentionSignals/GetAttentionSignalsQuery.cs",
-      "line": 12
     },
     {
       "category": "health",
@@ -15858,6 +15942,20 @@
         "health"
       ],
       "fieldCount": 1
+    },
+    {
+      "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardComparisonDayHttpResponse.cs",
+      "categories": [
+        "health"
+      ],
+      "fieldCount": 1
+    },
+    {
+      "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardPeriodMetricsHttpResponse.cs",
+      "categories": [
+        "health"
+      ],
+      "fieldCount": 4
     },
     {
       "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardSnapshotHttpResponse.cs",

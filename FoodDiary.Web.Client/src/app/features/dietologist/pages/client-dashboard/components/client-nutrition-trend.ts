@@ -4,7 +4,12 @@ import { type FdUiBarChartCategory, FdUiButtonComponent, FdUiIconComponent, FdUi
 
 import { CalendarDatePipe } from '../../../../../shared/i18n/calendar-date.pipe';
 import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
-import { calorieAverage, type ClientNutritionComparison, recordedCalories } from '../client-dashboard-lib/client-nutrition-comparison';
+import {
+    calorieAverage,
+    type ClientNutritionComparison,
+    incompleteNutrition,
+    recordedCalories,
+} from '../client-dashboard-lib/client-nutrition-comparison';
 import { type ClientNutritionDay, nutritionWeek, WEEK_LENGTH } from '../client-dashboard-lib/client-nutrition-days';
 import { ClientNutritionAveragesComponent } from './client-nutrition-averages';
 import { ClientNutritionWeekComponent } from './client-nutrition-week';
@@ -31,14 +36,19 @@ export class ClientNutritionTrendComponent {
     public readonly days = input.required<readonly ClientNutritionDay[]>();
     public readonly comparison = input<ClientNutritionComparison | null>(null);
     public readonly selectedDay = input.required<string>();
+    public readonly clientId = input('');
     public readonly goal = input<number | null>(null);
     public readonly shareGoals = input(false);
     public readonly canOpen = input(false);
     public readonly daySelected = output<string>();
     protected readonly formatter = computed(() => new Intl.NumberFormat(this.locale(), { maximumFractionDigits: 0 }));
-    protected readonly active = linkedSignal(() => {
-        const days = this.days();
-        return days.find(day => day.key === this.selectedDay())?.key ?? days.at(-1)?.key ?? '';
+    // Refreshes replace the points, but only a navigation change should reset the selected week.
+    private readonly firstDay = computed(() => this.days()[0]?.key);
+    private readonly lastDay = computed(() => this.days().at(-1)?.key);
+    private readonly requestedDay = computed(() => this.days().find(day => day.key === this.selectedDay())?.key ?? this.lastDay() ?? '');
+    protected readonly active = linkedSignal({
+        source: () => [this.clientId(), this.firstDay(), this.lastDay(), this.requestedDay()],
+        computation: (): string => this.requestedDay(),
     });
     protected readonly week = computed(() => nutritionWeek(this.days(), this.active()));
     protected readonly pageable = computed(() => this.days().length > WEEK_LENGTH);
@@ -56,6 +66,7 @@ export class ClientNutritionTrendComponent {
             ? this.week().days.map(day => recordedCalories(comparison.byDay.get(day.key)))
             : null;
     });
+    protected readonly incomplete = computed(() => this.comparison()?.incomplete ?? this.average().incomplete);
     protected readonly readout = computed(() => {
         const comparison = this.comparison();
         const current = this.week().days.find(day => day.key === this.active());
@@ -70,7 +81,7 @@ export class ClientNutritionTrendComponent {
             const calories = recordedCalories(day);
             return {
                 key: day.key,
-                value: calories === null ? missing : `${number.format(calories)} ${unit}`,
+                value: calories === null ? missing : `${number.format(calories)} ${unit}${incompleteNutrition(day) ? '*' : ''}`,
             };
         });
     });
@@ -101,7 +112,8 @@ export class ClientNutritionTrendComponent {
         const describe = (day: ClientNutritionDay): string => {
             const value = recordedCalories(day);
             const date = comparison?.includeYear === true ? `${day.label} ${day.key.split('-')[0]}` : day.label;
-            return `${date}, ${value === null ? empty : `${number.format(value)} ${unit}`}`;
+            const warning = incompleteNutrition(day) ? `, ${this.translate.instant('DIETOLOGIST_NUTRITION.INCOMPLETE_DAY')}` : '';
+            return `${date}, ${value === null ? empty : `${number.format(value)} ${unit}`}${warning}`;
         };
         return this.week().days.map(day => {
             const value = recordedCalories(day);

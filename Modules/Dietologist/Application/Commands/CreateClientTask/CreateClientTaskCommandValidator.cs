@@ -8,7 +8,7 @@ public sealed class CreateClientTaskCommandValidator : AbstractValidator<CreateC
         RuleFor(command => command.RecommendationId).NotEqual(Guid.Empty);
         RuleFor(command => command.Title).NotEmpty().MaximumLength(200);
         RuleFor(command => command.MealType)
-            .Must(static (command, _) => command.HasValidMealRequirement())
+            .Must(static (command, _, _) => command.TryGetMealRequirement(out _))
             .WithMessage("A meal task requires a valid meal type and a local due date.");
         RuleFor(command => command.Details).MaximumLength(2000);
         RuleFor(command => command.DueAtUtc)

@@ -537,7 +537,14 @@ export class ClientDashboardComponent {
         return date === null ? '' : new Intl.DateTimeFormat(this.locale(), { day: 'numeric', month: 'short' }).format(date);
     });
     protected readonly panel = signal<'task' | 'write' | 'period' | 'more'>('more');
-    protected readonly tab = signal<ClientTab>('overview');
+    private readonly diaryShared = computed(() => this.client()?.permissions.shareMeals === true);
+    protected readonly tab = linkedSignal<boolean, ClientTab>({
+        source: this.diaryShared,
+        computation: (shared, previous) => {
+            const selected = previous?.value ?? 'overview';
+            return !shared && selected === 'diary' ? 'overview' : selected;
+        },
+    });
     protected readonly selectedDay = signal('');
     protected readonly selectedMealId = signal<string | null>(null);
     protected readonly linkedMeal = signal<MealId | null>(null);
@@ -556,7 +563,9 @@ export class ClientDashboardComponent {
     protected readonly taskCount = signal({ open: 0, done: 0 });
     protected readonly tabs = computed(() => {
         this.locale();
-        const entries: ClientTab[] = ['overview', 'diary', 'tasks', 'recommendations'];
+        const entries: ClientTab[] = this.diaryShared()
+            ? ['overview', 'diary', 'tasks', 'recommendations']
+            : ['overview', 'tasks', 'recommendations'];
         const icons = { overview: 'dashboard', diary: 'menu_book', tasks: 'assignment', recommendations: 'chat_bubble_outline' };
         return entries.map(value => ({
             value,
@@ -678,16 +687,16 @@ export class ClientDashboardComponent {
         this.activeDialog = null;
     }
     protected selectTab(tab: ClientTab): void {
-        this.tab.set(tab);
-        this.returnSection.set(null);
         if (tab === 'diary') {
             this.openDay(this.selectedDay().length > 0 ? this.selectedDay() : this.selectedDateTo());
+            return;
         }
+        this.tab.set(tab);
+        this.returnSection.set(null);
     }
     protected openDay(day: string, mealId: string | null = null, from: 'tasks' | 'recommendations' | null = null, followLink = true): void {
-        const client = this.client();
         const date = parseLocalDateInputValue(day);
-        if (client === null || date === null) {
+        if (date === null || !this.diaryShared()) {
             return;
         }
         this.returnSection.set(from);
@@ -707,9 +716,6 @@ export class ClientDashboardComponent {
         this.moreMealsError.set(false);
         this.diaryFailed.set(false);
         this.loadedMealPage = 1;
-        if (!client.permissions.shareMeals) {
-            return;
-        }
         this.loadDayPage(1, followLink ? mealId : null);
     }
     protected loadMoreMeals(): void {
@@ -953,7 +959,7 @@ export class ClientDashboardComponent {
     protected replied(comment: RecommendationComment): void {
         this.recommendations.update(items => {
             const topic = items.find(item => item.id === comment.recommendationId);
-            if (topic === undefined) {
+            if (topic?.dietologistUserId !== comment.authorUserId || topic.lastCommentId === comment.id) {
                 return items;
             }
             return [
@@ -989,6 +995,11 @@ export class ClientDashboardComponent {
     );
 
     public constructor() {
+        inject(RecommendationDraftsFacade)
+            .detachedReplies.pipe(takeUntilDestroyed())
+            .subscribe(comment => {
+                this.replied(comment);
+            });
         effect(() => {
             const id = this.relatedTopic();
             untracked(() => {
@@ -1073,6 +1084,12 @@ export class ClientDashboardComponent {
                         this.showRecentDays(DEFAULT_PERIOD_DAYS);
                     }
                     this.loadClientDetails(found);
+                    const section = this.route.snapshot.queryParamMap.get('section');
+                    if (section === 'diary' && found.permissions.shareMeals) {
+                        this.selectTab('diary');
+                    } else if (section === 'tasks') {
+                        this.selectTab('tasks');
+                    }
                 },
                 error: () => {
                     this.loading.set(false);
@@ -1114,7 +1131,11 @@ export class ClientDashboardComponent {
         this.taskPage.set(0);
         this.moreTasks.set(false);
         this.dashboardResource.reload();
+        const missingTopic = this.selectedTopic() === null ? this.openDiscussionId() : null;
         this.loadClientDetails(current);
+        if (missingTopic !== null) {
+            this.loadMissingTopic(missingTopic);
+        }
     }
     private resetClientState(): void {
         this.comparePrevious.set(false);

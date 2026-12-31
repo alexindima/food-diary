@@ -1,11 +1,51 @@
-@if (loading()) {
-    <div class="fd-ui-body-sm">{{ 'DIETOLOGIST.CLIENTS.LOADING' | translate }}</div>
-} @else if (items().length === 0) {
-    <div class="dietologist-clients__empty fd-ui-body-sm fd-ui-text-muted">{{ 'DIETOLOGIST.CLIENTS.EMPTY' | translate }}</div>
-} @else {
-    <div class="dietologist-clients__list fd-stack fd-gap-page-card">
-        @for (item of items(); track item.client.userId) {
-            <fd-dietologist-client-card [item]="item" (clientOpen)="clientOpen.emit($event)" />
-        }
+<fd-ui-card>
+    <div class="tools fd-row fd-gap-card-item">
+        <fd-ui-input
+            prefixIcon="search"
+            inputMode="search"
+            autocomplete="off"
+            [label]="'DIETOLOGIST.BULK.SEARCH' | translate"
+            [value]="search()"
+            [suffixButtonIcon]="search() ? 'close' : undefined"
+            [suffixButtonAriaLabel]="'DIETOLOGIST.ROSTER.CLEAR' | translate"
+            (valueChange)="searchChanged($event)"
+            (suffixButtonClicked)="search.set('')"
+        />
+        <fd-ui-button
+            size="sm"
+            variant="secondary"
+            fill="text"
+            icon="sort"
+            [ariaLabel]="`DIETOLOGIST.ROSTER.ORDER.${order()}` | translate"
+            [fdUiMenuTrigger]="sortMenu"
+            ><span class="sort-label">{{ `DIETOLOGIST.ROSTER.ORDER.${order()}` | translate }}</span></fd-ui-button
+        >
+        <fd-ui-menu #sortMenu="fdUiMenu">
+            @for (option of orders; track option) {
+                <fd-ui-menu-item (itemClick)="order.set(option)"
+                    ><fd-ui-icon name="check" [style.visibility]="order() === option ? 'visible' : 'hidden'" />{{
+                        `DIETOLOGIST.ROSTER.ORDER.${option}` | translate
+                    }}</fd-ui-menu-item
+                >
+            }
+        </fd-ui-menu>
     </div>
-}
+    <div class="empty fd-stack fd-gap-card-item" role="status" [hidden]="!noResults()">
+        <fd-ui-icon name="people" size="lg" />
+        <span>{{ (empty() ? 'DIETOLOGIST.CLIENTS.EMPTY' : 'DIETOLOGIST.ROSTER.NO_MATCH') | translate }}</span>
+        <fd-ui-button variant="secondary" [hidden]="empty()" (click)="resetList.emit()">{{
+            'DIETOLOGIST.ROSTER.RESET' | translate
+        }}</fd-ui-button>
+    </div>
+    @for (group of groups(); track group.title) {
+        <h2 class="fd-ui-body-sm fd-ui-text-muted" aria-live="polite">{{ group.title | translate }} · {{ group.rows.length }}</h2>
+        @for (item of group.rows; track item.client.userId) {
+            <fd-roster-item
+                [item]="item"
+                [active]="item.client.userId === selected()"
+                (choose)="clientOpen.emit(item.client)"
+                (reply)="quickReply.emit(item)"
+            />
+        }
+    }
+</fd-ui-card>

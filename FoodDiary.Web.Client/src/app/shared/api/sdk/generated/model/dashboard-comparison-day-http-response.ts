@@ -11,5 +11,6 @@
 export interface DashboardComparisonDayHttpResponse {
     calendarDate?: string;
     calories?: number;
+    hasIncompleteCaloriesOrMacros?: boolean;
     hasMeals?: boolean;
 }

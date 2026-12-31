@@ -30,7 +30,7 @@ sources:
 | Dietologist | `Meals.Domain.Contracts` | `Modules/Dietologist/Application/Commands/ChangeClientTaskStatus/ChangeClientTaskStatusCommandHandler.cs:7` |
 | Dietologist | `Notifications.Contracts` | `Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandHandler.cs:11` |
 | Dietologist | `Users.Contracts` | `Modules/Dietologist/Application/Commands/AcceptInvitation/AcceptInvitationCommandHandler.cs:7` |
-| Dietologist | `Users.Domain.Contracts` | `Modules/Dietologist/Application/AttentionSignals/AttentionSignalAudit.cs:5` |
+| Dietologist | `Users.Domain.Contracts` | `Modules/Dietologist/Application/AttentionSignals/AttentionSignalAudit.cs:6` |
 | Dashboard | `Dietologist.Contracts` | `Modules/Dashboard/Application/Queries/GetDietologistClientDashboard/DietologistDashboardProjection.cs:2` |
 
 ## Source Areas
@@ -77,6 +77,7 @@ Source: `Modules/Dietologist/Presentation/Controllers/DietologistClientTasksCont
 Source: `Modules/Dietologist/Presentation/Controllers/DietologistClientsController.cs`
 
 - `GET /api/v{version:apiVersion}/dietologist/clients`
+- `GET /api/v{version:apiVersion}/dietologist/clients/{clientUserId:guid}`
 - `DELETE /api/v{version:apiVersion}/dietologist/clients/{clientUserId:guid}`
 - `GET /api/v{version:apiVersion}/dietologist/clients/{clientUserId:guid}/dashboard`
 - `GET /api/v{version:apiVersion}/dietologist/clients/{clientUserId:guid}/goals`
@@ -128,15 +129,15 @@ Source: `Modules/Dietologist/Presentation/Controllers/RecommendationsController.
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: ClientTask, DietologistInvitation, Recommendation, RecommendationBulkDispatch, RecommendationComment, RecommendationTemplate
-- Public contract files: 39
+- Public contract files: 41
 - Observed external consumer groups: 4
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 39
+- Public contract types: 41
 - Interfaces: 23
-- DTO/read-model/projection types: 13
+- DTO/read-model/projection types: 14
 - Enums: 0
 - Exported repository-shaped contracts: 19
 - Contracts referencing domain entities: 10
@@ -176,17 +177,17 @@ Source: `Modules/Dietologist/Presentation/Controllers/RecommendationsController.
 - `interface IRecommendationWriteRepository`
 - `record AttentionSignalDailyCaloriesReadModel`
 - `record AttentionSignalMetricsReadModel`
+- `record AttentionSignalScope`
 - `record AttentionSignalWeightPointReadModel`
+- `record ClientOverviewReadModel`
 - `record ClientTaskFilter`
-- `record ClientTaskMealReadModel`
-- `record ClientTaskReadModel`
-- ... 9 more type(s)
+- ... 11 more type(s)
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 66 matching test files across 6 layers.
+Showing 30 of 67 matching test files across 6 layers.
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/DietologistInvitationCurrentUserFlowTests.cs`
 - [application] `Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/AttentionSignalTests.cs`
 - [domain] `Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Domain.Tests/ClientTaskIdTests.cs`

@@ -1,0 +1,30 @@
+:host {
+    display: block;
+    min-width: 0;
+    container-type: inline-size;
+}
+.tools {
+    align-items: center;
+}
+fd-ui-input {
+    flex: 1;
+    min-width: 0;
+}
+h2 {
+    margin: var(--fd-space-card-section-gap) 0 var(--fd-space-card-inline-gap);
+    font-weight: var(--fd-font-weight-medium);
+}
+.empty {
+    align-items: center;
+    text-align: center;
+    padding-block: var(--fd-space-card-wide-gap);
+    color: var(--fd-color-text-muted);
+}
+.empty[hidden] {
+    display: none;
+}
+@container (width < 24rem) {
+    .sort-label {
+        display: none;
+    }
+}

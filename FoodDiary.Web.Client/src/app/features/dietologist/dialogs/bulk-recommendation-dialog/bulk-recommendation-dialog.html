@@ -1,0 +1,91 @@
+<form method="post" aria-labelledby="bulk-recommendations-title" [formRoot]="messageForm" (submit)="submit()">
+    <fd-ui-dialog
+        size="md"
+        [title]="(review() ? 'DIETOLOGIST.BULK.REVIEW_TITLE' : 'DIETOLOGIST.BULK.TITLE') | translate"
+        [disableClose]="sending()"
+    >
+        <div class="fd-stack fd-gap-card-section" [hidden]="review() !== null">
+            <div class="fd-stack fd-gap-card-item">
+                <h3 class="fd-ui-section-title" id="bulk-recommendations-title" aria-live="polite">
+                    {{ 'BULK_RECOMMENDATIONS.RECIPIENTS' | translate }} · {{ selectedCount() }}
+                </h3>
+                <span class="fd-ui-caption fd-ui-text-muted" [hidden]="!draft.failedOnly()">{{
+                    'DIETOLOGIST.BULK.RETRY' | translate
+                }}</span>
+                <fd-ui-input
+                    prefixIcon="search"
+                    inputMode="search"
+                    autocomplete="off"
+                    [hidden]="!searchEnabled"
+                    [label]="'DIETOLOGIST.BULK.SEARCH' | translate"
+                    [disabled]="sending()"
+                    [(value)]="search"
+                    (keydown.enter)="$event.preventDefault()"
+                />
+                <div #recipients class="bulk-recipients fd-stack fd-gap-card-item">
+                    @for (recipient of visible(); track recipient.id) {
+                        <fd-ui-checkbox
+                            [id]="`bulk-client-${recipient.id}`"
+                            [checked]="recipient.checked"
+                            [disabled]="recipient.disabled"
+                            (checkedChange)="select(recipient, $event)"
+                        >
+                            <span class="fd-stack">
+                                {{ recipient.label }}
+                                <span
+                                    class="fd-ui-caption fd-ui-text-muted"
+                                    [hidden]="!recipient.email || recipient.email === recipient.label"
+                                    >{{ recipient.email }}</span
+                                >
+                                @if (!recipient.eligible) {
+                                    <span class="fd-ui-caption fd-ui-text-muted">{{ 'DIETOLOGIST.BULK.NO_ACCESS' | translate }}</span>
+                                }
+                            </span>
+                        </fd-ui-checkbox>
+                    } @empty {
+                        <span class="fd-ui-body-sm fd-ui-text-muted" role="status">{{ 'DIETOLOGIST.BULK.EMPTY' | translate }}</span>
+                    }
+                </div>
+                <fd-ui-pagination
+                    [hidden]="matches().length <= pageSize"
+                    [length]="matches().length"
+                    [pageSize]="pageSize"
+                    [(pageIndex)]="pageIndex"
+                    (pageIndexChange)="recipients.scrollTop = 0"
+                />
+                <span class="fd-ui-caption fd-ui-text-muted" role="status" [hidden]="!atLimit()">{{
+                    'DIETOLOGIST.BULK.LIMIT' | translate: { limit }
+                }}</span>
+            </div>
+            <fd-ui-textarea
+                [label]="'BULK_RECOMMENDATIONS.TEXT' | translate"
+                [rows]="3"
+                [formField]="messageForm.text"
+                [error]="textError()"
+            />
+        </div>
+        @if (review(); as snapshot) {
+            <fd-bulk-recommendation-review [data]="snapshot" />
+        }
+        <div fdUiDialogFooter class="fd-row fd-wrap fd-justify-end fd-gap-card-item">
+            <fd-ui-button
+                type="button"
+                variant="secondary"
+                fill="outline"
+                [disabled]="sending()"
+                [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                (click)="back()"
+            >
+                {{ (review() ? 'DIETOLOGIST.BULK.BACK' : 'COMMON.CANCEL') | translate }}
+            </fd-ui-button>
+            <fd-ui-button
+                type="submit"
+                [disabled]="selectedCount() === 0"
+                [disabledReason]="'BULK_RECOMMENDATIONS.DESCRIPTION' | translate"
+                [loading]="sending()"
+            >
+                {{ (review() ? 'BULK_RECOMMENDATIONS.CONFIRM' : 'DIETOLOGIST.BULK.REVIEW') | translate }}
+            </fd-ui-button>
+        </div>
+    </fd-ui-dialog>
+</form>

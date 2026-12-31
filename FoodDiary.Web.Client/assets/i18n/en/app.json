@@ -5221,13 +5221,11 @@
         },
         "TRIAL_REPORT": {
             "OFFER": "With your consent, AI can review your trial week once it ends. Log at least 4 days with a recurring food or a goal to compare against.",
-            "DAYS": "{{count}} of {{goal}} days logged",
-            "MINIMUM": "Days logged · {{count}} of {{goal}}",
-            "MORE": "Days logged · {{count}} (minimum {{goal}})",
-            "ENABLE": "Enable AI review in Weekly review.",
-            "REQUIREMENTS": "AI also needs the same food on different days, or 4 days with a goal for the same metric and at least two meals at different times each day.",
-            "ACTIVE": "Review enabled. By the end of your trial, log at least 4 days with data to compare against a goal or a recurring food.",
-            "CONSENT": "Enable AI review in Weekly review. By the end of your trial, log at least 4 days with data to compare against a goal or a recurring food.",
+            "DAYS": "Days logged · {{count}}",
+            "COMPARABLE": "Days to compare with your goal · {{count}} of {{goal}}",
+            "REQUIREMENTS": "To compare with a goal, log at least two meals at different times on 4 full days with a goal for the same nutrient or calories. The review can also use 4 logged days with a recurring food.",
+            "COMPLETE": "You have enough data to compare against a goal. Your review is scheduled for the end of the trial.",
+            "CONSENT": "Enable AI review in Weekly review. Log at least 4 days with a recurring food or data to compare against a goal.",
             "DISABLED": "AI review is currently unavailable. You can still view your weekly summary.",
             "UNKNOWN": "Open Weekly review to check your report status."
         },
@@ -6013,6 +6011,8 @@
         "LOAD_ERROR": "Could not compare periods. Try turning comparison on again."
     },
     "DIETOLOGIST_NUTRITION": {
+        "INCOMPLETE_DAY": "Incomplete calorie or macro data",
+        "INCOMPLETE": "Some entries are missing calories or macros. Averages may be understated.",
         "COMPARE": {
             "TOGGLE": "Compare with previous period",
             "DAYS": "{{count}} of {{total}} days",
@@ -6061,7 +6061,7 @@
             "TOUR": {
                 "START_TOUR": "Show clients tour",
                 "CLIENTS_TITLE": "Connected clients",
-                "CLIENTS_DESCRIPTION": "Open a client to review the data they have shared with you.",
+                "CLIENTS_DESCRIPTION": "Filter by new replies, signals or overdue tasks. Select a client to view details and reply.",
                 "BALANCE_LEFT": "remaining",
                 "BALANCE_OVER": "over goal",
                 "HELP_TITLE": "Replay this tour anytime",
@@ -6187,6 +6187,65 @@
                 "HELP_TITLE": "Replay this tour anytime",
                 "HELP_DESCRIPTION": "Use this help button whenever you want a quick reminder of this dashboard."
             }
+        },
+        "ROSTER": {
+            "YESTERDAY": "Yesterday",
+            "FILTER": {
+                "all": "All clients",
+                "reply": "New replies",
+                "signal": "With signals",
+                "late": "Overdue"
+            },
+            "SHORT": {
+                "all": "All",
+                "reply": "Replies",
+                "signal": "Signals",
+                "late": "Overdue"
+            },
+            "ORDER": {
+                "priority": "Priority first",
+                "name": "By name",
+                "recent": "By activity"
+            },
+            "NEEDS": "Needs attention",
+            "REST": "Other clients",
+            "RESULTS": "Clients",
+            "NEW": "New reply",
+            "LATE": "Overdue",
+            "ALERTS": "Signals · {{ count }}",
+            "CLEAR": "Clear search",
+            "RESET": "Show all clients",
+            "NO_MATCH": "No matching clients",
+            "ANSWER": "Reply to {{ name }}",
+            "BACK": "Back to clients",
+            "WRITE": "Write",
+            "MESSAGE": "Your reply",
+            "OPEN": "Open client profile",
+            "DIARY": "Diary",
+            "TASK": "Current task",
+            "DONE": "Completed task",
+            "DUE": "Due",
+            "ALERT": "Signal",
+            "SENT": "Message sent",
+            "SEND_ERROR": "Could not send the message. Try again.",
+            "PERIOD": "Calories use the three most recent completed days with entries in the past two weeks. Weight trends cover 14 days. These settings are saved in this browser.",
+            "REASONS": {
+                "NoRecentDiaryEntries": "No recent diary entries",
+                "InsufficientDiaryData": "Limited diary data",
+                "SustainedCalorieTargetDeviation": "Calories differ from the goal",
+                "MaterialWeightChange": "Weight trend changed"
+            }
+        },
+        "BULK": {
+            "TITLE": "Message a group",
+            "REVIEW": "Review",
+            "REVIEW_TITLE": "Review recipients",
+            "BACK": "Back",
+            "SEARCH": "Name or email",
+            "EMPTY": "No matching clients",
+            "NO_ACCESS": "Sharing is off",
+            "LIMIT": "Select up to {{ limit }} recipients.",
+            "RETRY": "Only the recipients who did not receive the message are still selected."
         }
     },
     "RECOMMENDATION_TEMPLATES": {
@@ -6239,6 +6298,8 @@
         "LATEST": "Client reply",
         "REPLY": "Reply",
         "UNREAD": "New reply",
+        "READ": "Read",
+        "SENT": "Sent",
         "DISCUSS": "Open discussion",
         "NO_REPLIES": "Replies to your advice will appear here.",
         "ALL": "All",

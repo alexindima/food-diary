@@ -24,4 +24,7 @@ public sealed record DietologistInvitationReadModel(
     DietologistPermissionsReadModel Permissions,
     DateTime CreatedAtUtc,
     DateTime ExpiresAtUtc,
-    DateTime? AcceptedAtUtc);
+    DateTime? AcceptedAtUtc) {
+    public ClientTaskReadModel? PriorityTask { get; init; }
+    public RecommendationReadModel? LatestReply { get; init; }
+}

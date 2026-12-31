@@ -11,6 +11,7 @@ import { getClientTitle } from '../../../lib/client-title';
 import { getClientInitials } from '../dietologist-clients-lib/dietologist-clients.mapper';
 import { createClient } from '../dietologist-clients-lib/dietologist-clients.test-data';
 import type { ClientCardViewModel } from '../dietologist-clients-lib/dietologist-clients.types';
+import { rosterRows } from '../dietologist-clients-lib/roster';
 import { DietologistClientCardComponent } from './dietologist-client-card';
 
 describe('DietologistClientCardComponent', () => {
@@ -19,27 +20,17 @@ describe('DietologistClientCardComponent', () => {
         const open = vi.fn();
         fixture.componentInstance['clientOpen'].subscribe(open);
 
-        getHost(fixture).querySelector<HTMLElement>('fd-ui-card')?.click();
+        getHost(fixture).querySelector<HTMLElement>('[data-testid=client-open] button')?.click();
 
         expect(getHost(fixture).textContent).toContain('Alex Ivanov');
         expect(getHost(fixture).textContent).toContain('client@example.com');
         expect(open).toHaveBeenCalledWith(fixture.componentInstance['item']().client);
     });
 
-    it('opens the client card from the keyboard', () => {
+    it('uses a native open button separate from diary navigation', () => {
         const fixture = createComponent();
-        const open = vi.fn();
-        fixture.componentInstance['clientOpen'].subscribe(open);
-        const card = getHost(fixture).querySelector<HTMLElement>('fd-ui-card');
-
-        card?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-
-        expect(card?.getAttribute('role')).toBe('button');
-        expect(card?.getAttribute('tabindex')).toBe('0');
-        expect(card?.getAttribute('aria-label')).toBe('Alex Ivanov');
-        expect(open).toHaveBeenCalledWith(fixture.componentInstance['item']().client);
+        expect(getHost(fixture).querySelector('[data-testid=client-open] button')).toBeInstanceOf(HTMLButtonElement);
     });
-
     it('renders height in the dietologist preferred unit system', () => {
         const fixture = createComponent();
         TestBed.inject(MeasurementSystemService).setSystem('imperial');
@@ -154,12 +145,11 @@ function createComponent(): ComponentFixture<DietologistClientCardComponent> {
 }
 
 function createViewModel(): ClientCardViewModel {
-    return {
-        client: createClient(),
-        title: 'Alex Ivanov',
-        initials: 'AI',
-        connectedDateLabel: 'May 16, 2026',
-    };
+    const [row] = rosterRows([createClient()], [], 'en');
+    if (row === undefined) {
+        throw new Error('Missing row');
+    }
+    return row;
 }
 
 function getHost(fixture: ComponentFixture<DietologistClientCardComponent>): HTMLElement {

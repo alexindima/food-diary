@@ -76,15 +76,15 @@ Source: `Modules/Fasting/Presentation/Controllers/FastingReadController.cs`
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: FastingPlan, FastingOccurrence, FastingCheckIn, FastingSession, FastingTelemetryEvent
-- Public contract files: 44
+- Public contract files: 47
 - Observed external consumer groups: 4
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 44
+- Public contract types: 47
 - Interfaces: 17
-- DTO/read-model/projection types: 14
+- DTO/read-model/projection types: 16
 - Enums: 0
 - Exported repository-shaped contracts: 17
 - Contracts referencing domain entities: 9
@@ -117,6 +117,8 @@ Source: `Modules/Fasting/Presentation/Controllers/FastingReadController.cs`
 - `interface IFastingTelemetryEventRepository`
 - `interface IFastingTelemetryEventWriteRepository`
 - `record CleanupFastingTelemetryCommand`
+- `record CompletedFastModel`
+- `record CompletedFastReadModel`
 - `record FastingActiveOccurrenceModel`
 - `record FastingCheckInModel`
 - `record FastingCheckInReadModel`
@@ -125,15 +127,13 @@ Source: `Modules/Fasting/Presentation/Controllers/FastingReadController.cs`
 - `record FastingMessageModel`
 - `record FastingNotificationCursor`
 - `record FastingNotificationPage`
-- `record FastingNotificationState`
-- `record FastingOccurrenceReadModel`
-- ... 14 more type(s)
+- ... 17 more type(s)
 
 ## Focused Tests
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 39 matching test files across 7 layers.
+Showing 30 of 41 matching test files across 7 layers.
 - [other] `Hosts/tests/FoodDiary.JobManager.Tests/FastingNotificationJobTests.cs`
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/FastingApiIntegrationTests.cs`
 - [application] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingErrorContractTests.cs`
@@ -151,6 +151,7 @@ Showing 30 of 39 matching test files across 7 layers.
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/FastingNotificationReliabilityIntegrationTests.cs`
 - [application] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingFeatureTests.Cyclic.cs`
 - [domain] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Domain.Tests/FastingCompletionChronologyTests.cs`
+- [infrastructure] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Infrastructure.Tests/RecentCompletedFastsTests.cs`
 - [application] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingFeatureTests.End.cs`
 - [domain] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Domain.Tests/FastingIdContractTests.cs`
 - [integration] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Infrastructure.Tests/FastingTelemetryEventRepositoryIntegrationTests.cs`
@@ -163,7 +164,6 @@ Showing 30 of 39 matching test files across 7 layers.
 - [application] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingFeatureTests.Queries.cs`
 - [domain] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Domain.Tests/FastingSessionPersistenceShapeTests.cs`
 - [application] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Application.Tests/FastingFeatureTests.Start.cs`
-- [domain] `Modules/Fasting/tests/FoodDiary.Modules.Fasting.Domain.Tests/FastingSettingsTests.cs`
 
 ## Working Rule
 

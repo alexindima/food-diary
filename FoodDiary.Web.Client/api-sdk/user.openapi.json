@@ -848,6 +848,14 @@
                         },
                         "type": "array"
                     },
+                    "expectedInvitationIds": {
+                        "items": {
+                            "format": "uuid",
+                            "type": "string"
+                        },
+                        "nullable": true,
+                        "type": "array"
+                    },
                     "idempotencyKey": {
                         "type": "string"
                     },
@@ -1129,6 +1137,9 @@
                         "nullable": true,
                         "type": "string"
                     },
+                    "hasOverdueTasks": {
+                        "type": "boolean"
+                    },
                     "heightCm": {
                         "format": "double",
                         "nullable": true,
@@ -1142,6 +1153,14 @@
                         "nullable": true,
                         "type": "string"
                     },
+                    "latestReply": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/RecommendationHttpResponse"
+                            }
+                        ],
+                        "nullable": true
+                    },
                     "permissions": {
                         "allOf": [
                             {
@@ -1152,6 +1171,13 @@
                     "profileImage": {
                         "nullable": true,
                         "type": "string"
+                    },
+                    "taskPreview": {
+                        "items": {
+                            "$ref": "#/components/schemas/ClientTaskHttpResponse"
+                        },
+                        "nullable": true,
+                        "type": "array"
                     },
                     "userId": {
                         "format": "uuid",
@@ -2721,6 +2747,9 @@
                         "nullable": true,
                         "type": "number"
                     },
+                    "hasIncompleteCaloriesOrMacros": {
+                        "type": "boolean"
+                    },
                     "hasMeals": {
                         "type": "boolean"
                     },
@@ -2808,6 +2837,9 @@
                     "calories": {
                         "format": "double",
                         "type": "number"
+                    },
+                    "hasIncompleteCaloriesOrMacros": {
+                        "type": "boolean"
                     },
                     "hasMeals": {
                         "type": "boolean"

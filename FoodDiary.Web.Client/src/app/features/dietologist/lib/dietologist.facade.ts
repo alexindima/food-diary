@@ -100,8 +100,13 @@ export class DietologistFacade {
         return this.dietologistService.archiveRecommendationTemplate(templateId);
     }
 
-    public bulkCreateRecommendations(clientUserIds: UserId[], text: string, idempotencyKey: string): Observable<BulkRecommendationResult> {
-        return this.dietologistService.bulkCreateRecommendations(clientUserIds, text, idempotencyKey);
+    public bulkCreateRecommendations(
+        clientUserIds: UserId[],
+        text: string,
+        idempotencyKey: string,
+        expectedInvitationIds?: DietologistInvitationId[],
+    ): Observable<BulkRecommendationResult> {
+        return this.dietologistService.bulkCreateRecommendations(clientUserIds, text, idempotencyKey, expectedInvitationIds);
     }
 
     public invite(request: InviteDietologistRequest): Observable<void> {

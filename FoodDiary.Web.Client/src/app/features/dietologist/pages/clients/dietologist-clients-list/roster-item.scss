@@ -1,0 +1,129 @@
+:host {
+    display: block;
+    min-width: 0;
+    --portrait: var(--fd-size-control-touch);
+    --tone: var(--fd-color-primary);
+}
+:host:nth-of-type(3n + 2) {
+    --tone: var(--fd-color-teal-700);
+}
+:host:nth-of-type(3n) {
+    --tone: var(--fd-color-warning);
+}
+.entry {
+    display: flex;
+    align-items: center;
+    border-radius: var(--fd-radius-md);
+    position: relative;
+}
+.dietologist-clients__card-content {
+    background: none;
+    border: none;
+    display: flex;
+    align-items: center;
+    text-align: start;
+    gap: var(--fd-space-card-item-gap);
+    width: 100%;
+    min-width: 0;
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    padding: var(--fd-space-card-section-gap) var(--fd-space-card-item-gap);
+    cursor: pointer;
+    border-radius: inherit;
+}
+:host:not(:first-of-type)::before {
+    content: '';
+    display: block;
+    margin-inline: var(--fd-space-card-item-gap);
+    border-top: var(--fd-border-default);
+}
+.avatar {
+    flex-shrink: 0;
+    width: var(--portrait);
+    height: var(--portrait);
+    border-radius: var(--fd-radius-pill);
+    background: color-mix(in srgb, var(--tone) 11%, transparent);
+    color: var(--tone);
+    font-weight: var(--fd-font-weight-semibold);
+    overflow: hidden;
+}
+img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.summary {
+    flex: 1;
+    min-width: 0;
+}
+strong {
+    overflow-wrap: anywhere;
+    font-size: var(--fd-text-body-size);
+    font-weight: var(--fd-font-weight-semibold);
+}
+time {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+.excerpt {
+    display: block;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    margin-top: var(--fd-space-card-inline-gap);
+}
+.tags:not(:empty) {
+    margin-top: var(--fd-space-card-item-gap);
+}
+[data-tag] {
+    border-radius: var(--fd-radius-sm);
+    padding: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
+    gap: var(--fd-space-card-inline-gap);
+    color: var(--fd-color-primary);
+    background: var(--fd-bg-brand-tint);
+}
+[data-tag='LATE'] {
+    color: var(--fd-color-danger);
+    background: color-mix(in srgb, currentColor 9%, transparent);
+}
+[data-tag='ALERTS'] {
+    color: color-mix(in srgb, var(--fd-color-warning) 60%, var(--fd-color-text));
+    background: color-mix(in srgb, var(--fd-color-warning) 12%, transparent);
+}
+.answer {
+    display: none;
+}
+@media (hover: hover) {
+    .entry:hover {
+        background: var(--fd-color-surface-muted);
+    }
+}
+.entry.active {
+    background: var(--fd-bg-brand-tint);
+    border-inline-start: 3px solid var(--fd-color-primary);
+    strong,
+    .chevron {
+        color: var(--fd-color-primary);
+    }
+}
+@container roster (width < 46rem) {
+    .entry.active {
+        background: none;
+        border-inline-start: none;
+        strong,
+        .chevron {
+            color: inherit;
+        }
+    }
+    .quick .chevron {
+        display: none;
+    }
+    .answer {
+        display: block;
+    }
+    .dietologist-clients__card-content {
+        padding-inline: var(--fd-space-card-inline-gap);
+        gap: var(--fd-space-card-item-gap);
+    }
+}

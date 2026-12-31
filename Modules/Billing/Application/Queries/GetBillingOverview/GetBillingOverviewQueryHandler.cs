@@ -56,6 +56,15 @@ public sealed class GetBillingOverviewQueryHandler(
             currentPeriodEndUtc = access.HasPremiumRoleAccess ? userProfile.PremiumAccessEndsAtUtc : userProfile.ManualPremiumEndsAtUtc;
         }
         BillingCheckoutAvailability.Options availability = await checkout.ResolveAsync(userProfile, subscription, nowUtc, cancellationToken);
+        // An expired first reservation is not a previous subscription. Resolve payment and
+        // reservation state from the full record before projecting the account for the UI.
+        if (accessState is "expired" && userProfile.PremiumTrialEndsAtUtc <= nowUtc &&
+            subscription is { Status: "pending_checkout", HasPremiumPaymentHistory: false,
+                CurrentPeriodStartUtc: null, CurrentPeriodEndUtc: null, ExternalSubscriptionId: null, NextBillingAttemptUtc: null, } &&
+            availability.BlockReason is null or "unavailable" or "email_required" or "telegram_required") {
+            subscription = null;
+            subscriptionStatus = null;
+        }
         BillingPublicConfigModel publicConfig = availability.Config;
         bool stars = subscription?.Provider is BillingProviderNames.TelegramStars;
         bool renewalEnabled = subscription?.NextBillingAttemptUtc is not null &&

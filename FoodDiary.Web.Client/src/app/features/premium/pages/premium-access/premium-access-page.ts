@@ -204,7 +204,11 @@ export class PremiumAccessPageComponent {
             periodEnd: this.currentPeriodEndLabel(),
             periodStart: this.formatMediumDate(overview?.currentPeriodStartUtc),
             nextBillingAttempt: this.formatMediumDate(overview?.nextBillingAttemptUtc),
-            trialDaysLeft: premiumTrialDaysLeft(premiumPeriodEnd(overview), this.now()),
+            trialDaysLeft: premiumTrialDaysLeft(
+                premiumPeriodEnd(overview),
+                this.now(),
+                overview?.premiumTrialActive === true ? overview.premiumTrialStartUtc : overview?.currentPeriodStartUtc,
+            ),
             pendingCheckoutUntil: formatCheckoutDeadline(
                 overview?.pendingCheckoutUntilUtc,
                 resolveAppLocale(this.translateService.getCurrentLang()),

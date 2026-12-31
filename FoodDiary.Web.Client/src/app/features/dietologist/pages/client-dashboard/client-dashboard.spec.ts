@@ -568,6 +568,24 @@ describe('ClientDashboardComponent independent overview and refreshed pages', ()
         expect(component['latestReply']()).toEqual(updated);
     });
 
+    it('retries the linked discussion that failed to load outside the first page', () => {
+        const recent = { ...advice, id: entityId<'recommendation'>('recent') };
+        dietologistService.getRecommendationsForClient
+            .mockReturnValueOnce(of([recent]))
+            .mockReturnValueOnce(throwError(() => new Error('offline')))
+            .mockReturnValueOnce(of([recent]))
+            .mockReturnValueOnce(of([advice]));
+        createComponent('client-1');
+        component['showDiscussion'](advice.id);
+        expect(component['sectionLoadError']()).toBeTruthy();
+        expect(component['selectedTopic']()).toBeNull();
+        component['retry']();
+        expect(dietologistService.getRecommendationsForClient).toHaveBeenLastCalledWith('client-1', 1, advice.id);
+        expect(component['sectionLoadError']()).toBeNull();
+        expect(component['selectedTopic']()).toBe(advice);
+        expect(component['recommendations']()).toEqual([recent, advice]);
+    });
+
     it.each([true, false])('rechecks an accepted receipt when a new reply arrived = %s', hasNewReply => {
         const confirmed = {
             ...advice,
@@ -1346,8 +1364,14 @@ describe('ClientDashboardComponent meal page transitions', () => {
         );
         fixture.detectChanges();
         expect(host.querySelectorAll('fd-client-dashboard-meals-card article')).toHaveLength(0);
+        expect(component['tab']()).toBe('overview');
+        expect(component['tabs']().map(item => item.value)).toEqual(['overview', 'tasks', 'recommendations']);
         dietologistService.getClientDashboard.mockClear();
         component['loadMoreMeals']();
+        component['selectTab']('tasks');
+        component['selectTab']('diary');
+        component['openDay']('2026-01-01');
+        expect(component['tab']()).toBe('tasks');
         expect(dietologistService.getClientDashboard).not.toHaveBeenCalled();
     });
 });
@@ -2148,6 +2172,7 @@ function createComponent(clientId: string, fullAccess = false, language: 'en' | 
                 provide: ActivatedRoute,
                 useValue: {
                     paramMap: of(convertToParamMap({ clientId })),
+                    snapshot: { queryParamMap: convertToParamMap({}) },
                 },
             },
         ],

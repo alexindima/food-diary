@@ -126,7 +126,7 @@ public sealed class DashboardHttpMappingsTests {
                 CarbGoal: 200,
                 FiberGoal: 30),
             [new DailyCaloriesModel(date, 1850, Proteins: 120, Fats: 65, Carbs: 180, Fiber: 25,
-                CalorieGoal: 1960, ProteinGoal: 135, FatGoal: 72, CarbGoal: 230, FiberGoal: null)],
+                CalorieGoal: 1960, ProteinGoal: 135, FatGoal: 72, CarbGoal: 230, FiberGoal: null, HasMeals: true, HasIncompleteCaloriesOrMacros: true)],
             new DashboardWeightModel(
                 new WeightPointModel(date, 80.5),
                 new WeightPointModel(date.AddDays(-1), 81.2),
@@ -203,7 +203,7 @@ public sealed class DashboardHttpMappingsTests {
         model = model with {
             HydrationHistory = new DashboardHydrationHistoryModel([new DashboardHydrationEntryModel(waterEntryId, date.AddHours(12), 250)], HasMore: true),
             Comparison = new DashboardComparisonModel(
-                previousDay, previousDay, [new DashboardComparisonDayModel(previousDay, 0, HasMeals: true)], 0, 0, 0, 0,
+                previousDay, previousDay, [new DashboardComparisonDayModel(previousDay, 0, HasMeals: true, HasIncompleteCaloriesOrMacros: true)], 0, 0, 0, 0,
                 new DashboardPeriodMetricsModel(new DashboardPeriodMetricModel(80.5, 2), Waist: null, Hydration: null, Fasting: null),
                 new DashboardPeriodMetricsModel(Weight: null, Waist: null, Hydration: null, new DashboardPeriodMetricModel(835, 1))),
         };
@@ -212,7 +212,8 @@ public sealed class DashboardHttpMappingsTests {
         DashboardComparisonHttpResponse comparison = Assert.IsType<DashboardComparisonHttpResponse>(response.Comparison);
         Assert.Equal(previousDay, comparison.PreviousFrom);
         Assert.Equal(previousDay, comparison.PreviousTo);
-        Assert.Equal(new DashboardComparisonDayHttpResponse(previousDay, 0, HasMeals: true), Assert.Single(comparison.Days));
+        Assert.Equal(new DashboardComparisonDayHttpResponse(previousDay, 0, HasMeals: true, HasIncompleteCaloriesOrMacros: true),
+            Assert.Single(comparison.Days));
         Assert.Equal(new DashboardPeriodMetricHttpResponse(80.5, 2), comparison.CurrentMetrics.Weight);
         Assert.Null(comparison.CurrentMetrics.Fasting);
         Assert.Null(comparison.PreviousMetrics.Weight);
@@ -224,6 +225,7 @@ public sealed class DashboardHttpMappingsTests {
         Assert.Single(response.WeeklyCalories);
         DailyCaloriesHttpResponse weeklyPoint = response.WeeklyCalories[0];
         Assert.Multiple(
+            () => Assert.True(weeklyPoint.HasIncompleteCaloriesOrMacros),
             () => Assert.Equal(120, weeklyPoint.Proteins),
             () => Assert.Equal(65, weeklyPoint.Fats),
             () => Assert.Equal(180, weeklyPoint.Carbs),

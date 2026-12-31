@@ -17,7 +17,8 @@ import { FavoriteMealService } from '../../api/favorite-meal.service';
 import { MealService } from '../../api/meal.service';
 import { MealDetailActionResult } from '../../components/detail/meal-detail-lib/meal-detail.types';
 import { MEAL_LIST_OVERVIEW_FAVORITES_LIMIT, MEAL_LIST_PAGE_SIZE } from './meal-list.config';
-import { MealListFacade, type MealListStructuredFilters } from './meal-list.facade';
+import { MealListFacade } from './meal-list.facade';
+import type { MealListStructuredFilters } from './meal-list-query';
 
 const DEFAULT_CALORIES = 500;
 const DEFAULT_PROTEINS = 30;

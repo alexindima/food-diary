@@ -18,6 +18,54 @@ namespace FoodDiary.Modules.Dietologist.Application.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class DietologistClientListBoundaryTests {
+    [Fact]
+    public async Task ClientPage_MapsOnlyItsPreviewAndTestsDeadlinesAtASingleInstant() {
+        var actor = UserId.New();
+        var utc = new DateTime(2026, 12, 10, 12, 0, 0, DateTimeKind.Utc);
+        TimeProvider clock = Substitute.For<TimeProvider>();
+        clock.GetUtcNow().Returns(new DateTimeOffset(utc));
+        IDietologistInvitationReadModelRepository repository = Substitute.For<IDietologistInvitationReadModelRepository>();
+        var service = new DietologistInvitationReadService(repository, Substitute.For<ICurrentUserAccessService>(), clock);
+        DietologistInvitationReadModel Preview(ClientTaskStatus status, DateTime dueAtUtc) {
+            DietologistInvitationReadModel row = CreateInvitation(actor, shareProfile: false);
+            return row with {
+                PriorityTask = new ClientTaskReadModel(Guid.NewGuid(), actor.Value, row.ClientUserId, "Lunch", Details: null,
+                    dueAtUtc, status, utc.AddDays(-2), StatusChangedAtUtc: null, CanChangeStatus: true),
+                LatestReply = new RecommendationReadModel(Guid.NewGuid(), actor.Value, DietologistFirstName: null, DietologistLastName: null, "Question", IsRead: true,
+                    utc.AddDays(-2), ReadAtUtc: null, CanComment: true, HasUnreadReplies: true,
+                    LastClientReplyText: "Answer", LastClientReplyAtUtc: utc),
+            };
+        }
+        repository.GetActiveByDietologistPageReadModelsAsync(actor, 1, 4, CancellationToken.None).Returns([
+            Preview(ClientTaskStatus.Open, utc.AddSeconds(-1)),
+            Preview(ClientTaskStatus.Open, utc),
+            Preview(ClientTaskStatus.Completed, utc.AddSeconds(-1)),
+            CreateInvitation(actor, shareProfile: false),
+        ]);
+
+        IReadOnlyList<ClientSummaryModel> clients = ResultAssert.Success(await service.GetMyClientsPageAsync(actor, 1, 4, CancellationToken.None));
+
+        Assert.Collection(clients,
+            row => {
+                Assert.True(row.HasOverdueTasks);
+                Assert.True(Assert.Single(row.TaskPreview).CanChangeStatus);
+                Assert.True(row.LatestReply?.HasUnreadReplies);
+                Assert.Equal("Answer", row.LatestReply?.LastClientReplyText);
+                Assert.Null(row.FirstName);
+            },
+            row => Assert.False(row.HasOverdueTasks),
+            row => {
+                Assert.False(row.HasOverdueTasks);
+                Assert.False(Assert.Single(row.TaskPreview).CanChangeStatus);
+            },
+            row => {
+                Assert.Empty(row.TaskPreview);
+                Assert.Null(row.LatestReply);
+                Assert.False(row.HasOverdueTasks);
+            });
+        clock.Received(1).GetUtcNow();
+    }
+
     [Theory]
     [InlineData(false, false)]
     [InlineData(false, true)]
@@ -32,7 +80,7 @@ public sealed class DietologistClientListBoundaryTests {
         using var cancellation = new CancellationTokenSource();
         UserId requested = missingUser ? UserId.Empty : user;
         access.EnsureCanAccessAsync(requested, cancellation.Token).Returns(denied);
-        var service = new DietologistInvitationReadService(repository, access);
+        var service = new DietologistInvitationReadService(repository, access, TimeProvider.System);
 
         Result<IReadOnlyList<ClientSummaryModel>> result = paged
             ? await service.GetMyClientsPageAsync(requested, 2, 7, cancellation.Token)
@@ -57,7 +105,7 @@ public sealed class DietologistClientListBoundaryTests {
         DietologistInvitationReadModel[] rows = empty ? [] : [CreateInvitation(user, shareProfile: false), CreateInvitation(user, shareProfile: true)];
         repository.GetActiveByDietologistReadModelsAsync(user, cancellation.Token).Returns(rows);
         repository.GetActiveByDietologistPageReadModelsAsync(user, 2, 7, cancellation.Token).Returns(rows);
-        var service = new DietologistInvitationReadService(repository, access);
+        var service = new DietologistInvitationReadService(repository, access, TimeProvider.System);
 
         IReadOnlyList<ClientSummaryModel> result = ResultAssert.Success(paged
             ? await service.GetMyClientsPageAsync(user, 2, 7, cancellation.Token)
@@ -105,9 +153,9 @@ public sealed class DietologistClientListBoundaryTests {
         TimeProvider clock = Substitute.For<TimeProvider>();
         clock.GetUtcNow().Returns(new DateTimeOffset(utc));
         IAttentionSignalMetricsReadService metrics = Substitute.For<IAttentionSignalMetricsReadService>();
-        metrics.GetAsync(Arg.Is<IReadOnlyCollection<UserId>>(ids => ids.Count == 1 && ids.Contains(client)),
-            utc.Date.AddDays(-13), utc.Date, cancellation.Token).Returns([
-            new AttentionSignalMetricsReadModel(client.Value, 2000, utc.AddDays(-5), [], []),
+        metrics.GetAsync(Arg.Is<IReadOnlyCollection<AttentionSignalScope>>(ids => ids.Count == 1 && ids.Single().UserId == client),
+            utc, 14, cancellation.Token).Returns([
+            new AttentionSignalMetricsReadModel(client.Value, utc.AddDays(-5), [], []),
         ]);
         IAuditEntryReadService audits = Substitute.For<IAuditEntryReadService>();
         audits.GetLatestForTargetsAsync(user.Value, "AttentionSignal", Arg.Any<IReadOnlyList<string>>(), cancellation.Token)
@@ -176,7 +224,7 @@ public sealed class DietologistClientListBoundaryTests {
                 "UTC", 0, 0));
         }
         IAttentionSignalMetricsReadService metrics = Substitute.For<IAttentionSignalMetricsReadService>();
-        metrics.GetAsync(Arg.Any<IReadOnlyCollection<UserId>>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(), CancellationToken.None)
+        metrics.GetAsync(Arg.Any<IReadOnlyCollection<AttentionSignalScope>>(), Arg.Any<DateTime>(), Arg.Any<int>(), CancellationToken.None)
             .Returns([]);
         IClientTaskReadModelRepository tasks = Substitute.For<IClientTaskReadModelRepository>();
         IRecommendationReadModelRepository advice = Substitute.For<IRecommendationReadModelRepository>();

@@ -30,13 +30,12 @@ const CLIENTS_URL = '/dietologist';
 const ATTENTION_API = `${CLIENTS_API}/attention`;
 const TEMPLATES_API = `${BASE_URL}/recommendation-templates`;
 const BULK_API = `${BASE_URL}/recommendations/bulk`;
-const BULK_SECTION = '[aria-labelledby="bulk-recommendations-title"]';
-const ATTENTION_SECTION = '[aria-labelledby="attention-title"]';
+const BULK_SECTION = 'fd-bulk-recommendation-dialog';
 const TASK_SECTION = '[data-section="tasks"]';
 const TASK_CREATE = 'CLIENT_TASKS.FORM.CREATE';
 const TASK_CANCEL = 'CLIENT_TASKS.CANCEL';
 const TASK_OPEN = 'CLIENT_CARD.OPEN';
-const SNOOZE = 'ATTENTION.SNOOZE';
+const SNOOZE = '[data-testid="snooze"] button';
 const RECOMMENDATION_LIST = '[data-section="recommendations"]';
 const CREATED_AT = '2026-05-17T09:00:00.000Z';
 const NOW = '2026-05-17T12:00:00.000Z';
@@ -47,6 +46,7 @@ const CLIENT = createClient({
 });
 const SECOND_BULK_CLIENT = createClient({
     userId: entityId<'user'>('second-client'),
+    invitationId: entityId<'dietologist-invitation'>('second-invitation'),
     firstName: 'Yuri',
     email: 'second-client@example.test',
 });
@@ -128,7 +128,7 @@ afterEach(() => {
 
 it('keeps an unresolved batch identity after confirming a different recommendation', async () => {
     const harness = await openBulkDirectoryAsync();
-    const composer = element(render(harness), BULK_SECTION, HTMLElement);
+    const composer = openBulkComposer(harness);
     const draft = element(composer, 'textarea', HTMLTextAreaElement);
     const recipient = bulkCheckbox(composer, CLIENT.userId);
     const originalText = 'Review the last three meals.';
@@ -150,24 +150,28 @@ it('keeps an unresolved batch identity after confirming a different recommendati
     expect(separateKey).not.toBe(originalKey);
     completeBulk(separate, separateKey, [deliveredBulkRecipient(CLIENT.userId)]);
     harness.detectChanges();
-    expect(recipient.checked).toBe(false);
-    expect(draft.value).toBe('');
+    expect(composer.isConnected).toBe(false);
 
-    recipient.click();
-    setText(draft, `  ${originalText}  `);
-    const replay = sendBulkRecommendation(harness, composer);
+    const reopened = openBulkComposer(harness);
+    const retainedRecipient = bulkCheckbox(reopened, CLIENT.userId);
+    const retainedDraft = element(reopened, 'textarea', HTMLTextAreaElement);
+    expect(retainedRecipient.checked).toBe(false);
+    expect(retainedDraft.value).toBe('');
+    retainedRecipient.click();
+    setText(retainedDraft, `  ${originalText}  `);
+    const replay = sendBulkRecommendation(harness, reopened);
     const replayKey = expectBulkRequest(replay, [CLIENT.userId], originalText);
     expect(replayKey).toBe(originalKey);
     completeBulk(replay, replayKey, [deliveredBulkRecipient(CLIENT.userId, true)]);
     harness.detectChanges();
 
-    expect(recipient.checked).toBe(false);
-    expect(draft.value).toBe('');
+    expect(reopened.isConnected).toBe(false);
     expect(toastSuccess).toHaveBeenCalledTimes(2);
 
-    recipient.click();
-    setText(draft, originalText);
-    const later = sendBulkRecommendation(harness, composer);
+    const fresh = openBulkComposer(harness);
+    bulkCheckbox(fresh, CLIENT.userId).click();
+    setText(element(fresh, 'textarea', HTMLTextAreaElement), originalText);
+    const later = sendBulkRecommendation(harness, fresh);
     const laterKey = expectBulkRequest(later, [CLIENT.userId], originalText);
     expect(laterKey).not.toBe(originalKey);
     completeBulk(later, laterKey, [deliveredBulkRecipient(CLIENT.userId)]);
@@ -175,7 +179,7 @@ it('keeps an unresolved batch identity after confirming a different recommendati
 
 it('reviews checked recipients and retries only the recipient who was not sent the recommendation', async () => {
     const harness = await openBulkDirectoryAsync();
-    const composer = element(render(harness), BULK_SECTION, HTMLElement);
+    const composer = openBulkComposer(harness);
     const draft = element(composer, 'textarea', HTMLTextAreaElement);
     const first = bulkCheckbox(composer, CLIENT.userId);
     const second = bulkCheckbox(composer, SECOND_BULK_CLIENT.userId);
@@ -188,7 +192,7 @@ it('reviews checked recipients and retries only the recipient who was not sent t
     expect(review.textContent).toContain(CLIENT.firstName);
     expect(review.textContent).toContain(SECOND_BULK_CLIENT.firstName);
     expect(review.textContent).toContain(text);
-    button(review, 'COMMON.CANCEL').click();
+    button(composer, 'DIETOLOGIST.BULK.BACK').click();
     harness.detectChanges();
     http.expectNone(BULK_API);
     expect(first.checked && second.checked).toBe(true);
@@ -213,8 +217,7 @@ it('reviews checked recipients and retries only the recipient who was not sent t
     expect(retryKey).not.toBe(initialKey);
     completeBulk(retry, retryKey, [deliveredBulkRecipient(SECOND_BULK_CLIENT.userId)]);
     harness.detectChanges();
-    expect(second.checked).toBe(false);
-    expect(draft.value).toBe('');
+    expect(composer.isConnected).toBe(false);
     expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('BULK_RECOMMENDATIONS.SUCCESS');
 });
 
@@ -226,40 +229,57 @@ it('applies the directory attention threshold and lets the dietologist retry a f
     });
 
     const harness = await RouterTestingHarness.create(CLIENTS_URL);
-    firstPage(CLIENTS_API).flush([CLIENT]);
+    firstPage(CLIENTS_API).flush([
+        { ...CLIENT, firstName: null, lastName: null, email: null, permissions: { ...CLIENT.permissions, shareMeals: true } },
+    ]);
     attentionRequest('3').flush([]);
-    const attention = element(render(harness), ATTENTION_SECTION, HTMLElement);
-    element(attention, 'summary', HTMLElement).click();
-    const inactivityDays = element(attention, '#attention-inactivity', HTMLInputElement);
+    element(render(harness), '[data-testid="signal-settings"] button', HTMLButtonElement).click();
+    harness.detectChanges();
+    const inactivityDays = element(document, '#attention-inactivity', HTMLInputElement);
     inactivityDays.value = '5';
     inactivityDays.dispatchEvent(new Event('input', { bubbles: true }));
-    button(attention, 'ATTENTION.APPLY').click();
+    element(document, '[data-testid="apply-settings"] button', HTMLButtonElement).click();
     harness.detectChanges();
     attentionRequest('5').flush([ATTENTION_SIGNAL]);
     await harness.fixture.whenStable();
     harness.detectChanges();
 
-    expect(attention.textContent).toContain('ATTENTION.UNNAMED_CLIENT');
-    expect(attention.textContent).toContain('ATTENTION.REASON.NoRecentDiaryEntries');
-    expect(element(attention, 'time', HTMLTimeElement).dateTime).toBe(CREATED_AT);
-    expect(attention.textContent).not.toContain(CLIENT.firstName);
+    const attention = element(render(harness), '.dietologist-clients__signal', HTMLButtonElement);
+    expect(render(harness).textContent).toContain('ATTENTION.UNNAMED_CLIENT');
+    expect(attention.textContent).toContain('DIETOLOGIST.ROSTER.REASONS.NoRecentDiaryEntries');
+    expect(render(harness).textContent).not.toContain(CLIENT.firstName);
 
-    button(attention, SNOOZE).click();
+    attention.click();
+    harness.detectChanges();
+    const detected = element(document, '[role="dialog"] time', HTMLTimeElement);
+    const translate = TestBed.inject(TranslateService);
+    await firstValueFrom(translate.use('ru'));
+    harness.detectChanges();
+    expect(detected.textContent).toContain('мая');
+    await firstValueFrom(translate.use('en'));
+    harness.detectChanges();
+    expect(detected.textContent).toContain('May');
+    expect(detected.dateTime).toBe(CREATED_AT);
+    expect(element(document, '[role="dialog"]', HTMLElement).textContent).toContain('ATTENTION.REASON.NoRecentDiaryEntries');
+    element(document, SNOOZE, HTMLButtonElement).click();
     const request = snoozeRequest();
     harness.detectChanges();
-    expect(button(attention, SNOOZE).disabled).toBe(true);
+    expect(document.querySelector(SNOOZE)).toBeNull();
+    expect(element(render(harness), '.dietologist-clients__signal', HTMLButtonElement).disabled).toBe(true);
     unavailable(request);
     harness.detectChanges();
 
     expect(toastError).toHaveBeenCalledExactlyOnceWith('ATTENTION.ACTION_ERROR');
-    expect(attention.textContent).toContain('ATTENTION.UNNAMED_CLIENT');
-    expect(button(attention, SNOOZE).disabled).toBe(false);
-    button(attention, SNOOZE).click();
+    expect(render(harness).textContent).toContain('ATTENTION.UNNAMED_CLIENT');
+    element(render(harness), '.dietologist-clients__signal', HTMLButtonElement).click();
+    harness.detectChanges();
+    expect(element(document, SNOOZE, HTMLButtonElement).disabled).toBe(false);
+    element(document, SNOOZE, HTMLButtonElement).click();
     snoozeRequest().flush(null);
     harness.detectChanges();
 
-    expect(attention.textContent).toContain('ATTENTION.EMPTY');
-    expect(attention.querySelector('article')).toBeNull();
+    expect(render(harness).querySelector('.dietologist-clients__signal')).toBeNull();
+    expect(document.querySelector(SNOOZE)).toBeNull();
     expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('ATTENTION.SNOOZE_SUCCESS');
 });
 
@@ -488,8 +508,13 @@ async function openBulkDirectoryAsync(): Promise<RouterTestingHarness> {
     attentionRequest('3').flush([]);
     harness.detectChanges();
     await harness.fixture.whenStable();
-    element(render(harness), '#bulk-recommendations-title', HTMLElement).click();
     return harness;
+}
+
+function openBulkComposer(harness: RouterTestingHarness): HTMLElement {
+    element(render(harness), '[data-testid="clients-bulk"] button', HTMLButtonElement).click();
+    harness.detectChanges();
+    return element(document, BULK_SECTION, HTMLElement);
 }
 
 function bulkCheckbox(composer: ParentNode, clientId: string): HTMLInputElement {
@@ -498,14 +523,15 @@ function bulkCheckbox(composer: ParentNode, clientId: string): HTMLInputElement 
 
 function openBulkReview(harness: RouterTestingHarness, composer: ParentNode): HTMLElement {
     harness.detectChanges();
-    button(composer, 'BULK_RECOMMENDATIONS.SEND').click();
+    button(composer, 'DIETOLOGIST.BULK.REVIEW').click();
     harness.detectChanges();
     http.expectNone(BULK_API);
     return element(document, 'fd-bulk-recommendation-review', HTMLElement);
 }
 
 function sendBulkRecommendation(harness: RouterTestingHarness, composer: ParentNode): TestRequest {
-    button(openBulkReview(harness, composer), 'BULK_RECOMMENDATIONS.CONFIRM').click();
+    openBulkReview(harness, composer);
+    button(composer, 'BULK_RECOMMENDATIONS.CONFIRM').click();
     return requestFor('POST', BULK_API);
 }
 
@@ -514,7 +540,8 @@ function expectBulkRequest(request: TestRequest, clientUserIds: string[], text: 
     if (key === undefined || key.length === 0) {
         throw new Error('Expected the bulk recommendation request identity');
     }
-    expect(request.request.body).toEqual({ clientUserIds, text, idempotencyKey: key });
+    const expectedInvitationIds = clientUserIds.map(id => (id === CLIENT.userId ? CLIENT.invitationId : SECOND_BULK_CLIENT.invitationId));
+    expect(request.request.body).toEqual({ clientUserIds, text, idempotencyKey: key, expectedInvitationIds });
     return key;
 }
 

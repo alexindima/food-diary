@@ -12,4 +12,8 @@ public sealed record ClientSummaryModel(
     string? ActivityLevel,
     DietologistPermissionsModel Permissions,
     DateTime AcceptedAtUtc,
-    Guid InvitationId);
+    Guid InvitationId) {
+    public IReadOnlyList<ClientTaskModel> TaskPreview { get; init; } = [];
+    public RecommendationModel? LatestReply { get; init; }
+    public bool HasOverdueTasks => TaskPreview.Any(task => task.IsOverdue);
+}

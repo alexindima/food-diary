@@ -1,11 +1,25 @@
 import type { ParamMap } from '@angular/router';
+import type { FdUiDateRangeValue } from 'fd-ui-kit';
 
 import { readCalories } from '../../../../shared/lib/calorie-filter';
 import { formatDateInputValue, parseLocalDateInputValue } from '../../../../shared/lib/local-date.utils';
 import { normalizeMealType } from '../../../../shared/lib/meal-type.util';
 import { type CalendarDate, calendarDate } from '../../../../shared/models/semantics/date-value';
 import { readPaginationPage } from '../../../../shared/navigation/pagination-query.utils';
-import type { MealListStructuredFilters } from './meal-list.facade';
+
+export type MealListStructuredFilters = {
+    history?: boolean;
+    search?: string;
+    diaryDate?: string;
+    stripStart?: string;
+    timeZoneId?: string;
+    dateRange: FdUiDateRangeValue | null;
+    mealTypes: string[];
+    caloriesFrom: number | null;
+    caloriesTo: number | null;
+    hasImage: boolean | null;
+    hasAiSession: boolean | null;
+};
 
 export type MealListQuery = MealListStructuredFilters & { page: number };
 

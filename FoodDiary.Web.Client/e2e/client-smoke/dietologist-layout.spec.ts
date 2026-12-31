@@ -80,33 +80,28 @@ test.use({ locale: 'ru', timezoneId: 'UTC', serviceWorkers: 'block', hasTouch: t
 
 for (const uiStyle of ['modern', 'classic'] as const) {
     test.describe(`Dietologist layout in ${uiStyle}`, () => {
-        test('keeps signal actions separate and preserves the bulk draft while collapsed', async ({ page }) => {
+        test('opens signal details and preserves the bulk draft across the dialog', async ({ page }) => {
             await setupAsync(page, uiStyle, 'Dietologist');
             await page.goto('/dietologist');
-            await checkCardInsetsAsync(page.locator('.dietologist-clients__card-content'));
-            await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
-            const actions = page.locator('article').getByRole('button');
-            await expect(actions).toHaveCount(2);
-            const bottom = await actions.first().evaluate(button => button.getBoundingClientRect().bottom);
-            const second = await actions.last().evaluate(button => {
-                const { top, right } = button.getBoundingClientRect();
-                return { top, right };
-            });
-            expect(bottom).toBeLessThan(second.top);
-            expect(second.right).toBeLessThanOrEqual(narrow.width);
-
-            const summary = page.locator('#bulk-recommendations-title');
-            const draft = page.locator('textarea');
-            await expect(draft).toBeHidden();
-            await summary.press('Enter');
+            const list = page.locator('.dietologist-clients__card-content');
+            await expect(list.first()).toBeVisible();
+            await list.first().click();
+            await page.locator('.dietologist-clients__signal').first().click();
+            await expect(page.locator('[data-testid=ack] button')).toBeVisible();
+            await expect(page.locator('[data-testid=snooze] button')).toBeVisible();
+            await page.keyboard.press('Escape');
+            await page.locator('fd-dietologist-client-card .back button').click();
+            const summary = page.locator('[data-testid=clients-bulk] button');
+            const draft = page.locator('fd-bulk-recommendation-dialog textarea');
+            await summary.click();
             await page.locator('fd-ui-checkbox label').first().click();
             await draft.fill('Запишите завтрак в дневник.');
-            await summary.press('Space');
+            await page.keyboard.press('Escape');
             await expect(draft).toBeHidden();
             await summary.click();
             await expect(draft).toHaveValue('Запишите завтрак в дневник.');
             await expect(page.getByRole('checkbox').first()).toBeChecked();
-            await page.locator('form button[type="submit"]').click();
+            await page.locator('fd-bulk-recommendation-dialog button[type="submit"]').click();
             await expect(page.locator('#bulk-review-text')).toBeVisible();
             await expect(page.locator('.bulk-review__text')).toHaveText('Запишите завтрак в дневник.');
         });

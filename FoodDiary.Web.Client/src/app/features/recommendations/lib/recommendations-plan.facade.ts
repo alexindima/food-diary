@@ -11,7 +11,7 @@ import { formatDateInputValue } from '../../../shared/lib/local-date.utils';
 import { withoutSetItem } from '../../../shared/lib/without-set-item';
 import type { ClientTask, RecommendationComment } from '../../../shared/models/dietologist.data';
 import { entityId, type RecommendationCommentId, type RecommendationId } from '../../../shared/models/semantics/entity-id';
-import { injectProfileCalendarDay, profileDayFormatter } from '../../../shared/platform/profile-calendar-day';
+import { injectProfileCalendarDay } from '../../../shared/platform/profile-calendar-day';
 import { DIETOLOGIST_RELATIONSHIP_ACTIONS } from '../../dietologist/contracts/relationship-actions';
 import { DIARY_TASKS } from '../contracts/diary-tasks';
 import { RecommendationInbox } from './recommendation-inbox';
@@ -31,11 +31,15 @@ export class RecommendationsPlanFacade {
     private readonly toast = inject(FdUiToastService);
     private readonly translate = inject(TranslateService);
     private readonly profiles = inject(UserService);
-    public readonly zone = computed(
-        () =>
-            profileDayFormatter(this.profiles.user()?.timeZoneId)?.resolvedOptions().timeZone ??
-            new Intl.DateTimeFormat().resolvedOptions().timeZone,
-    );
+    public readonly zone = computed(() => {
+        const timeZone = this.profiles.user()?.timeZoneId ?? 'UTC';
+        try {
+            return new Intl.DateTimeFormat('en', { timeZone }).resolvedOptions().timeZone;
+        } catch {
+            // Match the server's calendar fallback when the profile has no usable zone.
+            return 'UTC';
+        }
+    });
     public readonly today = injectProfileCalendarDay(this.zone);
     private readonly query = toSignal(this.route.queryParamMap, { requireSync: true });
 

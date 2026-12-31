@@ -7,9 +7,10 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { WebmcpScreenRegistry } from 'fd-webmcp';
 import { of, Subject, throwError } from 'rxjs';
-import { describe, expect, it, type Mock, onTestFinished, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
+import { AuthService } from '../../services/auth.service';
 import { DEVELOPMENT_SCREENS } from '../../shared/development/development-tools';
 import type { AttentionSignal, ClientSummary } from '../../shared/models/dietologist.data';
 import { utcInstant } from '../../shared/models/semantics/date-value';
@@ -26,10 +27,15 @@ const FIRST_CLIENT = createClient({
 });
 const SECOND_CLIENT = createClient({
     userId: entityId<'user'>('fixture-mira'),
+    invitationId: entityId<'dietologist-invitation'>('fixture-invitation-mira'),
     firstName: 'Mira',
     permissions: FIRST_CLIENT.permissions,
 });
 const INACTIVITY_DAYS = 5;
+const SIGNAL_CLIENTS = [FIRST_CLIENT, SECOND_CLIENT].map(client => ({
+    ...client,
+    permissions: { ...client.permissions, shareMeals: true, shareWeight: true },
+}));
 
 const ACKNOWLEDGED: AttentionSignal = {
     id: entityId<'attention-signal'>('fixture-acknowledged'),
@@ -46,17 +52,31 @@ const OTHER_SIGNAL: AttentionSignal = {
     id: entityId<'attention-signal'>('fixture-other-signal'),
     clientUserId: SECOND_CLIENT.userId,
     clientDisplayName: 'Other pending attention',
+    type: 'MaterialWeightChange',
+    reason: 'MaterialWeightChange',
 };
 const NEW_SIGNAL: AttentionSignal = {
     ...OTHER_SIGNAL,
     id: entityId<'attention-signal'>('fixture-new-signal'),
-    type: 'MaterialWeightChange',
-    reason: 'MaterialWeightChange',
+    type: 'DiaryInactivity',
+    reason: 'NoRecentDiaryEntries',
     clientDisplayName: 'Newly loaded attention',
 };
 
 @Component({ template: '<h1>Other test destination</h1>', changeDetection: ChangeDetectionStrategy.OnPush })
 class OtherDestinationComponent {}
+
+beforeEach(() => {
+    vi.stubGlobal(
+        'matchMedia',
+        vi.fn(() => ({ matches: false })),
+    );
+});
+
+afterEach(() => {
+    TestBed.inject(FdUiDialogService).closeAll();
+    vi.unstubAllGlobals();
+});
 
 type DirectoryMethod = 'getMyClients' | 'getAttentionSignals' | 'setAttentionSignalState' | 'bulkCreateRecommendations';
 type DirectoryApi = { [Method in DirectoryMethod]: Mock<DietologistService[Method]> };
@@ -78,6 +98,7 @@ function configureDirectory(): DirectoryFixture {
                 { path: 'other', component: OtherDestinationComponent },
             ]),
             provideTranslateTesting(),
+            { provide: AuthService, useValue: { getUserId: (): null => null } },
             { provide: DEVELOPMENT_SCREENS, useValue: registry },
             {
                 provide: DietologistService,
@@ -114,24 +135,22 @@ function button(parent: ParentNode, label: string): HTMLButtonElement {
     return control;
 }
 
-function attention(host: HTMLElement): HTMLElement {
-    const section = host.querySelector<HTMLElement>('section[aria-labelledby="attention-title"]');
-    if (section === null) {
-        throw new Error('Expected the attention panel');
+function action(host: ParentNode, id: string): HTMLButtonElement {
+    const control = host.querySelector(`[data-testid="${id}"] button`);
+    if (!(control instanceof HTMLButtonElement)) {
+        throw new Error(`Missing control ${id}`);
     }
-    return section;
+    return control;
 }
 
-function openBulkComposer(host: HTMLElement): { details: HTMLDetailsElement; summary: HTMLElement } {
-    const summary = host.querySelector('#bulk-recommendations-title');
-    const details = summary?.closest('details');
-    if (!(summary instanceof HTMLElement) || !(details instanceof HTMLDetailsElement)) {
-        throw new Error('Expected the bulk recommendation disclosure');
+function openBulkComposer(harness: RouterTestingHarness): HTMLElement {
+    action(root(harness), 'clients-bulk').click();
+    harness.detectChanges();
+    const composer = document.querySelector('fd-bulk-recommendation-dialog');
+    if (!(composer instanceof HTMLElement)) {
+        throw new Error('Expected the bulk recommendation dialog');
     }
-    expect(details.open).toBe(false);
-    summary.click();
-    expect(details.open).toBe(true);
-    return { details, summary };
+    return composer;
 }
 
 function selectUnnamedClient(host: HTMLElement, clientId: string): HTMLInputElement {
@@ -149,7 +168,7 @@ function selectUnnamedClient(host: HTMLElement, clientId: string): HTMLInputElem
 }
 
 function fillDraft(harness: RouterTestingHarness, text: string): void {
-    const control = root(harness).querySelector('textarea');
+    const control = document.querySelector<HTMLTextAreaElement>('fd-bulk-recommendation-dialog textarea');
     if (control === null) {
         throw new Error('Expected the bulk recommendation draft');
     }
@@ -158,21 +177,30 @@ function fillDraft(harness: RouterTestingHarness, text: string): void {
     harness.detectChanges();
 }
 
-function setInactivityFilter(harness: RouterTestingHarness): void {
-    const panel = attention(root(harness));
-    const summary = panel.querySelector('summary');
-    const input = panel.querySelector<HTMLInputElement>('#attention-inactivity');
-    if (summary === null || input === null) {
+function openInactivityFilter(harness: RouterTestingHarness): HTMLInputElement {
+    action(root(harness), 'signal-settings').click();
+    harness.detectChanges();
+    const input = document.querySelector<HTMLInputElement>('#attention-inactivity');
+    if (input === null) {
         throw new Error('Expected configurable attention thresholds');
     }
-    summary.click();
-    input.value = String(INACTIVITY_DAYS);
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    button(panel, 'ATTENTION.APPLY').click();
+    return input;
 }
 
-function clientRow(harness: RouterTestingHarness, client: ClientSummary): Element | null {
-    return root(harness).querySelector(`fd-dietologist-clients-list fd-ui-card[aria-label="${client.firstName} ${client.lastName}"]`);
+function applyInactivityFilter(harness: RouterTestingHarness, input: HTMLInputElement, value = String(INACTIVITY_DAYS)): void {
+    input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    action(document, 'apply-settings').click();
+    harness.detectChanges();
+}
+
+function clientRow(harness: RouterTestingHarness, client: ClientSummary): HTMLButtonElement {
+    const rows = [...root(harness).querySelectorAll('button.dietologist-clients__card-content')];
+    const match = rows.find(row => row.textContent.includes(`${client.firstName} ${client.lastName}`));
+    if (!(match instanceof HTMLButtonElement)) {
+        throw new Error('Missing client row');
+    }
+    return match;
 }
 
 describe('Dietologist registered directory', () => {
@@ -191,15 +219,15 @@ describe('Dietologist registered directory', () => {
                 ],
             },
         });
-        expect(clientRow(harness, FIRST_CLIENT)).not.toBeNull();
-        expect(clientRow(harness, SECOND_CLIENT)).not.toBeNull();
+        expect(clientRow(harness, FIRST_CLIENT).disabled).toBe(false);
+        expect(clientRow(harness, SECOND_CLIENT).disabled).toBe(false);
         const open = registry.current()?.openEntityAsync;
         if (open === undefined) {
             throw new Error('Expected the published client navigation action');
         }
         await expect(open('unknown-client')).rejects.toThrow('Client ID is not in the current list');
         expect(TestBed.inject(Router).url).toBe(DIRECTORY);
-        openBulkComposer(root(harness));
+        const composer = openBulkComposer(harness);
         fillDraft(harness, 'A local recommendation draft');
         expect(registry.read()).toMatchObject({ dirty: true });
         expect(() => {
@@ -208,6 +236,8 @@ describe('Dietologist registered directory', () => {
         expect(api.bulkCreateRecommendations).not.toHaveBeenCalled();
 
         fillDraft(harness, '');
+        button(composer, 'COMMON.CANCEL').click();
+        harness.detectChanges();
         registry.prepareNavigation();
         await open(SECOND_CLIENT.userId);
         expect(TestBed.inject(Router).url).toBe(`${DIRECTORY}/clients/${SECOND_CLIENT.userId}`);
@@ -229,30 +259,77 @@ describe('Dietologist registered directory', () => {
     });
 });
 
+describe('Dietologist attention threshold settings', () => {
+    it.each(['', '0', '1.5', '31'])('keeps invalid inactivity threshold %j in the dialog and accepts the correction', async value => {
+        const { api } = configureDirectory();
+        const harness = await RouterTestingHarness.create(DIRECTORY);
+        await harness.fixture.whenStable();
+        const input = openInactivityFilter(harness);
+        applyInactivityFilter(harness, input, value);
+        await harness.fixture.whenStable();
+        expect(document.querySelector('#attention-inactivity')).toBe(input);
+        expect(document.activeElement).toBe(input);
+        expect(api.getAttentionSignals).toHaveBeenCalledTimes(1);
+        applyInactivityFilter(harness, input);
+        await harness.fixture.whenStable();
+        expect(document.querySelector('#attention-inactivity')).toBeNull();
+        expect(api.getAttentionSignals).toHaveBeenCalledTimes(2);
+        expect(api.getAttentionSignals).toHaveBeenLastCalledWith(expect.objectContaining({ inactivityDays: INACTIVITY_DAYS }));
+    });
+
+    it.each(['success', 'error'])('cancels outdated threshold reads despite a stale %s', async outcome => {
+        const { api } = configureDirectory();
+        const stale = new Subject<AttentionSignal[]>();
+        api.getMyClients.mockReturnValueOnce(of(SIGNAL_CLIENTS));
+        api.getAttentionSignals
+            .mockReturnValueOnce(of([]))
+            .mockReturnValueOnce(stale)
+            .mockReturnValueOnce(of([OTHER_SIGNAL]));
+        const harness = await RouterTestingHarness.create(DIRECTORY);
+        await harness.fixture.whenStable();
+        applyInactivityFilter(harness, openInactivityFilter(harness));
+        expect(stale.observed).toBe(true);
+        applyInactivityFilter(harness, openInactivityFilter(harness), '7');
+        expect(stale.observed).toBe(false);
+        if (outcome === 'success') {
+            stale.next([]);
+            stale.complete();
+        } else {
+            stale.error(new Error('Late failure'));
+        }
+        await harness.fixture.whenStable();
+        clientRow(harness, SECOND_CLIENT).click();
+        expect(root(harness).textContent).toContain('DIETOLOGIST.ROSTER.REASONS.MaterialWeightChange');
+        expect(root(harness).textContent).not.toContain('ATTENTION.LOAD_ERROR');
+    });
+});
+
 describe('Dietologist attention panel recovery', () => {
     it('retries a failed attention request without reloading the usable client directory', async () => {
         const { api } = configureDirectory();
+        api.getMyClients.mockReturnValueOnce(of(SIGNAL_CLIENTS));
         api.getAttentionSignals
             .mockReturnValueOnce(throwError(() => new Error('Attention service unavailable')))
             .mockReturnValueOnce(of([OTHER_SIGNAL]));
         const harness = await RouterTestingHarness.create(DIRECTORY);
         await harness.fixture.whenStable();
-        const panel = attention(root(harness));
-        expect(panel.querySelector('[role="alert"]:not([hidden])')?.textContent).toContain('ATTENTION.LOAD_ERROR');
-        expect(clientRow(harness, FIRST_CLIENT)).not.toBeNull();
+        const panel = root(harness);
+        expect(panel.querySelector('[role="alert"]')?.textContent).toContain('ATTENTION.LOAD_ERROR');
+        expect(clientRow(harness, FIRST_CLIENT).disabled).toBe(false);
 
-        button(panel, 'DIETOLOGIST.CLIENTS.RETRY').click();
+        action(panel, 'retry-signals').click();
         await harness.fixture.whenStable();
-        expect(attention(root(harness)).querySelector('[role="alert"]:not([hidden])')).toBeNull();
-        expect(panel.textContent).toContain(OTHER_SIGNAL.clientDisplayName);
+        expect(root(harness).querySelector('[data-testid="retry-signals"]')).toBeNull();
+        expect(clientRow(harness, SECOND_CLIENT).querySelector('[data-tag="ALERTS"]')?.textContent).toContain('DIETOLOGIST.ROSTER.ALERTS');
         expect(api.getAttentionSignals).toHaveBeenCalledTimes(2);
         expect(api.getAttentionSignals.mock.calls[0]).toEqual(api.getAttentionSignals.mock.calls[1]);
         expect(api.getMyClients).toHaveBeenCalledOnce();
-        expect(clientRow(harness, FIRST_CLIENT)).not.toBeNull();
+        expect(clientRow(harness, FIRST_CLIENT).disabled).toBe(false);
     });
 
     it('keeps an acknowledged signal out of an attention result requested before the change completed', async () => {
         const { api, showSuccess } = configureDirectory();
+        api.getMyClients.mockReturnValueOnce(of(SIGNAL_CLIENTS));
         const acknowledgement = new Subject<void>();
         const staleRead = new Subject<AttentionSignal[]>();
         const freshRead = new Subject<AttentionSignal[]>();
@@ -263,18 +340,20 @@ describe('Dietologist attention panel recovery', () => {
         api.setAttentionSignalState.mockReturnValueOnce(acknowledgement);
         const harness = await RouterTestingHarness.create(DIRECTORY);
         await harness.fixture.whenStable();
-        const panel = attention(root(harness));
-        const row = [...panel.querySelectorAll('article')].find(article => article.textContent.includes('Acknowledge this client'));
-        if (row === undefined) {
+        clientRow(harness, FIRST_CLIENT).click();
+        const row = root(harness).querySelector('button.dietologist-clients__signal');
+        if (!(row instanceof HTMLButtonElement)) {
             throw new Error('Expected the first attention signal');
         }
-        button(row, 'ATTENTION.ACKNOWLEDGE').click();
+        row.click();
+        harness.detectChanges();
+        action(document, 'ack').click();
         expect(api.setAttentionSignalState).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({ id: ACKNOWLEDGED.id, clientUserId: ACKNOWLEDGED.clientUserId }),
             'Acknowledge',
             null,
         );
-        setInactivityFilter(harness);
+        applyInactivityFilter(harness, openInactivityFilter(harness));
         harness.detectChanges();
         expect(staleRead.observed).toBe(true);
         expect(api.getAttentionSignals).toHaveBeenLastCalledWith(expect.objectContaining({ inactivityDays: INACTIVITY_DAYS }));
@@ -286,29 +365,22 @@ describe('Dietologist attention panel recovery', () => {
         expect(staleRead.observed).toBe(false);
         staleRead.next([ACKNOWLEDGED, OTHER_SIGNAL]);
         staleRead.complete();
-        expect(attention(root(harness)).textContent).not.toContain(ACKNOWLEDGED.clientDisplayName);
+        expect(root(harness).textContent).not.toContain('DIETOLOGIST.ROSTER.REASONS.NoRecentDiaryEntries');
         expect(freshRead.observed).toBe(true);
 
         freshRead.next([OTHER_SIGNAL, NEW_SIGNAL]);
         freshRead.complete();
         await harness.fixture.whenStable();
-        expect(attention(root(harness)).textContent).toContain(OTHER_SIGNAL.clientDisplayName);
-        expect(panel.textContent).toContain(NEW_SIGNAL.clientDisplayName);
-        expect(panel.textContent).not.toContain(ACKNOWLEDGED.clientDisplayName);
+        clientRow(harness, SECOND_CLIENT).click();
+        expect(root(harness).textContent).toContain('DIETOLOGIST.ROSTER.REASONS.MaterialWeightChange');
+        expect(root(harness).textContent).toContain('DIETOLOGIST.ROSTER.REASONS.NoRecentDiaryEntries');
+        expect(clientRow(harness, FIRST_CLIENT).querySelector('[data-tag="ALERTS"]')).toBeNull();
         expect(api.getAttentionSignals.mock.calls[1]).toEqual(api.getAttentionSignals.mock.calls[2]);
     });
 });
 
 describe('Dietologist bulk review for a client without a name or email', () => {
-    it('shows the unnamed recipient, preserves their selection on cancel, and submits only their user ID', async () => {
-        vi.stubGlobal(
-            'matchMedia',
-            vi.fn(() => ({ matches: false })),
-        );
-        onTestFinished(() => {
-            TestBed.inject(FdUiDialogService).closeAll();
-            vi.unstubAllGlobals();
-        });
+    it('shows the unnamed recipient, preserves their selection on cancel, and submits only their current invitation and ID', async () => {
         const { api, showSuccess } = configureDirectory();
         const client = createClient({ userId: entityId<'user'>('unnamed-client'), firstName: null, lastName: null, email: null });
         api.getMyClients.mockReturnValueOnce(of([FIRST_CLIENT, client]));
@@ -327,25 +399,29 @@ describe('Dietologist bulk review for a client without a name or email', () => {
             }),
         );
         const harness = await RouterTestingHarness.create(DIRECTORY);
-        const host = root(harness);
-        const { details, summary } = openBulkComposer(host);
-        const recipient = selectUnnamedClient(host, client.userId);
+        const initial = openBulkComposer(harness);
+        selectUnnamedClient(initial, client.userId);
         const text = 'Try the meal planning suggestions';
         fillDraft(harness, ` ${text} `);
-        summary.click();
-        expect(details.open).toBe(false);
+        button(initial, 'COMMON.CANCEL').click();
+        harness.detectChanges();
+        expect(initial.isConnected).toBe(false);
         expect(api.bulkCreateRecommendations).not.toHaveBeenCalled();
-        summary.click();
+        const host = openBulkComposer(harness);
+        const recipient = host.querySelector(`#bulk-client-${client.userId}`);
+        if (!(recipient instanceof HTMLInputElement)) {
+            throw new Error('Expected the restored selection');
+        }
         expect(recipient.checked).toBe(true);
         expect(host.querySelector('textarea')?.value).toBe(` ${text} `);
-        const send = button(host, 'BULK_RECOMMENDATIONS.SEND');
+        const send = button(host, 'DIETOLOGIST.BULK.REVIEW');
         send.click();
         const firstReview = await bulkReviewAsync(harness);
         expect(firstReview.querySelector('.bulk-review__recipients strong')?.textContent).toBe('ATTENTION.UNNAMED_CLIENT');
         expect(firstReview.querySelector('.bulk-review__recipients li span')).toBeNull();
         expect(firstReview.querySelector('.bulk-review__text')?.textContent).toBe(text);
 
-        button(firstReview, 'COMMON.CANCEL').click();
+        button(host, 'DIETOLOGIST.BULK.BACK').click();
         await vi.waitFor(() => {
             harness.detectChanges();
             expect(firstReview.isConnected).toBe(false);
@@ -354,17 +430,21 @@ describe('Dietologist bulk review for a client without a name or email', () => {
         expect(host.querySelector('textarea')?.value).toBe(` ${text} `);
         expect(api.bulkCreateRecommendations).not.toHaveBeenCalled();
 
-        send.click();
+        button(host, 'DIETOLOGIST.BULK.REVIEW').click();
         const reopened = await bulkReviewAsync(harness);
         expect(reopened.querySelector('.bulk-review__recipients strong')?.textContent).toBe('ATTENTION.UNNAMED_CLIENT');
-        button(reopened, 'BULK_RECOMMENDATIONS.CONFIRM').click();
+        button(host, 'BULK_RECOMMENDATIONS.CONFIRM').click();
         await vi.waitFor(() => {
             harness.detectChanges();
             expect(showSuccess).toHaveBeenCalledExactlyOnceWith('BULK_RECOMMENDATIONS.SUCCESS');
         });
-        expect(api.bulkCreateRecommendations).toHaveBeenCalledExactlyOnceWith([client.userId], text, expect.any(String));
-        expect(recipient.checked).toBe(false);
-        expect(host.querySelector('textarea')?.value).toBe('');
+        expect(api.bulkCreateRecommendations).toHaveBeenCalledExactlyOnceWith([client.userId], text, expect.any(String), [
+            client.invitationId,
+        ]);
+        expect(host.isConnected).toBe(false);
+        const cleared = openBulkComposer(harness);
+        expect(cleared.querySelector<HTMLInputElement>(`#bulk-client-${client.userId}`)?.checked).toBe(false);
+        expect(cleared.querySelector('textarea')?.value).toBe('');
     });
 });
 

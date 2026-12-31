@@ -12,7 +12,7 @@ import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { DIETOLOGIST_RELATIONSHIP_ACTIONS } from '../../../dietologist/contracts/relationship-actions';
 import { RecommendationDraftsFacade } from '../../lib/recommendation-drafts.facade';
 import { RecommendationPages } from '../../lib/recommendation-pages';
-import { adviceTitle, dueOn, isOverdue, shiftDay, weekWindow } from '../../lib/recommendation-view';
+import { adviceTitle, isOverdue, taskDay, weekWindow } from '../../lib/recommendation-view';
 import { RecommendationsFacade } from '../../lib/recommendations.facade';
 import { RecommendationsPlanFacade } from '../../lib/recommendations-plan.facade';
 import { RecommendationsPageComponent } from './recommendations-page';
@@ -227,7 +227,9 @@ describe('Plan calendar', () => {
         const week = weekWindow(sunday);
         expect(new Date(week.fromUtc)).toEqual(new Date('2026-12-28T00:00:00'));
         expect(new Date(week.toUtc)).toEqual(new Date('2027-01-04T00:00:00'));
-        expect(dueOn({ ...task, dueAtUtc: utcInstant(sunday.toISOString()) }, shiftDay(sunday, 0))).toBe(true);
+        expect(taskDay({ ...task, dueAtUtc: utcInstant(sunday.toISOString()) }, new Intl.DateTimeFormat().resolvedOptions().timeZone)).toBe(
+            '2027-01-03',
+        );
     });
     it('updates deadlines and never flags undated, archived or completed tasks', () => {
         const after = Date.parse('2026-05-01T10:00:01Z');

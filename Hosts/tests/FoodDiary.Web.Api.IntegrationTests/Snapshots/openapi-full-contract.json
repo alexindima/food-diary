@@ -32002,6 +32002,13 @@
           "ItemType": "string"
         },
         {
+          "Name": "expectedInvitationIds",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemType": "string"
+        },
+        {
           "Name": "idempotencyKey",
           "Required": false,
           "Type": "string",
@@ -33231,6 +33238,12 @@
           "Nullable": true
         },
         {
+          "Name": "hasOverdueTasks",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
           "Name": "heightCm",
           "Required": false,
           "Type": "number",
@@ -33251,6 +33264,12 @@
           "Nullable": true
         },
         {
+          "Name": "latestReply",
+          "Required": false,
+          "Reference": "#/components/schemas/RecommendationHttpResponse",
+          "Nullable": false
+        },
+        {
           "Name": "permissions",
           "Required": false,
           "Reference": "#/components/schemas/DietologistPermissionsHttpResponse",
@@ -33261,6 +33280,13 @@
           "Required": false,
           "Type": "string",
           "Nullable": true
+        },
+        {
+          "Name": "taskPreview",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemReference": "#/components/schemas/ClientTaskHttpResponse"
         },
         {
           "Name": "userId",
@@ -35503,6 +35529,12 @@
           "Nullable": true
         },
         {
+          "Name": "hasIncompleteCaloriesOrMacros",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
           "Name": "hasMeals",
           "Required": false,
           "Type": "boolean",
@@ -35623,6 +35655,12 @@
           "Required": false,
           "Type": "number",
           "Format": "double",
+          "Nullable": false
+        },
+        {
+          "Name": "hasIncompleteCaloriesOrMacros",
+          "Required": false,
+          "Type": "boolean",
           "Nullable": false
         },
         {

@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5844,
-    "symbols": 5833,
-    "interfaceImplementationLinks": 270,
+    "sourceFiles": 5868,
+    "symbols": 5857,
+    "interfaceImplementationLinks": 272,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2941,
+      "class": 2946,
       "enum": 91,
-      "interface": 535,
-      "record": 2090,
+      "interface": 536,
+      "record": 2108,
       "record class": 5,
       "record struct": 161,
       "struct": 1,
@@ -35,15 +35,15 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 86,
-      "Other": 2629,
-      "Query": 364,
-      "QueryHandler": 271,
+      "Other": 2639,
+      "Query": 366,
+      "QueryHandler": 273,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
       "Repository": 110,
-      "Request": 231,
-      "Response": 337,
-      "Service": 205,
+      "Request": 232,
+      "Response": 343,
+      "Service": 208,
       "Validator": 248,
       "ValueObject": 188,
       "WriteRepository": 47
@@ -2106,21 +2106,28 @@
       "kind": "class",
       "role": "Service",
       "path": "FoodDiary.ReadModel.Composition/Dashboard/DashboardMealsReadService.cs",
-      "line": 14
+      "line": 15
+    },
+    {
+      "name": "DashboardPeriodMetricsReadService",
+      "kind": "class",
+      "role": "Service",
+      "path": "FoodDiary.ReadModel.Composition/Dashboard/DashboardPeriodMetricsReadService.cs",
+      "line": 11
     },
     {
       "name": "AttentionSignalMetricsReadService",
       "kind": "class",
       "role": "Service",
       "path": "FoodDiary.ReadModel.Composition/Dietologist/AttentionSignalMetricsReadService.cs",
-      "line": 9
+      "line": 14
     },
     {
       "name": "ClientTaskReadService",
       "kind": "class",
       "role": "Service",
       "path": "FoodDiary.ReadModel.Composition/Dietologist/ClientTaskReadService.cs",
-      "line": 14
+      "line": 15
     },
     {
       "name": "DietologistInvitationReadService",
@@ -2128,6 +2135,13 @@
       "role": "Service",
       "path": "FoodDiary.ReadModel.Composition/Dietologist/DietologistInvitationReadService.cs",
       "line": 15
+    },
+    {
+      "name": "DietologistInvitationReadService",
+      "kind": "class",
+      "role": "Service",
+      "path": "FoodDiary.ReadModel.Composition/Dietologist/DietologistInvitationReadService.List.cs",
+      "line": 11
     },
     {
       "name": "RecommendationCommentReadService",
@@ -2141,7 +2155,7 @@
       "kind": "class",
       "role": "Service",
       "path": "FoodDiary.ReadModel.Composition/Dietologist/RecommendationReadService.cs",
-      "line": 11
+      "line": 13
     },
     {
       "name": "FavoriteMealQuery",
@@ -12525,6 +12539,13 @@
       "line": 7
     },
     {
+      "name": "IDashboardPeriodMetricsReadService",
+      "kind": "interface",
+      "role": "Service",
+      "path": "Modules/Dashboard/Application.Abstractions/Common/IDashboardPeriodMetricsReadService.cs",
+      "line": 6
+    },
+    {
       "name": "IDashboardReadService",
       "kind": "interface",
       "role": "Service",
@@ -12739,7 +12760,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Dashboard/Application/Services/DashboardSectionDataLoader.cs",
-      "line": 26
+      "line": 27
     },
     {
       "name": "DashboardSnapshotBuilder",
@@ -12805,6 +12826,20 @@
       "line": 3
     },
     {
+      "name": "DashboardComparisonDayModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Dashboard/Contracts/Models/DashboardComparisonDayModel.cs",
+      "line": 3
+    },
+    {
+      "name": "DashboardComparisonModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Dashboard/Contracts/Models/DashboardComparisonModel.cs",
+      "line": 3
+    },
+    {
       "name": "DashboardHydrationEntryModel",
       "kind": "record",
       "role": "Other",
@@ -12824,6 +12859,20 @@
       "role": "Other",
       "path": "Modules/Dashboard/Contracts/Models/DashboardMealsModel.cs",
       "line": 5
+    },
+    {
+      "name": "DashboardPeriodMetricModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Dashboard/Contracts/Models/DashboardPeriodMetricModel.cs",
+      "line": 3
+    },
+    {
+      "name": "DashboardPeriodMetricsModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Dashboard/Contracts/Models/DashboardPeriodMetricsModel.cs",
+      "line": 3
     },
     {
       "name": "DashboardSnapshotModel",
@@ -12882,6 +12931,13 @@
       "line": 7
     },
     {
+      "name": "CompletedFastHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Dashboard/Presentation.Contracts/Responses/CompletedFastHttpResponse.cs",
+      "line": 3
+    },
+    {
       "name": "DailyAdviceHttpResponse",
       "kind": "record",
       "role": "Response",
@@ -12893,6 +12949,20 @@
       "kind": "record",
       "role": "Response",
       "path": "Modules/Dashboard/Presentation.Contracts/Responses/DailyCaloriesHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "DashboardComparisonDayHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardComparisonDayHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "DashboardComparisonHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardComparisonHttpResponse.cs",
       "line": 3
     },
     {
@@ -12910,11 +12980,25 @@
       "line": 5
     },
     {
+      "name": "DashboardPeriodMetricHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardPeriodMetricHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "DashboardPeriodMetricsHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardPeriodMetricsHttpResponse.cs",
+      "line": 3
+    },
+    {
       "name": "DashboardSnapshotHttpResponse",
       "kind": "record",
       "role": "Response",
       "path": "Modules/Dashboard/Presentation.Contracts/Responses/DashboardSnapshotHttpResponse.cs",
-      "line": 11
+      "line": 12
     },
     {
       "name": "DashboardStatisticsHttpResponse",
@@ -13019,7 +13103,7 @@
       "kind": "interface",
       "role": "Service",
       "path": "Modules/Dietologist/Application.Abstractions/Common/IAttentionSignalMetricsReadService.cs",
-      "line": 6
+      "line": 5
     },
     {
       "name": "IClientTaskMealReader",
@@ -13033,7 +13117,7 @@
       "kind": "interface",
       "role": "ReadModelRepository",
       "path": "Modules/Dietologist/Application.Abstractions/Common/IClientTaskReadModelRepository.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "IClientTaskReminderRepository",
@@ -13190,11 +13274,25 @@
       "line": 3
     },
     {
+      "name": "AttentionSignalScope",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Dietologist/Application.Abstractions/Models/AttentionSignalScope.cs",
+      "line": 5
+    },
+    {
       "name": "AttentionSignalWeightPointReadModel",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Dietologist/Application.Abstractions/Models/AttentionSignalWeightPointReadModel.cs",
       "line": 3
+    },
+    {
+      "name": "ClientOverviewReadModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Dietologist/Application.Abstractions/Models/ClientOverviewReadModel.cs",
+      "line": 5
     },
     {
       "name": "ClientTaskFilter",
@@ -13278,7 +13376,14 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Dietologist/Application/AttentionSignals/AttentionSignalAudit.cs",
-      "line": 9
+      "line": 10
+    },
+    {
+      "name": "AttentionSignalReader",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Dietologist/Application/AttentionSignals/AttentionSignalReader.cs",
+      "line": 12
     },
     {
       "name": "SetAttentionSignalStateCommand",
@@ -13334,7 +13439,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Dietologist/Application/AttentionSignals/Policies/AttentionSignalPolicy.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "AttentionSignalStatePolicy",
@@ -13355,7 +13460,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Dietologist/Application/AttentionSignals/Queries/GetAttentionSignals/GetAttentionSignalsQueryHandler.cs",
-      "line": 15
+      "line": 12
     },
     {
       "name": "AcceptInvitationCommand",
@@ -13425,7 +13530,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Dietologist/Application/Commands/CancelClientTask/CancelClientTaskCommandHandler.cs",
-      "line": 16
+      "line": 18
     },
     {
       "name": "ChangeClientTaskStatusCommand",
@@ -13453,7 +13558,7 @@
       "kind": "record",
       "role": "Command",
       "path": "Modules/Dietologist/Application/Commands/CreateClientTask/CreateClientTaskCommand.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "CreateClientTaskCommandHandler",
@@ -13481,7 +13586,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Dietologist/Application/Commands/CreateRecommendation/CreateRecommendationCommandHandler.cs",
-      "line": 17
+      "line": 18
     },
     {
       "name": "CreateRecommendationCommandValidator",
@@ -13593,7 +13698,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Dietologist/Application/Commands/MarkRecommendationRead/MarkRecommendationReadCommandHandler.cs",
-      "line": 13
+      "line": 14
     },
     {
       "name": "RevokeInvitationCommand",
@@ -13635,7 +13740,7 @@
       "kind": "class",
       "role": "Mapping",
       "path": "Modules/Dietologist/Application/Common/ClientTaskMapping.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "DietologistAccessPolicy",
@@ -13719,7 +13824,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Dietologist/Application/DependencyInjection.cs",
-      "line": 15
+      "line": 16
     },
     {
       "name": "RecommendationAuthorLabels",
@@ -13790,6 +13895,13 @@
       "role": "Other",
       "path": "Modules/Dietologist/Application/Models/ClientGoalsModel.cs",
       "line": 3
+    },
+    {
+      "name": "ClientProfileModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Dietologist/Application/Models/ClientProfileModel.cs",
+      "line": 5
     },
     {
       "name": "ClientSummaryModel",
@@ -13880,7 +13992,21 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Dietologist/Application/Queries/GetClientGoals/GetClientGoalsQueryHandler.cs",
-      "line": 14
+      "line": 15
+    },
+    {
+      "name": "GetClientProfileQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Dietologist/Application/Queries/GetClientProfile/GetClientProfileQuery.cs",
+      "line": 7
+    },
+    {
+      "name": "GetClientProfileQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Dietologist/Application/Queries/GetClientProfile/GetClientProfileQueryHandler.cs",
+      "line": 21
     },
     {
       "name": "GetClientTasksForDietologistQuery",
@@ -14027,7 +14153,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Dietologist/Application/Queries/GetRecommendationsForClient/GetRecommendationsForClientQueryHandler.cs",
-      "line": 16
+      "line": 17
     },
     {
       "name": "ArchiveRecommendationTemplateCommand",
@@ -14188,7 +14314,7 @@
       "kind": "class",
       "role": "Entity",
       "path": "Modules/Dietologist/Domain/Entities/Recommendation.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "RecommendationBulkDispatch",
@@ -14405,7 +14531,7 @@
       "kind": "class",
       "role": "Configuration",
       "path": "Modules/Dietologist/PersistenceModel/Configurations/RecommendationConfiguration.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "RecommendationTemplateConfiguration",
@@ -14517,7 +14643,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Dietologist/Presentation/Mappings/DietologistHttpMappings.cs",
-      "line": 39
+      "line": 40
     },
     {
       "name": "DietologistHttpResponseMappings",
@@ -14538,6 +14664,13 @@
       "kind": "record",
       "role": "Request",
       "path": "Modules/Dietologist/Presentation/Requests/BulkCreateRecommendationsHttpRequest.cs",
+      "line": 3
+    },
+    {
+      "name": "CancelClientTaskHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Dietologist/Presentation/Requests/CancelClientTaskHttpRequest.cs",
       "line": 3
     },
     {
@@ -14594,7 +14727,7 @@
       "kind": "record",
       "role": "Query",
       "path": "Modules/Dietologist/Presentation/Requests/GetAttentionSignalsHttpQuery.cs",
-      "line": 5
+      "line": 6
     },
     {
       "name": "GetClientDashboardHttpQuery",
@@ -14671,6 +14804,13 @@
       "kind": "record",
       "role": "Response",
       "path": "Modules/Dietologist/Presentation/Responses/ClientGoalsHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "ClientProfileHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Dietologist/Presentation/Responses/ClientProfileHttpResponse.cs",
       "line": 3
     },
     {
@@ -15836,6 +15976,13 @@
       "line": 3
     },
     {
+      "name": "CompletedFastReadModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Fasting/Application.Abstractions/Models/CompletedFastReadModel.cs",
+      "line": 3
+    },
+    {
       "name": "FastingActiveOccurrenceModel",
       "kind": "record",
       "role": "Other",
@@ -16235,6 +16382,13 @@
       "line": 12
     },
     {
+      "name": "ReadRecentCompletedFastsQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Fasting/Application/Queries/ReadRecentCompletedFasts/ReadRecentCompletedFastsQueryHandler.cs",
+      "line": 7
+    },
+    {
       "name": "FastingAlertBuilder",
       "kind": "class",
       "role": "Other",
@@ -16429,6 +16583,20 @@
       "role": "Query",
       "path": "Modules/Fasting/Contracts/Queries/ReadFastingOverview/ReadFastingOverviewQuery.cs",
       "line": 8
+    },
+    {
+      "name": "ReadRecentCompletedFastsQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Fasting/Contracts/Queries/ReadRecentCompletedFasts/ReadRecentCompletedFastsQuery.cs",
+      "line": 8
+    },
+    {
+      "name": "CompletedFastModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Fasting/Contracts/Read/Models/CompletedFastModel.cs",
+      "line": 3
     },
     {
       "name": "FastingCheckInModel",
@@ -36210,7 +36378,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/WeeklyCheckIn/Application/Queries/GetWeeklyAnalyses/GetWeeklyAnalysesQueryHandler.cs",
-      "line": 18
+      "line": 15
     },
     {
       "name": "BodyTrendProjection",
@@ -41220,6 +41388,13 @@
       "confidence": "naming-convention"
     },
     {
+      "interface": "IDashboardPeriodMetricsReadService",
+      "interfacePath": "Modules/Dashboard/Application.Abstractions/Common/IDashboardPeriodMetricsReadService.cs",
+      "implementation": "DashboardPeriodMetricsReadService",
+      "implementationPath": "FoodDiary.ReadModel.Composition/Dashboard/DashboardPeriodMetricsReadService.cs",
+      "confidence": "naming-convention"
+    },
+    {
       "interface": "IDashboardSectionDataLoader",
       "interfacePath": "Modules/Dashboard/Application/Services/IDashboardSectionDataLoader.cs",
       "implementation": "DashboardSectionDataLoader",
@@ -41385,6 +41560,13 @@
       "interfacePath": "Modules/Dietologist/Application/Common/IDietologistInvitationReadService.cs",
       "implementation": "DietologistInvitationReadService",
       "implementationPath": "FoodDiary.ReadModel.Composition/Dietologist/DietologistInvitationReadService.cs",
+      "confidence": "naming-convention"
+    },
+    {
+      "interface": "IDietologistInvitationReadService",
+      "interfacePath": "Modules/Dietologist/Application/Common/IDietologistInvitationReadService.cs",
+      "implementation": "DietologistInvitationReadService",
+      "implementationPath": "FoodDiary.ReadModel.Composition/Dietologist/DietologistInvitationReadService.List.cs",
       "confidence": "naming-convention"
     },
     {
@@ -42969,42 +43151,42 @@
       "implementation": "DietologistDashboardAccessService",
       "lifetime": "Scoped",
       "path": "Modules/Dietologist/Application/DependencyInjection.cs",
-      "line": 22
+      "line": 24
     },
     {
       "service": "IDietologistInvitationReadService",
       "implementation": "DietologistInvitationReadService",
       "lifetime": "Scoped",
       "path": "Modules/Dietologist/Application/DependencyInjection.cs",
-      "line": 23
+      "line": 25
     },
     {
       "service": "IDietologistUserContextService",
       "implementation": "DietologistUserContextService",
       "lifetime": "Scoped",
       "path": "Modules/Dietologist/Application/DependencyInjection.cs",
-      "line": 26
+      "line": 28
     },
     {
       "service": "IDietologistEmailSender",
       "implementation": "DietologistEmailSender",
       "lifetime": "Scoped",
       "path": "Modules/Dietologist/Application/DependencyInjection.cs",
-      "line": 27
+      "line": 29
     },
     {
       "service": "IClientTaskPushEligibility",
       "implementation": "DietologistDeliveryEligibility",
       "lifetime": "Scoped",
       "path": "Modules/Dietologist/Application/DependencyInjection.cs",
-      "line": 28
+      "line": 30
     },
     {
       "service": "IInvitationEmailEligibility",
       "implementation": "DietologistDeliveryEligibility",
       "lifetime": "Scoped",
       "path": "Modules/Dietologist/Application/DependencyInjection.cs",
-      "line": 29
+      "line": 31
     },
     {
       "service": "IFastingAnalyticsService",

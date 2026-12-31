@@ -6,7 +6,7 @@ import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-la
 import { formatDateInputValue } from '../../../../shared/lib/local-date.utils';
 import { MEAL_TYPE_OPTIONS } from '../../../../shared/lib/meal-type.util';
 import { diaryOpenPeriod, shiftDay } from '../../lib/list/diary-calendar';
-import type { MealListStructuredFilters } from '../../lib/list/meal-list.facade';
+import type { MealListStructuredFilters } from '../../lib/list/meal-list-query';
 
 const WEEK = 7;
 const TWO_WEEKS = 14;

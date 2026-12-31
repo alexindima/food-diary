@@ -778,11 +778,21 @@ describe('Dietologist dashboard disconnect lifecycle', () => {
         disconnect.mockReturnValueOnce(pendingDisconnect);
         const harness = await RouterTestingHarness.create(CLIENTS_URL);
         const router = TestBed.inject(Router);
-        const card = dashboardHost(harness).querySelector<HTMLElement>('fd-ui-card[aria-label="Alex Ivanov"]');
-        if (card === null) {
+        const choose = Array.from(
+            dashboardHost(harness).querySelectorAll<HTMLButtonElement>('button.dietologist-clients__card-content'),
+        ).find(button => button.textContent.includes('Alex Ivanov'));
+        if (choose === undefined) {
             throw new Error('Expected the first client in the actual directory');
         }
-        card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+        choose.click();
+        harness.detectChanges();
+        const openClient = dashboardHost(harness).querySelector<HTMLButtonElement>(
+            'fd-ui-card[aria-label="Alex Ivanov"] [data-testid=client-open] button',
+        );
+        if (openClient === null) {
+            throw new Error('Missing open action in selected client preview');
+        }
+        openClient.click();
         await vi.waitFor(() => {
             harness.detectChanges();
             expect(router.url).toBe(FIRST_DASHBOARD_URL);

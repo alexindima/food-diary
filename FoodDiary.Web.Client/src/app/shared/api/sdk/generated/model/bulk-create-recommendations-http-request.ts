@@ -10,6 +10,7 @@
 
 export interface BulkCreateRecommendationsHttpRequest {
     clientUserIds?: Array<string>;
+    expectedInvitationIds?: Array<string> | null;
     idempotencyKey?: string;
     text?: string;
 }

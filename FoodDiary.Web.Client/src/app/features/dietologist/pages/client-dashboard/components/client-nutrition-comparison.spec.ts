@@ -81,6 +81,53 @@ beforeEach(() => {
     translate.use('en');
 });
 
+describe('Nutrition comparison navigation and incomplete data', () => {
+    it('keeps the selected day through comparison refreshes and resets it for another range', () => {
+        const { ref, fixture, chart, root } = setup();
+        ref.setInput('dateFrom', '2026-10-15');
+        fixture.detectChanges();
+        const back = root.querySelector('fd-client-nutrition-week button') as HTMLButtonElement;
+        back.click();
+        fixture.detectChanges();
+        const selected = (): string | undefined => chart.categories().find(day => day.highlighted === true)?.label;
+        const earlier = selected();
+        expect(earlier).toContain('21');
+        for (const compare of [false, true]) {
+            ref.setInput('comparePrevious', compare);
+            ref.setInput('snapshot', { ...snapshot, weeklyCalories: [...snapshot.weeklyCalories] });
+            fixture.detectChanges();
+            expect(selected()).toBe(earlier);
+        }
+        ref.setInput('dateFrom', from);
+        fixture.detectChanges();
+        expect(selected()).toContain('28');
+    });
+
+    it('keeps known values and omits misleading changes when either period contains incomplete meals', () => {
+        const { root, ref, fixture, chart } = setup({
+            ...previous,
+            days: previousDays.map(day => ({ ...day, hasIncompleteCaloriesOrMacros: true })),
+        });
+        const checkPartial = (): void => {
+            expect(root.querySelector('.incomplete:not([hidden])')).not.toBeNull();
+            expect(root.querySelectorAll('fd-client-nutrition-averages .period')).toHaveLength(2);
+            expect(root.querySelector('.difference')?.textContent.trim()).toBe('—');
+            expect(chart.categories()[0]?.ariaLabel).toContain('INCOMPLETE_DAY');
+        };
+        checkPartial();
+        const partial = { date: from, hasMeals: true, calories: 0, hasIncompleteCaloriesOrMacros: true };
+        ref.setInput('snapshot', { ...snapshot, weeklyCalories: [partial] });
+        fixture.detectChanges();
+        checkPartial();
+        ref.setInput('comparePrevious', false);
+        fixture.detectChanges();
+        expect(root.querySelector('.average')?.textContent).toContain('0*');
+        ref.setInput('dateFrom', to);
+        fixture.detectChanges();
+        expect(root.querySelector('.incomplete:not([hidden])')).toBeNull();
+    });
+});
+
 describe('Nutrition period comparison in the client overview', () => {
     it('compares calories and grams and clears the extra columns when disabled', () => {
         const { root, ref, chart, fixture } = setup();

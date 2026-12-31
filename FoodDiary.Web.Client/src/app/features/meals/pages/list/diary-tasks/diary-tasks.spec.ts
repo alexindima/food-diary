@@ -9,12 +9,14 @@ import { provideTranslateTesting } from '../../../../../../testing/translate-tes
 import { NavigationService } from '../../../../../services/navigation.service';
 import type { ClientTask } from '../../../../../shared/models/dietologist.data';
 import type { Meal } from '../../../../../shared/models/meal.data';
-import { utcInstant } from '../../../../../shared/models/semantics/date-value';
+import { calendarDate, utcInstant } from '../../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../../shared/models/semantics/entity-id';
 import { DIARY_TASKS } from '../../../../recommendations/contracts/diary-tasks';
+import { MealService } from '../../../api/meal.service';
 import { diaryTaskAction } from '../../../lib/list/diary-task-action';
 import { DiaryTasksFacade } from '../../../lib/list/diary-tasks.facade';
 import { MealTaskConfirmationService } from '../../../lib/meal-task-confirmation.service';
+import { DiaryTaskPickerComponent } from './diary-task-picker';
 import { DiaryTasksComponent } from './diary-tasks';
 
 const date = '2026-12-30';
@@ -56,6 +58,7 @@ const zone = 'Europe/Moscow';
 
 type TaskHarness = {
     api: { getDay: Mock<(query: string) => Observable<ClientTask[]>> };
+    getMeal: Mock<(id: Meal['id']) => Observable<Meal | null>>;
     day: WritableSignal<string | undefined>;
     changed: Subject<void>;
     fixture: ComponentFixture<DiaryTasksComponent>;
@@ -74,6 +77,7 @@ function render(entries: Meal[], items: ClientTask[] = [task]): TaskHarness {
         navigateToMealEditAsync: vi.fn().mockResolvedValue(undefined),
     };
     const api = { getDay: vi.fn((_date: string): Observable<ClientTask[]> => of(items)) };
+    const getMeal = vi.fn((_id: Meal['id']): Observable<Meal | null> => of(null));
     const changed = new Subject<void>();
     const confirmation = { changed$: changed.asObservable(), confirm: vi.fn(() => of(false)) };
     const dialogs = { open: vi.fn(() => ({ afterClosed: (): Observable<Meal> => of(another), close: vi.fn() })) };
@@ -84,6 +88,7 @@ function render(entries: Meal[], items: ClientTask[] = [task]): TaskHarness {
             provideRouter([]),
             DiaryTasksFacade,
             { provide: DIARY_TASKS, useValue: api },
+            { provide: MealService, useValue: { getById: getMeal } },
             { provide: MealTaskConfirmationService, useValue: confirmation },
             { provide: NavigationService, useValue: navigation },
             { provide: FdUiDialogService, useValue: dialogs },
@@ -109,7 +114,7 @@ function render(entries: Meal[], items: ClientTask[] = [task]): TaskHarness {
         }
         button.click();
     };
-    return { api, changed, day, confirmation, navigation, dialogs, fixture, click, facade, node };
+    return { api, getMeal, changed, day, confirmation, navigation, dialogs, fixture, click, facade, node };
 }
 
 describe('Dietitian tasks in the diary', () => {
@@ -127,6 +132,11 @@ describe('Dietitian tasks in the diary', () => {
         expect(navigation.navigateToMealAddAsync).toHaveBeenCalledWith('LUNCH', expect.objectContaining({ taskId: task.id }));
         expect(confirmation.confirm).not.toHaveBeenCalled();
     });
+    it('does not label a next-day deadline as today after a profile time zone change', () => {
+        const movedDeadline = { ...task, dueAtUtc: utcInstant('2026-12-30T23:59:59Z') };
+        expect(diaryTaskAction(movedDeadline, [], 'UTC', true).hint).toBe('MEAL_LIST.DIARY_TASKS.DUE');
+        expect(diaryTaskAction(movedDeadline, [], zone, true).hint).toBe('MEAL_LIST.DIARY_TASKS.NEED_PHOTO');
+    });
     it('offers to edit an existing entry without a photo instead of creating another one', async () => {
         const { fixture, click, navigation, confirmation } = render([another]);
         await fixture.whenStable();
@@ -143,7 +153,7 @@ describe('Dietitian tasks in the diary', () => {
             expect(navigation.navigateToMealEditAsync).toHaveBeenCalledWith(another.id, expect.any(Date), task.id);
         });
         expect(dialogs.open).toHaveBeenCalledWith(
-            expect.anything(),
+            DiaryTaskPickerComponent,
             expect.objectContaining({ data: { choices: [meal, another], zone, task } }),
         );
     });
@@ -206,5 +216,72 @@ describe('Diary task status and navigation', () => {
             ['/recommendations'],
             expect.objectContaining({ queryParams: { recommendationId: task.recommendationId } }),
         );
+    });
+});
+
+describe('Completed diary task destinations', () => {
+    const movedTask: ClientTask = { ...completed, linkedMealDate: calendarDate('2026-12-31') };
+    const movedMeal = { ...meal, date: utcInstant('2026-12-31T11:00:00Z') };
+    const secondary = '.actions fd-ui-button:last-child button';
+
+    it('opens the linked meal by id from the original day and keeps discussion separate', async () => {
+        const { fixture, click, getMeal, day, node } = render([another], [movedTask]);
+        getMeal.mockReturnValue(of(movedMeal));
+        const opened = vi.fn();
+        fixture.componentInstance.mealOpened.subscribe(opened);
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+        await fixture.whenStable();
+        expect(node.textContent).toContain('MEAL_LIST.DIARY_TASKS.OPEN.OTHER');
+        click();
+        await vi.waitFor(() => {
+            expect(opened).toHaveBeenCalledWith(movedMeal);
+        });
+        expect(getMeal).toHaveBeenCalledWith(meal.id);
+        expect(navigate).not.toHaveBeenCalled();
+        expect(day()).toBe(date);
+        click(secondary);
+        expect(navigate).toHaveBeenCalledWith(
+            ['/recommendations'],
+            expect.objectContaining({ queryParams: { recommendationId: task.recommendationId } }),
+        );
+    });
+
+    it.each([null, meal.id])('opens task details when the linked meal is unavailable (link %s)', async linkedMealId => {
+        const { fixture, click, getMeal } = render([], [{ ...completed, linkedMealId }]);
+        const router = TestBed.inject(Router);
+        const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+        await fixture.whenStable();
+        click();
+        await vi.waitFor(() => {
+            expect(navigate).toHaveBeenCalledWith(['/recommendations'], {
+                queryParams: { taskId: task.id },
+                state: { recommendationsParent: router.url },
+            });
+        });
+        expect(getMeal).toHaveBeenCalledTimes(linkedMealId === null ? 0 : 1);
+        click(secondary);
+        expect(navigate).toHaveBeenLastCalledWith(
+            ['/recommendations'],
+            expect.objectContaining({ queryParams: { recommendationId: task.recommendationId } }),
+        );
+    });
+
+    it('ignores a late meal lookup after a day change', async () => {
+        const { fixture, click, getMeal } = render([], [movedTask]);
+        const response = new Subject<Meal | null>();
+        getMeal.mockReturnValue(response);
+        const opened = vi.fn();
+        fixture.componentInstance.mealOpened.subscribe(opened);
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+        await fixture.whenStable();
+        click();
+        expect(getMeal).toHaveBeenCalledWith(meal.id);
+        fixture.componentRef.setInput('date', '2027-01-01');
+        fixture.detectChanges();
+        response.next(movedMeal);
+        response.complete();
+        await fixture.whenStable();
+        expect(opened).not.toHaveBeenCalled();
+        expect(navigate).not.toHaveBeenCalled();
     });
 });

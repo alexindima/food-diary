@@ -13,4 +13,5 @@ public sealed record DailyCaloriesHttpResponse(
     double? CarbGoal = null,
     double? FiberGoal = null,
     bool HasMeals = false,
-    DateOnly CalendarDate = default);
+    DateOnly CalendarDate = default,
+    bool HasIncompleteCaloriesOrMacros = false);

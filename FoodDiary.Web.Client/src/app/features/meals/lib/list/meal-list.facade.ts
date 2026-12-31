@@ -2,7 +2,6 @@ import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
-import type { FdUiDateRangeValue } from 'fd-ui-kit';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import {
@@ -40,21 +39,7 @@ import { MealService } from '../../api/meal.service';
 import type { MealDetailActionResult } from '../../components/detail/meal-detail-lib/meal-detail.types';
 import type { MealRepeatDialogData, MealRepeatDialogResult } from '../../dialogs/meal-repeat-dialog/meal-repeat-dialog';
 import { MEAL_LIST_OVERVIEW_FAVORITES_LIMIT, MEAL_LIST_PAGE_SIZE } from './meal-list.config';
-import { writeMealListQuery } from './meal-list-query';
-
-export type MealListStructuredFilters = {
-    history?: boolean;
-    search?: string;
-    diaryDate?: string;
-    stripStart?: string;
-    timeZoneId?: string;
-    dateRange: FdUiDateRangeValue | null;
-    mealTypes: string[];
-    caloriesFrom: number | null;
-    caloriesTo: number | null;
-    hasImage: boolean | null;
-    hasAiSession: boolean | null;
-};
+import { type MealListStructuredFilters, writeMealListQuery } from './meal-list-query';
 
 type MutationOrigin = {
     filters: MealListStructuredFilters;

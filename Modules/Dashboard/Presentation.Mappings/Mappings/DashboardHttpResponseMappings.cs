@@ -49,7 +49,8 @@ public static class DashboardHttpResponseMappings {
                     ? new DashboardComparisonHttpResponse(
                         comparison.PreviousFrom,
                         comparison.PreviousTo,
-                        [.. comparison.Days.Select(static day => new DashboardComparisonDayHttpResponse(day.CalendarDate, day.Calories, day.HasMeals))],
+                        [.. comparison.Days.Select(static day => new DashboardComparisonDayHttpResponse(
+                            day.CalendarDate, day.Calories, day.HasMeals, day.HasIncompleteCaloriesOrMacros))],
                         comparison.AverageProteins,
                         comparison.AverageFats,
                         comparison.AverageCarbs,
@@ -88,7 +89,7 @@ public static class DashboardHttpResponseMappings {
             return new DailyCaloriesHttpResponse(
                 model.Date, model.Calories, model.Proteins, model.Fats, model.Carbs, model.Fiber,
                 model.CalorieGoal, model.ProteinGoal, model.FatGoal, model.CarbGoal, model.FiberGoal,
-                model.HasMeals, model.CalendarDate);
+                model.HasMeals, model.CalendarDate, model.HasIncompleteCaloriesOrMacros);
         }
     }
 

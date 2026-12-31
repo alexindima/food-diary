@@ -39,7 +39,7 @@ export type ClientPeriodMetrics = Record<'weight' | 'waist' | 'hydration' | 'fas
 export type ClientPeriodComparison = {
     previousFrom: CalendarDate;
     previousTo: CalendarDate;
-    days: Array<{ calendarDate: CalendarDate; calories: number; hasMeals: boolean }>;
+    days: Array<{ calendarDate: CalendarDate; calories: number; hasMeals: boolean; hasIncompleteCaloriesOrMacros?: boolean }>;
     averageProteins: number | null;
     averageFats: number | null;
     averageCarbs: number | null;
@@ -66,6 +66,7 @@ export type DashboardStatistics = {
 };
 
 export type WeeklyCaloriesPoint = {
+    hasIncompleteCaloriesOrMacros?: boolean;
     hasMeals?: boolean;
     calendarDate?: string;
     date: string;

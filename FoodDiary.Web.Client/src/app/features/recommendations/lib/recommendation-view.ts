@@ -27,9 +27,6 @@ export function weekWindow(
 export function taskDay(task: ClientTask, zone: string): string | null {
     return task.mealDate ?? (task.dueAtUtc === null ? null : profileInputFields(new Date(task.dueAtUtc), zone).date);
 }
-export function dueOn(task: ClientTask, day: Date, zone = new Intl.DateTimeFormat().resolvedOptions().timeZone): boolean {
-    return taskDay(task, zone) === formatDateInputValue(day);
-}
 export function isOverdue(task: ClientTask, now: number): boolean {
     return task.status === 'Open' && task.canChangeStatus === true && task.dueAtUtc !== null && Date.parse(task.dueAtUtc) < now;
 }

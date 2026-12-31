@@ -191,7 +191,7 @@ public static class DietologistHttpMappings {
     extension(BulkCreateRecommendationsHttpRequest request) {
         public BulkCreateRecommendationsCommand ToCommand(
                 Guid userId) =>
-                new(userId, request.ClientUserIds, request.Text, request.IdempotencyKey);
+                new(userId, request.ClientUserIds, request.Text, request.IdempotencyKey, request.ExpectedInvitationIds);
     }
 
     extension(CreateRecommendationCommentHttpRequest request) {

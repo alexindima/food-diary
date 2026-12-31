@@ -46,6 +46,7 @@ export const DIETOLOGIST_INVITATION_PRESETS = {
 } satisfies Record<string, DietologistPermissions>;
 
 export type ClientSummary = {
+    hasOverdueTasks?: boolean;
     timeZoneId?: string | null;
     calendarToday?: string;
     signals?: AttentionSignal[];

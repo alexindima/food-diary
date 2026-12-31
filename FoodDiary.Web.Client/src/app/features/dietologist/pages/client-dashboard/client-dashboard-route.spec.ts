@@ -1,6 +1,7 @@
 import { HttpStatusCode } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
@@ -9,10 +10,10 @@ import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
-import type { ClientTask, DietologistRecommendation } from '../../../../shared/models/dietologist.data';
+import type { ClientTask, DietologistRecommendation, RecommendationComment } from '../../../../shared/models/dietologist.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
-import { RecommendationsFacade } from '../../../recommendations/lib/recommendations.facade';
+import { RecommendationsFacade, RecommendationThreadComponent } from '../../../recommendations/contracts/recommendation-thread';
 import { DietologistFacade } from '../../lib/dietologist.facade';
 import type { DietologistDashboardSnapshot } from '../../lib/dietologist-dashboard.data';
 import { createClient } from '../clients/dietologist-clients-lib/dietologist-clients.test-data';
@@ -31,6 +32,7 @@ const api = {
 };
 const toast = { success: vi.fn(), error: vi.fn(), info: vi.fn() };
 const dialog = { open: vi.fn() };
+const createComment = vi.fn();
 const CLIENT_A_CALORIES = 100;
 const CLIENT_B_CALORIES = 200;
 @Component({ template: '' })
@@ -70,7 +72,10 @@ beforeEach(async () => {
             ),
             provideTranslateTesting(),
             { provide: DietologistFacade, useValue: api },
-            { provide: RecommendationsFacade, useValue: { getCommentPage: vi.fn(() => of({ page: 1, totalPages: 1, data: [] })) } },
+            {
+                provide: RecommendationsFacade,
+                useValue: { createComment, getCommentPage: vi.fn(() => of({ page: 1, totalPages: 1, data: [] })) },
+            },
             { provide: FdUiToastService, useValue: toast },
             { provide: FdUiDialogService, useValue: dialog },
         ],
@@ -181,6 +186,54 @@ describe('ClientDashboardComponent reused route identity', () => {
         expect(component['recommendations']()).toEqual([]);
         expect(component['tasks']()).toEqual([]);
         expect(component['loading']()).toBe(false);
+    });
+});
+
+describe('ClientDashboardComponent background replies', () => {
+    it.each([false, true])('updates a closed reply preview only for its client (switched = %s)', async switched => {
+        const pending = new Subject<RecommendationComment>();
+        createComment.mockReturnValueOnce(pending);
+        api.getRecommendationsForClient.mockReturnValueOnce(of([recommendation('other'), recommendation('A')]));
+        const harness = await RouterTestingHarness.create();
+        const component = await harness.navigateByUrl('/dietologist/clients/A?recommendationId=A', ClientDashboardComponent);
+        await harness.fixture.whenStable();
+        const thread = harness.routeDebugElement
+            ?.queryAll(By.directive(RecommendationThreadComponent))[0]
+            ?.injector.get(RecommendationThreadComponent);
+        if (thread === undefined) {
+            throw new Error('Expected the linked discussion');
+        }
+        thread['draft'].set('Try another lunch');
+        thread['submit']();
+        expect(pending.observed).toBe(true);
+        component['selectTab']('tasks');
+        harness.detectChanges();
+        if (switched) {
+            await harness.navigateByUrl('/dietologist/clients/B', ClientDashboardComponent);
+        }
+        const reply: RecommendationComment = {
+            id: entityId<'recommendation-comment'>('reply'),
+            recommendationId: entityId<'recommendation'>('A'),
+            authorUserId: entityId<'user'>('doctor'),
+            authorEmail: null,
+            authorFirstName: null,
+            authorLastName: null,
+            text: 'Try another lunch',
+            createdAtUtc: utcInstant('2026-10-23T00:00:00Z'),
+        };
+        pending.next(reply);
+        pending.complete();
+        if (switched) {
+            expect(component['recommendations']()).toEqual([recommendation('B')]);
+        } else {
+            expect(component['tab']()).toBe('tasks');
+            expect(component['recommendations']()[0]).toMatchObject({
+                id: 'A',
+                lastCommentText: reply.text,
+                lastCommentAtUtc: reply.createdAtUtc,
+                commentCount: 1,
+            });
+        }
     });
 });
 

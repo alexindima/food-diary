@@ -1,0 +1,14 @@
+form {
+    display: contents;
+}
+
+:host [hidden] {
+    display: none;
+}
+
+.bulk-recipients {
+    max-block-size: min(35dvh, calc(7 * var(--fd-size-control-touch)));
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    padding: var(--fd-space-card-inline-gap);
+}

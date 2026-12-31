@@ -53,6 +53,10 @@ internal static class AnalysisFacts {
         return new AnalysisEvidence(level, logged.Length, comparable.Count, coverage, facts);
     }
 
+    // A goal comparison needs the same metric across dates. Skip unrelated food and distribution facts for progress.
+    public static int BestComparableDays(IReadOnlyList<AnalysisDay> days) =>
+        Metrics.Max(metric => Samples(days, metric).Length);
+
     // Two separately timed observations are a minimum signal, never proof of a complete day.
     private static Sample[] Samples(IEnumerable<AnalysisDay> days, Metric metric) {
         var result = new List<Sample>();

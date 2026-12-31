@@ -52,6 +52,40 @@ public partial class BillingFeatureTests {
     }
 
     [Theory]
+    [InlineData(14, false, false, false, "checkout_pending", true)]
+    [InlineData(15, false, false, false, null, false)]
+    [InlineData(20, false, true, false, "payment_pending", true)]
+    [InlineData(20, true, false, false, null, true)]
+    [InlineData(20, false, false, true, null, true)]
+    public async Task ExpiredTrial_OnlyOmitsAnExpiredFirstUnpaidCheckout(
+        int ageMinutes, bool paid, bool activation, bool previousAgreement, string? expectedBlock, bool showCheckout) {
+        var user = User.Create("expired-trial@example.test", "hash");
+        user.SetEmailConfirmed(isConfirmed: true);
+        user.StartPremiumTrial(Now.AddDays(-9), TimeSpan.FromDays(7));
+        IBillingSubscriptionReadModelRepository subscriptions = Substitute.For<IBillingSubscriptionReadModelRepository>();
+        subscriptions.GetOverviewReadModelByUserIdAsync(user.Id, CancellationToken.None).Returns(
+            new BillingSubscriptionOverviewReadModel(Guid.NewGuid(), user.Id.Value, BillingProviderNames.Paddle, "customer",
+                "yearly", BillingSubscription.PendingCheckoutStatus, CurrentPeriodStartUtc: null, CurrentPeriodEndUtc: null,
+                CancelAtPeriodEnd: false, NextBillingAttemptUtc: null, ExternalSubscriptionId: previousAgreement ? "sub" : null,
+                HasPremiumPaymentHistory: paid, CheckoutChangedUtc: Now.AddMinutes(-ageMinutes), PendingPaddleTransactionId: "txn_original"));
+        IBillingWebhookEventReadRepository inbox = Substitute.For<IBillingWebhookEventReadRepository>();
+        inbox.HasPendingActivationAsync(BillingProviderNames.Paddle, "customer", CancellationToken.None).Returns(activation);
+        var checkout = new BillingCheckoutAvailability(new FakeBillingPublicConfigProvider(), inbox,
+            Substitute.For<IStarsRefundRecoveryReadRepository>(), Substitute.For<IBillingSettlementReadRepository>());
+        var handler = new GetBillingOverviewQueryHandler(new FakeUserRepository(user), subscriptions, checkout, new FixedDateTimeProvider(Now));
+
+        BillingOverviewModel overview = ResultAssert.Success(await handler.Handle(new GetBillingOverviewQuery(user.Id.Value), CancellationToken.None));
+        Assert.Multiple(
+            () => Assert.Equal("expired", overview.AccessState),
+            () => Assert.Equal(Now.AddDays(-2), overview.PremiumTrialEndUtc),
+            () => Assert.False(overview.CanStartPremiumTrial),
+            () => Assert.Equal(expectedBlock, overview.CheckoutBlockReason),
+            () => Assert.Equal(showCheckout ? BillingSubscription.PendingCheckoutStatus : null, overview.SubscriptionStatus),
+            () => Assert.Equal(showCheckout ? BillingProviderNames.Paddle : null, overview.SubscriptionProvider),
+            () => Assert.Equal(showCheckout ? "yearly" : null, overview.Plan));
+    }
+
+    [Theory]
     [InlineData(14, false, "checkout_pending")]
     [InlineData(15, false, null)]
     [InlineData(14, true, "payment_pending")]

@@ -7,12 +7,15 @@ import { catchError, map, type Observable, of } from 'rxjs';
 import { normalizeMealType } from '../../../../shared/lib/meal-type.util';
 import type { ClientTask } from '../../../../shared/models/dietologist.data';
 import type { Meal } from '../../../../shared/models/meal.data';
+import type { MealId } from '../../../../shared/models/semantics/entity-id';
 import { DIARY_TASKS } from '../../../recommendations/contracts/diary-tasks';
+import { MealService } from '../../api/meal.service';
 import { MealTaskConfirmationService } from '../meal-task-confirmation.service';
 
 @Injectable()
 export class DiaryTasksFacade {
     private readonly api = inject(DIARY_TASKS, { optional: true });
+    private readonly meals = inject(MealService);
     private readonly confirmations = this.api !== null ? inject(MealTaskConfirmationService) : null;
     private readonly toast = inject(FdUiToastService);
     private readonly translate = inject(TranslateService);
@@ -77,6 +80,10 @@ export class DiaryTasksFacade {
 
     public link(task: ClientTask, meal: Meal): Observable<boolean> {
         return this.confirmations?.confirm(task, meal, true) ?? of(false);
+    }
+
+    public getLinkedMeal(id: MealId): Observable<Meal | null> {
+        return this.meals.getById(id);
     }
 }
 

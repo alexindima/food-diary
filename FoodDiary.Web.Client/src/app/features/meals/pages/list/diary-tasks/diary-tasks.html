@@ -32,7 +32,7 @@
                 (click)="runAsync()"
                 >{{ action.label | translate }}</fd-ui-button
             >
-            <fd-ui-button fill="text" size="sm" [hidden]="done && !action.meal && !task.recommendationId" (click)="openAdvice(task)">
+            <fd-ui-button fill="text" size="sm" [hidden]="done && !task.linkedMealId && !task.recommendationId" (click)="openAdvice(task)">
                 <span class="fd-row fd-align-center fd-gap-xxs">
                     <fd-ui-icon size="sm" [name]="task.recommendationId ? 'message' : 'info_outline'" />
                     {{ (task.recommendationId ? 'RECOMMENDATIONS.PLAN.DISCUSS' : 'RECOMMENDATIONS.PLAN.DETAILS') | translate }}

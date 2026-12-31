@@ -1,6 +1,26 @@
-<div class="dietologist-clients fd-compact-cards fd-stack fd-gap-page-card">
-    <div class="dietologist-clients__header fd-row fd-justify-between fd-gap-card-section">
-        <h1 class="dietologist-clients__title fd-page-title">{{ 'DIETOLOGIST.CLIENTS.HEADING' | translate }}</h1>
+<div fdPageContainer class="dietologist-clients fd-stack fd-gap-xl fd-compact-cards" [class.detail]="showPreview()">
+    <fd-page-header [title]="'DIETOLOGIST.CLIENTS.HEADING' | translate">
+        <fd-ui-button
+            fdPageHeaderPinned
+            data-testid="clients-bulk"
+            icon="send"
+            [ariaLabel]="'DIETOLOGIST.BULK.TITLE' | translate"
+            [disabled]="!clients().length"
+            [disabledReason]="'DIETOLOGIST.CLIENTS.EMPTY' | translate"
+            (click)="bulk()"
+            ><span class="bulk-caption">{{ 'DIETOLOGIST.BULK.TITLE' | translate }}</span></fd-ui-button
+        >
+        <fd-ui-button
+            fdPageHeaderPinned
+            data-testid="signal-settings"
+            appearance="toolbar"
+            variant="secondary"
+            fill="outline"
+            icon="tune"
+            [ariaLabel]="'ATTENTION.SETTINGS' | translate"
+            [fdUiHint]="'ATTENTION.SETTINGS' | translate"
+            (click)="configure()"
+        />
         <fd-ui-button
             data-tour-id="dietologist-clients-tour-help"
             appearance="toolbar"
@@ -11,169 +31,96 @@
             [ariaLabel]="'DIETOLOGIST.CLIENTS.TOUR.START_TOUR' | translate"
             (click)="startDietologistClientsTour()"
         />
-    </div>
-
-    <div class="dietologist-clients__content fd-stack fd-gap-page-card">
-        <fd-ui-card>
-            <section class="fd-stack fd-gap-card-section" aria-labelledby="attention-title">
-                <div class="fd-stack fd-gap-card-section">
-                    <div>
-                        <h2 id="attention-title" class="fd-ui-card-title">{{ 'ATTENTION.TITLE' | translate }}</h2>
-                        <p class="fd-ui-body-sm">{{ 'ATTENTION.DESCRIPTION' | translate }}</p>
-                    </div>
-                    <details #settings>
-                        <summary>{{ 'ATTENTION.SETTINGS' | translate }}</summary>
-                        <div class="fd-stack fd-gap-card-item">
-                            <div class="dietologist-clients__setting fd-grid fd-gap-card-item">
-                                <label for="attention-inactivity">{{ 'ATTENTION.INACTIVITY_DAYS' | translate }}</label>
-                                <fd-ui-input
-                                    type="number"
-                                    id="attention-inactivity"
-                                    [minimum]="attentionLimits.inactivityDays.minimum"
-                                    [maximum]="attentionLimits.inactivityDays.maximum"
-                                    [step]="attentionLimits.inactivityDays.step"
-                                    [formField]="attentionForm.inactivityDays"
-                                />
-                            </div>
-                            <div class="dietologist-clients__setting fd-grid fd-gap-card-item">
-                                <label for="attention-calories">{{ 'ATTENTION.CALORIE_DEVIATION' | translate }}</label>
-                                <fd-ui-input
-                                    type="number"
-                                    id="attention-calories"
-                                    [minimum]="attentionLimits.calorieDeviationPercent.minimum"
-                                    [maximum]="attentionLimits.calorieDeviationPercent.maximum"
-                                    [step]="attentionLimits.calorieDeviationPercent.step"
-                                    [formField]="attentionForm.calorieDeviationPercent"
-                                />
-                            </div>
-                            <div class="dietologist-clients__setting fd-grid fd-gap-card-item">
-                                <label for="attention-weight">{{ 'ATTENTION.WEIGHT_CHANGE' | translate }}</label>
-                                <fd-ui-input
-                                    type="number"
-                                    id="attention-weight"
-                                    [minimum]="attentionLimits.weightChangePercent.minimum"
-                                    [maximum]="attentionLimits.weightChangePercent.maximum"
-                                    [step]="attentionLimits.weightChangePercent.step"
-                                    [formField]="attentionForm.weightChangePercent"
-                                />
-                            </div>
-                            <fd-ui-button type="button" variant="secondary" fill="outline" (click)="applyAttentionSettings(settings)">
-                                {{ 'ATTENTION.APPLY' | translate }}
-                            </fd-ui-button>
-                        </div>
-                    </details>
-                </div>
-
-                @if (attentionLoading()) {
-                    <p class="fd-ui-body-sm" aria-live="polite">{{ 'COMMON.LOADING' | translate }}</p>
-                } @else if (attentionError()) {
-                    <div role="alert" class="fd-stack fd-gap-card-item">
-                        <p class="fd-ui-body-sm">{{ 'ATTENTION.LOAD_ERROR' | translate }}</p>
-                        <fd-ui-button type="button" variant="secondary" fill="outline" (click)="applyAttentionSettings(settings)">
-                            {{ 'DIETOLOGIST.CLIENTS.RETRY' | translate }}
-                        </fd-ui-button>
-                    </div>
-                } @else if (attentionSignals().length === 0) {
-                    <p class="fd-ui-body-sm">{{ 'ATTENTION.EMPTY' | translate }}</p>
-                } @else {
-                    <div class="fd-stack fd-gap-card-item">
-                        @for (signal of attentionItems(); track signal.id) {
-                            <article class="dietologist-clients__signal fd-stack fd-gap-card-inline">
-                                <div class="dietologist-clients__signal-heading fd-row fd-wrap fd-justify-between">
-                                    <strong>{{ signal.clientDisplayName ?? ('ATTENTION.UNNAMED_CLIENT' | translate) }}</strong>
-                                    <span class="fd-ui-caption fd-ui-text-muted">{{
-                                        `ATTENTION.SEVERITY.${signal.severity}` | translate
-                                    }}</span>
-                                </div>
-                                <p class="fd-ui-body-sm">{{ `ATTENTION.REASON.${signal.reason}` | translate }}</p>
-                                <time class="fd-ui-caption fd-ui-text-muted" [attr.datetime]="signal.detectedAtUtc">{{
-                                    signal.detectedDateLabel
-                                }}</time>
-                                <div class="dietologist-clients__signal-actions fd-row fd-wrap fd-gap-card-item">
-                                    <fd-ui-button
-                                        type="button"
-                                        variant="secondary"
-                                        fill="outline"
-                                        [loading]="pendingAttentionIds().has(signal.id)"
-                                        (click)="acknowledgeSignal(signal)"
-                                    >
-                                        {{ 'ATTENTION.ACKNOWLEDGE' | translate }}
-                                    </fd-ui-button>
-                                    <fd-ui-button
-                                        type="button"
-                                        variant="secondary"
-                                        fill="outline"
-                                        [loading]="pendingAttentionIds().has(signal.id)"
-                                        (click)="snoozeSignal(signal)"
-                                    >
-                                        {{ 'ATTENTION.SNOOZE' | translate }}
-                                    </fd-ui-button>
-                                </div>
-                            </article>
-                        }
-                    </div>
-                }
-            </section>
-        </fd-ui-card>
-
-        @if (loadError()) {
-            <div class="dietologist-clients__load-error fd-stack fd-gap-card-item" role="alert">
-                <p class="fd-ui-body-sm">{{ 'DIETOLOGIST.CLIENTS.LOAD_ERROR' | translate }}</p>
-                <fd-ui-button type="button" variant="secondary" fill="outline" (click)="retryLoad()">
-                    {{ 'DIETOLOGIST.CLIENTS.RETRY' | translate }}
-                </fd-ui-button>
+    </fd-page-header>
+    <fd-page-body>
+        @if (initial()) {
+            <fd-page-skeleton
+                ><fd-skeleton height="5rem" variant="rect" />
+                <div class="columns">
+                    <fd-skeleton variant="rect" height="27rem" /><fd-skeleton class="right" variant="rect" height="22rem" /></div
+            ></fd-page-skeleton>
+        } @else if (loadError()) {
+            <div role="alert" class="fd-stack fd-gap-card-item">
+                <span>{{ 'DIETOLOGIST.CLIENTS.LOAD_ERROR' | translate }}</span><fd-ui-button
+                    data-testid="retry-clients"
+                    (click)="retryLoad()"
+                    >{{ 'DIETOLOGIST.CLIENTS.RETRY' | translate }}</fd-ui-button
+                >
             </div>
         } @else {
-            @if (!loading() && clients().length > 0) {
-                <fd-ui-card>
-                    <!-- A native disclosure keeps the draft and recipient controls mounted when closed. -->
-                    <details class="dietologist-clients__bulk">
-                        <summary
-                            id="bulk-recommendations-title"
-                            class="dietologist-clients__bulk-title fd-row fd-justify-between fd-gap-card-item"
-                        >
-                            <span class="fd-ui-card-title">{{ 'BULK_RECOMMENDATIONS.TITLE' | translate }}</span>
-                            <fd-ui-icon name="expand_more" size="md" />
-                        </summary>
-                        <section class="fd-stack fd-gap-card-section" aria-labelledby="bulk-recommendations-title">
-                            <p class="fd-ui-body-sm">{{ 'BULK_RECOMMENDATIONS.DESCRIPTION' | translate }}</p>
-                            <div class="dietologist-clients__recipients fd-grid">
-                                @for (item of clientItems(); track item.client.userId) {
-                                    <fd-ui-checkbox
-                                        [id]="`bulk-client-${item.client.userId}`"
-                                        [label]="item.title ?? ('ATTENTION.UNNAMED_CLIENT' | translate)"
-                                        [checked]="selectedClientIds().has(item.client.userId)"
-                                        [disabled]="bulkSending()"
-                                        (checkedChange)="toggleClientSelection(item.client.userId, $event)"
-                                    />
-                                }
-                            </div>
-                            <form method="post" class="fd-stack fd-gap-card-item" [formRoot]="bulkForm" (submit)="sendBulkRecommendation()">
-                                <fd-ui-textarea
-                                    [label]="'BULK_RECOMMENDATIONS.TEXT' | translate"
-                                    [rows]="4"
-                                    [formField]="bulkForm.text"
-                                    [error]="bulkTextError()"
-                                />
-                                <fd-ui-button
-                                    type="submit"
-                                    [disabled]="selectedClientIds().size === 0"
-                                    [disabledReason]="'BULK_RECOMMENDATIONS.DESCRIPTION' | translate"
-                                    [loading]="bulkSending()"
-                                >
-                                    {{ 'BULK_RECOMMENDATIONS.SEND' | translate: { count: selectedClientIds().size } }}
-                                </fd-ui-button>
-                            </form>
-                        </section>
-                    </details>
+            <div class="dietologist-clients__content fd-stack fd-gap-page-card" [attr.aria-busy]="loading()">
+                <fd-ui-card class="filters">
+                    <div class="counters fd-grid">
+                        <!-- Each filter combines a two-line count, icon and label that collapse differently on mobile. -->
+                        @for (item of counters(); track item.id) {
+                            <button
+                                type="button"
+                                [attr.data-filter]="item.id"
+                                [attr.aria-pressed]="filter() === item.id"
+                                (click)="selectFilter(item.id)"
+                            >
+                                <span class="symbol fd-inline-center"><fd-ui-icon [name]="item.icon" /></span>
+                                <strong>{{ item.id === 'signal' && signalsPending() ? '…' : item.count }}</strong>
+                                <span class="caption">{{ `DIETOLOGIST.ROSTER.FILTER.${item.id}` | translate }}</span>
+                                <span class="short">{{ `DIETOLOGIST.ROSTER.SHORT.${item.id}` | translate }}</span>
+                            </button>
+                        }
+                    </div>
                 </fd-ui-card>
-            }
-            <fd-dietologist-clients-list
-                data-tour-id="dietologist-clients-list"
-                [loading]="loading()"
-                [items]="clientItems()"
-                (clientOpen)="openClient($event)"
-            />
+                @if (attentionError()) {
+                    <div role="alert" class="fd-row fd-wrap fd-gap-card-item">
+                        {{ 'ATTENTION.LOAD_ERROR' | translate }}
+                        <fd-ui-button data-testid="retry-signals" size="sm" variant="secondary" (click)="retrySignals()">{{
+                            'DIETOLOGIST.CLIENTS.RETRY' | translate
+                        }}</fd-ui-button>
+                    </div>
+                }
+                <div data-tour-id="dietologist-clients-list" class="columns" [class.single]="!preview()">
+                    <fd-dietologist-clients-list
+                        [items]="visible()"
+                        [selected]="selected()"
+                        [empty]="!clients().length"
+                        [filter]="filter()"
+                        [waiting]="filter() === 'signal' && signalsPending()"
+                        [(search)]="search"
+                        [(order)]="order"
+                        (resetList)="reset()"
+                        (clientOpen)="select($event)"
+                        (quickReply)="write($event)"
+                    />
+                    @if (preview(); as item) {
+                        <fd-dietologist-client-card
+                            [item]="item"
+                            [busy]="busy()"
+                            (back)="returnToList()"
+                            (clientOpen)="openClient($event)"
+                            (section)="openClient(item.client, $event)"
+                            (write)="write(item)"
+                            (signalSelected)="showSignal($event)"
+                        />
+                    }
+                </div>
+            </div>
         }
-    </div>
+    </fd-page-body>
 </div>
+<ng-template #signalDialog let-dialog="dialogRef">
+    <fd-ui-dialog size="sm" [title]="'DIETOLOGIST.ROSTER.ALERT' | translate">
+        @if (currentAlert(); as alert) {
+            <div class="fd-stack fd-gap-card-item">
+                <strong>{{ preview()?.title ?? ('ATTENTION.UNNAMED_CLIENT' | translate) }}</strong>
+                <div>{{ `ATTENTION.REASON.${alert.reason}` | translate }}</div>
+                <div class="fd-ui-body-sm fd-ui-text-muted">
+                    {{ `ATTENTION.SEVERITY.${alert.severity}` | translate }} ·
+                    <time [attr.datetime]="alert.detectedAtUtc">{{ alert.detectedAtUtc | userDateTime: 'mediumDate' : locale() }}</time>
+                </div>
+            </div>
+        }
+        <div fdUiDialogFooter class="fd-row fd-wrap fd-justify-end fd-gap-card-item">
+            <fd-ui-button data-testid="snooze" variant="secondary" fill="outline" (click)="dialog.close('Snooze')">{{
+                'ATTENTION.SNOOZE' | translate
+            }}</fd-ui-button>
+            <fd-ui-button data-testid="ack" (click)="dialog.close('Acknowledge')">{{ 'ATTENTION.ACKNOWLEDGE' | translate }}</fd-ui-button>
+        </div>
+    </fd-ui-dialog>
+</ng-template>

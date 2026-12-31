@@ -2368,16 +2368,15 @@ public sealed partial class ApplicationGuardrailTests(ApplicationRepositorySourc
 
     [Fact]
     public void AttentionSignals_UseDedicatedBatchProjectionInsteadOfDashboardComposition() {
-        string handlerPath = Path.Combine(
+        string signalsRoot = Path.Combine(
             GetRepositoryRoot(),
             "Modules",
             "Dietologist",
             "Application",
-            "AttentionSignals",
-            "Queries",
-            "GetAttentionSignals",
-            "GetAttentionSignalsQueryHandler.cs");
-        string source = File.ReadAllText(handlerPath);
+            "AttentionSignals");
+        string handler = File.ReadAllText(Path.Combine(signalsRoot, "Queries", "GetAttentionSignals", "GetAttentionSignalsQueryHandler.cs"));
+        Assert.Contains("AttentionSignalReader", handler, StringComparison.Ordinal);
+        string source = handler + File.ReadAllText(Path.Combine(signalsRoot, "AttentionSignalReader.cs"));
 
         Assert.Contains("IAttentionSignalMetricsReadService", source, StringComparison.Ordinal);
         Assert.DoesNotContain("IDietologistClientReadService", source, StringComparison.Ordinal);

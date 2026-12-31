@@ -74,7 +74,12 @@ export function clientNutrients(
     snapshot: DietologistDashboardSnapshot | null,
     goals: DietologistClientGoals | null,
     format: ClientValueFormatting,
-    { shareGoals, hasMeals, comparison }: { shareGoals: boolean; hasMeals: boolean; comparison?: ClientPeriodComparison | null },
+    {
+        shareGoals,
+        hasMeals,
+        comparison,
+        incomplete,
+    }: { shareGoals: boolean; hasMeals: boolean; comparison?: ClientPeriodComparison | null; incomplete?: boolean },
 ): ClientNutrient[] {
     const { averageProteins, averageFats, averageCarbs, averageFiber } = (hasMeals ? snapshot?.statistics : undefined) ?? {};
     const prior: Partial<ClientPeriodComparison> = comparison ?? {};
@@ -92,7 +97,7 @@ export function clientNutrients(
         value: average === undefined ? null : format.number(average),
         target: present(target) ? format.number(target) : null,
         previous: present(previous) ? format.number(previous) : null,
-        difference: comparisonDifference(average, previous, format),
+        difference: incomplete === true ? null : comparisonDifference(average, previous, format),
         ...nutrientProgress(average, target),
     });
     return [

@@ -1,22 +1,19 @@
+using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
-using FoodDiary.Application.Contracts.Common.Validation;
-using FoodDiary.Modules.Meals.Contracts.Common;
-using FoodDiary.Modules.Meals.Contracts.Models;
-using FoodDiary.Modules.WeeklyCheckIn.Application.Services;
-using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Abstractions;
 using FoodDiary.Modules.WeeklyCheckIn.Application.Models;
+using FoodDiary.Modules.WeeklyCheckIn.Application.Services;
 using FoodDiary.Results;
 
 namespace FoodDiary.Modules.WeeklyCheckIn.Application.Queries.GetWeeklyAnalyses;
 
 public sealed class GetWeeklyAnalysesQueryHandler(IWeeklyAnalysisReader reports, ICurrentUserAccessService users,
-    IAnalysisMealReader meals, TimeProvider clock, IReadSnapshotExecutor snapshots,
+    AnalysisSnapshotBuilder builder, TimeProvider clock, IReadSnapshotExecutor snapshots,
     IWeeklyAnalysisOfferPolicy offers, IUserAiProfileReadService profiles, IUserPrivacyStateReader privacy,
     IUserAnalysisCoverageReader coverage, WeeklyAnalysisOptions options)
     : IQueryHandler<GetWeeklyAnalysesQuery, Result<AnalysisHistory>> {
@@ -41,15 +38,22 @@ public sealed class GetWeeklyAnalysesQueryHandler(IWeeklyAnalysisReader reports,
             selected = trial?.Id == linked ? trial : await reports.FindReportAsync(user.Value, linked, token);
         }
         IReadOnlyList<AnalysisReadRow> rows = await reports.HistoryAsync(user.Value, query.Before, token);
-        (string availability, bool expecting) = await AvailabilityAsync(user.Value, unreserved, token);
-        return Result.Success(new AnalysisHistory(selected is null ? null : AnalysisSummary.From(selected),
-            trial is null ? null : AnalysisSummary.From(trial), await LoggedDaysAsync(user.Value, trial, token),
+        DateTime now = clock.GetUtcNow().UtcDateTime;
+        (string availability, bool expecting) = await AvailabilityAsync(user.Value, unreserved, now, token);
+        bool includeProgress = query.Before is null && availability is "trial";
+        (AnalysisSummary? summary, int? loggedDays) = await TrialAsync(user.Value, trial, includeProgress, now, token);
+        AnalysisSummary? selection = null;
+        if (selected is not null) {
+            selection = selected.Id == summary?.Id ? summary : AnalysisSummary.From(selected);
+        }
+        return Result.Success(new AnalysisHistory(selection, summary, loggedDays,
             [.. rows.Take(10).Select(AnalysisSummary.From)], rows.Count > 10 ? rows[9].LocalStart : null,
             availability) { ExpectingReport = expecting });
     }
 
     // Current setup guides the next report. Previously earned reports keep their own status and access.
-    private async Task<(string Availability, bool Expecting)> AvailabilityAsync(UserId owner, DateOnly? unreserved, CancellationToken token) {
+    private async Task<(string Availability, bool Expecting)> AvailabilityAsync(UserId owner, DateOnly? unreserved, DateTime now,
+        CancellationToken token) {
         if (!offers.IsAvailable(owner)) {
             return ("disabled", false);
         }
@@ -59,7 +63,6 @@ public sealed class GetWeeklyAnalysesQueryHandler(IWeeklyAnalysisReader reports,
             return ("disabled", false);
         }
 
-        DateTime now = clock.GetUtcNow().UtcDateTime;
         bool trial = profile.Value.PremiumTrialStartedAtUtc <= now && profile.Value.PremiumTrialEndsAtUtc > now;
         UserPrivacyStateModel? consents = await privacy.GetAsync(owner, token);
         bool accepted = consents is { HealthAcceptedAtUtc: not null, AiAcceptedAtUtc: not null, WeeklyAnalysisAcceptedAtUtc: not null };
@@ -99,18 +102,22 @@ public sealed class GetWeeklyAnalysesQueryHandler(IWeeklyAnalysisReader reports,
         return !await reports.HasReservationAsync(profile.UserId, monday, trial, token);
     }
 
-    private async Task<int?> LoggedDaysAsync(UserId owner, AnalysisReadRow? trial, CancellationToken token) {
+    private async Task<(AnalysisSummary? Summary, int? LoggedDays)> TrialAsync(UserId owner, AnalysisReadRow? trial,
+        bool includeProgress, DateTime now, CancellationToken token) {
         if (trial is null) {
-            return null;
+            return (null, null);
         }
-        if (AnalysisPayload.Evidence(trial.Facts) is { } evidence) {
-            return evidence.LoggedDays;
+        var summary = AnalysisSummary.From(trial);
+        if ((summary.LoggedDays ?? AnalysisPayload.Evidence(trial.Facts)?.LoggedDays) is { } saved) {
+            return (summary, saved);
         }
-        DateTime now = clock.GetUtcNow().UtcDateTime;
-        if (now <= trial.StartUtc || !LocalCalendar.TryResolve(trial.TimeZoneId, offsetMinutes: null, out TimeZoneInfo zone)) {
-            return null;
+        // End the live interval at the same instant used for access so today stays partial until local midnight.
+        DateTime end = now < trial.EndUtc ? now : trial.EndUtc;
+        if (end <= trial.StartUtc || WeeklyAnalysisPeriod.Restore(trial.LocalStart, trial.TimeZoneId, trial.StartUtc, end) is not { } period) {
+            return (summary, null);
         }
-        IReadOnlyList<AnalysisMeal>? rows = await meals.ReadAsync(owner, trial.StartUtc, now < trial.EndUtc ? now : trial.EndUtc, token);
-        return rows?.Select(row => LocalCalendar.DateAt(row.AtUtc, zone)).Distinct().Count();
+        bool compareGoals = includeProgress && summary.Status is "pending" && now < trial.EndUtc;
+        (int? logged, int? comparable) = await builder.ReadTrialProgressAsync(owner, period, compareGoals, token);
+        return (summary with { ComparableDays = comparable }, logged);
     }
 }

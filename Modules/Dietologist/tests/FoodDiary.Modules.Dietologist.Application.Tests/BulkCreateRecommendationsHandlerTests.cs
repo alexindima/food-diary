@@ -21,6 +21,37 @@ namespace FoodDiary.Modules.Dietologist.Application.Tests;
 [ExcludeFromCodeCoverage]
 public sealed class BulkCreateRecommendationsHandlerTests {
     [Fact]
+    public async Task Handle_ReconnectedAfterReview_OnlyDeliversToUnchangedRelationship() {
+        var author = User.Create("dietologist@example.com", "hash");
+        var first = UserId.New();
+        var second = UserId.New();
+        RecommendationRecipientReadModel unchanged = Permissions(allowed: true);
+        IDietologistInvitationReadModelRepository invitations = Substitute.For<IDietologistInvitationReadModelRepository>();
+        invitations.GetActiveRecipientsAsync(author.Id, Arg.Any<IReadOnlyCollection<UserId>>(), Arg.Any<CancellationToken>())
+            .Returns(new Dictionary<UserId, RecommendationRecipientReadModel> {
+                [second] = unchanged,
+                [first] = Permissions(allowed: true),
+            });
+        IRecommendationBulkDispatchRepository dispatches = Substitute.For<IRecommendationBulkDispatchRepository>();
+        dispatches.GetExistingAsync(author.Id, "send", Arg.Any<IReadOnlyCollection<UserId>>(), Arg.Any<CancellationToken>())
+            .Returns([]);
+        IRecommendationWriteRepository recommendations = Substitute.For<IRecommendationWriteRepository>();
+        var handler = new BulkCreateRecommendationsCommandHandler(
+            recommendations, dispatches, dispatches, invitations, Substitute.For<IDietologistInvitationCreationRepository>(),
+            CreateUserContext(author), new RecommendationAuthorLabels(Substitute.For<IUserDietologistProfileReadService>()));
+        var request = new BulkCreateRecommendationsCommand(
+            author.Id.Value, [first.Value, second.Value], "Message", "send", [Guid.NewGuid(), unchanged.InvitationId.Value]);
+        var validator = new BulkCreateRecommendationsCommandValidator();
+        Assert.True((await validator.ValidateAsync(request, CancellationToken.None)).IsValid);
+        Assert.False((await validator.ValidateAsync(request with { ExpectedInvitationIds = [Guid.NewGuid()] }, CancellationToken.None)).IsValid);
+        Assert.False((await validator.ValidateAsync(request with { ExpectedInvitationIds = [Guid.Empty, Guid.NewGuid()] }, CancellationToken.None)).IsValid);
+        Result<BulkRecommendationResultModel> result = await handler.Handle(request, CancellationToken.None);
+        Assert.Collection(result.Value.Recipients, item => Assert.False(item.Succeeded), item => Assert.True(item.Succeeded));
+        await recommendations.DidNotReceive().AddAsync(
+            Arg.Is<Recommendation>(r => r.ClientUserId == first), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task Handle_WhenSomeRelationshipsAreInactive_ReturnsPartialSuccess() {
         var dietologist = User.Create("dietologist@example.com", "hash");
         var activeClientId = UserId.New();

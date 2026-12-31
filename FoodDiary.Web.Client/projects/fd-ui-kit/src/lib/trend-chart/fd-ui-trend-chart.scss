@@ -186,7 +186,7 @@
 
 .trend__value {
     position: absolute;
-    bottom: calc(var(--label-level) + var(--clearance, 6px));
+    bottom: calc(var(--label-level) + var(--label-offset));
     left: 50%;
     border-radius: var(--fd-radius-xs);
     padding-inline: var(--fd-space-micro);
@@ -196,8 +196,11 @@
     transform: translateX(-50%);
 }
 
+.trend__column--missing .trend__value {
+    --label-offset: 6px;
+}
+
 .trend--line .trend__column:where(:not(.trend__column--missing)) .trend__value {
-    --clearance: 11px;
     color: var(--fd-color-text);
 }
 

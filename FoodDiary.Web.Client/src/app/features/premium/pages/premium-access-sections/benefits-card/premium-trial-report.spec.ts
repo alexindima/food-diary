@@ -106,30 +106,36 @@ describe('Weekly analysis availability before a trial', () => {
 
 describe('Premium trial review progress', () => {
     it.each([
-        [0, 'DAYS', 'ACTIVE'],
-        [MINIMUM_DAYS - 1, 'DAYS', 'ACTIVE'],
-        [MINIMUM_DAYS, 'MINIMUM', 'REQUIREMENTS'],
-        [MINIMUM_DAYS + EXTRA_DAYS, 'MORE', 'REQUIREMENTS'],
-    ] as const)('renders %i actual logged days with a four-day minimum', async (days, label, hint) => {
+        [0, 0, 'REQUIREMENTS'],
+        [MINIMUM_DAYS, MINIMUM_DAYS - 1, 'REQUIREMENTS'],
+        [MINIMUM_DAYS, MINIMUM_DAYS, 'COMPLETE'],
+        [MINIMUM_DAYS + EXTRA_DAYS, MINIMUM_DAYS + 1, 'COMPLETE'],
+    ] as const)('keeps %i logged dates distinct from %i comparable days', async (days, comparableDays, hint) => {
         const { card, root, http, readPrivacy } = showBenefits();
         expect(readPrivacy).not.toHaveBeenCalled();
         expect(root.querySelector('fd-premium-trial-report fd-skeleton')).toBeInstanceOf(HTMLElement);
-        readTrial(http).flush({ availability: 'trial', trialLoggedDays: days, weeks: [] });
+        readTrial(http).flush({ availability: 'trial', trialLoggedDays: days, trial: { status: 'pending', comparableDays }, weeks: [] });
         await card.whenStable();
         expect(root.textContent).toContain(`PREMIUM_PAGE.TRIAL_REPORT.${hint}`);
-        expect(root.textContent).toContain(`PREMIUM_PAGE.TRIAL_REPORT.${label}`);
-        expect(root.textContent).not.toContain('PREMIUM_PAGE.TRIAL_REPORT.ENABLE');
+        expect(root.textContent).toContain('PREMIUM_PAGE.TRIAL_REPORT.DAYS');
+        expect(root.textContent).toContain('PREMIUM_PAGE.TRIAL_REPORT.COMPARABLE');
         expect(root.querySelectorAll('.meter > span')).toHaveLength(MINIMUM_DAYS);
-        expect(root.querySelectorAll('.meter > .filled')).toHaveLength(Math.min(MINIMUM_DAYS, days));
+        expect(root.querySelectorAll('.meter > .filled')).toHaveLength(Math.min(MINIMUM_DAYS, comparableDays));
         http.verify();
     });
 
-    it('keeps the consent reminder and the extra requirements when four days have entries', async () => {
+    it.each([
+        ['consent_required', MINIMUM_DAYS, 'CONSENT'],
+        ['trial', undefined, 'REQUIREMENTS'],
+        ['trial', MINIMUM_DAYS + 1, 'REQUIREMENTS'],
+        ['trial', -1, 'REQUIREMENTS'],
+    ] as const)('does not imply readiness for %s with a missing or invalid goal count %s', async (availability, comparableDays, hint) => {
         const { card, root, http } = showBenefits();
-        readTrial(http).flush({ availability: 'consent_required', weeks: [], trialLoggedDays: MINIMUM_DAYS });
+        readTrial(http).flush({ availability, trialLoggedDays: MINIMUM_DAYS, trial: { status: 'pending', comparableDays }, weeks: [] });
         await card.whenStable();
-        expect(root.textContent).toContain('PREMIUM_PAGE.TRIAL_REPORT.ENABLE');
-        expect(root.textContent).toContain('PREMIUM_PAGE.TRIAL_REPORT.REQUIREMENTS');
+        expect(root.textContent).toContain(`PREMIUM_PAGE.TRIAL_REPORT.${hint}`);
+        expect(root.textContent).toContain('PREMIUM_PAGE.TRIAL_REPORT.DAYS');
+        expect(root.querySelector('.meter')).toBeNull();
         http.verify();
     });
 
@@ -141,10 +147,10 @@ describe('Premium trial review progress', () => {
         expect(root.querySelector('.meter')).toBeNull();
         consent.set({ weeklyAnalysisAcceptedAtUtc: '2026-12-31T05:00:00Z' });
         TestBed.tick();
-        readTrial(http).flush({ availability: 'trial', trialLoggedDays: 2, weeks: [] });
+        readTrial(http).flush({ availability: 'trial', trialLoggedDays: 2, trial: { status: 'pending', comparableDays: 1 }, weeks: [] });
         await card.whenStable();
-        expect(root.textContent).toContain('PREMIUM_PAGE.TRIAL_REPORT.ACTIVE');
-        expect(root.querySelectorAll('.meter > .filled')).toHaveLength(2);
+        expect(root.textContent).toContain('PREMIUM_PAGE.TRIAL_REPORT.REQUIREMENTS');
+        expect(root.querySelectorAll('.meter > .filled')).toHaveLength(1);
         http.verify();
     });
 

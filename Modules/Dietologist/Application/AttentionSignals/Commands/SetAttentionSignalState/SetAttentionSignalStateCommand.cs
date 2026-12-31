@@ -9,4 +9,4 @@ public sealed record SetAttentionSignalStateCommand(
     string SignalId,
     string Action,
     DateTime? SnoozedUntilUtc)
-    : ICommand<Result>, IUserRequest;
+    : ICommand<Result>, IAtomicCommand, IUserRequest;

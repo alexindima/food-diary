@@ -14,6 +14,7 @@ const MONDAY_OFFSET = DAYS_PER_WEEK - 1;
 export type TrialProgress = {
     state: 'collecting' | 'consent' | 'disabled' | 'unknown';
     days: number | null;
+    comparableDays?: number | null;
 };
 
 @Service()
@@ -30,19 +31,25 @@ export class PremiumTrialProgressService {
                 transferCache: false,
             })
             .pipe(
-                map(({ availability, trialLoggedDays }): TrialProgress => {
+                map(({ availability, trialLoggedDays, trial }): TrialProgress => {
                     if (availability === 'disabled') {
                         return { state: 'disabled', days: null };
                     }
                     if (availability !== 'trial' && availability !== 'consent_required') {
                         return { state: 'unknown', days: null };
                     }
-                    const days =
-                        typeof trialLoggedDays === 'number' && Number.isInteger(trialLoggedDays) && trialLoggedDays >= 0
-                            ? trialLoggedDays
-                            : null;
-                    return { state: availability === 'trial' ? 'collecting' : 'consent', days };
+                    const days = dayCount(trialLoggedDays);
+                    if (availability === 'consent_required') {
+                        return { state: 'consent', days };
+                    }
+                    const count = trial?.status === 'pending' ? dayCount(trial.comparableDays) : null;
+                    const comparableDays = days !== null && count !== null && count <= days ? count : null;
+                    return { state: 'collecting', days, comparableDays };
                 }),
             );
     }
+}
+
+function dayCount(value?: number | null): number | null {
+    return typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : null;
 }

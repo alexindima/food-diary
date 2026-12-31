@@ -44,7 +44,7 @@ public sealed class CreateClientTaskCommandHandler(
             return Result.Failure<ClientTaskModel>(clientIdResult.Error);
         }
 
-        if (!command.HasValidMealRequirement()) {
+        if (!command.TryGetMealRequirement(out MealType? mealType)) {
             return Result.Failure<ClientTaskModel>(Errors.Validation.Invalid(
                 nameof(command.MealType), "A meal task requires a valid meal type and a local due date."));
         }
@@ -88,8 +88,8 @@ public sealed class CreateClientTaskCommandHandler(
             dueAtUtc,
             invitationId: accessResult.Value.Id,
             recommendationId: recommendation?.Id,
-            mealType: command.MealType is null ? null : Enum.Parse<MealType>(command.MealType, ignoreCase: true),
-            mealDate: command.MealType is null ? null : command.DueDate,
+            mealType: mealType,
+            mealDate: mealType.HasValue ? command.DueDate : null,
             requiresPhoto: command.RequiresPhoto);
         await taskRepository.AddAsync(task, cancellationToken);
         await notificationWriter.AddAsync(

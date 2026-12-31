@@ -12,6 +12,7 @@ import { parseLocalDateInputValue } from '../../../../../shared/lib/local-date.u
 import { normalizeMealType } from '../../../../../shared/lib/meal-type.util';
 import type { ClientTask } from '../../../../../shared/models/dietologist.data';
 import type { Meal } from '../../../../../shared/models/meal.data';
+import type { ClientTaskId, RecommendationId } from '../../../../../shared/models/semantics/entity-id';
 import { profileMealInstant } from '../../../../../shared/platform/profile-instant';
 import { diaryTaskAction } from '../../../lib/list/diary-task-action';
 import { DiaryTasksFacade } from '../../../lib/list/diary-tasks.facade';
@@ -77,10 +78,11 @@ export class DiaryTasksComponent {
     }
 
     protected openAdvice(task: ClientTask): void {
-        const queryParams =
-            task.recommendationId !== null && task.recommendationId !== undefined
-                ? { recommendationId: task.recommendationId }
-                : { taskId: task.id };
+        const recommendationId = task.recommendationId;
+        this.openRecommendation(recommendationId !== null && recommendationId !== undefined ? { recommendationId } : { taskId: task.id });
+    }
+
+    private openRecommendation(queryParams: { recommendationId: RecommendationId } | { taskId: ClientTaskId }): void {
         void this.router.navigate(['/recommendations'], { queryParams, state: { recommendationsParent: this.router.url } });
     }
 
@@ -109,11 +111,7 @@ export class DiaryTasksComponent {
 
     private async executeAsync(task: ClientTask, action: ReturnType<typeof diaryTaskAction>, day: Date): Promise<void> {
         if (action.kind === 'done') {
-            if (action.meal !== undefined) {
-                this.mealOpened.emit(action.meal);
-            } else {
-                this.openAdvice(task);
-            }
+            await this.openCompletedAsync(task, action.meal);
             return;
         }
         if (action.kind === 'create') {
@@ -127,6 +125,27 @@ export class DiaryTasksComponent {
         }
         const meal = action.kind === 'pick' ? await this.pickAsync({ task, choices: action.choices, zone: this.zone() }) : action.meal;
         await this.linkAsync(task, meal, day);
+    }
+
+    private async openCompletedAsync(task: ClientTask, entry: Meal | undefined): Promise<void> {
+        if (task.linkedMealId === undefined || task.linkedMealId === null) {
+            this.openRecommendation({ taskId: task.id });
+            return;
+        }
+        // The entry may have moved to another day or be outside the current page.
+        const meal =
+            entry ??
+            (await firstValueFrom(this.facade.getLinkedMeal(task.linkedMealId).pipe(takeUntilDestroyed(this.destroyRef)), {
+                defaultValue: null,
+            }));
+        if (this.destroyRef.destroyed || this.busy() || this.current()?.task !== task) {
+            return;
+        }
+        if (meal === null) {
+            this.openRecommendation({ taskId: task.id });
+            return;
+        }
+        this.mealOpened.emit(meal);
     }
 
     private async linkAsync(task: ClientTask, meal: Meal | undefined, day: Date): Promise<void> {

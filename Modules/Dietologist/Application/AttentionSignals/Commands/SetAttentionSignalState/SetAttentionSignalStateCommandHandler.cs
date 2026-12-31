@@ -2,9 +2,9 @@ using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Audit.Contracts.Audit.Common;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
+using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
 using FoodDiary.Modules.Dietologist.Application.AttentionSignals.Models;
 using FoodDiary.Modules.Dietologist.Application.AttentionSignals.Policies;
-using FoodDiary.Modules.Dietologist.Application.Common;
 using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
@@ -13,6 +13,7 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Dietologist.Application.AttentionSignals.Commands.SetAttentionSignalState;
 
 public sealed class SetAttentionSignalStateCommandHandler(
+    IDietologistInvitationCreationRepository locks,
     IDietologistInvitationReadModelRepository invitationRepository,
     IAuditEntryWriter auditWriter,
     ICurrentUserAccessService userContextService,
@@ -37,18 +38,20 @@ public sealed class SetAttentionSignalStateCommandHandler(
         }
 
         UserId clientId = clientIdResult.Value;
-        Result accessResult = await DietologistAccessPolicy.EnsureCanAccessClientReadModelAsync(
-            invitationRepository,
-            dietologistIdResult.Value,
-            clientId,
-            cancellationToken);
-        if (accessResult.IsFailure) {
-            return Result.Failure(accessResult.Error);
+        await locks.LockClientAsync(clientId, cancellationToken);
+        DietologistInvitationReadModel? invitation = await invitationRepository.GetActiveByClientAndDietologistReadModelAsync(
+            clientId, dietologistIdResult.Value, cancellationToken);
+        if (invitation is null) {
+            return Result.Failure(DietologistErrors.AccessDenied);
         }
 
-        Result<AttentionSignalState> state = AttentionSignalStatePolicy.Decide(command, timeProvider.GetUtcNow().UtcDateTime);
+        DateTime nowUtc = timeProvider.GetUtcNow().UtcDateTime;
+        Result<AttentionSignalState> state = AttentionSignalStatePolicy.Decide(command, nowUtc);
         if (state.IsFailure) {
             return Result.Failure(state.Error);
+        }
+        if (!AttentionSignalPolicy.CanManage(command.SignalId, invitation, nowUtc)) {
+            return Result.Failure(DietologistErrors.PermissionDenied);
         }
 
         await AttentionSignalAudit.RecordAsync(

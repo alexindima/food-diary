@@ -54,10 +54,11 @@ public sealed class BulkCreateRecommendationsCommandHandler(
         }
         List<RecommendationId> created = [];
         List<BulkRecommendationRecipientResultModel> results = [with(capacity: clientIds.Length)];
-        foreach (UserId clientId in clientIds) {
+        for (int index = 0; index < clientIds.Length; index++) {
             BulkRecommendationRecipientResultModel result = await ProcessClientAsync(
                 dietologistId,
-                clientId,
+                clientIds[index],
+                command.ExpectedInvitationIds?[index],
                 command.Text,
                 idempotencyKey,
                 existingByClient,
@@ -76,6 +77,7 @@ public sealed class BulkCreateRecommendationsCommandHandler(
     private async Task<BulkRecommendationRecipientResultModel> ProcessClientAsync(
         UserId dietologistId,
         UserId clientId,
+        Guid? expectedInvitationId,
         string text,
         string idempotencyKey,
         IReadOnlyDictionary<Guid, Guid> existingByClient,
@@ -85,7 +87,8 @@ public sealed class BulkCreateRecommendationsCommandHandler(
             return new BulkRecommendationRecipientResultModel.AlreadyProcessed(clientId.Value, recommendationId);
         }
 
-        if (!recipients.TryGetValue(clientId, out RecommendationRecipientReadModel? access)) {
+        if (!recipients.TryGetValue(clientId, out RecommendationRecipientReadModel? access) ||
+            (expectedInvitationId is { } expected && access.InvitationId.Value != expected)) {
             return new BulkRecommendationRecipientResultModel.Rejected(clientId.Value, DietologistErrors.AccessDenied.Code);
         }
 

@@ -3,10 +3,28 @@ using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
 using FoodDiary.Modules.Dietologist.Application.AttentionSignals.Models;
 using FoodDiary.Modules.Dietologist.Application.AttentionSignals.Queries.GetAttentionSignals;
 using FoodDiary.Modules.Dietologist.Application.Models;
+using FoodDiary.Modules.Dietologist.Contracts.Models;
 
 namespace FoodDiary.Modules.Dietologist.Application.AttentionSignals.Policies;
 
 internal static class AttentionSignalPolicy {
+    public static bool CanManage(string signalId, DietologistInvitationReadModel invitation, DateTime nowUtc) {
+        string[] parts = signalId.Split(':');
+        if (parts.Length != 3 || !string.Equals(parts[1], invitation.InvitationId.ToString("N"), StringComparison.Ordinal) ||
+            !DateOnly.TryParseExact(parts[2], "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly date) ||
+            date > DateOnly.FromDateTime(nowUtc.AddDays(1))) {
+            return false;
+        }
+
+        DietologistPermissionsReadModel permissions = invitation.Permissions;
+        return parts[0] switch {
+            "DiaryInactivity" => permissions.ShareMeals,
+            "CalorieTargetDeviation" => permissions.ShareStatistics && permissions.ShareGoals,
+            "MaterialWeightChange" => permissions.ShareWeight,
+            _ => false,
+        };
+    }
+
     public static void AddClientSignals(
         ICollection<AttentionSignalModel> signals,
         ClientSummaryModel client,
@@ -37,7 +55,7 @@ internal static class AttentionSignalPolicy {
         AttentionSignalMetricsReadModel metrics,
         int inactivityDays,
         DateTime nowUtc) {
-        DateTime? lastMealUtc = metrics.LastMealAtUtc;
+        DateTime? lastMealUtc = metrics.LastMealAtUtc >= client.AcceptedAtUtc ? metrics.LastMealAtUtc : null;
         double inactiveDays = lastMealUtc.HasValue
             ? (nowUtc - lastMealUtc.Value).TotalDays
             : (nowUtc - client.AcceptedAtUtc).TotalDays;
@@ -60,28 +78,22 @@ internal static class AttentionSignalPolicy {
         AttentionSignalMetricsReadModel metrics,
         double deviationPercent,
         int sustainedDays) {
-        if (metrics.DailyCalorieTarget <= 0) {
-            return;
-        }
-
         AttentionSignalDailyCaloriesReadModel[] loggedDays = [
             .. metrics.DailyCalories
-                .Where(day => day.Calories > 0)
                 .OrderByDescending(day => day.Date)
                 .Take(sustainedDays),
         ];
-        if (loggedDays.Length < sustainedDays) {
+        if (loggedDays.Length < sustainedDays ||
+            loggedDays.Any(day => !day.IsComplete || day.Calories <= 0 || day.Target is not > 0)) {
             return;
         }
 
-        bool sustained = loggedDays.All(day =>
-            Math.Abs(day.Calories - metrics.DailyCalorieTarget) / metrics.DailyCalorieTarget * 100 >= deviationPercent);
-        if (!sustained) {
+        double[] deviations = [.. loggedDays.Select(day => ChangePercent(day.Target.GetValueOrDefault(), day.Calories))];
+        if (!deviations.All(deviation => deviation >= deviationPercent)) {
             return;
         }
 
-        double averageDeviation = loggedDays.Average(day =>
-            Math.Abs(day.Calories - metrics.DailyCalorieTarget) / metrics.DailyCalorieTarget * 100);
+        double averageDeviation = deviations.Average();
         signals.Add(CreateSignal(
             client,
             "CalorieTargetDeviation",
@@ -104,8 +116,7 @@ internal static class AttentionSignalPolicy {
             return;
         }
 
-        double percent = Math.Abs(points[^1].WeightKg - points[0].WeightKg) /
-                         points[0].WeightKg * 100;
+        double percent = ChangePercent(points[0].WeightKg, points[^1].WeightKg);
         if (percent < changePercent) {
             return;
         }
@@ -117,6 +128,10 @@ internal static class AttentionSignalPolicy {
             "MaterialWeightChange",
             points[^1].Date));
     }
+
+    // Stored decimal measurements such as 70 to 72.1 kg should meet an exact 3% threshold.
+    private static double ChangePercent(double baseline, double actual) =>
+        Math.Round(Math.Abs(actual - baseline) / baseline * 100, 10, MidpointRounding.ToEven);
 
     private static AttentionSignalModel CreateSignal(
         ClientSummaryModel client,
@@ -133,7 +148,7 @@ internal static class AttentionSignalPolicy {
 
         string id = string.Create(
             CultureInfo.InvariantCulture,
-            $"{type}:{client.UserId:N}:{detectedAtUtc:yyyyMMdd}");
+            $"{type}:{client.InvitationId:N}:{detectedAtUtc:yyyyMMdd}");
         return new AttentionSignalModel(
             id,
             client.UserId,

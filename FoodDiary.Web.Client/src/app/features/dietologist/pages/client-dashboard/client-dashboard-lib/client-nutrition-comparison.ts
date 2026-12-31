@@ -4,12 +4,13 @@ import type { ClientValueFormatting } from '../../../lib/client-value-formatting
 import type { ClientPeriodComparison } from '../../../lib/dietologist-dashboard.data';
 import { type ClientNutritionDay, nutritionDays, periodLabel } from './client-nutrition-days';
 
-type CalorieAverage = { count: number; total: number; value: number | null };
+type CalorieAverage = { count: number; total: number; value: number | null; incomplete: boolean };
 export type ClientNutritionComparison = {
     currentLabel: string;
     previousLabel: string;
     current: CalorieAverage;
     previous: CalorieAverage;
+    incomplete: boolean;
     byDay: ReadonlyMap<string, ClientNutritionDay>;
     change: string | null;
     percent: string | null;
@@ -21,11 +22,16 @@ export function recordedCalories(day: ClientNutritionDay | undefined): number | 
     return day?.hasMeals === true ? (day.point?.calories ?? null) : null;
 }
 
+export function incompleteNutrition(day: ClientNutritionDay): boolean {
+    return day.hasMeals === true && day.point?.hasIncompleteCaloriesOrMacros === true;
+}
+
 export function calorieAverage(days: readonly ClientNutritionDay[]): CalorieAverage {
     const values = days.map(recordedCalories).filter(value => value !== null);
     return {
         count: values.length,
         total: days.length,
+        incomplete: days.some(incompleteNutrition),
         value: values.length > 0 ? Math.round(values.reduce((sum, value) => sum + value, 0) / values.length) : null,
     };
 }
@@ -67,6 +73,22 @@ function percentChange(current: number | null, prior: number | null, locale: str
         .replace('-', '−');
 }
 
+function nutritionChange(
+    current: CalorieAverage,
+    previous: CalorieAverage,
+    locale: string,
+    format: ClientValueFormatting,
+): Pick<ClientNutritionComparison, 'incomplete' | 'change' | 'percent'> {
+    if (current.incomplete || previous.incomplete) {
+        return { incomplete: true, change: null, percent: null };
+    }
+    return {
+        incomplete: false,
+        change: comparisonDifference(current.value, previous.value, format),
+        percent: percentChange(current.value, previous.value, locale),
+    };
+}
+
 export function compareNutrition(
     days: readonly ClientNutritionDay[],
     data: ClientPeriodComparison | null,
@@ -84,7 +106,6 @@ export function compareNutrition(
     const previousAverage = calorieAverage(previous);
     const current = currentAverage.value;
     const prior = previousAverage.value;
-    const change = comparisonDifference(current, prior, format);
     // Align whole periods first so an incomplete first week does not shift the following dates.
     const byDay = new Map<string, ClientNutritionDay>();
     if (prior !== null) {
@@ -104,8 +125,7 @@ export function compareNutrition(
         currentLabel,
         previousLabel,
         byDay,
-        change,
-        percent: percentChange(current, prior, locale),
+        ...nutritionChange(currentAverage, previousAverage, locale, format),
         current: currentAverage,
         previous: previousAverage,
         notice: comparisonNotice(current, previousAverage.count, previousAverage.total),

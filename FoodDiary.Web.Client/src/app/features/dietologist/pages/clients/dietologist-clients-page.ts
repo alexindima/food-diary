@@ -1,310 +1,271 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, linkedSignal, signal } from '@angular/core';
-import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { disabled, form, FormField, max, maxLength, min, required, validate } from '@angular/forms/signals';
+import {
+    afterNextRender,
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    DestroyRef,
+    ElementRef,
+    inject,
+    Injector,
+    linkedSignal,
+    signal,
+    type TemplateRef,
+    viewChild,
+} from '@angular/core';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiCheckboxComponent, FdUiHintDirective, FdUiIconComponent, FdUiInputComponent } from 'fd-ui-kit';
-import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
-import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
+import { FdUiButtonComponent, FdUiCardComponent, FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiDialogComponent } from 'fd-ui-kit/dialog/fd-ui-dialog';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { FdUiFormDirective, focusFirstInvalidField } from 'fd-ui-kit/form/fd-ui-form.directive';
-import { FD_VALIDATION_ERRORS, type FdValidationErrors, resolveSignalFormFieldError } from 'fd-ui-kit/form-error/fd-ui-form-error';
-import { FdUiTextareaComponent } from 'fd-ui-kit/textarea/fd-ui-textarea';
+import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.directive';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { finalize } from 'rxjs';
 
+import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
+import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
+import { PageSkeletonComponent } from '../../../../components/shared/page-skeleton/page-skeleton';
+import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
+import { AuthService } from '../../../../services/auth.service';
 import { connectDevelopmentScreen, DevelopmentToolError } from '../../../../shared/development/development-tools';
-import { resolveTranslateLanguage } from '../../../../shared/i18n/translate-language.utils';
+import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
+import { UserDateTimePipe } from '../../../../shared/i18n/user-date-time.pipe';
+import { MS_PER_DAY } from '../../../../shared/lib/time.constants';
 import type { AttentionSignal, AttentionSignalSettings, ClientSummary } from '../../../../shared/models/dietologist.data';
-import type { AttentionSignalId, UserId } from '../../../../shared/models/semantics/entity-id';
+import type { UserId } from '../../../../shared/models/semantics/entity-id';
+import { BrowserStorageService } from '../../../../shared/platform/browser-storage.service';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
-import { BulkRecommendationReviewComponent } from '../../dialogs/bulk-recommendation-review/bulk-recommendation-review';
+import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
+import {
+    BulkRecommendationDialogComponent,
+    BulkRecommendationDraft,
+} from '../../dialogs/bulk-recommendation-dialog/bulk-recommendation-dialog';
 import { DietologistFacade } from '../../lib/dietologist.facade';
-import { formatDietologistDate } from '../../lib/dietologist-date.utils';
-import { buildClientCardViewModels } from './dietologist-clients-lib/dietologist-clients.mapper';
-import type { ClientCardViewModel } from './dietologist-clients-lib/dietologist-clients.types';
+import { DietologistClientCardComponent } from './dietologist-client-card/dietologist-client-card';
+import {
+    matchesFilter,
+    type RosterFilter,
+    rosterFilters,
+    type RosterOrder,
+    type RosterRow,
+    rosterRows,
+    visibleRows,
+} from './dietologist-clients-lib/roster';
 import { DietologistClientsListComponent } from './dietologist-clients-list/dietologist-clients-list';
 import { DIETOLOGIST_CLIENTS_TOUR } from './dietologist-clients-tour';
+import { RosterMessageComponent } from './roster-message';
+import { restoredSettings, RosterSettingsComponent } from './roster-settings';
 
-const BULK_RECOMMENDATION_MAX_LENGTH = 2000;
-const ATTENTION_LIMITS = {
-    inactivityDays: { minimum: 1, maximum: 30, step: 1 },
-    calorieDeviationPercent: { minimum: 5, maximum: 100, step: 1 },
-    weightChangePercent: { minimum: 0.5, maximum: 20, step: 0.5 },
-} as const;
-const ATTENTION_SNOOZE_DAYS = 7;
-const HOURS_PER_DAY = 24;
-const MINUTES_PER_HOUR = 60;
-const SECONDS_PER_MINUTE = 60;
-const MILLISECONDS_PER_SECOND = 1000;
-const MILLISECONDS_PER_DAY = HOURS_PER_DAY * MINUTES_PER_HOUR * SECONDS_PER_MINUTE * MILLISECONDS_PER_SECOND;
+const SNOOZE_DAYS = 7;
+const SNOOZE_DURATION = SNOOZE_DAYS * MS_PER_DAY;
 
 @Component({
     selector: 'fd-dietologist-clients-page',
     imports: [
-        FormField,
-        FdUiFormDirective,
         TranslatePipe,
         FdUiHintDirective,
         FdUiIconComponent,
-        FdUiInputComponent,
-        FdUiCheckboxComponent,
         FdUiButtonComponent,
         FdUiCardComponent,
-        FdUiTextareaComponent,
+        FdUiDialogComponent,
+        FdUiDialogFooterDirective,
+        PageBodyComponent,
+        PageHeaderComponent,
+        PageSkeletonComponent,
+        SkeletonComponent,
+        FdPageContainerDirective,
+        UserDateTimePipe,
         DietologistClientsListComponent,
+        DietologistClientCardComponent,
     ],
     templateUrl: './dietologist-clients-page.html',
     styleUrl: './dietologist-clients-page.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DietologistClientsPageComponent {
-    private readonly dietologistFacade = inject(DietologistFacade);
+    private readonly injector = inject(Injector);
+    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+    private readonly facade = inject(DietologistFacade);
     private readonly router = inject(Router);
-    private readonly translateService = inject(TranslateService);
+    private readonly translate = inject(TranslateService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
-    private readonly dialogService = inject(FdUiDialogService);
-    private readonly toastService = inject(FdUiToastService);
-    private readonly validationErrors = inject<FdValidationErrors>(FD_VALIDATION_ERRORS, { optional: true });
-    private readonly languageChange = toSignal(this.translateService.onLangChange);
-
-    private readonly clientsResource = rxResource({
-        stream: () => this.dietologistFacade.getMyClients(),
-    });
-    protected readonly clients = computed(() => (this.clientsResource.hasValue() ? this.clientsResource.value() : []));
+    private readonly dialogs = inject(FdUiDialogService);
+    private readonly toast = inject(FdUiToastService);
+    private readonly storage = inject(BrowserStorageService);
+    private readonly owner = inject(AuthService).getUserId();
+    private readonly settingsKey = `dietologist.signals.${this.owner}`;
+    private readonly bulkDraft = new BulkRecommendationDraft();
+    private readonly settings = signal(restoredSettings(this.owner !== null ? this.storage.getJson('local', this.settingsKey) : null));
+    private readonly clientsResource = rxResource({ stream: () => this.facade.getMyClients() });
+    protected readonly clients = computed(() =>
+        this.clientsResource.hasValue() ? [...new Map(this.clientsResource.value().map(c => [c.userId, c])).values()] : [],
+    );
     protected readonly loading = this.clientsResource.isLoading;
-    protected readonly loadError = computed(() => this.clientsResource.error() !== undefined);
-    protected readonly attentionLimits = ATTENTION_LIMITS;
-    private readonly attentionSettings = signal<AttentionSignalSettings>({
-        inactivityDays: 3,
-        calorieDeviationPercent: 25,
-        sustainedDays: 3,
-        weightChangePercent: 3,
-        lookbackDays: 14,
+    protected readonly initial = computed(() => this.loading() && !this.clientsResource.hasValue());
+    protected readonly loadError = computed(() => Boolean(this.clientsResource.error()));
+    protected readonly locale = injectCurrentLanguage();
+    private readonly attention = rxResource({ params: this.settings, stream: ({ params }) => this.facade.getAttentionSignals(params) });
+    protected readonly attentionError = computed(() => Boolean(this.attention.error()));
+    protected readonly attentionLoading = this.attention.isLoading;
+    private readonly alerts = linkedSignal(() => (this.attention.hasValue() ? this.attention.value() : []));
+    protected readonly filter = signal<RosterFilter>('all');
+    protected readonly order = signal<RosterOrder>('priority');
+    protected readonly search = signal('');
+    private readonly rows = computed(() => rosterRows(this.clients(), this.alerts(), this.locale()));
+    protected readonly visible = computed(() =>
+        visibleRows(this.rows(), { filter: this.filter(), search: this.search(), order: this.order() }, this.locale()),
+    );
+    protected readonly counters = computed(() =>
+        rosterFilters.map(item => ({ ...item, count: this.rows().filter(row => matchesFilter(row, item.id)).length })),
+    );
+    protected readonly selected = linkedSignal<RosterRow[], UserId | null>({
+        source: this.visible,
+        computation: (rows, previous) =>
+            rows.find(row => row.client.userId === previous?.value)?.client.userId ?? rows[0]?.client.userId ?? null,
     });
-    protected readonly attentionForm = form(this.attentionSettings, path => {
-        for (const key of ['inactivityDays', 'calorieDeviationPercent', 'weightChangePercent'] as const) {
-            const { minimum, maximum } = ATTENTION_LIMITS[key];
-            required(path[key]);
-            min(path[key], minimum);
-            max(path[key], maximum);
-        }
-        validate(path.inactivityDays, context =>
-            Number.isInteger(context.value()) ? undefined : { kind: 'invalidNumber', message: 'ATTENTION.INVALID_SETTINGS' },
-        );
-    });
-    private readonly appliedAttentionSettings = signal(this.attentionSettings());
-    private readonly attentionResource = rxResource({
-        params: this.appliedAttentionSettings,
-        stream: ({ params }) => this.dietologistFacade.getAttentionSignals(params),
-    });
-    protected readonly attentionSignals = linkedSignal(() => (this.attentionResource.hasValue() ? this.attentionResource.value() : []));
-    protected readonly attentionLoading = this.attentionResource.isLoading;
-    protected readonly attentionError = computed(() => this.attentionResource.error() !== undefined);
-    protected readonly pendingAttentionIds = signal<ReadonlySet<AttentionSignalId>>(new Set<AttentionSignalId>());
-    protected readonly attentionItems = computed(() => {
-        this.languageChange();
-        const language = resolveTranslateLanguage(this.translateService);
-        return this.attentionSignals().map(attentionSignal => ({
-            ...attentionSignal,
-            detectedDateLabel: formatDietologistDate(attentionSignal.detectedAtUtc, language),
-        }));
-    });
-    protected readonly selectedClientIds = signal<ReadonlySet<UserId>>(new Set<UserId>());
-    protected readonly bulkSending = signal(false);
-    private bulkReviewOpen = false;
-    private readonly pendingBulkRequestKeys = new Map<string, string>();
-    protected readonly bulkModel = signal({ text: '' });
-    protected readonly bulkForm = form(this.bulkModel, path => {
-        required(path.text);
-        validate(path.text, context => {
-            const text = context.value();
-            return text.length > 0 && text.trim().length === 0 ? { kind: 'required' } : undefined;
-        });
-        maxLength(path.text, BULK_RECOMMENDATION_MAX_LENGTH);
-        disabled(path.text, { when: () => this.bulkSending() });
-    });
-    protected readonly bulkTextError = computed(() => {
-        this.languageChange();
-        return resolveSignalFormFieldError(this.bulkForm.text, this.validationErrors, this.translateService);
-    });
-    protected readonly clientItems = computed<ClientCardViewModel[]>(() => {
-        this.languageChange();
-        return buildClientCardViewModels(this.clients(), resolveTranslateLanguage(this.translateService));
-    });
+    protected readonly preview = computed(() => this.visible().find(row => row.client.userId === this.selected()));
+    protected readonly expanded = signal<UserId | null>(null);
+    protected readonly showPreview = computed(() => this.expanded() === this.preview()?.client.userId);
+    protected readonly signalsPending = computed(() => this.attentionError() || this.attentionLoading());
+    protected readonly signalDialog = viewChild.required<TemplateRef<unknown>>('signalDialog');
+    protected readonly currentAlert = signal<AttentionSignal | null>(null);
+    protected readonly busy = signal(false);
 
     public constructor() {
-        const router = inject(Router);
         connectDevelopmentScreen({
             kind: 'dietologist-clients',
             read: () => ({
                 loading: this.loading(),
                 items: this.clients().map(client => ({ id: client.userId, permissions: client.permissions })),
             }),
-            isDirty: () => this.bulkModel().text.length > 0,
+            isDirty: () => this.bulkDraft.isDirty(),
             openEntityAsync: async id => {
                 if (!this.clients().some(client => client.userId === id)) {
                     throw new DevelopmentToolError('Client ID is not in the current list.');
                 }
-                await router.navigate(['/dietologist/clients', id]);
+                await this.router.navigate(['/dietologist/clients', id]);
             },
         });
     }
-
     protected retryLoad(): void {
         this.clientsResource.reload();
-        this.reloadAttentionSignals();
+        this.retrySignals();
     }
-
-    protected applyAttentionSettings(settings: HTMLDetailsElement): void {
-        if (this.attentionForm().invalid()) {
-            settings.open = true;
-            this.attentionForm().markAsTouched();
-            focusFirstInvalidField(this.attentionForm);
-            return;
+    protected retrySignals(): void {
+        this.attention.reload();
+    }
+    protected selectFilter(filter: RosterFilter): void {
+        this.expanded.set(null);
+        this.filter.set(filter);
+    }
+    protected reset(): void {
+        this.search.set('');
+        this.selectFilter('all');
+    }
+    protected select(client: ClientSummary): void {
+        this.selected.set(client.userId);
+        this.expanded.set(client.userId);
+        this.focusOnMobile('fd-dietologist-client-card .back button');
+    }
+    protected returnToList(): void {
+        this.expanded.set(null);
+        this.focusOnMobile('fd-roster-item button[aria-pressed="true"]');
+    }
+    private focusOnMobile(selector: string): void {
+        afterNextRender(
+            () => {
+                const control = this.host.nativeElement.querySelector<HTMLButtonElement>(selector);
+                if (control !== null && control.getClientRects().length > 0) {
+                    control.focus({ preventScroll: true });
+                    control.scrollIntoView({ block: 'nearest' });
+                }
+            },
+            { injector: this.injector },
+        );
+    }
+    protected openClient(client: ClientSummary, section?: 'diary' | 'tasks'): void {
+        const commands = ['/dietologist', 'clients', client.userId];
+        if (section !== undefined) {
+            void this.router.navigate(commands, { queryParams: { section } });
+        } else {
+            void this.router.navigate(commands);
         }
-        this.appliedAttentionSettings.set({ ...this.attentionSettings() });
     }
-
-    protected acknowledgeSignal(attentionSignal: AttentionSignal): void {
-        this.setAttentionState(attentionSignal, 'Acknowledge');
+    protected bulk(): void {
+        this.dialogs.open(BulkRecommendationDialogComponent, { preset: 'form', data: { clients: this.clients(), draft: this.bulkDraft } });
     }
-
-    protected snoozeSignal(attentionSignal: AttentionSignal): void {
-        const snoozedUntilUtc = new Date(Date.now() + ATTENTION_SNOOZE_DAYS * MILLISECONDS_PER_DAY).toISOString();
-        this.setAttentionState(attentionSignal, 'Snooze', snoozedUntilUtc);
-    }
-
-    protected toggleClientSelection(clientId: UserId, selected: boolean): void {
-        this.selectedClientIds.update(ids => {
-            const next = new Set(ids);
-            if (selected) {
-                next.add(clientId);
-            } else {
-                next.delete(clientId);
-            }
-
-            return next;
-        });
-    }
-
-    protected sendBulkRecommendation(): void {
-        const clientIds = [...this.selectedClientIds()].filter(id => this.clients().some(client => client.userId === id));
-        const text = this.bulkModel().text.trim();
-        if (clientIds.length === 0 || text.length === 0 || this.bulkSending() || this.bulkReviewOpen || this.bulkForm().invalid()) {
-            this.bulkForm().markAsTouched();
-            return;
-        }
-
-        const recipients = this.clientItems()
-            .filter(item => clientIds.includes(item.client.userId))
-            .map(item => ({
-                id: item.client.userId,
-                label: item.title ?? this.translateService.instant('ATTENTION.UNNAMED_CLIENT'),
-                email: item.client.email,
-            }));
-        this.bulkReviewOpen = true;
-        this.dialogService
-            .open(BulkRecommendationReviewComponent, {
-                preset: 'form',
-                data: { recipients, text },
-            })
+    protected write(row: RosterRow): void {
+        this.dialogs
+            .open(RosterMessageComponent, { preset: 'form', data: row })
             .afterClosed()
-            .pipe(
-                takeUntilDestroyed(this.destroyRef),
-                finalize(() => {
-                    this.bulkReviewOpen = false;
-                }),
-            )
-            .subscribe(confirmed => {
-                if (confirmed === true) {
-                    this.executeBulkRecommendation(clientIds, text);
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(sent => {
+                if (sent === true) {
+                    this.clientsResource.reload();
                 }
             });
     }
-
-    private reloadAttentionSignals(): void {
-        this.appliedAttentionSettings.update(settings => ({ ...settings }));
+    protected configure(): void {
+        this.dialogs
+            .open<RosterSettingsComponent, AttentionSignalSettings, AttentionSignalSettings>(RosterSettingsComponent, {
+                preset: 'form',
+                data: this.settings(),
+            })
+            .afterClosed()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(value => {
+                if (value === undefined) {
+                    return;
+                }
+                this.settings.set({ ...value });
+                if (this.owner !== null) {
+                    this.storage.setJson('local', this.settingsKey, value);
+                }
+            });
     }
-
-    private setAttentionState(
-        attentionSignal: AttentionSignal,
-        action: 'Acknowledge' | 'Snooze',
-        snoozedUntilUtc: string | null = null,
-    ): void {
-        if (this.pendingAttentionIds().has(attentionSignal.id)) {
+    protected showSignal(alert: AttentionSignal): void {
+        this.currentAlert.set(alert);
+        this.dialogs
+            .open(this.signalDialog(), { preset: 'confirm' })
+            .afterClosed()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(action => {
+                this.currentAlert.set(null);
+                if (action === 'Acknowledge' || action === 'Snooze') {
+                    this.act(alert, action);
+                }
+            });
+    }
+    private act(alert: AttentionSignal, action: 'Acknowledge' | 'Snooze'): void {
+        if (this.busy()) {
             return;
         }
-        this.pendingAttentionIds.update(ids => new Set([...ids, attentionSignal.id]));
-        this.dietologistFacade
-            .setAttentionSignalState(attentionSignal, action, snoozedUntilUtc)
+        this.busy.set(true);
+        const until = action === 'Snooze' ? new Date(Date.now() + SNOOZE_DURATION).toISOString() : null;
+        this.facade
+            .setAttentionSignalState(alert, action, until)
             .pipe(
-                finalize(() => {
-                    this.pendingAttentionIds.update(ids => {
-                        const next = new Set(ids);
-                        next.delete(attentionSignal.id);
-                        return next;
-                    });
-                }),
                 takeUntilDestroyed(this.destroyRef),
+                finalize(() => {
+                    this.busy.set(false);
+                }),
             )
             .subscribe({
                 next: () => {
-                    this.attentionSignals.update(signals => signals.filter(item => item.id !== attentionSignal.id));
+                    this.alerts.update(items => items.filter(item => item.id !== alert.id));
                     if (this.attentionLoading()) {
-                        this.reloadAttentionSignals();
+                        this.settings.update(value => ({ ...value }));
                     }
-                    this.toastService.success(
-                        this.translateService.instant(action === 'Snooze' ? 'ATTENTION.SNOOZE_SUCCESS' : 'ATTENTION.ACKNOWLEDGE_SUCCESS'),
+                    this.toast.success(
+                        this.translate.instant(action === 'Snooze' ? 'ATTENTION.SNOOZE_SUCCESS' : 'ATTENTION.ACKNOWLEDGE_SUCCESS'),
                     );
                 },
-                error: () => this.toastService.error(this.translateService.instant('ATTENTION.ACTION_ERROR')),
+                error: () => this.toast.error(this.translate.instant('ATTENTION.ACTION_ERROR')),
             });
     }
-
-    private executeBulkRecommendation(clientIds: UserId[], text: string): void {
-        const fingerprint = JSON.stringify([text, [...clientIds].sort()]);
-        const idempotencyKey = this.pendingBulkRequestKeys.get(fingerprint) ?? crypto.randomUUID();
-        this.pendingBulkRequestKeys.set(fingerprint, idempotencyKey);
-        this.bulkSending.set(true);
-        this.dietologistFacade
-            .bulkCreateRecommendations(clientIds, text, idempotencyKey)
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe({
-                next: result => {
-                    const failedRecipients = result.recipients.filter(recipient => !recipient.succeeded);
-                    const failedCount = failedRecipients.length;
-                    this.bulkSending.set(false);
-                    this.pendingBulkRequestKeys.delete(fingerprint);
-                    this.selectedClientIds.set(new Set(failedRecipients.map(recipient => recipient.clientUserId)));
-                    if (failedCount === 0) {
-                        this.bulkForm().reset({ text: '' });
-                        this.toastService.success(
-                            this.translateService.instant('BULK_RECOMMENDATIONS.SUCCESS', { count: result.recipients.length }),
-                        );
-                    } else {
-                        this.toastService.error(
-                            this.translateService.instant('BULK_RECOMMENDATIONS.PARTIAL_ERROR', {
-                                failed: failedCount,
-                                total: result.recipients.length,
-                            }),
-                        );
-                    }
-                },
-                error: () => {
-                    this.bulkSending.set(false);
-                    this.toastService.error(this.translateService.instant('BULK_RECOMMENDATIONS.ERROR'));
-                },
-            });
-    }
-
-    protected openClient(client: ClientSummary): void {
-        void this.router.navigate(['/dietologist', 'clients', client.userId]);
-    }
-
     protected startDietologistClientsTour(force = true): void {
         this.tourService.start(this.localizedTour.build(DIETOLOGIST_CLIENTS_TOUR), { force });
     }
