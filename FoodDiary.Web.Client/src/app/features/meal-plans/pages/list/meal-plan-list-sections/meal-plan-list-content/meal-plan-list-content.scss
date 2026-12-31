@@ -3,28 +3,31 @@
 :host {
     display: block;
     position: relative;
+    container: plan-catalog / inline-size;
 }
 
 .meal-plans-list {
     &__grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: minmax(0, 1fr);
 
         &[inert] {
             opacity: 0.5;
         }
 
-        @media #{variables.$media-desktop-sm} {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
+        @media #{variables.$media-phone-up} {
+            @container plan-catalog (width >= 41rem) {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
 
-        @media #{variables.$media-phone} {
-            grid-template-columns: minmax(0, 1fr);
+            @container plan-catalog (width >= 54rem) {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
         }
     }
 
     &__refresh {
         position: absolute;
-        inset-block-start: var(--fd-space-md);
+        inset-block-start: var(--fd-space-card-group-gap);
         inset-inline: 0;
         display: grid;
         place-items: center;
@@ -37,7 +40,7 @@
     }
 
     &__empty {
-        padding: var(--fd-space-xxl) 0;
+        padding: var(--fd-space-empty-state-padding);
         color: var(--fd-color-text-muted);
         text-align: center;
     }
@@ -104,9 +107,10 @@
 
         &::before {
             --thread: color-mix(in srgb, var(--fd-color-white) 32%, transparent);
+            --cover-thread-inset: -30% 70% -20% -15%;
             content: '';
             position: absolute;
-            inset: -30% 70% -20% -15%;
+            inset: var(--cover-thread-inset);
             transform: rotate(29deg);
             background:
                 repeating-linear-gradient(90deg, transparent 0 11px, var(--thread) 11px 14px),
@@ -132,8 +136,15 @@
 
     &__info {
         min-width: 0;
-        padding: var(--fd-space-sm) var(--fd-space-md);
+        padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
         overflow-wrap: anywhere;
+
+        > :where(fd-skeleton) {
+            display: grid;
+            align-items: center;
+            box-sizing: content-box;
+            min-block-size: 1lh;
+        }
     }
 
     &__category,
@@ -154,12 +165,14 @@
 
     &__name {
         margin: 0;
+        text-wrap: pretty;
+        min-block-size: 2lh;
     }
 
     &__footer {
         align-items: center;
         margin-top: auto;
-        padding-top: var(--fd-space-xs);
+        padding-top: var(--fd-space-card-item-gap);
 
         strong {
             font-weight: var(--fd-font-weight-bold);
@@ -173,8 +186,8 @@
 
     &__bookmark {
         position: absolute;
-        inset-inline-end: var(--fd-space-xs);
-        top: var(--fd-space-xs);
+        inset-inline-end: var(--fd-space-card-item-gap);
+        inset-block-start: var(--fd-space-card-item-gap);
         border-radius: var(--fd-radius-button);
         background: var(--fd-bg-surface-raised);
 
@@ -190,7 +203,7 @@
     }
 }
 
-@media #{variables.$media-phone} {
+@container plan-catalog (width < 54rem) {
     .meal-plan-card {
         &__body {
             grid-template-rows: auto;
@@ -208,7 +221,6 @@
 
         &__info {
             justify-content: center;
-            padding: var(--fd-space-xs) var(--fd-space-sm);
         }
 
         &__category,
@@ -217,18 +229,53 @@
         }
 
         &__name {
-            font-size: var(--fd-text-body-sm-size);
+            min-block-size: 1lh;
         }
 
         &__footer {
-            padding-top: var(--fd-space-xxs);
+            padding-top: var(--fd-space-card-inline-gap);
         }
 
         &__bookmark {
             --fd-button-secondary-border-default: transparent;
             --fd-button-outline-border-default: transparent;
-            top: var(--fd-space-micro);
-            inset-inline-end: var(--fd-space-micro);
+            inset-block-start: var(--fd-space-card-tight-gap);
+            inset-inline-end: var(--fd-space-card-tight-gap);
+        }
+    }
+}
+
+@media #{variables.$media-phone} {
+    .meal-plan-card__name {
+        font-size: var(--fd-text-body-sm-size);
+    }
+}
+
+@container plan-catalog (width < 22rem) {
+    .meal-plan-card__body {
+        grid-template-columns: 25% minmax(0, 1fr);
+    }
+}
+
+@container plan-catalog (width < 21rem) {
+    fd-skeleton.meal-plan-card__name {
+        min-block-size: 2lh;
+    }
+}
+
+@media #{variables.$media-phone-up} {
+    @container plan-catalog (41rem <= width < 54rem) {
+        .meal-plan-card__body {
+            grid-template-columns: 24% minmax(0, 1fr);
+        }
+
+        .meal-plan-card__info {
+            padding: var(--fd-space-card-section-gap);
+        }
+
+        .meal-plan-card__name {
+            font-size: var(--fd-text-body-sm-size);
+            min-block-size: 2lh;
         }
     }
 }

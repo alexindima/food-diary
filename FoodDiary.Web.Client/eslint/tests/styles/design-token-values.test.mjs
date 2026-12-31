@@ -97,6 +97,7 @@ for (const { directory, recursive, checkOffsets } of [
     { directory: 'features/gamification', recursive: true },
     { directory: 'features/goals', recursive: true },
     { directory: 'features/lessons', recursive: true },
+    { directory: 'features/meal-plans/pages/list', recursive: true, checkOffsets: true },
     { directory: 'features/products/components/detail', recursive: true, checkOffsets: true },
     { directory: 'features/products/components/list', recursive: true, checkOffsets: true },
     { directory: 'features/products/components/manage', recursive: true, checkOffsets: true },
@@ -178,6 +179,7 @@ for (const { directory, recursive, checkOffsets } of [
 for (const feature of [
     'cycle-tracking',
     'fasting',
+    'meal-plans/pages/list',
     'products/components/detail',
     'products/components/list',
     'products/components/manage',
@@ -200,6 +202,31 @@ for (const feature of [
         }
     });
 }
+
+test('the meal plan catalog reserves artwork and bookmark spacing only in their own components', async () => {
+    const catalog = join(app, 'features/meal-plans/pages/list');
+    const sections = join(catalog, 'meal-plan-list-sections');
+    const illustration = 'padding-inline-end: var(--illustration-width);';
+    const content = [
+        'padding-inline-end: var(--fd-size-control-compact);',
+        'inset: var(--cover-thread-inset);',
+        'padding: var(--fd-space-empty-state-padding);',
+    ];
+    const rejected = [
+        'inset-block-start: var(--fd-space-md);',
+        'inset-inline-end: var(--fd-space-xs);',
+        'padding-inline-end: var(--fd-size-control-lg);',
+        '--fd-segmented-toggle-padding-inline: var(--fd-space-xxs);',
+    ];
+    await checkSpacingCases(join(catalog, 'meal-plans-list-page.scss'), [illustration], [...content, ...rejected]);
+    await checkSpacingCases(join(sections, 'meal-plan-list-content/meal-plan-list-content.scss'), content, [illustration, ...rejected]);
+    await checkSpacingCases(
+        join(sections, 'meal-plan-list-filters/meal-plan-list-filters.scss'),
+        [],
+        [illustration, ...content, ...rejected],
+    );
+    assert.match(await readFile(join(catalog, 'meal-plans-list-page.html'), 'utf8'), /\bfd-compact-cards\b/);
+});
 
 test('the product dialog can use compact panel padding without leaking it into the shared gallery', async () => {
     const components = join(app, 'features/products/components');

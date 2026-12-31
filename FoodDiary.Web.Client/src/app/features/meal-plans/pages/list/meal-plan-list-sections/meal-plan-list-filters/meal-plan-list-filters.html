@@ -1,7 +1,8 @@
-<div class="meal-plans-list__filters fd-row fd-gap-xs fd-wrap">
+<div class="meal-plans-list__filters fd-row fd-gap-card-item fd-wrap">
     <fd-ui-segmented-toggle
         appearance="soft"
-        size="sm"
+        class="fd-ui-segmented-toggle-host--compact-touch"
+        size="compact"
         [options]="sourceOptions()"
         [selectedValue]="source()"
         [ariaLabel]="'MEAL_PLANS.SOURCE.LABEL' | translate"
@@ -18,7 +19,7 @@
         [fdUiMenuTrigger]="dietMenu"
         [ariaLabel]="'MEAL_PLANS.DIET_FILTER' | translate"
     >
-        <span class="filter-label fd-row fd-gap-xxs">
+        <span class="filter-label fd-row fd-gap-card-inline">
             <span class="filter-label__full">{{ selectedLabelKey() ?? 'MEAL_PLANS.DIET_FILTER' | translate }}</span>
             <span class="filter-label__short">{{ 'MEAL_PLANS.CATALOG_UI.FILTER' | translate }}</span>
             <fd-ui-icon name="expand_more" size="sm" />

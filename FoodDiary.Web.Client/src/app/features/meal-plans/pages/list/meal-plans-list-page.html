@@ -1,6 +1,14 @@
 <div class="meal-plans-list fd-compact-cards" fdPageContainer>
     <fd-page-header [title]="'MEAL_PLANS.TITLE' | translate">
-        <fd-ui-button fdPageHeaderPinned variant="primary" icon="add" (click)="createPlan()">
+        <fd-ui-button
+            fdPageHeaderPinned
+            class="meal-plans-list__create"
+            variant="primary"
+            icon="add"
+            [ariaLabel]="'MEAL_PLANS.RECIPE.CREATE' | translate"
+            [fdUiHint]="'MEAL_PLANS.RECIPE.CREATE' | translate"
+            (click)="createPlan()"
+        >
             {{ 'MEAL_PLANS.RECIPE.CREATE' | translate }}
         </fd-ui-button>
         @if (activeId(); as id) {
@@ -9,6 +17,7 @@
                 fill="text"
                 icon="calendar_month"
                 [ariaLabel]="'MEAL_PLANS.CATALOG_UI.ACTIVE' | translate"
+                [fdUiHint]="'MEAL_PLANS.CATALOG_UI.ACTIVE' | translate"
                 (click)="openPlan(id)"
             >
                 <span class="meal-plans-list__active-label">{{ 'MEAL_PLANS.CATALOG_UI.ACTIVE' | translate }}</span>
@@ -28,7 +37,7 @@
 
     <fd-page-body>
         @if (showWelcome()) {
-            <section class="meal-plans-list__welcome fd-stack fd-gap-xxs">
+            <section class="meal-plans-list__welcome fd-stack fd-gap-card-inline">
                 <h2 class="fd-ui-title-md">{{ 'MEAL_PLANS.CATALOG_UI.WELCOME' | translate }}</h2>
                 <p class="fd-ui-body-sm">{{ 'MEAL_PLANS.CATALOG_UI.INTRO' | translate }}</p>
             </section>
@@ -42,7 +51,7 @@
             (filterChange)="filterByDiet($event)"
         />
         @if (facade.hasLoadError()) {
-            <div class="fd-stack fd-align-center fd-gap-sm">
+            <div class="fd-stack fd-align-center fd-gap-card-section">
                 <p role="alert">{{ 'MEAL_PLANS.ERROR_LOAD' | translate }}</p>
                 <fd-ui-button variant="secondary" fill="outline" (click)="facade.retryPlans()">
                     {{ 'MEAL_PLANS.RETRY' | translate }}

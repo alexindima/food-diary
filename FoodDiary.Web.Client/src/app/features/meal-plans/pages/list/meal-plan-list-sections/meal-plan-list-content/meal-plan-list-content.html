@@ -5,11 +5,11 @@
                 <div class="meal-plan-card" data-skeleton="meal-plan-card">
                     <div class="meal-plan-card__body">
                         <fd-skeleton variant="rect" height="100%" borderRadius="0" />
-                        <div class="meal-plan-card__info fd-stack fd-gap-xs">
-                            <fd-skeleton width="55%" height="var(--fd-text-caption-size)" />
-                            <fd-skeleton width="90%" />
-                            <fd-skeleton width="68%" height="var(--fd-text-caption-size)" />
-                            <fd-skeleton width="46%" />
+                        <div class="meal-plan-card__info fd-stack fd-gap-card-inline">
+                            <fd-skeleton class="meal-plan-card__category fd-ui-caption" width="55%" height="1em" />
+                            <fd-skeleton class="meal-plan-card__name fd-ui-title-sm" width="90%" height="1em" />
+                            <fd-skeleton class="meal-plan-card__meta fd-ui-caption" width="68%" height="1em" />
+                            <fd-skeleton class="meal-plan-card__footer fd-ui-body-sm" width="46%" height="1em" />
                         </div>
                     </div>
                 </div>
@@ -17,7 +17,7 @@
         </div>
     </fd-page-skeleton>
 } @else if (plans().length === 0) {
-    <div class="meal-plans-list__empty fd-stack fd-align-center fd-gap-sm">
+    <div class="meal-plans-list__empty fd-stack fd-align-center fd-gap-card-section">
         <fd-ui-icon name="restaurant_menu" size="xl" />
         <span>{{ emptyLabelKey() | translate }}</span>
         @if (filtered()) {
@@ -46,9 +46,9 @@
                             (error)="imageFailed(plan.cover, plan.hasPhoto)"
                         />
                     </div>
-                    <div class="meal-plan-card__info fd-stack fd-gap-xxs">
+                    <div class="meal-plan-card__info fd-stack fd-gap-card-inline">
                         <span
-                            class="meal-plan-card__category fd-row fd-gap-xxs fd-ui-caption"
+                            class="meal-plan-card__category fd-row fd-gap-card-inline fd-ui-caption"
                             [class.meal-plan-card__category--active]="plan.active"
                         >
                             <fd-ui-icon name="check_circle" size="sm" [hidden]="!plan.active" />
@@ -59,12 +59,12 @@
                             {{ plan.daysLabelKey | translate: { count: plan.durationDays } }} ·
                             {{ plan.countLabelKey | translate: { count: plan.count } }}
                         </div>
-                        <div class="meal-plan-card__footer fd-row fd-gap-xxs fd-ui-caption">
+                        <div class="meal-plan-card__footer fd-row fd-gap-card-inline fd-ui-caption">
                             <span [hidden]="!plan.hasAverage">
                                 <strong class="fd-ui-body-sm">{{ plan.averageCaloriesPerDay | localizedNumber: language() }}</strong>
                                 {{ 'MEAL_PLANS.CATALOG_UI.KCAL_DAY' | translate }}
                             </span>
-                            <span class="meal-plan-card__link fd-row fd-gap-xxs fd-ui-caption-strong">
+                            <span class="meal-plan-card__link fd-row fd-gap-card-inline fd-ui-caption-strong">
                                 {{ (plan.active ? 'MEAL_PLANS.CATALOG_UI.OPEN_ACTIVE' : 'MEAL_PLANS.CATALOG_UI.MENU') | translate }}
                                 <fd-ui-icon name="chevron_right" size="sm" />
                             </span>

@@ -288,6 +288,7 @@ export default {
                 'src/app/features/gamification/**/*.scss',
                 'src/app/features/goals/**/*.scss',
                 'src/app/features/lessons/**/*.scss',
+                'src/app/features/meal-plans/pages/list/**/*.scss',
                 'src/app/features/products/components/{detail,public-product-gallery}/**/*.scss',
                 'src/app/features/products/{pages,components}/{list,manage}/**/*.scss',
                 'src/app/features/recipes/{pages,components}/{list,manage}/**/*.scss',
@@ -325,6 +326,16 @@ export default {
                 'src/app/features/statistics/components/statistics-body-trend-card/statistics-body-trend-card.scss',
             ],
             rules: cardSpacing(['--fd-space-page-card-gap'], true),
+        },
+        {
+            // The catalog introduction leaves the right edge for the illustration.
+            files: ['src/app/features/meal-plans/pages/list/meal-plans-list-page.scss'],
+            rules: cardSpacing(['--illustration-width'], true),
+        },
+        {
+            // The plan cover and bookmark need their own clearance alongside the standard empty state.
+            files: ['src/app/features/meal-plans/pages/list/meal-plan-list-sections/meal-plan-list-content/meal-plan-list-content.scss'],
+            rules: cardSpacing(['--cover-thread-inset', '--fd-size-control-compact', '--fd-space-empty-state-padding'], true),
         },
         {
             // Only the product dialog shell can switch to the compact panel padding.

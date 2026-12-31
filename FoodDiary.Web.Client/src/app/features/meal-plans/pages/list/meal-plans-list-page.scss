@@ -1,14 +1,24 @@
 @use 'variables' as variables;
 
+@mixin icon-only-create {
+    --fd-button-label-display: none;
+    --fd-button-width: var(--fd-size-control-touch);
+    --fd-button-padding-x: 0;
+}
+
 :host {
     display: block;
 }
 
 .meal-plans-list {
+    fd-page-header {
+        container: plan-tools / inline-size;
+    }
+
     &__welcome {
         justify-content: center;
         min-height: 110px;
-        padding: var(--fd-space-lg);
+        padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
         --illustration-width: min(40%, 280px);
         padding-inline-end: var(--illustration-width);
         border: var(--fd-border-muted);
@@ -30,8 +40,6 @@
 
         @media #{variables.$media-phone} {
             min-height: 104px;
-            padding: var(--fd-space-sm);
-            padding-inline-end: var(--illustration-width);
 
             h2 {
                 font-size: var(--fd-text-title-sm-size);
@@ -43,9 +51,24 @@
         }
     }
 
-    @media #{variables.$media-xs} {
-        &__active-label {
-            display: none;
+    @container plan-tools (width < 26rem) {
+        &__create {
+            @include icon-only-create;
+        }
+    }
+
+    // Above the mobile breakpoint the actions are no longer grouped in a menu.
+    @media #{variables.$media-tablet-up} {
+        @container plan-tools (width < 36rem) {
+            &__active-label {
+                display: none;
+            }
+        }
+
+        @container plan-tools (width < 31rem) {
+            &__create {
+                @include icon-only-create;
+            }
         }
     }
 }
