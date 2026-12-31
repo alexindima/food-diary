@@ -394,6 +394,32 @@ if ($StaleExitCode) { $global:LASTEXITCODE = 17 }
             throw 'Changed overlay was not applied to the existing locked checkout.'
         }
     }
+    # Signal a save immediately after copying the overlay. Reuse this short
+    # checkout so nested snapshot paths still work under Git for Windows.
+    $guard = Join-Path $cleanToolsRoot 'Invoke-LlmWikiReadOnlyTool.ps1'
+    foreach ($edits in @(1, 2)) {
+        [IO.File]::WriteAllText($overlayFile, "before $edits")
+        $copies = 0
+        $rejected = $false
+        try {
+            $observed = @(& $guard -ToolPath $cleanSafeTool -ToolArguments @{ ProposedPath = @('CleanScope'); Probe = $true } -Verbose 4>&1 | ForEach-Object {
+                if ($_ -is [Management.Automation.VerboseRecord]) {
+                    if ($_.Message -like '*stage=outer-overlay-copied *') {
+                        $copies++
+                        if ($copies -le $edits) { [IO.File]::WriteAllText($overlayFile, "saved $edits $copies") }
+                    }
+                } else { $_ }
+            })
+        } catch {
+            if ($_.Exception.Message -notlike '*Workspace changed while preparing*') { throw }
+            $rejected = $true
+        }
+        if ($edits -eq 1 -and ($rejected -or $observed.Count -ne 1 -or ($observed[0] | ConvertFrom-Json).overlay -cne 'saved 1 1')) {
+            throw 'Read-only query failed to recover the new overlay after a single concurrent save.'
+        }
+        if ($edits -eq 2 -and -not $rejected) { throw 'Read-only query accepted an unstable overlay.' }
+        if ($copies -ne 2) { throw 'Read-only recovery must prepare exactly one replacement overlay.' }
+    }
     Remove-Item -LiteralPath $overlayFile -Force
     Remove-Item -LiteralPath (Join-Path $cleanRepositoryRoot 'foreign-overlay.txt') -Force
     $null = & (Join-Path $cleanToolsRoot 'Invoke-LlmWikiReadOnlyTool.ps1') -ToolPath $cleanSafeTool -ToolArguments @{ ProposedPath = @('CleanScope') }
