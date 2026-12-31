@@ -171,6 +171,46 @@ try {
         if (-not $ownedCache.StartsWith($cachePrefix,[StringComparison]::OrdinalIgnoreCase)) { throw 'Unsafe owned cache fixture cleanup path.' }
         if (Test-Path -LiteralPath $ownedCache) { Remove-Item -LiteralPath $ownedCache -Recurse -Force }
     }
+    # Drive the real outer guard against a miniature checkout. Signal a save
+    # after the copy synchronously instead of racing a timer or another process.
+    $raceRoot = Join-Path $fixture 'publication'
+    $raceTools = Join-Path $raceRoot '.llm-wiki/tools'
+    $null = New-Item -ItemType Directory -Path $raceTools -Force
+    foreach ($file in @('Invoke-LlmWikiReadOnlyTool.ps1', 'LlmWikiGitPaths.ps1')) {
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination $raceTools
+    }
+    $reader = Join-Path $raceTools 'Manage-LlmWikiCodeGraph.ps1'
+    $guard = Join-Path $raceTools 'Invoke-LlmWikiReadOnlyTool.ps1'
+    [IO.File]::WriteAllText($reader, '[IO.File]::ReadAllText((Join-Path $PSScriptRoot "../../source.txt"))')
+    [IO.File]::WriteAllText((Join-Path $raceRoot '.gitignore'), '.artifacts/')
+    $source = Join-Path $raceRoot 'source.txt'
+    [IO.File]::WriteAllText($source, 'baseline')
+    $null = Invoke-LlmWikiGitCommand -RepositoryRoot $raceRoot -Arguments @('init', '--quiet')
+    $null = Invoke-LlmWikiGitCommand -RepositoryRoot $raceRoot -Arguments @('add', '--all')
+    $null = Invoke-LlmWikiGitCommand -RepositoryRoot $raceRoot -Arguments @('-c', 'user.name=Wiki Smoke', '-c', 'user.email=wiki-smoke@example.invalid', 'commit', '--quiet', '-m', 'fixture')
+    foreach ($edits in @(1, 2)) {
+        [IO.File]::WriteAllText($source, "before $edits")
+        $copies = 0
+        $rejected = $false
+        try {
+            $observed = @(& $guard -ToolPath $reader -Verbose 4>&1 | ForEach-Object {
+                if ($_ -is [Management.Automation.VerboseRecord]) {
+                    if ($_.Message -like '*stage=outer-overlay-copied *') {
+                        $copies++
+                        if ($copies -le $edits) { [IO.File]::WriteAllText($source, "saved $edits $copies") }
+                    }
+                } else { $_ }
+            })
+        } catch {
+            if ($_.Exception.Message -notlike '*Workspace changed while preparing*') { throw }
+            $rejected = $true
+        }
+        if ($edits -eq 1 -and ($rejected -or $observed.Count -ne 1 -or $observed[0] -cne 'saved 1 1')) {
+            throw 'Read-only query failed to recover the new overlay after a single concurrent save.'
+        }
+        if ($edits -eq 2 -and -not $rejected) { throw 'Read-only query accepted an unstable overlay.' }
+        if ($copies -ne 2) { throw 'Read-only recovery must prepare exactly one replacement overlay.' }
+    }
     $invalidRepository = Join-Path $fixture 'not-a-repository'
     $null = New-Item -ItemType Directory -Path $invalidRepository -Force
     [IO.File]::WriteAllText((Join-Path $invalidRepository '.git'), 'gitdir: missing', [Text.Encoding]::ASCII)

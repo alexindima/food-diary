@@ -462,8 +462,7 @@ $requestedScopePaths = if ($ToolArguments.ContainsKey('ProposedPath') -and @($To
 $workspaceOverlayPaths = @(Get-WorkspaceOverlayPaths -RepositoryRoot $sourceRepositoryRoot -RelevantPath $requestedScopePaths)
 $overlayPaths = @(Select-RelevantOverlayPath -WorkspacePath $workspaceOverlayPaths -Arguments $ToolArguments)
 Write-ReadOnlyTiming -Stage 'outer-overlay-ready'
-$snapshotContentFingerprint = Get-ReadOnlySnapshotFingerprint -RepositoryRoot $sourceRepositoryRoot -OverlayPath $overlayPaths
-# Serialize reuse within one HEAD/scope slot. New edits refresh its overlay,
+# Serialize reuse within one scope slot. New edits refresh its overlay,
 # avoiding a full checkout per keystroke while other scopes retain concurrency.
 $slotScope = @(Get-ReadOnlySnapshotSlotScope -OverlayPath $overlayPaths -RequestedScope $requestedScopePaths)
 $snapshotFingerprint = Get-ReadOnlySnapshotFingerprint -RepositoryRoot $sourceRepositoryRoot -OverlayPath $slotScope -SlotKey -Partition $SnapshotPartition
@@ -472,6 +471,7 @@ $snapshotRoot = Join-Path $snapshotParent $snapshotFingerprint
 $readyPath = Join-Path $snapshotParent "$snapshotFingerprint.ready"
 $snapshotLockPath = Join-Path $snapshotParent "$snapshotFingerprint.lock"
 $snapshotLock = $null
+$waitedForSlot = $false
 $removeSnapshot = $false
 $snapshotCreated = $false
 $snapshotRefreshed = $false
@@ -491,10 +491,17 @@ try {
             $snapshotLock = [IO.File]::Open($snapshotLockPath, [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
         } catch [IO.IOException] {
             if ([DateTime]::UtcNow -ge $lockDeadline) { throw 'Timed out waiting for an identical read-only snapshot.' }
+            $waitedForSlot = $true
             Start-Sleep -Milliseconds 100
         }
     }
     Write-ReadOnlyTiming -Stage 'outer-lock-acquired'
+    # Slot identity only determines serialization. A queued query must read
+    # current inputs even if the previous holder left a matching old marker.
+    if ($waitedForSlot) {
+        $overlayPaths = @(Select-RelevantOverlayPath -WorkspacePath @(Get-WorkspaceOverlayPaths -RepositoryRoot $sourceRepositoryRoot -RelevantPath $requestedScopePaths) -Arguments $ToolArguments)
+    }
+    $snapshotContentFingerprint = Get-ReadOnlySnapshotFingerprint -RepositoryRoot $sourceRepositoryRoot -OverlayPath $overlayPaths
     $snapshotIsReady = (Test-Path -LiteralPath $readyPath -PathType Leaf) -and
         (Test-Path -LiteralPath (Join-Path $snapshotRoot '.git')) -and
         ([IO.File]::ReadAllText($readyPath).Trim() -ceq $snapshotContentFingerprint)
@@ -509,7 +516,7 @@ try {
             }
         }
     }
-    if (-not $snapshotIsReady) {
+    for ($attempt = 0; -not $snapshotIsReady; $attempt++) {
         $snapshotPrefix = [IO.Path]::GetFullPath($snapshotParent).TrimEnd('\', '/') + [IO.Path]::DirectorySeparatorChar
         $resolvedSnapshotRoot = [IO.Path]::GetFullPath($snapshotRoot)
         if (-not $resolvedSnapshotRoot.StartsWith($snapshotPrefix, [StringComparison]::OrdinalIgnoreCase)) {
@@ -570,10 +577,18 @@ try {
         }
         Write-ReadOnlyTiming -Stage 'outer-graph-copied'
         $currentOverlayPaths = @(Select-RelevantOverlayPath -WorkspacePath @(Get-WorkspaceOverlayPaths -RepositoryRoot $sourceRepositoryRoot -RelevantPath $requestedScopePaths) -Arguments $ToolArguments)
-        if ((Get-ReadOnlySnapshotFingerprint -RepositoryRoot $sourceRepositoryRoot -OverlayPath $currentOverlayPaths) -cne $snapshotContentFingerprint) {
-            throw 'Workspace changed while preparing the read-only snapshot. Retry the query against the new state.'
+        $currentFingerprint = Get-ReadOnlySnapshotFingerprint -RepositoryRoot $sourceRepositoryRoot -OverlayPath $currentOverlayPaths
+        if ($currentFingerprint -cne $snapshotContentFingerprint) {
+            if ($attempt -ge 1) { throw 'Workspace changed while preparing the read-only snapshot. Retry the query against the new state.' }
+            # The source advanced during clone/overlay preparation. Reset only
+            # the locked private clone, replay the new overlay once, and require
+            # another full content and ref check before running the tool.
+            $overlayPaths = $currentOverlayPaths
+            $snapshotContentFingerprint = $currentFingerprint
+            continue
         }
         [IO.File]::WriteAllText($readyPath, $snapshotContentFingerprint + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))
+        $snapshotIsReady = $true
     }
     Write-ReadOnlyTiming -Stage $(if ($snapshotRefreshed) { 'outer-overlay-refreshed' } elseif ($snapshotCreated) { 'outer-snapshot-created' } else { 'outer-snapshot-reused' })
     $snapshotToolPath = Join-Path $snapshotRoot $relativeToolPath
