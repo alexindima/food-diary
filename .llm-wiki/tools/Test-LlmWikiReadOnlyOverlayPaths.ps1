@@ -53,7 +53,9 @@ foreach ($path in @('alpha/file.cs', 'alpha/deleted.cs', 'alpha/new.cs', 'other/
 if (@(Get-ReadOnlySnapshotSlotScope -OverlayPath @('alpha/file.cs') -RequestedScope @()).Count -ne 0) {
     throw 'An unscoped product overlay introduced a null/empty slot path.'
 }
-$fixture = New-LlmWikiSmokeFixtureDirectory -RepositoryRoot $repositoryRoot -Name 'read-only-overlay-paths'
+# The publication probe creates its own nested Git snapshot. Keep Git for
+# Windows within its discovery limits even inside the guard's private clone.
+$fixture = New-LlmWikiSmokeFixtureDirectory -RepositoryRoot $repositoryRoot -Name 'read-only-overlay-paths' -IndependentRepository
 try {
     $unicodeName = -join @([char]0x0444, [char]0x0430, [char]0x0439, [char]0x043B)
     $unicodePath = "folder with spaces/$unicodeName.txt"
@@ -64,7 +66,6 @@ try {
         [IO.File]::WriteAllText((Join-Path $fixture $path), 'baseline', [Text.UTF8Encoding]::new($false))
     }
     [IO.File]::WriteAllText((Join-Path $fixture 'alpha/old-location.cs'), 'public class UniqueRelocatedHandler {}', [Text.UTF8Encoding]::new($false))
-    $null = Invoke-LlmWikiGitCommand -RepositoryRoot $fixture -Arguments @('init', '--quiet')
     $null = Invoke-LlmWikiGitCommand -RepositoryRoot $fixture -Arguments @('add', '--all')
     $null = Invoke-LlmWikiGitCommand -RepositoryRoot $fixture -Arguments @('-c', 'user.name=Wiki Smoke', '-c', 'user.email=wiki-smoke@example.invalid', 'commit', '--quiet', '-m', 'fixture')
     $graphDirectory = Join-Path $fixture '.artifacts/llm-wiki/code-graph'
@@ -221,8 +222,10 @@ try {
     if (-not $gitFailure) { throw 'Batched overlay swallowed a Git enumeration failure.' }
 } finally {
     $resolvedFixture = [IO.Path]::GetFullPath($fixture)
-    if (-not $resolvedFixture.StartsWith([IO.Path]::GetFullPath($repositoryRoot) + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
-        throw 'Refusing cleanup outside the regression repository.'
+    $sandbox = [IO.Path]::GetFullPath((Get-LlmWikiSmokeSandboxRoot -RepositoryRoot $repositoryRoot -IndependentRepository)).TrimEnd('\', '/')
+    if ([IO.Path]::GetDirectoryName($resolvedFixture) -cne $sandbox -or
+        [IO.Path]::GetFileName($resolvedFixture) -notmatch '^read-only-overlay-paths-[a-f0-9]{32}$') {
+        throw 'Refusing cleanup outside the owned overlay fixture.'
     }
     Remove-Item -LiteralPath $resolvedFixture -Recurse -Force -ErrorAction SilentlyContinue
 }
