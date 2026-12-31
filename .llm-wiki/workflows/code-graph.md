@@ -762,8 +762,11 @@ The current promoted aggregate is 485/490 top-1 and 490/490 top-10: 60/60 on
 the regression corpus, 40/40 on the challenge corpus, 68/70 on generalization,
 48/50 on validation, 229/230 across the seven probes, and 40/40 on the earlier
 holdout. Probe-4, probe-5, probe-6, and probe-7 preserve their blind baselines in
-their committed descriptions. Timing is diagnostic rather than a correctness
-gate because workstation load varies.
+their committed descriptions. The original probe-7 baseline includes the
+retired dynamic progress bar. Its mixed-language slot now checks the shared
+progress ring's normalization of percentages and accessible values. The
+replacement keeps the original cohort size and thresholds. Workstation load
+varies, so use elapsed time for diagnosis.
 
 The separate 100-case fallback-retirement holdout is not a tuned promotion
 corpus and is not included in the 450-case strict total. Its queries and unique

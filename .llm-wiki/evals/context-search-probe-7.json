@@ -127,12 +127,12 @@
       ]
     },
     {
-      "id": "dynamic-progress-mixed-probe-7",
+      "id": "progress-ring-mixed-probe-7",
       "cohort": "mixed-ru-en",
-      "query": "shared progress bar math: percent, width, max marker position, label placement и contrast text color",
+      "query": "shared UI progress ring math, как ограничиваются процент и aria value при некорректном max",
       "changeType": "Frontend",
       "expectedPaths": [
-        "FoodDiary.Web.Client/src/app/components/shared/dynamic-progress-bar/dynamic-progress-bar.utils.ts"
+        "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/progress-ring/fd-ui-progress-ring.ts"
       ]
     },
     {
