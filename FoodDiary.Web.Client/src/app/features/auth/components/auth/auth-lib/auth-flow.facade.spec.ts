@@ -73,7 +73,7 @@ describe('AuthFlowFacade login', () => {
             .mockReturnValueOnce(throwError(() => createApiError('Authentication.InvalidEmailLoginCode')))
             .mockReturnValueOnce(of(createAuthResponse('ru')));
         await expect(firstValueFrom(facade.requestEmailLoginCode(proof.email))).resolves.toBe('success');
-        expect(authServiceMock.requestEmailLoginCode).toHaveBeenCalledExactlyOnceWith(proof.email, 'en');
+        expect(authServiceMock.requestEmailLoginCode).toHaveBeenCalledExactlyOnceWith(proof.email, 'en', false);
         await expect(firstValueFrom(facade.loginWithEmailCode(proof))).resolves.toBe('invalidCredentials');
         expect(localizationServiceMock.loadApplicationTranslationsAsync).not.toHaveBeenCalled();
         await expect(firstValueFrom(facade.loginWithEmailCode(proof))).resolves.toBe('success');

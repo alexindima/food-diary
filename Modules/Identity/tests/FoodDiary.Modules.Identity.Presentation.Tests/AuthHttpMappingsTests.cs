@@ -7,8 +7,10 @@ using FoodDiary.Modules.Identity.Application.Authentication.Commands.GoogleLogin
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.LinkTelegram;
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.LinkGoogle;
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.Login;
+using FoodDiary.Modules.Identity.Application.Authentication.Commands.LoginWithEmailCode;
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.RefreshToken;
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.Register;
+using FoodDiary.Modules.Identity.Application.Authentication.Commands.RequestEmailLoginCode;
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.RequestPasswordReset;
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.ResendEmailVerification;
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.RestoreAccount;
@@ -30,6 +32,27 @@ namespace FoodDiary.Modules.Identity.Presentation.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class AuthHttpMappingsTests {
+    [Theory]
+    [InlineData("web", false, false, AuthenticationCredentialKind.Browser)]
+    [InlineData("web", true, true, AuthenticationCredentialKind.Browser)]
+    [InlineData("telegram", false, true, AuthenticationCredentialKind.Bearer)]
+    [InlineData("telegram", true, true, AuthenticationCredentialKind.Bearer)]
+    public void EmailCodeMapping_RequiresExplicitOptInForMiniAppLoginAndNeverSendsRegistrationCodesThere(
+        string client, bool existingOnly, bool restrictRequest, AuthenticationCredentialKind kind) {
+        HttpContext context = CreateHttpContext("203.0.113.10", "user-agent");
+        context.Request.Headers[BrowserSessionCookieService.ClientHeader] = client;
+        const string email = "owner@example.test";
+
+        RequestEmailLoginCodeCommand send = new RequestEmailLoginCodeHttpRequest(email, "en", existingOnly).ToCommand(context);
+        LoginWithEmailCodeCommand login = new EmailCodeLoginHttpRequest(email, "001234", ExistingAccountOnly: existingOnly).ToCommand(context);
+
+        Assert.Multiple(
+            () => Assert.Equal(restrictRequest, send.ExistingAccountOnly),
+            () => Assert.Equal(existingOnly, login.ExistingAccountOnly),
+            () => Assert.Equal(kind, login.ClientContext.CredentialKind),
+            () => Assert.Equal("email-code", login.ClientContext.AuthProvider));
+    }
+
     [Fact]
     public void LoginMapping_PassesExistingBrowserCookieButAdminSsoLeavesMainSessionAlone() {
         HttpContext context = CreateHttpContext("203.0.113.10", "same-browser");

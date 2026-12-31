@@ -3,12 +3,12 @@
   "summary": {
     "components": 758,
     "componentsWithoutDirectSpecs": 302,
-    "inputs": 2608,
+    "inputs": 2612,
     "outputs": 857,
     "apiCalls": 386,
     "templatesWithTranslations": 568,
-    "translationKeys": 3064,
-    "consumerEdges": 2161,
+    "translationKeys": 3062,
+    "consumerEdges": 2164,
     "consumedComponents": 541,
     "unconsumedComponents": 216
   },
@@ -2534,6 +2534,11 @@
           "required": false
         },
         {
+          "name": "existingAccountSignIn",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "hideTelegram",
           "type": "",
           "required": false
@@ -2595,6 +2600,16 @@
         "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.scss"
       ],
       "inputs": [
+        {
+          "name": "restricted",
+          "type": "Signal<boolean>",
+          "required": false
+        },
+        {
+          "name": "linking",
+          "type": "",
+          "required": false
+        },
         {
           "name": "active",
           "type": "boolean",
@@ -2923,6 +2938,11 @@
         {
           "name": "preferred",
           "type": "QuickSignIn | null",
+          "required": false
+        },
+        {
+          "name": "showDivider",
+          "type": "",
           "required": false
         }
       ],
@@ -30155,7 +30175,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/google",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 385,
+      "line": 394,
       "publicMethod": "loginWithGoogle",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -30167,7 +30187,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/google/link",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 396,
+      "line": 405,
       "publicMethod": "linkGoogle",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -30179,7 +30199,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/password-reset/request",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 472,
+      "line": 481,
       "publicMethod": "requestPasswordReset",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -30191,7 +30211,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/password-reset/confirm",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 485,
+      "line": 494,
       "publicMethod": "confirmPasswordReset",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -30203,7 +30223,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/admin-sso/start",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 496,
+      "line": 505,
       "publicMethod": "startAdminSso",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -30215,7 +30235,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/refresh",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 514,
+      "line": 523,
       "publicMethod": "refreshSession",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -30227,7 +30247,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/session",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 515,
+      "line": 524,
       "publicMethod": "refreshSession",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -30239,7 +30259,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/logout",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 658,
+      "line": 667,
       "publicMethod": "retryPendingLogoutAsync",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -30251,7 +30271,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/auth/impersonation/exchange",
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "line": 822,
+      "line": 831,
       "publicMethod": "restoreSessionInternalAsync",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth",
@@ -32936,12 +32956,10 @@
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-email-code-form/auth-email-code-form.html",
       "keys": [
         "AUTH.EMAIL_CODE.HELP",
-        "AUTH.EMAIL_CODE.HINT",
         "AUTH.EMAIL_CODE.LABEL",
         "AUTH.EMAIL_CODE.TIPS",
         "AUTH.ENTRY.OR",
         "AUTH.ENTRY.PASSWORD",
-        "AUTH.ENTRY.SENT",
         "AUTH.GOOGLE.LINK_REQUIRED_DESCRIPTION",
         "AUTH.LOGIN.EMAIL",
         "AUTH.LOGIN.EMAIL_PLACEHOLDER",
@@ -33036,10 +33054,9 @@
       "feature": "auth",
       "path": "FoodDiary.Web.Client/src/app/features/auth/pages/email-verification/email-verification.html",
       "keys": [
-        "AUTH.TELEGRAM_DIARY.CANCELLED",
         "AUTH.VERIFY.BACK_TO_LOGIN",
         "AUTH.VERIFY.CONTINUE",
-        "AUTH.VERIFY.PENDING",
+        "AUTH.VERIFY.REQUEST_NEW_LINK",
         "AUTH.VERIFY.RETRY",
         "AUTH.VERIFY.TITLE"
       ]
@@ -33079,6 +33096,7 @@
         "AUTH.RESET.BACK_TO_LOGIN",
         "AUTH.RESET.CONFIRM_PASSWORD",
         "AUTH.RESET.CONFIRM_PASSWORD_PLACEHOLDER",
+        "AUTH.RESET.OPEN_DIARY",
         "AUTH.RESET.PASSWORD",
         "AUTH.RESET.PASSWORD_PLACEHOLDER",
         "AUTH.RESET.REQUEST_NEW_LINK",
@@ -33103,6 +33121,7 @@
       "feature": "auth",
       "path": "FoodDiary.Web.Client/src/app/features/auth/pages/telegram-auth/telegram-auth.html",
       "keys": [
+        "AUTH.ENTRY.OR",
         "AUTH.TELEGRAM.BACK_TO_CHOICE",
         "AUTH.TELEGRAM.CONTINUE",
         "AUTH.TELEGRAM.CREATE",
@@ -40809,6 +40828,32 @@
       "selector": "fd-auth-banner",
       "componentPath": "FoodDiary.Web.Client/src/app/features/auth/components/auth-banner/auth-banner.ts",
       "consumerFeature": "auth",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/pages/email-verification-pending/email-verification-pending.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "heading",
+        "page"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "AuthBannerComponent",
+      "selector": "fd-auth-banner",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/auth/components/auth-banner/auth-banner.ts",
+      "consumerFeature": "auth",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/pages/email-verification/email-verification.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "heading",
+        "page"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "AuthBannerComponent",
+      "selector": "fd-auth-banner",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/auth/components/auth-banner/auth-banner.ts",
+      "consumerFeature": "auth",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/pages/password-reset/password-reset.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -40823,6 +40868,19 @@
       "componentPath": "FoodDiary.Web.Client/src/app/features/auth/components/auth-banner/auth-banner.ts",
       "consumerFeature": "auth",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/pages/required-password-change/required-password-change.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "heading",
+        "page"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "AuthBannerComponent",
+      "selector": "fd-auth-banner",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/auth/components/auth-banner/auth-banner.ts",
+      "consumerFeature": "auth",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/pages/telegram-auth/telegram-auth.html",
       "occurrences": 1,
       "inputsUsed": [
         "heading",
@@ -40898,6 +40956,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/pages/telegram-auth/telegram-auth.html",
       "occurrences": 1,
       "inputsUsed": [
+        "existingAccountSignIn",
         "hideTelegram",
         "initialReturnUrl",
         "inlineSignIn"
@@ -40915,7 +40974,9 @@
         "active",
         "globalError",
         "linkRequired",
+        "linking",
         "passkeysEnabled",
+        "restricted",
         "submitting"
       ],
       "outputsHandled": [
@@ -41066,7 +41127,8 @@
         "googleEnabled",
         "hiddenTelegram",
         "passkeysEnabled",
-        "preferred"
+        "preferred",
+        "showDivider"
       ],
       "outputsHandled": [
         "emailSelected",
@@ -45830,10 +45892,12 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/pages/email-verification-pending/email-verification-pending.html",
       "occurrences": 3,
       "inputsUsed": [
+        "appearance",
         "disabled",
         "fill",
         "fullWidth",
         "loading",
+        "size",
         "type",
         "variant"
       ],
@@ -45845,11 +45909,12 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "auth",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/pages/email-verification/email-verification.html",
-      "occurrences": 5,
+      "occurrences": 4,
       "inputsUsed": [
+        "appearance",
         "fill",
         "fullWidth",
-        "loading",
+        "size",
         "type",
         "variant"
       ],
@@ -45890,7 +45955,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "auth",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/pages/password-reset/password-reset.html",
-      "occurrences": 3,
+      "occurrences": 4,
       "inputsUsed": [
         "appearance",
         "fill",
@@ -45926,11 +45991,14 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "auth",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/pages/telegram-auth/telegram-auth.html",
-      "occurrences": 10,
+      "occurrences": 11,
       "inputsUsed": [
+        "appearance",
         "disabled",
         "disabledReason",
+        "fill",
         "fullWidth",
+        "size",
         "type",
         "variant"
       ],
@@ -51240,8 +51308,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/pages/email-verification-pending/email-verification-pending.html",
       "occurrences": 1,
       "inputsUsed": [
-        "appearance",
-        "density"
+        "appearance"
       ],
       "outputsHandled": []
     },
@@ -51253,8 +51320,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/pages/email-verification/email-verification.html",
       "occurrences": 1,
       "inputsUsed": [
-        "appearance",
-        "density"
+        "appearance"
       ],
       "outputsHandled": []
     },
@@ -51299,7 +51365,9 @@
       "consumerFeature": "auth",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/pages/telegram-auth/telegram-auth.html",
       "occurrences": 1,
-      "inputsUsed": [],
+      "inputsUsed": [
+        "appearance"
+      ],
       "outputsHandled": []
     },
     {
@@ -59063,6 +59131,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/pages/telegram-auth/telegram-auth.html",
       "occurrences": 1,
       "inputsUsed": [
+        "appearance",
         "label",
         "value"
       ],

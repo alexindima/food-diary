@@ -15,6 +15,7 @@ import { UserFacade } from '../../../../shared/lib/user.facade';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import type { User } from '../../../../shared/models/user.data';
 import { EmailVerificationRealtimeService } from '../../lib/email-verification-realtime.service';
+import { SignInPreferenceService } from '../../lib/sign-in-preference.service';
 import { EmailVerificationPendingComponent } from './email-verification-pending';
 
 const TOTAL_PROFILE_REQUESTS = 3;
@@ -383,12 +384,16 @@ describe('Email verification page releases work before logout completes', () => 
         const response = new Subject<void>();
         const completion = firstValueFrom(response);
         logout.mockReturnValueOnce(completion);
+        const preference = TestBed.inject(SignInPreferenceService);
+        preference.remember('google');
         const root = await renderPageAsync();
         setEmailConfirmed.mockClear();
+        expect(preference.read()).toBe('google');
 
         findButton(root, 'AUTH.VERIFY_PENDING.USE_ANOTHER_EMAIL').click();
 
         expect(logout).toHaveBeenCalledExactlyOnceWith(true);
+        expect(preference.read()).toBeNull();
         expect(disconnect).toHaveBeenCalledOnce();
         receiveVerification();
         expect(setEmailConfirmed).not.toHaveBeenCalled();
@@ -569,7 +574,7 @@ describe('Email verification cooldown ownership', () => {
             translateEmailDescription();
             const root = await renderPageAsync();
             expect(root.textContent).toContain(PROFILE.email);
-            expect(root.querySelector('.email-verify-pending__cooldown')).not.toBeNull();
+            expect(root.querySelector('[role="timer"]')).toBeInstanceOf(HTMLElement);
             expect(vi.getTimerCount()).toBe(1);
             const checkCount = cooldown.mock.calls.length;
             setEmailConfirmed.mockClear();
@@ -579,7 +584,7 @@ describe('Email verification cooldown ownership', () => {
             fixture?.detectChanges();
 
             expect(root.textContent).not.toContain(PROFILE.email);
-            expect(root.querySelector('.email-verify-pending__cooldown')).toBeNull();
+            expect(root.querySelector('[role="timer"]')).toBeNull();
             expect(vi.getTimerCount()).toBe(0);
             expect(cooldown).toHaveBeenCalledTimes(checkCount);
             expect(disconnect).toHaveBeenCalledOnce();
@@ -627,7 +632,7 @@ describe('Email verification recovery through the rendered controls', () => {
         getInfo.mockReturnValueOnce(of(null)).mockReturnValueOnce(of({ ...PROFILE, isEmailConfirmed: true }));
         translateEmailDescription();
         const root = await renderPageAsync();
-        const description = root.querySelector('.email-verify-pending__description');
+        const description = root.querySelector('p');
         expect(description?.textContent).toContain('AUTH.VERIFY_PENDING.DESCRIPTION_FALLBACK');
         expect(setEmailConfirmed).not.toHaveBeenCalled();
         expect(resend).not.toHaveBeenCalled();

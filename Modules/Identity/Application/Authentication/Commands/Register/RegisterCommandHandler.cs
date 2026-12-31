@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Identity.Application.Abstractions.Authentication.Abstractions;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
 using FoodDiary.Modules.Identity.Application.Abstractions.Authentication.Services;
 using FoodDiary.Modules.Users.Contracts.Common;
@@ -12,7 +13,8 @@ public sealed class RegisterCommandHandler(
     IUserAuthenticationRegistrationService userRegistrationService,
     IEmailSender emailSender,
     TimeProvider dateTimeProvider,
-    IAuthenticationTokenService authenticationTokenService)
+    IAuthenticationTokenService authenticationTokenService,
+    IAuthEmailSendLimiter limiter)
     : ICommandHandler<RegisterCommand, Result<AuthenticationModel>> {
 
     public async Task<Result<AuthenticationModel>> Handle(RegisterCommand command, CancellationToken cancellationToken) {
@@ -42,7 +44,9 @@ public sealed class RegisterCommandHandler(
             emailToken,
             principal.User.Language,
             command.ClientOrigin);
-        await emailSender.SendEmailVerificationAsync(message, cancellationToken);
+        if (await limiter.TryAcquireAsync(message.ToEmail, AuthEmailPurpose.EmailVerification, cancellationToken)) {
+            await emailSender.SendEmailVerificationAsync(message, cancellationToken);
+        }
 
         return Result.Success(new AuthenticationModel(tokens.AccessToken, tokens.RefreshToken, principal.User, tokens.BrowserSession));
     }

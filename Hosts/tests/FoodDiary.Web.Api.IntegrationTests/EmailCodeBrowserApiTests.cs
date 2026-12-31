@@ -12,6 +12,66 @@ public sealed class EmailCodeBrowserApiTests(ApiWebApplicationFactory factory) :
     private const string RequestRoute = "/api/v1/auth/email-code/request";
     private const string LoginRoute = "/api/v1/auth/email-code/login";
 
+    [RequiresDockerTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ExistingAccountOnly_DoesNotIssueOrRedeemRegistrationCodes(bool telegram) {
+        using HttpClient client = Browser();
+        if (telegram) {
+            client.DefaultRequestHeaders.Add("X-FoodDiary-Client", "telegram");
+        }
+        string email = NewEmail();
+        using HttpResponseMessage request = await client.PostAsJsonAsync(RequestRoute, new { email, existingAccountOnly = true });
+        Assert.Equal(HttpStatusCode.NoContent, request.StatusCode);
+        Assert.Throws<InvalidOperationException>(() => factory.EmailSender.GetRequiredEmailLoginCodeMessage(email));
+
+        using HttpClient registration = Browser();
+        EmailLoginCodeMessage message = await RequestAsync(registration, email);
+        using HttpResponseMessage rejected = await client.PostAsJsonAsync(LoginRoute, new { email, message.Code, existingAccountOnly = true });
+        Assert.Equal(HttpStatusCode.Unauthorized, rejected.StatusCode);
+        Assert.False(rejected.Headers.Contains("Set-Cookie"));
+
+        // The ordinary registration flow must remain available for the same address.
+        using HttpResponseMessage created = await registration.PostAsJsonAsync(LoginRoute, new { email, message.Code });
+        created.EnsureSuccessStatusCode();
+        JsonElement account = (await created.Content.ReadFromJsonAsync<JsonElement>())["user"];
+        Assert.Equal(email, account["email"].GetString());
+    }
+
+    [RequiresDockerTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ExistingAccountOnly_UsesTheConfirmedDiaryAndRequestedTransport(bool telegram) {
+        using HttpClient owner = Browser();
+        string email = NewEmail();
+        using HttpResponseMessage registered = await owner.PostAsJsonAsync("/api/v1/auth/register",
+            new RegisterHttpRequest(email, "Password123!", "en"));
+        registered.EnsureSuccessStatusCode();
+        Guid id = (await registered.Content.ReadFromJsonAsync<JsonElement>())["user"]["id"].GetGuid();
+        using HttpResponseMessage confirm = await owner.PostAsJsonAsync("/api/v1/auth/verify-email",
+            new { UserId = id, Token = factory.EmailSender.GetRequiredEmailVerificationToken(email) });
+        confirm.EnsureSuccessStatusCode();
+
+        using HttpClient client = Browser();
+        if (telegram) {
+            client.DefaultRequestHeaders.Add("X-FoodDiary-Client", "telegram");
+        }
+        using HttpResponseMessage request = await client.PostAsJsonAsync(RequestRoute, new { email, existingAccountOnly = true });
+        Assert.Equal(HttpStatusCode.NoContent, request.StatusCode);
+        EmailLoginCodeMessage message = factory.EmailSender.GetRequiredEmailLoginCodeMessage(email);
+        if (telegram) {
+            using HttpResponseMessage missingFlag = await client.PostAsJsonAsync(LoginRoute, new { email, message.Code });
+            Assert.Equal(HttpStatusCode.Unauthorized, missingFlag.StatusCode);
+        }
+        using HttpResponseMessage login = await client.PostAsJsonAsync(LoginRoute, new { email, message.Code, existingAccountOnly = true });
+        login.EnsureSuccessStatusCode();
+        JsonElement body = await login.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Multiple(
+            () => Assert.Equal(id, body["user"]["id"].GetGuid()),
+            () => Assert.Equal(telegram, body.TryGetProperty("accessToken", out JsonElement token) && !string.IsNullOrEmpty(token.GetString())),
+            () => Assert.False(body.TryGetProperty("refreshToken", out _)));
+    }
+
     [RequiresDockerFact]
     [WriteGuarantee("FoodDiary.Modules.Identity.Application.Authentication.Commands.RequestEmailLoginCode.RequestEmailLoginCodeCommand")]
     public async Task NewMailbox_RequiresProofAndIssuesOneOrdinaryRememberedBrowserSession() {

@@ -7,6 +7,7 @@ export type EmailCodeLogin = {
     readonly email: string;
     readonly code: string;
     readonly rememberMe: boolean;
+    readonly existingAccountOnly?: boolean;
     readonly expectedUserId?: UserId;
 };
 

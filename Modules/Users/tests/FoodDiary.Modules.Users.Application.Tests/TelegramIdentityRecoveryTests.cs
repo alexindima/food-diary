@@ -133,7 +133,9 @@ public sealed class TelegramIdentityRecoveryTests {
         UserAuthenticationIdentityService service = CreateService(lookup, writer);
         DateTime now = DateTime.UtcNow;
 
-        Result<UserEmailVerificationDeliveryModel?> email = await service.IssueEmailVerificationAsync(user.Id, "hash", now.AddHours(1), now, TimeSpan.FromMinutes(1), CancellationToken.None);
+        Result<UserEmailVerificationDeliveryModel?> email = await service.IssueEmailVerificationAsync(
+            user.Id, "hash", now.AddHours(1), now, TimeSpan.FromMinutes(1),
+            (_, _) => throw new InvalidOperationException("No recipient is available."), CancellationToken.None);
         Result<UserModel> telegram = await service.LinkTelegramAsync(user.Id, 456, CancellationToken.None);
 
         Assert.Equal("User.EmailRequired", email.Error.Code);

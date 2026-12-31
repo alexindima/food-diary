@@ -26,6 +26,7 @@ export class AuthProvidersComponent {
     public readonly telegramSelected = output();
     public readonly facebookSelected = output();
     public readonly preferred = input<QuickSignIn | null>(null);
+    public readonly showDivider = input(true);
     public readonly telegramAvailability = output<boolean>();
     public readonly emailSelected = output();
 
@@ -44,9 +45,10 @@ export class AuthProvidersComponent {
             methods.push('passkey');
         }
         const preferred = this.preferred();
-        return preferred !== null && methods.includes(preferred)
-            ? [preferred, 'divider', ...methods.map(method => (method === preferred ? ('email' as const) : method))]
-            : ['divider', ...methods];
+        if (preferred !== null && methods.includes(preferred)) {
+            return [preferred, 'divider', ...methods.map(method => (method === preferred ? ('email' as const) : method))];
+        }
+        return this.showDivider() ? ['divider', ...methods] : methods;
     });
 
     protected select(method: 'google' | 'facebook' | 'email'): void {

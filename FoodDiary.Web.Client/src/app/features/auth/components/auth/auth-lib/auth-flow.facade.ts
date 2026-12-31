@@ -34,8 +34,9 @@ export class AuthFlowFacade {
         return this.completeLogin(this.authService.login(new LoginRequest(formValue)));
     }
 
-    public requestEmailLoginCode(email: string): Observable<AuthEmailRequestResult> {
-        return this.sendEmail(this.authService.requestEmailLoginCode(email, this.localizationService.getCurrentLanguage()));
+    public requestEmailLoginCode(email: string, existingAccountOnly = false): Observable<AuthEmailRequestResult> {
+        const language = this.localizationService.getCurrentLanguage();
+        return this.sendEmail(this.authService.requestEmailLoginCode(email, language, existingAccountOnly));
     }
 
     public loginWithEmailCode(request: EmailCodeLogin): Observable<AuthLoginResult> {

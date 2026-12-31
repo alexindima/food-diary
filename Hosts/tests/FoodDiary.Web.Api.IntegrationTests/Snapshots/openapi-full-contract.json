@@ -35983,6 +35983,12 @@
           "Nullable": true
         },
         {
+          "Name": "existingAccountOnly",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
           "Name": "expectedUserId",
           "Required": false,
           "Type": "string",
@@ -44114,6 +44120,12 @@
           "Required": false,
           "Type": "string",
           "Nullable": true
+        },
+        {
+          "Name": "existingAccountOnly",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
         },
         {
           "Name": "language",

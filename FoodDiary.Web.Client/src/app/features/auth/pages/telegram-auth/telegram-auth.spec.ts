@@ -56,6 +56,7 @@ const USER: User = {
 class ExistingAuthStubComponent {
     public readonly initialReturnUrl = input<string | null>(null);
     public readonly inlineSignIn = input(false);
+    public readonly existingAccountSignIn = input(false);
     public readonly hideTelegram = input(false);
 }
 
@@ -67,7 +68,8 @@ class TelegramAuthDoubles {
         busy: signal(false),
         errorKey: signal<string | null>(null),
         loadConfigurationAsync: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
-        restoreIntent: vi.fn(),
+        restoreIntent: vi.fn<TelegramAuthFacade['restoreIntent']>().mockReturnValue(null),
+        takeRedirect: vi.fn<TelegramAuthFacade['takeRedirect']>().mockReturnValue(null),
         clearIntent: vi.fn(),
         reportCallbackFailure: vi.fn<(reason: 'verification' | 'cancelled') => void>(),
         exchangeAsync: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
@@ -202,7 +204,7 @@ describe('Telegram automatic sign-in', () => {
         const harness = createHarness({}, doubles);
         await settleAsync(harness);
         await expectAutomaticSignInSettledAsync(harness);
-        expect(doubles.facade.beginAsync).toHaveBeenCalledExactlyOnceWith(false);
+        expect(doubles.facade.beginAsync).toHaveBeenCalledExactlyOnceWith(false, null);
         expect(doubles.facade.completeAsync).toHaveBeenCalledExactlyOnceWith('login', 'ru', expect.any(String));
         expect(doubles.navigation.navigateToHomeAsync).toHaveBeenCalledOnce();
     });
@@ -216,7 +218,7 @@ describe('Telegram automatic sign-in', () => {
         });
         const harness = createHarness({}, doubles);
         await settleAsync(harness);
-        expect(doubles.facade.beginAsync).toHaveBeenCalledWith(false);
+        expect(doubles.facade.beginAsync).toHaveBeenCalledWith(false, null);
         expect(doubles.facade.completeAsync).not.toHaveBeenCalled();
         expect(doubles.navigation.navigateToHomeAsync).not.toHaveBeenCalled();
         await expectAutomaticSignInSettledAsync(harness);
@@ -381,7 +383,7 @@ describe('Telegram authentication initialization', () => {
         const harness = createHarness({}, doubles);
         await settleAsync(harness);
         await clickAsync(harness, 'AUTH.TELEGRAM.CONTINUE');
-        expect(doubles.facade.beginAsync).toHaveBeenCalledWith(authenticated);
+        expect(doubles.facade.beginAsync).toHaveBeenCalledWith(authenticated, null);
         expect(doubles.users.getInfo).toHaveBeenCalledTimes(authenticated ? 1 : 0);
     });
 
@@ -392,6 +394,31 @@ describe('Telegram authentication initialization', () => {
         expect(harness.root.querySelector('[role="status"]')?.textContent).toContain('COMMON.LOADING');
         expect(harness.root.textContent).not.toContain('AUTH.TELEGRAM.SIGN_IN');
         expect(harness.facade.completeAsync).not.toHaveBeenCalled();
+    });
+});
+
+describe('Telegram saved destinations', () => {
+    it('retains the saved destination after a cancellation when switching to another method', async () => {
+        const doubles = new TelegramAuthDoubles();
+        doubles.facade.takeRedirect.mockReturnValue('/profile?section=security');
+        const harness = createHarness({ error: 'access_denied', state: 'attempt' }, doubles);
+        await expectAutomaticSignInSettledAsync(harness);
+        expect(harness.facade.takeRedirect).toHaveBeenCalledExactlyOnceWith('attempt');
+        await clickAsync(harness, 'AUTH.TELEGRAM.OTHER_METHODS');
+        expect(harness.navigation.navigateToAuthAsync).toHaveBeenCalledExactlyOnceWith('login', '/profile?section=security');
+    });
+
+    it('preserves the destination of a reloaded ticket through the required verification step', async () => {
+        const doubles = new TelegramAuthDoubles();
+        doubles.facade.restoreIntent.mockReturnValue('/profile?section=security');
+        doubles.facade.intent.set({ ...INTENT, nextAction: 'login' });
+        doubles.auth.requiresEmailVerification.set(true);
+        const harness = createHarness({}, doubles);
+        await settleAsync(harness);
+        await clickAsync(harness, 'AUTH.TELEGRAM.SIGN_IN');
+        expect(harness.navigation.navigateToEmailVerificationPendingAsync).toHaveBeenCalledExactlyOnceWith({
+            returnUrl: '/profile?section=security',
+        });
     });
 });
 
@@ -424,7 +451,7 @@ describe('Telegram OAuth callbacks', () => {
         expect(window.location.pathname).toBe('/auth/telegram');
         expect(window.location.search).toBe('');
         expect(harness.backupEmail.handleCallbackAsync).toHaveBeenCalledWith('oauth-code', 'oauth-state', false);
-        expect(harness.facade.exchangeAsync).toHaveBeenCalledWith('oauth-code', 'oauth-state');
+        expect(harness.facade.exchangeAsync).toHaveBeenCalledWith('oauth-code', 'oauth-state', null);
         expect(replace).toHaveBeenCalledBefore(harness.backupEmail.handleCallbackAsync);
         expect(harness.facade.exchangeAsync).toHaveBeenCalledBefore(harness.facade.loadConfigurationAsync);
         expect(harness.facade.restoreIntent).not.toHaveBeenCalled();
@@ -710,6 +737,7 @@ describe('Telegram existing-account choices', () => {
         const signIn = harness.fixture.debugElement.query(By.directive(ExistingAuthStubComponent))
             .componentInstance as ExistingAuthStubComponent;
         expect(signIn.inlineSignIn()).toBe(true);
+        expect(signIn.existingAccountSignIn()).toBe(true);
         expect(signIn.initialReturnUrl()).toBeNull();
         expect(signIn.hideTelegram()).toBe(true);
         await clickAsync(harness, 'AUTH.TELEGRAM.BACK_TO_CHOICE');

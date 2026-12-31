@@ -15,11 +15,13 @@ import { MS_PER_SECOND } from '../../../../shared/lib/time.constants';
 import { getRecordProperty, getStringProperty } from '../../../../shared/lib/unknown-value.utils';
 import { UserFacade } from '../../../../shared/lib/user.facade';
 import { BrowserWindowService } from '../../../../shared/platform/browser-window.service';
+import { AuthBannerComponent } from '../../components/auth-banner/auth-banner';
 import { EmailVerificationRealtimeService } from '../../lib/email-verification-realtime.service';
+import { SignInPreferenceService } from '../../lib/sign-in-preference.service';
 
 @Component({
     selector: 'fd-email-verification-pending',
-    imports: [TranslatePipe, FdUiCardComponent, FdUiButtonComponent],
+    imports: [TranslatePipe, FdUiCardComponent, FdUiButtonComponent, AuthBannerComponent],
     templateUrl: './email-verification-pending.html',
     styleUrl: './email-verification-pending.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,6 +36,7 @@ export class EmailVerificationPendingComponent {
     private readonly cooldown = inject(EmailVerificationCooldownService);
     private readonly browserWindow = inject(BrowserWindowService);
     private readonly sessionEvents = inject(SessionEventsService);
+    private readonly preference = inject(SignInPreferenceService);
     private readonly pageWork = new Subscription();
     private readonly userId = this.authService.getUserId();
     private autoResendAttempted = false;
@@ -123,6 +126,7 @@ export class EmailVerificationPendingComponent {
             return;
         }
         this.invalidatePage();
+        this.preference.remember('email');
         await this.authService.onLogoutAsync(true);
     }
 

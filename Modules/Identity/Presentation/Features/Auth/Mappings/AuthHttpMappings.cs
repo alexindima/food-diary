@@ -84,12 +84,14 @@ public static class AuthHttpMappings {
     }
 
     extension(RequestEmailLoginCodeHttpRequest request) {
-        public RequestEmailLoginCodeCommand ToCommand() => new(request.Email, request.Language);
+        public RequestEmailLoginCodeCommand ToCommand(HttpContext context) => new(
+            request.Email, request.Language, ExistingAccountOnly: request.ExistingAccountOnly || UsesTelegramTransport(context));
     }
 
     extension(EmailCodeLoginHttpRequest request) {
         public LoginWithEmailCodeCommand ToCommand(HttpContext context) => new(
-            request.Email, request.Code, context.ToAuthenticationClientContext("email-code"), request.RememberMe, request.ExpectedUserId);
+            request.Email, request.Code, context.ToAuthenticationClientContext("email-code"), request.RememberMe,
+            request.ExpectedUserId, request.ExistingAccountOnly);
     }
 
     extension(LoginHttpRequest request) {
@@ -268,11 +270,13 @@ public static class AuthHttpMappings {
         }
     }
 
+    private static bool UsesTelegramTransport(HttpContext context) =>
+        context.Request.Headers[BrowserSessionCookieService.ClientHeader] == "telegram";
+
     extension(HttpContext httpContext) {
         internal AuthenticationClientContext ToAuthenticationClientContext(string authProvider, bool replaceBrowserSession = true, bool confirmAdmin = false) {
             bool admin = confirmAdmin || string.Equals(authProvider, "admin-sso", StringComparison.Ordinal);
-            bool bearer = !admin && (string.Equals(authProvider, "telegram-bot", StringComparison.Ordinal) ||
-                httpContext.Request.Headers[BrowserSessionCookieService.ClientHeader] == "telegram");
+            bool bearer = !admin && (string.Equals(authProvider, "telegram-bot", StringComparison.Ordinal) || UsesTelegramTransport(httpContext));
             AuthenticationCredentialKind kind = admin ? AuthenticationCredentialKind.AdminBrowser : AuthenticationCredentialKind.Browser;
             if (bearer) {
                 kind = AuthenticationCredentialKind.Bearer;

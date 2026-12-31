@@ -12,7 +12,7 @@ namespace FoodDiary.Modules.Identity.Application.Authentication.Services;
 
 public sealed class TelegramBackupEmailService(ITelegramAuthValidator validator, ITelegramAssertionReplayGuard replay,
     IUserAuthenticationIdentityService identities, IUserTelegramAccountService accounts, ITelegramLoginTicketStore tickets,
-    IEmailSender emailSender, TimeProvider timeProvider) {
+    IAuthEmailSendLimiter sendLimiter, IEmailSender emailSender, TimeProvider timeProvider) {
     public const string TokenPrefix = "telegram-backup.";
     private const string Purpose = "telegram-backup-email";
 
@@ -53,9 +53,15 @@ public sealed class TelegramBackupEmailService(ITelegramAuthValidator validator,
     }
 
     private async Task<Result> SendAsync(UserAuthenticationPrincipalModel principal, string email, CancellationToken cancellationToken) {
+        string normalizedEmail = email.Trim().ToLowerInvariant();
+        if (!await sendLimiter.TryAcquireAsync(normalizedEmail, AuthEmailPurpose.TelegramBackup, cancellationToken)) {
+            // Keep the same response without issuing another proof or revealing activity at this address.
+            return Result.Success();
+        }
+
         Guid userId = principal.UserId.Value;
         DateTime now = timeProvider.GetUtcNow().UtcDateTime;
-        string payload = JsonSerializer.Serialize(new EmailProof(userId, email.Trim().ToLowerInvariant(), principal.SecurityVersion));
+        string payload = JsonSerializer.Serialize(new EmailProof(userId, normalizedEmail, principal.SecurityVersion));
         string ticket = await tickets.CreateAsync(Purpose, userId.ToString("D"), payload, now.AddMinutes(15), cancellationToken);
         await emailSender.SendEmailVerificationAsync(new EmailVerificationMessage(email, userId.ToString("D"),
             TokenPrefix + ticket, principal.User.Language), cancellationToken);

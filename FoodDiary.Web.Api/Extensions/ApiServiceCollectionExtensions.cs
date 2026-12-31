@@ -254,6 +254,7 @@ public static class ApiServiceCollectionExtensions {
             services.AddSingleton<IIdempotencyStore, RedisIdempotencyStore>();
             services.Replace(ServiceDescriptor.Singleton<IAdminSsoCodeStore, RedisAdminSsoCodeStore>());
             services.Replace(ServiceDescriptor.Singleton<IPasswordLoginThrottle, RedisPasswordLoginThrottle>());
+            services.Replace(ServiceDescriptor.Singleton<IAuthEmailSendLimiter, RedisAuthEmailSendLimiter>());
 
             return services.AddCycleExportCodeStore(useRedis: true);
         }

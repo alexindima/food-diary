@@ -1,7 +1,9 @@
 @if (active()) {
     <form method="post" class="auth__form fd-stack fd-gap-sm" [formRoot]="fields" [attr.aria-busy]="busy()">
         @if (sent()) {
-            <p class="auth__intro fd-ui-body-sm">{{ 'AUTH.ENTRY.SENT' | translate }}</p>
+            <p class="auth__intro fd-ui-body-sm">
+                {{ (existingOnly() ? 'AUTH.EMAIL_CODE.EXISTING_SENT' : 'AUTH.ENTRY.SENT') | translate }}
+            </p>
             <fd-auth-address [email]="address()" [disabled]="busy()" (edit)="editAddress()" />
             <fd-auth-code-input
                 [formField]="fields.code"
@@ -32,7 +34,9 @@
             @if (linkRequired()) {
                 <p class="auth__intro fd-ui-body-sm" role="status">{{ 'AUTH.GOOGLE.LINK_REQUIRED_DESCRIPTION' | translate }}</p>
             } @else {
-                <p class="auth__intro fd-ui-body-sm">{{ 'AUTH.EMAIL_CODE.HINT' | translate }}</p>
+                <p class="auth__intro fd-ui-body-sm">
+                    {{ (existingOnly() ? 'AUTH.EMAIL_CODE.EXISTING_HINT' : 'AUTH.EMAIL_CODE.HINT') | translate }}
+                </p>
             }
             <!-- An empty override suppresses blur errors. Null restores the field's translated validation messages. -->
             <fd-ui-input

@@ -13,7 +13,7 @@
     "selectorUnreferencedComponents": 136,
     "routedStandaloneComponents": 80,
     "componentsWithoutDirectSpecs": 302,
-    "criticalSymbolsWithoutTestReferences": 69,
+    "criticalSymbolsWithoutTestReferences": 67,
     "explicitDebtMarkers": 14
   },
   "projectDependencyViolations": [],
@@ -2994,6 +2994,11 @@
         {
           "name": "preferred",
           "type": "QuickSignIn | null",
+          "required": false
+        },
+        {
+          "name": "showDivider",
+          "type": "",
           "required": false
         }
       ],
@@ -11259,16 +11264,6 @@
       "coveredThrough": []
     },
     {
-      "name": "LoginWithEmailCodeCommandHandler",
-      "role": "CommandHandler",
-      "path": "Modules/Identity/Application/Authentication/Commands/LoginWithEmailCode/LoginWithEmailCodeCommandHandler.cs",
-      "line": 13,
-      "testReferenceCount": 0,
-      "testReferences": [],
-      "coverageKind": "none",
-      "coveredThrough": []
-    },
-    {
       "name": "LogoutBrowserSessionCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Identity/Application/Authentication/Commands/LogoutBrowserSession/LogoutBrowserSessionCommandHandler.cs",
@@ -11293,16 +11288,6 @@
       "role": "CommandHandler",
       "path": "Modules/Admin/Application/Commands/QueueAdminDiaryFeedback/QueueAdminDiaryFeedbackCommandHandler.cs",
       "line": 13,
-      "testReferenceCount": 0,
-      "testReferences": [],
-      "coverageKind": "none",
-      "coveredThrough": []
-    },
-    {
-      "name": "RequestEmailLoginCodeCommandHandler",
-      "role": "CommandHandler",
-      "path": "Modules/Identity/Application/Authentication/Commands/RequestEmailLoginCode/RequestEmailLoginCodeCommandHandler.cs",
-      "line": 12,
       "testReferenceCount": 0,
       "testReferences": [],
       "coverageKind": "none",

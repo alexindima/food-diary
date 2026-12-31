@@ -5,12 +5,12 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 8617,
+    "productionFiles": 8623,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1174,
-    "criticalSymbolsWithTestReferences": 1105,
-    "criticalSymbolsWithoutTestReferences": 69,
+    "criticalSymbolsWithTestReferences": 1107,
+    "criticalSymbolsWithoutTestReferences": 67,
     "debtMarkers": 14
   },
   "hotspots": [
@@ -151,6 +151,14 @@
       "structuralRiskScore": 244.28
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.ts",
+      "nonBlankLines": 709,
+      "decisionPoints": 149,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 237.68
+    },
+    {
       "path": ".llm-wiki/tools/Get-LlmWikiTaskAudit.ps1",
       "nonBlankLines": 834,
       "decisionPoints": 145,
@@ -208,11 +216,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "nonBlankLines": 814,
-      "decisionPoints": 133,
+      "nonBlankLines": 823,
+      "decisionPoints": 134,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 215.78
+      "structuralRiskScore": 217.46
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/notifications.service.ts",
@@ -229,14 +237,6 @@
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 214
-    },
-    {
-      "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.ts",
-      "nonBlankLines": 673,
-      "decisionPoints": 132,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 211.46
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.ts",
@@ -6090,11 +6090,11 @@
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiServiceCollectionExtensions.cs",
-      "nonBlankLines": 247,
+      "nonBlankLines": 248,
       "decisionPoints": 4,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.94
+      "structuralRiskScore": 10.96
     },
     {
       "path": "FoodDiary.Web.Api/Extensions/ApiTaskConfigurationExtensions.cs",
@@ -12842,11 +12842,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-email-code-form/auth-email-code-form.ts",
-      "nonBlankLines": 275,
-      "decisionPoints": 34,
+      "nonBlankLines": 311,
+      "decisionPoints": 36,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 56.5
+      "structuralRiskScore": 60.22
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-legal-links/auth-legal-links.ts",
@@ -12874,11 +12874,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-lib/auth-flow.facade.ts",
-      "nonBlankLines": 154,
+      "nonBlankLines": 155,
       "decisionPoints": 10,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 18.08
+      "structuralRiskScore": 18.1
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-lib/auth-form.config.ts",
@@ -12906,11 +12906,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-lib/auth-google.manager.ts",
-      "nonBlankLines": 111,
-      "decisionPoints": 23,
+      "nonBlankLines": 115,
+      "decisionPoints": 24,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 36.72
+      "structuralRiskScore": 38.3
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-lib/auth.types.ts",
@@ -12954,19 +12954,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-providers/auth-providers.ts",
-      "nonBlankLines": 55,
-      "decisionPoints": 6,
+      "nonBlankLines": 57,
+      "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.1
+      "structuralRiskScore": 11.64
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.ts",
-      "nonBlankLines": 673,
-      "decisionPoints": 132,
+      "nonBlankLines": 709,
+      "decisionPoints": 149,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 211.46
+      "structuralRiskScore": 237.68
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/telegram-entry-button/telegram-entry-button.ts",
@@ -13017,6 +13017,14 @@
       "structuralRiskScore": 21.1
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/features/auth/lib/pending-email-code.service.ts",
+      "nonBlankLines": 49,
+      "decisionPoints": 11,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 17.48
+    },
+    {
       "path": "FoodDiary.Web.Client/src/app/features/auth/lib/sign-in-preference.service.ts",
       "nonBlankLines": 20,
       "decisionPoints": 4,
@@ -13026,11 +13034,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/lib/telegram-auth.facade.ts",
-      "nonBlankLines": 145,
-      "decisionPoints": 14,
+      "nonBlankLines": 177,
+      "decisionPoints": 24,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 23.9
+      "structuralRiskScore": 39.54
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/lib/telegram-time-zone-options.ts",
@@ -13074,19 +13082,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/pages/email-verification-pending/email-verification-pending.ts",
-      "nonBlankLines": 260,
+      "nonBlankLines": 264,
       "decisionPoints": 44,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 71.2
+      "structuralRiskScore": 71.28
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/pages/email-verification/email-verification.ts",
-      "nonBlankLines": 127,
-      "decisionPoints": 16,
+      "nonBlankLines": 149,
+      "decisionPoints": 25,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 26.54
+      "structuralRiskScore": 40.48
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/pages/email-verification/telegram-diary-transfer.ts",
@@ -13114,11 +13122,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/pages/password-reset/password-reset.ts",
-      "nonBlankLines": 169,
-      "decisionPoints": 15,
+      "nonBlankLines": 195,
+      "decisionPoints": 20,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 25.88
+      "structuralRiskScore": 33.9
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/pages/required-password-change/required-password-change.ts",
@@ -13130,11 +13138,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/auth/pages/telegram-auth/telegram-auth.ts",
-      "nonBlankLines": 222,
-      "decisionPoints": 36,
+      "nonBlankLines": 242,
+      "decisionPoints": 41,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 58.44
+      "structuralRiskScore": 66.34
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/api/cycles.service.ts",
@@ -21098,11 +21106,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/services/auth.service.ts",
-      "nonBlankLines": 814,
-      "decisionPoints": 133,
+      "nonBlankLines": 823,
+      "decisionPoints": 134,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 215.78
+      "structuralRiskScore": 217.46
     },
     {
       "path": "FoodDiary.Web.Client/src/app/services/error-handler.service.ts",
@@ -22514,11 +22522,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/email-code-login-http-request.ts",
-      "nonBlankLines": 15,
+      "nonBlankLines": 16,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.3
+      "structuralRiskScore": 0.32
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/enabled-features-http-response.ts",
@@ -23682,11 +23690,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/request-email-login-code-http-request.ts",
-      "nonBlankLines": 13,
+      "nonBlankLines": 14,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.26
+      "structuralRiskScore": 0.28
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/model/request-password-reset-http-request.ts",
@@ -24818,11 +24826,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/auth/auth.data.ts",
-      "nonBlankLines": 74,
+      "nonBlankLines": 75,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.98
+      "structuralRiskScore": 3
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/auth/browser-session-state.service.ts",
@@ -44737,6 +44745,14 @@
       "structuralRiskScore": 0.06
     },
     {
+      "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/AuthEmailPurpose.cs",
+      "nonBlankLines": 7,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.14
+    },
+    {
       "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/FacebookIdentityPayload.cs",
       "nonBlankLines": 7,
       "decisionPoints": 0,
@@ -44759,6 +44775,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.1
+    },
+    {
+      "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/IAuthEmailSendLimiter.cs",
+      "nonBlankLines": 4,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.08
     },
     {
       "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/IFacebookAuthProvider.cs",
@@ -45554,11 +45578,11 @@
     },
     {
       "path": "Modules/Identity/Application/Authentication/Commands/FacebookLogin/FacebookLoginCommandHandler.cs",
-      "nonBlankLines": 50,
-      "decisionPoints": 6,
+      "nonBlankLines": 52,
+      "decisionPoints": 7,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 12
+      "structuralRiskScore": 13.54
     },
     {
       "path": "Modules/Identity/Application/Authentication/Commands/GoogleLogin/GoogleLoginCommand.cs",
@@ -45674,19 +45698,19 @@
     },
     {
       "path": "Modules/Identity/Application/Authentication/Commands/LoginWithEmailCode/LoginWithEmailCodeCommand.cs",
-      "nonBlankLines": 13,
+      "nonBlankLines": 14,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.26
+      "structuralRiskScore": 0.28
     },
     {
       "path": "Modules/Identity/Application/Authentication/Commands/LoginWithEmailCode/LoginWithEmailCodeCommandHandler.cs",
-      "nonBlankLines": 46,
-      "decisionPoints": 10,
+      "nonBlankLines": 49,
+      "decisionPoints": 14,
       "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 1,
-      "structuralRiskScore": 22.92
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 23.98
     },
     {
       "path": "Modules/Identity/Application/Authentication/Commands/LoginWithPasskey/LoginWithPasskeyCommand.cs",
@@ -45770,11 +45794,11 @@
     },
     {
       "path": "Modules/Identity/Application/Authentication/Commands/Register/RegisterCommandHandler.cs",
-      "nonBlankLines": 43,
-      "decisionPoints": 1,
+      "nonBlankLines": 47,
+      "decisionPoints": 2,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.36
+      "structuralRiskScore": 5.94
     },
     {
       "path": "Modules/Identity/Application/Authentication/Commands/Register/RegisterCommandValidator.cs",
@@ -45818,19 +45842,19 @@
     },
     {
       "path": "Modules/Identity/Application/Authentication/Commands/RequestEmailLoginCode/RequestEmailLoginCodeCommand.cs",
-      "nonBlankLines": 6,
+      "nonBlankLines": 9,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.12
+      "structuralRiskScore": 0.18
     },
     {
       "path": "Modules/Identity/Application/Authentication/Commands/RequestEmailLoginCode/RequestEmailLoginCodeCommandHandler.cs",
-      "nonBlankLines": 31,
-      "decisionPoints": 3,
+      "nonBlankLines": 34,
+      "decisionPoints": 6,
       "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 1,
-      "structuralRiskScore": 12.12
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 11.68
     },
     {
       "path": "Modules/Identity/Application/Authentication/Commands/RequestPasswordReset/RequestPasswordResetCommand.cs",
@@ -45842,11 +45866,11 @@
     },
     {
       "path": "Modules/Identity/Application/Authentication/Commands/RequestPasswordReset/RequestPasswordResetCommandHandler.cs",
-      "nonBlankLines": 43,
+      "nonBlankLines": 46,
       "decisionPoints": 3,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.36
+      "structuralRiskScore": 7.42
     },
     {
       "path": "Modules/Identity/Application/Authentication/Commands/RequestPasswordReset/RequestPasswordResetCommandValidator.cs",
@@ -45882,11 +45906,11 @@
     },
     {
       "path": "Modules/Identity/Application/Authentication/Commands/ResendEmailVerification/ResendEmailVerificationCommandHandler.cs",
-      "nonBlankLines": 46,
+      "nonBlankLines": 49,
       "decisionPoints": 3,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.42
+      "structuralRiskScore": 7.48
     },
     {
       "path": "Modules/Identity/Application/Authentication/Commands/ResendEmailVerification/ResendEmailVerificationCommandValidator.cs",
@@ -46578,11 +46602,11 @@
     },
     {
       "path": "Modules/Identity/Application/Authentication/Services/TelegramBackupEmailService.cs",
-      "nonBlankLines": 84,
-      "decisionPoints": 24,
+      "nonBlankLines": 89,
+      "decisionPoints": 25,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 37.68
+      "structuralRiskScore": 39.28
     },
     {
       "path": "Modules/Identity/Application/Authentication/Services/UserAgents/ParsedUserAgent.cs",
@@ -46841,6 +46865,14 @@
       "structuralRiskScore": 15.88
     },
     {
+      "path": "Modules/Identity/Infrastructure/Authentication/AuthEmailSendPolicy.cs",
+      "nonBlankLines": 14,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.28
+    },
+    {
       "path": "Modules/Identity/Infrastructure/Authentication/AuthenticationSessionLifetimePolicy.cs",
       "nonBlankLines": 32,
       "decisionPoints": 6,
@@ -46863,6 +46895,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.28
+    },
+    {
+      "path": "Modules/Identity/Infrastructure/Authentication/InMemoryAuthEmailSendLimiter.cs",
+      "nonBlankLines": 44,
+      "decisionPoints": 11,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 17.38
     },
     {
       "path": "Modules/Identity/Infrastructure/Authentication/InMemoryPasswordLoginThrottle.cs",
@@ -46897,6 +46937,14 @@
       "structuralRiskScore": 9.36
     },
     {
+      "path": "Modules/Identity/Infrastructure/Authentication/RedisAuthEmailSendLimiter.cs",
+      "nonBlankLines": 25,
+      "decisionPoints": 2,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 3.5
+    },
+    {
       "path": "Modules/Identity/Infrastructure/Authentication/RedisPasswordLoginThrottle.cs",
       "nonBlankLines": 79,
       "decisionPoints": 9,
@@ -46906,11 +46954,11 @@
     },
     {
       "path": "Modules/Identity/Infrastructure/IdentityAuthenticationRegistration.cs",
-      "nonBlankLines": 23,
+      "nonBlankLines": 24,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.46
+      "structuralRiskScore": 0.48
     },
     {
       "path": "Modules/Identity/Infrastructure/IdentityEmailOptionsRegistration.cs",
@@ -47434,11 +47482,11 @@
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Mappings/AuthHttpMappings.cs",
-      "nonBlankLines": 268,
-      "decisionPoints": 9,
+      "nonBlankLines": 271,
+      "decisionPoints": 10,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 18.86
+      "structuralRiskScore": 20.42
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Mappings/AuthHttpResponseMappings.cs",
@@ -47546,11 +47594,11 @@
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Requests/EmailCodeLoginHttpRequest.cs",
-      "nonBlankLines": 9,
+      "nonBlankLines": 10,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.18
+      "structuralRiskScore": 0.2
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Requests/ExchangeImpersonationHttpRequest.cs",
@@ -47650,11 +47698,11 @@
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Requests/RequestEmailLoginCodeHttpRequest.cs",
-      "nonBlankLines": 7,
+      "nonBlankLines": 8,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.14
+      "structuralRiskScore": 0.16
     },
     {
       "path": "Modules/Identity/Presentation/Features/Auth/Requests/RequestPasswordResetHttpRequest.cs",
@@ -60818,11 +60866,11 @@
     },
     {
       "path": "Modules/Users/Application/Services/UserAuthenticationIdentityService.cs",
-      "nonBlankLines": 407,
-      "decisionPoints": 63,
+      "nonBlankLines": 411,
+      "decisionPoints": 65,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 102.64
+      "structuralRiskScore": 105.72
     },
     {
       "path": "Modules/Users/Application/Services/UserAuthenticationRegistrationService.cs",
@@ -61106,11 +61154,11 @@
     },
     {
       "path": "Modules/Users/Contracts/Common/IUserAuthenticationIdentityService.cs",
-      "nonBlankLines": 81,
+      "nonBlankLines": 83,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.62
+      "structuralRiskScore": 1.66
     },
     {
       "path": "Modules/Users/Contracts/Common/IUserAuthenticationRegistrationService.cs",
@@ -71578,9 +71626,11 @@
       "role": "CommandHandler",
       "path": "Modules/Identity/Application/Authentication/Commands/LoginWithEmailCode/LoginWithEmailCodeCommandHandler.cs",
       "line": 13,
-      "testReferenceCount": 0,
-      "testReferences": [],
-      "coverageKind": "none",
+      "testReferenceCount": 1,
+      "testReferences": [
+        "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.EmailCode.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
     },
     {
@@ -72003,7 +72053,7 @@
       "name": "RegisterCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Identity/Application/Authentication/Commands/Register/RegisterCommandHandler.cs",
-      "line": 11,
+      "line": 12,
       "testReferenceCount": 2,
       "testReferences": [
         "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.RegisterLogin.cs",
@@ -72203,17 +72253,19 @@
       "name": "RequestEmailLoginCodeCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Identity/Application/Authentication/Commands/RequestEmailLoginCode/RequestEmailLoginCodeCommandHandler.cs",
-      "line": 12,
-      "testReferenceCount": 0,
-      "testReferences": [],
-      "coverageKind": "none",
+      "line": 13,
+      "testReferenceCount": 1,
+      "testReferences": [
+        "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.EmailCode.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
     },
     {
       "name": "RequestPasswordResetCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Identity/Application/Authentication/Commands/RequestPasswordReset/RequestPasswordResetCommandHandler.cs",
-      "line": 10,
+      "line": 11,
       "testReferenceCount": 3,
       "testReferences": [
         "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.Password.cs",
@@ -72237,7 +72289,7 @@
       "name": "ResendEmailVerificationCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Identity/Application/Authentication/Commands/ResendEmailVerification/ResendEmailVerificationCommandHandler.cs",
-      "line": 13,
+      "line": 14,
       "testReferenceCount": 4,
       "testReferences": [
         "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.EmailVerification.cs",

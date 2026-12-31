@@ -1,64 +1,65 @@
-<section class="email-verify" aria-labelledby="email-verify-title">
-    <fd-ui-card appearance="entry" density="relaxed" class="email-verify__card" [class.email-verify__card--transfer]="transferTicket()">
-        <header class="email-verify__header">
-            <p class="email-verify__brand">Food Diary</p>
-            <h1 id="email-verify-title" class="email-verify__title fd-page-title">{{ 'AUTH.VERIFY.TITLE' | translate }}</h1>
-        </header>
-
-        @if (transferTicket(); as ticket) {
-            <fd-telegram-diary-transfer
-                [ticket]="ticket"
-                (keepSeparate)="onKeepDiariesSeparate()"
-                (useAnotherEmail)="onUseAnotherEmailAsync()"
-            />
-        } @else {
-            <div class="email-verify__state" role="status" aria-live="polite">
-                @let verification = status();
-                @if (verification.kind === 'pending') {
-                    <p class="email-verify__description fd-ui-body-sm">{{ 'AUTH.VERIFY.PENDING' | translate }}</p>
-                } @else if (verification.kind === 'success') {
-                    <p class="email-verify__description fd-ui-body-sm">
-                        {{ (isBackupEmail() ? 'USER_MANAGE.BACKUP_EMAIL_VERIFIED' : 'AUTH.VERIFY.SUCCESS') | translate }}
-                    </p>
-                } @else if (verification.kind === 'cancelled') {
-                    <p class="email-verify__description fd-ui-body-sm">{{ 'AUTH.TELEGRAM_DIARY.CANCELLED' | translate }}</p>
-                } @else {
-                    <p class="email-verify__description fd-ui-body-sm">{{ verification.errorKey | translate }}</p>
-                }
-            </div>
-
-            <div class="email-verify__actions">
+@let heading = 'AUTH.VERIFY.TITLE' | translate;
+<section class="email-verify" [attr.aria-label]="heading">
+    <fd-ui-card appearance="entry" class="email-verify__card">
+        <fd-auth-banner [heading]="heading" [page]="true" />
+        <div class="email-verify__body fd-stack fd-gap-md" [attr.aria-busy]="isBusy()">
+            @if (transferTicket(); as ticket) {
+                <fd-telegram-diary-transfer
+                    [ticket]="ticket"
+                    (keepSeparate)="onKeepDiariesSeparate()"
+                    (useAnotherEmail)="onUseAnotherEmailAsync()"
+                />
+            } @else {
+                <p class="email-verify__hint fd-ui-body-sm" role="status">{{ messageKey() | translate }}</p>
                 @if (state() === 'success') {
-                    <fd-ui-button type="button" variant="primary" [fullWidth]="true" (click)="onContinue()">
-                        {{ 'AUTH.VERIFY.CONTINUE' | translate }}
-                    </fd-ui-button>
-                } @else if (state() === 'cancelled') {
-                    <fd-ui-button type="button" [fullWidth]="true" (click)="onBackToLogin()">
-                        {{ 'AUTH.VERIFY.BACK_TO_LOGIN' | translate }}
-                    </fd-ui-button>
-                } @else if (state() === 'error') {
                     <fd-ui-button
                         type="button"
-                        variant="secondary"
-                        fill="outline"
+                        appearance="brand-action"
+                        size="lg"
+                        variant="primary"
                         [fullWidth]="true"
-                        [loading]="isBusy()"
+                        (click)="onContinue()"
+                    >
+                        {{ 'AUTH.VERIFY.CONTINUE' | translate }}
+                    </fd-ui-button>
+                }
+                @if (state() === 'error') {
+                    <fd-ui-button
+                        type="button"
+                        appearance="brand-action"
+                        size="lg"
+                        variant="primary"
+                        [fullWidth]="true"
                         (click)="onRetry()"
                     >
                         {{ 'AUTH.VERIFY.RETRY' | translate }}
                     </fd-ui-button>
                 }
-                @if (state() === 'error' || state() === 'invalid') {
-                    <fd-ui-button type="button" variant="primary" [fullWidth]="true" (click)="onRequestNewLink()">
-                        {{ (isBackupEmail() ? 'AUTH.VERIFY.BACK_TO_LOGIN' : 'AUTH.VERIFY.REQUEST_NEW_LINK') | translate }}
+                @if (canRequestLink()) {
+                    <fd-ui-button
+                        type="button"
+                        size="lg"
+                        [appearance]="state() === 'invalid' ? 'brand-action' : 'default'"
+                        [variant]="state() === 'invalid' ? 'primary' : 'secondary'"
+                        [fill]="state() === 'invalid' ? 'solid' : 'outline'"
+                        [fullWidth]="true"
+                        (click)="onRequestNewLink()"
+                    >
+                        {{ 'AUTH.VERIFY.REQUEST_NEW_LINK' | translate }}
                     </fd-ui-button>
-                    @if (!isBackupEmail()) {
-                        <fd-ui-button type="button" variant="secondary" fill="outline" [fullWidth]="true" (click)="onBackToLogin()">
-                            {{ 'AUTH.VERIFY.BACK_TO_LOGIN' | translate }}
-                        </fd-ui-button>
-                    }
                 }
-            </div>
-        }
+                @if (showLogin()) {
+                    <fd-ui-button
+                        type="button"
+                        variant="secondary"
+                        [fill]="canRequestLink() ? 'text' : 'outline'"
+                        [fullWidth]="true"
+                        (click)="onBackToLogin()"
+                    >
+                        {{ 'AUTH.VERIFY.BACK_TO_LOGIN' | translate }}
+                    </fd-ui-button>
+                }
+            }
+        </div>
     </fd-ui-card>
 </section>

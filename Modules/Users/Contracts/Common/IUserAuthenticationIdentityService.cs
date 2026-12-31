@@ -53,6 +53,7 @@ public interface IUserAuthenticationIdentityService {
         DateTime expiresAtUtc,
         DateTime issuedAtUtc,
         TimeSpan resendCooldown,
+        Func<string, CancellationToken, Task<bool>> tryReserveDeliveryAsync,
         CancellationToken cancellationToken = default);
 
     Task<Result<bool>> VerifyEmailAsync(
@@ -94,5 +95,6 @@ public interface IUserAuthenticationIdentityService {
         DateTime expiresAtUtc,
         DateTime issuedAtUtc,
         TimeSpan resendCooldown,
+        Func<string, CancellationToken, Task<bool>> tryReserveDeliveryAsync,
         CancellationToken cancellationToken = default);
 }

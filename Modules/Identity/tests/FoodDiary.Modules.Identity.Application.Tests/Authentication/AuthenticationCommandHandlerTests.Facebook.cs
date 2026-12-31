@@ -163,6 +163,7 @@ public sealed partial class AuthenticationCommandHandlerTests {
         Assert.Equal(new AuthenticationModel("access", "refresh", principal.User, session), result);
         await login.Tokens.Received(1).IssueFromPrincipalAsync(principal, ct, FacebookBrowser, rememberMe);
         if (verifyEmail) {
+            await login.Limiter.Received(1).TryAcquireAsync("owner@example.test", AuthEmailPurpose.EmailVerification, ct);
             Assert.False(string.IsNullOrWhiteSpace(login.VerificationToken));
             await login.Email.Received(1).SendEmailVerificationAsync(
                 new EmailVerificationMessage("owner@example.test", user.Id.Value.ToString("D"), login.VerificationToken, "ru"), ct);
@@ -217,6 +218,7 @@ public sealed partial class AuthenticationCommandHandlerTests {
         public IUserAuthenticationIdentityService Users { get; } = Substitute.For<IUserAuthenticationIdentityService>();
         public IPasswordHasher Hasher { get; } = Substitute.For<IPasswordHasher>();
         public IEmailSender Email { get; } = Substitute.For<IEmailSender>();
+        public IAuthEmailSendLimiter Limiter { get; } = EmailLimiter();
         public IAuthenticationTokenService Tokens { get; } = Substitute.For<IAuthenticationTokenService>();
         public DateTime Now => _clock.GetUtcNow().UtcDateTime;
         public FacebookLoginCommandHandler Handler { get; }
@@ -225,7 +227,7 @@ public sealed partial class AuthenticationCommandHandlerTests {
         public FacebookLoginFixture() {
             Provider.IsEnabled.Returns(returnThis: true);
             Hasher.Hash(Arg.Do<string>(token => VerificationToken = token)).Returns("verification-hash");
-            Handler = new FacebookLoginCommandHandler(Provider, Users, Hasher, Email, _clock, Tokens);
+            Handler = new FacebookLoginCommandHandler(Provider, Users, Hasher, Email, _clock, Tokens, Limiter);
         }
 
         public void AssertNoSessionOrEmail() {

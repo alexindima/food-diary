@@ -18,7 +18,8 @@ public sealed class FacebookLoginCommandHandler(
     IPasswordHasher passwordHasher,
     IEmailSender emailSender,
     TimeProvider clock,
-    IAuthenticationTokenService tokens)
+    IAuthenticationTokenService tokens,
+    IAuthEmailSendLimiter limiter)
     : ICommandHandler<FacebookLoginCommand, Result<AuthenticationModel>> {
     public async Task<Result<AuthenticationModel>> Handle(FacebookLoginCommand command, CancellationToken cancellationToken) {
         if (!provider.IsEnabled) {
@@ -46,7 +47,8 @@ public sealed class FacebookLoginCommandHandler(
         UserAuthenticationPrincipalModel principal = result.Value;
         IssuedAuthenticationTokens issued = await tokens.IssueFromPrincipalAsync(
             principal, cancellationToken, command.ClientContext, command.RememberMe);
-        if (principal.EmailVerificationDelivery is { } delivery) {
+        if (principal.EmailVerificationDelivery is { } delivery &&
+            await limiter.TryAcquireAsync(delivery.Email, AuthEmailPurpose.EmailVerification, cancellationToken)) {
             var message = new EmailVerificationMessage(delivery.Email, delivery.UserId.ToString("D"), emailToken, delivery.Language);
             await emailSender.SendEmailVerificationAsync(message, cancellationToken);
         }

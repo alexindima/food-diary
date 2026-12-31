@@ -1,33 +1,37 @@
-<section class="telegram-auth">
-    <fd-ui-card class="telegram-auth__card">
-        <div class="fd-stack fd-gap-md">
-            <header class="fd-stack fd-gap-xs">
-                <p class="telegram-auth__brand">Food Diary</p>
-                <h1>{{ 'AUTH.TELEGRAM.TITLE' | translate }}</h1>
-                <p>{{ 'AUTH.TELEGRAM.SUBTITLE' | translate }}</p>
-            </header>
+@let heading = 'AUTH.TELEGRAM.TITLE' | translate;
+<section class="telegram-auth" [attr.aria-label]="heading">
+    <fd-ui-card class="telegram-auth__card" appearance="entry">
+        <fd-auth-banner [heading]="heading" [page]="true" />
+        <div class="telegram-auth__body fd-stack fd-gap-md">
             @if (facade.errorKey(); as error) {
-                <p role="alert">{{ error | translate }}</p>
+                <p role="alert" class="telegram-auth__error fd-ui-body-sm">{{ error | translate }}</p>
             }
             @if (facade.configurationStatus(); as status) {
-                <p role="status">{{ status | translate }}</p>
+                <p role="status" class="telegram-auth__hint fd-ui-body-sm">{{ status | translate }}</p>
                 <fd-ui-button [fullWidth]="true" (click)="openOtherSignIn()">{{ 'AUTH.TELEGRAM.OTHER_METHODS' | translate }}</fd-ui-button>
             } @else if (!ready() || facade.busy()) {
-                <p role="status">{{ 'COMMON.LOADING' | translate }}</p>
+                <p role="status" class="telegram-auth__hint fd-ui-body-sm">{{ 'COMMON.LOADING' | translate }}</p>
             } @else if (!facade.configuration()?.loginEnabled) {
-                <p>{{ 'AUTH.TELEGRAM.UNAVAILABLE' | translate }}</p>
+                <p class="telegram-auth__hint fd-ui-body-sm">{{ 'AUTH.TELEGRAM.UNAVAILABLE' | translate }}</p>
                 <fd-ui-button [fullWidth]="true" (click)="openOtherSignIn()">{{ 'AUTH.TELEGRAM.OTHER_METHODS' | translate }}</fd-ui-button>
             } @else if (showExistingLogin()) {
-                <fd-ui-button variant="ghost" (click)="backToChoice()">{{ 'AUTH.TELEGRAM.BACK_TO_CHOICE' | translate }}</fd-ui-button>
-                <p>{{ 'AUTH.TELEGRAM.EXISTING_HINT' | translate }}</p>
-                <fd-auth [inlineSignIn]="true" [initialReturnUrl]="returnUrl()" [hideTelegram]="true" />
+                <p class="telegram-auth__hint fd-ui-body-sm">{{ 'AUTH.TELEGRAM.EXISTING_HINT' | translate }}</p>
+                <fd-auth [inlineSignIn]="true" [existingAccountSignIn]="true" [initialReturnUrl]="destination()" [hideTelegram]="true" />
+                <fd-ui-button variant="secondary" fill="text" [fullWidth]="true" (click)="backToChoice()">
+                    {{ 'AUTH.TELEGRAM.BACK_TO_CHOICE' | translate }}
+                </fd-ui-button>
             } @else if (facade.intent(); as intent) {
                 @if (intent.nextAction === 'login') {
-                    <fd-ui-button [fullWidth]="true" (click)="complete('login')">{{ 'AUTH.TELEGRAM.SIGN_IN' | translate }}</fd-ui-button>
+                    <p class="telegram-auth__hint fd-ui-body-sm">{{ 'AUTH.TELEGRAM.SUBTITLE' | translate }}</p>
+                    <fd-ui-button appearance="brand-action" size="lg" [fullWidth]="true" (click)="complete('login')">{{
+                        'AUTH.TELEGRAM.SIGN_IN' | translate
+                    }}</fd-ui-button>
                 } @else if (auth.isAuthenticated()) {
-                    <p>{{ 'AUTH.TELEGRAM.LINK_CONFIRM' | translate }}</p>
-                    <strong>{{ targetAccount() ?? ('AUTH.TELEGRAM.CURRENT_ACCOUNT' | translate) }}</strong>
+                    <p class="telegram-auth__hint fd-ui-body-sm">{{ 'AUTH.TELEGRAM.LINK_CONFIRM' | translate }}</p>
+                    <strong class="telegram-auth__account">{{ targetAccount() ?? ('AUTH.TELEGRAM.CURRENT_ACCOUNT' | translate) }}</strong>
                     <fd-ui-button
+                        appearance="brand-action"
+                        size="lg"
                         [fullWidth]="true"
                         [disabled]="!canLink()"
                         [disabledReason]="!canLink() ? ('COMMON.LOADING' | translate) : null"
@@ -35,13 +39,20 @@
                         >{{ 'AUTH.TELEGRAM.LINK' | translate }}</fd-ui-button
                     >
                 } @else if (intent.nextAction === 'link') {
-                    <fd-ui-button [fullWidth]="true" (click)="chooseExisting()">{{ 'AUTH.TELEGRAM.EXISTING' | translate }}</fd-ui-button>
+                    <p class="telegram-auth__hint fd-ui-body-sm">{{ 'AUTH.TELEGRAM.EXISTING_HINT' | translate }}</p>
+                    <fd-ui-button appearance="brand-action" size="lg" [fullWidth]="true" (click)="chooseExisting()">{{
+                        'AUTH.TELEGRAM.EXISTING' | translate
+                    }}</fd-ui-button>
                 } @else {
-                    <p>{{ 'AUTH.TELEGRAM.NEW_HINT' | translate }}</p>
-                    <fd-ui-button [fullWidth]="true" (click)="chooseExisting()">{{ 'AUTH.TELEGRAM.EXISTING' | translate }}</fd-ui-button>
+                    <fd-ui-button variant="secondary" fill="outline" [fullWidth]="true" (click)="chooseExisting()">{{
+                        'AUTH.TELEGRAM.EXISTING' | translate
+                    }}</fd-ui-button>
                     @if (facade.configuration()?.registrationEnabled) {
+                        <div class="telegram-auth__divider fd-row fd-gap-sm">{{ 'AUTH.ENTRY.OR' | translate }}</div>
+                        <p class="telegram-auth__hint fd-ui-body-sm">{{ 'AUTH.TELEGRAM.NEW_HINT' | translate }}</p>
                         <form method="post" class="fd-stack fd-gap-md" [formRoot]="registrationForm" (submit)="complete('register')">
                             <fd-ui-input
+                                appearance="auth"
                                 [value]="timeZoneSearch()"
                                 [label]="'AUTH.TELEGRAM.TIME_ZONE_SEARCH' | translate"
                                 (valueChange)="timeZoneSearch.set($event?.toString() ?? '')"
@@ -51,16 +62,26 @@
                                 [options]="filteredTimeZoneOptions()"
                                 [label]="'AUTH.TELEGRAM.TIME_ZONE' | translate"
                             />
-                            <p class="fd-ui-caption">{{ 'AUTH.TELEGRAM.TIME_ZONE_HINT' | translate }}</p>
-                            <fd-ui-button type="submit" variant="secondary" [fullWidth]="true">{{
+                            <p class="telegram-auth__hint fd-ui-caption">{{ 'AUTH.TELEGRAM.TIME_ZONE_HINT' | translate }}</p>
+                            <fd-ui-button type="submit" appearance="brand-action" size="lg" [fullWidth]="true">{{
                                 'AUTH.TELEGRAM.CREATE' | translate
                             }}</fd-ui-button>
                         </form>
                     }
                 }
-                <fd-ui-button variant="ghost" (click)="restart()">{{ 'AUTH.TELEGRAM.START_OVER' | translate }}</fd-ui-button>
+                <fd-ui-button variant="secondary" fill="text" [fullWidth]="true" (click)="restart()">{{
+                    'AUTH.TELEGRAM.START_OVER' | translate
+                }}</fd-ui-button>
             } @else {
-                <fd-ui-button [fullWidth]="true" (click)="begin()">{{ 'AUTH.TELEGRAM.CONTINUE' | translate }}</fd-ui-button>
+                <p class="telegram-auth__hint fd-ui-body-sm">{{ 'AUTH.TELEGRAM.SUBTITLE' | translate }}</p>
+                <fd-ui-button appearance="brand-action" size="lg" [fullWidth]="true" (click)="begin()">{{
+                    'AUTH.TELEGRAM.CONTINUE' | translate
+                }}</fd-ui-button>
+                @if (!auth.isAuthenticated()) {
+                    <fd-ui-button variant="secondary" fill="text" [fullWidth]="true" (click)="openOtherSignIn()">{{
+                        'AUTH.TELEGRAM.OTHER_METHODS' | translate
+                    }}</fd-ui-button>
+                }
             }
         </div>
     </fd-ui-card>

@@ -22,6 +22,7 @@ public sealed class TelegramBackupEmailServiceTests {
     private readonly IUserAuthenticationIdentityService _identities = Substitute.For<IUserAuthenticationIdentityService>();
     private readonly IUserTelegramAccountService _accounts = Substitute.For<IUserTelegramAccountService>();
     private readonly ITelegramLoginTicketStore _tickets = Substitute.For<ITelegramLoginTicketStore>();
+    private readonly IAuthEmailSendLimiter _limiter = Substitute.For<IAuthEmailSendLimiter>();
     private readonly IEmailSender _mail = Substitute.For<IEmailSender>();
 
     [Theory]
@@ -32,6 +33,7 @@ public sealed class TelegramBackupEmailServiceTests {
         Result result = await Create().RequestAsync(Guid.NewGuid(), email, "proof", CancellationToken.None);
         Assert.Equal("Validation.Invalid", result.Error.Code);
         Assert.Empty(_validator.ReceivedCalls());
+        Assert.Empty(_limiter.ReceivedCalls());
         Assert.Empty(_mail.ReceivedCalls());
     }
 
@@ -67,6 +69,7 @@ public sealed class TelegramBackupEmailServiceTests {
             "backup@example.com", "proof", CancellationToken.None);
 
         Assert.True(result.IsFailure);
+        Assert.Empty(_limiter.ReceivedCalls());
         Assert.Empty(_tickets.ReceivedCalls());
         Assert.Empty(_mail.ReceivedCalls());
     }
@@ -89,9 +92,13 @@ public sealed class TelegramBackupEmailServiceTests {
         Assert.Empty(_tickets.ReceivedCalls());
     }
 
-    [Fact]
-    public async Task Request_SendsBoundProofWithoutAssigningEmail() {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Request_SendsBoundProofWithoutAssigningEmailOnlyWhenAdmitted(bool admitted) {
         var user = User.CreateTelegram(123, "hash");
+        using var cancellation = new CancellationTokenSource();
+        _limiter.TryAcquireAsync("backup@example.com", AuthEmailPurpose.TelegramBackup, cancellation.Token).Returns(returnThis: admitted);
         _validator.ValidateInitData("proof").Returns(Result.Success(new TelegramInitData(123, Username: null,
             FirstName: null, LastName: null, PhotoUrl: null, "ru", Now, ReplayIdentity: "proof", ExpiresAtUtc: Now.AddDays(1))));
         _identities.AuthenticateTelegramAsync(123, Now, Arg.Any<CancellationToken>())
@@ -99,12 +106,18 @@ public sealed class TelegramBackupEmailServiceTests {
         _replay.TryConsumeAsync("proof", Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>()).Returns(returnThis: true);
         _tickets.CreateAsync("telegram-backup-email", user.Id.Value.ToString("D"), Arg.Any<string>(), Now.AddMinutes(15), Arg.Any<CancellationToken>()).Returns("ticket");
 
-        Result result = await Create().RequestAsync(user.Id.Value, "Backup@example.com", "proof", CancellationToken.None);
+        Result result = await Create().RequestAsync(user.Id.Value, "Backup@example.com", "proof", cancellation.Token);
 
         Assert.True(result.IsSuccess);
+        await _limiter.Received(1).TryAcquireAsync("backup@example.com", AuthEmailPurpose.TelegramBackup, cancellation.Token);
+        Assert.Empty(_accounts.ReceivedCalls());
+        if (!admitted) {
+            Assert.Empty(_tickets.ReceivedCalls());
+            Assert.Empty(_mail.ReceivedCalls());
+            return;
+        }
         await _mail.Received(1).SendEmailVerificationAsync(Arg.Is<EmailVerificationMessage>(message =>
             message.Token == "telegram-backup.ticket" && message.UserId == user.Id.Value.ToString("D")), Arg.Any<CancellationToken>());
-        await _accounts.DidNotReceive().AddVerifiedEmailAsync(Arg.Any<UserId>(), Arg.Any<string>(), Arg.Any<long>(), Arg.Any<CancellationToken>());
     }
 
     [Theory]
@@ -146,7 +159,7 @@ public sealed class TelegramBackupEmailServiceTests {
         await _identities.DidNotReceive().VerifyEmailAsync(Arg.Any<UserId>(), Arg.Any<string>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>());
     }
 
-    private TelegramBackupEmailService Create() => new(_validator, _replay, _identities, _accounts, _tickets, _mail, new Clock());
+    private TelegramBackupEmailService Create() => new(_validator, _replay, _identities, _accounts, _tickets, _limiter, _mail, new Clock());
     [ExcludeFromCodeCoverage]
     private sealed class Clock : TimeProvider {
         public override DateTimeOffset GetUtcNow() => new(Now);

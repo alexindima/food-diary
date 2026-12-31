@@ -570,6 +570,8 @@
             "SIGN_IN": "Sign in with an email code",
             "SIGN_UP": "Sign up with an email code",
             "HINT": "We’ll email you a code. If you’re new, we’ll create your account when you confirm your email.",
+            "EXISTING_HINT": "Enter the email you use for your diary. We’ll only send a code for an existing account.",
+            "EXISTING_SENT": "If this email belongs to an account, enter the six-digit code we sent you.",
             "SEND": "Send code",
             "ENTER": "Enter email code",
             "SENT": "Check {{email}} for your code. It’s valid for 10 minutes.",
@@ -584,7 +586,7 @@
             "BACK": "Other ways to sign in",
             "EXPIRED": "This code has expired. Request a new one.",
             "HELP": "Didn’t get the email?",
-            "TIPS": "Check the address and your spam folder. If the email is missing, request another code."
+            "TIPS": "Check the address and your spam folder. You can request another code after a minute. We send up to 5 codes per hour to each address."
         },
         "PASSKEY": {
             "SIGN_IN": "Sign in with a passkey",
@@ -764,6 +766,9 @@
             "CONFIRM_PASSWORD": "Confirm new password",
             "CONFIRM_PASSWORD_PLACEHOLDER": "Repeat the new password",
             "SAVE": "Save new password",
+            "SAVED": "Password saved",
+            "HOME_UNAVAILABLE": "We couldn’t open your diary. Please try again.",
+            "OPEN_DIARY": "Open diary",
             "INVALID": "The reset link is invalid or expired.",
             "ERROR_GENERIC": "We couldn't reset the password. Please try again.",
             "BACK_TO_LOGIN": "Back to login",

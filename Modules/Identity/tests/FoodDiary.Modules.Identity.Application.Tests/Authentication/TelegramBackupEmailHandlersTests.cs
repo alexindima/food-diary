@@ -66,6 +66,7 @@ public sealed class TelegramBackupEmailHandlersTests {
 
     private readonly ITelegramOidcProvider _provider = Substitute.For<ITelegramOidcProvider>();
     private readonly ITelegramLoginTicketStore _tickets = Substitute.For<ITelegramLoginTicketStore>();
+    private readonly IAuthEmailSendLimiter _limiter = Substitute.For<IAuthEmailSendLimiter>();
     private readonly IUserAuthenticationIdentityService _identities = Substitute.For<IUserAuthenticationIdentityService>();
     private readonly IEmailSender _mail = Substitute.For<IEmailSender>();
     private readonly User _user = User.CreateTelegram(123, "hash");
@@ -87,12 +88,22 @@ public sealed class TelegramBackupEmailHandlersTests {
             .Returns(call => _stored.Remove((call.ArgAt<string>(1), call.ArgAt<string>(2)), out string? value) ? value : null);
     }
 
-    [Fact]
-    public async Task Complete_SendsOnlyBoundEmailAndConsumesAttemptOnce() {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Complete_ConsumesAttemptOnceAndSendsOnlyWhenAdmitted(bool admitted) {
         ISender service = Create();
+        _limiter.TryAcquireAsync("backup@example.com", AuthEmailPurpose.TelegramBackup, Arg.Any<CancellationToken>()).Returns(returnThis: admitted);
         Assert.True((await service.Send(new StartTelegramBackupEmailCommand(_user.Id.Value, "Backup@example.com", _browser), CancellationToken.None)).IsSuccess);
+        Assert.Empty(_limiter.ReceivedCalls());
         Assert.True((await service.Send(new CompleteTelegramBackupEmailCommand(_user.Id.Value, "code", "state", _browser), CancellationToken.None)).IsSuccess);
         Assert.True((await service.Send(new CompleteTelegramBackupEmailCommand(_user.Id.Value, "code", "state", _browser), CancellationToken.None)).IsFailure);
+        await _limiter.Received(1).TryAcquireAsync("backup@example.com", AuthEmailPurpose.TelegramBackup, Arg.Any<CancellationToken>());
+        if (!admitted) {
+            Assert.Empty(_stored);
+            Assert.Empty(_mail.ReceivedCalls());
+            return;
+        }
         await _mail.Received(1).SendEmailVerificationAsync(Arg.Is<EmailVerificationMessage>(m => m.ToEmail == "backup@example.com"), Arg.Any<CancellationToken>());
     }
 
@@ -113,6 +124,7 @@ public sealed class TelegramBackupEmailHandlersTests {
         }
         Result result = await service.Send(new CompleteTelegramBackupEmailCommand(string.Equals(scenario, "account", StringComparison.Ordinal) ? Guid.NewGuid() : _user.Id.Value, "code", "state", string.Equals(scenario, "browser", StringComparison.Ordinal) ? new string('x', 43) : _browser), CancellationToken.None);
         Assert.True(result.IsFailure);
+        Assert.Empty(_limiter.ReceivedCalls());
         await _mail.DidNotReceive().SendEmailVerificationAsync(Arg.Any<EmailVerificationMessage>(), Arg.Any<CancellationToken>());
     }
 
@@ -125,7 +137,7 @@ public sealed class TelegramBackupEmailHandlersTests {
 
     private ISender Create() {
         var backup = new TelegramBackupEmailService(Substitute.For<ITelegramAuthValidator>(), Substitute.For<ITelegramAssertionReplayGuard>(),
-            _identities, Substitute.For<IUserTelegramAccountService>(), _tickets, _mail, TimeProvider.System);
+            _identities, Substitute.For<IUserTelegramAccountService>(), _tickets, _limiter, _mail, TimeProvider.System);
         return RequestTestSender.Create(
             new StartTelegramBackupEmailCommandHandler(_provider, _tickets, _identities, TimeProvider.System),
             new CompleteTelegramBackupEmailCommandHandler(_provider, _tickets, backup));

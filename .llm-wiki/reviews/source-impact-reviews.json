@@ -89,8 +89,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "da3dabc73b90a46f7004ce8cea05e13a703da7a4cdc7e944fb6aee53a4679548",
-          "reviewReason": "Planned meal and product responses add the optional canRemoveFromPlan flag. The SDK, API snapshot and guarded diary navigation agree. The server exposes its HTTP Date for repeat undo. No request or endpoint changed."
+          "sha256": "0df54c6cad2b8a97c753fcab924ff40361fbd03c573aff75d8c14476d3eb6001",
+          "reviewReason": "Verified both generated email-code SDK requests include optional existingAccountOnly. AuthService omits it for general web sign-in and sends it on recovery and Telegram linking. The SDK ownership, generation commands, provider flow and public route map described by this page are unchanged."
         },
         {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
@@ -98,10 +98,10 @@
           "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
         }
       ],
-      "reason": "Planned meal and product responses add the optional canRemoveFromPlan flag. The SDK, API snapshot and guarded diary navigation agree. The server exposes its HTTP Date for repeat undo. No request or endpoint changed.",
+      "reason": "Verified both generated email-code SDK requests include optional existingAccountOnly. AuthService omits it for general web sign-in and sends it on recovery and Telegram linking. The SDK ownership, generation commands, provider flow and public route map described by this page are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "reviewedAtUtc": "2026-12-30T23:38:05.3838235Z"
+      "gitHead": "c7113cf01f7eec6e882e9bd3cb4654ced490aa4d",
+      "reviewedAtUtc": "2026-12-31T10:24:16.9669555Z"
     },
     {
       "pageId": "module.mail-services",
@@ -418,7 +418,7 @@
       "reason": "Regenerated the combined indexes for the meal diary changes and the controller split. Reviewed both endpoints and the combined quality entries. Only the input count and fingerprint changed in topology. No change to the published runtime or indexing procedure.",
       "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
       "gitHead": "c60569c0d60b6afb5e313af556482d935b16b591",
-      "reviewedAtUtc": "2026-12-31T00:38:45.9028920Z"
+      "reviewedAtUtc": "2026-12-31T00:38:45.902892Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -612,19 +612,19 @@
         },
         {
           "path": "docs/backend/BACKEND_API_CONTRACT_GOVERNANCE.md",
-          "sha256": "b915c736325ab24753b85deab7925384722dafa3f07d846b8885ca0daae8b620",
-          "reviewReason": "Checked the repeat-day endpoint against its optional operation key and committed receipt. Undo uses the owner-bound token with no response replay. Documenting those existing actions leaves the coordinated meal deletion revision acceptance, routes and snapshots unchanged."
+          "sha256": "f5d72edf3ccc0957afa2a87f21de5766a6fbce776bf06491498bc7e28786e590",
+          "reviewReason": "Compared the updated full OpenAPI snapshot, user SDK and API governance notes. Both request schemas add optional existingAccountOnly. Authentication still uses the same routes, public responses and separate explicit linking. Rate limits reserve delivery before new mail and the compatibility workflow continues to cover these behavioral restrictions."
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "f822cf33e40c480aaf224b7cc6267c5688a5ee9ded852a1acac799b8dbcce62d",
-          "reviewReason": "Combined the approved expectedRevision requirement with the additive cooked weight and incomplete nutrition response fields. Verified the original API baseline. The local diary adds the optional canRemoveFromPlan flag on planned meals and products. It adds no accepted break. Compare the local follow-up against the published API after its coordinated release."
+          "sha256": "944df6783f6033ca65debde8d5677ab52b291145d4803394a0bc8d71f0dffd88",
+          "reviewReason": "Compared the updated full OpenAPI snapshot, user SDK and API governance notes. Both request schemas add optional existingAccountOnly. Authentication still uses the same routes, public responses and separate explicit linking. Rate limits reserve delivery before new mail and the compatibility workflow continues to cover these behavioral restrictions."
         }
       ],
-      "reason": "Combined the approved expectedRevision requirement with the additive cooked weight and incomplete nutrition response fields. Verified the original API baseline. The local diary adds the optional canRemoveFromPlan flag on planned meals and products. It adds no accepted break. Compare the local follow-up against the published API after its coordinated release.",
-      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "gitHead": "c60569c0d60b6afb5e313af556482d935b16b591",
-      "reviewedAtUtc": "2026-12-31T00:43:28.0109434Z"
+      "reason": "Compared the updated full OpenAPI snapshot, user SDK and API governance notes. Both request schemas add optional existingAccountOnly. Authentication still uses the same routes, public responses and separate explicit linking. Rate limits reserve delivery before new mail and the compatibility workflow continues to cover these behavioral restrictions.",
+      "baseRef": "HEAD",
+      "gitHead": "c7113cf01f7eec6e882e9bd3cb4654ced490aa4d",
+      "reviewedAtUtc": "2026-12-31T10:24:18.8438282Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -1639,7 +1639,7 @@
       "reason": "Checked the graph writer retry against fresh Git snapshots, single-field MCP navigation, Angular style ranking and scoped plan cache validity. Updated the graph, planning and developer workflow instructions. Index ownership, selection rules for unrelated checks and final publication validation remain intact.",
       "baseRef": "ff901a9164",
       "gitHead": "088c5b592efdc18987dd7b541c85349de5e59eb8",
-      "reviewedAtUtc": "2026-12-29T15:17:18.8875550Z"
+      "reviewedAtUtc": "2026-12-29T15:17:18.887555Z"
     },
     {
       "pageId": "workflow-release-readiness",

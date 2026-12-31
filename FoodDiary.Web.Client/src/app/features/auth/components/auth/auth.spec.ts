@@ -68,7 +68,7 @@ type AuthFixtureOptions = {
     location?: Pick<Location, 'origin' | 'assign'>;
     passkeys?: Partial<PasskeyBrowserService>;
     facebook?: Partial<FacebookAuthorizationService>;
-    google?: Partial<Pick<AuthGoogleManager, 'ready' | 'busy' | 'usesAuthorizationCode'>>;
+    google?: Partial<Pick<AuthGoogleManager, 'ready' | 'busy' | 'preparing' | 'usesAuthorizationCode'>>;
 };
 
 function createAuthFlowSpy(): AuthComponentTestContext['authFlowFacadeSpy'] {
@@ -121,6 +121,7 @@ function createComponent(
     const startGoogle = vi.fn<AuthGoogleManager['start']>();
     const googleManagerSpy = {
         ready: signal(false),
+        preparing: signal(false),
         busy: signal(false),
         usesAuthorizationCode: signal(false),
         ...google,
@@ -177,6 +178,7 @@ function createComponent(
 
 beforeEach(() => {
     TestBed.resetTestingModule();
+    sessionStorage.removeItem('fd.auth.pendingEmail');
 });
 
 function loginInput(element: HTMLElement, type: 'email' | 'password'): HTMLInputElement {
@@ -378,6 +380,25 @@ describe('Google entry button', () => {
         expect(startGoogle).toHaveBeenCalledOnce();
         expect(authFlowFacadeSpy.loginWithGoogle).not.toHaveBeenCalled();
         expect(authFlowFacadeSpy.requestEmailLoginCode).not.toHaveBeenCalled();
+    });
+});
+
+describe('Google provider availability', () => {
+    it('keeps email and password usable while only Google is loading', () => {
+        const preparing = signal(true);
+        const { fixture, startGoogle } = createComponent('login', {}, { google: { ready: signal(true), preparing } });
+        const host = fixture.nativeElement as HTMLElement;
+        const google = action(host, 'google-login');
+        expect(google.disabled).toBe(true);
+        google.click();
+        expect(startGoogle).not.toHaveBeenCalled();
+        expect(action(host, 'email-code-entry').disabled).toBe(false);
+        expect(action(host, 'password-entry').disabled).toBe(false);
+        preparing.set(false);
+        fixture.detectChanges();
+        expect(google.disabled).toBe(false);
+        google.click();
+        expect(startGoogle).toHaveBeenCalledOnce();
     });
 
     it('prevents competing actions during the Google prompt, releases them on failure and allows retry', () => {
@@ -1209,7 +1230,21 @@ describe('Sign-in with an email code', () => {
         expect(host.querySelector('fd-auth-address')?.textContent).toContain(address);
     });
 
-    it.each(['', 'invalid'])('rejects an invalid address "%s" before sending a code or opening password sign-in', async email => {
+    it('opens password and recovery for an empty address without submitting or showing a required error', async () => {
+        const { fixture, authFlowFacadeSpy } = createComponent();
+        const host = fixture.nativeElement as HTMLElement;
+        action(host, 'password-entry').click();
+        await fixture.whenStable();
+        expect(loginInput(host, 'email').value).toBe('');
+        expect(loginInput(host, 'email').hidden).toBe(false);
+        expect(host.querySelector('#current-password')).toBeInstanceOf(HTMLInputElement);
+        authButton(host, 'button', 'AUTH.LOGIN.FORGOT_PASSWORD').click();
+        fixture.detectChanges();
+        expect(host.querySelector('fd-auth-password-reset-form input')).toBeInstanceOf(HTMLInputElement);
+        expect(authFlowFacadeSpy.requestEmailLoginCode).not.toHaveBeenCalled();
+    });
+
+    it.each(['invalid'])('rejects an invalid address "%s" before sending a code or opening password sign-in', async email => {
         const { fixture, authFlowFacadeSpy } = createComponent();
         const host = fixture.nativeElement as HTMLElement;
         enterAuthEmail(fixture, email);
@@ -1397,12 +1432,16 @@ describe('Email code recovery and availability', () => {
         fixture.detectChanges();
         expect(authFlowFacadeSpy.requestEmailLoginCode).toHaveBeenCalledExactlyOnceWith('user@example.test');
         expect(host.querySelector('#auth-email-code')).toBeInstanceOf(HTMLInputElement);
+        const pending = sessionStorage.getItem('fd.auth.pendingEmail');
+        expect(pending).not.toBeNull();
         action(host, 'password-entry').click();
         fixture.detectChanges();
+        expect(sessionStorage.getItem('fd.auth.pendingEmail')).toBeNull();
         expect(loginInput(host, 'email').value).toBe('user@example.test');
         action(host, 'email-code-entry').click();
         await fixture.whenStable();
         fixture.detectChanges();
+        expect(sessionStorage.getItem('fd.auth.pendingEmail')).toBe(pending);
         expect(host.querySelector('#auth-email-code')).toBeInstanceOf(HTMLInputElement);
         expect(authFlowFacadeSpy.requestEmailLoginCode).toHaveBeenCalledOnce();
         expect(authFlowFacadeSpy.loginWithEmailCode).not.toHaveBeenCalled();
@@ -1478,6 +1517,21 @@ describe('Email code availability', () => {
 });
 
 describe('AuthComponent recovery alternatives', () => {
+    it('uses the corrected address when going back and discards the previous password', () => {
+        const { component, fixture } = createPasswordComponent();
+        const host = fixture.nativeElement as HTMLElement;
+        const field = loginInput(host, 'password');
+        field.value = 'example-only';
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+        component['onPasswordResetOpen']();
+        fixture.detectChanges();
+        component['passwordResetModel'].set({ email: 'corrected@example.test' });
+        component['onPasswordResetClose']();
+        fixture.detectChanges();
+        expect(loginInput(host, 'email').value).toBe('corrected@example.test');
+        expect(loginInput(host, 'password').value).toBe('');
+    });
+
     it('requests a code for the confirmed reset address and clears the previous password', async () => {
         const { authFlowFacadeSpy, component, fixture } = createPasswordComponent();
         const host = fixture.nativeElement as HTMLElement;
@@ -1491,10 +1545,17 @@ describe('AuthComponent recovery alternatives', () => {
         authButton(host, 'button', 'AUTH.RESET.SIGN_IN_CODE').click();
         await fixture.whenStable();
         fixture.detectChanges();
-        expect(authFlowFacadeSpy.requestEmailLoginCode).toHaveBeenCalledExactlyOnceWith(email);
+        expect(authFlowFacadeSpy.requestEmailLoginCode).toHaveBeenCalledExactlyOnceWith(email, true);
         expect(component['loginModel']()).toEqual({ email, password: '' });
         expect(host.querySelector('fd-auth-code-input')).not.toBeNull();
         expect(component['showPasswordReset']()).toBe(false);
+        enterCode(host, '000321');
+        expect(authFlowFacadeSpy.loginWithEmailCode).toHaveBeenCalledExactlyOnceWith({
+            email,
+            code: '000321',
+            rememberMe: true,
+            existingAccountOnly: true,
+        });
     });
     it('keeps the resend deadline when editing the reset address', async () => {
         const { authFlowFacadeSpy, component, fixture } = createPasswordComponent();

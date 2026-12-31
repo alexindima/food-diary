@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
+using FoodDiary.Modules.Identity.Application.Abstractions.Authentication.Abstractions;
 using FoodDiary.Modules.Identity.Application.Authentication.Common;
 using FoodDiary.Modules.Identity.Contracts.Authentication.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
@@ -12,10 +13,12 @@ namespace FoodDiary.Modules.Identity.Application.Authentication.Commands.Request
 public sealed class RequestEmailLoginCodeCommandHandler(
     IUserAuthenticationIdentityService users,
     IEmailLoginCodeStore codes,
-    IEmailSender sender) : ICommandHandler<RequestEmailLoginCodeCommand, Result> {
+    IEmailSender sender,
+    IAuthEmailSendLimiter limiter) : ICommandHandler<RequestEmailLoginCodeCommand, Result> {
     public async Task<Result> Handle(RequestEmailLoginCodeCommand command, CancellationToken cancellationToken) {
         UserEmailLoginTargetModel? target = await users.GetEmailLoginTargetAsync(command.Email, cancellationToken);
-        if (target is null) {
+        if (target is null || (command.ExistingAccountOnly && target.UserId is null) ||
+            !await limiter.TryAcquireAsync(target.Email, AuthEmailPurpose.EmailLoginCode, cancellationToken)) {
             return Result.Success();
         }
 

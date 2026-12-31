@@ -10,6 +10,7 @@ public sealed record LoginWithEmailCodeCommand(
     string Code,
     AuthenticationClientContext ClientContext,
     bool RememberMe,
-    Guid? ExpectedUserId) : ICommand<Result<EmailLoginAttempt>>, IAtomicCommand {
+    Guid? ExpectedUserId,
+    bool ExistingAccountOnly = false) : ICommand<Result<EmailLoginAttempt>>, IAtomicCommand {
     public override string ToString() => nameof(LoginWithEmailCodeCommand);
 }

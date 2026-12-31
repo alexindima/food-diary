@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3694,
-    "symbols": 1195,
+    "typescriptFiles": 3696,
+    "symbols": 1196,
     "routes": 124,
     "features": 48,
-    "specs": 1141,
+    "specs": 1142,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
@@ -21,7 +21,7 @@
       "Facade": 114,
       "Other": 55,
       "Pipe": 8,
-      "Service": 246
+      "Service": 247
     }
   },
   "features": [
@@ -550,6 +550,7 @@
         "FacebookCallbackComponent",
         "MobileLoginComponent",
         "PasswordResetComponent",
+        "PendingEmailCodeService",
         "RequiredPasswordChangeComponent",
         "SignInPreferenceService",
         "TelegramAuthComponent",
@@ -592,6 +593,7 @@
         "FoodDiary.Web.Client/src/app/features/auth/dialogs/auth-dialog/auth-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/auth/guards/required-password-change.guard.spec.ts",
         "FoodDiary.Web.Client/src/app/features/auth/lib/email-verification-realtime.service.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/auth/lib/pending-email-code.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/auth/lib/sign-in-preference.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/auth/lib/telegram-auth.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/auth/lib/telegram-time-zone-options.spec.ts",
@@ -4722,7 +4724,7 @@
       "role": "Component",
       "selector": "fd-auth-email-code-form",
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-email-code-form/auth-email-code-form.ts",
-      "line": 57
+      "line": 55
     },
     {
       "name": "AuthLegalLinksComponent",
@@ -4792,7 +4794,7 @@
       "role": "Component",
       "selector": "fd-auth",
       "path": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.ts",
-      "line": 73
+      "line": 75
     },
     {
       "name": "TelegramEntryButtonComponent",
@@ -4816,6 +4818,13 @@
       "line": 14
     },
     {
+      "name": "PendingEmailCodeService",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/auth/lib/pending-email-code.service.ts",
+      "line": 32
+    },
+    {
       "name": "SignInPreferenceService",
       "role": "Service",
       "selector": null,
@@ -4827,7 +4836,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/auth/lib/telegram-auth.facade.ts",
-      "line": 18
+      "line": 23
     },
     {
       "name": "AdminConfirmationComponent",
@@ -4841,14 +4850,14 @@
       "role": "Component",
       "selector": "fd-email-verification-pending",
       "path": "FoodDiary.Web.Client/src/app/features/auth/pages/email-verification-pending/email-verification-pending.ts",
-      "line": 27
+      "line": 29
     },
     {
       "name": "EmailVerificationComponent",
       "role": "Component",
       "selector": "fd-email-verification",
       "path": "FoodDiary.Web.Client/src/app/features/auth/pages/email-verification/email-verification.ts",
-      "line": 30
+      "line": 31
     },
     {
       "name": "TelegramDiaryTransferComponent",
@@ -4876,7 +4885,7 @@
       "role": "Component",
       "selector": "fd-password-reset",
       "path": "FoodDiary.Web.Client/src/app/features/auth/pages/password-reset/password-reset.ts",
-      "line": 53
+      "line": 58
     },
     {
       "name": "RequiredPasswordChangeComponent",
@@ -4890,7 +4899,7 @@
       "role": "Component",
       "selector": "fd-telegram-auth",
       "path": "FoodDiary.Web.Client/src/app/features/auth/pages/telegram-auth/telegram-auth.ts",
-      "line": 50
+      "line": 53
     },
     {
       "name": "CyclesService",
@@ -9860,35 +9869,35 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/auth/auth.data.ts",
-      "line": 13
+      "line": 14
     },
     {
       "name": "RegisterRequest",
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/auth/auth.data.ts",
-      "line": 27
+      "line": 28
     },
     {
       "name": "RestoreAccountRequest",
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/auth/auth.data.ts",
-      "line": 41
+      "line": 42
     },
     {
       "name": "PasswordResetRequest",
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/auth/auth.data.ts",
-      "line": 51
+      "line": 52
     },
     {
       "name": "ConfirmPasswordResetRequest",
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/auth/auth.data.ts",
-      "line": 61
+      "line": 62
     },
     {
       "name": "BrowserSessionStateService",
@@ -11107,8 +11116,8 @@
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2313,
-      "russianProperties": 2313,
+      "englishProperties": 2318,
+      "russianProperties": 2318,
       "countsMatch": true
     },
     {

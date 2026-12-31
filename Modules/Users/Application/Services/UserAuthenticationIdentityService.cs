@@ -152,6 +152,7 @@ internal sealed partial class UserAuthenticationIdentityService(
         DateTime expiresAtUtc,
         DateTime issuedAtUtc,
         TimeSpan resendCooldown,
+        Func<string, CancellationToken, Task<bool>> tryReserveDeliveryAsync,
         CancellationToken cancellationToken = default) {
         User? user = await userLookupRepository
             .GetByEmailIncludingDeletedAsync(email, cancellationToken);
@@ -159,8 +160,9 @@ internal sealed partial class UserAuthenticationIdentityService(
             return new UserPasswordResetIssueModel(UserPasswordResetIssueStatus.NotEligible);
         }
 
-        if (user.PasswordResetSentAtUtc.HasValue &&
-            issuedAtUtc - user.PasswordResetSentAtUtc.Value < resendCooldown) {
+        // Reserve the actual recipient after eligibility checks, before replacing a usable link.
+        if ((user.PasswordResetSentAtUtc.HasValue && issuedAtUtc - user.PasswordResetSentAtUtc.Value < resendCooldown) ||
+            !await tryReserveDeliveryAsync(user.Email, cancellationToken)) {
             return new UserPasswordResetIssueModel(UserPasswordResetIssueStatus.Throttled);
         }
 
@@ -352,6 +354,7 @@ internal sealed partial class UserAuthenticationIdentityService(
         DateTime expiresAtUtc,
         DateTime issuedAtUtc,
         TimeSpan resendCooldown,
+        Func<string, CancellationToken, Task<bool>> tryReserveDeliveryAsync,
         CancellationToken cancellationToken = default) {
         Result<User> userResult = await GetAccessibleUserAsync(userId, cancellationToken);
         if (userResult.IsFailure) {
@@ -366,7 +369,8 @@ internal sealed partial class UserAuthenticationIdentityService(
             return Result.Success<UserEmailVerificationDeliveryModel?>(value: null);
         }
 
-        if (user.EmailConfirmationSentAtUtc.HasValue && issuedAtUtc - user.EmailConfirmationSentAtUtc.Value < resendCooldown) {
+        if ((user.EmailConfirmationSentAtUtc.HasValue && issuedAtUtc - user.EmailConfirmationSentAtUtc.Value < resendCooldown) ||
+            !await tryReserveDeliveryAsync(user.Email, cancellationToken)) {
             return Result.Failure<UserEmailVerificationDeliveryModel?>(
                 Errors.Validation.Invalid(
                     "EmailVerification",

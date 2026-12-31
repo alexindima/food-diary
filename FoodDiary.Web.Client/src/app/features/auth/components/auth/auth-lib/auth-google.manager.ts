@@ -42,6 +42,7 @@ export class AuthGoogleManager {
     private onUnavailable?: () => void;
 
     public readonly ready = signal(false);
+    public readonly preparing = signal(false);
     public readonly busy = signal(false);
     public readonly usesAuthorizationCode = computed(() => this.nativePlugin() === null);
 
@@ -72,17 +73,20 @@ export class AuthGoogleManager {
     }
 
     public start(): void {
-        if (!this.ready() || this.busy() || this.destroyRef.destroyed) {
+        if (!this.ready() || this.busy() || this.preparing() || this.destroyRef.destroyed) {
             return;
         }
         void this.loginAsync();
     }
 
     private async prepareBrowserAsync(): Promise<void> {
+        this.preparing.set(true);
         try {
             this.requestCodeAsync = await this.googleIdentityService.prepareCodeRequestAsync(this.clientId);
         } catch {
             this.requestCodeAsync = null;
+        } finally {
+            this.preparing.set(false);
         }
     }
 

@@ -335,14 +335,22 @@ public sealed partial class AuthenticationCommandHandlerTests : IDisposable {
                 : Result.Success(payload));
     }
 
+    private static IAuthEmailSendLimiter EmailLimiter(bool allowed = true) {
+        IAuthEmailSendLimiter limiter = Substitute.For<IAuthEmailSendLimiter>();
+        limiter.TryAcquireAsync(Arg.Any<string>(), Arg.Any<AuthEmailPurpose>(), Arg.Any<CancellationToken>()).Returns(allowed);
+        return limiter;
+    }
+
     private static ResendEmailVerificationCommandHandler CreateResendEmailVerificationHandler(
         User user,
-        StubEmailSender sender) =>
+        StubEmailSender sender,
+        IAuthEmailSendLimiter? limiter = null) =>
         new(
             CreateUserAuthenticationIdentityService(new StubUserRepository(user)),
             new StubPasswordHasher(),
             sender,
-            new StubDateTimeProvider());
+            new StubDateTimeProvider(),
+            limiter ?? EmailLimiter());
 
     [ExcludeFromCodeCoverage]
     private sealed class ImmediatePostCommitActionQueue : IPostCommitActionQueue {

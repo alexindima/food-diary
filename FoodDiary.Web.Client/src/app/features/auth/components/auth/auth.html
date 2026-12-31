@@ -3,8 +3,10 @@
         <fd-auth-banner [heading]="headingKey() | translate" [page]="page()" />
     }
     <div class="fd-stack fd-gap-sm" [class.auth__content]="!inlineSignIn()">
-        @if (allowAlternativeSignIn()) {
+        @if (emailCodeEnabled()) {
             <fd-auth-email-code-form
+                [restricted]="existingOnly"
+                [linking]="linking()"
                 [active]="showEmailForm()"
                 [passkeysEnabled]="passkeysEnabled()"
                 [globalError]="globalError()"
@@ -25,7 +27,7 @@
                 [isPasswordResetting]="isPasswordResetting()"
                 [passwordResetSent]="passwordResetSent()"
                 [passwordResetCooldownSeconds]="passwordResetCooldownSeconds()"
-                [emailCodeEnabled]="allowAlternativeSignIn()"
+                [emailCodeEnabled]="emailCodeEnabled()"
                 (passwordResetEdit)="onPasswordResetEdit()"
                 (passwordResetCode)="onPasswordResetCode($event)"
                 (passwordResetClose)="onPasswordResetClose()"
@@ -39,7 +41,7 @@
                 [isRestoring]="isRestoring()"
                 [showRestoreAction]="showRestoreAction()"
                 [passkeysEnabled]="passkeysEnabled()"
-                [emailCodeEnabled]="allowAlternativeSignIn()"
+                [emailCodeEnabled]="emailCodeEnabled()"
                 [loginSubmitLabelKey]="loginSubmitLabelKey()"
                 [isSubmitDisabled]="isLoginSubmitDisabled()"
                 [addressLocked]="addressLocked()"
@@ -54,8 +56,9 @@
         @if (showProviders()) {
             <fd-auth-providers
                 [preferred]="preferred()"
+                [showDivider]="!linking() || !showPassword()"
                 [googleEnabled]="googleReady()"
-                [googleBusy]="googleBusy()"
+                [googleBusy]="googleLoading()"
                 [passkeysEnabled]="passkeysEnabled()"
                 [hiddenTelegram]="hideTelegram()"
                 [facebookEnabled]="facebookEnabled()"

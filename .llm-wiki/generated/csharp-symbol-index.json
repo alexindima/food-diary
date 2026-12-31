@@ -8,14 +8,14 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5831,
-    "symbols": 5819,
+    "sourceFiles": 5836,
+    "symbols": 5824,
     "interfaceImplementationLinks": 270,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2936,
-      "enum": 90,
-      "interface": 533,
+      "class": 2939,
+      "enum": 91,
+      "interface": 534,
       "record": 2084,
       "record class": 5,
       "record struct": 161,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 85,
-      "Other": 2618,
+      "Other": 2623,
       "Query": 363,
       "QueryHandler": 271,
       "ReadModelRepository": 33,
@@ -18986,6 +18986,13 @@
       "line": 5
     },
     {
+      "name": "AuthEmailPurpose",
+      "kind": "enum",
+      "role": "Other",
+      "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/AuthEmailPurpose.cs",
+      "line": 3
+    },
+    {
       "name": "FacebookIdentityPayload",
       "kind": "record",
       "role": "Other",
@@ -19004,6 +19011,13 @@
       "kind": "interface",
       "role": "Service",
       "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/IAdminSsoService.cs",
+      "line": 3
+    },
+    {
+      "name": "IAuthEmailSendLimiter",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/IAuthEmailSendLimiter.cs",
       "line": 3
     },
     {
@@ -19886,7 +19900,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Identity/Application/Authentication/Commands/Register/RegisterCommandHandler.cs",
-      "line": 11
+      "line": 12
     },
     {
       "name": "RegisterCommandValidator",
@@ -19935,7 +19949,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Identity/Application/Authentication/Commands/RequestEmailLoginCode/RequestEmailLoginCodeCommandHandler.cs",
-      "line": 12
+      "line": 13
     },
     {
       "name": "RequestPasswordResetCommand",
@@ -19949,7 +19963,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Identity/Application/Authentication/Commands/RequestPasswordReset/RequestPasswordResetCommandHandler.cs",
-      "line": 10
+      "line": 11
     },
     {
       "name": "RequestPasswordResetCommandValidator",
@@ -19984,7 +19998,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Identity/Application/Authentication/Commands/ResendEmailVerification/ResendEmailVerificationCommandHandler.cs",
-      "line": 13
+      "line": 14
     },
     {
       "name": "ResendEmailVerificationCommandValidator",
@@ -20614,7 +20628,7 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Identity/Application/Authentication/Services/TelegramBackupEmailService.cs",
-      "line": 89
+      "line": 95
     },
     {
       "name": "ParsedUserAgent",
@@ -20841,6 +20855,13 @@
       "line": 9
     },
     {
+      "name": "AuthEmailSendPolicy",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Identity/Infrastructure/Authentication/AuthEmailSendPolicy.cs",
+      "line": 7
+    },
+    {
       "name": "AuthenticationSessionLifetimePolicy",
       "kind": "class",
       "role": "Other",
@@ -20860,6 +20881,13 @@
       "role": "Other",
       "path": "Modules/Identity/Infrastructure/Authentication/ImpersonationTokenIssuer.cs",
       "line": 7
+    },
+    {
+      "name": "InMemoryAuthEmailSendLimiter",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Identity/Infrastructure/Authentication/InMemoryAuthEmailSendLimiter.cs",
+      "line": 5
     },
     {
       "name": "InMemoryPasswordLoginThrottle",
@@ -20888,6 +20916,13 @@
       "role": "Options",
       "path": "Modules/Identity/Infrastructure/Authentication/PasswordLoginThrottleOptions.cs",
       "line": 3
+    },
+    {
+      "name": "RedisAuthEmailSendLimiter",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Identity/Infrastructure/Authentication/RedisAuthEmailSendLimiter.cs",
+      "line": 6
     },
     {
       "name": "RedisPasswordLoginThrottle",

@@ -16,13 +16,16 @@ public sealed class LoginWithEmailCodeCommandHandler(
     IAuthenticationTokenService tokens,
     TimeProvider clock) : ICommandHandler<LoginWithEmailCodeCommand, Result<EmailLoginAttempt>> {
     public async Task<Result<EmailLoginAttempt>> Handle(LoginWithEmailCodeCommand command, CancellationToken cancellationToken) {
-        if (command.ClientContext.CredentialKind != AuthenticationCredentialKind.Browser ||
+        bool existingMiniAppLogin = command.ExistingAccountOnly &&
+            command.ClientContext is { CredentialKind: AuthenticationCredentialKind.Bearer, AuthProvider: "email-code" };
+        if ((command.ClientContext.CredentialKind != AuthenticationCredentialKind.Browser && !existingMiniAppLogin) ||
             string.IsNullOrWhiteSpace(command.Email) || command.Code is not { Length: 6 } || !command.Code.All(char.IsAsciiDigit)) {
             return InvalidCode();
         }
 
         EmailLoginProof? proof = await codes.FindActiveAsync(command.Email, cancellationToken);
-        if (proof is null) {
+        // A code issued from the registration screen may still be active when recovery or linking starts.
+        if (proof is null || (command.ExistingAccountOnly && proof.Target.UserId is null)) {
             return InvalidCode();
         }
         if (!proof.Matches(command.Code)) {

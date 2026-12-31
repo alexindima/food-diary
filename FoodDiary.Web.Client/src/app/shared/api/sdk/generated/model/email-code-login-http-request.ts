@@ -11,6 +11,7 @@
 export interface EmailCodeLoginHttpRequest {
     code?: string;
     email?: string;
+    existingAccountOnly?: boolean;
     expectedUserId?: string | null;
     rememberMe?: boolean;
 }

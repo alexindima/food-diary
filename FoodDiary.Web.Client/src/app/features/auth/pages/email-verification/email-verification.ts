@@ -10,6 +10,7 @@ import { map } from 'rxjs';
 import { AuthService } from '../../../../services/auth.service';
 import { NavigationService } from '../../../../services/navigation.service';
 import { getRecordProperty, getStringProperty } from '../../../../shared/lib/unknown-value.utils';
+import { AuthBannerComponent } from '../../components/auth-banner/auth-banner';
 import { TelegramDiaryTransferComponent } from './telegram-diary-transfer';
 
 type VerificationLink = Readonly<{ userId: string; token: string }>;
@@ -22,7 +23,7 @@ type VerificationState =
 
 @Component({
     selector: 'fd-email-verification',
-    imports: [TranslatePipe, FdUiCardComponent, FdUiButtonComponent, TelegramDiaryTransferComponent],
+    imports: [TranslatePipe, FdUiCardComponent, FdUiButtonComponent, AuthBannerComponent, TelegramDiaryTransferComponent],
     templateUrl: './email-verification.html',
     styleUrl: './email-verification.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,6 +42,27 @@ export class EmailVerificationComponent {
     protected readonly transferTicket = signal<string | null>(null);
     protected readonly emailToken = signal<{ userId: string | null; token: string | null }>({ userId: null, token: null });
     protected readonly isBackupEmail = computed(() => this.emailToken().token?.startsWith('telegram-backup.') === true);
+    protected readonly messageKey = computed(() => {
+        const status = this.status();
+        switch (status.kind) {
+            case 'pending': {
+                return 'AUTH.VERIFY.PENDING';
+            }
+            case 'success': {
+                return this.isBackupEmail() ? 'USER_MANAGE.BACKUP_EMAIL_VERIFIED' : 'AUTH.VERIFY.SUCCESS';
+            }
+            case 'cancelled': {
+                return 'AUTH.TELEGRAM_DIARY.CANCELLED';
+            }
+            case 'invalid':
+            case 'error': {
+                return status.errorKey;
+            }
+        }
+    });
+    protected readonly failed = computed(() => this.state() === 'error' || this.state() === 'invalid');
+    protected readonly canRequestLink = computed(() => this.failed() && !this.isBackupEmail());
+    protected readonly showLogin = computed(() => this.failed() || this.state() === 'cancelled');
 
     public constructor() {
         this.resolveAndVerify();

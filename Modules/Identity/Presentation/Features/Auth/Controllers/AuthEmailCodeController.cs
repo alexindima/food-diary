@@ -27,7 +27,7 @@ public sealed class AuthEmailCodeController(ISender mediator) : BaseApiControlle
     [ProducesApiErrorResponse(StatusCodes.Status429TooManyRequests)]
     [EnableRateLimiting(PresentationPolicyNames.AuthRateLimitPolicyName)]
     public Task<IActionResult> RequestEmailLoginCode([FromBody] RequestEmailLoginCodeHttpRequest request) =>
-        HandleNoContent(request.ToCommand());
+        HandleNoContent(request.ToCommand(HttpContext));
 
     [AllowAnonymous]
     [HttpPost("login")]

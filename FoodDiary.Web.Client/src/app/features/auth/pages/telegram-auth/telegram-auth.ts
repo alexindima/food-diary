@@ -26,6 +26,8 @@ import { profileFullName } from '../../../../shared/lib/profile-name';
 import { UserFacade } from '../../../../shared/lib/user.facade';
 import { BrowserWindowService } from '../../../../shared/platform/browser-window.service';
 import { AuthComponent } from '../../components/auth/auth';
+import { AuthBannerComponent } from '../../components/auth-banner/auth-banner';
+import { PendingEmailCodeService } from '../../lib/pending-email-code.service';
 import { SignInPreferenceService } from '../../lib/sign-in-preference.service';
 import { TelegramAuthFacade } from '../../lib/telegram-auth.facade';
 import { telegramTimeZoneOptions } from '../../lib/telegram-time-zone-options';
@@ -41,6 +43,7 @@ import { telegramTimeZoneOptions } from '../../lib/telegram-time-zone-options';
         FdUiInputComponent,
         FdUiSelectComponent,
         AuthComponent,
+        AuthBannerComponent,
     ],
     templateUrl: './telegram-auth.html',
     styleUrl: './telegram-auth.scss',
@@ -62,10 +65,13 @@ export class TelegramAuthComponent {
     private readonly translate = inject(TranslateService);
     private readonly telegram = inject(TelegramWebAppService);
     private readonly preference = inject(SignInPreferenceService);
+    private readonly pendingEmail = inject(PendingEmailCodeService);
 
     public readonly returnUrl = input(null, {
         transform: (value: string | string[] | undefined) => telegramMiniAppReturnUrl((Array.isArray(value) ? value[0] : value) ?? null),
     });
+    private readonly restoredDestination = signal<string | null>(null);
+    protected readonly destination = computed(() => this.returnUrl() ?? this.restoredDestination());
     protected readonly ready = signal(false);
     protected readonly showExistingLogin = signal(false);
     protected readonly registrationModel = signal({ timeZoneId: 'UTC' });
@@ -101,11 +107,11 @@ export class TelegramAuthComponent {
     }
 
     protected begin(): void {
-        void this.facade.beginAsync(this.auth.isAuthenticated());
+        void this.facade.beginAsync(this.auth.isAuthenticated(), this.destination());
     }
 
     protected openOtherSignIn(): void {
-        void this.navigation.navigateToAuthAsync('login', this.returnUrl() ?? undefined);
+        void this.navigation.navigateToAuthAsync('login', this.destination() ?? undefined);
     }
 
     protected complete(action: 'login' | 'register' | 'link'): void {
@@ -117,12 +123,19 @@ export class TelegramAuthComponent {
     }
 
     protected backToChoice(): void {
+        this.clearPendingLink();
         this.showExistingLogin.set(false);
     }
 
     protected restart(): void {
-        this.showExistingLogin.set(false);
+        this.backToChoice();
         this.facade.clearIntent();
+    }
+
+    private clearPendingLink(): void {
+        if (this.pendingEmail.read(true) !== null) {
+            this.pendingEmail.clear();
+        }
     }
 
     private async initializeAsync(): Promise<void> {
@@ -135,11 +148,18 @@ export class TelegramAuthComponent {
         const denied = this.route.snapshot.queryParamMap.has('error');
         const isCallback = code !== null || state !== null || denied;
         if (isCallback) {
+            this.clearPendingLink();
             if (await this.handleCallbackAsync(code, state, denied)) {
                 return;
             }
         } else {
-            this.facade.restoreIntent();
+            this.restoredDestination.set(this.facade.restoreIntent());
+            const intent = this.facade.intent();
+            if (intent === null || intent.nextAction === 'login' || this.auth.isAuthenticated()) {
+                this.clearPendingLink();
+            } else {
+                this.showExistingLogin.set(this.pendingEmail.read(true) !== null);
+            }
         }
         await this.facade.loadConfigurationAsync();
         try {
@@ -179,8 +199,9 @@ export class TelegramAuthComponent {
             }
             return true;
         }
+        this.restoredDestination.set(this.facade.takeRedirect(state));
         if (code !== null && state !== null && !denied) {
-            await this.facade.exchangeAsync(code, state);
+            await this.facade.exchangeAsync(code, state, this.restoredDestination());
         } else {
             this.facade.reportCallbackFailure('cancelled');
         }
@@ -200,7 +221,7 @@ export class TelegramAuthComponent {
             await this.navigateAfterAuthenticationAsync();
             return;
         }
-        await this.facade.beginAsync(false);
+        await this.facade.beginAsync(false, this.destination());
         if (this.facade.intent()?.nextAction === 'login') {
             await this.completeAsync('login');
         }
@@ -225,7 +246,7 @@ export class TelegramAuthComponent {
             return;
         }
 
-        const returnUrl = this.returnUrl();
+        const returnUrl = this.destination();
         if (this.auth.requiresEmailVerification()) {
             await this.navigation.navigateToEmailVerificationPendingAsync({ returnUrl });
         } else if (this.auth.mustChangePassword()) {

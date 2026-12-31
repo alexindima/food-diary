@@ -1,10 +1,10 @@
 import { DOCUMENT } from '@angular/common';
-import { HttpStatusCode } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { form, FormField, maxLength, minLength, required, validate } from '@angular/forms/signals';
 import { ActivatedRoute, type ParamMap } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { HTTP_STATUS } from 'fd-api/http-status';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
@@ -28,8 +28,13 @@ import { AuthDialogComponent } from '../../dialogs/auth-dialog/auth-dialog';
 import { createPasswordVisibility } from '../../lib/auth-password-visibility';
 import { ConfirmPasswordResetRequest } from '../../models/auth.data';
 
-type ResetState = 'ready' | 'invalid';
 type ResetCredentials = Pick<ConfirmPasswordResetRequest, 'userId' | 'token'>;
+type ResetState = { kind: 'ready'; credentials: ResetCredentials } | { kind: 'invalid' } | { kind: 'saved' };
+const HEADING_KEYS = {
+    ready: 'AUTH.RESET.PASSWORD',
+    invalid: 'AUTH.RESET.TITLE',
+    saved: 'AUTH.RESET.SAVED',
+} as const;
 const ERROR_FIELDS = ['password', 'confirmPassword'] as const;
 type ErrorField = (typeof ERROR_FIELDS)[number];
 type FieldErrors = Record<ErrorField, string | null>;
@@ -60,8 +65,9 @@ export class PasswordResetComponent {
     private readonly destroyRef = inject(DestroyRef);
     private readonly validationErrors = inject<FdValidationErrors>(FD_VALIDATION_ERRORS, { optional: true });
 
-    private readonly resetCredentials = signal<ResetCredentials | null>(null);
-    protected readonly state = computed<ResetState>(() => (this.resetCredentials() === null ? 'invalid' : 'ready'));
+    private readonly reset = signal<ResetState>({ kind: 'invalid' });
+    protected readonly state = computed(() => this.reset().kind);
+    protected readonly headingKey = computed(() => HEADING_KEYS[this.state()]);
     protected readonly passwordMaximumLength = AUTH_PASSWORD_MAX_LENGTH;
     protected readonly passwordVisibility = createPasswordVisibility();
     protected readonly confirmationVisibility = createPasswordVisibility('confirmation');
@@ -112,8 +118,8 @@ export class PasswordResetComponent {
 
     private async submitAsync(): Promise<void> {
         this.form().markAsTouched();
-        const credentials = this.resetCredentials();
-        if (credentials === null || this.form().invalid() || this.isSubmitting()) {
+        const reset = this.reset();
+        if (reset.kind !== 'ready' || this.form().invalid() || this.isSubmitting()) {
             return;
         }
 
@@ -121,23 +127,45 @@ export class PasswordResetComponent {
         this.errorMessageKey.set(null);
 
         const request = new ConfirmPasswordResetRequest({
-            ...credentials,
+            ...reset.credentials,
             newPassword: this.formModel().password,
         });
 
         try {
             await firstValueFrom(this.authService.confirmPasswordReset(request).pipe(takeUntilDestroyed(this.destroyRef)));
-            this.isSubmitting.set(false);
-            await this.navigationService.navigateToHomeAsync();
         } catch (error: unknown) {
+            if (this.destroyRef.destroyed) {
+                return;
+            }
             this.isSubmitting.set(false);
-            if (getNumberProperty(error, 'status') === HttpStatusCode.Unauthorized) {
-                this.resetCredentials.set(null);
+            if (getNumberProperty(error, 'status') === HTTP_STATUS.Unauthorized) {
+                this.reset.set({ kind: 'invalid' });
                 this.formModel.set({ password: '', confirmPassword: '' });
                 this.errorMessageKey.set('AUTH.RESET.INVALID');
             } else {
                 this.errorMessageKey.set('AUTH.RESET.ERROR_GENERIC');
             }
+            return;
+        }
+
+        this.reset.set({ kind: 'saved' });
+        this.formModel.set({ password: '', confirmPassword: '' });
+        this.isSubmitting.set(false);
+        await this.openDiaryAsync();
+    }
+
+    protected async openDiaryAsync(): Promise<void> {
+        if (this.state() !== 'saved' || this.isSubmitting() || this.destroyRef.destroyed) {
+            return;
+        }
+        this.isSubmitting.set(true);
+        this.errorMessageKey.set(null);
+        try {
+            await this.navigationService.navigateToHomeAsync();
+        } catch {
+            this.errorMessageKey.set('AUTH.RESET.HOME_UNAVAILABLE');
+        } finally {
+            this.isSubmitting.set(false);
         }
     }
 
@@ -174,7 +202,7 @@ export class PasswordResetComponent {
             this.errorMessageKey.set('AUTH.RESET.INVALID');
             return;
         }
-        this.resetCredentials.set({ userId, token });
+        this.reset.set({ kind: 'ready', credentials: { userId, token } });
     }
 
     private resolveLegacyUserId(queryParams: ParamMap): string | null {

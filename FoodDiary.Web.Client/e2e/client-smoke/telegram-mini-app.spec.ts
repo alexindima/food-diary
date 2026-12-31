@@ -158,6 +158,60 @@ test('Mini App onboarding stays explicit and its checked choice survives reload'
     await expect(page.locator('input[type="password"]')).toHaveCount(0);
 });
 
+test('Mini App accepts the code of an existing account before explicit Telegram linking', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    const { state, calls, errors } = await installMiniAppAsync(page, { nextAction: 'onboarding' });
+    const email = 'existing@example.test';
+    const code = '001234';
+    let links = 0;
+    let checks = 0;
+    let requests = 0;
+    await page.route('**/api/v1/{weight,waist}-entries/latest', async route => route.fulfill({ status: 204 }));
+    await page.route('**/api/v1/auth/sessions?*', async route => route.fulfill({ json: [] }));
+    await page.route('**/api/v1/auth/email-code/request', async route => {
+        requests++;
+        expect(route.request().postDataJSON()).toMatchObject({ email, existingAccountOnly: true });
+        await route.fulfill({ status: 204 });
+    });
+    await page.route('**/api/v1/auth/email-code/login', async route => {
+        checks++;
+        expect(route.request().postDataJSON()).toMatchObject({ email, code, existingAccountOnly: true });
+        state.user = userFixture({ email, hasPassword: false });
+        state.authenticated = true;
+        await route.fulfill(
+            jsonFixture(contract, 'POST', route.request().url(), { user: state.user, roles: ['User'], accessToken: ACCESS }),
+        );
+    });
+    await page.route('**/api/v1/auth/telegram/complete-link', async route => {
+        links++;
+        expect(route.request().postDataJSON()).toEqual({ ticket: TICKET });
+        await route.fulfill(
+            jsonFixture(contract, 'POST', route.request().url(), { user: state.user, roles: ['User'], accessToken: ACCESS }),
+        );
+    });
+    await page.goto(`/profile#tgWebAppData=${PROOF}`);
+    const entry = page.locator('fd-telegram-auth');
+    await expect(entry.getByRole('heading', { name: 'Your diary in Telegram' })).toBeVisible();
+    await entry.getByRole('button', { name: 'Connect an existing account', exact: true }).click();
+    await entry.locator('input#auth-login-email').fill(email);
+    await entry.getByTestId('email-code-entry').click();
+    await expect(entry.locator('input[autocomplete="one-time-code"]')).toBeVisible();
+    await page.reload();
+    await entry.locator('input[autocomplete="one-time-code"]').fill(code);
+    const connect = entry.getByRole('button', { name: 'Connect Telegram', exact: true });
+    await expect(connect).toBeEnabled();
+    await expect(entry.getByText(email, { exact: true })).toBeVisible();
+    expect(requests).toBe(1);
+    expect(checks).toBe(1);
+    expect(links).toBe(0);
+    await connect.click();
+    await expect(page).toHaveURL(/\/profile$/u);
+    expect(links).toBe(1);
+    expect(calls.complete).toBe(0);
+    expect(state.unexpectedRequests).toEqual([]);
+    expect(errors).toEqual([]);
+});
+
 for (const status of [HTTP_BAD_REQUEST, HTTP_UNAUTHORIZED]) {
     test(`Mini App rejects an invalid or expired proof (${status}) without falling back to password login`, async ({ page }) => {
         const { calls } = await installMiniAppAsync(page, { beginStatus: status });
@@ -203,10 +257,13 @@ test('Mini App respects explicit logout across reload and allows a genuinely new
     await expect(page).toHaveURL(/\/verify-pending$/u);
     await page.getByRole('button', { name: 'Sign out and use another email', exact: true }).click();
     await expect(page).toHaveURL(/\/\?auth=login$/u);
+    await expect(page.locator('input#auth-login-email')).toBeVisible();
+    await expect(page.locator('input#auth-login-email')).toHaveValue('');
     expect(calls.logout).toBe(1);
     await page.reload();
     await expect(page).toHaveURL(/\/\?auth=login$/u);
     await expect(page.locator('input#auth-login-email')).toBeVisible();
+    await expect(page.locator('input#auth-login-email')).toHaveValue('');
     await expect(page.getByTestId('password-entry')).toBeVisible();
     expect(calls.begin).toBe(1);
     calls.proof = 'new-synthetic-telegram-launch';

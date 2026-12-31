@@ -14,6 +14,7 @@ import { provideTranslateTesting } from '../../../testing/translate-testing.modu
 import { AUTH_PASSWORD_RESET_COOLDOWN_SECONDS } from '../../config/runtime-ui.tokens';
 import { AuthService } from '../../services/auth.service';
 import { AuthCookieSessionService } from '../../shared/auth/auth-cookie-session.service';
+import { BrowserSessionStateService } from '../../shared/auth/browser-session-state.service';
 import { EmailVerificationCooldownService } from '../../shared/auth/email-verification-cooldown.service';
 import { FacebookAuthorizationService } from '../../shared/auth/facebook-authorization.service';
 import { PasskeyBrowserService } from '../../shared/auth/passkey-browser.service';
@@ -201,6 +202,7 @@ function configureAuthRoutes(authenticated = false, requiresPasswordChange = fal
             { provide: UserFacade, useValue: users },
             { provide: TelegramAuthService, useValue: telegramApi },
             { provide: BrowserWindowService, useValue: browser },
+            { provide: BrowserSessionStateService, useValue: { telegram: false } },
             { provide: EmailVerificationRealtimeService, useValue: realtime },
             ...localBoundaryProviders(),
         ],

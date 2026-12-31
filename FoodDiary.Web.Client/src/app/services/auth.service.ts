@@ -312,10 +312,14 @@ export class AuthService {
         );
     }
 
-    public requestEmailLoginCode(email: string, language: string): Observable<void> {
+    public requestEmailLoginCode(email: string, language: string, existingAccountOnly = false): Observable<void> {
+        const restricted = existingAccountOnly || this.browserSession.telegram;
         return this.emailCodeSdk().pipe(
             switchMap(({ client, version }) =>
-                client.postAuthEmailCodeRequest({ version, requestEmailLoginCodeHttpRequest: { email, language } }),
+                client.postAuthEmailCodeRequest({
+                    version,
+                    requestEmailLoginCodeHttpRequest: { email, language, ...(restricted ? { existingAccountOnly: true } : {}) },
+                }),
             ),
         );
     }
@@ -328,7 +332,12 @@ export class AuthService {
             switchMap(({ client, version }) =>
                 this.cookieSessions.run(() => {
                     this.assertLoginOwner(sessionVersion);
-                    return client.postAuthEmailCodeLogin({ version, emailCodeLoginHttpRequest: { ...data, rememberMe } }).pipe(
+                    const emailCodeLoginHttpRequest = {
+                        ...data,
+                        rememberMe,
+                        ...(this.browserSession.telegram ? { existingAccountOnly: true } : {}),
+                    };
+                    return client.postAuthEmailCodeLogin({ version, emailCodeLoginHttpRequest }).pipe(
                         map(authResponseFromSdk),
                         tap(response => {
                             this.assertLoginOwner(sessionVersion);

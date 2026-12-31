@@ -43,8 +43,11 @@ public sealed class IdentityAuthenticationRegistrationTests {
         IJwtTokenGenerator tokens = first.ServiceProvider.GetRequiredService<IJwtTokenGenerator>();
         IPasswordHasher hasher = first.ServiceProvider.GetRequiredService<IPasswordHasher>();
         IAdminSsoService sso = first.ServiceProvider.GetRequiredService<IAdminSsoService>();
+        IAuthEmailSendLimiter limiter = first.ServiceProvider.GetRequiredService<IAuthEmailSendLimiter>();
 
         Assert.Multiple(
+            () => Assert.IsType<InMemoryAuthEmailSendLimiter>(limiter),
+            () => Assert.Same(limiter, second.ServiceProvider.GetRequiredService<IAuthEmailSendLimiter>()),
             () => Assert.IsType<JwtTokenGenerator>(tokens),
             () => Assert.IsType<PasswordHasher>(hasher),
             () => Assert.IsType<AdminSsoService>(sso),

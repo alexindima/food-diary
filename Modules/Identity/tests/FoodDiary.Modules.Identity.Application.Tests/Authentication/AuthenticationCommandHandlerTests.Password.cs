@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
+using FoodDiary.Modules.Identity.Application.Abstractions.Authentication.Abstractions;
 using FoodDiary.Modules.Identity.Application.Abstractions.Authentication.Common;
 using FoodDiary.Modules.Identity.Application.Abstractions.Authentication.Models;
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.ConfirmPasswordReset;
@@ -16,12 +17,14 @@ public sealed partial class AuthenticationCommandHandlerTests {
     private static RequestPasswordResetCommandHandler CreateRequestPasswordResetHandler(
         StubUserRepository userRepository,
         StubEmailSender sender,
-        StubDateTimeProvider? dateTimeProvider = null) =>
+        StubDateTimeProvider? dateTimeProvider = null,
+        IAuthEmailSendLimiter? limiter = null) =>
         new(
             CreateUserAuthenticationIdentityService(userRepository),
             sender,
             dateTimeProvider ?? new StubDateTimeProvider(),
-            NullLogger<RequestPasswordResetCommandHandler>.Instance);
+            NullLogger<RequestPasswordResetCommandHandler>.Instance,
+            limiter ?? EmailLimiter());
 
     private static ConfirmPasswordResetCommandHandler CreateConfirmPasswordResetHandler(
         StubUserRepository userRepository,
@@ -58,6 +61,24 @@ public sealed partial class AuthenticationCommandHandlerTests {
 
         ResultAssert.Success(result);
         Assert.Null(sender.LastPasswordReset);
+    }
+
+    [Fact]
+    public async Task ResetLimit_PreservesPriorLinkAndNeutralResponseAsync() {
+        var user = User.Create("reset@example.test", "secret");
+        var clock = new StubDateTimeProvider();
+        DateTime now = clock.GetUtcNow().UtcDateTime;
+        user.SetPasswordResetToken(new UserTokenIssue("valid-link", now.AddMinutes(30), now.AddMinutes(-10)));
+        var sender = new StubEmailSender();
+        IAuthEmailSendLimiter limiter = EmailLimiter(allowed: false);
+        RequestPasswordResetCommandHandler handler = CreateRequestPasswordResetHandler(new StubUserRepository(user), sender, clock, limiter);
+
+        ResultAssert.Success(await handler.Handle(new RequestPasswordResetCommand("reset@example.test"), CancellationToken.None));
+
+        await limiter.Received(1).TryAcquireAsync("reset@example.test", AuthEmailPurpose.PasswordReset, CancellationToken.None);
+        Assert.Null(sender.LastPasswordReset);
+        Assert.Equal("valid-link", user.PasswordResetTokenHash);
+        Assert.Equal(now.AddMinutes(-10), user.PasswordResetSentAtUtc);
     }
 
     [Fact]

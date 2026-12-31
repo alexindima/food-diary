@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Identity.Application.Abstractions.Authentication.Abstractions;
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.ResendEmailVerification;
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.VerifyEmail;
 using FoodDiary.Results;
@@ -185,7 +186,8 @@ public sealed partial class AuthenticationCommandHandlerTests {
             CreateUserAuthenticationIdentityService(new StubUserRepository()),
             new StubPasswordHasher(),
             new StubEmailSender(),
-            new StubDateTimeProvider());
+            new StubDateTimeProvider(),
+            EmailLimiter());
 
         Result result = await handler.Handle(
             new ResendEmailVerificationCommand(Guid.Empty),
@@ -229,12 +231,31 @@ public sealed partial class AuthenticationCommandHandlerTests {
             CreateUserAuthenticationIdentityService(new StubUserRepository()),
             new StubPasswordHasher(),
             new StubEmailSender(),
-            new StubDateTimeProvider());
+            new StubDateTimeProvider(),
+            EmailLimiter());
 
         Result result = await handler.Handle(new ResendEmailVerificationCommand(Guid.NewGuid()), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Authentication.InvalidToken", result.Error.Code);
+    }
+
+    [Fact]
+    public async Task VerificationLimit_PreservesPriorLinkWithoutSendingAsync() {
+        var user = User.Create("verify@example.test", "secret");
+        DateTime now = new StubDateTimeProvider().GetUtcNow().UtcDateTime;
+        user.SetEmailConfirmationToken(new UserTokenIssue("valid-link", now.AddHours(1), now.AddMinutes(-10)));
+        var sender = new StubEmailSender();
+        IAuthEmailSendLimiter limiter = EmailLimiter(allowed: false);
+        ResendEmailVerificationCommandHandler handler = CreateResendEmailVerificationHandler(user, sender, limiter);
+
+        Result result = await handler.Handle(new ResendEmailVerificationCommand(user.Id.Value), CancellationToken.None);
+
+        ResultAssert.Failure(result);
+        await limiter.Received(1).TryAcquireAsync("verify@example.test", AuthEmailPurpose.EmailVerification, CancellationToken.None);
+        Assert.Null(sender.LastEmailVerification);
+        Assert.Equal("valid-link", user.EmailConfirmationTokenHash);
+        Assert.Equal(now.AddMinutes(-10), user.EmailConfirmationSentAtUtc);
     }
 
     [Fact]

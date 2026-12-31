@@ -1,54 +1,54 @@
-<section class="email-verify-pending" aria-labelledby="email-verify-pending-title">
-    <fd-ui-card appearance="entry" density="relaxed" class="email-verify-pending__card">
-        <header class="email-verify-pending__header">
-            <p class="email-verify-pending__brand">Food Diary</p>
-            <h1 id="email-verify-pending-title" class="email-verify-pending__title fd-page-title">
-                {{ 'AUTH.VERIFY_PENDING.TITLE' | translate }}
-            </h1>
-        </header>
+@let heading = 'AUTH.VERIFY_PENDING.TITLE' | translate;
+<section class="email-verify-pending" [attr.aria-label]="heading">
+    <fd-ui-card appearance="entry" class="email-verify-pending__card">
+        <fd-auth-banner [heading]="heading" [page]="true" />
+        <div class="email-verify-pending__body fd-stack fd-gap-md">
+            <p class="email-verify-pending__hint fd-ui-body-sm">
+                @if (email()) {
+                    {{ 'AUTH.VERIFY_PENDING.DESCRIPTION' | translate: { email: email() } }}
+                } @else {
+                    {{ 'AUTH.VERIFY_PENDING.DESCRIPTION_FALLBACK' | translate }}
+                }
+            </p>
 
-        <p class="email-verify-pending__description fd-ui-body-sm">
-            @if (email()) {
-                {{ 'AUTH.VERIFY_PENDING.DESCRIPTION' | translate: { email: email() } }}
-            } @else {
-                {{ 'AUTH.VERIFY_PENDING.DESCRIPTION_FALLBACK' | translate }}
+            @if (statusMessage(); as message) {
+                <div class="fd-ui-body-sm" role="status">{{ message }}</div>
             }
-        </p>
 
-        @if (statusMessage()) {
-            <div class="email-verify-pending__status fd-ui-body-sm" role="status" aria-live="polite">{{ statusMessage() }}</div>
-        }
-
-        <div class="email-verify-pending__actions">
-            <fd-ui-button
-                type="button"
-                variant="secondary"
-                fill="outline"
-                [fullWidth]="true"
-                [loading]="isChecking()"
-                (click)="onRefreshStatus()"
-            >
-                {{ 'AUTH.VERIFY_PENDING.REFRESH' | translate }}
-            </fd-ui-button>
-            <fd-ui-button
-                type="button"
-                variant="primary"
-                [fullWidth]="true"
-                [disabled]="resendCooldownSeconds() > 0"
-                [loading]="isSending()"
-                [disabledReason]="resendCooldownSeconds() > 0 ? ('DISABLED_HINTS.COOLDOWN_ACTIVE' | translate) : null"
-                (click)="onResendEmail()"
-            >
-                {{ 'AUTH.VERIFY_PENDING.RESEND' | translate }}
-            </fd-ui-button>
-        </div>
-        <fd-ui-button type="button" variant="secondary" fill="outline" [fullWidth]="true" (click)="onUseAnotherEmailAsync()">
-            {{ 'AUTH.VERIFY_PENDING.USE_ANOTHER_EMAIL' | translate }}
-        </fd-ui-button>
-        @if (resendCooldownSeconds() > 0) {
-            <div class="email-verify-pending__cooldown fd-ui-caption">
-                {{ 'AUTH.VERIFY_PENDING.RESEND_COOLDOWN' | translate: { seconds: resendCooldownSeconds() } }}
+            <div class="fd-stack fd-gap-sm">
+                <fd-ui-button
+                    type="button"
+                    variant="primary"
+                    appearance="brand-action"
+                    size="lg"
+                    [fullWidth]="true"
+                    [loading]="isChecking()"
+                    (click)="onRefreshStatus()"
+                >
+                    {{ 'AUTH.VERIFY_PENDING.REFRESH' | translate }}
+                </fd-ui-button>
+                <fd-ui-button
+                    type="button"
+                    variant="secondary"
+                    fill="outline"
+                    size="lg"
+                    [fullWidth]="true"
+                    [disabled]="resendCooldownSeconds() > 0"
+                    [loading]="isSending()"
+                    [disabledReason]="resendCooldownSeconds() > 0 ? ('DISABLED_HINTS.COOLDOWN_ACTIVE' | translate) : null"
+                    (click)="onResendEmail()"
+                >
+                    {{ 'AUTH.VERIFY_PENDING.RESEND' | translate }}
+                </fd-ui-button>
+                @if (resendCooldownSeconds() > 0) {
+                    <div class="email-verify-pending__hint fd-ui-caption" role="timer">
+                        {{ 'AUTH.VERIFY_PENDING.RESEND_COOLDOWN' | translate: { seconds: resendCooldownSeconds() } }}
+                    </div>
+                }
+                <fd-ui-button type="button" variant="secondary" fill="text" [fullWidth]="true" (click)="onUseAnotherEmailAsync()">
+                    {{ 'AUTH.VERIFY_PENDING.USE_ANOTHER_EMAIL' | translate }}
+                </fd-ui-button>
             </div>
-        }
+        </div>
     </fd-ui-card>
 </section>

@@ -10,5 +10,6 @@
 
 export interface RequestEmailLoginCodeHttpRequest {
     email?: string;
+    existingAccountOnly?: boolean;
     language?: string | null;
 }

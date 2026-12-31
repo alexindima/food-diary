@@ -164,9 +164,27 @@ also returns 409. This action does not replay the previous response.
 same transaction as the outbound email. A repeat during cooldown returns 204
 without sending a second email. A later send replaces the proof.
 `POST /api/v1/auth/email-code/login` consumes that proof once when it creates a
-browser session. Both operations are anonymous and must stay outside response
+session. Recovery and account linking pass `existingAccountOnly: true` on
+both calls. An unknown mailbox then receives no email and the request still
+returns 204. The exchange cannot create a diary, including with a code from
+an earlier registration attempt. Omitting the flag keeps the usual browser
+sign-in or registration flow. Telegram Mini App email codes require the
+existing-account flow and issue a Telegram session. Linking still requires
+separate confirmation. Both operations are anonymous and must stay outside response
 replay. After an ambiguous login, check the current session before requesting
 another code.
+
+Authentication mail uses four independent per-recipient limits. Login codes,
+password resets, email verification (including the initial registration or
+Facebook verification), and Telegram backup email each allow one request per
+60 seconds and five per rolling hour. Both Telegram flows share the backup
+email limit. A denied request leaves the last link or code usable until its
+original expiry. Public code and reset requests keep their neutral responses.
+The admission check runs before enqueue. A failed enqueue can consume a slot.
+Redis shares the limits between API instances. A single-instance host without
+Redis tracks the rolling hour in memory. Login codes also retain their existing
+transactional database checks. These limits govern requests for new messages,
+independently of transport retries and delivery delays.
 
 `POST /api/v1/export/cycle/sensitive/code` issues one export challenge per
 authenticated passwordless owner. The server resolves the verified email or

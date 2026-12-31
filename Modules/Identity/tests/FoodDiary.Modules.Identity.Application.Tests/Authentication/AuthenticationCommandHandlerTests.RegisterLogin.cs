@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Identity.Application.Abstractions.Authentication.Abstractions;
 using FoodDiary.Modules.Identity.Application.Abstractions.Authentication.Models;
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.Login;
 using FoodDiary.Modules.Identity.Application.Authentication.Commands.Register;
@@ -14,12 +15,14 @@ public sealed partial class AuthenticationCommandHandlerTests {
     public async Task RegisterHandler_CreatesUserIssuesTokensAndSendsVerificationEmail() {
         var sender = new StubEmailSender();
         var tokens = new StubAuthenticationTokenService();
+        IAuthEmailSendLimiter limiter = EmailLimiter();
         var repository = new StubUserRepository();
         var handler = new RegisterCommandHandler(
             CreateUserAuthenticationRegistrationService(repository),
             sender,
             new StubDateTimeProvider(),
-            tokens);
+            tokens,
+            limiter);
 
         Result<AuthenticationModel> result = await handler.Handle(
             new RegisterCommand("new@example.com", "secret", "ru", "https://client.test"),
@@ -29,6 +32,7 @@ public sealed partial class AuthenticationCommandHandlerTests {
         Assert.Equal("access", result.Value.AccessToken);
         Assert.Equal("refresh", result.Value.RefreshToken);
         Assert.Equal("new@example.com", sender.LastEmailVerification?.ToEmail);
+        await limiter.Received(1).TryAcquireAsync("new@example.com", AuthEmailPurpose.EmailVerification, CancellationToken.None);
         Assert.Equal("https://client.test", sender.LastEmailVerification?.ClientOrigin);
         Assert.Null(tokens.LastUser);
         Assert.Equal("ru", tokens.LastPrincipal?.User.Language);
@@ -45,7 +49,8 @@ public sealed partial class AuthenticationCommandHandlerTests {
             CreateUserAuthenticationRegistrationService(repository),
             new StubEmailSender(),
             new StubDateTimeProvider(),
-            tokenService);
+            tokenService,
+            EmailLimiter());
 
         Result<AuthenticationModel> result = await handler.Handle(
             new RegisterCommand("taken@example.com", "secret", Language: null),
@@ -68,7 +73,8 @@ public sealed partial class AuthenticationCommandHandlerTests {
             CreateUserAuthenticationRegistrationService(repository),
             new StubEmailSender(),
             new StubDateTimeProvider(),
-            tokenService);
+            tokenService,
+            EmailLimiter());
 
         Result<AuthenticationModel> result = await handler.Handle(
             new RegisterCommand("deleted-register@example.com", "secret", Language: null),
@@ -87,7 +93,8 @@ public sealed partial class AuthenticationCommandHandlerTests {
             CreateUserAuthenticationRegistrationService(new StubUserRepository()),
             new StubEmailSender(throwOnEmailVerification: true),
             new StubDateTimeProvider(),
-            new StubAuthenticationTokenService());
+            new StubAuthenticationTokenService(),
+            EmailLimiter());
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             handler.Handle(

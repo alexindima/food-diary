@@ -11054,7 +11054,7 @@
       "name": "Email",
       "type": "string",
       "path": "Modules/Identity/Application/Authentication/Commands/RequestEmailLoginCode/RequestEmailLoginCodeCommand.cs",
-      "line": 6
+      "line": 7
     },
     {
       "category": "identity",
@@ -11131,7 +11131,7 @@
       "name": "Email",
       "type": "string",
       "path": "Modules/Identity/Application/Authentication/Services/TelegramBackupEmailService.cs",
-      "line": 89
+      "line": 95
     },
     {
       "category": "identity",

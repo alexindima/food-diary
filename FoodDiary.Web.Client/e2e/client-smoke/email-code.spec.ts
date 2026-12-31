@@ -128,6 +128,67 @@ test('mobile login keeps email above compact two-column sign-in options', async 
     await checkFocusAsync();
 });
 
+test('returning from mail restores the same code step but never stores the typed digits', async ({ page }) => {
+    const dialog = await openMobileDialogAsync(page);
+    let sends = 0;
+    await page.route('**/api/v1/auth/email-code/request', async route => {
+        sends++;
+        await route.fulfill({ status: noContent });
+    });
+    await dialog.locator('input#auth-login-email').fill(address);
+    await dialog.getByTestId('email-code-entry').locator('button').click();
+    const field = dialog.locator('input#auth-email-code');
+    await field.fill('98765');
+    const persisted = await page.evaluate(() => sessionStorage.getItem('fd.auth.pendingEmail'));
+    expect(persisted).toBeTruthy();
+    expect(Object.keys(JSON.parse(persisted ?? '{}') as Record<string, unknown>).sort()).toEqual([
+        'address',
+        'existingAccountOnly',
+        'linking',
+        'sentAt',
+    ]);
+    await page.reload();
+    await expect(field).toBeVisible();
+    await expect(field).toHaveValue('');
+    await expect(dialog.locator('fd-auth-address')).toContainText(address);
+    await expect(dialog.getByRole('button', { name: /Повторная отправка через/u })).toBeDisabled();
+    expect(sends).toBe(1);
+    await dialog.getByTestId('auth-change-email').locator('button').click();
+    await page.reload();
+    await expect(dialog.locator('input#auth-login-email')).toBeVisible();
+    expect(sends).toBe(1);
+});
+
+test('recovery keeps the corrected email and can only sign in to an existing diary', async ({ page }) => {
+    const dialog = await openMobileDialogAsync(page);
+    const corrected = 'corrected@example.test';
+    await dialog.getByTestId('password-entry').locator('button').click();
+    await dialog.locator('input#auth-login-email').fill(address);
+    await dialog.locator('input#current-password').fill('sample-value');
+    const forgot = dialog.getByRole('button', { name: 'Забыли пароль?' });
+    await forgot.click();
+    await dialog.locator('fd-auth-password-reset-form input').fill(corrected);
+    await dialog.getByRole('button', { name: 'Вернуться ко входу' }).click();
+    await expect(dialog.locator('fd-auth-address')).toContainText(corrected);
+    await expect(dialog.locator('input#current-password')).toHaveValue('');
+    await forgot.click();
+    await page.route('**/api/v1/auth/password-reset/request', async route => route.fulfill({ status: noContent }));
+    await page.route('**/api/v1/auth/email-code/request', async route => {
+        expect(route.request().postDataJSON()).toMatchObject({ email: corrected, existingAccountOnly: true });
+        await route.fulfill({ status: noContent });
+    });
+    await dialog.getByRole('button', { name: 'Получить ссылку' }).click();
+    await dialog.getByRole('button', { name: 'Войти по коду', exact: true }).click();
+    await expect(dialog.locator('input#auth-email-code')).toBeVisible();
+    await page.reload();
+    await expect(dialog.getByText(/Если к этой почте привязан аккаунт/u)).toBeVisible();
+    await page.route('**/api/v1/auth/email-code/login', async route => route.fulfill({ status: 400 }));
+    const attempt = page.waitForRequest('**/api/v1/auth/email-code/login');
+    await dialog.locator('input#auth-email-code').fill('123456');
+    const request = await attempt;
+    expect(request.postDataJSON()).toMatchObject({ email: corrected, existingAccountOnly: true });
+});
+
 test('a saved passkey is featured above the other methods with direct password and email alternatives', async ({ page }) => {
     await page.addInitScript(() => {
         localStorage.setItem('fd.auth.lastMethod', 'passkey');

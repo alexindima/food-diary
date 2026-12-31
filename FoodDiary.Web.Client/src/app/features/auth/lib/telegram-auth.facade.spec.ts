@@ -203,6 +203,61 @@ describe('TelegramAuthFacade explicit action admission', () => {
     });
 });
 
+describe('Telegram browser sign-in destination', () => {
+    const destination = '/recipes?tab=saved#list';
+    const state = telegramOAuthState('attempt');
+    const receiptKey = 'fooddiary.telegram.redirect';
+    const intentKey = 'fooddiary.telegram.intent';
+
+    beforeEach(() => {
+        const session = new Map<string, unknown>();
+        storage.setJson.mockImplementation((_scope: string, key: string, value: unknown) => {
+            session.set(key, value);
+        });
+        storage.getJson.mockImplementation((_scope: string, key: string) => session.get(key));
+        storage.removeItem.mockImplementation((_scope: string, key: string) => session.delete(key));
+        browser.getTelegramInitData.mockReturnValue(null);
+        api.startOidc.mockReturnValue(of({ authorizationUrl: 'https://oauth.telegram.org/auth?state=attempt' }));
+    });
+
+    it('takes the matching route once and keeps it only while the exchanged choice is valid', async () => {
+        await facade.beginAsync(false, destination);
+        expect(browser.open).toHaveBeenCalledExactlyOnceWith('https://oauth.telegram.org/auth?state=attempt', '_self');
+        const route = facade.takeRedirect(state);
+        expect(route).toBe(destination);
+        expect(facade.takeRedirect(state)).toBeNull();
+
+        api.exchange.mockReturnValueOnce(of(intent));
+        await facade.exchangeAsync(telegramOAuthCode('code'), state, route);
+        expect(facade.restoreIntent()).toBe(destination);
+        expect(facade.intent()?.ticket).toBe(TICKET);
+        facade.clearIntent();
+        expect(facade.restoreIntent()).toBeNull();
+    });
+
+    it('discards a superseded or mismatched attempt', async () => {
+        await facade.beginAsync(false, destination);
+        expect(facade.takeRedirect(telegramOAuthState('different'))).toBeNull();
+        expect(facade.takeRedirect(state)).toBeNull();
+        await facade.beginAsync(false, destination);
+        await facade.beginAsync(false);
+        expect(facade.takeRedirect(state)).toBeNull();
+    });
+
+    it('drops an expired redirect or ticket and rechecks local destinations after reload', () => {
+        const tenMinutesMs = 600_000;
+        storage.setJson('session', receiptKey, { state, returnUrl: destination, startedAt: Date.now() - tenMinutesMs });
+        expect(facade.takeRedirect(state)).toBeNull();
+        storage.setJson('session', receiptKey, { state, returnUrl: '//other.example', startedAt: Date.now() });
+        expect(facade.takeRedirect(state)).toBeNull();
+        storage.setJson('session', intentKey, { ...intent, returnUrl: '/auth/telegram' });
+        expect(facade.restoreIntent()).toBeNull();
+        storage.setJson('session', intentKey, { ...intent, returnUrl: destination, expiresAtUtc: '2000-01-01T00:00:00Z' });
+        expect(facade.restoreIntent()).toBeNull();
+        expect(facade.intent()).toBeNull();
+    });
+});
+
 async function runWithLockAsync<T>(_name: string, operation: () => Promise<T>): Promise<T> {
     return operation();
 }

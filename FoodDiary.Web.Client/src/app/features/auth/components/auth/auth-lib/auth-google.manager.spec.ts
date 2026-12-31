@@ -87,6 +87,29 @@ describe('AuthGoogleManager web sign-in', () => {
         expect(manager.busy()).toBe(false);
         expect(onCredential).not.toHaveBeenCalled();
     });
+});
+
+describe('AuthGoogleManager SDK preparation', () => {
+    it('ignores early clicks until the SDK is ready without starting a second load or reporting a popup error', async () => {
+        const pending = new Subject<GoogleCodeRequest>();
+        requestCode.mockResolvedValueOnce(null);
+        prepare.mockReturnValueOnce(firstValueFrom(pending));
+        const manager = TestBed.inject(AuthGoogleManager);
+        const loading = manager.initializeAsync(onCredential, unavailable);
+        expect(manager.preparing()).toBe(true);
+        manager.start();
+        expect(prepare).toHaveBeenCalledOnce();
+        expect(requestCode).not.toHaveBeenCalled();
+        expect(unavailable).not.toHaveBeenCalled();
+        pending.next(requestCode);
+        await loading;
+        expect(manager.preparing()).toBe(false);
+        manager.start();
+        expect(requestCode).toHaveBeenCalledOnce();
+        await vi.waitFor(() => {
+            expect(manager.busy()).toBe(false);
+        });
+    });
 
     it('keeps the button when the script fails and retries loading without automatically opening a popup', async () => {
         prepare.mockRejectedValueOnce(new Error('offline'));

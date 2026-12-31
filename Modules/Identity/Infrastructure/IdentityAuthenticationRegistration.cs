@@ -13,6 +13,7 @@ public static class IdentityAuthenticationRegistration {
         services.AddOptions<PasswordLoginThrottleOptions>().BindConfiguration(PasswordLoginThrottleOptions.SectionName)
             .Validate(PasswordLoginThrottleOptions.IsValid, "Password login throttle limits are invalid.").ValidateOnStart();
         services.AddSingleton<IPasswordLoginThrottle, InMemoryPasswordLoginThrottle>();
+        services.AddSingleton<IAuthEmailSendLimiter, InMemoryAuthEmailSendLimiter>();
         services.AddOptions<BrowserSessionRenewalOptions>().BindConfiguration(BrowserSessionRenewalOptions.SectionName)
             .Validate(BrowserSessionRenewalOptions.IsValid, "Browser session renewal limits are invalid.").ValidateOnStart();
         services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();

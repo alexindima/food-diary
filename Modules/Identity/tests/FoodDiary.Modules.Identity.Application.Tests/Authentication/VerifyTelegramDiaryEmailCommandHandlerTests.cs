@@ -27,7 +27,7 @@ public sealed class VerifyTelegramDiaryEmailCommandHandlerTests {
         IUserTelegramAccountService accounts = Substitute.For<IUserTelegramAccountService>();
         IUserTelegramDiaryTransfer transfer = Substitute.For<IUserTelegramDiaryTransfer>();
         var email = new TelegramBackupEmailService(Substitute.For<ITelegramAuthValidator>(), Substitute.For<ITelegramAssertionReplayGuard>(),
-            Substitute.For<IUserAuthenticationIdentityService>(), accounts, tickets, Substitute.For<IEmailSender>(), TimeProvider.System);
+            Substitute.For<IUserAuthenticationIdentityService>(), accounts, tickets, Substitute.For<IAuthEmailSendLimiter>(), Substitute.For<IEmailSender>(), TimeProvider.System);
         string? proof = scenario is "no_proof" ? null :
             JsonSerializer.Serialize(new TelegramBackupEmailService.EmailProof(owner.Value, emailAddress, securityVersion));
         tickets.ConsumeAsync("proof", "telegram-backup-email", owner.Value.ToString("D"), CancellationToken.None).Returns(proof);

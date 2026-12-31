@@ -3225,6 +3225,9 @@
                     "email": {
                         "type": "string"
                     },
+                    "existingAccountOnly": {
+                        "type": "boolean"
+                    },
                     "expectedUserId": {
                         "format": "uuid",
                         "nullable": true,
@@ -8461,6 +8464,9 @@
                 "properties": {
                     "email": {
                         "type": "string"
+                    },
+                    "existingAccountOnly": {
+                        "type": "boolean"
                     },
                     "language": {
                         "nullable": true,

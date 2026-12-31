@@ -1,13 +1,27 @@
 @use '../auth-page';
 
 .telegram-auth {
-    @include auth-page.shell;
-}
+    @include auth-page.password-page;
 
-.telegram-auth__card {
-    @include auth-page.card(32rem);
-}
+    &__account {
+        overflow-wrap: anywhere;
+    }
 
-.telegram-auth__brand {
-    @include auth-page.brand;
+    &__error {
+        margin: 0;
+        color: var(--fd-color-danger);
+    }
+
+    &__divider {
+        align-items: center;
+        font-size: var(--fd-text-caption-size);
+        color: var(--fd-color-text-muted);
+
+        &::before,
+        &::after {
+            content: '';
+            flex: 1;
+            border-top: var(--fd-border-width) solid var(--fd-color-border-strong);
+        }
+    }
 }

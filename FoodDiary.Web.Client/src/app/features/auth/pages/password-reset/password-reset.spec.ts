@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { firstValueFrom, of, throwError } from 'rxjs';
+import { firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { assert, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
@@ -198,7 +198,9 @@ describe('PasswordResetComponent submit', () => {
         expect(arg.token).toBe('tok-abc');
         expect(arg.newPassword).toBe('newPassword123');
     });
+});
 
+describe('PasswordResetComponent completion and retry', () => {
     it('should navigate to home on successful submit', async () => {
         const { authServiceSpy, component, navigationServiceSpy } = createComponent();
         authServiceSpy.confirmPasswordReset.mockReturnValue(of(AUTH_RESPONSE));
@@ -210,6 +212,39 @@ describe('PasswordResetComponent submit', () => {
             expect(navigationServiceSpy.navigateToHomeAsync).toHaveBeenCalled();
         });
         expect(component['isSubmitting']()).toBe(false);
+    });
+
+    it('keeps the successful reset and retries only opening the diary when navigation fails', async () => {
+        const { component, fixture, authServiceSpy, navigationServiceSpy } = createComponent();
+        const root = fixture.nativeElement as HTMLElement;
+        const navigation = new Subject<void>();
+        navigationServiceSpy.navigateToHomeAsync.mockReturnValueOnce(firstValueFrom(navigation));
+        authServiceSpy.confirmPasswordReset.mockReturnValue(of(AUTH_RESPONSE));
+        setValidPassword(component);
+        component['onSubmit']();
+        await vi.waitFor(() => {
+            expect(navigationServiceSpy.navigateToHomeAsync).toHaveBeenCalledOnce();
+        });
+        fixture.detectChanges();
+
+        expect(root.querySelector('h1')?.textContent).toContain('AUTH.RESET.SAVED');
+        expect(root.querySelector('form')).toBeNull();
+        expect(component['formModel']()).toEqual({ password: '', confirmPassword: '' });
+        expect(resetButton(root, 'AUTH.RESET.OPEN_DIARY').disabled).toBe(true);
+        navigation.error(new Error('Page did not load'));
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(root.querySelector('[role="status"]')?.textContent).toContain('AUTH.RESET.HOME_UNAVAILABLE');
+        expect(root.textContent).not.toContain('AUTH.RESET.ERROR_GENERIC');
+        expect(root.textContent).not.toContain('AUTH.RESET.REQUEST_NEW_LINK');
+        resetButton(root, 'AUTH.RESET.OPEN_DIARY').click();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(root.textContent).not.toContain('AUTH.RESET.HOME_UNAVAILABLE');
+        expect(navigationServiceSpy.navigateToHomeAsync).toHaveBeenCalledTimes(2);
+        expect(authServiceSpy.confirmPasswordReset).toHaveBeenCalledOnce();
     });
 
     it('should handle submit error', async () => {
