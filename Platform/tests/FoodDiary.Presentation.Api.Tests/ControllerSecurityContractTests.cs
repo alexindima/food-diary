@@ -506,7 +506,7 @@ public sealed class ControllerSecurityContractTests {
         AssertHasAttribute<EnableIdempotencyAttribute>(typeof(AdminEmailTemplatesController), nameof(AdminEmailTemplatesController.SendTest));
         AssertHasAttribute<EnableIdempotencyAttribute>(typeof(NotificationsController), nameof(NotificationsController.ScheduleTestNotification));
         AssertHasAttribute<EnableIdempotencyAttribute>(typeof(MealPlansController), nameof(MealPlansController.Adopt));
-        AssertHasAttribute<EnableIdempotencyAttribute>(typeof(MealPlansController), nameof(MealPlansController.GenerateShoppingList));
+        AssertHasAttribute<EnableIdempotencyAttribute>(typeof(MealPlanShoppingListsController), nameof(MealPlanShoppingListsController.GenerateShoppingList));
         AssertHasAttribute<EnableIdempotencyAttribute>(typeof(DietologistClientsController), nameof(DietologistClientsController.CreateRecommendation));
         AssertHasAttribute<EnableIdempotencyAttribute>(typeof(DashboardController), nameof(DashboardController.SendTestEmail));
         AssertHasAttribute<EnableIdempotencyAttribute>(typeof(DietologistController), nameof(DietologistController.Invite));

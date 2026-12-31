@@ -1,16 +1,12 @@
 using FoodDiary.Presentation.Api.Filters;
-using FoodDiary.Presentation.Api.Policies;
-using FoodDiary.Modules.MealPlanning.Domain.ValueObjects;
 using FoodDiary.Modules.MealPlanning.Presentation.MealPlans.Mappings;
 using System.ComponentModel.DataAnnotations;
 using FoodDiary.Presentation.Api.Controllers;
 
 using FoodDiary.Modules.MealPlanning.Presentation.MealPlans.Responses;
 using FoodDiary.Modules.MealPlanning.Presentation.MealPlans.Requests;
-using FoodDiary.Modules.MealPlanning.Presentation.ShoppingLists.Responses;
 using FoodDiary.Presentation.Api.Responses;
 using FoodDiary.Presentation.Api.Requests;
-using ShoppingListResponseMappings = FoodDiary.Modules.MealPlanning.Presentation.ShoppingLists.Mappings.ShoppingListHttpResponseMappings;
 using FoodDiary.Mediator;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -20,7 +16,7 @@ namespace FoodDiary.Modules.MealPlanning.Presentation.MealPlans.Controllers;
 
 [ApiController]
 [Route("api/v{version:apiVersion}/meal-plans")]
-public sealed partial class MealPlansController(ISender mediator) : AuthorizedController(mediator) {
+public sealed class MealPlansController(ISender mediator) : AuthorizedController(mediator) {
     private const int MaximumDietTypeLength = 32;
 
     [HttpPost("preview")]
@@ -89,17 +85,4 @@ public sealed partial class MealPlansController(ISender mediator) : AuthorizedCo
         HandleCreated(
             userId.ToAdoptCommand(id) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId) },
             static value => value.ToHttpResponse());
-
-    [HttpPost("{id:guid}/shopping-list")]
-    [ProducesResponseType<ShoppingListHttpResponse>(StatusCodes.Status201Created)]
-    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
-    [EnableIdempotency(ReplayCommitted = true)]
-    public Task<IActionResult> GenerateShoppingList(
-        [FromCurrentUser] Guid userId,
-        Guid id,
-        [FromQuery, OpenApiNumericRange(1, PlanDurationDays.MaximumDays)] int? fromDay = null,
-        [FromQuery, OpenApiNumericRange(1, PlanDurationDays.MaximumDays)] int? dayCount = null) =>
-        HandleCreated(
-            userId.ToGenerateShoppingListCommand(id, fromDay, dayCount) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId) },
-            static value => ShoppingListResponseMappings.ToHttpResponse(value));
 }

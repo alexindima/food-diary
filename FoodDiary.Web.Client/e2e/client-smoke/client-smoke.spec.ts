@@ -699,12 +699,11 @@ test.describe('authenticated accessibility', () => {
                 expect(results.violations, `Accessibility violations on ${route} (${viewport.name})`).toEqual([]);
                 expect.soft(runtimeErrors, `Runtime errors on ${route} (${viewport.name})`).toEqual([]);
                 if (route === '/products') {
-                    const quality = page.getByRole('button', { name: 'How healthiness is calculated', exact: true }).first();
-                    await quality.click();
-                    await expect(page.getByRole('tooltip')).toBeVisible();
-                    await expect(quality).toHaveAttribute('aria-describedby', /fd-ui-hint-/u);
-                    await expect(page.locator('.nutrient-badges__explanation')).toHaveCount(0);
-                    await quality.click();
+                    const favorite = page.getByRole('button', { name: 'Add to favorites, Greek yogurt', exact: true });
+                    await favorite.focus();
+                    await expect(page.getByRole('tooltip')).toHaveText('Add to favorites');
+                    await expect(favorite).toHaveAttribute('aria-describedby', /fd-ui-hint-/u);
+                    await favorite.blur();
                     await expect(page.getByRole('tooltip')).toHaveCount(0);
                     await page.screenshot({ path: testInfo.outputPath(`products-${viewport.name}.png`) });
                 }
@@ -765,7 +764,7 @@ test.describe('shared responsive density', () => {
                     await prepareResponsivePageAsync(page, routePath);
                     await page.goto(routePath);
                     await expect(page.locator('html')).toHaveAttribute('data-i18n-ready', 'en');
-                    await expect(page.locator('main h1').first(), routePath).toBeVisible();
+                    await expectAuthenticatedHeadingAsync(page, routePath);
                     await expect(page).toHaveURL(url => url.pathname === routePath);
                     const observation = await page.evaluate(() => {
                         const heading = document.querySelector('main h1');
@@ -1009,9 +1008,20 @@ function observeNetworkAudit(page: Page): {
     };
 }
 
+async function expectAuthenticatedHeadingAsync(page: Page, route: string): Promise<void> {
+    // The catalog first renders a guest heading until the browser restores the session.
+    const scope = route === '/explore' ? page.locator('fd-public-recipe-catalog fd-page-header') : page;
+    const heading = scope.getByRole('heading', { level: 1 }).first();
+    await expect(heading, route).toBeVisible();
+    await expect(heading, route).toHaveAccessibleName(/\S+/u);
+    if (route === '/explore') {
+        await expect(page.locator('fd-public-catalog-intro')).toHaveCount(0);
+    }
+}
+
 async function stabilizeAccessibilityPageAsync(page: Page, route: (typeof ACCESSIBILITY_ROUTES)[number]): Promise<void> {
-    await expect(page.locator('body')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('data-i18n-ready', /^(?:en|ru)$/u);
+    await expectAuthenticatedHeadingAsync(page, route);
     if (route === '/dashboard' || route === '/meals') {
         const entry = page.locator(route === '/dashboard' ? 'fd-dashboard-quick-add' : 'fd-meal-list fd-ai-input-action-bar');
         await expect(entry.getByRole('button', { name: 'Manually', exact: true })).toBeVisible();
@@ -1022,6 +1032,11 @@ async function stabilizeAccessibilityPageAsync(page: Page, route: (typeof ACCESS
         const controls = page.locator('fd-diary-week button:visible, fd-meal-list-day .quick button:visible');
         for (const control of await controls.all()) {
             await expect(control).toHaveAccessibleName(/\S+/u);
+        }
+    }
+    if (route === '/meal-plans') {
+        for (const name of ['Create plan', 'Show meal plans tour', 'Diet type']) {
+            await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
         }
     }
     if (route === '/goals') {
@@ -1201,7 +1216,7 @@ test.describe('authenticated feature smoke', () => {
         await expect(page).toHaveURL(/\/missing-page$/);
         await expect(page.getByRole('heading', { level: 1 })).toContainText('Page not found');
         await expect(page.getByText('block', { exact: true })).toHaveCount(0);
-        await page.getByRole('button', { name: 'Open the food diary' }).click();
+        await page.getByRole('link', { name: 'How the food diary works', exact: true }).click();
         await expect(page).toHaveURL(/\/food-diary$/);
     });
 
@@ -1216,9 +1231,12 @@ test.describe('authenticated feature smoke', () => {
         await expect(page).toHaveURL(/\/products$/);
         await expect(page.getByRole('heading', { name: 'Products' })).toBeVisible();
         await expect(page.getByRole('button', { name: 'Create', exact: true })).toBeVisible();
-        await page.getByRole('button', { name: 'More actions' }).click();
-        await expect(page.getByRole('menuitem', { name: 'Create' })).toHaveCount(0);
-        await expect(page.getByRole('menuitem', { name: 'Filters' })).toBeVisible();
+        const filters = page.getByRole('button', { name: 'Filters', exact: true });
+        await expect(filters).toHaveAttribute('aria-haspopup', 'dialog');
+        await filters.click();
+        const dialog = page.getByRole('dialog', { name: 'Filters' });
+        await expect(dialog.getByRole('button', { name: 'Apply' })).toBeVisible();
+        await expect(dialog.getByRole('button', { name: 'Create' })).toHaveCount(0);
     });
 
     test('renders recommendations and marks selected item as read', async ({ page }) => {
@@ -3638,6 +3656,7 @@ test('restores keyboard focus after dismissing the meal time picker', async ({ p
     await mockAuthenticatedClientApiAsync(page);
     await page.goto('/meals/add');
 
+    await page.locator('button[aria-controls="meal-date-fields"]:visible').click();
     const timeInput = page.locator('fd-ui-time-input');
     const field = timeInput.getByRole('combobox');
     const trigger = timeInput.getByRole('button');
@@ -6368,6 +6387,8 @@ async function verifyRecipeSummaryAsync(page: Page, detail: Locator): Promise<vo
     const qualityHelp = detail.getByRole('button', { name: 'How healthiness is calculated', exact: true });
     await qualityHelp.click();
     await expect(page.getByRole('tooltip')).toContainText('A rough score from 0 to 100');
+    await expect(qualityHelp).toHaveAttribute('aria-describedby', /fd-ui-hint-/u);
+    await expect(detail.locator('.nutrient-badges__explanation')).toHaveCount(0);
     await qualityHelp.click();
     await expect(detail.locator('details dl dd')).toHaveCount(MEAL_DIALOG_MACRO_COUNT);
     await about.click();
@@ -6645,12 +6666,11 @@ test.describe('product form visual regression', () => {
             await expect(form.locator('.image-upload-field__hint')).toBeHidden();
             const additional = form.locator('details.product-manage__additional');
             await expect(additional).not.toHaveAttribute('open');
-            await expect(additional.locator('summary')).toContainText('Only me');
+            await expect(form.getByRole('button', { name: 'Visibility · Only me' })).toBeVisible();
             await additional.locator('summary').click();
-            await expect(additional.locator('textarea')).toBeVisible();
-            await additional.locator('summary').click();
+            await expect(additional.getByRole('textbox', { name: 'Private note' })).toBeVisible();
             await expect(form.locator('fd-page-header fd-ui-button[icon="save"]')).toHaveCount(0);
-            const description = form.locator('fd-ui-textarea textarea').first();
+            const description = additional.getByRole('textbox', { name: 'Description', exact: true });
             const initialHeight = await description.evaluate(element => element.clientHeight);
             const twoLineHeight = await description.evaluate(
                 element => Math.ceil(Number.parseFloat(getComputedStyle(element).lineHeight)) * 2,
@@ -6660,13 +6680,18 @@ test.describe('product form visual regression', () => {
             await expect.poll(async () => description.evaluate(element => element.clientHeight)).toBeGreaterThan(initialHeight);
             await description.fill('');
             await expect.poll(async () => description.evaluate(element => element.clientHeight)).toBe(initialHeight);
+            await additional.locator('summary').click();
+            await expect(description).toBeHidden();
             const calories = form.locator('.nutrition-editor__input--calories input');
-            await expect(calories).toHaveAttribute('placeholder', '0');
+            await expect(calories).toHaveAttribute('placeholder', '—');
             await expect(calories).toHaveValue('');
             await calories.fill('0');
             await calories.blur();
             await form.locator('.nutrition-editor__input--proteins input').fill('10');
-            await expect(form.locator('.nutrition-editor__macro-bar')).toBeVisible();
+            const serving = form.locator('fd-product-nutrition-editor .portion');
+            await expect(serving).toContainText('Per 100 g serving');
+            await expect(serving.getByText('10 g', { exact: true })).toBeVisible();
+            await expect(serving.locator('.portion__kcal strong')).toHaveText('0');
             await page.screenshot({ path: testInfo.outputPath(`product-form-${width}.png`), fullPage: true });
             expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
             expect(errors).toEqual([]);
@@ -6709,7 +6734,7 @@ test.describe('product creation behavior', () => {
         await authenticateUserAsync(page);
         await mockAuthenticatedClientApiAsync(page);
         await page.goto('/meals/add');
-        await page.locator('fd-ai-input-bar').getByRole('button', { name: 'Add product', exact: true }).click();
+        await page.getByRole('button', { name: 'Manually', exact: true }).click();
         await page.locator('fd-item-select-dialog').getByRole('button', { name: 'Create', exact: true }).click();
         const productDialog = page.locator('fd-product-add-dialog');
         await productDialog.getByRole('button', { name: 'Show product form tour', exact: true }).click();
@@ -6735,8 +6760,8 @@ test.describe('product creation behavior', () => {
         await calories.fill('120');
         await protein.pressSequentially('10,5');
         await expect(protein).toHaveValue('10,5');
-        await page.getByRole('textbox', { name: 'Default portion', exact: true }).fill('250');
-        await page.getByRole('radio', { name: 'Per serving', exact: true }).click();
+        await page.getByRole('textbox', { name: 'My serving', exact: true }).fill('250');
+        await page.getByRole('radio', { name: 'Per serving 250 g', exact: true }).click();
         await expect(calories).toHaveValue('300');
         await protein.fill('25,5');
         await page.locator('details summary').click();

@@ -5,22 +5,22 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 8613,
+    "productionFiles": 8614,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
-    "criticalSymbols": 1173,
-    "criticalSymbolsWithTestReferences": 1104,
+    "criticalSymbols": 1174,
+    "criticalSymbolsWithTestReferences": 1105,
     "criticalSymbolsWithoutTestReferences": 69,
     "debtMarkers": 14
   },
   "hotspots": [
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-      "nonBlankLines": 2438,
-      "decisionPoints": 871,
+      "nonBlankLines": 2445,
+      "decisionPoints": 874,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1355.26
+      "structuralRiskScore": 1359.9
     },
     {
       "path": ".llm-wiki/wiki.ps1",
@@ -3266,11 +3266,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-      "nonBlankLines": 2438,
-      "decisionPoints": 871,
+      "nonBlankLines": 2445,
+      "decisionPoints": 874,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1355.26
+      "structuralRiskScore": 1359.9
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteFlowScopeReader.cs",
@@ -6482,11 +6482,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/e2e/support/auth-flow-fixtures.ts",
-      "nonBlankLines": 235,
+      "nonBlankLines": 237,
       "decisionPoints": 18,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 31.7
+      "structuralRiskScore": 31.74
     },
     {
       "path": "FoodDiary.Web.Client/e2e/support/client-api-fixtures.ts",
@@ -51209,20 +51209,20 @@
       "structuralRiskScore": 2.7
     },
     {
-      "path": "Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlansController.Shopping.cs",
-      "nonBlankLines": 19,
+      "path": "Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlanShoppingListsController.cs",
+      "nonBlankLines": 38,
       "decisionPoints": 0,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.38
+      "structuralRiskScore": 2.76
     },
     {
       "path": "Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlansController.cs",
-      "nonBlankLines": 94,
+      "nonBlankLines": 78,
       "decisionPoints": 2,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 6.88
+      "structuralRiskScore": 6.56
     },
     {
       "path": "Modules/MealPlanning/Presentation/MealPlans/Mappings/CatalogMealPlanHttpMappings.cs",
@@ -53041,6 +53041,14 @@
       "structuralRiskScore": 2.24
     },
     {
+      "path": "Modules/Meals/Presentation/Controllers/MealDayRepeatController.cs",
+      "nonBlankLines": 37,
+      "decisionPoints": 0,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 2.74
+    },
+    {
       "path": "Modules/Meals/Presentation/Controllers/MealRecognitionsController.cs",
       "nonBlankLines": 33,
       "decisionPoints": 0,
@@ -53050,11 +53058,11 @@
     },
     {
       "path": "Modules/Meals/Presentation/Controllers/MealsController.cs",
-      "nonBlankLines": 100,
+      "nonBlankLines": 79,
       "decisionPoints": 0,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4
+      "structuralRiskScore": 3.58
     },
     {
       "path": "Modules/Meals/Presentation/Controllers/PlannedMealsController.cs",
@@ -74762,6 +74770,18 @@
       "coveredThrough": []
     },
     {
+      "name": "MealDayRepeatController",
+      "role": "Controller",
+      "path": "Modules/Meals/Presentation/Controllers/MealDayRepeatController.cs",
+      "line": 17,
+      "testReferenceCount": 1,
+      "testReferences": [
+        "Tooling/tests/FoodDiary.ArchitectureTests/HttpWritePolicyTests.cs"
+      ],
+      "coverageKind": "direct-symbol-reference",
+      "coveredThrough": []
+    },
+    {
       "name": "MealPlanScheduleController",
       "role": "Controller",
       "path": "Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlanScheduleController.cs",
@@ -74774,17 +74794,15 @@
       "coveredThrough": []
     },
     {
-      "name": "MealPlansController",
+      "name": "MealPlanShoppingListsController",
       "role": "Controller",
-      "path": "Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlansController.Shopping.cs",
-      "line": 12,
-      "testReferenceCount": 5,
+      "path": "Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlanShoppingListsController.cs",
+      "line": 19,
+      "testReferenceCount": 3,
       "testReferences": [
-        "Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Presentation.Tests/AdminMealPlansControllerTests.cs",
-        "Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Presentation.Tests/MealPlanDeleteControllerTests.cs",
         "Platform/tests/FoodDiary.Presentation.Api.Tests/ControllerSecurityContractTests.cs",
         "Platform/tests/FoodDiary.Presentation.Api.Tests/MealPlanGamificationLessonControllerTests.cs",
-        "Tooling/tests/FoodDiary.ArchitectureTests/HttpWritePolicyTests.cs"
+        "Tooling/tests/FoodDiary.ArchitectureTests/CollectionEndpointPaginationTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
@@ -74793,7 +74811,7 @@
       "name": "MealPlansController",
       "role": "Controller",
       "path": "Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlansController.cs",
-      "line": 23,
+      "line": 19,
       "testReferenceCount": 5,
       "testReferences": [
         "Modules/MealPlanning/tests/FoodDiary.Modules.MealPlanning.Presentation.Tests/AdminMealPlansControllerTests.cs",
@@ -75100,10 +75118,13 @@
       "role": "Controller",
       "path": "Modules/MealPlanning/Presentation/ShoppingLists/Controllers/ShoppingListsController.cs",
       "line": 18,
-      "testReferenceCount": 3,
+      "testReferenceCount": 6,
       "testReferences": [
         "Platform/tests/FoodDiary.Presentation.Api.Tests/AdditionalFeatureControllerTests.cs",
+        "Platform/tests/FoodDiary.Presentation.Api.Tests/ControllerSecurityContractTests.cs",
+        "Platform/tests/FoodDiary.Presentation.Api.Tests/MealPlanGamificationLessonControllerTests.cs",
         "Platform/tests/FoodDiary.Presentation.Api.Tests/PresentationHardeningContractTests.cs",
+        "Tooling/tests/FoodDiary.ArchitectureTests/CollectionEndpointPaginationTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/HttpWritePolicyTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",

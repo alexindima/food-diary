@@ -114,11 +114,13 @@ public sealed class CookieAuthorizationApiTests(ApiWebApplicationFactory factory
         JsonElement meal = await created.Content.ReadFromJsonAsync<JsonElement>();
         Guid mealId = meal.GetProperty("id").GetGuid();
         string path = $"/api/v1/meals/{mealId}";
+        string? revision = meal.GetProperty("revision").GetString();
+        Assert.NotNull(revision);
         using HttpResponseMessage forbidden = operation switch {
             "read" => await stranger.GetAsync(path),
             "update" => await stranger.PatchAsJsonAsync(path + "?expectedRevision=unknown",
                 new UpdateMealHttpRequest(date, "Dinner", "Attacker comment", ImageUrl: null, ImageAssetId: null, [new MealItemHttpRequest(productId, RecipeId: null, 100)])),
-            "delete" => await stranger.DeleteAsync(path),
+            "delete" => await stranger.DeleteAsync($"{path}?expectedRevision={Uri.EscapeDataString(revision)}"),
             _ => await stranger.PostAsJsonAsync(path + "/repeat", new RepeatMealHttpRequest(date.AddDays(1), "Dinner")),
         };
         Assert.Equal(HttpStatusCode.NotFound, forbidden.StatusCode);

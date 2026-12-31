@@ -41,23 +41,33 @@ public sealed partial class MigrationSafetyIntegrationTests {
         historical.ApplyProductSnapshot("Soup", imageUrl: null, MeasurementUnit.G, 100, 50, 0, 0, 0, 0, 0);
         await InitialBaselineUserFixture.InsertAccountsAsync(context, owner);
         await InitialBaselineMealFixture.InsertAsync(context, meal);
-        context.AddRange(product, child, parent, manual, matching, historical);
+        await InitialBaselineRecipeFixture.InsertAsync(context, child, parent, manual);
+        context.Add(product);
+        context.AddRange(child.Steps.Concat(parent.Steps).Concat(manual.Steps));
         await context.SaveChangesAsync();
+        await InitialBaselineMealFixture.InsertProductItemsAsync(context, matching, historical);
         context.ChangeTracker.Clear();
 
         await migrator.MigrateAsync(previous);
         await migrator.MigrateAsync(migration);
-        Recipe nested = await context.Recipes.SingleAsync(recipe => recipe.Id == child.Id);
+        var recipes = context.Recipes.Select(recipe => new { recipe.Id, recipe.UnknownNutrients, recipe.MissingIngredientCount });
+        var nested = await recipes.SingleAsync(recipe => recipe.Id == child.Id);
         Assert.Equal(ProductNutrient.Fiber, nested.UnknownNutrients);
         Assert.Equal(1, nested.MissingIngredientCount);
-        Recipe root = await context.Recipes.SingleAsync(recipe => recipe.Id == parent.Id);
+        var root = await recipes.SingleAsync(recipe => recipe.Id == parent.Id);
         Assert.Equal(ProductNutrientFields.All, root.UnknownNutrients);
         Assert.Equal(2, root.MissingIngredientCount);
-        Assert.Equal(ProductNutrient.None, (await context.Recipes.SingleAsync(recipe => recipe.Id == manual.Id)).UnknownNutrients);
-        MealItem matched = await context.MealItems.SingleAsync(item => item.Id == matching.Id);
+        Assert.Equal(ProductNutrient.None, (await recipes.SingleAsync(recipe => recipe.Id == manual.Id)).UnknownNutrients);
+        var snapshots = context.MealItems.Select(item => new {
+            item.Id,
+            item.SnapshotUnknownNutrients,
+            item.SnapshotProductRevision,
+            item.SnapshotUnit,
+        });
+        var matched = await snapshots.SingleAsync(item => item.Id == matching.Id);
         Assert.Equal(ProductNutrient.Fiber, matched.SnapshotUnknownNutrients);
         Assert.Equal(1, matched.SnapshotProductRevision);
-        MealItem original = await context.MealItems.SingleAsync(item => item.Id == historical.Id);
+        var original = await snapshots.SingleAsync(item => item.Id == historical.Id);
         Assert.Equal(ProductNutrient.None, original.SnapshotUnknownNutrients);
         Assert.Equal(0, original.SnapshotProductRevision);
         Assert.Equal("G", original.SnapshotUnit);

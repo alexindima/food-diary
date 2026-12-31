@@ -12,7 +12,7 @@ for (const path of ['/calorie-counter', '/ru/calorie-counter']) {
     });
 }
 
-for (const path of ['/mobile/login', '/ru/pricing', '/explore']) {
+for (const path of ['/mobile/login', '/ru/pricing', '/ru/explore']) {
     test(`Russian text enlargement preserves reflow at ${path}`, async ({ page }) => {
         await page.setViewportSize({ width: 320, height: 844 });
         await page.goto('/ru');

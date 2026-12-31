@@ -69,6 +69,10 @@ async function installCatalogAsync(page: Page, language: string): Promise<void> 
     await page.clock.setFixedTime(new Date(`${date}T12:00:00Z`));
     const session = await installClientAuthApiAsync(page, userFixture({ language, timeZoneId: 'UTC' }));
     session.authenticated = true;
+    // Load the client shell at the catalog URL so only the browser requests data from the Playwright fixtures.
+    await page.route('**/explore?*', async route => {
+        await route.continue({ url: new URL('/recipes', route.request().url()).href });
+    });
     let saved = false;
     const after = {
         ...summary,

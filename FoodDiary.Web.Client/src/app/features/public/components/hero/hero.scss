@@ -45,6 +45,7 @@
 }
 .sample {
     @include showcase.card;
+    container: landing-sample / inline-size;
     display: grid;
     gap: var(--fd-space-md);
     grid-template-columns: minmax(0, 1fr);
@@ -149,7 +150,7 @@
         }
     }
 }
-@media (max-width: 365px) {
+@container landing-sample (max-width: 19rem) {
     .sample__portion {
         flex-wrap: wrap;
     }

@@ -836,6 +836,15 @@ public sealed class SqliteContextSearchReader {
             boost.QueryTerms?.Any(term => policy.GenericAffinities.DomainIntentTerms.Contains(term, StringComparer.Ordinal)) != true &&
             boost.PathPrefixes?.Any(prefix => NormalizePath(prefix).StartsWith("fooddiary.domain/", StringComparison.OrdinalIgnoreCase)) == true);
         var directTermVariants = directTerms.ToDictionary(term => term, GetEnglishMorphologicalVariants, StringComparer.Ordinal);
+        // Keep literal terms independent and count alternative stems as a single match per source word.
+        var variantSources = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (string source in directQueryTerms) {
+            foreach (string variant in directTermVariants[source]) {
+                if (!directTerms.Contains(variant)) {
+                    variantSources.TryAdd(variant, source);
+                }
+            }
+        }
         bool explicitlyRequestsTest = terms.Contains("test");
         bool explicitlyRequestsMcp = McpIntent.IsMatch(query);
         bool browserSpec = directTerms.Overlaps(["playwright", "e2e"]) &&
@@ -1217,27 +1226,25 @@ public sealed class SqliteContextSearchReader {
                 score += policy.ModuleIdentityScore;
                 reasons.Add($"exact module identity {topLevelModuleIdentity}");
             }
-            string[] adminIdentityEvidence = [.. queryTerms.Where(term =>
+            string[] identityMatches = [.. queryTerms.Where(term =>
                 term.Length >= policy.PathTermAffinity.MinimumTermLength &&
                 searchableIdentity.Contains(term, StringComparison.Ordinal))];
+            var matchedSources = new HashSet<string>(StringComparer.Ordinal);
+            string[] pathMatches = [.. identityMatches.Where(term =>
+                !variantSources.TryGetValue(term, out string? source) || matchedSources.Add(source))];
             if (normalizedPath.Contains("admin", StringComparison.Ordinal) &&
                 !hasAdminIntent &&
-                adminIdentityEvidence.Length < policy.UnrequestedAdminPenaltyExemptionMatches) {
+                identityMatches.Length < policy.UnrequestedAdminPenaltyExemptionMatches) {
                 score -= policy.UnrequestedAdminPenalty;
                 reasons.Add("admin candidate penalty without admin intent");
             }
             bool matchedRankingPolicy = false;
-            string[] identityMatches = [.. queryTerms
-                .Where(term =>
-                    term.Length >= policy.PathTermAffinity.MinimumTermLength &&
-                    searchableIdentity.Contains(term, StringComparison.Ordinal))
-                .Distinct(StringComparer.Ordinal)];
             int identityScore = Math.Min(
-                identityMatches.Length * policy.PathTermAffinity.ScorePerMatch,
+                pathMatches.Length * policy.PathTermAffinity.ScorePerMatch,
                 policy.PathTermAffinity.MaximumScore);
             if (identityScore > 0) {
                 score += identityScore;
-                reasons.Add($"path/title affinity {string.Join(", ", identityMatches)}");
+                reasons.Add($"path/title affinity {string.Join(", ", pathMatches)}");
             }
             string[] directFileNameMatches = [.. directTerms.Where(term =>
                 (term.Length >= policy.DirectFileNameAffinity.MinimumTermLength ||

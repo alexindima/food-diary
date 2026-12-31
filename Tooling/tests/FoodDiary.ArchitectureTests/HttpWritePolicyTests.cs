@@ -77,7 +77,7 @@ public sealed class HttpWritePolicyTests {
         ["MealRecognitionsController"] = ["UndoRecognition"],
         ["MealPlanScheduleController"] = ["Finish", "Start"],
         ["MealPlansController"] = ["Preview"],
-        ["MealsController"] = ["UndoRepeatedDay"],
+        ["MealDayRepeatController"] = ["UndoRepeatedDay"],
         ["NotificationsController"] = ["GetReadStatus", "ScheduleTestNotification"],
         ["PublicRecipesController"] = ["Search"], // Read-only POST keeps daily nutrition targets out of URLs.
         // Settings and management require the original conversation revision. Messages reserve an owner-scoped operation.
@@ -304,7 +304,7 @@ public sealed class HttpWritePolicyTests {
         }
 
         // Undo rechecks the owner's protected batch in one transaction. A second undo must see the missing copies.
-        MethodDeclarationSyntax undo = Assert.Single(actions, action => ActionName(action) is "MealsController.UndoRepeatedDay");
+        MethodDeclarationSyntax undo = Assert.Single(actions, action => ActionName(action) is "MealDayRepeatController.UndoRepeatedDay");
         Assert.False(HasAttribute(undo.AttributeLists, "EnableIdempotency"));
         Assert.True(typeof(IAtomicCommand).IsAssignableFrom(typeof(UndoRepeatedMealDayCommand)));
         string? owner = Actor(undo);

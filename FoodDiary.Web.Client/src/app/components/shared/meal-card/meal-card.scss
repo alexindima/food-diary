@@ -175,6 +175,11 @@ fd-meal-thumbnail,
     --fd-button-secondary-text-text-default: var(--fd-color-text-muted);
 }
 
+.repeat {
+    --fd-button-host-min-width: var(--fd-size-control-sm);
+    --fd-button-min-width: var(--fd-size-control-sm);
+}
+
 .favorite {
     --fd-favorite-target-size: var(--fd-size-control-sm);
     --fd-button-touch-min-size: var(--fd-size-control-sm);

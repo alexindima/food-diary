@@ -730,6 +730,8 @@ jobs:
 
       - name: Lint frontend
         if: matrix.group == 'quality-build'
+        env:
+          NODE_OPTIONS: --max-old-space-size=5632
         shell: bash
         working-directory: FoodDiary.Web.Client
         run: |

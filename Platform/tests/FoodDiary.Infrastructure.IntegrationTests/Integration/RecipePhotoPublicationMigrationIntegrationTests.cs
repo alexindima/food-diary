@@ -27,7 +27,8 @@ public sealed class RecipePhotoPublicationMigrationIntegrationTests(PostgresData
         RecipePublicationRevision draft = Revision(current: true);
         RecipePublicationRevision history = Revision(current: false);
         await InitialBaselineUserFixture.InsertAccountsAsync(database, author);
-        database.AddRange(recipe, draft, history);
+        await InitialBaselineRecipeFixture.InsertAsync(database, recipe);
+        database.AddRange(draft, history);
         await database.SaveChangesAsync();
         await database.Database.ExecuteSqlAsync($"""
             INSERT INTO "RecipePublicationImageReferences" ("RevisionId", "AssetId")

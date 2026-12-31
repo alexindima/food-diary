@@ -8,12 +8,12 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5829,
-    "symbols": 5817,
+    "sourceFiles": 5830,
+    "symbols": 5818,
     "interfaceImplementationLinks": 270,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2935,
+      "class": 2936,
       "enum": 90,
       "interface": 533,
       "record": 2084,
@@ -26,7 +26,7 @@
       "Command": 303,
       "CommandHandler": 293,
       "Configuration": 121,
-      "Controller": 131,
+      "Controller": 132,
       "Entity": 132,
       "Event": 20,
       "Factory": 16,
@@ -24716,14 +24716,14 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlansController.cs",
-      "line": 23
+      "line": 19
     },
     {
-      "name": "MealPlansController",
+      "name": "MealPlanShoppingListsController",
       "kind": "class",
       "role": "Controller",
-      "path": "Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlansController.Shopping.cs",
-      "line": 12
+      "path": "Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlanShoppingListsController.cs",
+      "line": 19
     },
     {
       "name": "CatalogMealPlanHttpMappings",
@@ -26306,6 +26306,13 @@
       "role": "Other",
       "path": "Modules/Meals/Presentation.Mappings/Mappings/MealSharedHttpResponseMappings.cs",
       "line": 6
+    },
+    {
+      "name": "MealDayRepeatController",
+      "kind": "class",
+      "role": "Controller",
+      "path": "Modules/Meals/Presentation/Controllers/MealDayRepeatController.cs",
+      "line": 17
     },
     {
       "name": "MealRecognitionsController",

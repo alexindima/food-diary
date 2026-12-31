@@ -68,7 +68,7 @@ public sealed class MealPlanGamificationLessonControllerTests {
 
         IRequest<Result<ShoppingListModel>>? shoppingRequest = null;
         ISender shoppingSender = SubstituteSender.Create(Result.Success(CreateShoppingList()), request => shoppingRequest = request);
-        MealPlansController shoppingController = CreateController(new MealPlansController(shoppingSender));
+        MealPlanShoppingListsController shoppingController = CreateController(new MealPlanShoppingListsController(shoppingSender));
         IActionResult shopping = await shoppingController.GenerateShoppingList(userId, planId);
         Assert.IsType<ShoppingListHttpResponse>(Assert.IsType<CreatedResult>(shopping).Value);
         Assert.Equal(planId, Assert.IsType<GenerateShoppingListCommand>(shoppingRequest).PlanId);

@@ -63,10 +63,9 @@ for (const scenario of [
         });
         await page.goto(scenario.path);
         if (scenario.path === '/recipes/add') {
-            await page.getByRole('button', { name: 'Add ingredient', exact: true }).click();
-            await page.getByRole('textbox', { name: 'Select ingredient', exact: true }).click();
+            await page.getByRole('button', { name: 'Add first ingredient', exact: true }).click();
         } else {
-            await page.locator('fd-ai-input-bar').getByRole('button', { name: 'Add product', exact: true }).click();
+            await page.getByRole('button', { name: 'Manually', exact: true }).click();
         }
         const picker = page.getByRole('dialog', { name: scenario.title, exact: true });
         await expect(picker.getByText('Product on page 1', { exact: true })).toBeVisible();

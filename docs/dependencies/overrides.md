@@ -32,7 +32,7 @@ CLI versions. The native Android and core packages remain at 8.4.3.
 Reviewed on 2026-12-30. The web workspace overrides `minimatch` to `11.0.31`.
 The previous `11.0.10` pin is affected by [excessive CPU use when compiling
 patterns](https://github.com/advisories/GHSA-p9q2-3w37-w9wr), fixed in
-`11.0.25`. Mobile resolves `11.0.31` through `glob 14.0.7` without an override.
+`11.0.25`. Mobile resolves `11.0.31` through `glob 15.0.20` without an override.
 
 A fresh web resolution without the override installed three nested copies of
 `10.2.6`, affected by [pattern amplification](https://github.com/advisories/GHSA-g3hv-75wg-m249).
@@ -50,8 +50,12 @@ matching, actual ESLint/import-boundary and ng-morph consumers, and web builds.
 ## Removed mobile glob override
 
 Removed on 2026-12-01 after updating `rimraf` to `6.1.4` within Capacitor
-CLI's existing `^6.0.1` range. Rimraf now declares `glob ^14.0.3`, which
-resolves to `14.0.7` and brings `minimatch 11.0.10` without an override.
+CLI's existing `^6.0.1` range. On 2026-12-31, updating the lockfile to
+`rimraf 6.1.7` brought `glob 15.0.20` through its declared `^15.0.19` range.
+This addresses [absolute ignore patterns](https://github.com/advisories/GHSA-c2rc-mfgr-7g6v),
+[brace handling in the bundled build](https://github.com/advisories/GHSA-hp5p-9wvv-f553)
+and [escaping child paths](https://github.com/advisories/GHSA-ph72-6qx5-m2gq).
+Android sync produced identical files from the same web bundle.
 The previous `glob 14.0.3` pin addressed
 [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4)
 while rimraf still requested glob 13. Keep the resolved glob version patched

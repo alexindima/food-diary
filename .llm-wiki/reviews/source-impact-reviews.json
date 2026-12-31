@@ -244,19 +244,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "ede32dc31e07a02778813caf1f05439ac73a65a55e8f6a6aae2fe85f9ebefb21",
-          "reviewReason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged."
+          "sha256": "c9b9ece1e1a1ea4107ee2663ab6345a3e6e7e03b463814d1218900936c1004ad",
+          "reviewReason": "Regenerated the combined indexes for the meal diary changes and the controller split. Reviewed both endpoints and the combined quality entries. Only the input count and fingerprint changed in topology. No change to the published runtime or indexing procedure."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "972c5c0059ea5f715798eb74b01ab391298f3685331fe246c07a8fbde22ae898",
-          "reviewReason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged."
+          "sha256": "a883c4b0b5afac016f1cd9fc10e81c7fb848b8933545bdbf010a1bf153d84174",
+          "reviewReason": "Regenerated the combined indexes for the meal diary changes and the controller split. Reviewed both endpoints and the combined quality entries. Only the input count and fingerprint changed in topology. No change to the published runtime or indexing procedure."
         }
       ],
-      "reason": "Reviewed the new meal clock and current year inputs, saved serving identity, guarded plan removal and diary query tests. The regenerated indexes reflect UI contract and test references, source locations and the extra serving helper. Persistence schema, deployment topology and review procedures remain unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "reviewedAtUtc": "2026-12-30T23:38:08.0086337Z"
+      "reason": "Regenerated the combined indexes for the meal diary changes and the controller split. Reviewed both endpoints and the combined quality entries. Only the input count and fingerprint changed in topology. No change to the published runtime or indexing procedure.",
+      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "gitHead": "c60569c0d60b6afb5e313af556482d935b16b591",
+      "reviewedAtUtc": "2026-12-31T00:38:44.7611919Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -406,19 +406,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "972c5c0059ea5f715798eb74b01ab391298f3685331fe246c07a8fbde22ae898",
-          "reviewReason": "Confirmed the optional plan removal flag defaults to false and the diary smoke fixtures now cover recent products, notes and retry. Updated test metadata and source fingerprints do not change service deployment or worker topology."
+          "sha256": "a883c4b0b5afac016f1cd9fc10e81c7fb848b8933545bdbf010a1bf153d84174",
+          "reviewReason": "Regenerated the combined indexes for the meal diary changes and the controller split. Reviewed both endpoints and the combined quality entries. Only the input count and fingerprint changed in topology. No change to the published runtime or indexing procedure."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "249d9768597a21516c2381a9aa7e949fd48cda0e187290d71f8081ca873d8ff6",
-          "reviewReason": "Confirmed the optional plan removal flag defaults to false and the diary smoke fixtures now cover recent products, notes and retry. Updated test metadata and source fingerprints do not change service deployment or worker topology."
+          "sha256": "b5c1afa13ed60e7537545fcf2fa28683e44cdc42e149c4d2a3eefc8503d4153e",
+          "reviewReason": "Regenerated the combined indexes for the meal diary changes and the controller split. Reviewed both endpoints and the combined quality entries. Only the input count and fingerprint changed in topology. No change to the published runtime or indexing procedure."
         }
       ],
-      "reason": "Confirmed the optional plan removal flag defaults to false and the diary smoke fixtures now cover recent products, notes and retry. Updated test metadata and source fingerprints do not change service deployment or worker topology.",
-      "baseRef": "HEAD",
-      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "reviewedAtUtc": "2026-12-30T23:52:40.8629611Z"
+      "reason": "Regenerated the combined indexes for the meal diary changes and the controller split. Reviewed both endpoints and the combined quality entries. Only the input count and fingerprint changed in topology. No change to the published runtime or indexing procedure.",
+      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "gitHead": "c60569c0d60b6afb5e313af556482d935b16b591",
+      "reviewedAtUtc": "2026-12-31T00:38:45.9028920Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -473,8 +473,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "a058957df54d9bfa4ca6ad9015a3cd4b8477a8d87ecad75b1d6d94d029567268",
-          "reviewReason": "Confirmed the optional plan removal flag defaults to false and the diary smoke fixtures now cover recent products, notes and retry. Updated test metadata and source fingerprints do not change service deployment or worker topology."
+          "sha256": "4486cff01bacee2c098b49715d8380383075d4d4ae86a79a5f40015a0e425675",
+          "reviewReason": "Regenerated the combined indexes for the meal diary changes and the controller split. Reviewed both endpoints and the combined quality entries. Only the input count and fingerprint changed in topology. No change to the published runtime or indexing procedure."
         },
         {
           "path": "docker-compose.yml",
@@ -497,10 +497,10 @@
           "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
         }
       ],
-      "reason": "Confirmed the optional plan removal flag defaults to false and the diary smoke fixtures now cover recent products, notes and retry. Updated test metadata and source fingerprints do not change service deployment or worker topology.",
-      "baseRef": "HEAD",
-      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "reviewedAtUtc": "2026-12-30T23:52:41.1798356Z"
+      "reason": "Regenerated the combined indexes for the meal diary changes and the controller split. Reviewed both endpoints and the combined quality entries. Only the input count and fingerprint changed in topology. No change to the published runtime or indexing procedure.",
+      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "gitHead": "c60569c0d60b6afb5e313af556482d935b16b591",
+      "reviewedAtUtc": "2026-12-31T00:38:46.6984804Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -601,6 +601,16 @@
       "pageSha256": "03241401a7a2d3de3aac79eec3210fe001aacd73fdbec31b4f46a76949d631ad",
       "sources": [
         {
+          "path": ".github/workflows/ci-tests.yml",
+          "sha256": "cf25d01fb95338ebefece67895d951bab053a7055ba8c87a68ba9af42acb1b19",
+          "reviewReason": "Combined the approved expectedRevision requirement with the additive cooked weight and incomplete nutrition response fields. Verified the original API baseline. The local diary adds the optional canRemoveFromPlan flag on planned meals and products. It adds no accepted break. Compare the local follow-up against the published API after its coordinated release."
+        },
+        {
+          "path": ".llm-wiki/policies/api-compatibility-acceptance.json",
+          "sha256": "85a11009668815068747c20de44d98d0608cb797188e11e865bcda1093a2d62e",
+          "reviewReason": "Combined the approved expectedRevision requirement with the additive cooked weight and incomplete nutrition response fields. Verified the original API baseline. The local diary adds the optional canRemoveFromPlan flag on planned meals and products. It adds no accepted break. Compare the local follow-up against the published API after its coordinated release."
+        },
+        {
           "path": "docs/backend/BACKEND_API_CONTRACT_GOVERNANCE.md",
           "sha256": "b915c736325ab24753b85deab7925384722dafa3f07d846b8885ca0daae8b620",
           "reviewReason": "Checked the repeat-day endpoint against its optional operation key and committed receipt. Undo uses the owner-bound token with no response replay. Documenting those existing actions leaves the coordinated meal deletion revision acceptance, routes and snapshots unchanged."
@@ -608,13 +618,13 @@
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
           "sha256": "f822cf33e40c480aaf224b7cc6267c5688a5ee9ded852a1acac799b8dbcce62d",
-          "reviewReason": "Planned meal and product responses add the optional canRemoveFromPlan flag. The SDK, API snapshot and guarded diary navigation agree. The server exposes its HTTP Date for repeat undo. No request or endpoint changed."
+          "reviewReason": "Combined the approved expectedRevision requirement with the additive cooked weight and incomplete nutrition response fields. Verified the original API baseline. The local diary adds the optional canRemoveFromPlan flag on planned meals and products. It adds no accepted break. Compare the local follow-up against the published API after its coordinated release."
         }
       ],
-      "reason": "Planned meal and product responses add the optional canRemoveFromPlan flag. The SDK, API snapshot and guarded diary navigation agree. The server exposes its HTTP Date for repeat undo. No request or endpoint changed.",
-      "baseRef": "HEAD",
-      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "reviewedAtUtc": "2026-12-30T23:38:06.0607586Z"
+      "reason": "Combined the approved expectedRevision requirement with the additive cooked weight and incomplete nutrition response fields. Verified the original API baseline. The local diary adds the optional canRemoveFromPlan flag on planned meals and products. It adds no accepted break. Compare the local follow-up against the published API after its coordinated release.",
+      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "gitHead": "c60569c0d60b6afb5e313af556482d935b16b591",
+      "reviewedAtUtc": "2026-12-31T00:43:28.0109434Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -654,14 +664,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "b7e7b43bc565207f1158afd0284ef824a7e54dd1224397d23c9660134ed6c7fc",
-          "reviewReason": "Reviewed module contract samples. Named tests can lead the bounded evidence for a single operation and compact path limits apply to visible links. The stored backend contract edges and runtime API are unchanged."
+          "sha256": "823f96994332e583ad17243ec4f03cd34d65c0438916552ecab5a9eba75b9776",
+          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
         }
       ],
-      "reason": "Reviewed module contract samples. Named tests can lead the bounded evidence for a single operation and compact path limits apply to visible links. The stored backend contract edges and runtime API are unchanged.",
-      "baseRef": "ff901a9164",
-      "gitHead": "088c5b592efdc18987dd7b541c85349de5e59eb8",
-      "reviewedAtUtc": "2026-12-29T15:17:16.9575860Z"
+      "reason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged.",
+      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "reviewedAtUtc": "2026-12-31T00:32:22.1953853Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -708,53 +718,28 @@
     {
       "pageId": "workflow-code-graph",
       "pagePath": ".llm-wiki/workflows/code-graph.md",
-      "pageSha256": "305bceb885b7b0bb0270e5f7f0639b2e75b3a0c4149bd3eaba3966f5341df9fa",
+      "pageSha256": "fa0e3923eedb0f1cf940297bbe273e0c2b1a961910d888d83a68fa11b64aabb4",
       "sources": [
         {
-          "path": ".llm-wiki/tools/code-graph-inputs.mjs",
-          "sha256": "50c42019943d9c3d0ba0fc68d7d7925efc4f047c144dce79e54a913410574016",
-          "reviewReason": "The page describes bounded bulk parsing, preflight and final freshness checks. Typed edges and output order are preserved. The reader prefers the requested sources when sampling links."
-        },
-        {
-          "path": ".llm-wiki/tools/code-graph-inputs.test.mjs",
-          "sha256": "9f8bb4885973c9fd973bfa003bd8882c182a2981ff71c52dd479e52b2a29653a",
-          "reviewReason": "The page describes bounded bulk parsing, preflight and final freshness checks. Typed edges and output order are preserved. The reader prefers the requested sources when sampling links."
-        },
-        {
-          "path": ".llm-wiki/tools/code-graph-performance.test.mjs",
-          "sha256": "bd5b8c466b5376e39f4d2acb1cd1e2a7bb48cde6262e56540b246439f9305767",
-          "reviewReason": "The page describes bounded bulk parsing, preflight and final freshness checks. Typed edges and output order are preserved. The reader prefers the requested sources when sampling links."
+          "path": ".llm-wiki/policies/context-search-ranking.json",
+          "sha256": "2a13004bb1c3658beb2b30cae4bb90c75d4473234f2a1b9e5ca496f3d56af1b9",
+          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "cea8f3fd22e26688a1d6be34b51bea14cca5d5bd024342fe23c69d8484cdba69",
-          "reviewReason": "The page describes bounded bulk parsing, preflight and final freshness checks. Typed edges and output order are preserved. The reader prefers the requested sources when sampling links."
-        },
-        {
-          "path": ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
-          "sha256": "239c3cdca31ef1b07c997c6b1752b01a6d76b5ebe1536bb87dac51a7603886b0",
-          "reviewReason": "The page describes bounded bulk parsing, preflight and final freshness checks. Typed edges and output order are preserved. The reader prefers the requested sources when sampling links."
-        },
-        {
-          "path": "FoodDiary.Development.Mcp/Protocol/ModuleContractScope.cs",
-          "sha256": "1bd5770537d1dfc5a78becc3be57ce9f712367dabc017a7ce93ca632d72398af",
-          "reviewReason": "The page describes bounded bulk parsing, preflight and final freshness checks. Typed edges and output order are preserved. The reader prefers the requested sources when sampling links."
+          "sha256": "823f96994332e583ad17243ec4f03cd34d65c0438916552ecab5a9eba75b9776",
+          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-          "sha256": "20871d13412d29203a5fb836ba92ab5f2559c3b339a5f36441542be7de215a7f",
-          "reviewReason": "The page describes bounded bulk parsing, preflight and final freshness checks. Typed edges and output order are preserved. The reader prefers the requested sources when sampling links."
-        },
-        {
-          "path": "FoodDiary.Development.Mcp/Wiki/SqliteModuleContractReader.cs",
-          "sha256": "34cb3d8e83b61aede2dc623f39d6826358b830d02389a86a134903bec2bd885e",
-          "reviewReason": "The page describes bounded bulk parsing, preflight and final freshness checks. Typed edges and output order are preserved. The reader prefers the requested sources when sampling links."
+          "sha256": "e59e1c1664b6e36db85973de378ffe995bc9cb6be13492622ccb59c16421b4b1",
+          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
         }
       ],
-      "reason": "The page describes bounded bulk parsing, preflight and final freshness checks. Typed edges and output order are preserved. The reader prefers the requested sources when sampling links.",
-      "baseRef": "e0de78905d",
-      "gitHead": "20cdc0eb02ea3c7ecec638e02034ce57d88b6e36",
-      "reviewedAtUtc": "2026-12-27T23:50:26.8414053Z"
+      "reason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged.",
+      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "reviewedAtUtc": "2026-12-31T00:32:23.6795875Z"
     },
     {
       "pageId": "workflow-confidence-ledger",
@@ -1011,28 +996,18 @@
     {
       "pageId": "workflow-developer-experience",
       "pagePath": ".llm-wiki/workflows/developer-experience.md",
-      "pageSha256": "b62b0ea09b3fb77fc128cb7a84983d14c050b874b9e05d85a6a643e1ddbf4940",
+      "pageSha256": "aabba6d025adb29b4e071a86316f373cc83a1d4358d6dcaae1c2aaa9f12b18ef",
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "f4540c1f6d24916df65f264a18b3193bc18e7d5ace12895936ed456d3a844c1e",
-          "reviewReason": "The read query ranking adjustment only reorders matching application handlers by explicit subject. It preserves graph ownership, consumer edges, impact simulation, query limits and privacy controls."
-        },
-        {
-          "path": ".llm-wiki/tools/Invoke-LlmWikiMcpCommand.ps1",
-          "sha256": "98d7187db3eb589f696573b36eed125464d59d8ddd1024092a68219555829e9b",
-          "reviewReason": "The extra graph phase numbers feed local session diagnostics. Explicit builds retain validation and test planning still uses the same cache and cancellation boundary."
-        },
-        {
-          "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
-          "sha256": "96707f7907d215ada7d9f8dde6e1656f40d4e86ac089716b7eaca94cd90532e6",
-          "reviewReason": "Focused component navigation skips incidental server links without widening scope. Navigation may repeat once after a stable Git recheck. Publication remains serialized, full test plans run once, and the existing cache key and freshness guarantees still apply."
+          "sha256": "823f96994332e583ad17243ec4f03cd34d65c0438916552ecab5a9eba75b9776",
+          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
         }
       ],
-      "reason": "The read query ranking adjustment only reorders matching application handlers by explicit subject. It preserves graph ownership, consumer edges, impact simulation, query limits and privacy controls.",
-      "baseRef": "01bde7d86384d2458231166f92e1975f537f5e66",
-      "gitHead": "01bde7d86384d2458231166f92e1975f537f5e66",
-      "reviewedAtUtc": "2026-12-29T14:37:40.0736807Z"
+      "reason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged.",
+      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "reviewedAtUtc": "2026-12-31T00:32:24.5520812Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1167,8 +1142,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "b7e7b43bc565207f1158afd0284ef824a7e54dd1224397d23c9660134ed6c7fc",
-          "reviewReason": "Checked the generated runtime inventory and query guidance against the MCP tools. Only the input fingerprint changed in runtime topology. Search and private plan preparation leave deployed services and runtime ownership unchanged."
+          "sha256": "823f96994332e583ad17243ec4f03cd34d65c0438916552ecab5a9eba75b9776",
+          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -1181,10 +1156,10 @@
           "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         }
       ],
-      "reason": "Checked the generated runtime inventory and query guidance against the MCP tools. Only the input fingerprint changed in runtime topology. Search and private plan preparation leave deployed services and runtime ownership unchanged.",
-      "baseRef": "ff901a9164",
-      "gitHead": "088c5b592efdc18987dd7b541c85349de5e59eb8",
-      "reviewedAtUtc": "2026-12-29T15:17:17.4034474Z"
+      "reason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged.",
+      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "reviewedAtUtc": "2026-12-31T00:32:25.4369519Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1275,8 +1250,8 @@
       "sources": [
         {
           "path": ".github/workflows/ci-tests.yml",
-          "sha256": "4b1410065dd69dea5ae34db94bc5bf65ebc8a1d7def1fb587078d1043e543a95",
-          "reviewReason": "Only the combined client and admin browser job has a 30 minute timeout. Wiki partitions, generator limits, check mode and the source review gates are unchanged. The documented index pipeline still matches CI."
+          "sha256": "cf25d01fb95338ebefece67895d951bab053a7055ba8c87a68ba9af42acb1b19",
+          "reviewReason": "The CI workflow scopes the Node heap adjustment to frontend lint. API compatibility checks, index generation, review inputs and publication gates remain unchanged."
         },
         {
           "path": ".llm-wiki/tools/code-graph-index-query.mjs",
@@ -1339,10 +1314,10 @@
           "reviewReason": "The search wrapper selects distinct scopes and the evaluation failure now reports nonwinning ranks. Index formats, pipeline stages, and quality thresholds are unchanged."
         }
       ],
-      "reason": "Checked the graph writer retry against fresh Git snapshots, single-field MCP navigation, Angular style ranking and scoped plan cache validity. Updated the graph, planning and developer workflow instructions. Index ownership, selection rules for unrelated checks and final publication validation remain intact.",
-      "baseRef": "ff901a9164",
-      "gitHead": "30dc3755b37dc321110f1532a55747f57cca223e",
-      "reviewedAtUtc": "2026-12-29T15:25:56.3556010Z"
+      "reason": "The CI workflow scopes the Node heap adjustment to frontend lint. API compatibility checks, index generation, review inputs and publication gates remain unchanged.",
+      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "reviewedAtUtc": "2026-12-31T00:32:20.0065207Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
@@ -1554,8 +1529,8 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "b7e7b43bc565207f1158afd0284ef824a7e54dd1224397d23c9660134ed6c7fc",
-          "reviewReason": "The inventory adds four UndoToken references and 26 health candidates including CookedWeightGrams. Repeat and undo HTTP models remain boundary review targets. The graph changes affect snapshot reuse, test planning and ranking. Candidate matching, privacy queries and the lifecycle review policy still apply."
+          "sha256": "823f96994332e583ad17243ec4f03cd34d65c0438916552ecab5a9eba75b9776",
+          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
         },
         {
           "path": ".llm-wiki/tools/Find-LlmWikiSensitiveData.ps1",
@@ -1573,10 +1548,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "The inventory adds four UndoToken references and 26 health candidates including CookedWeightGrams. Repeat and undo HTTP models remain boundary review targets. The graph changes affect snapshot reuse, test planning and ranking. Candidate matching, privacy queries and the lifecycle review policy still apply.",
-      "baseRef": "edf801173d3aee0458959b6ddb611bee7057dd26",
-      "gitHead": "c54b48bfb1431d59fe240ffd33673f82b2d1fbb7",
-      "reviewedAtUtc": "2026-12-30T21:10:24.3742533Z"
+      "reason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged.",
+      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "reviewedAtUtc": "2026-12-31T00:32:26.3701918Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1735,8 +1710,8 @@
       "sources": [
         {
           "path": ".github/workflows/ci-tests.yml",
-          "sha256": "4b1410065dd69dea5ae34db94bc5bf65ebc8a1d7def1fb587078d1043e543a95",
-          "reviewReason": "The frontend smoke job retains both browser suites, artifact collection and failure propagation. The job now has time for the sequential application builds and test runs. The review report still requires terminal evidence for this same job."
+          "sha256": "cf25d01fb95338ebefece67895d951bab053a7055ba8c87a68ba9af42acb1b19",
+          "reviewReason": "The CI workflow scopes the Node heap adjustment to frontend lint. API compatibility checks, index generation, review inputs and publication gates remain unchanged."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiReleaseReadiness.ps1",
@@ -1744,10 +1719,10 @@
           "reviewReason": "Explicit links and positive check evidence are required for automated proof. The documented review channels, task-local notes and report freshness rules remain applicable."
         }
       ],
-      "reason": "The frontend smoke job retains both browser suites, artifact collection and failure propagation. The job now has time for the sequential application builds and test runs. The review report still requires terminal evidence for this same job.",
-      "baseRef": "e0de78905d",
-      "gitHead": "e0de78905d26ee2355ccb0ccedf33268b7c85c28",
-      "reviewedAtUtc": "2026-12-28T00:02:15.3532537Z"
+      "reason": "The CI workflow scopes the Node heap adjustment to frontend lint. API compatibility checks, index generation, review inputs and publication gates remain unchanged.",
+      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "reviewedAtUtc": "2026-12-31T00:32:21.0800178Z"
     },
     {
       "pageId": "workflow-risk-calibration",
@@ -1782,8 +1757,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "a058957df54d9bfa4ca6ad9015a3cd4b8477a8d87ecad75b1d6d94d029567268",
-          "reviewReason": "Confirmed the optional plan removal flag defaults to false and the diary smoke fixtures now cover recent products, notes and retry. Updated test metadata and source fingerprints do not change service deployment or worker topology."
+          "sha256": "4486cff01bacee2c098b49715d8380383075d4d4ae86a79a5f40015a0e425675",
+          "reviewReason": "Regenerated the combined indexes for the meal diary changes and the controller split. Reviewed both endpoints and the combined quality entries. Only the input count and fingerprint changed in topology. No change to the published runtime or indexing procedure."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1796,10 +1771,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Confirmed the optional plan removal flag defaults to false and the diary smoke fixtures now cover recent products, notes and retry. Updated test metadata and source fingerprints do not change service deployment or worker topology.",
-      "baseRef": "HEAD",
-      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "reviewedAtUtc": "2026-12-30T23:52:41.5562057Z"
+      "reason": "Regenerated the combined indexes for the meal diary changes and the controller split. Reviewed both endpoints and the combined quality entries. Only the input count and fingerprint changed in topology. No change to the published runtime or indexing procedure.",
+      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "gitHead": "c60569c0d60b6afb5e313af556482d935b16b591",
+      "reviewedAtUtc": "2026-12-31T00:38:47.7194591Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1808,8 +1783,8 @@
       "sources": [
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "dce6b87eabb5330902ef1625726483507c150f81eda54313a64c72773cde34b0",
-          "reviewReason": "Reviewed the SQLite query boundary. The private planning database uses verified catalog and frontend projections only. Sensitive data and security evidence queries retain their existing readers and no request text is logged."
+          "sha256": "2a13004bb1c3658beb2b30cae4bb90c75d4473234f2a1b9e5ca496f3d56af1b9",
+          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiQualityIndex.ps1",
@@ -1827,10 +1802,10 @@
           "reviewReason": "The shared form role affects ordering and the logging index now finds sensitive-looking structured properties across type boundaries. Both remain source review leads under the existing security review process."
         }
       ],
-      "reason": "Reviewed the SQLite query boundary. The private planning database uses verified catalog and frontend projections only. Sensitive data and security evidence queries retain their existing readers and no request text is logged.",
-      "baseRef": "ff901a9164",
-      "gitHead": "30dc3755b37dc321110f1532a55747f57cca223e",
-      "reviewedAtUtc": "2026-12-29T15:25:57.2705964Z"
+      "reason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged.",
+      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "reviewedAtUtc": "2026-12-31T00:32:27.2960291Z"
     },
     {
       "pageId": "workflow-similar-task-plan-reuse",
@@ -2184,14 +2159,29 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "d2063abbbb93e3de937accc2d6a2e5990e40e4055fb5994978c3415e44facdae",
-          "reviewReason": "Checked the product editor and Open Food Facts paths against the frontend and generated runtime and architecture references. The scoped routes, existing SDK boundaries, external client registration and deployment hosts remain unchanged. The preview component and lookup result update inventory entries without changing how the index or application works."
+          "sha256": "7dcd38cc773afcafb2f721d9de166d800939ab31ad82be2843981a00b92d282f",
+          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
+        },
+        {
+          "path": ".llm-wiki/policies/context-search-ranking.json",
+          "sha256": "2a13004bb1c3658beb2b30cae4bb90c75d4473234f2a1b9e5ca496f3d56af1b9",
+          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
+        },
+        {
+          "path": ".llm-wiki/tools/code-graph.mjs",
+          "sha256": "823f96994332e583ad17243ec4f03cd34d65c0438916552ecab5a9eba75b9776",
+          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
+        },
+        {
+          "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
+          "sha256": "e59e1c1664b6e36db85973de378ffe995bc9cb6be13492622ccb59c16421b4b1",
+          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
         }
       ],
-      "reason": "Checked the product editor and Open Food Facts paths against the frontend and generated runtime and architecture references. The scoped routes, existing SDK boundaries, external client registration and deployment hosts remain unchanged. The preview component and lookup result update inventory entries without changing how the index or application works.",
-      "baseRef": "HEAD",
-      "gitHead": "3fff0462949d5c3f6548142a762344469cd85374",
-      "reviewedAtUtc": "2026-12-30T10:18:35.3761970Z"
+      "reason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged.",
+      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "reviewedAtUtc": "2026-12-31T00:32:28.9674693Z"
     },
     {
       "pageId": "workflow.review-diff",
@@ -2246,14 +2236,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "b7e7b43bc565207f1158afd0284ef824a7e54dd1224397d23c9660134ed6c7fc",
-          "reviewReason": "Checked the generated runtime inventory and query guidance against the MCP tools. Only the input fingerprint changed in runtime topology. Search and private plan preparation leave deployed services and runtime ownership unchanged."
+          "sha256": "823f96994332e583ad17243ec4f03cd34d65c0438916552ecab5a9eba75b9776",
+          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
         }
       ],
-      "reason": "Checked the generated runtime inventory and query guidance against the MCP tools. Only the input fingerprint changed in runtime topology. Search and private plan preparation leave deployed services and runtime ownership unchanged.",
-      "baseRef": "ff901a9164",
-      "gitHead": "30dc3755b37dc321110f1532a55747f57cca223e",
-      "reviewedAtUtc": "2026-12-29T15:25:57.7278284Z"
+      "reason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged.",
+      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
+      "reviewedAtUtc": "2026-12-31T00:32:30.0447563Z"
     }
   ]
 }

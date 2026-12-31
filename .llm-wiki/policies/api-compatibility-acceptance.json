@@ -13,7 +13,7 @@
     {
       "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/payload-contract-snapshots.json",
       "beforeSha256": "30079c8ac8a19082f461cdd7957a5e1ee8d690720762db0a6eb00b1a795a0dc9",
-      "afterSha256": "30079c8ac8a19082f461cdd7957a5e1ee8d690720762db0a6eb00b1a795a0dc9"
+      "afterSha256": "fb3026d147ddc588bfe36c8dde37c1f56e4ebe90557011859397f5c68ce41966"
     }
   ],
   "acceptedChanges": [

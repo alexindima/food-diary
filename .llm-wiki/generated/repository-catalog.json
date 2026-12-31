@@ -19,8 +19,8 @@
     "applicationModules": 0,
     "extractedApplicationModules": 37,
     "backendBusinessModules": 37,
-    "controllers": 127,
-    "endpoints": 445,
+    "controllers": 129,
+    "endpoints": 446,
     "agentGuides": 304,
     "documentationPages": 268
   },
@@ -18455,42 +18455,54 @@
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/meal-plans/preview",
-            "line": 26
+            "line": 22
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/meal-plans",
-            "line": 33
+            "line": 29
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/meal-plans/{id:guid}/meals",
-            "line": 43
+            "line": 39
           },
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/meal-plans/{id:guid}",
-            "line": 55
+            "line": 51
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/meal-plans",
-            "line": 64
+            "line": 60
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/meal-plans/{id:guid}",
-            "line": 75
+            "line": 71
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/meal-plans/{id:guid}/adopt",
-            "line": 82
+            "line": 78
+          }
+        ]
+      },
+      {
+        "name": "MealPlanShoppingListsController",
+        "path": "Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlanShoppingListsController.cs",
+        "routePrefix": "api/v{version:apiVersion}/meal-plans",
+        "endpoints": [
+          {
+            "verb": "GET",
+            "route": "/api/v{version:apiVersion}/meal-plans/{id:guid}/shopping-list",
+            "line": 20
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/meal-plans/{id:guid}/shopping-list",
-            "line": 93
+            "line": 29
           }
         ]
       },
@@ -18538,6 +18550,23 @@
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/shopping-lists/{id:guid}",
             "line": 86
+          }
+        ]
+      },
+      {
+        "name": "MealDayRepeatController",
+        "path": "Modules/Meals/Presentation/Controllers/MealDayRepeatController.cs",
+        "routePrefix": "api/v{version:apiVersion}/meals",
+        "endpoints": [
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/meals/repeat-day",
+            "line": 18
+          },
+          {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/meals/repeat-day/undo",
+            "line": 31
           }
         ]
       },
@@ -18594,19 +18623,9 @@
             "line": 68
           },
           {
-            "verb": "POST",
-            "route": "/api/v{version:apiVersion}/meals/repeat-day",
-            "line": 81
-          },
-          {
-            "verb": "POST",
-            "route": "/api/v{version:apiVersion}/meals/repeat-day/undo",
-            "line": 94
-          },
-          {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/meals/{id:guid}",
-            "line": 104
+            "line": 81
           }
         ]
       },

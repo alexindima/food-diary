@@ -63,6 +63,13 @@ Source: `Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlanSchedul
 - `POST /api/v{version:apiVersion}/meal-plans/{id:guid}/start`
 - `POST /api/v{version:apiVersion}/meal-plans/{id:guid}/finish`
 
+### MealPlanShoppingListsController
+
+Source: `Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlanShoppingListsController.cs`
+
+- `GET /api/v{version:apiVersion}/meal-plans/{id:guid}/shopping-list`
+- `POST /api/v{version:apiVersion}/meal-plans/{id:guid}/shopping-list`
+
 ### MealPlansController
 
 Source: `Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlansController.cs`
@@ -74,7 +81,6 @@ Source: `Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlansContro
 - `GET /api/v{version:apiVersion}/meal-plans`
 - `GET /api/v{version:apiVersion}/meal-plans/{id:guid}`
 - `POST /api/v{version:apiVersion}/meal-plans/{id:guid}/adopt`
-- `POST /api/v{version:apiVersion}/meal-plans/{id:guid}/shopping-list`
 
 ### ShoppingListsController
 
