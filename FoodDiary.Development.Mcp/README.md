@@ -182,7 +182,9 @@ the checkout produces `invalid_repository_path`.
   A test request naming one module operation also gets this test budget for
   that operation when the search includes callers. Naming multiple operations
   keeps the broad limits. A named test suite takes priority even when it lives
-  outside the modules that use the contract.
+  outside the modules that use the contract. A matching service or feature
+  name can promote its suite, including integration tests. Only tests with
+  indexed references qualify.
   When sampling, tests that reference a seed handler take priority, followed
   by tests of named handlers and handlers in the requested module. The
   sample spans different consumer areas and favors test paths that earlier
@@ -196,6 +198,10 @@ the checkout produces `invalid_repository_path`.
   slots favor consumers not shown for earlier links over repeated paths.
   `ownerReferencePaths` and `ownerReferenceCount` report uses within the
   declaring module separately from external consumers.
+  Queries and repositories can lead to models under the module's
+  `Contracts/Models` when other modules consume those models. Compact
+  navigation from an exact model declaration also keeps directly referenced
+  models from the same module.
   For same-named server and generated client DTOs, inspect up to four
   `moduleContracts.generatedClientReferences` for model imports and client
   use sites. The two declarations remain ambiguous. Confirm the endpoint
