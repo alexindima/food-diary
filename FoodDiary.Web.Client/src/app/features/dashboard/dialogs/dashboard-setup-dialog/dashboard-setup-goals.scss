@@ -8,7 +8,7 @@ h3 {
 .estimate {
     background: color-mix(in srgb, var(--fd-color-primary) 6%, var(--fd-bg-surface-raised));
     border-radius: var(--fd-radius-lg);
-    padding: var(--fd-space-md);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
 
     fd-ui-input {
         flex: 1;
@@ -48,7 +48,7 @@ h3 {
 .macros__item {
     border-radius: var(--fd-radius-md);
     background: color-mix(in srgb, var(--tone) 9%, var(--fd-bg-surface-raised));
-    padding: var(--fd-space-sm);
+    padding: var(--fd-space-card-item-gap);
     align-items: center;
     font-variant-numeric: tabular-nums;
 
@@ -76,21 +76,30 @@ details {
     }
 
     p {
-        margin-block-start: var(--fd-space-xs);
+        margin-block-start: var(--fd-space-card-item-gap);
+    }
+}
+
+@media #{variables.$media-phone} {
+    .goals {
+        gap: var(--fd-space-card-item-gap);
+    }
+
+    .estimate {
+        padding: var(--fd-space-card-item-gap) var(--fd-space-card-inset-x);
+    }
+
+    .macros__item {
+        padding: var(--fd-space-card-inset-y) var(--fd-space-card-inline-gap);
     }
 }
 
 @media #{variables.$media-mobile} {
-    .estimate {
-        padding: var(--fd-space-sm);
-    }
-
     .estimate__ring {
         width: 3.75rem;
     }
 
     .macros__item {
-        padding: var(--fd-space-xs) var(--fd-space-xxs);
         font-size: var(--fd-text-body-sm-size);
 
         span {
@@ -113,9 +122,5 @@ details {
     .estimate .fd-ui-metric-hero {
         font-size: var(--fd-text-metric-lg-size);
         line-height: var(--fd-text-metric-lg-line-height);
-    }
-
-    .macros__item {
-        padding-block: var(--fd-space-xxs);
     }
 }

@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import type { CreateWeightEntryHttpRequest } from '../../src/app/shared/api/sdk/generated/model/create-weight-entry-http-request';
 import type { UpdateGoalsHttpRequest } from '../../src/app/shared/api/sdk/generated/model/update-goals-http-request';
@@ -18,9 +18,12 @@ const manual = { dailyCalorieTarget: 1800, proteinTarget: 135, fatTarget: 60, ca
 const profile = { birthDate: '1994-02-18T00:00:00.000Z', gender: 'F', heightCm: 168, activityLevel: 'Moderate' };
 const viewports = [
     { width: 1440, height: 900 },
+    { width: 1024, height: 768 },
     { width: 390, height: 844 },
     { width: 320, height: 640 },
-];
+] as const;
+const uiStyles = ['classic', 'modern'] as const;
+const desktopStart = 768;
 const created = 201;
 const maxButtonHeight = 48;
 const touchTargetHeight = 44;
@@ -147,11 +150,10 @@ async function expectCardInsetsAsync(page: Page, inset: number): Promise<void> {
     await expect(page.locator('.meal-timeline__list')).toHaveCSS('padding-left', `${inset}px`);
 }
 
-for (const uiStyle of ['classic', 'modern'] as const) {
+for (const uiStyle of uiStyles) {
     test(`shares the ${uiStyle} dashboard inset across cards and viewport changes`, async ({ page }) => {
         await setupAccountAsync(page, 'manual', uiStyle);
         await page.goto('/dashboard');
-        const desktopStart = 768;
         const desktopInset = 12;
         for (const width of [desktopStart - 1, desktopStart, viewports[0].width]) {
             await page.setViewportSize({ width, height: viewports[0].height });
@@ -216,10 +218,37 @@ test.describe('first visit on a phone', () => {
     });
 });
 
-for (const viewport of viewports) {
-    test(`reviews starter goals before saving the dashboard setup at ${viewport.width}px`, async ({ page }, testInfo) => {
+async function expectSetupLayoutAsync(dialog: Locator, width: number): Promise<void> {
+    const body = dialog.locator('.fd-ui-dialog__body');
+    const layout = await body.evaluate((scroll: HTMLElement) => {
+        const panel = scroll.closest('.fd-ui-dialog');
+        const form = scroll.querySelector('.guide');
+        if (panel === null || form === null) {
+            throw new Error('Missing diary setup form or panel');
+        }
+        const frame = panel.getBoundingClientRect();
+        const content = form.getBoundingClientRect();
+        const scrollbar = scroll.offsetWidth - scroll.clientWidth;
+        return {
+            left: content.left - frame.left,
+            right: frame.right - content.right - scrollbar,
+            overflow: scroll.scrollWidth - scroll.clientWidth,
+            scroll: scroll.scrollHeight - scroll.clientHeight,
+        };
+    });
+    expect(Math.abs(layout.left - layout.right)).toBeLessThanOrEqual(1);
+    expect(layout.overflow).toBeLessThanOrEqual(1);
+    const shortPhone = 320;
+    if (width > shortPhone) {
+        expect(layout.scroll).toBeLessThanOrEqual(1);
+    }
+}
+
+const setupCases = viewports.flatMap(viewport => uiStyles.map(uiStyle => ({ viewport, uiStyle })));
+for (const { viewport, uiStyle } of setupCases) {
+    test(`reviews starter goals before saving the dashboard setup at ${viewport.width}px in ${uiStyle}`, async ({ page }, testInfo) => {
         await page.setViewportSize(viewport);
-        const writes = await setupAccountAsync(page, 'calculated');
+        const writes = await setupAccountAsync(page, 'calculated', uiStyle);
         await page.goto('/dashboard');
         const card = page.locator('fd-dashboard-setup-card');
         const start = card.getByRole('button', { name: 'Настроить дневник' });
@@ -234,15 +263,21 @@ for (const viewport of viewports) {
         await page.screenshot({ path: testInfo.outputPath('diary-setup-card.png') });
         await start.click();
         await expect(dialog).toBeVisible();
+        await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
+        const phone = viewport.width < desktopStart;
+        await expect(dialog.locator('.guide')).toHaveCSS('row-gap', phone ? '8px' : '12px');
         await dialog.getByRole('button', { name: 'Далее' }).click();
         await expect(dialog.locator('input#setup-birth')).toBeVisible();
         await enterProfileAsync(page);
+        await expectSetupLayoutAsync(dialog, viewport.width);
         await page.screenshot({ path: testInfo.outputPath('diary-setup-profile.png') });
         await dialog.getByRole('button', { name: 'Далее' }).click();
         const weight = dialog.locator('input#setup-weight');
         await weight.fill('64');
         await weight.blur();
         await expect(weight).not.toHaveAttribute('aria-invalid', 'true');
+        await expect(dialog.locator('.guide__weight')).toHaveCSS('margin-block', '0px');
+        await expectSetupLayoutAsync(dialog, viewport.width);
         await page.screenshot({ path: testInfo.outputPath('diary-setup-weight.png'), animations: 'disabled' });
         await dialog.locator('.fd-ui-dialog__close-button').click();
         await expect(dialog).toBeHidden();
@@ -256,12 +291,25 @@ for (const viewport of viewports) {
         await switcher.getByText('Своя цель').click();
         await dialog.locator('input#setup-calories').fill('1800');
         await expect(dialog).toContainText(/135\s?г/u);
+        await expectSetupLayoutAsync(dialog, viewport.width);
         await switcher.getByText('По расчёту').click();
         await expect(dialog).toContainText(/2\s?122/u);
         await expect(dialog.getByText(/159,15\s?г/u)).toBeInViewport({ ratio: 1 });
+        const desktopInsets = { modern: 16, classic: 24 };
+        const inset = (phone ? phoneInsets : desktopInsets)[uiStyle];
+        await expect(dialog.locator('.estimate')).toHaveCSS('padding-inline', `${inset}px`);
+        await expectSetupLayoutAsync(dialog, viewport.width);
         const apply = dialog.getByRole('button', { name: 'Применить цели' });
         await expect(apply).toBeInViewport({ ratio: 1 });
         await page.screenshot({ path: testInfo.outputPath('diary-setup-goals.png') });
+        await dialog.locator('details summary').click();
+        await dialog.locator('.fd-ui-dialog__body').evaluate(body => {
+            body.scrollTo(0, body.scrollHeight);
+        });
+        await dialog.getByRole('button', { name: 'Назад' }).click();
+        await expect(weight).toHaveValue('64');
+        await expect(dialog.locator('.guide__steps')).toBeInViewport({ ratio: 1 });
+        await dialog.getByRole('button', { name: 'Рассчитать цели' }).click();
         expect(writes).toEqual([]);
         await apply.click();
         await expect(dialog).toBeHidden();

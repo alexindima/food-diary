@@ -107,6 +107,7 @@ for (const { directory, recursive, checkOffsets } of [
     { directory: 'features/dashboard/components/meal-timeline', recursive: true },
     { directory: 'features/dashboard/components/tdee-insight-card', recursive: true },
     { directory: 'features/dashboard/components/weight-trend-card', recursive: true },
+    { directory: 'features/dashboard/dialogs/dashboard-setup-dialog', recursive: true, checkOffsets: true },
     { directory: 'features/dietologist', recursive: true, checkOffsets: true },
     { directory: 'features/fasting', recursive: true },
     { directory: 'features/gamification', recursive: true },
@@ -997,6 +998,15 @@ test('the dashboard setup card checks every positioned inset', async () => {
 });
 
 test('the dashboard setup template avoids primitive spacing utilities', () => checkTemplateSpacing(`${setupCard}.html`));
+
+test('only the dashboard setup dialog shell can opt into compact dialog padding', async () => {
+    const setup = join(app, 'features/dashboard/dialogs/dashboard-setup-dialog');
+    const compact = '--fd-space-dialog-padding: var(--fd-space-dialog-padding-sm);';
+    const allowed = ['--fd-space-dialog-header-margin-bottom: var(--fd-space-card-item-gap);'];
+    const rejected = ['--fd-button-padding-x: var(--fd-space-sm);', 'inset-inline: var(--fd-space-page-card-gap);'];
+    await checkSpacingCases(join(setup, 'dashboard-setup-dialog.scss'), [...allowed, compact], rejected);
+    await checkSpacingCases(join(setup, 'dashboard-setup-goals.scss'), [], [compact, ...rejected]);
+});
 
 test('only the owning card can use chart and progress geometry for spacing', async () => {
     const chart = join(app, 'components/shared/day-nutrition-summary/chart/day-summary-chart.scss');

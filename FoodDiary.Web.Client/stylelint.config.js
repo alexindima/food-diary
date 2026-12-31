@@ -289,6 +289,7 @@ export default {
                 'src/app/components/shared/measurement-history/**/*.scss',
                 'src/app/components/shared/measurement-history-{calendar,chart,overview}/**/*.scss',
                 'src/app/features/cycle-tracking/**/*.scss',
+                'src/app/features/dashboard/dialogs/dashboard-setup-dialog/**/*.scss',
                 'src/app/features/dietologist/**/*.scss',
                 'src/app/features/fasting/**/*.scss',
                 'src/app/features/gamification/**/*.scss',
@@ -368,8 +369,11 @@ export default {
             rules: cardSpacing(['--cover-thread-inset', '--fd-size-control-compact', '--fd-space-empty-state-padding'], true),
         },
         {
-            // Only the product dialog shell can switch to the compact panel padding.
-            files: ['src/app/features/products/components/detail/product-detail/product-detail.scss'],
+            // Only the dialog shells can switch to the compact panel padding.
+            files: [
+                'src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-dialog.scss',
+                'src/app/features/products/components/detail/product-detail/product-detail.scss',
+            ],
             rules: cardSpacing(['--fd-space-dialog-padding-sm'], true),
         },
         {

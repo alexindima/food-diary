@@ -26,14 +26,14 @@
             content: '';
             border-block-start: var(--fd-border-muted);
             flex: 1;
-            margin-inline: var(--fd-space-sm);
+            margin-inline: var(--fd-space-card-item-gap);
         }
     }
 
     span {
         display: grid;
         place-items: center;
-        width: var(--fd-space-xl);
+        width: var(--fd-size-control-xs);
         aspect-ratio: 1;
         border-radius: var(--fd-radius-pill);
         background: var(--fd-bg-muted-tint-strong);
@@ -56,13 +56,12 @@
 
 .guide__profile {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding-block-start: var(--fd-space-xs);
+    padding-block-start: var(--fd-space-card-inline-gap);
 }
 
 .guide__weight {
     width: min(100%, 21rem);
     align-self: center;
-    margin-block: var(--fd-space-md);
 
     fd-ui-input {
         flex: 1;
@@ -72,6 +71,24 @@
 
 .guide__note {
     text-align: center;
+}
+
+@media #{variables.$media-phone} {
+    :host {
+        --fd-space-dialog-padding: var(--fd-space-dialog-padding-sm);
+        --fd-space-dialog-header-margin-bottom: var(--fd-space-card-item-gap);
+        --fd-space-dialog-header-padding-bottom: var(--fd-space-card-inline-gap);
+        --fd-space-dialog-footer-margin-top: var(--fd-space-card-inline-gap);
+        --fd-space-dialog-footer-padding-top: var(--fd-space-card-item-gap);
+    }
+
+    .guide {
+        gap: var(--fd-space-card-item-gap);
+    }
+
+    .guide__profile {
+        column-gap: var(--fd-space-card-item-gap);
+    }
 }
 
 @media #{variables.$media-compact} {
@@ -85,22 +102,18 @@
         }
 
         li + li::before {
-            margin-inline: var(--fd-space-xxs);
-        }
-
-        span {
-            width: var(--fd-space-xl);
+            margin-inline: var(--fd-space-card-inline-gap);
         }
     }
 
     .guide__actions {
-        --fd-button-padding-x: var(--fd-space-sm);
+        --fd-button-padding-x: var(--fd-space-card-section-gap);
         --fd-button-font-size: var(--fd-text-body-sm-size);
     }
 }
 
 @media #{variables.$media-sm} {
     .guide__steps span {
-        width: calc(var(--fd-size-control-touch) / 2);
+        width: var(--fd-size-control-micro);
     }
 }

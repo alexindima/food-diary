@@ -1,4 +1,4 @@
-<section class="fd-stack fd-gap-md">
+<section class="goals fd-stack fd-gap-card-section">
     @if (canChoose()) {
         <fd-ui-segmented-toggle
             appearance="soft"
@@ -14,7 +14,7 @@
     @if (explanation(); as hint) {
         <p class="fd-ui-body-sm fd-ui-text-muted">{{ hint | translate }}</p>
     }
-    <div class="estimate fd-row fd-align-center fd-justify-between fd-gap-sm">
+    <div class="estimate fd-row fd-align-center fd-justify-between fd-gap-card-item">
         @if (manual()) {
             <fd-ui-input
                 id="setup-calories"
@@ -26,9 +26,9 @@
                 [suffixText]="'MEAL_RING.UNIT' | translate"
             />
         } @else {
-            <div class="fd-stack fd-gap-xxs">
+            <div class="fd-stack fd-gap-card-inline">
                 <p class="fd-ui-body-sm fd-ui-text-muted">{{ 'DASHBOARD.GUIDE.MAINTAIN' | translate }}</p>
-                <div class="fd-row fd-wrap fd-align-baseline fd-gap-xs">
+                <div class="fd-row fd-wrap fd-align-baseline fd-gap-card-item">
                     <strong class="fd-ui-metric-hero">{{ form.calories() | localizedNumber: language() }}</strong>
                     <span class="fd-ui-body-sm">{{ 'DASHBOARD.GUIDE.KCAL_DAY' | translate }}</span>
                 </div>
@@ -38,15 +38,15 @@
             <span class="fd-ui-body-sm">{{ 'DASHBOARD.GUIDE.MACROS' | translate }}</span>
         </div>
     </div>
-    <div class="fd-stack fd-gap-sm" aria-live="polite">
-        <div class="fd-row fd-align-center fd-justify-between fd-wrap fd-gap-xxs">
+    <div class="fd-stack fd-gap-card-item" aria-live="polite">
+        <div class="fd-row fd-align-center fd-justify-between fd-wrap fd-gap-card-inline">
             <h3 class="fd-ui-card-title">{{ 'DASHBOARD.GUIDE.DAILY_MACROS' | translate }}</h3>
             <span class="fd-ui-body-sm fd-ui-text-muted">{{ 'GOALS_PAGE.MACRO_PRESET_CLASSIC' | translate }}</span>
         </div>
-        <div class="macros fd-grid fd-gap-xs">
+        <div class="macros fd-grid fd-gap-card-item">
             @for (item of rows(); track item.color) {
-                <div class="macros__item fd-stack fd-gap-xxs" [attr.data-macro]="item.color">
-                    <span class="fd-row fd-align-center fd-gap-xxs fd-ui-body-sm">
+                <div class="macros__item fd-stack fd-gap-card-inline" [attr.data-macro]="item.color">
+                    <span class="fd-row fd-align-center fd-gap-card-inline fd-ui-body-sm">
                         <fd-ui-icon size="sm" aria-hidden="true" [name]="item.icon" />
                         {{ item.key | translate }}
                     </span>

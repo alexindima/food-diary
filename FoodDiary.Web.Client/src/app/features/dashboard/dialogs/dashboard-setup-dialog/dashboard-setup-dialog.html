@@ -1,7 +1,7 @@
-<fd-ui-dialog size="md" [title]="'DASHBOARD.GUIDE.TITLE' | translate" [disableClose]="save.busy()">
+<fd-ui-dialog size="md" bodyScrollInset="edge" [title]="'DASHBOARD.GUIDE.TITLE' | translate" [disableClose]="save.busy()">
     <form
         #setupForm
-        class="guide fd-stack fd-gap-md"
+        class="guide fd-stack fd-gap-card-section"
         method="post"
         [formRoot]="fields"
         [attr.inert]="save.busy() ? '' : null"
@@ -10,7 +10,7 @@
         <ol #heading class="guide__steps fd-row fd-align-center" tabindex="-1" [attr.aria-label]="'DASHBOARD.GUIDE.TITLE' | translate">
             @for (item of steps(); track item.number) {
                 <li
-                    class="fd-row fd-align-center fd-gap-xxs fd-ui-body-sm"
+                    class="fd-row fd-align-center fd-gap-card-inline fd-ui-body-sm"
                     [attr.aria-current]="item.current ? 'step' : null"
                     [class.guide__done]="item.done"
                 >
@@ -21,11 +21,11 @@
         @let current = step();
         @switch (current) {
             @case (1) {
-                <div class="fd-stack fd-gap-xxs">
+                <div class="fd-stack fd-gap-card-inline">
                     <h3 class="fd-ui-card-title">{{ 'DASHBOARD.GUIDE.PARAMETERS' | translate }}</h3>
                     <p class="fd-ui-body-sm fd-ui-text-muted">{{ 'DASHBOARD.GUIDE.PROFILE_HINT' | translate }}</p>
                 </div>
-                <div class="guide__profile fd-grid fd-gap-md">
+                <div class="guide__profile fd-grid fd-gap-card-section">
                     <fd-ui-date-input
                         id="setup-birth"
                         manualInputFormat="localized"
@@ -60,11 +60,11 @@
                 </div>
             }
             @case (2) {
-                <div class="fd-stack fd-gap-xxs">
+                <div class="fd-stack fd-gap-card-inline">
                     <h3 class="fd-ui-card-title">{{ 'DASHBOARD.GUIDE.CURRENT_WEIGHT' | translate }}</h3>
                     <p class="fd-ui-body-sm fd-ui-text-muted">{{ 'DASHBOARD.GUIDE.WEIGHT_HINT' | translate }}</p>
                 </div>
-                <div class="guide__weight fd-row fd-align-start fd-gap-sm">
+                <div class="guide__weight fd-row fd-align-start fd-gap-card-item">
                     <fd-ui-button
                         icon="remove"
                         variant="secondary"
