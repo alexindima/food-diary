@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiHintDirective, FdUiSelectComponent } from 'fd-ui-kit';
+import { FdUiSelectComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogComponent } from 'fd-ui-kit/dialog/fd-ui-dialog';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
@@ -24,7 +24,6 @@ import type {
     imports: [
         TranslatePipe,
         FdUiSelectComponent,
-        FdUiHintDirective,
         FdUiDialogComponent,
         FdUiDialogFooterDirective,
         FdUiButtonComponent,

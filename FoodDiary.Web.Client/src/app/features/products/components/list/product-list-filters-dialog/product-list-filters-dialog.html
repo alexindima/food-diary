@@ -1,61 +1,68 @@
-<fd-ui-dialog class="product-list-filters-dialog" [title]="'PRODUCT_LIST.FILTERS_TITLE' | translate">
-    @if (showVisibility) {
-        <fd-ui-segmented-toggle
-            class="product-list-filters-dialog__visibility"
-            [options]="visibilityOptions()"
-            [selectedValue]="visibilityValue"
-            [fdUiHint]="'PRODUCT_LIST.FILTERS_TITLE' | translate"
-            [ariaLabel]="'PRODUCT_LIST.FILTERS_TITLE' | translate"
-            [fullWidth]="true"
-            (selectedValueChange)="onVisibilityChange($event)"
-        />
-    }
-
-    <section class="product-list-filters-dialog__section fd-grid fd-gap-card-item">
-        <h3 class="product-list-filters-dialog__section-title">{{ 'PRODUCT_LIST.FILTER_CATEGORIES' | translate }}</h3>
-        <fd-ui-chip-select
-            class="product-list-filters-dialog__types"
-            size="sm"
-            [options]="productTypeOptions()"
-            [ariaLabel]="'PRODUCT_LIST.FILTER_CATEGORIES' | translate"
-            [selectedValues]="selectedTypeValues()"
-            (selectedValuesChange)="onSelectedTypesChange($event)"
-        />
-    </section>
-
-    <section class="product-list-filters-dialog__section fd-grid fd-gap-card-item">
-        <h3 class="product-list-filters-dialog__section-title">{{ 'PRODUCT_LIST.FILTER_NUTRITION' | translate }}</h3>
-        <div class="product-list-filters-dialog__range fd-grid fd-gap-card-item">
-            <fd-ui-input
-                type="number"
+<fd-ui-dialog bodyScrollInset="edge" class="product-list-filters-dialog" [title]="'PRODUCT_LIST.FILTERS_TITLE' | translate">
+    <div class="fd-stack fd-gap-card-compact">
+        @if (showVisibility) {
+            <fd-ui-segmented-toggle
+                appearance="soft"
                 size="sm"
-                min="0"
-                [error]="caloriesError() | translate"
-                [label]="'PRODUCT_LIST.FILTER_CALORIES_FROM' | translate"
-                [(value)]="caloriesFromValue"
+                class="product-list-filters-dialog__visibility"
+                [stackOnNarrow]="false"
+                [options]="visibilityOptions()"
+                [selectedValue]="visibilityValue"
+                [ariaLabel]="'PRODUCT_LIST.FILTERS_TITLE' | translate"
+                [fullWidth]="true"
+                (selectedValueChange)="onVisibilityChange($event)"
             />
-            <fd-ui-input
-                type="number"
-                size="sm"
-                min="0"
-                [error]="caloriesError() | translate"
-                [label]="'PRODUCT_LIST.FILTER_CALORIES_TO' | translate"
-                [(value)]="caloriesToValue"
-            />
-        </div>
-    </section>
+        }
 
-    <section class="product-list-filters-dialog__section fd-grid fd-gap-card-item">
-        <h3 class="product-list-filters-dialog__section-title">{{ 'PRODUCT_LIST.FILTER_MEDIA' | translate }}</h3>
-        <fd-ui-segmented-toggle
-            class="product-list-filters-dialog__image"
-            [options]="imageOptions()"
-            [selectedValue]="imageValue"
-            [ariaLabel]="'PRODUCT_LIST.FILTER_MEDIA' | translate"
-            [fullWidth]="true"
-            (selectedValueChange)="onImageChange($event)"
-        />
-    </section>
+        <section class="product-list-filters-dialog__section fd-grid fd-gap-card-item">
+            <h3 class="product-list-filters-dialog__section-title">{{ 'PRODUCT_LIST.FILTER_CATEGORIES' | translate }}</h3>
+            <fd-ui-chip-select
+                class="product-list-filters-dialog__types"
+                size="sm"
+                [options]="productTypeOptions()"
+                [ariaLabel]="'PRODUCT_LIST.FILTER_CATEGORIES' | translate"
+                [selectedValues]="selectedTypeValues()"
+                (selectedValuesChange)="onSelectedTypesChange($event)"
+            />
+        </section>
+
+        <section class="product-list-filters-dialog__section fd-grid fd-gap-card-item">
+            <h3 class="product-list-filters-dialog__section-title">{{ 'PRODUCT_LIST.FILTER_NUTRITION' | translate }}</h3>
+            <div class="product-list-filters-dialog__range fd-grid fd-gap-card-item">
+                <fd-ui-input
+                    type="number"
+                    size="sm"
+                    [minimum]="0"
+                    [error]="caloriesFromError() | translate"
+                    [label]="'PRODUCT_LIST.MIN_KCAL' | translate"
+                    [(value)]="caloriesFromValue"
+                />
+                <fd-ui-input
+                    type="number"
+                    size="sm"
+                    [minimum]="0"
+                    [error]="caloriesToError() | translate"
+                    [label]="'PRODUCT_LIST.MAX_KCAL' | translate"
+                    [(value)]="caloriesToValue"
+                />
+            </div>
+        </section>
+
+        <section class="product-list-filters-dialog__section fd-grid fd-gap-card-item">
+            <h3 class="product-list-filters-dialog__section-title">{{ 'PRODUCT_LIST.FILTER_MEDIA' | translate }}</h3>
+            <fd-ui-segmented-toggle
+                appearance="soft"
+                size="sm"
+                class="product-list-filters-dialog__image"
+                [stackOnNarrow]="false"
+                [options]="imageOptions()"
+                [selectedValue]="imageValue"
+                [ariaLabel]="'PRODUCT_LIST.FILTER_MEDIA' | translate"
+                [fullWidth]="true"
+                (selectedValueChange)="onImageChange($event)"
+            />
+        </section>
+    </div>
 
     <div fdUiDialogFooter class="product-list-filters-dialog__footer fd-row fd-gap-card-item fd-justify-end">
         <fd-ui-button type="button" variant="secondary" fill="ghost" (click)="onCancel()"> {{ 'COMMON.CANCEL' | translate }} </fd-ui-button>

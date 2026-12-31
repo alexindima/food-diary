@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3736,
+    "typescriptFiles": 3737,
     "symbols": 1217,
     "routes": 124,
     "features": 48,
-    "specs": 1156,
+    "specs": 1157,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
@@ -7423,7 +7423,7 @@
       "role": "Component",
       "selector": "fd-product-list-filters-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-filters-dialog/product-list-filters-dialog.ts",
-      "line": 37
+      "line": 36
     },
     {
       "name": "ProductListEmptyStateComponent",
@@ -8389,7 +8389,7 @@
       "role": "Component",
       "selector": "fd-recipe-list-filters-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-filters-dialog/recipe-list-filters-dialog.ts",
-      "line": 38
+      "line": 37
     },
     {
       "name": "RecipeListFavoritesComponent",

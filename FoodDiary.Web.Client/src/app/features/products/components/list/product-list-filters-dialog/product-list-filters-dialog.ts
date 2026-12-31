@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiChipSelectComponent, type FdUiChipSelectOption, FdUiHintDirective } from 'fd-ui-kit';
+import { FdUiChipSelectComponent, type FdUiChipSelectOption } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogComponent } from 'fd-ui-kit/dialog/fd-ui-dialog';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
@@ -22,7 +22,6 @@ import type {
     selector: 'fd-product-list-filters-dialog',
     imports: [
         TranslatePipe,
-        FdUiHintDirective,
         FdUiDialogComponent,
         FdUiDialogFooterDirective,
         FdUiButtonComponent,
@@ -59,7 +58,8 @@ export class ProductListFiltersDialogComponent {
 
     protected visibilityValue: ProductListVisibilityFilter = this.data.onlyMine ? 'mine' : 'all';
     protected readonly selectedTypeValues = signal([...this.data.productTypes]);
-    protected readonly caloriesError = signal('');
+    protected readonly caloriesFromError = signal<string | null>(null);
+    protected readonly caloriesToError = signal<string | null>(null);
     protected caloriesFromValue: number | string | null = this.data.caloriesFrom;
     protected caloriesToValue: number | string | null = this.data.caloriesTo;
     protected imageValue: 'any' | 'with' | 'without' =
@@ -95,15 +95,15 @@ export class ProductListFiltersDialogComponent {
     protected onApply(): void {
         const caloriesFrom = parseCalorieBound(this.caloriesFromValue);
         const caloriesTo = parseCalorieBound(this.caloriesToValue);
+        this.caloriesFromError.set(caloriesFrom === undefined ? 'PRODUCT_LIST.FILTER_CALORIES_INVALID' : null);
+        this.caloriesToError.set(caloriesTo === undefined ? 'PRODUCT_LIST.FILTER_CALORIES_INVALID' : null);
         if (caloriesFrom === undefined || caloriesTo === undefined) {
-            this.caloriesError.set('PRODUCT_LIST.FILTER_CALORIES_INVALID');
             return;
         }
         if (caloriesFrom !== null && caloriesTo !== null && caloriesFrom > caloriesTo) {
-            this.caloriesError.set('PRODUCT_LIST.FILTER_CALORIES_ORDER');
+            this.caloriesToError.set('PRODUCT_LIST.FILTER_CALORIES_ORDER');
             return;
         }
-        this.caloriesError.set('');
         this.dialogRef.close({
             onlyMine: this.visibilityValue === 'mine',
             productTypes: this.selectedTypeValues(),

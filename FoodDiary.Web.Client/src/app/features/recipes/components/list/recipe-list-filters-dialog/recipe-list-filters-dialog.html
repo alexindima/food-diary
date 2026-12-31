@@ -1,77 +1,84 @@
-<fd-ui-dialog class="recipe-list-filters-dialog" [title]="'RECIPE_LIST.FILTERS_TITLE' | translate">
-    @if (library) {
-        <fd-ui-select
-            class="recipe-list-filters-dialog__sort"
-            size="sm"
-            [options]="sortOptions()"
-            [label]="'RECIPE_LIST.SORT' | translate"
-            [(value)]="sortBy"
-        />
-    } @else {
-        <fd-ui-segmented-toggle
-            class="recipe-list-filters-dialog__visibility"
-            [options]="visibilityOptions()"
-            [selectedValue]="visibilityValue"
-            [fdUiHint]="'RECIPE_LIST.FILTERS_TITLE' | translate"
-            [ariaLabel]="'RECIPE_LIST.FILTERS_TITLE' | translate"
-            [fullWidth]="true"
-            (selectedValueChange)="onVisibilityChange($event)"
-        />
-    }
-    <section class="recipe-list-filters-dialog__section fd-grid fd-gap-card-item">
-        <h3 class="recipe-list-filters-dialog__section-title">{{ 'RECIPE_LIST.FILTER_DETAILS' | translate }}</h3>
-        <fd-ui-select
-            size="sm"
-            [options]="categoryOptions()"
-            [label]="'RECIPE_LIST.FILTER_CATEGORY' | translate"
-            [(value)]="categoryValue"
-        />
-        <fd-ui-input
-            type="number"
-            size="sm"
-            [minimum]="1"
-            [label]="'RECIPE_LIST.FILTER_MAX_TOTAL_TIME' | translate"
-            [maximum]="maxTotalTimeMaximum"
-            [error]="maxTotalTimeError() ? ('FORM_ERRORS.INVALID_NUMBER' | translate) : null"
-            [(value)]="maxTotalTimeValue"
-        />
-    </section>
-
-    <section class="recipe-list-filters-dialog__section fd-grid fd-gap-card-item">
-        <h3 class="recipe-list-filters-dialog__section-title">
-            {{ (library ? 'RECIPE_LIST.PER_SERVING' : 'RECIPE_LIST.FILTER_NUTRITION') | translate }}
-        </h3>
-        <div class="recipe-list-filters-dialog__range fd-grid fd-gap-card-item">
-            <fd-ui-input
-                type="number"
+<fd-ui-dialog bodyScrollInset="edge" class="recipe-list-filters-dialog" [title]="'RECIPE_LIST.FILTERS_TITLE' | translate">
+    <div class="fd-stack fd-gap-card-compact">
+        @if (library) {
+            <fd-ui-select
+                class="recipe-list-filters-dialog__sort"
                 size="sm"
-                [minimum]="0"
-                [label]="(library ? 'RECIPE_LIST.MIN_KCAL' : 'RECIPE_LIST.FILTER_CALORIES_FROM') | translate"
-                [error]="caloriesFromError() | translate"
-                [(value)]="caloriesFromValue"
+                [options]="sortOptions()"
+                [label]="'RECIPE_LIST.SORT' | translate"
+                [(value)]="sortBy"
+            />
+        } @else {
+            <fd-ui-segmented-toggle
+                appearance="soft"
+                size="sm"
+                class="recipe-list-filters-dialog__visibility"
+                [stackOnNarrow]="false"
+                [options]="visibilityOptions()"
+                [selectedValue]="visibilityValue"
+                [ariaLabel]="'RECIPE_LIST.FILTERS_TITLE' | translate"
+                [fullWidth]="true"
+                (selectedValueChange)="onVisibilityChange($event)"
+            />
+        }
+        <section class="recipe-list-filters-dialog__section fd-grid fd-gap-card-item">
+            <h3 class="recipe-list-filters-dialog__section-title">{{ 'RECIPE_LIST.FILTER_DETAILS' | translate }}</h3>
+            <fd-ui-select
+                size="sm"
+                [options]="categoryOptions()"
+                [label]="'RECIPE_LIST.FILTER_CATEGORY' | translate"
+                [(value)]="categoryValue"
             />
             <fd-ui-input
                 type="number"
                 size="sm"
-                [minimum]="0"
-                [label]="(library ? 'RECIPE_LIST.MAX_KCAL' : 'RECIPE_LIST.FILTER_CALORIES_TO') | translate"
-                [error]="caloriesToError() | translate"
-                [(value)]="caloriesToValue"
+                [minimum]="1"
+                [label]="'RECIPE_LIST.FILTER_MAX_TOTAL_TIME' | translate"
+                [maximum]="maxTotalTimeMaximum"
+                [error]="maxTotalTimeError() ? ('FORM_ERRORS.INVALID_NUMBER' | translate) : null"
+                [(value)]="maxTotalTimeValue"
             />
-        </div>
-    </section>
+        </section>
 
-    <section class="recipe-list-filters-dialog__section fd-grid fd-gap-card-item">
-        <h3 class="recipe-list-filters-dialog__section-title">{{ 'RECIPE_LIST.FILTER_MEDIA' | translate }}</h3>
-        <fd-ui-segmented-toggle
-            class="recipe-list-filters-dialog__image"
-            [options]="imageOptions()"
-            [selectedValue]="imageValue"
-            [ariaLabel]="'RECIPE_LIST.FILTER_MEDIA' | translate"
-            [fullWidth]="true"
-            (selectedValueChange)="onImageChange($event)"
-        />
-    </section>
+        <section class="recipe-list-filters-dialog__section fd-grid fd-gap-card-item">
+            <h3 class="recipe-list-filters-dialog__section-title">
+                {{ (library ? 'RECIPE_LIST.PER_SERVING' : 'RECIPE_LIST.FILTER_NUTRITION') | translate }}
+            </h3>
+            <div class="recipe-list-filters-dialog__range fd-grid fd-gap-card-item">
+                <fd-ui-input
+                    type="number"
+                    size="sm"
+                    [minimum]="0"
+                    [label]="'RECIPE_LIST.MIN_KCAL' | translate"
+                    [error]="caloriesFromError() | translate"
+                    [(value)]="caloriesFromValue"
+                />
+                <fd-ui-input
+                    type="number"
+                    size="sm"
+                    [minimum]="0"
+                    [label]="'RECIPE_LIST.MAX_KCAL' | translate"
+                    [error]="caloriesToError() | translate"
+                    [(value)]="caloriesToValue"
+                />
+            </div>
+        </section>
+
+        <section class="recipe-list-filters-dialog__section fd-grid fd-gap-card-item">
+            <h3 class="recipe-list-filters-dialog__section-title">{{ 'RECIPE_LIST.FILTER_MEDIA' | translate }}</h3>
+            <fd-ui-segmented-toggle
+                appearance="soft"
+                size="sm"
+                class="recipe-list-filters-dialog__image"
+                [stackOnNarrow]="false"
+                [options]="imageOptions()"
+                [selectedValue]="imageValue"
+                [ariaLabel]="'RECIPE_LIST.FILTER_MEDIA' | translate"
+                [fullWidth]="true"
+                (selectedValueChange)="onImageChange($event)"
+            />
+        </section>
+    </div>
 
     <div fdUiDialogFooter class="recipe-list-filters-dialog__footer fd-row fd-justify-end fd-gap-card-item">
         <fd-ui-button type="button" variant="secondary" fill="ghost" (click)="onCancel()"> {{ 'COMMON.CANCEL' | translate }} </fd-ui-button>

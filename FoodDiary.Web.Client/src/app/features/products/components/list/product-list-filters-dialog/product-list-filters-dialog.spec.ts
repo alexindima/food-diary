@@ -13,18 +13,24 @@ const FILTER_MAX = 100;
 const REVERSED_MIN = 200;
 const FRACTIONAL_BOUND = 50.5;
 type CalorieValue = number | string | null;
-const INVALID_BOUNDS: Array<[CalorieValue, CalorieValue, string]> = [
-    [-1, null, 'FILTER_CALORIES_INVALID'],
-    ['invalid', null, 'FILTER_CALORIES_INVALID'],
-    [Infinity, null, 'FILTER_CALORIES_INVALID'],
-    [REVERSED_MIN, FILTER_MAX, 'FILTER_CALORIES_ORDER'],
+const INVALID = 'PRODUCT_LIST.FILTER_CALORIES_INVALID';
+const REVERSED = 'PRODUCT_LIST.FILTER_CALORIES_ORDER';
+const INVALID_BOUNDS: Array<[CalorieValue, CalorieValue, string | null, string | null]> = [
+    [-1, null, INVALID, null],
+    ['invalid', null, INVALID, null],
+    [Infinity, null, INVALID, null],
+    [0, -1, null, INVALID],
+    [null, 'invalid', null, INVALID],
+    [-1, Infinity, INVALID, INVALID],
+    [REVERSED_MIN, FILTER_MAX, null, REVERSED],
 ];
-const VALID_BOUNDS: Array<[CalorieValue, CalorieValue]> = [
-    [0, 0],
-    [null, FILTER_MAX],
-    [FILTER_MAX, null],
-    ['', ' '],
-    [FRACTIONAL_BOUND, FRACTIONAL_BOUND],
+const VALID_BOUNDS: Array<[CalorieValue, CalorieValue, number | null, number | null]> = [
+    [0, 0, 0, 0],
+    [null, FILTER_MAX, null, FILTER_MAX],
+    [FILTER_MAX, null, FILTER_MAX, null],
+    ['', ' ', null, null],
+    ['0', String(FILTER_MAX), 0, FILTER_MAX],
+    [FRACTIONAL_BOUND, FRACTIONAL_BOUND, FRACTIONAL_BOUND, FRACTIONAL_BOUND],
 ];
 
 let component: ProductListFiltersDialogComponent;
@@ -85,27 +91,30 @@ describe('ProductListFiltersDialogComponent', () => {
         expect(result?.productTypes).toContain(ProductType.Seafood);
     });
 
-    it.each(INVALID_BOUNDS)('retains an invalid calories draft %s/%s and permits correction', (from, to, error) => {
+    it.each(INVALID_BOUNDS)('retains an invalid calories draft %s/%s and permits correction', (from, to, fromError, toError) => {
         createComponent();
         component['caloriesFromValue'] = from;
         component['caloriesToValue'] = to;
         component['onApply']();
         expect(dialogRefSpy.close).not.toHaveBeenCalled();
-        expect(component['caloriesError']()).toBe(`PRODUCT_LIST.${error}`);
+        expect(component['caloriesFromError']()).toBe(fromError);
+        expect(component['caloriesToError']()).toBe(toError);
         expect(component['caloriesFromValue']).toBe(from);
+        expect(component['caloriesToValue']).toBe(to);
         component['caloriesFromValue'] = FILTER_MIN;
         component['caloriesToValue'] = FILTER_MAX;
         component['onApply']();
+        expect(component['caloriesFromError']()).toBeNull();
+        expect(component['caloriesToError']()).toBeNull();
         expect(dialogRefSpy.close).toHaveBeenCalledWith(expect.objectContaining({ caloriesFrom: FILTER_MIN, caloriesTo: FILTER_MAX }));
     });
 
-    it.each(VALID_BOUNDS)('accepts valid inclusive or open bounds %s/%s', (from, to) => {
+    it.each(VALID_BOUNDS)('accepts valid inclusive or open bounds %s/%s', (from, to, caloriesFrom, caloriesTo) => {
         createComponent();
         component['caloriesFromValue'] = from;
         component['caloriesToValue'] = to;
         component['onApply']();
-        expect(dialogRefSpy.close).toHaveBeenCalledOnce();
-        expect(component['caloriesError']()).toBe('');
+        expect(dialogRefSpy.close).toHaveBeenCalledExactlyOnceWith({ ...defaultData, caloriesFrom, caloriesTo });
     });
 
     it('should cancel without applying', () => {
@@ -118,6 +127,20 @@ describe('ProductListFiltersDialogComponent', () => {
 });
 
 describe('ProductListFiltersDialogComponent rendered filters', () => {
+    it('sets both native minimums and reports a reversed range only at the upper bound', () => {
+        const fixture = createComponent({ ...defaultData, caloriesFrom: REVERSED_MIN, caloriesTo: FILTER_MAX });
+        const host = fixture.nativeElement as HTMLElement;
+        const inputs = Array.from(host.querySelectorAll<HTMLInputElement>('.product-list-filters-dialog__range input'));
+        expect(inputs.map(input => input.min)).toEqual(['0', '0']);
+
+        filterButton(host, 'PRODUCT_LIST.FILTER_APPLY_BUTTON').click();
+        fixture.detectChanges();
+
+        expect(dialogRefSpy.close).not.toHaveBeenCalled();
+        expect(inputs.map(input => input.getAttribute('aria-invalid'))).toEqual([null, 'true']);
+        expect(Array.from(host.querySelectorAll('[role="alert"]'), alert => alert.textContent.trim())).toEqual([REVERSED]);
+    });
+
     it.each([
         { option: 'PRODUCT_LIST.FILTER_IMAGE_WITHOUT', expectedImage: false },
         { option: 'PRODUCT_LIST.FILTER_IMAGE_ANY', expectedImage: null },

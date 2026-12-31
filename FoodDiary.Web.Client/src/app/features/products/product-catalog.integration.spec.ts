@@ -420,15 +420,15 @@ describe('Routed catalog advanced filters', () => {
         button(dialog, 'button[aria-label="PRODUCT_MANAGE.PRODUCT_TYPE_OPTIONS.FRUIT"]').click();
         expect(dialog.textContent).not.toContain('PRODUCT_LIST.FILTER_MY_PRODUCTS');
         dialogButton(dialog, 'PRODUCT_LIST.FILTER_IMAGE_WITH').click();
-        setFilterNumber(dialog, 'PRODUCT_LIST.FILTER_CALORIES_FROM', FILTER_MAX_CALORIES);
-        setFilterNumber(dialog, 'PRODUCT_LIST.FILTER_CALORIES_TO', FILTER_MIN_CALORIES);
+        setFilterNumber(dialog, 'PRODUCT_LIST.MIN_KCAL', FILTER_MAX_CALORIES);
+        setFilterNumber(dialog, 'PRODUCT_LIST.MAX_KCAL', FILTER_MIN_CALORIES);
         dialogButton(dialog, 'PRODUCT_LIST.FILTER_APPLY_BUTTON').click();
         TestBed.tick();
 
         expect(dialog.textContent).toContain('PRODUCT_LIST.FILTER_CALORIES_ORDER');
         expect(router.parseUrl(router.url).queryParams).toEqual({ search: 'olive', campaign: 'summer' });
-        setFilterNumber(dialog, 'PRODUCT_LIST.FILTER_CALORIES_FROM', FILTER_MIN_CALORIES);
-        setFilterNumber(dialog, 'PRODUCT_LIST.FILTER_CALORIES_TO', FILTER_MAX_CALORIES);
+        setFilterNumber(dialog, 'PRODUCT_LIST.MIN_KCAL', FILTER_MIN_CALORIES);
+        setFilterNumber(dialog, 'PRODUCT_LIST.MAX_KCAL', FILTER_MAX_CALORIES);
         dialogButton(dialog, 'PRODUCT_LIST.FILTER_APPLY_BUTTON').click();
         await vi.waitFor(() => {
             expect(router.parseUrl(router.url).queryParams).toEqual({
@@ -463,7 +463,7 @@ describe('Routed catalog filter ownership', () => {
         await waitForCatalogAsync(harness, CATALOG_ITEM.name);
         products.query.mockClear();
         const filters = openCatalogFilters(harness);
-        setFilterNumber(filters, 'PRODUCT_LIST.FILTER_CALORIES_FROM', FILTER_MIN_CALORIES);
+        setFilterNumber(filters, 'PRODUCT_LIST.MIN_KCAL', FILTER_MIN_CALORIES);
         harness.detectChanges();
         const independent = TestBed.inject(FdUiDialogService).open(IndependentDialogComponent, { closeOnNavigation: false });
         expect(document.querySelector('fd-test-independent-dialog')?.textContent).toContain('Independent dialog');
@@ -477,7 +477,7 @@ describe('Routed catalog filter ownership', () => {
         independent.close();
         await harness.navigateByUrl(route);
         const reopened = openCatalogFilters(harness);
-        expect(reopened.querySelector<HTMLInputElement>('input[aria-label="PRODUCT_LIST.FILTER_CALORIES_FROM"]')?.value).toBe('');
+        expect(reopened.querySelector<HTMLInputElement>('input[aria-label="PRODUCT_LIST.MIN_KCAL"]')?.value).toBe('');
     });
 
     it('does not fetch on an unchanged apply and keeps existing filters when switching catalog ownership', async () => {

@@ -4,14 +4,14 @@
 
 .active-filters {
     display: grid;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
 
     &__header {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        column-gap: var(--fd-space-xs);
+        column-gap: var(--fd-space-card-item-gap);
     }
 
     &__title {
@@ -32,7 +32,7 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
         min-width: 0;
     }
 
@@ -45,8 +45,8 @@
     &__label {
         display: inline-flex;
         align-items: center;
-        gap: var(--fd-space-xxs);
-        padding-block: var(--fd-space-micro);
+        gap: var(--fd-space-card-inline-gap);
+        padding-block: var(--fd-space-card-tight-gap);
         overflow-wrap: anywhere;
         text-align: start;
 

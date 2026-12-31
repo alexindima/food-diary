@@ -281,6 +281,7 @@ export default {
         },
         {
             files: [
+                'src/app/components/shared/active-filters/**/*.scss',
                 'src/app/components/shared/ai-input-bar/ai-photo-result/**/*.scss',
                 'src/app/components/shared/client-task-list/**/*.scss',
                 'src/app/components/shared/food-recognition-history/**/*.scss',

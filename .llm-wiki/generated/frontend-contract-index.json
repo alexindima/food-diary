@@ -7,7 +7,7 @@
     "outputs": 868,
     "apiCalls": 389,
     "templatesWithTranslations": 580,
-    "translationKeys": 3088,
+    "translationKeys": 3090,
     "consumerEdges": 2217,
     "consumedComponents": 551,
     "unconsumedComponents": 219
@@ -36365,11 +36365,11 @@
         "COMMON.CANCEL",
         "PRODUCT_LIST.FILTERS_TITLE",
         "PRODUCT_LIST.FILTER_APPLY_BUTTON",
-        "PRODUCT_LIST.FILTER_CALORIES_FROM",
-        "PRODUCT_LIST.FILTER_CALORIES_TO",
         "PRODUCT_LIST.FILTER_CATEGORIES",
         "PRODUCT_LIST.FILTER_MEDIA",
-        "PRODUCT_LIST.FILTER_NUTRITION"
+        "PRODUCT_LIST.FILTER_NUTRITION",
+        "PRODUCT_LIST.MAX_KCAL",
+        "PRODUCT_LIST.MIN_KCAL"
       ]
     },
     {
@@ -37553,6 +37553,8 @@
         "RECIPE_LIST.FILTER_DETAILS",
         "RECIPE_LIST.FILTER_MAX_TOTAL_TIME",
         "RECIPE_LIST.FILTER_MEDIA",
+        "RECIPE_LIST.MAX_KCAL",
+        "RECIPE_LIST.MIN_KCAL",
         "RECIPE_LIST.SORT"
       ]
     },
@@ -54494,6 +54496,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-filters-dialog/product-list-filters-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
+        "bodyScrollInset",
         "title"
       ],
       "outputsHandled": []
@@ -54655,6 +54658,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-filters-dialog/recipe-list-filters-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
+        "bodyScrollInset",
         "title"
       ],
       "outputsHandled": []
@@ -60475,6 +60479,7 @@
       "inputsUsed": [
         "error",
         "label",
+        "minimum",
         "size",
         "type",
         "value"
@@ -63077,10 +63082,13 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-filters-dialog/product-list-filters-dialog.html",
       "occurrences": 2,
       "inputsUsed": [
+        "appearance",
         "ariaLabel",
         "fullWidth",
         "options",
-        "selectedValue"
+        "selectedValue",
+        "size",
+        "stackOnNarrow"
       ],
       "outputsHandled": [
         "selectedValueChange"
@@ -63248,10 +63256,13 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-filters-dialog/recipe-list-filters-dialog.html",
       "occurrences": 2,
       "inputsUsed": [
+        "appearance",
         "ariaLabel",
         "fullWidth",
         "options",
-        "selectedValue"
+        "selectedValue",
+        "size",
+        "stackOnNarrow"
       ],
       "outputsHandled": [
         "selectedValueChange"

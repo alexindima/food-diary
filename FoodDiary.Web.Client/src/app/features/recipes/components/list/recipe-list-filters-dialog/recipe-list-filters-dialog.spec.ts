@@ -155,15 +155,15 @@ describe('RecipeListFiltersDialogComponent rendered filters', () => {
     it('keeps a reversed calorie range open, then submits the corrected range and chosen category', () => {
         createComponent();
         const root = fixture.nativeElement as HTMLElement;
-        changeNumberField(root, 'RECIPE_LIST.FILTER_CALORIES_FROM', REVERSED_CALORIES_FROM);
-        changeNumberField(root, 'RECIPE_LIST.FILTER_CALORIES_TO', CALORIES_TO);
+        changeNumberField(root, 'RECIPE_LIST.MIN_KCAL', REVERSED_CALORIES_FROM);
+        changeNumberField(root, 'RECIPE_LIST.MAX_KCAL', CALORIES_TO);
         const apply = filterButton(root, 'RECIPE_LIST.FILTER_APPLY_BUTTON');
         apply.click();
         fixture.detectChanges();
         expect(root.textContent).toContain('RECIPE_LIST.FILTER_CALORIES_ORDER_ERROR');
         expect(dialogRefSpy.close).not.toHaveBeenCalled();
 
-        changeNumberField(root, 'RECIPE_LIST.FILTER_CALORIES_FROM', CALORIES_FROM);
+        changeNumberField(root, 'RECIPE_LIST.MIN_KCAL', CALORIES_FROM);
         root.querySelector<HTMLButtonElement>('button[aria-haspopup="listbox"]')?.click();
         fixture.detectChanges();
         filterButton(document.body, 'RECIPE_CATEGORIES.desserts').click();
@@ -217,8 +217,8 @@ describe('RecipeListFiltersDialogComponent category', () => {
 
 describe('RecipeListFiltersDialogComponent calorie validation', () => {
     it.each([
-        ['RECIPE_LIST.FILTER_CALORIES_FROM', 'caloriesFrom'],
-        ['RECIPE_LIST.FILTER_CALORIES_TO', 'caloriesTo'],
+        ['RECIPE_LIST.MIN_KCAL', 'caloriesFrom'],
+        ['RECIPE_LIST.MAX_KCAL', 'caloriesTo'],
     ] as const)('keeps a negative bound open and accepts an explicit zero (%s)', (label, key) => {
         createComponent({ ...DEFAULT_DIALOG_DATA, category: 'desserts', hasImage: true });
         const root = fixture.nativeElement as HTMLElement;
