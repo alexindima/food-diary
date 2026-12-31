@@ -218,8 +218,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "f94654f4f9651a210888d93727d1aed6cd39e9110b2c848385f0c057db5ea833",
-          "reviewReason": "The matrix includes three references to the meal domain contracts. The generated component inventory includes dialogs launched through the dialog service. The existing review method for dynamically loaded selectors still applies."
+          "sha256": "12dd6eff2659b11858b6b9d7a9145909f405c7110ebc49d99c39f8a2ddbe5677",
+          "reviewReason": "Checked the Dietologist dependencies on Meals.Domain.Contracts against the executable project matrix. The regenerated graph reports no enforced drift. The documented cycle and dependency checks remain applicable."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -229,13 +229,13 @@
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
           "sha256": "529b29e0709b87a020a73e1a3c69f47cad9677e30f84226640598c2389e009bf",
-          "reviewReason": "The matrix includes three references to the meal domain contracts. The generated component inventory includes dialogs launched through the dialog service. The existing review method for dynamically loaded selectors still applies."
+          "reviewReason": "Checked the Dietologist dependencies on Meals.Domain.Contracts against the executable project matrix. The regenerated graph reports no enforced drift. The documented cycle and dependency checks remain applicable."
         }
       ],
-      "reason": "The matrix includes three references to the meal domain contracts. The generated component inventory includes dialogs launched through the dialog service. The existing review method for dynamically loaded selectors still applies.",
-      "baseRef": "HEAD",
-      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
-      "reviewedAtUtc": "2026-12-31T17:29:26.4357724Z"
+      "reason": "Checked the Dietologist dependencies on Meals.Domain.Contracts against the executable project matrix. The regenerated graph reports no enforced drift. The documented cycle and dependency checks remain applicable.",
+      "baseRef": "origin/master",
+      "gitHead": "d3e5671445d0e946113f6af9071d3a8535b1f526",
+      "reviewedAtUtc": "2026-12-31T23:01:54.6617086Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -244,19 +244,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "62f9d57619d7fc0aaecb9a90c627b308f66307917873e06934844270dc4f8aaf",
-          "reviewReason": "The added MCP test uses the existing snapshot and command interfaces. Contract documents and consumer positions retain their public keys and order. No application endpoint changed."
+          "sha256": "8f925bf0969c8d9fde5d8662d1f11b15d5e35768fe1b1d8183b689a5ce32efb2",
+          "reviewReason": "Verified the client summary and attention projections, recommendation requests and call sites in the refreshed C# and contract indexes. These are additional consumers of the existing handler and projection conventions. The index remains navigation for the production and test sources."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "aeb8fe8c8f38d876da493c6ee026b48bd03c839e38346740b15f3b4a6a348ebb",
-          "reviewReason": "The added MCP test uses the existing snapshot and command interfaces. Contract documents and consumer positions retain their public keys and order. No application endpoint changed."
+          "sha256": "1a1baed697b83766b16a6d2aea7815772703d8fdf06097146fa9eebed580ea71",
+          "reviewReason": "Verified the client summary and attention projections, recommendation requests and call sites in the refreshed C# and contract indexes. These are additional consumers of the existing handler and projection conventions. The index remains navigation for the production and test sources."
         }
       ],
-      "reason": "The added MCP test uses the existing snapshot and command interfaces. Contract documents and consumer positions retain their public keys and order. No application endpoint changed.",
-      "baseRef": "9eb6e16b86",
-      "gitHead": "e4e28fedc244d3a440016004059cbfa9071c677e",
-      "reviewedAtUtc": "2026-12-31T18:56:58.6454405Z"
+      "reason": "Verified the client summary and attention projections, recommendation requests and call sites in the refreshed C# and contract indexes. These are additional consumers of the existing handler and projection conventions. The index remains navigation for the production and test sources.",
+      "baseRef": "origin/master",
+      "gitHead": "d3e5671445d0e946113f6af9071d3a8535b1f526",
+      "reviewedAtUtc": "2026-12-31T23:01:56.5618794Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -323,8 +323,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "8f96c3a441051732ffa49e8383d4507ec1e2a9b16798ff46b0de697e29db29c0",
-          "reviewReason": "TaskRowsComponent reuses fd-ui-button and CLIENT_TASKS.OPEN_DIARY. The index tracks the additional binding and translation use under the existing component contract."
+          "sha256": "837314a1c510524c310746e435ccf50f4fee0803a8cdb8f329da380f32a2f20d",
+          "reviewReason": "Reviewed Angular inputs, outputs and service calls for the roster, quick reply, threshold and bulk dialogs. The index tracks these new component relationships and generated API usage through the existing consumer graph."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -332,10 +332,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "TaskRowsComponent reuses fd-ui-button and CLIENT_TASKS.OPEN_DIARY. The index tracks the additional binding and translation use under the existing component contract.",
-      "baseRef": "HEAD",
-      "gitHead": "43fcf2a6f54e8cbaee038c0cd122f5a23b8cdf02",
-      "reviewedAtUtc": "2026-12-31T18:15:24.6239830Z"
+      "reason": "Reviewed Angular inputs, outputs and service calls for the roster, quick reply, threshold and bulk dialogs. The index tracks these new component relationships and generated API usage through the existing consumer graph.",
+      "baseRef": "origin/master",
+      "gitHead": "d3e5671445d0e946113f6af9071d3a8535b1f526",
+      "reviewedAtUtc": "2026-12-31T23:01:57.6923407Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -406,19 +406,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "aeb8fe8c8f38d876da493c6ee026b48bd03c839e38346740b15f3b4a6a348ebb",
-          "reviewReason": "Reviewed concurrent publication checks, moving the publication test into the short guard checkout, ordinal shifts, test subjects and the read-only CLI overlay. Recovery requires a fresh Git check and a stable result while the existing writer and verification rules remain in force."
+          "sha256": "1a1baed697b83766b16a6d2aea7815772703d8fdf06097146fa9eebed580ea71",
+          "reviewReason": "Checked regenerated critical symbols and test references for the dietitian and dashboard changes. The projection and the extra tests change the inventory, while the documented distinction between indexed references and executed tests remains accurate."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "397df5fc9ac9d7037bfffbceae0ea7ea64b287454220c74f92531109d3812f7f",
-          "reviewReason": "Reviewed concurrent publication checks, moving the publication test into the short guard checkout, ordinal shifts, test subjects and the read-only CLI overlay. Recovery requires a fresh Git check and a stable result while the existing writer and verification rules remain in force."
+          "sha256": "ef5325ce93c99bed9ebc1f8c3cb7009598e770b2cc67efb77bb3fdda38d67760",
+          "reviewReason": "Checked regenerated critical symbols and test references for the dietitian and dashboard changes. The projection and the extra tests change the inventory, while the documented distinction between indexed references and executed tests remains accurate."
         }
       ],
-      "reason": "Reviewed concurrent publication checks, moving the publication test into the short guard checkout, ordinal shifts, test subjects and the read-only CLI overlay. Recovery requires a fresh Git check and a stable result while the existing writer and verification rules remain in force.",
-      "baseRef": "9eb6e16b86",
-      "gitHead": "e4e28fedc244d3a440016004059cbfa9071c677e",
-      "reviewedAtUtc": "2026-12-31T19:56:09.8272274Z"
+      "reason": "Checked regenerated critical symbols and test references for the dietitian and dashboard changes. The projection and the extra tests change the inventory, while the documented distinction between indexed references and executed tests remains accurate.",
+      "baseRef": "origin/master",
+      "gitHead": "d3e5671445d0e946113f6af9071d3a8535b1f526",
+      "reviewedAtUtc": "2026-12-31T23:01:58.9523244Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -473,8 +473,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "d94443083bc8a81b6c568b2e97ec3bb404f99d4bc8bd06c6ec245c0e0c4bd56c",
-          "reviewReason": "Checked the Wiki changes against the navigation and runtime guides. Only derived search order, catalog maintenance and concurrency recovery changed. Runtime ownership and deployment instructions remain valid."
+          "sha256": "72a5e1ced7b75251e6b5ce683dd0de008960f48671503575f485294ed5c5e22d",
+          "reviewReason": "The topology fingerprint and source file count changed with the new application code. The compared topology retains the same service, worker and HTTP client entries. No change to the described provider flows."
         },
         {
           "path": "docker-compose.yml",
@@ -497,10 +497,10 @@
           "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
         }
       ],
-      "reason": "Checked the Wiki changes against the navigation and runtime guides. Only derived search order, catalog maintenance and concurrency recovery changed. Runtime ownership and deployment instructions remain valid.",
-      "baseRef": "9eb6e16b86",
-      "gitHead": "e4e28fedc244d3a440016004059cbfa9071c677e",
-      "reviewedAtUtc": "2026-12-31T18:56:59.3503951Z"
+      "reason": "The topology fingerprint and source file count changed with the new application code. The compared topology retains the same service, worker and HTTP client entries. No change to the described provider flows.",
+      "baseRef": "origin/master",
+      "gitHead": "d3e5671445d0e946113f6af9071d3a8535b1f526",
+      "reviewedAtUtc": "2026-12-31T23:01:59.6514900Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -509,8 +509,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "b2c8163f58e0a8cdca6073762a0614f8074cb9ebb006376c2e0c648bba4df2a2",
-          "reviewReason": "Reviewed the pending checkout deadline and Paddle transaction identifier in the authenticated billing overview. Existing identification and privacy review criteria apply to these provider fields."
+          "sha256": "350c9e625e2b75592294dfe89e4e1a4f59a81246462b34928b981eb5d55a4436",
+          "reviewReason": "Checked the new health and private-content fields on task, reply and permission-dependent metrics and the billing timestamp candidates. The generated inventory remains a review aid with the same classification rules and does not grant access to any data."
         },
         {
           "path": ".llm-wiki/tools/Find-LlmWikiSensitiveData.ps1",
@@ -518,10 +518,10 @@
           "reviewReason": "The reader verifies the source hash and rows together and retries a missing projection once. Candidate categories, stored evidence and output fields stay the same."
         }
       ],
-      "reason": "Reviewed the pending checkout deadline and Paddle transaction identifier in the authenticated billing overview. Existing identification and privacy review criteria apply to these provider fields.",
-      "baseRef": "HEAD",
-      "gitHead": "ff8ae12adde82f08504303825f29bb621d65d47d",
-      "reviewedAtUtc": "2026-12-31T12:22:52.4597287Z"
+      "reason": "Checked the new health and private-content fields on task, reply and permission-dependent metrics and the billing timestamp candidates. The generated inventory remains a review aid with the same classification rules and does not grant access to any data.",
+      "baseRef": "origin/master",
+      "gitHead": "d3e5671445d0e946113f6af9071d3a8535b1f526",
+      "reviewedAtUtc": "2026-12-31T23:02:00.3427793Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -633,8 +633,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "f94654f4f9651a210888d93727d1aed6cd39e9110b2c848385f0c057db5ea833",
-          "reviewReason": "The production project matrix permits only the narrow meal contracts for the three dietologist projects. The linked meal view and picker are opened by the dialog service. The existing health review guidance covers both cases."
+          "sha256": "12dd6eff2659b11858b6b9d7a9145909f405c7110ebc49d99c39f8a2ddbe5677",
+          "reviewReason": "Compared the Meals.Domain.Contracts dependencies with the project-reference rules for dietitian tasks. Dependency checks report no drift and the same matrix and health views still govern the review."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -644,13 +644,13 @@
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
           "sha256": "529b29e0709b87a020a73e1a3c69f47cad9677e30f84226640598c2389e009bf",
-          "reviewReason": "The production project matrix permits only the narrow meal contracts for the three dietologist projects. The linked meal view and picker are opened by the dialog service. The existing health review guidance covers both cases."
+          "reviewReason": "Compared the Meals.Domain.Contracts dependencies with the project-reference rules for dietitian tasks. Dependency checks report no drift and the same matrix and health views still govern the review."
         }
       ],
-      "reason": "The production project matrix permits only the narrow meal contracts for the three dietologist projects. The linked meal view and picker are opened by the dialog service. The existing health review guidance covers both cases.",
-      "baseRef": "HEAD",
-      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
-      "reviewedAtUtc": "2026-12-31T17:29:32.3125886Z"
+      "reason": "Compared the Meals.Domain.Contracts dependencies with the project-reference rules for dietitian tasks. Dependency checks report no drift and the same matrix and health views still govern the review.",
+      "baseRef": "origin/master",
+      "gitHead": "d3e5671445d0e946113f6af9071d3a8535b1f526",
+      "reviewedAtUtc": "2026-12-31T23:02:01.0420312Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -1528,9 +1528,14 @@
       "pageSha256": "b60f38c1d4bb6323e6d9a1128ef46cbe3f2c097c8abd5f71e062f9d48a25997c",
       "sources": [
         {
+          "path": ".llm-wiki/generated/sensitive-data-index.json",
+          "sha256": "350c9e625e2b75592294dfe89e4e1a4f59a81246462b34928b981eb5d55a4436",
+          "reviewReason": "Reviewed the permission checks for food diary, weight and goal signals and the original invitation checks for remarks and group advice. The graph changes affect discovery and publication of indexed sources. The existing workflow still requires inspecting actual scopes and transfer boundaries."
+        },
+        {
           "path": ".llm-wiki/tools/code-graph.mjs",
           "sha256": "236b1fd1548428efda5a668db38a4d0de37ef3f0558ceb97162b8e7cf7c1718c",
-          "reviewReason": "Reviewed query ranking and catalog movement. The new probes read only existing local SQLite metadata and indexed files. No query text or private paths enter the usage counters."
+          "reviewReason": "Reviewed the permission checks for food diary, weight and goal signals and the original invitation checks for remarks and group advice. The graph changes affect discovery and publication of indexed sources. The existing workflow still requires inspecting actual scopes and transfer boundaries."
         },
         {
           "path": ".llm-wiki/tools/Find-LlmWikiSensitiveData.ps1",
@@ -1548,10 +1553,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "Reviewed query ranking and catalog movement. The new probes read only existing local SQLite metadata and indexed files. No query text or private paths enter the usage counters.",
-      "baseRef": "9eb6e16b86",
-      "gitHead": "e4e28fedc244d3a440016004059cbfa9071c677e",
-      "reviewedAtUtc": "2026-12-31T18:57:00.3201777Z"
+      "reason": "Reviewed the permission checks for food diary, weight and goal signals and the original invitation checks for remarks and group advice. The graph changes affect discovery and publication of indexed sources. The existing workflow still requires inspecting actual scopes and transfer boundaries.",
+      "baseRef": "origin/master",
+      "gitHead": "d3e5671445d0e946113f6af9071d3a8535b1f526",
+      "reviewedAtUtc": "2026-12-31T23:02:02.4939803Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1757,8 +1762,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "d94443083bc8a81b6c568b2e97ec3bb404f99d4bc8bd06c6ec245c0e0c4bd56c",
-          "reviewReason": "Checked the Wiki changes against the navigation and runtime guides. Only derived search order, catalog maintenance and concurrency recovery changed. Runtime ownership and deployment instructions remain valid."
+          "sha256": "72a5e1ced7b75251e6b5ce683dd0de008960f48671503575f485294ed5c5e22d",
+          "reviewReason": "Compared the runtime topology with the remote master. Only its source fingerprint and source file count changed. The three schema migrations are handled by the existing deployment workflow and introduce no new runtime service or worker."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1771,10 +1776,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Checked the Wiki changes against the navigation and runtime guides. Only derived search order, catalog maintenance and concurrency recovery changed. Runtime ownership and deployment instructions remain valid.",
-      "baseRef": "9eb6e16b86",
-      "gitHead": "e4e28fedc244d3a440016004059cbfa9071c677e",
-      "reviewedAtUtc": "2026-12-31T18:57:00.5576975Z"
+      "reason": "Compared the runtime topology with the remote master. Only its source fingerprint and source file count changed. The three schema migrations are handled by the existing deployment workflow and introduce no new runtime service or worker.",
+      "baseRef": "origin/master",
+      "gitHead": "d3e5671445d0e946113f6af9071d3a8535b1f526",
+      "reviewedAtUtc": "2026-12-31T23:02:03.2791303Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2055,8 +2060,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "b2c8163f58e0a8cdca6073762a0614f8074cb9ebb006376c2e0c648bba4df2a2",
-          "reviewReason": "The Billing overview adds provider checkout metadata and updates generated API projections. The existing contract, privacy and frontend verification categories cover this change."
+          "sha256": "350c9e625e2b75592294dfe89e4e1a4f59a81246462b34928b981eb5d55a4436",
+          "reviewReason": "The rebuilt sensitive-data inventory now includes changes to diary, task and client summary fields. The existing privacy and HTTP contract review requirements still apply. The policy engine and evidence rules are unchanged."
         },
         {
           "path": "AGENTS.md",
@@ -2064,10 +2069,10 @@
           "reviewReason": "Reviewed the local development instructions and refreshed nutrition and assistant data candidates. The local launcher preserves direction and review rules. Data candidates still require the existing structural and boundary review."
         }
       ],
-      "reason": "The Billing overview adds provider checkout metadata and updates generated API projections. The existing contract, privacy and frontend verification categories cover this change.",
-      "baseRef": "HEAD",
-      "gitHead": "ff8ae12adde82f08504303825f29bb621d65d47d",
-      "reviewedAtUtc": "2026-12-31T12:22:53.0202409Z"
+      "reason": "The rebuilt sensitive-data inventory now includes changes to diary, task and client summary fields. The existing privacy and HTTP contract review requirements still apply. The policy engine and evidence rules are unchanged.",
+      "baseRef": "origin/master",
+      "gitHead": "d3e5671445d0e946113f6af9071d3a8535b1f526",
+      "reviewedAtUtc": "2026-12-31T23:02:01.7651172Z"
     },
     {
       "pageId": "workflow.evals",

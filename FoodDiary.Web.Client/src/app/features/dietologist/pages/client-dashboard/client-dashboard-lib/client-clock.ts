@@ -1,5 +1,9 @@
 /** A UTC fallback must show its date too, since it can differ from the client's diary day. */
-export function clientClock(language: string, timeZoneId: string | null | undefined, mode: 'meal' | 'fast'): (utc: string) => string | null {
+export function clientClock(
+    language: string,
+    timeZoneId: string | null | undefined,
+    mode: 'meal' | 'fast',
+): (utc: string) => string | null {
     const time: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
     const date: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
     const zone = timeZoneId?.trim();

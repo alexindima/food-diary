@@ -17,9 +17,7 @@ describe('Client calendar', () => {
         ref.setInput('visible', true);
         ref.setInput('timeZoneId', 'America/New_York');
         ref.setInput('fasting', { startedAtUtc: utcInstant('2026-03-09T03:15:00Z') });
-        ref.setInput('history', [
-            { startedAtUtc: utcInstant('2026-03-08T06:30:00Z'), endedAtUtc: utcInstant('2026-03-08T07:30:00Z') },
-        ]);
+        ref.setInput('history', [{ startedAtUtc: utcInstant('2026-03-08T06:30:00Z'), endedAtUtc: utcInstant('2026-03-08T07:30:00Z') }]);
         fixture.detectChanges();
         expect(root.textContent).toContain('Mar 8, 2026, 23:15');
         expect(root.textContent).toContain('01:30');
