@@ -1,8 +1,11 @@
 :host {
     display: flex;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-item-gap);
     flex-wrap: wrap;
     align-items: flex-start;
+}
+:host > .auth__divider {
+    margin-block-end: var(--fd-space-card-inline-gap);
 }
 :host > :not(.auth__divider) {
     flex: 1 1 40%;

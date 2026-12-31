@@ -320,6 +320,7 @@ export default {
                 'src/app/components/shared/measurement-history/**/*.scss',
                 'src/app/components/shared/measurement-history-{calendar,chart,overview}/**/*.scss',
                 'src/app/components/shared/nutrient-badges/**/*.scss',
+                'src/app/features/auth/**/*.scss',
                 'src/app/features/cycle-tracking/**/*.scss',
                 'src/app/features/dashboard/dialogs/dashboard-setup-dialog/**/*.scss',
                 'src/app/features/dietologist/**/*.scss',
@@ -350,6 +351,20 @@ export default {
                 'src/app/shared/ui/favorites/**/*.scss',
             ],
             rules: cardSpacing([], true),
+        },
+        {
+            // Account entry shares the panel inset. Only the page shell owns viewport gutters.
+            files: ['src/app/features/auth/_auth-layout.scss'],
+            rules: cardSpacing(['--fd-space-dialog-padding'], true),
+        },
+        {
+            files: ['src/app/features/auth/pages/_auth-page.scss'],
+            rules: cardSpacing(['--fd-layout-page-horizontal-padding'], true),
+        },
+        {
+            // Keep the banner text clear of the illustration.
+            files: ['src/app/features/auth/components/auth-banner/auth-banner.scss'],
+            rules: cardSpacing(['--artwork-clearance'], true),
         },
         {
             // The dietologist pages own the outer gutters. Nested cards and dialogs use card spacing only.

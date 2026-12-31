@@ -5,13 +5,13 @@
     --fd-button-host-width: 100%;
     --fd-button-host-min-width: 0;
     --fd-button-min-width: 0;
-    --fd-button-padding-x: var(--fd-space-xs);
+    --fd-button-padding-x: var(--fd-space-card-item-gap);
     --fd-button-font-weight: var(--fd-font-weight-medium);
 }
 @container (width < 10rem) {
     fd-ui-button {
         --fd-button-font-size: var(--fd-text-caption-size);
-        --fd-button-padding-x: var(--fd-space-xxs);
+        --fd-button-padding-x: var(--fd-space-card-inline-gap);
     }
 }
 .method {
@@ -19,11 +19,11 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
     @container (width < 10rem) {
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
     }
-    padding-block: var(--fd-space-xxs);
+    padding-block: var(--fd-space-card-inline-gap);
     &__icon {
         display: grid;
         place-items: center;
@@ -35,7 +35,7 @@
     }
     &__text {
         display: grid;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
         overflow-wrap: anywhere;
         line-height: var(--fd-text-body-sm-line-height);
     }
@@ -48,12 +48,12 @@
 :host(.featured) {
     --fd-button-height: var(--fd-size-control-xl);
     --fd-button-font-weight: var(--fd-font-weight-semibold);
-    --fd-button-padding-x: var(--fd-space-sm);
+    --fd-button-padding-x: var(--fd-space-card-section-gap);
     --fd-button-secondary-background-default: color-mix(in srgb, var(--fd-color-primary-500) 6%, var(--fd-bg-surface-solid));
     --fd-button-secondary-border-default: var(--fd-color-primary-300);
     .method {
-        gap: var(--fd-space-sm);
-        padding-block: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
+        padding-block: var(--fd-space-card-section-gap);
     }
     .method__icon {
         width: var(--fd-size-control-sm);

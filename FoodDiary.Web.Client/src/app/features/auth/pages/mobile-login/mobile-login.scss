@@ -1,22 +1,12 @@
-:host {
-    display: block;
-    min-height: 100dvh;
-    background:
-        linear-gradient(180deg, color-mix(in srgb, var(--fd-color-primary-50) 70%, var(--fd-bg-page)) 0%, var(--fd-bg-page) 42%),
-        var(--fd-bg-page);
-}
+@use '../auth-page';
 
 .mobile-login {
-    min-height: 100dvh;
-    display: grid;
+    @include auth-page.shell;
     grid-template-columns: minmax(0, 1fr);
-    align-items: center;
-    padding: max(var(--fd-space-xl), env(safe-area-inset-top)) var(--fd-space-md) max(var(--fd-space-xl), env(safe-area-inset-bottom));
 }
 
 .mobile-login__content {
     width: min(100%, 31rem);
-    margin: 0 auto;
     overflow: clip;
     border: var(--fd-border-default);
     border-radius: var(--fd-radius-card);

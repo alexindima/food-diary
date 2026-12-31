@@ -1,5 +1,5 @@
 @if (active()) {
-    <form method="post" class="auth__form fd-stack fd-gap-sm" [formRoot]="fields" [attr.aria-busy]="busy()">
+    <form method="post" class="auth__form fd-stack fd-gap-card-section" [formRoot]="fields" [attr.aria-busy]="busy()">
         @if (sent()) {
             <p class="auth__intro fd-ui-body-sm">
                 {{ (existingOnly() ? 'AUTH.EMAIL_CODE.EXISTING_SENT' : 'AUTH.ENTRY.SENT') | translate }}
@@ -81,7 +81,7 @@
                 <summary>{{ 'AUTH.EMAIL_CODE.HELP' | translate }}</summary>
                 <p>{{ 'AUTH.EMAIL_CODE.TIPS' | translate }}</p>
             </details>
-            <div class="auth__divider fd-row fd-gap-sm">
+            <div class="auth__divider fd-row fd-gap-card-section">
                 <span>{{ 'AUTH.ENTRY.OR' | translate }}</span>
             </div>
         }

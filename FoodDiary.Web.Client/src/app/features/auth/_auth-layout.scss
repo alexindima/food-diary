@@ -1,0 +1,8 @@
+// Banner and form use the card's available width, including inside dialogs.
+@mixin panel-insets {
+    padding: var(--fd-space-dialog-padding);
+
+    @container (width < 26rem) {
+        padding: var(--fd-space-card-section-gap);
+    }
+}

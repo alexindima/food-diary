@@ -1,3 +1,5 @@
+@use '../../auth-layout';
+
 :host {
     display: block;
     container-type: inline-size;
@@ -8,9 +10,11 @@
     isolation: isolate;
     display: grid;
     align-content: center;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
     min-height: 7.25rem;
-    padding: var(--fd-space-lg) 34% var(--fd-space-lg) var(--fd-space-xl);
+    @include auth-layout.panel-insets;
+    --artwork-clearance: 34%;
+    padding-inline-end: var(--artwork-clearance);
     background: linear-gradient(
         105deg,
         var(--fd-bg-surface-solid) 15%,
@@ -48,9 +52,7 @@
     }
 
     @container (width < 26rem) {
-        padding-block: var(--fd-space-md);
-        padding-inline-start: var(--fd-space-md);
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
         min-height: 6.25rem;
 
         h1,

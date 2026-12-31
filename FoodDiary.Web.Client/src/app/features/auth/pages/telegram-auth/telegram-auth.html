@@ -2,7 +2,7 @@
 <section class="telegram-auth" [attr.aria-label]="heading">
     <fd-ui-card class="telegram-auth__card" appearance="entry">
         <fd-auth-banner [heading]="heading" [page]="true" />
-        <div class="telegram-auth__body fd-stack fd-gap-md">
+        <div class="telegram-auth__body fd-stack fd-gap-card-group">
             @if (facade.errorKey(); as error) {
                 <p role="alert" class="telegram-auth__error fd-ui-body-sm">{{ error | translate }}</p>
             }
@@ -48,9 +48,14 @@
                         'AUTH.TELEGRAM.EXISTING' | translate
                     }}</fd-ui-button>
                     @if (facade.configuration()?.registrationEnabled) {
-                        <div class="telegram-auth__divider fd-row fd-gap-sm">{{ 'AUTH.ENTRY.OR' | translate }}</div>
+                        <div class="telegram-auth__divider fd-row fd-gap-card-section">{{ 'AUTH.ENTRY.OR' | translate }}</div>
                         <p class="telegram-auth__hint fd-ui-body-sm">{{ 'AUTH.TELEGRAM.NEW_HINT' | translate }}</p>
-                        <form method="post" class="fd-stack fd-gap-md" [formRoot]="registrationForm" (submit)="complete('register')">
+                        <form
+                            method="post"
+                            class="fd-stack fd-gap-card-group"
+                            [formRoot]="registrationForm"
+                            (submit)="complete('register')"
+                        >
                             <fd-ui-input
                                 appearance="auth"
                                 [value]="timeZoneSearch()"

@@ -2,7 +2,7 @@
 <section class="email-verify" [attr.aria-label]="heading">
     <fd-ui-card appearance="entry" class="email-verify__card">
         <fd-auth-banner [heading]="heading" [page]="true" />
-        <div class="email-verify__body fd-stack fd-gap-md" [attr.aria-busy]="isBusy()">
+        <div class="email-verify__body fd-stack fd-gap-card-group" [attr.aria-busy]="isBusy()">
             @if (transferTicket(); as ticket) {
                 <fd-telegram-diary-transfer
                     [ticket]="ticket"

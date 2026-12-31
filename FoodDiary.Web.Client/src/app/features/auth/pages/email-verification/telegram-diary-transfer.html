@@ -1,4 +1,4 @@
-<div class="fd-stack fd-gap-md">
+<div class="fd-stack fd-gap-card-group">
     @let view = transferView();
     @switch (view.kind) {
         @case ('conflict') {
@@ -30,7 +30,7 @@
             </div>
         }
         @case ('review') {
-            <div class="fd-stack fd-gap-sm">
+            <div class="fd-stack fd-gap-card-section">
                 <p class="fd-ui-body-sm">{{ 'AUTH.TELEGRAM_DIARY.REVIEW' | translate }}</p>
                 <div [hidden]="view.recordCounts.length === 0">
                     <p class="fd-ui-body-sm">

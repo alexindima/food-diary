@@ -3,13 +3,12 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: var(--fd-space-xs) var(--fd-space-sm);
+    gap: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
     text-align: center;
     text-wrap: balance;
     color: var(--fd-color-text-muted);
     font-size: var(--fd-text-helper-size);
     line-height: var(--fd-text-caption-line-height);
-    margin-top: var(--fd-space-sm);
     a {
         color: inherit;
         text-decoration: underline;

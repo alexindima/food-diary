@@ -2,7 +2,7 @@
 <section class="email-verify-pending" [attr.aria-label]="heading">
     <fd-ui-card appearance="entry" class="email-verify-pending__card">
         <fd-auth-banner [heading]="heading" [page]="true" />
-        <div class="email-verify-pending__body fd-stack fd-gap-md">
+        <div class="email-verify-pending__body fd-stack fd-gap-card-group">
             <p class="email-verify-pending__hint fd-ui-body-sm">
                 @if (email()) {
                     {{ 'AUTH.VERIFY_PENDING.DESCRIPTION' | translate: { email: email() } }}
@@ -15,7 +15,7 @@
                 <div class="fd-ui-body-sm" role="status">{{ message }}</div>
             }
 
-            <div class="fd-stack fd-gap-sm">
+            <div class="fd-stack fd-gap-card-section">
                 <fd-ui-button
                     type="button"
                     variant="primary"

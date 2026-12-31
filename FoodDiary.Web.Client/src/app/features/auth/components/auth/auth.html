@@ -2,7 +2,7 @@
     @if (allowAlternativeSignIn()) {
         <fd-auth-banner [heading]="headingKey() | translate" [page]="page()" />
     }
-    <div class="fd-stack fd-gap-sm" [class.auth__content]="!inlineSignIn()">
+    <div class="fd-stack fd-gap-card-section" [class.auth__content]="!inlineSignIn()">
         @if (emailCodeEnabled()) {
             <fd-auth-email-code-form
                 [restricted]="existingOnly"

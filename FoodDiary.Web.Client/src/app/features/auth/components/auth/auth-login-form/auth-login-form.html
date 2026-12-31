@@ -1,6 +1,6 @@
 <form
     method="post"
-    class="auth__form fd-stack fd-gap-sm"
+    class="auth__form fd-stack fd-gap-card-section"
     [formRoot]="form()"
     [attr.aria-busy]="isSubmitting() || isRestoring()"
     (input)="loginNativeInput.emit()"
@@ -25,7 +25,7 @@
         />
     </div>
 
-    <div class="auth__field fd-stack fd-gap-xs">
+    <div class="auth__field fd-stack fd-gap-card-item">
         <fd-ui-input
             #loginPassword
             appearance="auth"
@@ -54,7 +54,7 @@
         {{ 'AUTH.LOGIN.FORGOT_PASSWORD' | translate }}
     </fd-ui-button>
 
-    <div class="auth__actions fd-stack fd-gap-sm">
+    <div class="auth__actions fd-stack fd-gap-card-section">
         <fd-ui-button
             type="submit"
             appearance="brand-action"
@@ -66,7 +66,7 @@
             {{ loginSubmitLabelKey() | translate }}
         </fd-ui-button>
         @if (emailCodeEnabled()) {
-            <div class="auth__divider fd-row fd-gap-sm">
+            <div class="auth__divider fd-row fd-gap-card-section">
                 <span>{{ 'AUTH.ENTRY.OR' | translate }}</span>
             </div>
             <fd-ui-button

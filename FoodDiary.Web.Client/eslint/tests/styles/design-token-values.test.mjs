@@ -65,6 +65,41 @@ test('navigation and page headers accept their own semantic spacing and reject u
     );
 });
 
+test('account entry shares panel insets while only the page and banner reserve their own clearances', async () => {
+    const auth = join(app, 'features/auth');
+    const dialog = join(auth, 'dialogs/auth-dialog/auth-dialog.scss');
+    const panel = 'padding: var(--fd-space-dialog-padding);';
+    const gutter = 'padding-inline: var(--fd-layout-page-horizontal-padding);';
+    const artwork = 'padding-inline-end: var(--artwork-clearance);';
+    const safeArea =
+        'padding-block: max(var(--fd-space-card-section-gap), env(safe-area-inset-top)) max(var(--fd-space-card-section-gap), env(safe-area-inset-bottom));';
+    await checkSpacingCases(join(auth, '_auth-layout.scss'), [panel], [gutter, artwork]);
+    await checkSpacingCases(join(auth, 'components/auth-banner/auth-banner.scss'), [artwork], [panel, gutter]);
+    await checkSpacingCases(
+        join(auth, 'pages/_auth-page.scss'),
+        [gutter, safeArea],
+        [
+            panel,
+            artwork,
+            safeArea.replace('var(--fd-space-card-section-gap)', '12px'),
+            safeArea.replaceAll('--fd-space-card-section-gap', '--fd-space-sm'),
+            safeArea.replace('inset-bottom', 'inset-left'),
+            safeArea.replace('padding-block', 'gap'),
+        ],
+    );
+    await checkSpacingCases(
+        dialog,
+        ['inset-block-start: var(--fd-space-card-section-gap);', 'inset-inline-end: var(--fd-space-card-section-gap);'],
+        ['inset-block-start: 12px;', 'inset-inline-end: var(--fd-space-sm);', panel, gutter, artwork],
+    );
+    assert.doesNotMatch(await readFile(dialog, 'utf8'), /^\s*(?:top|right|bottom|left)\s*:/m);
+    await checkSpacingCases(
+        join(auth, 'components/auth/auth-method-button/auth-method-button.scss'),
+        ['--fd-button-padding-x: var(--fd-space-card-item-gap);'],
+        ['--fd-button-padding-x: var(--fd-space-xs);', '--fd-button-padding-x: 8px;'],
+    );
+});
+
 for (const file of ['ai-input-bar', 'ai-input-action-bar']) {
     const filename = join(inputBar, `${file}.scss`);
     test(`${file} accepts themed spacing, resets and the shared border offset`, async () => {
@@ -117,6 +152,7 @@ for (const { directory, recursive, checkOffsets } of [
     { directory: 'components/shared/measurement-history-overview', recursive: true },
     { directory: 'components/shared/nutrition-weekly-trend-card', recursive: true },
     { directory: 'components/shared/page-header', recursive: true, checkOffsets: true },
+    { directory: 'features/auth', recursive: true, checkOffsets: true },
     { directory: 'features/cycle-tracking', recursive: true },
     { directory: 'features/dashboard/components/cycle-summary-card', recursive: true },
     { directory: 'features/dashboard/components/daily-advice-card', recursive: true },
@@ -222,6 +258,7 @@ for (const { directory, recursive, checkOffsets } of [
 }
 
 for (const feature of [
+    'auth',
     'cycle-tracking',
     'dietologist',
     'fasting',

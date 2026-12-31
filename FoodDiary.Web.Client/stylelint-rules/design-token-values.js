@@ -104,11 +104,19 @@ const checkThemedSpacing = (property, value, prefixes, variables) => {
     }
 
     // Validate every shorthand item so a valid token or zero cannot mask a literal in another position.
-    const items = value
+    const normalized = value
         .trim()
         .replaceAll(/var\(\s*(--[\w-]+)\s*\)/g, (match, token) =>
             prefixes.some(prefix => token.startsWith(prefix)) || variables.includes(token) ? '\0' : match,
-        )
+        );
+    // A screen cutout may increase either block inset, but both minimums must remain approved tokens.
+    if (
+        property === 'padding-block' &&
+        /^max\(\0,\s*env\(safe-area-inset-top\)\)\s+max\(\0,\s*env\(safe-area-inset-bottom\)\)$/.test(normalized)
+    ) {
+        return null;
+    }
+    const items = normalized
         // Sums and differences of two approved gaps can express a compound inset.
         .replaceAll(/calc\(\0\s+[+-]\s+\0\)/g, '\0')
         .replaceAll('\0', '0');

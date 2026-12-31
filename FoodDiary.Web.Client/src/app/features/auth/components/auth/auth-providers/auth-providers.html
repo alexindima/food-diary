@@ -2,7 +2,7 @@
     @let featured = method === preferred();
     @switch (method) {
         @case ('divider') {
-            <div class="auth__divider fd-row fd-gap-sm">
+            <div class="auth__divider fd-row fd-gap-card-section">
                 <span>{{ (preferred() ? 'AUTH.EMAIL_CODE.BACK' : 'AUTH.ENTRY.OR') | translate }}</span>
             </div>
         }
@@ -17,7 +17,7 @@
         }
         @case ('passkey') {
             <fd-auth-passkey-login
-                class="fd-stack fd-gap-sm"
+                class="fd-stack fd-gap-card-section"
                 [class.primary-method]="featured"
                 [featured]="featured"
                 [disabled]="disabled()"

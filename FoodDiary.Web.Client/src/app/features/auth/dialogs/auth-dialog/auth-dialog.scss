@@ -14,8 +14,8 @@
 
 .auth-dialog__close {
     position: absolute;
-    top: var(--fd-space-sm);
-    right: var(--fd-space-sm);
+    inset-block-start: var(--fd-space-card-section-gap);
+    inset-inline-end: var(--fd-space-card-section-gap);
     z-index: 1;
     display: inline-flex;
     align-items: center;
@@ -48,7 +48,7 @@
 }
 
 .auth-dialog__context {
-    margin: var(--fd-space-lg) var(--fd-space-md) 0;
+    margin: var(--fd-space-card-wide-gap) var(--fd-space-card-group-gap) 0;
     text-align: center;
     color: var(--fd-color-text-muted);
 }
