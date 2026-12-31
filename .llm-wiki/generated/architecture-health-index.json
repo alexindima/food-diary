@@ -10,9 +10,9 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 36,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 142,
-    "routedStandaloneComponents": 80,
-    "componentsWithoutDirectSpecs": 315,
+    "selectorUnreferencedComponents": 136,
+    "routedStandaloneComponents": 79,
+    "componentsWithoutDirectSpecs": 314,
     "criticalSymbolsWithoutTestReferences": 67,
     "explicitDebtMarkers": 14
   },
@@ -1105,14 +1105,6 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-dialog.spec.ts"
     },
     {
-      "class": "NutritionDetailsDialogComponent",
-      "selector": "fd-nutrition-details-dialog",
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-dialog.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-dialog.html",
-      "specPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-dialog.spec.ts"
-    },
-    {
       "class": "BulkRecommendationReviewComponent",
       "selector": "fd-bulk-recommendation-review",
       "feature": "dietologist",
@@ -1817,14 +1809,6 @@
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/appearance-dialog/appearance-dialog.spec.ts"
     },
     {
-      "class": "BadgeComponent",
-      "selector": "fd-badge",
-      "feature": "shared",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/badge/badge.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/badge/badge.html",
-      "specPath": "FoodDiary.Web.Client/src/app/components/shared/badge/badge.spec.ts"
-    },
-    {
       "class": "BarcodeScannerComponent",
       "selector": "fd-barcode-scanner",
       "feature": "shared",
@@ -1839,14 +1823,6 @@
       "path": "FoodDiary.Web.Client/src/app/components/shared/confirm-delete-dialog/confirm-delete-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/components/shared/confirm-delete-dialog/confirm-delete-dialog.html",
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/confirm-delete-dialog/confirm-delete-dialog.spec.ts"
-    },
-    {
-      "class": "DailyProgressCardComponent",
-      "selector": "fd-daily-progress-card",
-      "feature": "shared",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/daily-progress-card/daily-progress-card.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/daily-progress-card/daily-progress-card.html",
-      "specPath": "FoodDiary.Web.Client/src/app/components/shared/daily-progress-card/daily-progress-card.spec.ts"
     },
     {
       "class": "FoodRecognitionHistoryDialogComponent",
@@ -1871,14 +1847,6 @@
       "path": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog.html",
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog.spec.ts"
-    },
-    {
-      "class": "NutrientsSummaryComponent",
-      "selector": "fd-nutrients-summary",
-      "feature": "shared",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/nutrients-summary/nutrients-summary.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/nutrients-summary/nutrients-summary.html",
-      "specPath": "FoodDiary.Web.Client/src/app/components/shared/nutrients-summary/nutrients-summary.spec.ts"
     },
     {
       "class": "PeriodFilterComponent",
@@ -1913,28 +1881,12 @@
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/unsaved-changes-dialog/unsaved-changes-dialog.spec.ts"
     },
     {
-      "class": "WaistSummaryCardComponent",
-      "selector": "fd-waist-summary-card",
-      "feature": "shared",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/waist-summary-card/waist-summary-card.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/waist-summary-card/waist-summary-card.html",
-      "specPath": "FoodDiary.Web.Client/src/app/components/shared/waist-summary-card/waist-summary-card.spec.ts"
-    },
-    {
       "class": "WeeklyAnalysisOfferDialogComponent",
       "selector": "fd-weekly-analysis-offer-dialog",
       "feature": "shared",
       "path": "FoodDiary.Web.Client/src/app/components/shared/weekly-analysis-offer/weekly-analysis-offer-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/components/shared/weekly-analysis-offer/weekly-analysis-offer-dialog.html",
       "specPath": null
-    },
-    {
-      "class": "WeightSummaryCardComponent",
-      "selector": "fd-weight-summary-card",
-      "feature": "shared",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/weight-summary-card/weight-summary-card.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/weight-summary-card/weight-summary-card.html",
-      "specPath": "FoodDiary.Web.Client/src/app/components/shared/weight-summary-card/weight-summary-card.spec.ts"
     },
     {
       "class": "ChildPageComponent",
@@ -4538,45 +4490,6 @@
         {
           "name": "save",
           "type": "number"
-        }
-      ],
-      "specPath": null
-    },
-    {
-      "class": "NutritionDetailsSourcesComponent",
-      "selector": "fd-nutrition-details-sources",
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-sources.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-sources.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-dialog.scss"
-      ],
-      "inputs": [
-        {
-          "name": "sources",
-          "type": "readonly NutritionSourceView[]",
-          "required": true
-        },
-        {
-          "name": "metric",
-          "type": "NutritionMetric",
-          "required": true
-        },
-        {
-          "name": "unitKey",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "language",
-          "type": "string",
-          "required": true
-        }
-      ],
-      "outputs": [
-        {
-          "name": "mealSelected",
-          "type": "Meal"
         }
       ],
       "specPath": null

@@ -64,8 +64,8 @@ $limitedOwners = & $tool @multiOwnerCase -Limit 1 -Format Json | ConvertFrom-Jso
 if ($limitedOwners.ownerCount -ne 1 -or $limitedOwners.owners[0].templatePath -ne $multiOwnerCase.CandidatePath[0]) {
     throw 'The runtime-owner limit did not retain the most relevant explicit owner.'
 }
-$sharedStyleComponent = 'FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-sources.ts'
-$sharedStyle = 'FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-dialog.scss'
+$sharedStyleComponent = 'FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-products-header.ts'
+$sharedStyle = 'FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.scss'
 $sharedOwner = & $tool -Query '' -CandidatePath $sharedStyleComponent -Format Json | ConvertFrom-Json
 if ($sharedOwner.ownerCount -ne 1 -or $sharedOwner.owners[0].componentPath -ne $sharedStyleComponent -or
     $sharedStyle -notin @($sharedOwner.owners[0].recommendedScope)) {

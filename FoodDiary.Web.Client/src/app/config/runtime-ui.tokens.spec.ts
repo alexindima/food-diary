@@ -8,7 +8,6 @@ import {
     AUTH_EMAIL_RESEND_COOLDOWN_SECONDS,
     AUTH_PASSWORD_RESET_COOLDOWN_SECONDS,
     DASHBOARD_LAYOUT_CONFIG,
-    EXPLORE_SEARCH_DEBOUNCE_MS,
     GLOBAL_LOADING_TIMING,
     IDLE_PRELOADING_TIMING_CONFIG,
     NAME_SEARCH_DEBOUNCE_MS,
@@ -18,7 +17,6 @@ import {
 } from './runtime-ui.tokens';
 
 const DEFAULT_DEBOUNCE_MS = 300;
-const DEFAULT_EXPLORE_SEARCH_DEBOUNCE_MS = 400;
 const DEFAULT_NAME_SEARCH_DEBOUNCE_MS = 600;
 
 describe('runtime UI tokens', () => {
@@ -32,7 +30,6 @@ describe('runtime UI tokens', () => {
         expect(TestBed.inject(SIDEBAR_MOBILE_VIEWPORT_QUERY)).toBe(TestBed.inject(APP_MOBILE_VIEWPORT_QUERY));
         expect(TestBed.inject(APP_SEARCH_DEBOUNCE_MS)).toBe(DEFAULT_DEBOUNCE_MS);
         expect(TestBed.inject(APP_FILTER_DEBOUNCE_MS)).toBe(DEFAULT_DEBOUNCE_MS);
-        expect(TestBed.inject(EXPLORE_SEARCH_DEBOUNCE_MS)).toBe(DEFAULT_EXPLORE_SEARCH_DEBOUNCE_MS);
         expect(TestBed.inject(NAME_SEARCH_DEBOUNCE_MS)).toBe(DEFAULT_NAME_SEARCH_DEBOUNCE_MS);
     });
 

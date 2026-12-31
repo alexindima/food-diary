@@ -30,7 +30,6 @@ const DEFAULT_ROUTE_LOADING_SHOW_DELAY_MS = 150;
 const DEFAULT_ROUTE_LOADING_MIN_VISIBLE_MS = 250;
 const DEFAULT_FILTER_DEBOUNCE_MS = 300;
 const DEFAULT_SEARCH_DEBOUNCE_MS = 300;
-const DEFAULT_EXPLORE_SEARCH_DEBOUNCE_MS = 400;
 const DEFAULT_NAME_SEARCH_DEBOUNCE_MS = 600;
 const DEFAULT_DASHBOARD_VIEWPORT_WIDTH = 1024;
 const DEFAULT_DASHBOARD_MOBILE_BREAKPOINT_PX = 768;
@@ -75,11 +74,6 @@ export const APP_SEARCH_DEBOUNCE_MS = new InjectionToken<number>('APP_SEARCH_DEB
 export const APP_FILTER_DEBOUNCE_MS = new InjectionToken<number>('APP_FILTER_DEBOUNCE_MS', {
     providedIn: 'root',
     factory: (): number => DEFAULT_FILTER_DEBOUNCE_MS,
-});
-
-export const EXPLORE_SEARCH_DEBOUNCE_MS = new InjectionToken<number>('EXPLORE_SEARCH_DEBOUNCE_MS', {
-    providedIn: 'root',
-    factory: (): number => DEFAULT_EXPLORE_SEARCH_DEBOUNCE_MS,
 });
 
 export const NAME_SEARCH_DEBOUNCE_MS = new InjectionToken<number>('NAME_SEARCH_DEBOUNCE_MS', {

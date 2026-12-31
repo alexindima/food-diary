@@ -6,17 +6,12 @@ import { createEmptyRecipeSnapshot, mealItemFromStored } from '../../../shared/m
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import {
     buildDaySummaryProducts,
-    buildNutritionSources,
     hasMatchingNutritionTotal,
     nutritionDayProgress,
-    nutritionMetricPresentation,
+    savedMealItemCalories,
 } from './nutrition-details.mapper';
 
-const LARGER_CALORIES = 500;
-const SMALLER_CALORIES = 200;
-
 describe('Nutrition source attribution', () => {
-    registerPortionTests();
     registerAiTests();
     registerFallbackTests();
 });
@@ -32,7 +27,7 @@ describe('Meal product detail in the day summary', () => {
                     productName: 'Milk',
                     productBaseAmount: 100,
                     productCaloriesPerBase: 100,
-                    productProteinsPerBase: 8,
+                    productProteinsPerBase: 5,
                     amount: 50,
                 },
                 {
@@ -42,7 +37,7 @@ describe('Meal product detail in the day summary', () => {
                     recipeName: 'Soup',
                     recipeServings: 4,
                     recipeTotalCalories: 400,
-                    recipeTotalProteins: 16,
+                    recipeTotalProteins: 20,
                     recipeTotalFats: 0,
                     recipeTotalCarbs: 0,
                     recipeTotalFiber: 0,
@@ -50,66 +45,18 @@ describe('Meal product detail in the day summary', () => {
                 },
             ],
         });
+        const milkCalories = 50;
+        const soupCalories = 150;
         expect(buildDaySummaryProducts(meal, 'en')).toEqual([
-            { name: 'Milk', calories: 50, protein: 4, carbs: 0, fats: 0, fiber: 0 },
-            { name: 'Soup', calories: 150, protein: 6, carbs: 0, fats: 0, fiber: 0 },
+            { name: 'Milk', calories: milkCalories, protein: 2.5, carbs: 0, fats: 0, fiber: 0 },
+            { name: 'Soup', calories: soupCalories, protein: 7.5, carbs: 0, fats: 0, fiber: 0 },
         ]);
+        expect(savedMealItemCalories(meal, 'en')).toEqual([milkCalories, soupCalories]);
+        expect(savedMealItemCalories({ ...meal, totalCalories: 400 }, 'en')).toBeNull();
         expect(buildDaySummaryProducts({ ...meal, totalCalories: 400 }, 'en')).toEqual([]);
         expect(buildDaySummaryProducts({ ...meal, isNutritionAutoCalculated: false }, 'en')).toEqual([]);
     });
 });
-
-function registerPortionTests(): void {
-    it('scales product base quantities and fractional recipe servings using the saved snapshots', () => {
-        const meal = nutritionMealFixture({
-            totalProteins: 17.5,
-            items: [
-                {
-                    id: 'product-item',
-                    mealId: 'meal-1',
-                    productId: 'product-1',
-                    productName: 'Milk',
-                    productBaseAmount: 100,
-                    productProteinsPerBase: 20,
-                    amount: 50,
-                },
-                {
-                    id: 'recipe-item',
-                    mealId: 'meal-1',
-                    recipeId: 'recipe-1',
-                    recipeName: 'Soup',
-                    recipeServings: 4,
-                    recipeTotalProteins: 20,
-                    amount: 1.5,
-                },
-            ],
-        });
-        expect(buildNutritionSources([meal], 'protein', 'en').map(({ name, value, kind }) => ({ name, value, kind }))).toEqual([
-            { name: 'Milk', value: 10, kind: 'product' },
-            { name: 'Soup', value: 7.5, kind: 'recipe' },
-        ]);
-    });
-
-    it('keeps a manual total separate from product attribution', () => {
-        const meal = nutritionMealFixture({
-            isNutritionAutoCalculated: false,
-            manualProteins: 45,
-            totalProteins: 45,
-            items: [
-                {
-                    id: 'item',
-                    mealId: 'meal-1',
-                    productId: 'product',
-                    productName: 'Milk',
-                    productBaseAmount: 100,
-                    productProteinsPerBase: 20,
-                    amount: 50,
-                },
-            ],
-        });
-        expect(buildNutritionSources([meal], 'protein', 'en')).toEqual([{ id: meal.id, meal, name: null, value: 45, kind: 'manual' }]);
-    });
-}
 
 function registerAiTests(): void {
     it.each([
@@ -159,26 +106,25 @@ function registerAiTests(): void {
                 },
             ],
         });
-        expect(buildNutritionSources([meal], 'protein', language)).toMatchObject([{ name: expectedName, value: 7, kind: 'ai' }]);
+        expect(savedMealItemCalories(meal, language)).toEqual([meal.totalCalories]);
         expect(buildDaySummaryProducts(meal, language)).toEqual([
             { name: expectedName, calories: 100, protein: 7, fats: 0, carbs: 0, fiber: 0 },
         ]);
     });
 }
 
-describe('Daily nutrition metric presentation', () => {
+describe('Daily nutrition metric totals', () => {
     it.each([
-        ['calories', { current: 875, goal: 2000 }, 'MEAL_RING.UNIT'],
-        ['protein', { current: 35, goal: null }, 'GENERAL.UNITS.G'],
-        ['fats', { current: 25, goal: 60 }, 'GENERAL.UNITS.G'],
-        ['carbs', { current: 85, goal: null }, 'GENERAL.UNITS.G'],
-    ] as const)('uses recorded daily progress and units for %s', (metric, expectedProgress, unitKey) => {
+        ['calories', { current: 875, goal: 2000 }],
+        ['protein', { current: 35, goal: null }],
+        ['fats', { current: 25, goal: 60 }],
+        ['carbs', { current: 85, goal: null }],
+    ] as const)('uses recorded daily progress for %s', (metric, expectedProgress) => {
         const snapshot = nutritionSnapshotFixture([], {
             statistics: { totalCalories: 875, averageProteins: 35, averageFats: 25, averageCarbs: 85, averageFiber: 5, fatGoal: 60 },
         });
 
         expect(nutritionDayProgress(snapshot, metric)).toEqual(expectedProgress);
-        expect(nutritionMetricPresentation(metric).unitKey).toBe(unitKey);
     });
 
     it('shows recorded fat progress when a legacy daily snapshot has no fat goal', () => {
@@ -198,10 +144,11 @@ describe('Daily nutrition metric presentation', () => {
             items: [{ id: 'item', mealId: 'meal-1', productId: 'product', productName: 'Milk', productCaloriesPerBase: 50, amount: 100 }],
         });
 
-        expect(buildNutritionSources([meal], 'calories', 'en')).toMatchObject([{ kind: 'manual', value: 340, name: null }]);
+        expect(buildDaySummaryProducts(meal, 'en')).toEqual([]);
+        expect(savedMealItemCalories(meal, 'en')).toBeNull();
     });
 
-    it('keeps the recorded meal total when a historical product has no usable base amount', () => {
+    it('skips item totals when a historical product has no usable base amount', () => {
         const meal = nutritionMealFixture({
             totalFats: 8,
             items: [
@@ -217,7 +164,8 @@ describe('Daily nutrition metric presentation', () => {
             ],
         });
 
-        expect(buildNutritionSources([meal], 'fats', 'en')).toMatchObject([{ kind: 'unavailable', value: 8, name: null }]);
+        expect(buildDaySummaryProducts(meal, 'en')).toEqual([]);
+        expect(savedMealItemCalories(meal, 'en')).toBeNull();
     });
 });
 
@@ -243,25 +191,22 @@ function registerFallbackTests(): void {
                     productId: 'product',
                     productName: 'Milk',
                     productBaseAmount: 100,
+                    productCaloriesPerBase: 400,
                     productProteinsPerBase: 20,
                     amount: 50,
                 },
             ],
         });
-        expect(buildNutritionSources([meal], 'protein', 'en')).toMatchObject([{ kind: 'unavailable', value: 12, name: null }]);
-        expect(
-            buildNutritionSources([{ ...meal, items: [{ ...requiredItem(meal.items, 0), product: null, recipe: null }] }], 'protein', 'en'),
-        ).toMatchObject([{ kind: 'unavailable', value: 12 }]);
-    });
-
-    it('shows recorded calories rather than deriving them from macros, and sorts meals by contribution', () => {
-        const meals = [nutritionMealFixture(), nutritionMealFixture({ id: 'meal-2', totalCalories: 500, totalProteins: 0 })];
-        expect(buildNutritionSources(meals, 'calories', 'en').map(source => source.value)).toEqual([LARGER_CALORIES, SMALLER_CALORIES]);
+        expect(buildDaySummaryProducts(meal, 'en')).toEqual([]);
+        expect(savedMealItemCalories(meal, 'en')).toEqual([meal.totalCalories]);
+        const missing = { ...meal, items: [{ ...requiredItem(meal.items, 0), product: null, recipe: null }] };
+        expect(buildDaySummaryProducts(missing, 'en')).toEqual([]);
+        expect(savedMealItemCalories(missing, 'en')).toBeNull();
     });
 
     it('keeps missing goals absent and supports an empty recorded day', () => {
         expect(nutritionDayProgress(nutritionSnapshotFixture(), 'fiber')).toEqual({ current: 0, goal: null });
-        expect(buildNutritionSources([nutritionMealFixture({ totalProteins: 0 })], 'protein', 'en')).toEqual([]);
+        expect(buildDaySummaryProducts(nutritionMealFixture({ totalCalories: 0, totalProteins: 0 }), 'en')).toEqual([]);
     });
 
     it('attributes the saved rounded total to a product when an older meal has no AI sessions', () => {
@@ -270,6 +215,8 @@ function registerFallbackTests(): void {
         const fatsPerBase = 12.5;
         const meal = {
             ...nutritionMealFixture({
+                totalCalories: 0,
+                totalProteins: 0,
                 totalFats: savedFatTotal,
                 items: [
                     {
@@ -286,7 +233,7 @@ function registerFallbackTests(): void {
             aiSessions: undefined,
         };
 
-        expect(buildNutritionSources([meal], 'fats', 'en')).toMatchObject([{ kind: 'product', name: 'Hard cheese', value: 4.125 }]);
+        expect(buildDaySummaryProducts(meal, 'en')).toMatchObject([{ name: 'Hard cheese', fats: 4.125 }]);
     });
 }
 
@@ -301,29 +248,36 @@ describe('Historical recipe nutrition attribution', () => {
                 productId: 'milk',
                 productName: 'Milk',
                 productBaseAmount: 100,
+                productCaloriesPerBase: 200,
                 productProteinsPerBase: savedProtein,
                 amount: 100,
             },
         ],
     });
 
-    it.each([
-        { total: null, expected: { kind: 'unavailable', name: null } },
-        { total: undefined, expected: { kind: 'unavailable', name: null } },
-        { total: 0, expected: { kind: 'product', name: 'Milk' } },
-    ])('attributes a recorded total with recipe protein $total as $expected.kind', ({ total, expected }) => {
+    it.each([null, undefined, 0])('distinguishes absent recipe protein from a recorded zero (%s)', total => {
         const recipe = {
             ...createEmptyRecipeSnapshot(),
             id: entityId<'recipe'>('recipe-1'),
             name: 'Lemon water',
             servings: 2,
+            totalCalories: 0,
             totalProteins: total,
+            totalFats: 0,
+            totalCarbs: 0,
+            totalFiber: 0,
         };
         const recipeItem = mealItemFromStored({ id: entityId<'meal-item'>('recipe-item'), mealId: meal.id }, 1, { product: null, recipe });
 
-        expect(buildNutritionSources([{ ...meal, items: [...meal.items, recipeItem] }], 'protein', 'en')).toMatchObject([
-            { ...expected, value: savedProtein },
-        ]);
+        const products = buildDaySummaryProducts({ ...meal, items: [...meal.items, recipeItem] }, 'en');
+        expect(products).toMatchObject(
+            total === 0
+                ? [
+                      { name: 'Milk', protein: savedProtein },
+                      { name: 'Lemon water', protein: 0 },
+                  ]
+                : [],
+        );
     });
 });
 
@@ -337,7 +291,7 @@ it('does not display a blank product label even if the item fully accounts for t
                 productName: '  ',
                 productBaseAmount: 1,
                 amount: 1,
-                productCaloriesPerBase: SMALLER_CALORIES,
+                productCaloriesPerBase: 200,
                 productProteinsPerBase: 10,
             },
         ],

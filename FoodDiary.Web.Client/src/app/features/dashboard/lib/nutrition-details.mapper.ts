@@ -9,44 +9,12 @@ const TOTAL_ROUNDING_TOLERANCE = 0.011;
 const DAILY_TOTAL_ROUNDING_TOLERANCE = 0.005001;
 
 const METRIC_FIELDS = {
-    calories: {
-        total: 'totalCalories',
-        product: 'caloriesPerBase',
-        ai: 'calories',
-        label: 'GENERAL.NUTRIENTS.CALORIES',
-        color: '--fd-color-text',
-    },
-    protein: {
-        total: 'totalProteins',
-        product: 'proteinsPerBase',
-        ai: 'proteins',
-        label: 'GENERAL.NUTRIENTS.PROTEIN',
-        color: '--fd-color-nutrition-proteins',
-    },
-    fats: { total: 'totalFats', product: 'fatsPerBase', ai: 'fats', label: 'GENERAL.NUTRIENTS.FAT', color: '--fd-color-amber-500' },
-    carbs: {
-        total: 'totalCarbs',
-        product: 'carbsPerBase',
-        ai: 'carbs',
-        label: 'GENERAL.NUTRIENTS.CARB',
-        color: '--fd-color-nutrition-carbs',
-    },
-    fiber: {
-        total: 'totalFiber',
-        product: 'fiberPerBase',
-        ai: 'fiber',
-        label: 'SHARED.NUTRIENTS_SUMMARY.FIBER',
-        color: '--fd-color-rose-500',
-    },
+    calories: { total: 'totalCalories', product: 'caloriesPerBase', ai: 'calories' },
+    protein: { total: 'totalProteins', product: 'proteinsPerBase', ai: 'proteins' },
+    fats: { total: 'totalFats', product: 'fatsPerBase', ai: 'fats' },
+    carbs: { total: 'totalCarbs', product: 'carbsPerBase', ai: 'carbs' },
+    fiber: { total: 'totalFiber', product: 'fiberPerBase', ai: 'fiber' },
 } as const;
-
-export function nutritionMetricPresentation(metric: NutritionMetric): { labelKey: string; unitKey: string; color: string } {
-    return {
-        labelKey: METRIC_FIELDS[metric].label,
-        unitKey: metric === 'calories' ? 'MEAL_RING.UNIT' : 'GENERAL.UNITS.G',
-        color: `var(${METRIC_FIELDS[metric].color})`,
-    };
-}
 
 export function nutritionDayProgress(snapshot: DashboardSnapshot, metric: NutritionMetric): { current: number; goal: number | null } {
     const statistics = snapshot.statistics;
@@ -75,10 +43,6 @@ export function hasMatchingNutritionTotal(meals: readonly Meal[], metric: Nutrit
     return Math.abs(mealsTotal - dailyTotal) <= DAILY_TOTAL_ROUNDING_TOLERANCE;
 }
 
-export function buildNutritionSources(meals: readonly Meal[], metric: NutritionMetric, language: string): NutritionSource[] {
-    return meals.flatMap(meal => buildMealSources(meal, metric, language)).sort((left, right) => right.value - left.value);
-}
-
 /** A meal with manual totals or incomplete saved items only has a reliable meal-level breakdown. */
 export function buildDaySummaryProducts(meal: Meal, language: string): DaySummaryProduct[] {
     if (!meal.isNutritionAutoCalculated) {
@@ -100,21 +64,6 @@ export function buildDaySummaryProducts(meal: Meal, language: string): DaySummar
         }
     }
     return [...products.values()];
-}
-
-function buildMealSources(meal: Meal, metric: NutritionMetric, language: string): NutritionSource[] {
-    const total = meal[METRIC_FIELDS[metric].total];
-    if (total <= 0) {
-        return [];
-    }
-    const fallback = (kind: NutritionSource['kind']): NutritionSource[] => [{ id: meal.id, meal, name: null, kind, value: total }];
-    if (metric === 'calories') {
-        return fallback(meal.isNutritionAutoCalculated ? 'meal' : 'manual');
-    }
-    if (!meal.isNutritionAutoCalculated) {
-        return fallback('manual');
-    }
-    return savedItemSources(meal, metric, language)?.filter(source => source.value > 0) ?? fallback('unavailable');
 }
 
 /** Preserves the order of saved meal items followed by the included AI items. */
@@ -152,9 +101,7 @@ function itemSource(meal: Meal, item: MealItem, metric: NutritionMetric): Nutrit
         }
         return {
             id: `${meal.id}:${item.id}`,
-            meal,
             name: product.name,
-            kind: 'product',
             value: (product[fields.product] * item.amount) / product.baseAmount,
         };
     }
@@ -168,9 +115,7 @@ function itemSource(meal: Meal, item: MealItem, metric: NutritionMetric): Nutrit
     }
     return {
         id: `${meal.id}:${item.id}`,
-        meal,
         name: recipe.name,
-        kind: 'recipe',
         value: (total * item.amount) / recipe.servings,
     };
 }
@@ -184,9 +129,7 @@ function aiSources(meal: Meal, metric: NutritionMetric, language: string): Nutri
             }
             sources.push({
                 id: `${meal.id}:ai:${item.id}`,
-                meal,
                 name: language === 'ru' ? (item.nameLocal ?? item.nameEn) : item.nameEn,
-                kind: 'ai',
                 value: item[METRIC_FIELDS[metric].ai],
             });
         }

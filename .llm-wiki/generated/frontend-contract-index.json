@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 776,
-    "componentsWithoutDirectSpecs": 315,
-    "inputs": 2660,
-    "outputs": 873,
+    "components": 765,
+    "componentsWithoutDirectSpecs": 314,
+    "inputs": 2623,
+    "outputs": 868,
     "apiCalls": 389,
-    "templatesWithTranslations": 585,
-    "translationKeys": 3110,
-    "consumerEdges": 2236,
-    "consumedComponents": 553,
-    "unconsumedComponents": 222
+    "templatesWithTranslations": 578,
+    "translationKeys": 3071,
+    "consumerEdges": 2209,
+    "consumedComponents": 549,
+    "unconsumedComponents": 215
   },
   "components": [
     {
@@ -5795,58 +5795,6 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-panel.spec.ts"
     },
     {
-      "class": "NutritionDetailsDialogComponent",
-      "selector": "fd-nutrition-details-dialog",
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-dialog.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-dialog.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-dialog.scss"
-      ],
-      "inputs": [],
-      "outputs": [],
-      "specPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-dialog.spec.ts"
-    },
-    {
-      "class": "NutritionDetailsSourcesComponent",
-      "selector": "fd-nutrition-details-sources",
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-sources.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-sources.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-dialog.scss"
-      ],
-      "inputs": [
-        {
-          "name": "sources",
-          "type": "readonly NutritionSourceView[]",
-          "required": true
-        },
-        {
-          "name": "metric",
-          "type": "NutritionMetric",
-          "required": true
-        },
-        {
-          "name": "unitKey",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "language",
-          "type": "string",
-          "required": true
-        }
-      ],
-      "outputs": [
-        {
-          "name": "mealSelected",
-          "type": "Meal"
-        }
-      ],
-      "specPath": null
-    },
-    {
       "class": "TdeeBalanceComponent",
       "selector": "fd-tdee-balance",
       "feature": "dashboard",
@@ -6542,19 +6490,6 @@
       ],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/invitation/dietologist-invitation-page.spec.ts"
-    },
-    {
-      "class": "ExplorePageComponent",
-      "selector": "fd-explore-page",
-      "feature": "explore",
-      "path": "FoodDiary.Web.Client/src/app/features/explore/pages/explore/explore-page.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/explore/pages/explore/explore-page.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/explore/pages/explore/explore-page.scss"
-      ],
-      "inputs": [],
-      "outputs": [],
-      "specPath": "FoodDiary.Web.Client/src/app/features/explore/pages/explore/explore-page.spec.ts"
     },
     {
       "class": "ReportDialogComponent",
@@ -22760,35 +22695,6 @@
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/appearance-dialog/appearance-dialog.spec.ts"
     },
     {
-      "class": "BadgeComponent",
-      "selector": "fd-badge",
-      "feature": "shared",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/badge/badge.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/badge/badge.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/components/shared/badge/badge.scss"
-      ],
-      "inputs": [
-        {
-          "name": "label",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "icon",
-          "type": "string",
-          "required": false
-        },
-        {
-          "name": "variant",
-          "type": "BadgeVariant",
-          "required": false
-        }
-      ],
-      "outputs": [],
-      "specPath": "FoodDiary.Web.Client/src/app/components/shared/badge/badge.spec.ts"
-    },
-    {
       "class": "BarcodeScannerComponent",
       "selector": "fd-barcode-scanner",
       "feature": "shared",
@@ -22887,63 +22793,6 @@
       "inputs": [],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/confirm-delete-dialog/confirm-delete-dialog.spec.ts"
-    },
-    {
-      "class": "CustomGroupComponent",
-      "selector": "fd-custom-group",
-      "feature": "shared",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/custom-group/custom-group.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/custom-group/custom-group.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/components/shared/custom-group/custom-group.scss"
-      ],
-      "inputs": [
-        {
-          "name": "title",
-          "type": "string",
-          "required": true
-        }
-      ],
-      "outputs": [],
-      "specPath": "FoodDiary.Web.Client/src/app/components/shared/custom-group/custom-group.spec.ts"
-    },
-    {
-      "class": "DailyProgressCardComponent",
-      "selector": "fd-daily-progress-card",
-      "feature": "shared",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/daily-progress-card/daily-progress-card.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/daily-progress-card/daily-progress-card.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/components/shared/daily-progress-card/daily-progress-card.scss"
-      ],
-      "inputs": [
-        {
-          "name": "date",
-          "type": "Date",
-          "required": true
-        },
-        {
-          "name": "consumed",
-          "type": "number",
-          "required": false
-        },
-        {
-          "name": "goal",
-          "type": "number",
-          "required": false
-        }
-      ],
-      "outputs": [
-        {
-          "name": "settingsClick",
-          "type": ""
-        },
-        {
-          "name": "setGoalClick",
-          "type": ""
-        }
-      ],
-      "specPath": "FoodDiary.Web.Client/src/app/components/shared/daily-progress-card/daily-progress-card.spec.ts"
     },
     {
       "class": "DashboardWidgetFrameComponent",
@@ -23235,35 +23084,6 @@
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/pulse/day-summary-pulse.spec.ts"
-    },
-    {
-      "class": "DynamicProgressBarComponent",
-      "selector": "fd-dynamic-progress-bar",
-      "feature": "shared",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/dynamic-progress-bar/dynamic-progress-bar.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/dynamic-progress-bar/dynamic-progress-bar.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/components/shared/dynamic-progress-bar/dynamic-progress-bar.scss"
-      ],
-      "inputs": [
-        {
-          "name": "current",
-          "type": "number",
-          "required": true
-        },
-        {
-          "name": "max",
-          "type": "number",
-          "required": true
-        },
-        {
-          "name": "unit",
-          "type": "string",
-          "required": false
-        }
-      ],
-      "outputs": [],
-      "specPath": "FoodDiary.Web.Client/src/app/components/shared/dynamic-progress-bar/dynamic-progress-bar.spec.ts"
     },
     {
       "class": "EntityCardActionsComponent",
@@ -24975,119 +24795,6 @@
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/nutrient-badges/nutrient-badges.spec.ts"
     },
     {
-      "class": "NutrientsSummaryChartsComponent",
-      "selector": "fd-nutrients-summary-charts",
-      "feature": "shared",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/nutrients-summary/nutrients-summary-charts/nutrients-summary-charts.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/nutrients-summary/nutrients-summary-charts/nutrients-summary-charts.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/components/shared/nutrients-summary/nutrients-summary.scss"
-      ],
-      "inputs": [
-        {
-          "name": "showPieChart",
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "showBarChart",
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "isColumnLayout",
-          "type": "boolean",
-          "required": true
-        },
-        {
-          "name": "chartsBlockSize",
-          "type": "number",
-          "required": true
-        },
-        {
-          "name": "chartsWrapperStyles",
-          "type": "Record<string, string>",
-          "required": true
-        },
-        {
-          "name": "chartStyles",
-          "type": "Record<string, string>",
-          "required": true
-        },
-        {
-          "name": "pieSegments",
-          "type": "readonly FdUiPieChartSegment[]",
-          "required": true
-        },
-        {
-          "name": "barItems",
-          "type": "readonly FdUiBarChartItem[]",
-          "required": true
-        }
-      ],
-      "outputs": [],
-      "specPath": "FoodDiary.Web.Client/src/app/components/shared/nutrients-summary/nutrients-summary-charts/nutrients-summary-charts.spec.ts"
-    },
-    {
-      "class": "NutrientsSummaryComponent",
-      "selector": "fd-nutrients-summary",
-      "feature": "shared",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/nutrients-summary/nutrients-summary.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/nutrients-summary/nutrients-summary.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/components/shared/nutrients-summary/nutrients-summary.scss"
-      ],
-      "inputs": [
-        {
-          "name": "calories",
-          "type": "number",
-          "required": true
-        },
-        {
-          "name": "nutrientChartData",
-          "type": "NutrientData",
-          "required": true
-        },
-        {
-          "name": "fiberValue",
-          "type": "number | null",
-          "required": false
-        },
-        {
-          "name": "fiberUnitKey",
-          "type": "string",
-          "required": false
-        },
-        {
-          "name": "alcoholValue",
-          "type": "number | null",
-          "required": false
-        },
-        {
-          "name": "alcoholUnitKey",
-          "type": "string",
-          "required": false
-        },
-        {
-          "name": "bare",
-          "type": "boolean",
-          "required": false
-        },
-        {
-          "name": "showBarChart",
-          "type": "boolean",
-          "required": false
-        },
-        {
-          "name": "config",
-          "type": "NutrientsSummaryConfig",
-          "required": false
-        }
-      ],
-      "outputs": [],
-      "specPath": "FoodDiary.Web.Client/src/app/components/shared/nutrients-summary/nutrients-summary.spec.ts"
-    },
-    {
       "class": "NutritionEditorComponent",
       "selector": "fd-nutrition-editor",
       "feature": "shared",
@@ -25688,40 +25395,6 @@
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/unsaved-changes-dialog/unsaved-changes-dialog.spec.ts"
     },
     {
-      "class": "WaistSummaryCardComponent",
-      "selector": "fd-waist-summary-card",
-      "feature": "shared",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/waist-summary-card/waist-summary-card.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/waist-summary-card/waist-summary-card.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/components/shared/waist-summary-card/waist-summary-card.scss"
-      ],
-      "inputs": [
-        {
-          "name": "latest",
-          "type": "number | null",
-          "required": false
-        },
-        {
-          "name": "previous",
-          "type": "number | null",
-          "required": false
-        },
-        {
-          "name": "desired",
-          "type": "number | null",
-          "required": false
-        }
-      ],
-      "outputs": [
-        {
-          "name": "cardClick",
-          "type": ""
-        }
-      ],
-      "specPath": "FoodDiary.Web.Client/src/app/components/shared/waist-summary-card/waist-summary-card.spec.ts"
-    },
-    {
       "class": "WeeklyAnalysisOfferComponent",
       "selector": "fd-weekly-analysis-offer",
       "feature": "shared",
@@ -25748,40 +25421,6 @@
       "inputs": [],
       "outputs": [],
       "specPath": null
-    },
-    {
-      "class": "WeightSummaryCardComponent",
-      "selector": "fd-weight-summary-card",
-      "feature": "shared",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/weight-summary-card/weight-summary-card.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/weight-summary-card/weight-summary-card.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/components/shared/weight-summary-card/weight-summary-card.scss"
-      ],
-      "inputs": [
-        {
-          "name": "latest",
-          "type": "number | null",
-          "required": false
-        },
-        {
-          "name": "previous",
-          "type": "number | null",
-          "required": false
-        },
-        {
-          "name": "desired",
-          "type": "number | null",
-          "required": false
-        }
-      ],
-      "outputs": [
-        {
-          "name": "cardClick",
-          "type": ""
-        }
-      ],
-      "specPath": "FoodDiary.Web.Client/src/app/components/shared/weight-summary-card/weight-summary-card.spec.ts"
     },
     {
       "class": "AppComponent",
@@ -34398,35 +34037,6 @@
     },
     {
       "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-dialog.html",
-      "keys": [
-        "COMMON.CLOSE",
-        "DASHBOARD.NUTRITION_DETAILS.EDIT",
-        "DASHBOARD.NUTRITION_DETAILS.EDIT_GOALS",
-        "DASHBOARD.NUTRITION_DETAILS.ERROR_BODY",
-        "DASHBOARD.NUTRITION_DETAILS.ERROR_TITLE",
-        "DASHBOARD.NUTRITION_DETAILS.LOADING",
-        "DASHBOARD.NUTRITION_DETAILS.NO_GOAL",
-        "DASHBOARD.NUTRITION_DETAILS.OF_GOAL",
-        "DASHBOARD.NUTRITION_DETAILS.OPEN_DIARY",
-        "DASHBOARD.NUTRITION_DETAILS.RETRY"
-      ]
-    },
-    {
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-sources.html",
-      "keys": [
-        "DASHBOARD.NUTRITION_DETAILS.EMPTY",
-        "DASHBOARD.NUTRITION_DETAILS.MANUAL",
-        "DASHBOARD.NUTRITION_DETAILS.OTHER_SOURCES",
-        "DASHBOARD.NUTRITION_DETAILS.SHOW_ALL",
-        "DASHBOARD.NUTRITION_DETAILS.SOURCE_COUNT",
-        "DASHBOARD.NUTRITION_DETAILS.UNATTRIBUTED",
-        "DASHBOARD.NUTRITION_DETAILS.UNATTRIBUTED_HINT"
-      ]
-    },
-    {
-      "feature": "dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-cycle-block/dashboard-cycle-skeleton.html",
       "keys": [
         "CYCLE_CARD.NO_DATA_BODY",
@@ -34671,19 +34281,6 @@
         "REPORT.REASON_PLACEHOLDER",
         "REPORT.SUBMIT",
         "REPORT.TITLE"
-      ]
-    },
-    {
-      "feature": "explore",
-      "path": "FoodDiary.Web.Client/src/app/features/explore/pages/explore/explore-page.html",
-      "keys": [
-        "ERRORS.RETRY",
-        "EXPLORE.LOAD_ERROR",
-        "EXPLORE.NO_RESULTS",
-        "EXPLORE.NO_RESULTS_MESSAGE",
-        "EXPLORE.SEARCH_PLACEHOLDER",
-        "EXPLORE.TITLE",
-        "EXPLORE.TOUR.START_TOUR"
       ]
     },
     {
@@ -38541,22 +38138,6 @@
     },
     {
       "feature": "shared",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/daily-progress-card/daily-progress-card.html",
-      "keys": [
-        "DAILY_PROGRESS_CARD.CONSUMED",
-        "DAILY_PROGRESS_CARD.GOAL_LABEL",
-        "DAILY_PROGRESS_CARD.NO_GOAL_HINT",
-        "DAILY_PROGRESS_CARD.NO_GOAL_TITLE",
-        "DAILY_PROGRESS_CARD.OPEN_SETTINGS",
-        "DAILY_PROGRESS_CARD.PLACEHOLDER",
-        "DAILY_PROGRESS_CARD.REMAINING_LABEL",
-        "DAILY_PROGRESS_CARD.SET_GOAL_CTA",
-        "DAILY_PROGRESS_CARD.TITLE",
-        "DAILY_PROGRESS_CARD.UNIT"
-      ]
-    },
-    {
-      "feature": "shared",
       "path": "FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/chart/day-summary-chart.html",
       "keys": [
         "DASHBOARD.DAY_SUMMARY.CALORIES",
@@ -38845,19 +38426,6 @@
     },
     {
       "feature": "shared",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/nutrients-summary/nutrients-summary.html",
-      "keys": [
-        "NUTRIENTS.ALCOHOL",
-        "NUTRIENTS.CARBS",
-        "NUTRIENTS.FATS",
-        "NUTRIENTS.PROTEINS",
-        "PRODUCT_AMOUNT_UNITS_SHORT.G",
-        "SHARED.NUTRIENTS_SUMMARY.FIBER",
-        "SHARED.NUTRIENTS_SUMMARY.SUMMARY"
-      ]
-    },
-    {
-      "feature": "shared",
       "path": "FoodDiary.Web.Client/src/app/components/shared/nutrition-editor/nutrition-editor.html",
       "keys": [
         "GENERAL.UNITS.G",
@@ -38985,14 +38553,6 @@
     },
     {
       "feature": "shared",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/waist-summary-card/waist-summary-card.html",
-      "keys": [
-        "WAIST_CARD.NO_DATA",
-        "WAIST_CARD.TITLE"
-      ]
-    },
-    {
-      "feature": "shared",
       "path": "FoodDiary.Web.Client/src/app/components/shared/weekly-analysis-offer/weekly-analysis-offer-dialog.html",
       "keys": [
         "AI_CONSENT.TEXT",
@@ -39016,14 +38576,6 @@
         "WEEKLY_OFFER.LATER",
         "WEEKLY_OFFER.REVIEW",
         "WEEKLY_OFFER.TITLE"
-      ]
-    },
-    {
-      "feature": "shared",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/weight-summary-card/weight-summary-card.html",
-      "keys": [
-        "WEIGHT_CARD.NO_DATA",
-        "WEIGHT_CARD.TITLE"
       ]
     },
     {
@@ -42203,18 +41755,6 @@
       ]
     },
     {
-      "component": "CustomGroupComponent",
-      "selector": "fd-custom-group",
-      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/custom-group/custom-group.ts",
-      "consumerFeature": "shared",
-      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/nutrients-summary/nutrients-summary.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "title"
-      ],
-      "outputsHandled": []
-    },
-    {
       "component": "CycleCalendarCardComponent",
       "selector": "fd-cycle-calendar-card",
       "componentPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-calendar-card/cycle-calendar-card.ts",
@@ -43628,20 +43168,6 @@
       "outputsHandled": []
     },
     {
-      "component": "DynamicProgressBarComponent",
-      "selector": "fd-dynamic-progress-bar",
-      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/dynamic-progress-bar/dynamic-progress-bar.ts",
-      "consumerFeature": "shared",
-      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/daily-progress-card/daily-progress-card.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "current",
-        "max",
-        "unit"
-      ],
-      "outputsHandled": []
-    },
-    {
       "component": "EntityCardActionsComponent",
       "selector": "fd-entity-card-actions",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/entity-card/entity-card-actions/entity-card-actions.ts",
@@ -44788,19 +44314,6 @@
       "outputsHandled": [
         "categorySelected"
       ]
-    },
-    {
-      "component": "FdUiBarChartComponent",
-      "selector": "fd-ui-bar-chart",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart.ts",
-      "consumerFeature": "shared",
-      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/nutrients-summary/nutrients-summary-charts/nutrients-summary-charts.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "items",
-        "showLabels"
-      ],
-      "outputsHandled": []
     },
     {
       "component": "FdUiBarChartComponent",
@@ -46035,23 +45548,6 @@
         "fill",
         "icon",
         "type",
-        "variant"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiButtonComponent",
-      "selector": "fd-ui-button",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
-      "consumerFeature": "shared",
-      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/daily-progress-card/daily-progress-card.html",
-      "occurrences": 2,
-      "inputsUsed": [
-        "ariaLabel",
-        "fill",
-        "icon",
-        "iconSize",
-        "size",
         "variant"
       ],
       "outputsHandled": []
@@ -47535,39 +47031,6 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-dialog.html",
-      "occurrences": 3,
-      "inputsUsed": [
-        "appearance",
-        "ariaLabel",
-        "fill",
-        "fullWidth",
-        "icon",
-        "size",
-        "variant"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiButtonComponent",
-      "selector": "fd-ui-button",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
-      "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-sources.html",
-      "occurrences": 2,
-      "inputsUsed": [
-        "fill",
-        "fullWidth",
-        "stretchContent",
-        "variant"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiButtonComponent",
-      "selector": "fd-ui-button",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
-      "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-edit-hint/dashboard-edit-hint.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -47727,23 +47190,6 @@
       "occurrences": 2,
       "inputsUsed": [
         "loading",
-        "variant"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiButtonComponent",
-      "selector": "fd-ui-button",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
-      "consumerFeature": "explore",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/explore/pages/explore/explore-page.html",
-      "occurrences": 2,
-      "inputsUsed": [
-        "appearance",
-        "ariaLabel",
-        "fill",
-        "icon",
-        "size",
         "variant"
       ],
       "outputsHandled": []
@@ -52211,18 +51657,6 @@
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "shared",
-      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/daily-progress-card/daily-progress-card.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "title"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiCardComponent",
-      "selector": "fd-ui-card",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
-      "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/marketing-consent/marketing-consent.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -52285,37 +51719,9 @@
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "shared",
-      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/waist-summary-card/waist-summary-card.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "meta",
-        "subtle",
-        "title"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiCardComponent",
-      "selector": "fd-ui-card",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
-      "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/weekly-analysis-offer/weekly-analysis-offer.html",
       "occurrences": 1,
       "inputsUsed": [],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiCardComponent",
-      "selector": "fd-ui-card",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
-      "consumerFeature": "shared",
-      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/weight-summary-card/weight-summary-card.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "meta",
-        "subtle",
-        "title"
-      ],
       "outputsHandled": []
     },
     {
@@ -54651,19 +54057,6 @@
       "component": "FdUiDialogComponent",
       "selector": "fd-ui-dialog",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
-      "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-dialog.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "size",
-        "title"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiDialogComponent",
-      "selector": "fd-ui-dialog",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
       "consumerFeature": "dietologist",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/dialogs/bulk-recommendation-review/bulk-recommendation-review.html",
       "occurrences": 1,
@@ -55921,19 +55314,6 @@
       "component": "FdUiEmptyStateComponent",
       "selector": "fd-ui-empty-state",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/empty-state/fd-ui-empty-state.ts",
-      "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-sources.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "icon",
-        "message"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiEmptyStateComponent",
-      "selector": "fd-ui-empty-state",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/empty-state/fd-ui-empty-state.ts",
       "consumerFeature": "fasting",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-history-dialog/fasting-history-dialog.html",
       "occurrences": 1,
@@ -56729,18 +56109,6 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "shared",
-      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/badge/badge.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "name"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiIconComponent",
-      "selector": "fd-ui-icon",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
-      "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/dashboard-widget-header/dashboard-widget-header.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -57435,18 +56803,6 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-sources.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "name"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiIconComponent",
-      "selector": "fd-ui-icon",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
-      "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block.html",
       "occurrences": 2,
       "inputsUsed": [
@@ -57460,19 +56816,6 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "dietologist",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-page.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "name",
-        "size"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiIconComponent",
-      "selector": "fd-ui-icon",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
-      "consumerFeature": "explore",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/explore/pages/explore/explore-page.html",
       "occurrences": 1,
       "inputsUsed": [
         "name",
@@ -59768,22 +59111,6 @@
       "component": "FdUiInlineAlertComponent",
       "selector": "fd-ui-inline-alert",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/inline-alert/fd-ui-inline-alert.ts",
-      "consumerFeature": "explore",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/explore/pages/explore/explore-page.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "message",
-        "primaryActionLabel",
-        "severity"
-      ],
-      "outputsHandled": [
-        "primaryAction"
-      ]
-    },
-    {
-      "component": "FdUiInlineAlertComponent",
-      "selector": "fd-ui-inline-alert",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/inline-alert/fd-ui-inline-alert.ts",
       "consumerFeature": "fasting",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-insights-section/fasting-insights-section.html",
       "occurrences": 1,
@@ -60605,21 +59932,6 @@
         "maximum",
         "minimum",
         "step",
-        "type"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiInputComponent",
-      "selector": "fd-ui-input",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
-      "consumerFeature": "explore",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/explore/pages/explore/explore-page.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "id",
-        "label",
-        "placeholder",
         "type"
       ],
       "outputsHandled": []
@@ -61873,16 +61185,6 @@
       "component": "FdUiLoaderComponent",
       "selector": "fd-ui-loader",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/loader/fd-ui-loader.ts",
-      "consumerFeature": "explore",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/explore/pages/explore/explore-page.html",
-      "occurrences": 1,
-      "inputsUsed": [],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiLoaderComponent",
-      "selector": "fd-ui-loader",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/loader/fd-ui-loader.ts",
       "consumerFeature": "lessons",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-grid/lessons-list-grid.html",
       "occurrences": 1,
@@ -62692,22 +61994,6 @@
       "component": "FdUiPaginationComponent",
       "selector": "fd-ui-pagination",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/pagination/fd-ui-pagination.ts",
-      "consumerFeature": "explore",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/explore/pages/explore/explore-page.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "length",
-        "pageIndex",
-        "pageSize"
-      ],
-      "outputsHandled": [
-        "pageIndexChange"
-      ]
-    },
-    {
-      "component": "FdUiPaginationComponent",
-      "selector": "fd-ui-pagination",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/pagination/fd-ui-pagination.ts",
       "consumerFeature": "lessons",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-page.html",
       "occurrences": 1,
@@ -62884,19 +62170,6 @@
       "component": "FdUiPieChartComponent",
       "selector": "fd-ui-pie-chart",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/pie-chart/fd-ui-pie-chart.ts",
-      "consumerFeature": "shared",
-      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/nutrients-summary/nutrients-summary-charts/nutrients-summary-charts.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "segments",
-        "showLegend"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiPieChartComponent",
-      "selector": "fd-ui-pie-chart",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/pie-chart/fd-ui-pie-chart.ts",
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-summary.html",
       "occurrences": 1,
@@ -62922,20 +62195,6 @@
         "segments",
         "showLegend",
         "title"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiProgressRingComponent",
-      "selector": "fd-ui-progress-ring",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/progress-ring/fd-ui-progress-ring.ts",
-      "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-dialog.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "ariaLabel",
-        "max",
-        "value"
       ],
       "outputsHandled": []
     },
@@ -63044,24 +62303,6 @@
         "loadingLabel"
       ],
       "outputsHandled": []
-    },
-    {
-      "component": "FdUiSectionStateComponent",
-      "selector": "fd-ui-section-state",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/section-state/fd-ui-section-state.ts",
-      "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-dialog.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "errorMessage",
-        "errorTitle",
-        "loadingLabel",
-        "retryLabel",
-        "state"
-      ],
-      "outputsHandled": [
-        "retry"
-      ]
     },
     {
       "component": "FdUiSectionStateComponent",
@@ -68120,42 +67361,6 @@
       "outputsHandled": []
     },
     {
-      "component": "NutrientsSummaryChartsComponent",
-      "selector": "fd-nutrients-summary-charts",
-      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/nutrients-summary/nutrients-summary-charts/nutrients-summary-charts.ts",
-      "consumerFeature": "shared",
-      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/nutrients-summary/nutrients-summary.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "barItems",
-        "chartStyles",
-        "chartsBlockSize",
-        "chartsWrapperStyles",
-        "isColumnLayout",
-        "pieSegments",
-        "showBarChart",
-        "showPieChart"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "NutritionDetailsSourcesComponent",
-      "selector": "fd-nutrition-details-sources",
-      "componentPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-sources.ts",
-      "consumerFeature": "dashboard",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-dialog.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "language",
-        "metric",
-        "sources",
-        "unitKey"
-      ],
-      "outputsHandled": [
-        "mealSelected"
-      ]
-    },
-    {
       "component": "NutritionEditorComponent",
       "selector": "fd-nutrition-editor",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/nutrition-editor/nutrition-editor.ts",
@@ -68336,16 +67541,6 @@
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-body/page-body.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.html",
-      "occurrences": 1,
-      "inputsUsed": [],
-      "outputsHandled": []
-    },
-    {
-      "component": "PageBodyComponent",
-      "selector": "fd-page-body",
-      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-body/page-body.ts",
-      "consumerFeature": "explore",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/explore/pages/explore/explore-page.html",
       "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": []
@@ -68632,18 +67827,6 @@
       "inputsUsed": [
         "compactActions",
         "subtitle",
-        "title"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "PageHeaderComponent",
-      "selector": "fd-page-header",
-      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-header/page-header.ts",
-      "consumerFeature": "explore",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/explore/pages/explore/explore-page.html",
-      "occurrences": 1,
-      "inputsUsed": [
         "title"
       ],
       "outputsHandled": []
@@ -70532,21 +69715,6 @@
       "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": []
-    },
-    {
-      "component": "RecipeCardComponent",
-      "selector": "fd-recipe-card",
-      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/recipe-card/recipe-card.ts",
-      "consumerFeature": "explore",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/explore/pages/explore/explore-page.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "imageUrl",
-        "recipe"
-      ],
-      "outputsHandled": [
-        "open"
-      ]
     },
     {
       "component": "RecipeCardComponent",

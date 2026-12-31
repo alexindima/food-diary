@@ -8,17 +8,17 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3752,
-    "symbols": 1224,
-    "routes": 124,
+    "typescriptFiles": 3717,
+    "symbols": 1211,
+    "routes": 123,
     "features": 48,
-    "specs": 1161,
+    "specs": 1145,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 764,
+      "Component": 753,
       "Directive": 25,
-      "Facade": 118,
+      "Facade": 116,
       "Other": 59,
       "Pipe": 8,
       "Service": 249
@@ -712,7 +712,6 @@
         "DashboardMeasurementOrigin",
         "DashboardMeasurementSkeletonComponent",
         "DashboardNutritionBlockComponent",
-        "DashboardNutritionDialogFacade",
         "DashboardNutritionSkeletonComponent",
         "DashboardPasskeyPromotionComponent",
         "DashboardQuickAddComponent",
@@ -742,9 +741,6 @@
         "MeasurementChartComponent",
         "MeasurementEntryComponent",
         "MeasurementPanelComponent",
-        "NutritionDetailsDialogComponent",
-        "NutritionDetailsFacade",
-        "NutritionDetailsSourcesComponent",
         "PasskeyPromotionFacade",
         "TdeeBalanceComponent",
         "TdeeEmblemComponent",
@@ -777,14 +773,12 @@
         "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/weight-trend-card.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/dashboard-route.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-dialog.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-calendar-timezone.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-date.utils.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-layout.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-local-day.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-measurement-origin.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-measurement.facade.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-nutrition-dialog.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-nutrition.utils.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-setup-calculation.spec.ts",
         "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-setup-save.facade.spec.ts",
@@ -859,16 +853,13 @@
       "symbols": [
         "CommentService",
         "ExploreInteractionsFacade",
-        "ExplorePageComponent",
         "ExploreService",
         "LikeService",
         "RecipeReportDialogService",
         "ReportDialogComponent",
         "ReportService"
       ],
-      "routes": [
-        ""
-      ],
+      "routes": [],
       "tests": [
         "FoodDiary.Web.Client/src/app/features/explore/api/comment.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/explore/api/community-sdk.mapper.spec.ts",
@@ -878,10 +869,7 @@
         "FoodDiary.Web.Client/src/app/features/explore/contracts/recipe-report-dialog.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/explore/dialogs/report-dialog/report-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/explore/dialogs/report-dialog/report-dialog.tokens.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/explore/explore.routes.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/explore/lib/explore-interactions.facade.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/explore/pages/explore/explore-page-lib/explore-page.constants.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/explore/pages/explore/explore-page.spec.ts"
+        "FoodDiary.Web.Client/src/app/features/explore/lib/explore-interactions.facade.spec.ts"
       ]
     },
     {
@@ -4161,13 +4149,6 @@
       "line": 11
     },
     {
-      "name": "BadgeComponent",
-      "role": "Component",
-      "selector": "fd-badge",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/badge/badge.ts",
-      "line": 13
-    },
-    {
       "name": "BarcodeScannerComponent",
       "role": "Component",
       "selector": "fd-barcode-scanner",
@@ -4194,20 +4175,6 @@
       "selector": "fd-confirm-delete-dialog",
       "path": "FoodDiary.Web.Client/src/app/components/shared/confirm-delete-dialog/confirm-delete-dialog.ts",
       "line": 26
-    },
-    {
-      "name": "CustomGroupComponent",
-      "role": "Component",
-      "selector": "fd-custom-group",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/custom-group/custom-group.ts",
-      "line": 9
-    },
-    {
-      "name": "DailyProgressCardComponent",
-      "role": "Component",
-      "selector": "fd-daily-progress-card",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/daily-progress-card/daily-progress-card.ts",
-      "line": 28
     },
     {
       "name": "DashboardWidgetFrameComponent",
@@ -4278,13 +4245,6 @@
       "selector": "fd-day-summary-pulse",
       "path": "FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/pulse/day-summary-pulse.ts",
       "line": 27
-    },
-    {
-      "name": "DynamicProgressBarComponent",
-      "role": "Component",
-      "selector": "fd-dynamic-progress-bar",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/dynamic-progress-bar/dynamic-progress-bar.ts",
-      "line": 18
     },
     {
       "name": "EntityCardActionsComponent",
@@ -4511,20 +4471,6 @@
       "line": 24
     },
     {
-      "name": "NutrientsSummaryChartsComponent",
-      "role": "Component",
-      "selector": "fd-nutrients-summary-charts",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/nutrients-summary/nutrients-summary-charts/nutrients-summary-charts.ts",
-      "line": 11
-    },
-    {
-      "name": "NutrientsSummaryComponent",
-      "role": "Component",
-      "selector": "fd-nutrients-summary",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/nutrients-summary/nutrients-summary.ts",
-      "line": 21
-    },
-    {
       "name": "NutritionEditorMessagesComponent",
       "role": "Component",
       "selector": "fd-nutrition-editor-messages",
@@ -4644,13 +4590,6 @@
       "line": 26
     },
     {
-      "name": "WaistSummaryCardComponent",
-      "role": "Component",
-      "selector": "fd-waist-summary-card",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/waist-summary-card/waist-summary-card.ts",
-      "line": 19
-    },
-    {
       "name": "WeeklyAnalysisOfferDialogComponent",
       "role": "Component",
       "selector": "fd-weekly-analysis-offer-dialog",
@@ -4670,13 +4609,6 @@
       "selector": "fd-weekly-analysis-offer",
       "path": "FoodDiary.Web.Client/src/app/components/shared/weekly-analysis-offer/weekly-analysis-offer.ts",
       "line": 17
-    },
-    {
-      "name": "WeightSummaryCardComponent",
-      "role": "Component",
-      "selector": "fd-weight-summary-card",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/weight-summary-card/weight-summary-card.ts",
-      "line": 19
     },
     {
       "name": "LocalWebmcpApplicationService",
@@ -5435,20 +5367,6 @@
       "line": 19
     },
     {
-      "name": "NutritionDetailsDialogComponent",
-      "role": "Component",
-      "selector": "fd-nutrition-details-dialog",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-dialog.ts",
-      "line": 44
-    },
-    {
-      "name": "NutritionDetailsSourcesComponent",
-      "role": "Component",
-      "selector": "fd-nutrition-details-sources",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/nutrition-details-dialog/nutrition-details-sources.ts",
-      "line": 27
-    },
-    {
       "name": "DashboardLayoutService",
       "role": "Service",
       "selector": null,
@@ -5475,13 +5393,6 @@
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-measurement.facade.ts",
       "line": 25
-    },
-    {
-      "name": "DashboardNutritionDialogFacade",
-      "role": "Facade",
-      "selector": null,
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard-nutrition-dialog.facade.ts",
-      "line": 12
     },
     {
       "name": "DashboardSetupFormFacade",
@@ -5517,13 +5428,6 @@
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/hydration-history.ts",
       "line": 25
-    },
-    {
-      "name": "NutritionDetailsFacade",
-      "role": "Facade",
-      "selector": null,
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/nutrition-details.facade.ts",
-      "line": 15
     },
     {
       "name": "PasskeyPromotionFacade",
@@ -5860,13 +5764,6 @@
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/explore/lib/explore-interactions.facade.ts",
       "line": 16
-    },
-    {
-      "name": "ExplorePageComponent",
-      "role": "Component",
-      "selector": "fd-explore-page",
-      "path": "FoodDiary.Web.Client/src/app/features/explore/pages/explore/explore-page.ts",
-      "line": 53
     },
     {
       "name": "FastingService",
@@ -11168,11 +11065,6 @@
       "path": "clients/:clientId",
       "source": "FoodDiary.Web.Client/src/app/features/dietologist/dietologist.routes.ts",
       "line": 11
-    },
-    {
-      "path": "",
-      "source": "FoodDiary.Web.Client/src/app/features/explore/explore.routes.ts",
-      "line": 7
     },
     {
       "path": "",

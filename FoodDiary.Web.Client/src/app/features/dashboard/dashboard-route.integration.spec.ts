@@ -1417,7 +1417,7 @@ describe('Dashboard inline nutrition details', () => {
         expect(open).not.toHaveBeenCalled();
         expect(readSnapshot).toHaveBeenCalledOnce();
         expect(refreshSnapshot).not.toHaveBeenCalled();
-        expect(document.querySelector('fd-nutrition-details-dialog')).toBeNull();
+        expect(document.querySelector(INLINE_DETAILS)).toBeNull();
     });
 
     it('retries the selected historical day and opens its full breakdown from the keyboard without another request', async () => {
@@ -1775,7 +1775,7 @@ describe('Mounted Dashboard route changes', () => {
         redraw(harness);
         expect(harness.routeNativeElement?.textContent).toContain('Another page');
         expect(document.querySelector(INLINE_DETAILS)).toBeNull();
-        expect(document.querySelector('fd-nutrition-details-dialog')).toBeNull();
+        expect(document.querySelector('[role="dialog"]')).toBeNull();
         expect(pending.observed).toBe(false);
         expect(refreshSnapshot).not.toHaveBeenCalled();
     });
