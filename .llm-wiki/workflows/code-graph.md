@@ -142,8 +142,10 @@ This validates the projection against its published source; `-CheckFreshness`
 and `verify` still establish generation and repository-source freshness.
 
 Standalone projection updates retain equal record payloads and section metadata.
-Only changed ordinal slots are inserted or updated; removed sections and trailing
-records are deleted within the existing writer transaction. Response order,
+Sections with at least 256 records leave gaps between new ordinal keys.
+An insertion can reuse a gap and keep later rows in place. Readers order by
+ordinal without assuming consecutive keys. The writer removes obsolete keys
+and sections within the same transaction. Response order,
 counts, schema versions and literal substring query semantics remain unchanged.
 
 Every incremental build hashes dirty source paths even when size and modification time match cached metadata. Unchanged clean paths retain the metadata fast path. Repeated same-size edits to an already dirty file are covered in an isolated snapshot regression. `graph-build -BackendOnlyRefresh` prepares backend navigation without TypeScript prerequisites.
@@ -183,12 +185,14 @@ documentation and project ownership inputs, and repeats the final check.
 Each snapshot hashes changed files in ordinal path order. Only missing
 files get the deletion marker.
 
-Concurrent discovery calls on one MCP process wait for the active refresh and check the
-result against their own snapshot before requesting another build. The gate
-protects publication only. Independent searches can finish in either order.
+Concurrent discovery calls on one MCP process can read a new SQLite publication
+before the active refresh command exits. A change in the committed fingerprint
+prompts a fresh Git check and a separate search for that caller. Independent
+searches can finish in either order.
 Each caller checks freshness again before returning its navigation results.
-Across sessions the Node writer checks again under the shared build lock
-when MCP reports a snapshot mismatch or a missing database. Reuse requires matching worktree and
+Across sessions an implicit Node refresh can validate a committed WAL snapshot
+on first contention and again after the shared lock clears. A miss still requires
+the writer lock and another validation. Reuse requires matching worktree and
 HEAD fingerprints, a complete TypeScript projection and dense search mirrors
 matching the document count published in the graph transaction. This prevents
 reuse after all three mirrors lose the same trailing row.

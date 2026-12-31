@@ -108,7 +108,10 @@ Path limits in `truncationReasons` apply to the visible links. For tests,
 name one operation and its caller, for example `IRecentItemUsageRecorder
 CreateMealCommandHandler tests`. That operation keeps the larger test
 sample, even when multiple sources match. A named integration suite stays
-visible ahead of incidental tests.
+visible ahead of incidental tests. A service or feature name also helps
+select a suite with indexed references. For example, look up
+`MealRepository MealItemProjectionReadModel day summary tests` to inspect
+the owning model, its consumer and the related integration suite.
 For a broad list, navigation can show twenty source paths and use twelve
 sources for contract discovery. Follow `additionalContractSymbols` with a
 focused query to inspect contracts beyond the six sampled links.

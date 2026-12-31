@@ -425,12 +425,14 @@ groups sequentially for diagnosis; no assertions or receipt checks are skipped.
 
 Read-only clones seed their graph through SQLite's online backup API. Copying
 the database and WAL separately races with concurrent checkpoints and can lose
-committed rows. The backup is published only after completion, and snapshot
-schema 7 invalidates older clone slots. Slot identity uses the repository,
+committed rows. The backup is published only after completion. Slot identity uses the repository,
 partition and product overlay scope; the content receipt still includes `HEAD`
 and exact source hashes. A new revision resets the exclusively locked private
 checkout and applies the current overlay, retaining ignored compiler and graph
 caches instead of creating a full checkout for each commit.
+Queued readers recapture the changed paths after acquiring the slot. If a save
+overtakes preparation, the guard replays the new overlay once and checks its
+contents and Git refs again. A second conflict stops the query before the tool runs.
 Git ref hashes also invalidate the content receipt when history changes without
 a checkout change; refresh mirrors refs into the detached private clone, including
 deleted refs, before Git precedent analysis. Verbose milestones separate
