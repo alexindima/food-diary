@@ -1,5 +1,5 @@
 @if (reviewing()) {
-    <header class="review-heading fd-row fd-align-center fd-gap-xs">
+    <header class="review-heading fd-row fd-align-center fd-gap-card-item">
         <fd-ui-icon name="image" size="sm" />
         <h3 class="fd-ui-card-title">{{ 'PRODUCT_AI_DIALOG.REVIEW_PHOTOS' | translate }}</h3>
         <span class="fd-ui-caption" aria-live="polite" [hidden]="editing()">
@@ -52,7 +52,7 @@
             }
         </div>
         <!-- Keep both review checkboxes directly focusable and clickable on the native control. -->
-        <div class="fd-row fd-align-center fd-gap-xs fd-ui-body-sm">
+        <div class="fd-row fd-align-center fd-gap-card-item fd-ui-body-sm">
             <input
                 #coverChoice
                 type="checkbox"
@@ -62,7 +62,7 @@
             />
             <label for="product-ai-cover">{{ 'PRODUCT_AI_DIALOG.USE_AS_COVER' | translate }}</label>
         </div>
-        <div class="cover-summary fd-row fd-align-center fd-gap-xs fd-ui-caption" aria-live="polite">
+        <div class="cover-summary fd-row fd-align-center fd-gap-card-item fd-ui-caption" aria-live="polite">
             <fd-ui-icon name="check_circle" size="sm" />
             <span [hidden]="coverNumber() > 0">
                 {{ (hasOriginalPhotos() ? 'PRODUCT_AI_DIALOG.REVIEW_KEEP' : 'PRODUCT_AI_DIALOG.REVIEW_FIRST') | translate }}

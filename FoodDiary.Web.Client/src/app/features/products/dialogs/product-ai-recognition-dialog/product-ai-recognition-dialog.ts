@@ -23,6 +23,7 @@ import type { FoodRecognitionJob } from '../../../../shared/models/food-recognit
 import type { ImageSelection } from '../../../../shared/models/image-upload.data';
 import { imageSelection } from '../../../../shared/models/image-upload.data';
 import type { FoodRecognitionId, ImageAssetId } from '../../../../shared/models/semantics/entity-id';
+import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { acceptCurrentResourceResult } from '../../../../shared/state/resource-result';
 import { ProductAiRecognitionFacade } from '../../lib/product-ai-recognition.facade';
 import { ProductAiRecognitionActionsComponent } from './product-ai-recognition-actions';
@@ -74,6 +75,7 @@ export class ProductAiRecognitionDialogComponent {
     private readonly dialogs = inject(FdUiDialogService);
     private readonly user = inject(UserFacade);
     private readonly destroyRef = inject(DestroyRef);
+    protected readonly isMobile = inject(ViewportService).isMobile;
     private analysisSubscription: Subscription | null = null;
     private nutritionSubscription: Subscription | null = null;
     protected readonly historyOpen = signal(false);

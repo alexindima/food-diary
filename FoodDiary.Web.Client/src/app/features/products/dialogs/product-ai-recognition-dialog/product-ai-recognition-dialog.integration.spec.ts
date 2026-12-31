@@ -161,7 +161,7 @@ it('opens with a blank description and waits for a photo when no draft was suppl
 it.each(['approved', 'rejected', 'closed', 'left-after-accept'] as const)(
     'handles %s consent after a rejected label request',
     async outcome => {
-        vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }));
+        stubDesktopViewport();
         onTestFinished(() => {
             vi.unstubAllGlobals();
         });
@@ -1378,12 +1378,16 @@ it('recovers the saved product label when another history entry is no longer ava
     http.expectNone(request => request.method === 'POST');
 });
 
+function stubDesktopViewport(): void {
+    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false, addListener: vi.fn(), removeListener: vi.fn() }));
+}
+
 function openHistoryWizardWithHttp(): {
     http: HttpTestingController;
     host: HTMLElement;
     closed: Mock<(result: ProductAiRecognitionResult | null | undefined) => void>;
 } {
-    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }));
+    stubDesktopViewport();
     const digest = vi.spyOn(crypto.subtle, 'digest').mockResolvedValue(new Uint8Array(TEST_SHA256_BYTES).buffer);
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] });
     TestBed.configureTestingModule({
@@ -1451,7 +1455,7 @@ type RecognitionWizard = {
 };
 
 async function openWizardAsync(data: ProductAiDialogData, history: FoodRecognitionJob[] = []): Promise<RecognitionWizard> {
-    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }));
+    stubDesktopViewport();
     onTestFinished(() => {
         vi.unstubAllGlobals();
     });
@@ -1542,7 +1546,9 @@ function openReviewPhotoEditor(wizard: RecognitionWizard): void {
 }
 
 function action(dialog: HTMLElement, label: string, selector = '.product-ai-dialog__footer button'): HTMLButtonElement {
-    const button = Array.from(dialog.querySelectorAll<HTMLButtonElement>(selector)).find(item => item.textContent.trim() === label);
+    const button = Array.from(dialog.querySelectorAll<HTMLButtonElement>(selector)).find(
+        item => (item.getAttribute('aria-label') ?? item.textContent.trim()) === label,
+    );
     if (button === undefined) {
         throw new Error(`Missing dialog action: ${label}`);
     }

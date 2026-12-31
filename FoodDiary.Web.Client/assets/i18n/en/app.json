@@ -1143,6 +1143,7 @@
         "PORTION_UNIT": "Unit",
         "CANCEL": "Cancel",
         "APPLY": "Apply values",
+        "APPLY_SHORT": "Apply",
         "HIDE_ANNOTATIONS": "Hide labels",
         "SHOW_ANNOTATIONS": "Show labels",
         "ANNOTATIONS_LABEL": "Recognized products on the photo",
@@ -1153,6 +1154,7 @@
         "PHOTO_ACTIONS": "Actions for photo {{index}}",
         "VIEW_PHOTO": "View photo",
         "REFINE": "Refine recognition",
+        "REFINE_SHORT": "Refine",
         "DETAILS": "Recognition details",
         "BASIS_LABEL": "Nutrition values are provided for"
     },

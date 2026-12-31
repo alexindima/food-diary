@@ -1,8 +1,10 @@
+@use 'variables' as variables;
+
 :host {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     min-width: 0;
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-card-section-gap);
     container-type: inline-size;
 }
 
@@ -28,7 +30,8 @@
 .source-strip:not([hidden]) {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-inline-gap);
+    max-width: 18rem;
 }
 
 .source-photo,
@@ -88,12 +91,12 @@ img {
 .source-photo__zoom,
 .source-strip__selected:not([hidden]) {
     position: absolute;
-    inset-inline-end: var(--fd-space-xxs);
-    bottom: var(--fd-space-xxs);
+    inset-inline-end: var(--fd-space-card-inline-gap);
+    bottom: var(--fd-space-card-inline-gap);
     display: grid;
     place-items: center;
     border-radius: var(--fd-radius-pill);
-    padding: var(--fd-space-xxs);
+    padding: var(--fd-space-card-tight-gap);
     color: var(--fd-color-text);
     background: var(--fd-bg-surface-raised);
 }
@@ -104,23 +107,57 @@ img {
 }
 
 @container (max-width: 19rem) {
-    .source-strip:not([hidden]) {
-        gap: var(--fd-space-xs);
-    }
-
-    .source-strip__selected:not([hidden]) {
-        padding: 0;
-    }
-
     .review-heading span {
         white-space: nowrap;
     }
 
     .review-heading {
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
     }
 
     .review-heading h3 {
         font-size: var(--fd-text-body-sm-size);
+    }
+}
+
+@media #{variables.$media-phone} {
+    :host {
+        gap: var(--fd-space-card-item-gap);
+    }
+
+    :host(:has(.source-strip:not([hidden]))) {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start;
+    }
+
+    :host > :not(.source-photo, .source-strip) {
+        grid-column: 1 / -1;
+    }
+
+    .review-heading {
+        gap: var(--fd-space-card-inline-gap);
+    }
+
+    .source-strip:not([hidden]) {
+        grid-template-columns: var(--fd-size-control-touch);
+        gap: var(--fd-space-card-item-gap);
+
+        &:has(> :nth-child(4)) {
+            grid-template-columns: repeat(2, var(--fd-size-control-touch));
+        }
+    }
+
+    .source-photo {
+        max-height: 12rem;
+
+        &:has(+ .source-strip > :nth-child(4)) {
+            min-height: calc(3 * var(--fd-size-control-touch) + 2 * var(--fd-space-card-item-gap));
+        }
+    }
+
+    .source-strip__selected:not([hidden]) {
+        padding: 0;
+        inset-inline-end: var(--fd-space-card-tight-gap);
+        bottom: var(--fd-space-card-tight-gap);
     }
 }

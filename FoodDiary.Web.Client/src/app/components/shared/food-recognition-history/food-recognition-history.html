@@ -1,4 +1,4 @@
-<div class="fd-stack fd-gap-md">
+<div class="fd-stack fd-gap-card-group">
     @if (!screen()) {
         <fd-ui-button
             type="button"
@@ -34,7 +34,7 @@
             'AI_RECOGNITION.EMPTY_BACK' | translate
         }}</fd-ui-button>
     </div>
-    <div class="history-list">
+    <div class="history-list" [class.history-list--product-label]="productLabel()">
         @for (row of historyRows(); track row.job.id) {
             @let job = row.job;
             @let title = row.title ?? (row.fallbackTitle | translate);
@@ -52,9 +52,9 @@
                             <span class="fd-ui-helper-text"
                                 >{{ row.dateLabel }} · {{ 'AI_RECOGNITION.PHOTO_COUNT' | translate: { count: row.photoCount } }}</span
                             >
-                            <fd-ui-status-badge [tone]="row.statusTone">{{
-                                `AI_RECOGNITION.STATUS.${job.status}` | translate
-                            }}</fd-ui-status-badge>
+                            <fd-ui-status-badge [tone]="row.statusTone">
+                                <span class="history-list__status">{{ `AI_RECOGNITION.STATUS.${job.status}` | translate }}</span>
+                            </fd-ui-status-badge>
                         </span>
                     </span>
                 </button>

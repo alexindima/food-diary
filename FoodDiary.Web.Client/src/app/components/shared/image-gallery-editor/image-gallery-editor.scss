@@ -1,11 +1,13 @@
+@use 'variables' as variables;
+
 .recognition-photos {
     --image-preview-height: 140px;
     display: grid;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
 }
 .recognition-photos__strip {
     display: flex;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
     flex-wrap: wrap;
 }
 .recognition-photos__item {
@@ -19,9 +21,9 @@
     content: '';
     position: absolute;
     z-index: 1;
-    left: var(--fd-space-sm);
-    right: var(--fd-space-sm);
-    height: var(--fd-space-xs);
+    left: var(--fd-space-card-section-gap);
+    right: var(--fd-space-card-section-gap);
+    height: var(--fd-space-card-item-gap);
     border-radius: var(--fd-radius-pill);
     background: var(--fd-bg-ai-scan-line);
     box-shadow: var(--fd-shadow-ai-scan-line);
@@ -39,11 +41,11 @@
 @keyframes product-photo-scan {
     0%,
     100% {
-        top: var(--fd-space-xs);
+        top: var(--fd-space-card-item-gap);
         opacity: 0.6;
     }
     50% {
-        top: calc(100% - var(--fd-space-md));
+        top: calc(100% - var(--fd-space-card-group-gap));
         opacity: 1;
     }
 }
@@ -128,7 +130,7 @@
     .recognition-photos__strip > fd-image-upload-field {
         grid-column: 1 / -1;
         width: 100%;
-        --image-preview-height: calc(125cqw + var(--fd-space-sm) / 4);
+        --image-preview-height: calc(125cqw + var(--fd-space-card-section-gap) / 4);
     }
     .recognition-photos__strip > .recognition-photos__uploader-hidden {
         display: none;
@@ -137,15 +139,52 @@
 
 .recognition-photos__cover-label {
     position: absolute;
-    bottom: var(--fd-space-sm);
-    left: var(--fd-space-sm);
-    padding: var(--fd-space-xxs) var(--fd-space-sm);
+    bottom: var(--fd-space-card-section-gap);
+    left: var(--fd-space-card-section-gap);
+    padding: var(--fd-space-card-inline-gap) var(--fd-space-card-section-gap);
     border-radius: var(--fd-radius-sm);
     background: var(--fd-bg-surface-muted);
     color: var(--fd-color-text);
     font-size: var(--fd-text-helper-size);
     pointer-events: none;
 }
+
+.recognition-photos--compact-label {
+    .recognition-photos__strip {
+        gap: var(--fd-space-card-item-gap);
+
+        @media #{variables.$media-phone} {
+            &:has(.recognition-photos__item) {
+                width: 100%;
+                max-width: 26rem;
+                margin-inline: auto;
+            }
+        }
+    }
+
+    .recognition-photos__strip > fd-image-upload-field {
+        --image-preview-height: 11rem;
+
+        @media #{variables.$media-phone} {
+            --image-preview-height: 9rem;
+        }
+
+        @media #{variables.$media-xs} {
+            --image-preview-height: 8.5rem;
+        }
+    }
+
+    .recognition-photos__item:first-child {
+        grid-area: 1 / 1 / 3 / 3;
+    }
+
+    .recognition-photos__cover-label {
+        bottom: var(--fd-space-card-item-gap);
+        left: var(--fd-space-card-item-gap);
+        padding: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
+    }
+}
+
 .recognition-photos--strip {
     .recognition-photos__strip {
         grid-template-columns: repeat(5, minmax(0, 1fr));

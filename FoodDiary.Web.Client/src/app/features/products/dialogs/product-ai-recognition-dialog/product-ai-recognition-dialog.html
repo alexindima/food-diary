@@ -12,7 +12,6 @@
             />
             <h2 class="fd-ui-section-title">{{ 'AI_RECOGNITION.SHOW_RECENT' | translate }}</h2>
             <fd-ui-button
-                class="product-ai-dialog__history-help"
                 type="button"
                 appearance="muted-icon"
                 size="xs"
@@ -34,7 +33,7 @@
             />
         </header>
     }
-    <div class="product-ai-dialog fd-stack fd-gap-lg">
+    <div class="product-ai-dialog fd-stack fd-compact-cards">
         @if (historyOpen()) {
             <fd-food-recognition-history
                 [screen]="true"
@@ -67,6 +66,7 @@
                     (coverRequested)="onReviewCoverChanged($event)"
                 >
                     <fd-image-gallery-editor
+                        [compactLabel]="true"
                         [photos]="editorPhotos()"
                         [disabled]="isBusy()"
                         [photoEditsLocked]="isBusy"
@@ -77,14 +77,14 @@
                         (coverChange)="onCoverChanged($event)"
                     />
                 </fd-product-recognition-review>
-                <div class="product-ai-dialog__guidance fd-stack fd-gap-md">
-                    <div class="fd-stack fd-gap-md" [style.display]="hasResult() ? 'none' : null">
+                <div class="product-ai-dialog__guidance fd-stack">
+                    <div class="fd-stack fd-gap-card-section" [style.display]="hasResult() ? 'none' : null">
                         <p class="fd-ui-helper-text product-ai-dialog__note">{{ 'PRODUCT_AI_DIALOG.PHOTOS_HINT' | translate }}</p>
                         <fd-ui-textarea
                             [formField]="descriptionForm.description"
                             [label]="'PRODUCT_AI_DIALOG.DESCRIPTION' | translate"
                             [placeholder]="'PRODUCT_AI_DIALOG.DESCRIPTION_PLACEHOLDER' | translate"
-                            [rows]="4"
+                            [rows]="isMobile() ? 3 : 4"
                             [autosize]="true"
                         />
                     </div>

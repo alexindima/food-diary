@@ -33,6 +33,7 @@ export const IMAGE_GALLERY_MAX_PHOTOS = 5;
 export class ImageGalleryEditorComponent {
     private readonly dialogService = inject(FdUiDialogService);
     public readonly compact = input(false);
+    public readonly compactLabel = input(false);
     public readonly strip = input(false);
     public readonly tile = input(false);
     public readonly keepPrivate = input(false);

@@ -53,6 +53,11 @@ describe('recognition history recovery', () => {
         TestBed.tick();
         expect(listRecognitions).toHaveBeenCalledWith(1, PAGE_SIZE, productLabel);
         expect(fixture.componentInstance['jobs']().map(job => job.id)).toEqual([productLabel ? 'label' : 'meal']);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const list = requiredElement(host, '.history-list');
+        expect(list.classList.contains('history-list--product-label')).toBe(productLabel);
+        expect(requiredElement(list, '.history-list__status').textContent).toContain('AI_RECOGNITION.STATUS.Succeeded');
     });
     it('distinguishes a failed request from empty history and permits retry', () => {
         listRecognitions.mockReturnValueOnce(throwError(() => new Error('offline'))).mockReturnValueOnce(of(pageOf([])));

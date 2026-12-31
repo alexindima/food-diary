@@ -183,6 +183,13 @@ describe('ImageGalleryEditorComponent preview focus', () => {
             const host = fixture.nativeElement as HTMLElement;
             const trigger = requiredItem(host.querySelectorAll<HTMLButtonElement>('.recognition-photos__preview button'), index);
             expect(trigger).toBeInstanceOf(HTMLButtonElement);
+            expect(host.querySelector('.recognition-photos--compact-label')).toBeNull();
+            fixture.componentRef.setInput('compactLabel', true);
+            fixture.detectChanges();
+            const gallery = requiredItem(host.querySelectorAll<HTMLElement>('.recognition-photos--compact-label'), 0);
+            expect(gallery.querySelectorAll('.recognition-photos__item')).toHaveLength(photos.length);
+            expect(gallery.querySelectorAll('.recognition-photos__empty')).toHaveLength(2);
+            expect(gallery.contains(trigger)).toBe(true);
             trigger.click();
 
             const viewLabel = 'PRODUCT_AI_DIALOG.VIEW_PHOTO';

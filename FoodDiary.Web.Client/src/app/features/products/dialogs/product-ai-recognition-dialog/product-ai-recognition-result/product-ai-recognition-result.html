@@ -1,11 +1,11 @@
-<div class="product-ai-dialog__summary fd-stack fd-gap-md">
-    <h3 class="product-ai-dialog__values-heading fd-ui-card-title fd-row fd-align-center fd-gap-xs">
+<div class="product-ai-dialog__summary fd-stack fd-gap-card-section">
+    <h3 class="product-ai-dialog__values-heading fd-ui-card-title fd-row fd-align-center fd-gap-card-item">
         <fd-ui-icon name="auto_awesome" size="sm" />
         {{ 'PRODUCT_AI_DIALOG.REVIEW_VALUES' | translate }}
     </h3>
-    <div class="product-ai-dialog__items fd-stack fd-gap-sm" [style.display]="fromLabel() ? 'none' : null">
+    <div class="product-ai-dialog__items fd-stack fd-gap-card-item" [style.display]="fromLabel() ? 'none' : null">
         <div class="product-ai-dialog__items-label fd-ui-caption">{{ 'PRODUCT_AI_DIALOG.ITEMS_LABEL' | translate }}</div>
-        <div class="product-ai-dialog__items-list fd-row fd-wrap fd-gap-xs">
+        <div class="product-ai-dialog__items-list fd-row fd-wrap fd-gap-card-item">
             @for (item of itemNames(); track item) {
                 <span class="product-ai-dialog__item-chip fd-ui-pill fd-ui-pill--compact fd-ui-caption">{{ item }}</span>
             }
@@ -16,7 +16,7 @@
             {{ 'PRODUCT_AI_DIALOG.MULTIPLE_ITEMS_NOTE' | translate }}
         </div>
     }
-    <div class="product-ai-dialog__form-grid fd-grid fd-gap-md">
+    <div class="product-ai-dialog__form-grid fd-grid">
         <fd-ui-input
             [formField]="form().name"
             [label]="'PRODUCT_AI_DIALOG.NAME' | translate"
@@ -34,7 +34,7 @@
         />
         <fd-ui-select [formField]="form().baseUnit" [label]="'PRODUCT_AI_DIALOG.PORTION_UNIT' | translate" [options]="unitOptions()" />
     </div>
-    <div class="product-ai-dialog__nutrition-grid fd-grid fd-gap-md">
+    <div class="product-ai-dialog__nutrition-grid fd-grid">
         @for (field of nutrients; track field.key) {
             <fd-ui-input
                 type="number"
@@ -52,7 +52,7 @@
         <p role="alert" class="fd-ui-helper-text">{{ 'PRODUCT_AI_DIALOG.INVALID_RESULT' | translate }}</p>
     }
     @if (hasExistingData()) {
-        <div class="fd-row fd-align-center fd-gap-xs fd-ui-body-sm">
+        <div class="fd-row fd-align-center fd-gap-card-item fd-ui-body-sm">
             <input
                 #replaceChoice
                 type="checkbox"

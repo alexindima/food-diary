@@ -5,11 +5,13 @@
             type="button"
             variant="secondary"
             fill="text"
+            [ariaLabel]="'PRODUCT_AI_DIALOG.REFINE' | translate"
             [disabled]="isAnalyzeDisabled()"
             [disabledReason]="analyzeDisabledReason() === null ? null : (analyzeDisabledReason() | translate)"
             (click)="analyze.emit()"
         >
-            {{ 'PRODUCT_AI_DIALOG.REFINE' | translate }}
+            <span class="product-ai-dialog__full-label">{{ 'PRODUCT_AI_DIALOG.REFINE' | translate }}</span>
+            <span class="product-ai-dialog__short-label">{{ 'PRODUCT_AI_DIALOG.REFINE_SHORT' | translate }}</span>
         </fd-ui-button>
     }
     <fd-ui-button class="product-ai-dialog__cancel" type="button" variant="secondary" fill="text" (click)="cancelled.emit()">
@@ -29,11 +31,13 @@
         <fd-ui-button
             type="button"
             variant="primary"
+            [ariaLabel]="'PRODUCT_AI_DIALOG.APPLY' | translate"
             [disabled]="!canApply()"
             [disabledReason]="(photoUploading() ? 'DISABLED_HINTS.OPERATION_BUSY' : 'PRODUCT_AI_DIALOG.APPLY_DISABLED') | translate"
             (click)="applied.emit()"
         >
-            {{ 'PRODUCT_AI_DIALOG.APPLY' | translate }}
+            <span class="product-ai-dialog__full-label">{{ 'PRODUCT_AI_DIALOG.APPLY' | translate }}</span>
+            <span class="product-ai-dialog__short-label">{{ 'PRODUCT_AI_DIALOG.APPLY_SHORT' | translate }}</span>
         </fd-ui-button>
     }
 </div>

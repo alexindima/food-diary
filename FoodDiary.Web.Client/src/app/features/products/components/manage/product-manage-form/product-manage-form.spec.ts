@@ -2855,7 +2855,9 @@ it('waits for the inline gallery upload before recognizing and preserves the adm
 });
 
 function productAiAction(dialog: HTMLElement, label: string): HTMLButtonElement {
-    const action = Array.from(dialog.querySelectorAll<HTMLButtonElement>('button')).find(button => button.textContent.trim() === label);
+    const action = Array.from(dialog.querySelectorAll<HTMLButtonElement>('button')).find(
+        button => (button.getAttribute('aria-label') ?? button.textContent.trim()) === label,
+    );
     if (action === undefined) {
         throw new Error(`Expected recognition action ${label}.`);
     }

@@ -11,6 +11,9 @@ const app = resolve(import.meta.dirname, '../../../src/app');
 const inputBar = join(app, 'components/shared/ai-input-bar');
 const setupCard = join(app, 'features/dashboard/components/dashboard-setup-card/dashboard-setup-card');
 const profile = join(app, 'features/profile/pages/user-manage-sections');
+const labelDialog = join(app, 'features/products/dialogs/product-ai-recognition-dialog');
+const labelStyles = join(labelDialog, 'product-ai-recognition-dialog.scss');
+const labelUnitGap = '--fd-space-sm: var(--fd-space-card-inline-gap);';
 const utilities = await readFile(join(app, '../styles/utilities.scss'), 'utf8');
 const gapUtilities = new Set(Array.from(utilities.matchAll(/^\.(fd-gap-[\w-]+)\s*\{/gm), ([, name]) => name));
 
@@ -23,7 +26,9 @@ async function lintSpacing(codeFilename, declarations) {
 }
 
 async function checkTemplateSpacing(filename) {
-    const template = await readFile(filename, 'utf8');
+    const source = await readFile(filename, 'utf8');
+    // fd-ui-input reads the primitive directly for its unit. Permit one remapping, never a primitive read.
+    const template = filename === labelStyles ? source.replace(labelUnitGap, '') : source;
     assert.doesNotMatch(template, /(?:\bfd-gap-|--fd-space-)(?:micro|2xs|xxs|xs|sm|md|lg|xl|xxl)\b/);
     for (const [name] of template.matchAll(/\bfd-gap-[\w-]+/g)) {
         assert.ok(gapUtilities.has(name), `${filename} uses an undefined spacing utility: ${name}`);
@@ -81,6 +86,8 @@ for (const { directory, recursive, checkOffsets } of [
     { directory: 'components/shared/dashboard-widget-frame', recursive: true },
     { directory: 'components/shared/dashboard-widget-header', recursive: true },
     { directory: 'components/shared/day-nutrition-summary', recursive: true },
+    { directory: 'components/shared/food-recognition-history', recursive: true, checkOffsets: true },
+    { directory: 'components/shared/image-gallery-editor', recursive: true, checkOffsets: true },
     { directory: 'components/shared/measurement-history', recursive: true },
     { directory: 'components/shared/measurement-history-calendar', recursive: true },
     { directory: 'components/shared/measurement-history-chart', recursive: true },
@@ -108,6 +115,7 @@ for (const { directory, recursive, checkOffsets } of [
     { directory: 'features/products/components/list', recursive: true, checkOffsets: true },
     { directory: 'features/products/components/manage', recursive: true, checkOffsets: true },
     { directory: 'features/products/components/public-product-gallery', recursive: true, checkOffsets: true },
+    { directory: 'features/products/dialogs/product-ai-recognition-dialog', recursive: true, checkOffsets: true },
     { directory: 'features/products/pages/list', recursive: true, checkOffsets: true },
     { directory: 'features/products/pages/manage', recursive: true, checkOffsets: true },
     { directory: 'features/profile/components/account-deletion-offer', recursive: true },
@@ -396,6 +404,39 @@ test('the product dialog can use compact panel padding without leaking it into t
     ];
     await checkSpacingCases(join(components, 'detail/product-detail/product-detail.scss'), [compact], rejected);
     await checkSpacingCases(join(components, 'public-product-gallery/public-product-gallery.scss'), [], [compact, ...rejected]);
+});
+
+test('label recognition reserves unit clearance only in the form and keeps page gaps out of photos and history', async () => {
+    const clearance = '--fd-space-control-affix-padding-x: var(--fd-size-control-xs);';
+    const card = ['inset-inline-end: var(--fd-space-card-tight-gap);', '--fd-actions-gap: var(--fd-space-card-item-gap);'];
+    const rejected = [
+        'inset-block-end: 4px;',
+        'inset-inline-end: var(--fd-space-xxs);',
+        'gap: var(--fd-space-page-card-gap);',
+        '--fd-button-text-padding-x: var(--fd-space-sm);',
+        '--fd-space-control-affix-padding-x: var(--fd-size-control-md);',
+    ];
+    for (const root of [
+        labelDialog,
+        join(app, 'components/shared/image-gallery-editor'),
+        join(app, 'components/shared/food-recognition-history'),
+    ]) {
+        for (const file of await readdir(root, { recursive: true })) {
+            const filename = join(root, file);
+            if (file.endsWith('.scss')) {
+                if (filename === labelStyles) {
+                    await checkSpacingCases(filename, [...card, clearance, labelUnitGap], rejected);
+                } else {
+                    await checkSpacingCases(filename, card, [clearance, ...rejected]);
+                }
+            } else if (file.endsWith('.html') || (file.endsWith('.ts') && !file.endsWith('.spec.ts'))) {
+                if (file.endsWith('.ts')) {
+                    await checkTemplateSpacing(filename);
+                }
+                assert.doesNotMatch(await readFile(filename, 'utf8'), /\bfd-gap-page-card\b|--fd-space-page-card-gap\b/, file);
+            }
+        }
+    }
 });
 
 test('the product list limits page gaps to peer groups and reserves two touch targets in the catalog header', async () => {

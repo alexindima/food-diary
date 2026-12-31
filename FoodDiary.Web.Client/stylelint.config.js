@@ -282,6 +282,8 @@ export default {
         {
             files: [
                 'src/app/components/shared/client-task-list/**/*.scss',
+                'src/app/components/shared/food-recognition-history/**/*.scss',
+                'src/app/components/shared/image-gallery-editor/**/*.scss',
                 'src/app/components/shared/measurement-history/**/*.scss',
                 'src/app/components/shared/measurement-history-{calendar,chart,overview}/**/*.scss',
                 'src/app/features/cycle-tracking/**/*.scss',
@@ -294,6 +296,7 @@ export default {
                 'src/app/features/meal-plans/pages/{builder,detail,list}/**/*.scss',
                 'src/app/features/nutrition-assistant/**/*.scss',
                 'src/app/features/products/components/{detail,public-product-gallery}/**/*.scss',
+                'src/app/features/products/dialogs/product-ai-recognition-dialog/**/*.scss',
                 'src/app/features/products/{pages,components}/{list,manage}/**/*.scss',
                 'src/app/features/recipes/{pages,components}/{list,manage}/**/*.scss',
                 'src/app/features/recipes/components/public-{card,gallery,ingredients,nutrition,steps}/**/*.scss',
@@ -363,6 +366,11 @@ export default {
             // Only the product dialog shell can switch to the compact panel padding.
             files: ['src/app/features/products/components/detail/product-detail/product-detail.scss'],
             rules: cardSpacing(['--fd-space-dialog-padding-sm'], true),
+        },
+        {
+            // Reserve room for the unit suffix in the label review's two-column nutrient fields.
+            files: ['src/app/features/products/dialogs/product-ai-recognition-dialog/product-ai-recognition-dialog.scss'],
+            rules: cardSpacing(['--fd-size-control-xs'], true),
         },
         {
             // Reserve touch targets for the plan menu and the product table actions.

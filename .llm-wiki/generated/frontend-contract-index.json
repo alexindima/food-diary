@@ -3,11 +3,11 @@
   "summary": {
     "components": 763,
     "componentsWithoutDirectSpecs": 306,
-    "inputs": 2631,
+    "inputs": 2632,
     "outputs": 865,
     "apiCalls": 386,
     "templatesWithTranslations": 572,
-    "translationKeys": 3069,
+    "translationKeys": 3071,
     "consumerEdges": 2188,
     "consumedComponents": 543,
     "unconsumedComponents": 219
@@ -23473,6 +23473,11 @@
           "required": false
         },
         {
+          "name": "compactLabel",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "strip",
           "type": "",
           "required": false
@@ -36246,7 +36251,9 @@
       "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-ai-recognition-dialog/product-ai-recognition-actions.html",
       "keys": [
         "PRODUCT_AI_DIALOG.APPLY",
-        "PRODUCT_AI_DIALOG.REFINE"
+        "PRODUCT_AI_DIALOG.APPLY_SHORT",
+        "PRODUCT_AI_DIALOG.REFINE",
+        "PRODUCT_AI_DIALOG.REFINE_SHORT"
       ]
     },
     {
@@ -49152,6 +49159,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-ai-recognition-dialog/product-ai-recognition-actions.html",
       "occurrences": 4,
       "inputsUsed": [
+        "ariaLabel",
         "disabled",
         "disabledReason",
         "fill",
@@ -65331,6 +65339,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-ai-recognition-dialog/product-ai-recognition-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
+        "compactLabel",
         "cover",
         "disabled",
         "photoEditsLocked",

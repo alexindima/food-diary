@@ -323,8 +323,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "89f16907d95d9988d15831b1d4d5f7e5e1c26dea0b9f668a3f1925fb96021ab1",
-          "reviewReason": "Reviewed the Premium overview, plans, examples and support bindings. Their updated Angular component contracts remain under the existing Premium route and feature."
+          "sha256": "ead7288db42725ef428a1751af1f973cd2f3b102a3834b46906f6cee1dc32e88",
+          "reviewReason": "Checked the optional compactLabel gallery input, product label consumer, accessible action bindings and two short translation keys against the regenerated frontend contract. The quality-index changes reflect the gallery input and the dialog viewport dependency. The index definitions, review guidance and risk scoring method still apply."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -332,10 +332,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "Reviewed the Premium overview, plans, examples and support bindings. Their updated Angular component contracts remain under the existing Premium route and feature.",
+      "reason": "Checked the optional compactLabel gallery input, product label consumer, accessible action bindings and two short translation keys against the regenerated frontend contract. The quality-index changes reflect the gallery input and the dialog viewport dependency. The index definitions, review guidance and risk scoring method still apply.",
       "baseRef": "HEAD",
-      "gitHead": "ff8ae12adde82f08504303825f29bb621d65d47d",
-      "reviewedAtUtc": "2026-12-31T12:22:46.1495329Z"
+      "gitHead": "b4eb79895cc33d1c8b4164602fcd7e63befa9cb1",
+      "reviewedAtUtc": "2026-12-31T13:35:01.5894800Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -411,14 +411,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "a0b60b20e8a1d0640b7f665c3d3924ddda404f4650abd8e485d8ee7698a5b1e9",
-          "reviewReason": "The new billing projections, policy tests and Premium templates change file and complexity measurements. The quality index interpretation and verification commands still apply."
+          "sha256": "f0dd918ef40a0dc80d3148b6a0ccef32b0102c357da12182d2c833192a8217ef",
+          "reviewReason": "Checked the optional compactLabel gallery input, product label consumer, accessible action bindings and two short translation keys against the regenerated frontend contract. The quality-index changes reflect the gallery input and the dialog viewport dependency. The index definitions, review guidance and risk scoring method still apply."
         }
       ],
-      "reason": "The new billing projections, policy tests and Premium templates change file and complexity measurements. The quality index interpretation and verification commands still apply.",
+      "reason": "Checked the optional compactLabel gallery input, product label consumer, accessible action bindings and two short translation keys against the regenerated frontend contract. The quality-index changes reflect the gallery input and the dialog viewport dependency. The index definitions, review guidance and risk scoring method still apply.",
       "baseRef": "HEAD",
-      "gitHead": "ff8ae12adde82f08504303825f29bb621d65d47d",
-      "reviewedAtUtc": "2026-12-31T12:22:46.8108708Z"
+      "gitHead": "b4eb79895cc33d1c8b4164602fcd7e63befa9cb1",
+      "reviewedAtUtc": "2026-12-31T13:35:02.7047733Z"
     },
     {
       "pageId": "system.repository-catalog",

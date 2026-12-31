@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3709,
+    "typescriptFiles": 3710,
     "symbols": 1201,
     "routes": 124,
     "features": 48,
-    "specs": 1147,
+    "specs": 1148,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
@@ -7481,7 +7481,7 @@
       "role": "Component",
       "selector": "fd-product-ai-recognition-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-ai-recognition-dialog/product-ai-recognition-dialog.ts",
-      "line": 68
+      "line": 69
     },
     {
       "name": "ProductAiRecognitionResultComponent",
@@ -11149,8 +11149,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 6098,
-      "russianProperties": 6098,
+      "englishProperties": 6100,
+      "russianProperties": 6100,
       "countsMatch": true
     },
     {
