@@ -9,6 +9,11 @@ import { ruleName } from '../../../stylelint-rules/design-token-values.js';
 
 const app = resolve(import.meta.dirname, '../../../src/app');
 const inputBar = join(app, 'components/shared/ai-input-bar');
+const mealResultDirectories = [
+    'components/shared/ai-input-bar/ai-photo-result',
+    'components/shared/meal-details-fields',
+    'components/shared/meal-satiety-fields',
+];
 const setupCard = join(app, 'features/dashboard/components/dashboard-setup-card/dashboard-setup-card');
 const profile = join(app, 'features/profile/pages/user-manage-sections');
 const labelDialog = join(app, 'features/products/dialogs/product-ai-recognition-dialog');
@@ -82,6 +87,7 @@ for (const file of ['ai-input-bar', 'ai-input-action-bar']) {
 }
 
 for (const { directory, recursive, checkOffsets } of [
+    ...mealResultDirectories.map(directory => ({ directory, recursive: true, checkOffsets: true })),
     { directory: 'components/shared/client-task-list', recursive: true, checkOffsets: true },
     { directory: 'components/shared/dashboard-widget-frame', recursive: true },
     { directory: 'components/shared/dashboard-widget-header', recursive: true },
@@ -225,6 +231,40 @@ for (const feature of [
         }
     });
 }
+
+test('food recognition and meal details use shared card spacing without profile or stat tile spacing', async () => {
+    const allowed = [
+        'inset-inline-end: var(--fd-space-card-inline-gap);',
+        'padding: var(--fd-space-card-inset-y) var(--fd-space-card-inset-x);',
+        '--fd-emoji-picker-option-padding: var(--fd-space-card-tight-gap);',
+        'min-height: var(--fd-size-control-touch);',
+        'top: calc(100% - var(--fd-space-card-item-gap));',
+    ];
+    const rejected = [
+        'inset-block-start: 8px;',
+        'padding: var(--fd-space-stat-tile-padding);',
+        'gap: var(--fd-space-page-card-gap);',
+        'row-gap: var(--meal-details-gap);',
+        '--fd-actions-gap: var(--fd-space-sm);',
+        '--fd-emoji-picker-option-padding: var(--fd-space-xs);',
+    ];
+    for (const directory of mealResultDirectories) {
+        const root = join(app, directory);
+        for (const file of await readdir(root, { recursive: true })) {
+            if (!/\.(?:scss|html|ts)$/.test(file) || file.endsWith('.spec.ts')) {
+                continue;
+            }
+            const filename = join(root, file);
+            if (file.endsWith('.scss')) {
+                await checkSpacingCases(filename, allowed, rejected);
+            }
+            const source = await readFile(filename, 'utf8');
+            assert.doesNotMatch(source, /(?:\bfd-gap-|--fd-space-)(?!card-)/, file);
+            // Profile spacing shares the card prefix, but belongs only to profile layouts.
+            assert.doesNotMatch(source, /(?:\bfd-gap-|--fd-space-)card-profile\b/, file);
+        }
+    }
+});
 
 test('dietologist page gutters stay outside nested cards, the bulk review and shared client tasks', async () => {
     const root = join(app, 'features/dietologist');
@@ -1109,7 +1149,8 @@ test('card spacing is defined once without widget-specific theme aliases', async
 });
 
 test('unrelated components retain the standard spacing rule', async () => {
-    const warnings = await lintSpacing(join(inputBar, 'ai-photo-result/ai-photo-result.scss'), 'gap: var(--fd-space-sm);\npadding: 8px;');
+    const filename = join(app, 'components/shared/ai-consent-dialog/ai-consent-dialog.scss');
+    const warnings = await lintSpacing(filename, 'gap: var(--fd-space-sm);\npadding: 8px;');
     assert.deepEqual(
         warnings.map(warning => warning.line),
         [3],

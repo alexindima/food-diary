@@ -9,28 +9,18 @@
                 [alt]="'AI_INPUT_BAR.PHOTO_PREVIEW_ALT' | translate"
                 (load)="onImageLoaded($event)"
             />
-            @if (annotations().length > 0) {
-                <button class="ai-photo-result__annotation-toggle" type="button" (click)="annotationsToggled.emit()">
-                    {{
-                        (annotationsVisible()
-                            ? 'MEAL_MANAGE.PHOTO_AI_DIALOG.HIDE_ANNOTATIONS'
-                            : 'MEAL_MANAGE.PHOTO_AI_DIALOG.SHOW_ANNOTATIONS'
-                        ) | translate
-                    }}
-                </button>
-                @if (annotationsVisible()) {
-                    <fd-ai-photo-annotations
-                        [imageAspectRatio]="imageAspectRatio()"
-                        [annotations]="annotations()"
-                        [mobileAnnotations]="mobileAnnotations()"
-                        [activeAnnotationId]="activeAnnotationId()"
-                        (annotationSelected)="annotationSelected.emit($event)"
-                        (outsideCardSpaceChanged)="outsideCardSpaceChanged.emit($event)"
-                    />
-                }
+            @if (annotations().length > 0 && annotationsVisible()) {
+                <fd-ai-photo-annotations
+                    [imageAspectRatio]="imageAspectRatio()"
+                    [annotations]="annotations()"
+                    [mobileAnnotations]="mobileAnnotations()"
+                    [activeAnnotationId]="activeAnnotationId()"
+                    (annotationSelected)="annotationSelected.emit($event)"
+                    (outsideCardSpaceChanged)="outsideCardSpaceChanged.emit($event)"
+                />
             }
         } @else {
-            <div class="ai-photo-result__text-preview fd-stack fd-gap-xs">
+            <div class="ai-photo-result__text-preview fd-stack fd-gap-card-inline">
                 <div class="ai-photo-result__text-preview-label fd-ui-overline">{{ sourceTextLabelKey() | translate }}</div>
                 <div class="ai-photo-result__text-preview-value fd-ui-body">{{ sourceText() }}</div>
             </div>

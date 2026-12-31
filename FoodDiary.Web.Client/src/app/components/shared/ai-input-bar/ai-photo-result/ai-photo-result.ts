@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiHintDirective } from 'fd-ui-kit';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
@@ -16,6 +15,7 @@ import { AiPhotoEditListComponent } from './ai-photo-edit-list/ai-photo-edit-lis
 import { AiPhotoPreviewComponent } from './ai-photo-preview/ai-photo-preview';
 import { AiPhotoProductsHeaderComponent } from './ai-photo-products-header';
 import { AiPhotoResultActionsComponent } from './ai-photo-result-actions/ai-photo-result-actions';
+import { AiPhotoResultHeaderComponent } from './ai-photo-result-header';
 import { fitAiPhotoAnnotationLayout, optimizeAiPhotoAnnotationLayout } from './ai-photo-result-lib/ai-photo-annotation-layout';
 import type {
     AiDetailsToggleView,
@@ -50,8 +50,7 @@ type AiPhotoResultDialogState = {
     imports: [
         TranslatePipe,
         AiPhotoProductsHeaderComponent,
-        FdUiHintDirective,
-        FdUiButtonComponent,
+        AiPhotoResultHeaderComponent,
         AiPhotoPreviewComponent,
         AiPhotoResultActionsComponent,
         AiPhotoEditListComponent,
@@ -108,6 +107,9 @@ export class AiPhotoResultComponent {
     );
     protected readonly editor = new AiPhotoEditor();
     protected readonly isDetailsExpanded = signal(false);
+    protected readonly detailsOpen = computed(
+        () => Boolean(this.resolvedImageUrl()) && this.resolvedShowDetails() && this.isDetailsExpanded() && !this.editor.isEditing(),
+    );
     protected readonly isPortraitImage = signal(false);
     protected readonly hasOutsideCardSpace = signal(false);
     private readonly useOutsideCardLayout = computed(() => this.isPortraitImage() && this.hasOutsideCardSpace());

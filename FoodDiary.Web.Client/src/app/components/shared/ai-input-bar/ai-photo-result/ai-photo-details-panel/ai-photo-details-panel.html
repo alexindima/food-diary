@@ -1,53 +1,55 @@
 @if (isVisible()) {
-    <div class="ai-photo-result__actions fd-ui-actions fd-ui-actions--split">
-        @if (showDetails()) {
+    <div class="ai-photo-result__footer">
+        <div class="ai-photo-result__actions fd-ui-actions fd-ui-actions--between">
+            @if (showDetails()) {
+                <fd-ui-button
+                    class="ai-photo-result__details-toggle"
+                    variant="secondary"
+                    fill="text"
+                    [disabled]="toggleDisabled()"
+                    [disabledReason]="toggleDisabled() ? ('DISABLED_HINTS.SELECT_RECOGNITION' | translate) : null"
+                    (click)="detailsToggle.emit()"
+                >
+                    <span>{{ toggleView().labelKey | translate }}</span>
+                    <fd-ui-icon [name]="toggleView().icon" />
+                </fd-ui-button>
+            } @else {
+                <span></span>
+            }
             <fd-ui-button
-                class="ai-photo-result__details-toggle"
-                variant="secondary"
-                fill="text"
-                [disabled]="toggleDisabled()"
-                [disabledReason]="toggleDisabled() ? ('DISABLED_HINTS.SELECT_RECOGNITION' | translate) : null"
-                (click)="detailsToggle.emit()"
+                class="ai-photo-result__submit-action"
+                size="sm"
+                variant="primary"
+                [disabled]="submitDisabled()"
+                [disabledReason]="submitDisabled() ? ('DISABLED_HINTS.SELECT_RECOGNITION' | translate) : null"
+                (click)="mealSubmit.emit()"
             >
-                <span>{{ toggleView().labelKey | translate }}</span>
-                <fd-ui-icon [name]="toggleView().icon" />
+                {{ submitLabelKey() | translate }}
             </fd-ui-button>
-        } @else {
-            <span></span>
-        }
-        <fd-ui-button
-            class="ai-photo-result__submit-action"
-            size="sm"
-            variant="primary"
-            [disabled]="submitDisabled()"
-            [disabledReason]="submitDisabled() ? ('DISABLED_HINTS.SELECT_RECOGNITION' | translate) : null"
-            (click)="mealSubmit.emit()"
-        >
-            {{ submitLabelKey() | translate }}
-        </fd-ui-button>
-    </div>
+        </div>
 
-    <div
-        class="ai-photo-result__details"
-        [class.ai-photo-result__details--expanded]="showDetails() && isExpanded()"
-        [attr.inert]="showDetails() && isExpanded() ? null : ''"
-        [attr.aria-hidden]="showDetails() && isExpanded() ? null : 'true'"
-    >
-        <fd-meal-details-fields
-            class="ai-photo-result__details-inner"
-            density="regular"
-            satietyLayout="columns"
-            [date]="date()"
-            [time]="time()"
-            [comment]="comment()"
-            [preMealSatietyLevel]="preMealSatietyLevel()"
-            [postMealSatietyLevel]="postMealSatietyLevel()"
-            [surface]="false"
-            (dateChange)="date.set($event)"
-            (timeChange)="time.set($event)"
-            (commentChange)="comment.set($event)"
-            (preMealSatietyLevelChange)="preMealSatietyLevel.set($event)"
-            (postMealSatietyLevelChange)="postMealSatietyLevel.set($event)"
-        />
+        <div
+            class="ai-photo-result__details"
+            [class.ai-photo-result__details--expanded]="showDetails() && isExpanded()"
+            [attr.inert]="showDetails() && isExpanded() ? null : ''"
+            [attr.aria-hidden]="showDetails() && isExpanded() ? null : 'true'"
+        >
+            <fd-meal-details-fields
+                class="ai-photo-result__details-inner"
+                density="regular"
+                satietyLayout="columns"
+                [date]="date()"
+                [time]="time()"
+                [comment]="comment()"
+                [preMealSatietyLevel]="preMealSatietyLevel()"
+                [postMealSatietyLevel]="postMealSatietyLevel()"
+                [surface]="false"
+                (dateChange)="date.set($event)"
+                (timeChange)="time.set($event)"
+                (commentChange)="comment.set($event)"
+                (preMealSatietyLevelChange)="preMealSatietyLevel.set($event)"
+                (postMealSatietyLevelChange)="postMealSatietyLevel.set($event)"
+            />
+        </div>
     </div>
 }

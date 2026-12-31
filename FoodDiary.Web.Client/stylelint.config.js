@@ -281,9 +281,11 @@ export default {
         },
         {
             files: [
+                'src/app/components/shared/ai-input-bar/ai-photo-result/**/*.scss',
                 'src/app/components/shared/client-task-list/**/*.scss',
                 'src/app/components/shared/food-recognition-history/**/*.scss',
                 'src/app/components/shared/image-gallery-editor/**/*.scss',
+                'src/app/components/shared/meal-{details,satiety}-fields/**/*.scss',
                 'src/app/components/shared/measurement-history/**/*.scss',
                 'src/app/components/shared/measurement-history-{calendar,chart,overview}/**/*.scss',
                 'src/app/features/cycle-tracking/**/*.scss',

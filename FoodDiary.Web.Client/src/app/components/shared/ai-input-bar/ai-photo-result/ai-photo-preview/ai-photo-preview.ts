@@ -27,7 +27,6 @@ export class AiPhotoPreviewComponent {
     public readonly mobileAnnotations = input<readonly AiPhotoAnnotation[]>([]);
     public readonly annotationsVisible = input(true);
     public readonly activeAnnotationId = input<string | null>(null);
-    public readonly annotationsToggled = output();
     public readonly annotationSelected = output<string>();
     public readonly imageOrientationChanged = output<boolean>();
     public readonly outsideCardSpaceChanged = output<boolean>();

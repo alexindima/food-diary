@@ -170,6 +170,18 @@ describe('AiPhotoResultComponent view models', () => {
         expect(element.querySelector('.ai-photo-result__submit-action')).not.toBeNull();
     });
 
+    it('keeps the submitted description above the products without photo controls', async () => {
+        const { fixture } = await setupAiPhotoResultAsync();
+        fixture.componentRef.setInput('sourceText', 'One egg and a slice of bread');
+        fixture.detectChanges();
+
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelectorAll('h2')).toHaveLength(1);
+        expect(host.querySelector('.ai-photo-result__text-preview-value')?.textContent).toContain('One egg and a slice of bread');
+        expect(host.querySelector('.ai-photo-result__annotation-toggle')).toBeNull();
+        expect(host.querySelector('.ai-photo-result__products--text')).toBeInstanceOf(HTMLElement);
+    });
+
     it('builds localized result rows with calories', async () => {
         const { component, fixture, translateService } = await setupAiPhotoResultAsync();
         vi.spyOn(translateService, 'instant').mockImplementation((key: string) => {
@@ -537,7 +549,9 @@ describe('Rendered photo annotations', () => {
         fixture.componentRef.setInput('nutrition', { ...NUTRITION, items: [...NUTRITION.items, { ...NUTRITION.items[0], name: 'pear' }] });
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
-        const toggle = photoButton(host, '.ai-photo-result__annotation-toggle');
+        const toggle = photoButton(host, '.ai-photo-result__header .ai-photo-result__annotation-toggle');
+        expect(host.querySelectorAll('h2')).toHaveLength(1);
+        expect(host.querySelector('.ai-photo-result__media .ai-photo-result__annotation-toggle')).toBeNull();
         photoButton(host, '.ai-photo-result__table-row:nth-child(2)').click();
         fixture.detectChanges();
         expect(host.querySelector('.ai-photo-result__table-row--active')?.textContent).toContain('Pear');

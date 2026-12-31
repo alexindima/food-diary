@@ -1,23 +1,27 @@
-@use 'variables' as variables;
-
 :host {
     display: block;
     min-width: 0;
 }
 
 .meal-details-fields {
+    container-type: inline-size;
     min-width: 0;
 }
 
 .meal-details-fields--surface {
-    padding: var(--fd-space-xs);
+    padding: var(--fd-space-card-item-gap);
     border-radius: var(--fd-radius-card);
     background: var(--fd-bg-surface-raised-blend);
     border: var(--fd-border-subtle);
 }
 
 .meal-details-fields__date-time {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+
+    @container (width < 300px) {
+        grid-template-columns: 1fr;
+        gap: var(--fd-space-card-section-gap);
+    }
 }
 
 .meal-details-fields__field {
@@ -36,27 +40,31 @@
     border-radius: var(--fd-radius-card);
     background: var(--fd-bg-surface-raised);
     color: var(--fd-color-text);
-    outline: none;
     font-family: inherit;
     font-size: inherit;
     font-weight: inherit;
     line-height: inherit;
     resize: vertical;
     min-height: calc(var(--fd-size-control-touch) * 1.4);
-    padding: var(--fd-space-xs);
-}
+    padding: var(--fd-space-card-item-gap);
 
-.meal-details-fields--regular {
-    .meal-details-fields__textarea {
-        border: var(--fd-border-muted);
-        border-radius: var(--fd-radius-lg);
-        min-height: 88px;
-        padding: var(--fd-space-sm);
+    &:focus-visible {
+        outline: var(--fd-outline-focus);
+        outline-offset: var(--fd-outline-offset);
     }
 }
 
-@media #{variables.$media-phablet} {
-    .meal-details-fields__date-time {
-        grid-template-columns: 1fr;
+.meal-details-fields--regular {
+    container-name: regular-meal-details;
+
+    // Floating picker labels extend above the control inside the collapsible panel.
+    padding-block: var(--fd-space-card-item-gap) var(--fd-space-card-inline-gap);
+    gap: var(--fd-space-card-item-gap);
+
+    .meal-details-fields__textarea {
+        border: var(--fd-border-muted);
+        border-radius: var(--fd-radius-lg);
+        min-height: var(--fd-size-control-xl);
+        height: var(--fd-size-control-xxl);
     }
 }

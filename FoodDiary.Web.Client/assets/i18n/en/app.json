@@ -1615,6 +1615,7 @@
             "ERROR_QUOTA": "Monthly AI limit reached. Try again later or upgrade your plan.",
             "ERROR_GENERIC": "Failed to analyze the photo. Please try again.",
             "RESULTS_TITLE": "Recognition results",
+            "SHORT_TITLE": "Recognition",
             "NAME_LABEL": "Name",
             "ROW_INVALID": "Item {{ row }}: enter a name, a unit and a finite amount greater than zero, or remove the item.",
             "AMOUNT_LABEL": "Amount",

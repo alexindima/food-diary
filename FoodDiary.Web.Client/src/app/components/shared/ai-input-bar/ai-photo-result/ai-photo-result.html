@@ -1,28 +1,21 @@
 <div
-    class="ai-photo-result fd-stack fd-gap-sm"
+    class="ai-photo-result fd-stack"
     [class.ai-photo-result--modal]="resolvedImageUrl()"
-    [class.ai-photo-result--details-expanded]="resolvedImageUrl() && isDetailsExpanded()"
+    [class.ai-photo-result--details-expanded]="detailsOpen()"
     [attr.role]="resolvedImageUrl() ? 'dialog' : null"
     [attr.aria-modal]="resolvedImageUrl() ? 'true' : null"
     [attr.aria-label]="resolvedImageUrl() ? (titleKey() | translate) : null"
 >
-    <div class="ai-photo-result__header fd-row fd-justify-between">
-        <span class="fd-ui-card-title">{{ titleKey() | translate }}</span>
-        <fd-ui-button
-            class="ai-photo-result__dismiss"
-            variant="secondary"
-            fill="text"
-            icon="close"
-            [fdUiHint]="'COMMON.CANCEL' | translate"
-            [ariaLabel]="'COMMON.CANCEL' | translate"
-            (click)="dismissed.emit()"
-        />
-    </div>
+    <fd-ai-photo-result-header
+        [titleKey]="titleKey()"
+        [photo]="!!resolvedImageUrl()"
+        [hasAnnotations]="annotations().length > 0"
+        [annotationsVisible]="annotationsVisible()"
+        (annotationsToggled)="toggleAnnotations()"
+        (dismissed)="dismissed.emit()"
+    />
 
-    <div
-        class="ai-photo-result__workspace"
-        [class.ai-photo-result__workspace--with-products]="resolvedImageUrl() || resolvedResults().length > 0"
-    >
+    <div class="ai-photo-result__workspace" [class.ai-photo-result__workspace--with-products]="resolvedImageUrl()">
         <section class="ai-photo-result__media" [attr.aria-label]="'MEAL_MANAGE.PHOTO_AI_DIALOG.PHOTO_STAGE' | translate">
             <fd-ai-photo-preview
                 [imageUrl]="resolvedImageUrl()"
@@ -35,7 +28,6 @@
                 [mobileAnnotations]="mobileAnnotations()"
                 [annotationsVisible]="annotationsVisible()"
                 [activeAnnotationId]="activeAnnotationId()"
-                (annotationsToggled)="toggleAnnotations()"
                 (annotationSelected)="selectAnnotation($event)"
                 (imageOrientationChanged)="isPortraitImage.set($event)"
                 (outsideCardSpaceChanged)="hasOutsideCardSpace.set($event)"
@@ -43,7 +35,11 @@
         </section>
 
         @if (showProducts()) {
-            <section class="ai-photo-result__products" [attr.aria-label]="'MEAL_MANAGE.PHOTO_AI_DIALOG.PRODUCTS_PANEL' | translate">
+            <section
+                class="ai-photo-result__products"
+                [class.ai-photo-result__products--text]="!resolvedImageUrl()"
+                [attr.aria-label]="'MEAL_MANAGE.PHOTO_AI_DIALOG.PRODUCTS_PANEL' | translate"
+            >
                 <fd-ai-photo-products-header
                     [count]="resolvedResults().length"
                     [analyzing]="resolvedIsAnalyzing()"
@@ -52,7 +48,7 @@
                 />
 
                 @if (resolvedResults().length > 0) {
-                    <div class="ai-photo-result__products-content fd-stack fd-gap-sm">
+                    <div class="ai-photo-result__products-content fd-stack fd-gap-card-inline">
                         <fd-ai-photo-result-actions
                             [isAnalyzing]="resolvedIsAnalyzing()"
                             [isEditing]="editor.isEditing()"

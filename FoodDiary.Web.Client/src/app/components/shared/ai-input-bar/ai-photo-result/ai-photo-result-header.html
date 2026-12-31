@@ -1,0 +1,25 @@
+<div class="ai-photo-result__header fd-row fd-gap-card-inline" [class.ai-photo-result__header--photo]="photo()">
+    <h2 class="ai-photo-result__title fd-ui-card-title">
+        <span class="ai-photo-result__full-title">{{ titleKey() | translate }}</span>
+        @if (photo()) {
+            <span class="ai-photo-result__short-title">{{ 'MEAL_MANAGE.PHOTO_AI_DIALOG.SHORT_TITLE' | translate }}</span>
+        }
+    </h2>
+    @if (photo() && hasAnnotations()) {
+        <button class="ai-photo-result__annotation-toggle" type="button" (click)="annotationsToggled.emit()">
+            {{
+                (annotationsVisible() ? 'MEAL_MANAGE.PHOTO_AI_DIALOG.HIDE_ANNOTATIONS' : 'MEAL_MANAGE.PHOTO_AI_DIALOG.SHOW_ANNOTATIONS')
+                    | translate
+            }}
+        </button>
+    }
+    <fd-ui-button
+        class="ai-photo-result__dismiss"
+        variant="secondary"
+        fill="text"
+        icon="close"
+        [fdUiHint]="'COMMON.CANCEL' | translate"
+        [ariaLabel]="'COMMON.CANCEL' | translate"
+        (click)="dismissed.emit()"
+    />
+</div>

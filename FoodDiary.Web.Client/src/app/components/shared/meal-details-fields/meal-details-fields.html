@@ -1,10 +1,10 @@
 <div
-    class="meal-details-fields fd-grid fd-gap-sm"
+    class="meal-details-fields fd-grid fd-gap-card-section"
     [class.meal-details-fields--surface]="surface()"
     [class.meal-details-fields--regular]="density() === 'regular'"
 >
     @if (showDateTime()) {
-        <div class="meal-details-fields__date-time fd-grid fd-gap-xs">
+        <div class="meal-details-fields__date-time fd-grid fd-gap-card-item">
             <fd-ui-date-input
                 [size]="density() === 'compact' ? 'md' : 'lg'"
                 [label]="'MEAL_DETAILS.DATE' | translate"
@@ -20,7 +20,7 @@
             />
         </div>
     }
-    <div class="meal-details-fields__field fd-grid fd-gap-xxs">
+    <div class="meal-details-fields__field fd-grid fd-gap-card-inline">
         <label class="meal-details-fields__label fd-ui-field-label fd-ui-field-label--floating" [attr.for]="commentId()">
             {{ 'MEAL_DETAILS.COMMENT' | translate }}
         </label>
@@ -39,7 +39,7 @@
     </div>
 
     <fd-meal-satiety-fields
-        [layout]="satietyLayout() === 'columns' ? 'columns' : 'stacked'"
+        [layout]="satietyLayout()"
         [preMealSatietyLevel]="preMealSatietyLevel()"
         [postMealSatietyLevel]="postMealSatietyLevel()"
         (preMealSatietyLevelChange)="onPreMealSatietyLevelChange($event)"

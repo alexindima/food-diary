@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3718,
-    "symbols": 1204,
+    "typescriptFiles": 3721,
+    "symbols": 1205,
     "routes": 124,
     "features": 48,
-    "specs": 1153,
+    "specs": 1155,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 752,
+      "Component": 753,
       "Directive": 25,
       "Facade": 115,
       "Other": 55,
@@ -4082,6 +4082,13 @@
       "line": 17
     },
     {
+      "name": "AiPhotoResultHeaderComponent",
+      "role": "Component",
+      "selector": "fd-ai-photo-result-header",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result-header.ts",
+      "line": 13
+    },
+    {
       "name": "AiPhotoResultRowsComponent",
       "role": "Component",
       "selector": "fd-ai-photo-result-rows",
@@ -4093,7 +4100,7 @@
       "role": "Component",
       "selector": "fd-ai-photo-result",
       "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.ts",
-      "line": 65
+      "line": 64
     },
     {
       "name": "PhotoUploadDialogComponent",
@@ -11177,8 +11184,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 6124,
-      "russianProperties": 6124,
+      "englishProperties": 6125,
+      "russianProperties": 6125,
       "countsMatch": true
     },
     {

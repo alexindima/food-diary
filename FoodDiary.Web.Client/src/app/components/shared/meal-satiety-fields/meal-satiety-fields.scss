@@ -17,7 +17,7 @@
 
 .meal-satiety-fields--compact-columns {
     grid-template-columns: repeat(2, minmax(0, max-content));
-    column-gap: var(--fd-space-xl);
+    column-gap: var(--fd-space-card-axis-clearance);
     max-width: max-content;
 }
 
@@ -37,12 +37,34 @@
 .meal-satiety-fields--compact-columns fd-ui-emoji-picker {
     --fd-emoji-picker-option-width: 52px;
     --fd-emoji-picker-option-height: 52px;
-    --fd-emoji-picker-option-padding: var(--fd-space-xs);
+    --fd-emoji-picker-option-padding: var(--fd-space-card-item-gap);
 }
 
 @media #{variables.$media-phablet} {
     .meal-satiety-fields--columns,
     .meal-satiety-fields--compact-columns {
         grid-template-columns: 1fr;
+    }
+}
+
+// The regular details panel can be narrower than the page that contains it.
+@container regular-meal-details (width > 0) {
+    .meal-satiety-fields--columns {
+        grid-template-columns: 1fr;
+        gap: var(--fd-space-card-item-gap);
+    }
+
+    .meal-satiety-fields__field {
+        gap: var(--fd-space-card-tight-gap);
+    }
+
+    .meal-satiety-fields__heading {
+        gap: var(--fd-space-card-inline-gap);
+    }
+}
+
+@container regular-meal-details (width >= 560px) {
+    .meal-satiety-fields--columns {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }

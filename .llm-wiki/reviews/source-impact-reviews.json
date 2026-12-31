@@ -323,8 +323,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "dbc0a9625a0d682bd9cc1279da6ec14ceaf924c8de4c3aae02bcea8f89805028",
-          "reviewReason": "Verified the optional compact gallery input and the own recipe detail binding. Public recipes retain thumbnails. Tests cover opening both modes, changing photos, and the single image case."
+          "sha256": "77458650fcfe645a34c1072454313925c420a04cf22d64b9a8d4e94cee9b18ed",
+          "reviewReason": "The recognition heading now owns the label toggle, short translated title and dismiss outputs. The result still receives the same food and meal details inputs. The index continues to map the selectors, translations and their consumers using the documented commands."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -332,10 +332,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "Verified the optional compact gallery input and the own recipe detail binding. Public recipes retain thumbnails. Tests cover opening both modes, changing photos, and the single image case.",
+      "reason": "The recognition heading now owns the label toggle, short translated title and dismiss outputs. The result still receives the same food and meal details inputs. The index continues to map the selectors, translations and their consumers using the documented commands.",
       "baseRef": "HEAD",
-      "gitHead": "72ab26d4de5d8ffcb1b154dbd789587ed8e3eec0",
-      "reviewedAtUtc": "2026-12-31T14:14:12.3543100Z"
+      "gitHead": "ed3f9067bdba0e470669e17425108f498ad0d98e",
+      "reviewedAtUtc": "2026-12-31T14:57:01.6208051Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -411,14 +411,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "1c636af9077c970c3f12dc1d1e81601f7746ad45823b2756eccd2d7e44a946a1",
-          "reviewReason": "Checked the gallery component size change from 37 to 41 nonblank lines. Its decision count is unchanged and focused component and browser tests cover the additional compact counter."
+          "sha256": "79f1699e59b0a16df7c9c442d56593c68f1a83b2379d0d3e5d23917c04a89735",
+          "reviewReason": "The new recognition header and the reduced preview update the component inventory and structural scores. The ranking formula, file exclusions and lookup instructions are unchanged."
         }
       ],
-      "reason": "Checked the gallery component size change from 37 to 41 nonblank lines. Its decision count is unchanged and focused component and browser tests cover the additional compact counter.",
+      "reason": "The new recognition header and the reduced preview update the component inventory and structural scores. The ranking formula, file exclusions and lookup instructions are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "72ab26d4de5d8ffcb1b154dbd789587ed8e3eec0",
-      "reviewedAtUtc": "2026-12-31T14:14:13.6326729Z"
+      "gitHead": "ed3f9067bdba0e470669e17425108f498ad0d98e",
+      "reviewedAtUtc": "2026-12-31T14:57:02.1857405Z"
     },
     {
       "pageId": "system.repository-catalog",

@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 764,
+    "components": 765,
     "componentsWithoutDirectSpecs": 305,
-    "inputs": 2640,
-    "outputs": 865,
+    "inputs": 2644,
+    "outputs": 866,
     "apiCalls": 387,
-    "templatesWithTranslations": 573,
-    "translationKeys": 3069,
-    "consumerEdges": 2190,
-    "consumedComponents": 544,
+    "templatesWithTranslations": 574,
+    "translationKeys": 3070,
+    "consumerEdges": 2191,
+    "consumedComponents": 545,
     "unconsumedComponents": 219
   },
   "components": [
@@ -22188,10 +22188,6 @@
       ],
       "outputs": [
         {
-          "name": "annotationsToggled",
-          "type": ""
-        },
-        {
           "name": "annotationSelected",
           "type": "string"
         },
@@ -22392,6 +22388,49 @@
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.spec.ts"
+    },
+    {
+      "class": "AiPhotoResultHeaderComponent",
+      "selector": "fd-ai-photo-result-header",
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result-header.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result-header.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result-header.scss"
+      ],
+      "inputs": [
+        {
+          "name": "titleKey",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "photo",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "hasAnnotations",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "annotationsVisible",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "annotationsToggled",
+          "type": ""
+        },
+        {
+          "name": "dismissed",
+          "type": ""
+        }
+      ],
+      "specPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result-header.spec.ts"
     },
     {
       "class": "AiPhotoResultRowsComponent",
@@ -38000,7 +38039,6 @@
       "keys": [
         "GENERAL.UNITS.KCAL",
         "MEAL_MANAGE.PHOTO_AI_DIALOG.PRODUCT_COUNT",
-        "MEAL_MANAGE.PHOTO_AI_DIALOG.RESULTS_TITLE",
         "MEAL_MANAGE.PHOTO_AI_DIALOG.STATUS_ANALYZING"
       ]
     },
@@ -38014,6 +38052,14 @@
     },
     {
       "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result-header.html",
+      "keys": [
+        "COMMON.CANCEL",
+        "MEAL_MANAGE.PHOTO_AI_DIALOG.SHORT_TITLE"
+      ]
+    },
+    {
+      "feature": "shared",
       "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result-rows/ai-photo-result-rows.html",
       "keys": [
         "GENERAL.UNITS.KCAL"
@@ -38023,7 +38069,6 @@
       "feature": "shared",
       "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.html",
       "keys": [
-        "COMMON.CANCEL",
         "MEAL_MANAGE.PHOTO_AI_DIALOG.PHOTO_STAGE",
         "MEAL_MANAGE.PHOTO_AI_DIALOG.PRODUCTS_PANEL"
       ]
@@ -40631,7 +40676,6 @@
       ],
       "outputsHandled": [
         "annotationSelected",
-        "annotationsToggled",
         "imageOrientationChanged",
         "outsideCardSpaceChanged"
       ]
@@ -40698,6 +40742,20 @@
         "editApplied",
         "reanalyzeRequested"
       ]
+    },
+    {
+      "component": "AiPhotoResultHeaderComponent",
+      "selector": "fd-ai-photo-result-header",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result-header.ts",
+      "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "hasAnnotations",
+        "photo",
+        "titleKey"
+      ],
+      "outputsHandled": []
     },
     {
       "component": "AiPhotoResultRowsComponent",
@@ -45486,7 +45544,7 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "shared",
-      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result-header.html",
       "occurrences": 1,
       "inputsUsed": [
         "ariaLabel",
