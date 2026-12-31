@@ -68,6 +68,38 @@ function collectSections(document, prefix = '', depth = 0, sections = []) {
   return sections;
 }
 
+// Both standalone readers use ORDER BY ordinal and never expose these keys.
+// A new edge near the start of a large array must not dirty every later WAL
+// page. Retain matching payloads in order and distribute edits in the gaps.
+function sectionOrdinals(payloads, previous) {
+  if (payloads.length < 256) return payloads.map((_, i) => i);
+  const stride = 65536;
+  const positions = new Map();
+  // Pop earlier occurrences first, including identical consumer edges.
+  if (previous) {
+    for (const [key, row] of [...previous].reverse()) {
+      if (!Number.isSafeInteger(key) || key < 0 || key > Number.MAX_SAFE_INTEGER - payloads.length * stride) continue;
+      if (!positions.has(row.payload_json)) positions.set(row.payload_json, []);
+      positions.get(row.payload_json).push(key);
+    }
+  }
+  const result = [];
+  let left = -1;
+  for (const [i, payload] of payloads.entries()) {
+    const right = positions.get(payload)?.pop();
+    const width = i + 1 - result.length;
+    // Dense legacy keys, reordered rows or a full gap can move forward
+    // until the next usable key. A new section has no fixed positions.
+    if (right === undefined || right - left < width) continue;
+    const step = Math.floor((right - left) / width);
+    for (let j = 1; j < width; j++) result.push(left + step * j);
+    result.push(right);
+    left = right;
+  }
+  while (result.length < payloads.length) result.push(left += stride);
+  return result;
+}
+
 export function refreshStandaloneIndexes(database, root, indexes = [...sources.keys(), 'modules'], capturedSources = new Map()) {
   database.exec(`
     CREATE TABLE IF NOT EXISTS standalone_indexes(
@@ -94,6 +126,7 @@ export function refreshStandaloneIndexes(database, root, indexes = [...sources.k
     ON CONFLICT(index_name,section_name) DO UPDATE SET ordinal=excluded.ordinal,query_only=excluded.query_only`);
   const insertRecord = database.prepare(`INSERT INTO standalone_index_records VALUES (?, ?, ?, ?, ?)
     ON CONFLICT(index_name,section_name,ordinal) DO UPDATE SET search_text=excluded.search_text,payload_json=excluded.payload_json`);
+  const removeRecord = database.prepare('DELETE FROM standalone_index_records WHERE index_name=? AND section_name=? AND ordinal=?');
   let refreshed = 0;
   for (const index of indexes) {
     const source = capturedSources.has(index) ? capturedSources.get(index) : readSource(root, index);
@@ -109,7 +142,8 @@ export function refreshStandaloneIndexes(database, root, indexes = [...sources.k
     const previousSections = new Map(database.prepare('SELECT section_name,ordinal,query_only FROM standalone_index_sections WHERE index_name=?').all(index)
       .map(section => [section.section_name, section]));
     const previousRecords = new Map();
-    for (const record of database.prepare('SELECT section_name,ordinal,search_text,payload_json FROM standalone_index_records WHERE index_name=?').all(index)) {
+    for (const record of database.prepare(`SELECT section_name,ordinal,search_text,payload_json FROM standalone_index_records
+      WHERE index_name=? ORDER BY section_name,ordinal`).all(index)) {
       if (!previousRecords.has(record.section_name)) previousRecords.set(record.section_name, new Map());
       previousRecords.get(record.section_name).set(record.ordinal, record);
     }
@@ -133,13 +167,16 @@ export function refreshStandaloneIndexes(database, root, indexes = [...sources.k
       const queryOnly = section.queryOnly ? 1 : 0;
       if (oldSection?.ordinal !== ordinal || oldSection?.query_only !== queryOnly) insertSection.run(index, section.name, ordinal, queryOnly);
       const oldRecords = previousRecords.get(section.name);
-      if (oldRecords?.size) database.prepare("DELETE FROM standalone_index_records WHERE index_name=? AND section_name=? AND (ordinal<0 OR ordinal>=? OR typeof(ordinal)<>'integer')").run(index, section.name, section.values.length);
-      for (const [recordOrdinal, value] of section.values.entries()) {
-        const payload = JSON.stringify(value);
-        const searchText = index === 'modules' ? String(value).split('/').at(-1).toLowerCase() : payload.toLowerCase();
+      const payloads = section.values.map(value => JSON.stringify(value));
+      const ordinals = sectionOrdinals(payloads, oldRecords);
+      for (const [i, payload] of payloads.entries()) {
+        const recordOrdinal = ordinals[i];
+        const searchText = index === 'modules' ? String(section.values[i]).split('/').at(-1).toLowerCase() : payload.toLowerCase();
         const oldRecord = oldRecords?.get(recordOrdinal);
         if (oldRecord?.payload_json !== payload || oldRecord?.search_text !== searchText) insertRecord.run(index, section.name, recordOrdinal, searchText, payload);
+        oldRecords?.delete(recordOrdinal);
       }
+      if (oldRecords) for (const key of oldRecords.keys()) removeRecord.run(index, section.name, key);
     }
     refreshed++;
   }

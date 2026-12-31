@@ -277,6 +277,49 @@ test('standalone refresh retains unchanged records and handles edits, reorder, e
   }
 });
 
+test('inserting and removing entries in a large catalog preserves ordered rows without rewriting the suffix', () => {
+  const db = new DatabaseSync(':memory:');
+  try {
+    db.exec('CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL)');
+    const records = Array.from({ length: 1000 }, (_, i) => ({ name: 'Consumer' + i }));
+    const refresh = entries => {
+      const text = JSON.stringify({ entries });
+      const source = { text, contentHash: createHash('sha256').update(text).digest('hex'), sourcePath: 'fixture.json' };
+      const previous = db.prepare('SELECT total_changes() n').get().n;
+      refreshStandaloneIndexes(db, '.', ['backend-contract'], new Map([['backend-contract', source]]));
+      const rows = db.prepare('SELECT ordinal, search_text, payload_json FROM standalone_index_records ORDER BY ordinal').all();
+      assert.equal(rows.length, entries.length);
+      for (const [i, row] of rows.entries()) {
+        assert.ok(Number.isSafeInteger(row.ordinal) && row.ordinal >= 0);
+        const payload = JSON.stringify(entries[i]);
+        assert.equal(row.payload_json, payload);
+        assert.equal(row.search_text, payload.toLowerCase());
+      }
+      return db.prepare('SELECT total_changes() n').get().n - previous;
+    };
+    refresh(records);
+    const changed = [{ name: 'First' }, ...records.slice(0, 300), { name: 'Middle' }, ...records.slice(300)];
+    assert.ok(refresh(changed) <= 6, 'two inserts rewrote existing catalog entries');
+    assert.ok(refresh(records) <= 6, 'two removals rewrote existing catalog entries');
+    // Duplicate values and moved rows must still come back in source order.
+    refresh([records[505], records[505], ...records.toReversed(), records[0]]);
+    // Simulate a legacy dense section with a damaged row before migration.
+    db.exec('DELETE FROM standalone_index_records');
+    const insert = db.prepare("INSERT INTO standalone_index_records VALUES ('backend-contract','entries',?,?,?)");
+    for (const [i, value] of records.entries()) insert.run(i, JSON.stringify(value).toLowerCase(), JSON.stringify(value));
+    insert.run(0.5, 'invalid', '{}');
+    refresh(changed);
+    assert.ok(refresh(records) <= 6);
+    // Repeated edits can exhaust the space between two anchors.
+    for (let i = 0; i < 20; i++) {
+      records.splice(1, 0, { name: 'New' + i });
+      refresh(records);
+    }
+    refresh(records.slice(0, 2));
+    refresh([]);
+  } finally { db.close(); }
+});
+
 function copyGraphTools(root) {
   const tools = resolve(root, '.llm-wiki/tools');
   for (const directory of [tools, resolve(root, '.llm-wiki/generated'), resolve(root, '.llm-wiki/policies')]) {
