@@ -1,6 +1,8 @@
+@use 'variables' as variables;
+
 :host {
     display: grid;
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-page-card-gap);
     align-content: start;
     min-width: 0;
 }
@@ -10,13 +12,16 @@ h3,
 .bar {
     display: flex;
     align-items: center;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
     margin: 0;
+}
+.pair span {
+    gap: var(--fd-space-card-inline-gap);
 }
 .bar {
     height: 0.5rem;
     border-radius: var(--fd-radius-md);
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
     overflow: hidden;
     span {
         height: 100%;
@@ -24,7 +29,7 @@ h3,
 }
 .macros {
     display: grid;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-item-gap);
     &[hidden] {
         display: none;
     }
@@ -51,20 +56,25 @@ h3,
     background: var(--fd-color-nutrition-plot-carbs);
 }
 .target {
-    padding-top: var(--fd-space-sm);
+    padding-top: var(--fd-space-card-item-gap);
     border-top: var(--fd-border-default);
 }
-@container (max-width:51.99rem) {
+@container plan-detail (width < 52rem) {
     .shopping:not(.single-day) {
         display: none;
     }
     .macros {
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: var(--fd-space-xxs);
     }
     .macros .pair {
+        gap: var(--fd-space-card-inline-gap);
         flex-direction: column;
         align-items: flex-start;
         font-size: var(--fd-text-helper-size);
+    }
+}
+@media #{variables.$media-phone} {
+    .macros {
+        gap: var(--fd-space-card-inline-gap);
     }
 }

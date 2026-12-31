@@ -1,7 +1,8 @@
 <div class="toolbar" [class.week]="menu.view() === 'week'">
     <fd-ui-segmented-toggle
         appearance="soft"
-        size="sm"
+        class="fd-ui-segmented-toggle-host--compact-touch"
+        size="compact"
         [shrinkItems]="true"
         [options]="options()"
         [selectedValue]="menu.view()"
@@ -41,7 +42,7 @@
             'MEAL_PLANS.UI.LOGGED' | translate: { count: menu.count(), total: menu.total() }
         }}</span>
         <div class="diary-retry" [hidden]="!menu.diaryError()">
-            <div class="fd-row fd-gap-xs fd-wrap">
+            <div class="fd-row fd-gap-card-item fd-wrap">
                 <span class="fd-ui-caption" role="status">{{ 'MEAL_PLANS.UI.DIARY_ERROR' | translate }}</span>
                 <fd-ui-button size="sm" icon="refresh" variant="secondary" fill="text" [loading]="menu.busy()" (click)="menu.reloadDiary()">
                     {{ 'MEAL_PLANS.RETRY' | translate }}

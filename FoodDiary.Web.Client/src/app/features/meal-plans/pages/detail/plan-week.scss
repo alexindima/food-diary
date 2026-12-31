@@ -1,14 +1,31 @@
+@use 'variables' as variables;
+
+.week-card {
+    --fd-space-card-profile-padding: 0;
+    --fd-space-card-profile-padding-mobile: 0;
+}
 .summary,
 .energy,
 .name {
     display: flex;
     align-items: center;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-inline-gap);
+}
+.summary,
+.row {
+    gap: var(--fd-space-card-item-gap);
+    padding: var(--fd-space-card-item-gap) var(--fd-space-card-padding-x);
+}
+.summary {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    h3 {
+        margin: 0;
+    }
 }
 button {
     color: inherit;
     font-family: inherit;
-    font-size: inherit;
     border: 0;
     cursor: pointer;
     background: transparent;
@@ -16,23 +33,10 @@ button {
 button:hover {
     background: var(--fd-bg-brand-tint);
 }
-.week-card {
-    --fd-space-card-padding-x: 0;
-    --fd-space-card-padding-y: 0;
-    --fd-card-density-default-padding-bottom: 0;
-}
-.summary,
-.row {
-    padding: var(--fd-space-md);
-}
-h3 {
-    margin: 0;
-}
 .row {
     width: 100%;
     display: grid;
     align-items: center;
-    gap: var(--fd-space-xs);
     grid-template-columns: minmax(4.5rem, 0.6fr) repeat(var(--columns), minmax(0, 1fr)) 4.5rem;
     text-align: left;
     border-top: var(--fd-border-default);
@@ -40,20 +44,26 @@ h3 {
     overflow-wrap: anywhere;
 }
 .heading {
-    padding-block: var(--fd-space-sm);
     background: var(--fd-bg-brand-tint);
     color: var(--fd-color-text-muted);
 }
 .current {
+    position: relative;
     background: var(--fd-bg-brand-tint);
-    border-inline-start: var(--fd-space-xxs) solid var(--fd-color-primary-600);
+    &::before {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        width: var(--fd-border-width-emphasis);
+        background: var(--fd-color-primary-600);
+    }
 }
 .name {
     flex-wrap: wrap;
-    row-gap: var(--fd-space-xxs);
-}
-.name fd-ui-icon {
-    color: var(--fd-color-nutrition-plot-proteins);
+    fd-ui-icon {
+        color: var(--fd-color-nutrition-plot-proteins);
+    }
 }
 .progress,
 .incomplete {
@@ -64,7 +74,7 @@ h3 {
 }
 .cell {
     display: grid;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-inline-gap);
 }
 .type {
     display: none;
@@ -73,17 +83,15 @@ h3 {
     justify-content: flex-end;
     grid-column: -2;
 }
-@container (max-width:42rem) {
+@container (width <= 42rem) {
     .row {
-        grid-template-columns: 1fr auto;
-        gap: var(--fd-space-xxs);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--fd-space-card-inline-gap) var(--fd-space-card-section-gap);
+        align-items: start;
     }
     .heading,
     .empty {
         display: none;
-    }
-    .cell {
-        grid-column: 1/-1;
     }
     .energy,
     .name {
@@ -94,8 +102,23 @@ h3 {
         color: var(--fd-color-text-muted);
     }
 }
-.summary {
-    justify-content: space-between;
-    flex-wrap: wrap;
-    padding-block: var(--fd-space-xs);
+@container (width < 30rem) {
+    .row {
+        padding-block: var(--fd-space-card-padding-y);
+    }
+}
+@container (width < 28rem) {
+    .row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: var(--fd-space-card-item-gap);
+        align-items: center;
+    }
+    .cell {
+        grid-column: 1 / -1;
+    }
+}
+@media #{variables.$media-phone} {
+    .summary {
+        row-gap: var(--fd-space-card-inline-gap);
+    }
 }

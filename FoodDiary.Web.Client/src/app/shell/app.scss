@@ -71,8 +71,9 @@
         background: var(--fd-bg-page);
 
         @media #{variables.$media-phone-up} {
-            // A new scrollbar must not reflow expanded settings or move the article's table of contents.
-            &:has(> fd-user-manage, > fd-privacy-settings, > fd-lesson-detail-page) {
+            // Keep the available width stable when loading content or expanding settings.
+            &:has(> fd-user-manage, > fd-privacy-settings),
+            &:has(> fd-lesson-detail-page, > fd-meal-plan-detail-page) {
                 scrollbar-gutter: stable;
             }
         }

@@ -2,12 +2,12 @@
     display: block;
 }
 .content {
-    container-type: inline-size;
+    container: plan-detail / inline-size;
 }
 .body {
     display: grid;
     grid-template-columns: minmax(0, 1.94fr) minmax(17rem, 1fr);
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-page-card-gap);
     align-items: start;
 }
 .loading-header {
@@ -21,12 +21,7 @@
     height: 1px;
     overflow: hidden;
 }
-@container (max-width:51.99rem) {
-    .body {
-        grid-template-columns: minmax(0, 1fr);
-    }
-}
-@media (max-width: 52rem) {
+@container plan-detail (width < 52rem) {
     .body {
         grid-template-columns: minmax(0, 1fr);
     }

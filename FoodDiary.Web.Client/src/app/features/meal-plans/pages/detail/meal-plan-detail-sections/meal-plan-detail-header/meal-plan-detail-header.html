@@ -1,7 +1,7 @@
-<fd-ui-card class="overview"
+<fd-ui-card class="overview" density="profile"
     ><header class="panorama">
         <img class="landscape" ngSrc="assets/images/meal-plans/hero.svg" fill priority alt="" />
-        <div class="status fd-row fd-gap-xs fd-ui-caption-strong">
+        <div class="status fd-row fd-gap-card-inline fd-ui-caption-strong">
             <fd-ui-icon name="check_circle_outline" size="sm" />
             @if (range()) {
                 {{ `MEAL_PLANS.UI.${status()}` | translate }}
@@ -14,7 +14,7 @@
         </div>
         <h2 class="meal-plan-detail__title fd-ui-display-sm">{{ plan().name }}</h2>
         @if (range()) {
-            <div class="dates fd-row fd-gap-xs fd-ui-body-sm">
+            <div class="dates fd-row fd-gap-card-inline fd-ui-body-sm">
                 <fd-ui-icon name="calendar_month" size="sm" />
                 {{ range() }}
             </div>
@@ -44,7 +44,7 @@
             </fd-ui-menu>
         } @else {
             <p class="fd-ui-body" [hidden]="!plan().description">{{ plan().description }}</p>
-            <div class="meal-plan-detail__actions fd-row fd-wrap fd-gap-sm">
+            <div class="meal-plan-detail__actions fd-row fd-wrap fd-gap-card-item">
                 <fd-ui-button
                     size="sm"
                     icon="calendar_month"

@@ -288,7 +288,7 @@ export default {
                 'src/app/features/gamification/**/*.scss',
                 'src/app/features/goals/**/*.scss',
                 'src/app/features/lessons/**/*.scss',
-                'src/app/features/meal-plans/pages/list/**/*.scss',
+                'src/app/features/meal-plans/pages/{detail,list}/**/*.scss',
                 'src/app/features/products/components/{detail,public-product-gallery}/**/*.scss',
                 'src/app/features/products/{pages,components}/{list,manage}/**/*.scss',
                 'src/app/features/recipes/{pages,components}/{list,manage}/**/*.scss',
@@ -311,6 +311,8 @@ export default {
                 'src/app/features/goals/pages/goals-page.scss',
                 'src/app/features/goals/pages/goals-editor/goals-editor.scss',
                 'src/app/features/lessons/pages/detail/lesson-detail-page.scss',
+                'src/app/features/meal-plans/pages/detail/meal-plan-detail-page.scss',
+                'src/app/features/meal-plans/pages/detail/plan-totals.scss',
                 'src/app/features/products/pages/list/product-list-page.scss',
                 'src/app/features/products/components/list/product-list-sections/product-list-groups/product-list-groups.scss',
                 'src/app/features/products/components/manage/product-manage-form/product-manage-form.scss',
@@ -343,8 +345,11 @@ export default {
             rules: cardSpacing(['--fd-space-dialog-padding-sm'], true),
         },
         {
-            // Align the product table header with the favorite and add columns.
-            files: ['src/app/features/products/components/list/product-catalog/product-catalog.scss'],
+            // Reserve touch targets for the plan menu and the product table actions.
+            files: [
+                'src/app/features/meal-plans/pages/detail/meal-plan-detail-sections/meal-plan-detail-header/meal-plan-detail-header.scss',
+                'src/app/features/products/components/list/product-catalog/product-catalog.scss',
+            ],
             rules: cardSpacing(['--fd-size-control-touch'], true),
         },
         {

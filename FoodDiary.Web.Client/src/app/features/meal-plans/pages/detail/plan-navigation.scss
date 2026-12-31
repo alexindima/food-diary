@@ -1,6 +1,8 @@
+@use 'variables' as variables;
+
 :host {
     display: grid;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-item-gap);
     container-type: inline-size;
     min-width: 0;
 }
@@ -8,18 +10,21 @@
 .pager {
     display: flex;
     align-items: center;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
 }
 .toolbar {
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: var(--fd-space-md);
+}
+fd-ui-segmented-toggle {
+    --fd-segmented-toggle-active-background: var(--fd-bg-surface-raised);
+    --fd-segmented-toggle-active-shadow: var(--fd-shadow-sm);
 }
 .dates {
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
     flex: 1 1 24rem;
 }
 button {
@@ -34,8 +39,9 @@ button {
     display: grid;
     place-items: center;
     position: relative;
-    gap: var(--fd-space-xxs);
-    padding: var(--fd-space-xs) 0;
+    gap: var(--fd-space-card-inline-gap);
+    min-height: var(--fd-size-control-touch);
+    padding: var(--fd-space-card-inline-gap) 0;
     border: var(--fd-border-default);
     border-radius: var(--fd-radius-md);
     background: var(--fd-bg-surface-raised);
@@ -46,8 +52,8 @@ button {
     &[aria-current]::after {
         content: '';
         position: absolute;
-        top: var(--fd-space-xs);
-        right: var(--fd-space-xs);
+        inset-block-start: var(--fd-space-card-inline-gap);
+        inset-inline-end: var(--fd-space-card-inline-gap);
         width: 0.3rem;
         height: 0.3rem;
         border-radius: 50%;
@@ -70,33 +76,35 @@ button:hover {
     justify-content: center;
     color: var(--fd-color-text-muted);
 }
-@container (min-width:52rem) {
+@container (width >= 52rem) {
     .toolbar:not(.week) .shopping {
         display: none;
     }
 }
-@container (max-width:51.99rem) {
+@container (width < 52rem) {
     .dates {
         flex-basis: 100%;
-    }
-    .toolbar {
-        gap: var(--fd-space-xs);
     }
     .count {
         display: none;
     }
 }
-@container (max-width:42rem) {
+@container (width < 44rem) {
     .dates {
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
     }
     .date[aria-current]::after {
-        right: 0.15rem;
-        top: 0.15rem;
+        inset-inline-end: var(--fd-space-card-tight-gap);
+        inset-block-start: var(--fd-space-card-tight-gap);
     }
 }
 @container (max-width:20rem) {
     .shopping-label {
         display: none;
+    }
+}
+@media #{variables.$media-phone} {
+    .toolbar {
+        row-gap: var(--fd-space-card-inline-gap);
     }
 }

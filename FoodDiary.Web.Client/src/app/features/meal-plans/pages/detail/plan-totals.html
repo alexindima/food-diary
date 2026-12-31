@@ -1,5 +1,5 @@
 <fd-ui-card>
-    <div class="fd-stack fd-gap-sm">
+    <div class="fd-stack fd-gap-card-item">
         <h3 class="fd-ui-section-title">{{ 'MEAL_PLANS.UI.TOTALS' | translate }}</h3>
         <span class="fd-ui-body-sm" [hidden]="!day().hasUnavailableMeals">{{ 'MEAL_PLANS.UI.INCOMPLETE_TOTALS' | translate }}</span>
         <div [hidden]="day().hasUnavailableMeals">
@@ -34,7 +34,7 @@
 </fd-ui-card>
 @if (day().date) {
     <fd-ui-card class="shopping" [class.single-day]="singleDay()"
-        ><div class="fd-stack fd-gap-sm">
+        ><div class="fd-stack fd-gap-card-item">
             <h3 class="fd-ui-section-title"><fd-ui-icon name="shopping_basket" /> {{ 'MEAL_PLANS.UI.SHOPPING' | translate }}</h3>
             <span class="fd-ui-caption" [hidden]="singleDay()">{{ 'MEAL_PLANS.UI.PRODUCTS' | translate }}</span>
             <fd-ui-button variant="secondary" icon="checklist" [fullWidth]="true" (click)="shopping.emit()">{{

@@ -26,9 +26,9 @@
     <fd-page-body>
         @if (facade.isDetailLoading() && !facade.selectedPlan()) {
             <fd-page-skeleton>
-                <div class="fd-stack fd-gap-page-card">
+                <div class="content fd-stack fd-gap-page-card">
                     <fd-ui-card data-skeleton="meal-plan-header"
-                        ><div class="loading-header fd-stack fd-gap-sm">
+                        ><div class="loading-header fd-stack fd-gap-card-item">
                             <fd-skeleton width="28%" /><fd-skeleton width="54%" height="var(--fd-size-control-sm)" /><fd-skeleton
                                 width="34%"
                             /></div
@@ -36,7 +36,7 @@
                     <fd-skeleton variant="rect" height="var(--fd-size-control-xl)" />
                     <div class="body">
                         <fd-ui-card
-                            ><div class="fd-stack fd-gap-md">
+                            ><div class="fd-stack fd-gap-card-section">
                                 @for (i of [1, 2, 3, 4]; track i) {
                                     <fd-skeleton variant="rect" height="var(--fd-size-control-xl)" />
                                 }</div></fd-ui-card
@@ -44,7 +44,7 @@
                     </div></div
             ></fd-page-skeleton>
         } @else if (facade.hasDetailLoadError()) {
-            <div class="fd-stack fd-align-center fd-gap-sm">
+            <div class="fd-stack fd-align-center fd-gap-card-item">
                 <p role="alert">{{ 'ERRORS.LOAD_FAILED_MESSAGE' | translate }}</p>
                 <fd-ui-button variant="secondary" fill="outline" (click)="facade.retryPlan()">
                     {{ 'MEAL_PLANS.RETRY' | translate }}
@@ -103,7 +103,7 @@
                 }
             </div>
         } @else {
-            <div class="fd-stack fd-align-center fd-gap-sm">
+            <div class="fd-stack fd-align-center fd-gap-card-item">
                 <p role="status">{{ 'MEAL_PLANS.DETAIL_UNAVAILABLE' | translate }}</p>
                 <fd-ui-button variant="secondary" fill="outline" (click)="goBack()">
                     {{ 'MEAL_PLANS.BACK' | translate }}

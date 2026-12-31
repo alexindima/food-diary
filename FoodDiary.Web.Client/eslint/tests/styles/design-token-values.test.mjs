@@ -97,6 +97,7 @@ for (const { directory, recursive, checkOffsets } of [
     { directory: 'features/gamification', recursive: true },
     { directory: 'features/goals', recursive: true },
     { directory: 'features/lessons', recursive: true },
+    { directory: 'features/meal-plans/pages/detail', recursive: true, checkOffsets: true },
     { directory: 'features/meal-plans/pages/list', recursive: true, checkOffsets: true },
     { directory: 'features/products/components/detail', recursive: true, checkOffsets: true },
     { directory: 'features/products/components/list', recursive: true, checkOffsets: true },
@@ -179,6 +180,7 @@ for (const { directory, recursive, checkOffsets } of [
 for (const feature of [
     'cycle-tracking',
     'fasting',
+    'meal-plans/pages/detail',
     'meal-plans/pages/list',
     'products/components/detail',
     'products/components/list',
@@ -202,6 +204,33 @@ for (const feature of [
         }
     });
 }
+
+test('meal plan details keep page gaps on peer cards and reserve the menu button width only in the header', async () => {
+    const detail = join(app, 'features/meal-plans/pages/detail');
+    const sections = join(detail, 'meal-plan-detail-sections');
+    const outer = 'gap: var(--fd-space-page-card-gap);';
+    const menu = 'padding-inline-end: calc(var(--fd-size-control-touch) + var(--fd-space-card-inline-gap));';
+    const rejected = [
+        'inset-block-start: 0.15rem;',
+        'inset-inline-end: var(--fd-space-xs);',
+        'padding-inline-end: var(--fd-size-control-compact);',
+        '--fd-segmented-toggle-padding-inline: var(--fd-space-sm);',
+    ];
+    for (const file of ['meal-plan-detail-page.scss', 'plan-totals.scss']) {
+        await checkSpacingCases(join(detail, file), [outer], [menu, ...rejected]);
+    }
+    await checkSpacingCases(join(sections, 'meal-plan-detail-header/meal-plan-detail-header.scss'), [menu], [outer, ...rejected]);
+    for (const file of [
+        join(detail, 'plan-navigation.scss'),
+        join(detail, 'plan-week.scss'),
+        join(sections, 'meal-plan-detail-days/meal-plan-detail-days.scss'),
+    ]) {
+        await checkSpacingCases(file, ['inset-inline-end: var(--fd-space-card-tight-gap);'], [outer, menu, ...rejected]);
+    }
+    // The current-day marker must use the logical insets checked by Stylelint.
+    assert.doesNotMatch(await readFile(join(detail, 'plan-navigation.scss'), 'utf8'), /^\s*(?:top|right|bottom|left)\s*:/m);
+    assert.match(await readFile(join(detail, 'meal-plan-detail-page.html'), 'utf8'), /\bfd-compact-cards\b/);
+});
 
 test('the meal plan catalog reserves artwork and bookmark spacing only in their own components', async () => {
     const catalog = join(app, 'features/meal-plans/pages/list');

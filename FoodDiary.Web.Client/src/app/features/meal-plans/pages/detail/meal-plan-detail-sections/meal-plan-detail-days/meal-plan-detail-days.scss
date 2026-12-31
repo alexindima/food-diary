@@ -10,18 +10,18 @@
 .recipe {
     display: flex;
     align-items: center;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-item-gap);
 }
 .head {
     justify-content: space-between;
     flex-wrap: wrap;
-    padding-bottom: var(--fd-space-xs);
+    padding-bottom: var(--fd-space-card-item-gap);
     h3 {
         margin: 0;
     }
 }
 .progress {
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
     color: var(--fd-color-text-muted);
 }
 .progress fd-ui-icon {
@@ -29,14 +29,14 @@
 }
 .meal-plan-meal {
     border-top: var(--fd-border-default);
-    padding-block: var(--fd-space-sm);
+    padding-block: var(--fd-space-card-item-gap);
     &:last-child {
         padding-bottom: 0;
     }
 }
 .product,
 .recipe {
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-card-section-gap);
     text-align: left;
     flex: 1;
     min-width: 0;
@@ -59,7 +59,7 @@ img {
 }
 .info {
     display: grid;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
     flex: 1;
     overflow-wrap: anywhere;
     .type {
@@ -70,7 +70,7 @@ img {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: baseline;
-    gap: var(--fd-space-xxs) var(--fd-space-xs);
+    gap: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
     color: var(--fd-color-text-muted);
     font-variant-numeric: tabular-nums;
     .kcal {
@@ -98,9 +98,8 @@ img {
 }
 @container (max-width:30rem) {
     .product,
-    .recipe,
-    .meal-plan-meal {
-        gap: var(--fd-space-xs);
+    .recipe {
+        gap: var(--fd-space-card-item-gap);
     }
     img {
         width: 2.75rem;
@@ -113,9 +112,6 @@ img {
         white-space: normal;
         max-width: 4.8rem;
     }
-    .meal-plan-meal {
-        padding-top: var(--fd-space-sm);
-    }
 }
 .progress[hidden],
 .progress fd-ui-icon[hidden] {
@@ -125,7 +121,6 @@ img {
     .recipe {
         display: grid;
         grid-template-columns: auto 1fr;
-        gap: var(--fd-space-xxs) var(--fd-space-xs);
     }
     .recipe img {
         grid-row: span 2;

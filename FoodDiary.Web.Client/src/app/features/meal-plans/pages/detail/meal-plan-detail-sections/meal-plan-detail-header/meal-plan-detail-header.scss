@@ -3,9 +3,8 @@
     container-type: inline-size;
 }
 .overview {
-    --fd-space-card-padding-y: 0;
-    --fd-space-card-padding-x: 0;
-    --fd-card-density-default-padding-bottom: 0;
+    --fd-space-card-profile-padding: 0;
+    --fd-space-card-profile-padding-mobile: 0;
 }
 .panorama {
     border-radius: calc(var(--fd-radius-card) - var(--fd-border-width));
@@ -13,17 +12,21 @@
     position: relative;
     isolation: isolate;
     display: grid;
-    gap: var(--fd-space-xs);
-    padding: var(--fd-space-md) var(--fd-space-lg);
+    gap: var(--fd-space-card-inline-gap);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     background: linear-gradient(105deg, var(--fd-bg-surface-raised) 31%, var(--fd-bg-brand-tint));
     overflow-wrap: anywhere;
     h2,
     p {
         margin: 0;
-        max-width: 70%;
+    }
+    h2 {
+        max-width: calc(100% - var(--fd-size-control-touch) - var(--fd-space-card-item-gap));
+        text-wrap: pretty;
     }
     p {
         color: var(--fd-color-text-muted);
+        max-width: 70%;
     }
 }
 .status {
@@ -35,12 +38,12 @@
     }
 }
 .panorama:has(.manage) .status {
-    padding-inline-end: calc(var(--fd-size-control-touch) + var(--fd-space-sm));
+    padding-inline-end: calc(var(--fd-size-control-touch) + var(--fd-space-card-inline-gap));
 }
 .manage {
     position: absolute;
-    inset-block-start: var(--fd-space-sm);
-    inset-inline-end: var(--fd-space-sm);
+    inset-block-start: var(--fd-space-card-padding-y);
+    inset-inline-end: var(--fd-space-card-padding-x);
 }
 .dates {
     align-items: center;
@@ -49,46 +52,59 @@
 .panorama > fd-ui-menu {
     position: absolute;
 }
-img.landscape {
+.landscape {
     position: absolute;
     z-index: -1;
     object-fit: contain;
     object-position: right bottom;
-    max-width: 46%;
-    margin-left: auto;
+    max-width: 36%;
+    margin-inline-start: auto;
+    margin-block-start: auto;
 }
-@container (max-width:36rem) {
+.panorama:has(.manage) .landscape {
+    max-width: 32%;
+    max-height: 5rem;
+}
+@container (44rem <= width < 52rem) {
+    .landscape {
+        max-width: 27%;
+    }
+}
+@container (width < 44rem) {
     .panorama {
-        padding: var(--fd-space-md);
         h2 {
             font-size: var(--fd-text-section-title-size);
-            max-width: 70%;
         }
         p {
             max-width: none;
         }
     }
-    img.landscape {
-        max-height: 5rem;
-        margin-top: auto;
+    .panorama:has(.manage) .landscape {
+        max-height: min(39%, 2.8rem);
     }
-    .panorama:has(p) img.landscape {
-        opacity: 0.24;
+    .panorama:has(p) .landscape {
+        max-height: 4rem;
+        opacity: 0.22;
     }
 }
-@container (max-width:21rem) {
-    .panorama:has(.manage) .status {
-        gap: var(--fd-space-xxs);
-        padding-inline-end: var(--fd-size-control-touch);
+@container (width < 30rem) {
+    .panorama:has(.manage) {
+        h2 {
+            max-width: calc(100% - var(--fd-size-control-touch) - var(--fd-space-card-inline-gap));
+        }
+        .landscape {
+            max-width: 27%;
+        }
     }
-    .panorama h2 {
-        max-width: calc(100% - var(--fd-size-control-touch));
+}
+@container (width < 23rem) {
+    .panorama:not(:has(.manage)) h2 {
+        max-width: 100%;
     }
-    img.landscape {
-        max-height: 3.4rem;
-        max-width: 33%;
-    }
-    .panorama {
-        padding: var(--fd-space-sm);
+    .meal-plan-detail__actions {
+        gap: var(--fd-space-card-inline-gap);
+        fd-ui-button {
+            --fd-button-padding-x: var(--fd-space-card-inline-gap);
+        }
     }
 }
