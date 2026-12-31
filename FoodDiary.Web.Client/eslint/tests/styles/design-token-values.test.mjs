@@ -117,6 +117,7 @@ for (const { directory, recursive, checkOffsets } of [
     { directory: 'features/meal-plans/pages/detail', recursive: true, checkOffsets: true },
     { directory: 'features/meal-plans/pages/list', recursive: true, checkOffsets: true },
     { directory: 'features/nutrition-assistant', recursive: true, checkOffsets: true },
+    { directory: 'features/premium', recursive: true, checkOffsets: true },
     { directory: 'features/products/components/detail', recursive: true, checkOffsets: true },
     { directory: 'features/products/components/list', recursive: true, checkOffsets: true },
     { directory: 'features/products/components/manage', recursive: true, checkOffsets: true },
@@ -207,6 +208,7 @@ for (const feature of [
     'meal-plans/pages/detail',
     'meal-plans/pages/list',
     'nutrition-assistant',
+    'premium',
     'products/components/detail',
     'products/components/list',
     'products/components/manage',
@@ -316,6 +318,45 @@ test('the nutrition assistant uses compact cards and positions the reply hint wi
     const clearance = /--fd-textarea-end-inset:\s*([^;]+)/.exec(await readFile(composer, 'utf8'))?.[1];
     assert.ok(clearance?.includes('var(--fd-size-control-touch)'));
     assert.match(clearance, /var\(--fd-space-card-item-gap\)/);
+});
+
+test('Premium reserves the outer gap for the page and uses compact card spacing in sections and dialogs', async () => {
+    const root = join(app, 'features/premium');
+    const page = join(root, 'pages/premium-access/premium-access-page');
+    const overview = join(root, 'pages/premium-access-sections/overview-card/premium-overview-card.scss');
+    const outer = 'gap: var(--fd-space-page-card-gap);';
+    const card = [
+        'padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);',
+        'inset: auto 0 0 auto;',
+        '--fd-button-padding-x: var(--fd-space-card-item-gap);',
+    ];
+    const rejected = [
+        'gap: var(--fd-layout-page-section-spacing);',
+        'padding: var(--fd-space-premium-padding);',
+        'margin-block-start: var(--fd-space-xs);',
+        'inset-inline-end: 8px;',
+        '--fd-button-padding-x: var(--fd-space-sm);',
+    ];
+    await checkSpacingCases(`${page}.scss`, [...card, outer], rejected);
+    assert.match(await readFile(`${page}.html`, 'utf8'), /\bfd-compact-cards\b/);
+    for (const file of await readdir(root, { recursive: true })) {
+        if (!/\.(?:scss|html|ts)$/.test(file) || file.endsWith('.spec.ts')) {
+            continue;
+        }
+        const filename = join(root, file);
+        const source = await readFile(filename, 'utf8');
+        // Only the illustrated cover resets the outer profile padding and applies its own shared inset.
+        const spacing = filename === overview ? source.replaceAll(/--fd-space-card-profile-padding(?:-mobile)?:\s*0;/g, '') : source;
+        assert.doesNotMatch(spacing, /--fd-layout-page-section-spacing|(?:\bfd-gap-|--fd-space-)card-profile\b/, file);
+        if (filename === `${page}.scss` || filename === `${page}.html`) {
+            assert.doesNotMatch(spacing, /(?:\bfd-gap-|--fd-space-)(?!card-|page-card(?:-gap)?\b)/, file);
+            continue;
+        }
+        assert.doesNotMatch(spacing, /(?:\bfd-gap-|--fd-space-)(?!card-)/, file);
+        if (file.endsWith('.scss')) {
+            await checkSpacingCases(filename, card, [outer, ...rejected]);
+        }
+    }
 });
 
 test('weekly check-in reserves the page gap for the layout and keeps cards, reports and dialogs on card spacing', async () => {

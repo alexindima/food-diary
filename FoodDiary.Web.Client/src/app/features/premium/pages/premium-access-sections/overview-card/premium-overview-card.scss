@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
     min-width: 0;
@@ -16,7 +18,7 @@
     border-radius: calc(var(--fd-radius-card) - var(--fd-border-width));
     background: linear-gradient(108deg, var(--fd-bg-surface-raised) 26%, var(--fd-bg-brand-tint));
     padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
     min-height: 12rem;
 }
 .landscape {
@@ -39,7 +41,8 @@
 .tag.active {
     color: var(--fd-color-teal-700);
 }
-h2 {
+h2,
+.headline-placeholder {
     margin: 0;
     font-size: var(--fd-text-display-sm-size);
     line-height: 1.2;
@@ -59,18 +62,16 @@ strong {
     color: var(--fd-color-text);
 }
 .actions {
-    margin-top: var(--fd-space-xs);
+    margin-top: var(--fd-space-card-inline-gap);
     max-width: 70%;
 }
 fd-ui-button[hidden],
 p[hidden] {
     display: none;
 }
-@container (max-width:34rem) {
+@container (max-width: 34rem) {
     .hero {
         min-height: 0;
-        padding: var(--fd-space-md);
-        gap: var(--fd-space-xs);
     }
     .landscape {
         width: 50%;
@@ -79,11 +80,34 @@ p[hidden] {
         max-width: 68%;
         font-size: var(--fd-text-body-sm-size);
     }
-    h2 {
+    h2,
+    .headline-placeholder {
         max-width: 100%;
         font-size: var(--fd-text-section-title-size);
     }
     .actions {
         max-width: 78%;
+    }
+}
+.tag,
+.headline-placeholder {
+    min-height: 1lh;
+}
+.description-placeholder {
+    display: grid;
+    p,
+    fd-skeleton {
+        grid-area: 1 / 1;
+    }
+    p {
+        visibility: hidden;
+    }
+}
+@media #{variables.$media-phone} {
+    .hero {
+        gap: var(--fd-space-card-item-gap);
+    }
+    .actions {
+        margin-top: 0;
     }
 }

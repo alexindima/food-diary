@@ -5,17 +5,21 @@
             <img ngSrc="assets/images/premium-overview.svg" alt="" fill priority sizes="(max-width: 768px) 54vw, 40vw" />
         </div>
         @if (isLoading()) {
-            <fd-skeleton width="28%" />
-            <fd-skeleton width="56%" height="var(--fd-text-display-sm-size)" />
-            <fd-skeleton width="45%" />
-            <fd-skeleton variant="rect" width="38%" height="var(--fd-size-control-md)" />
+            <div class="tag"><fd-skeleton width="28%" /></div>
+            <div class="headline-placeholder"><fd-skeleton width="56%" height="1em" /></div>
+            <!-- Reserve the localized offer line breaks while the account state is loading. -->
+            <div class="description description-placeholder">
+                <p>{{ 'PREMIUM_PAGE.OVERVIEW.TRIAL_NO_CHARGES' | translate }}</p>
+                <fd-skeleton width="75%" />
+            </div>
+            <div class="actions"><fd-skeleton variant="rect" width="54%" height="var(--fd-size-control-touch)" /></div>
         } @else {
-            <div class="tag fd-row fd-align-center fd-gap-xs" [class.active]="vm.accessActive && !vm.statusNeedsAttention">
+            <div class="tag fd-row fd-align-center fd-gap-card-item" [class.active]="vm.accessActive && !vm.statusNeedsAttention">
                 <fd-ui-icon size="sm" [name]="pending() ? 'schedule' : vm.accessActive ? 'check_circle' : 'star'" />
                 <span>{{ tag().key | translate }}{{ tag().providerSuffix }}</span>
             </div>
             <h2>{{ headline() | translate: { count: vm.trialDaysLeft } }}</h2>
-            <div class="description fd-stack fd-gap-xxs">
+            <div class="description fd-stack fd-gap-card-inline">
                 <p [hidden]="!showPeriod()">
                     {{ vm.accessPeriodLabelKey | translate }} <strong>{{ vm.currentPeriodEndLabel }}</strong>
                 </p>
@@ -25,7 +29,7 @@
                     </p>
                 }
             </div>
-            <div class="actions fd-row fd-wrap fd-gap-sm">
+            <div class="actions fd-row fd-wrap fd-gap-card-item">
                 @if (pending()) {
                     <fd-ui-button
                         [hidden]="!vm.canResumeCheckout || paymentPending()"

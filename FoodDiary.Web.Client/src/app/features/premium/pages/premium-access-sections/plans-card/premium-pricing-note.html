@@ -1,4 +1,4 @@
-<div class="fd-stack fd-gap-xxs fd-ui-body-sm fd-ui-text-muted" aria-live="polite">
+<div class="fd-stack fd-gap-card-inline fd-ui-body-sm fd-ui-text-muted" aria-live="polite">
     @if (stars()) {
         <span>{{ 'PREMIUM_PAGE.STARS.TERMS' | translate }}</span>
         <div class="fd-row">
@@ -8,7 +8,7 @@
         </div>
     } @else {
         @if (savings(); as amount) {
-            <strong class="savings fd-row fd-gap-xxs">
+            <strong class="savings fd-row fd-gap-card-inline">
                 <fd-ui-icon name="check" size="sm" />
                 {{ 'PREMIUM_PRICING.SAVINGS' | translate: { amount } }}
             </strong>

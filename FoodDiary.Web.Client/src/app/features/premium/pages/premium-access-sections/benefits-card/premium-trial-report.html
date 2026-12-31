@@ -1,4 +1,4 @@
-<span class="fd-stack fd-gap-xxs">
+<span class="fd-stack fd-gap-card-inline">
     @if (progress.loading()) {
         <fd-skeleton width="75%" />
         <fd-skeleton width="92%" />
@@ -6,7 +6,7 @@
         @let days = progress.days();
         @if (days !== null) {
             <span class="count">{{ progress.countLabel() | translate: { count: days, goal: steps.length } }}</span>
-            <span class="meter fd-row fd-gap-xxs" aria-hidden="true">
+            <span class="meter fd-row fd-gap-card-inline" aria-hidden="true">
                 @for (step of steps; track step) {
                     <span [class.filled]="step <= days"></span>
                 }

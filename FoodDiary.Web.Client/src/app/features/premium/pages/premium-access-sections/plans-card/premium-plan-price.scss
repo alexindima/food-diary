@@ -5,12 +5,12 @@
 
 .price {
     min-height: var(--plan-row-height);
-    padding-block: var(--fd-space-xs);
+    padding-block: var(--fd-space-card-item-gap);
     letter-spacing: normal;
 }
 
 .price--stars {
-    padding-inline: var(--fd-space-sm);
+    padding-inline: var(--fd-space-card-section-gap);
     border: var(--fd-border-default);
     border-radius: var(--fd-radius-button);
 }
@@ -41,7 +41,7 @@
 
 .price__indicator--selected {
     border-color: var(--fd-color-primary);
-    border-width: var(--fd-space-xxs);
+    border-width: calc(2 * var(--fd-border-width-strong));
 }
 
 .price__saving {

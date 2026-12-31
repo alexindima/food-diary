@@ -1,20 +1,19 @@
-<fd-ui-card class="premium-pricing" density="profile">
+<fd-ui-card class="premium-pricing">
     @if (loading()) {
         <div class="fd-stack fd-gap-card-content" aria-hidden="true">
             <fd-skeleton width="48%" height="var(--fd-text-section-title-size)" />
-            <div class="fd-stack fd-gap-xs">
+            <div class="fd-stack fd-gap-card-item">
                 <fd-skeleton variant="rect" height="var(--plan-row-height)" />
                 <fd-skeleton variant="rect" height="var(--plan-row-height)" />
             </div>
             <fd-skeleton width="74%" />
-            <div class="fd-stack fd-gap-xs">
+            <div class="fd-stack fd-gap-card-item">
                 <fd-skeleton width="92%" />
                 <fd-skeleton width="87%" />
                 <fd-skeleton width="65%" />
-                <fd-skeleton width="28%" />
             </div>
         </div>
-        <fd-skeleton variant="rect" height="var(--fd-size-control-md)" />
+        <fd-skeleton variant="rect" height="var(--fd-size-control-touch)" />
     } @else {
         <div class="fd-stack fd-gap-card-content">
             <h2 class="fd-ui-section-title">{{ heading() | translate }}</h2>
@@ -30,7 +29,7 @@
             @if (stars()) {
                 <fd-premium-plan-price plan="monthly" [stars]="true" [starsPrice]="starsPrice()" />
             } @else {
-                <div class="fd-stack fd-gap-xs" role="group" [attr.aria-label]="'PREMIUM_PRICING.PERIOD' | translate">
+                <div class="fd-stack fd-gap-card-item" role="group" [attr.aria-label]="'PREMIUM_PRICING.PERIOD' | translate">
                     @for (card of availablePlans(); track card.plan) {
                         <fd-ui-button
                             class="premium-pricing__option"

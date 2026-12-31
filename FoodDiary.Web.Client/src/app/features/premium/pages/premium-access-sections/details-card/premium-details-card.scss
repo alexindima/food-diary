@@ -19,7 +19,7 @@ dl:empty {
     display: none;
 }
 .line {
-    padding-block: var(--fd-space-md);
+    padding-block: var(--fd-space-card-item-gap);
     & + & {
         border-top: var(--fd-border-muted);
     }
@@ -30,7 +30,7 @@ dd {
     overflow-wrap: anywhere;
 }
 .explanation {
-    padding: var(--fd-space-md);
+    padding: var(--fd-space-card-item-gap);
     background: var(--fd-bg-brand-tint-subtle);
     border-radius: var(--fd-radius-md);
 }

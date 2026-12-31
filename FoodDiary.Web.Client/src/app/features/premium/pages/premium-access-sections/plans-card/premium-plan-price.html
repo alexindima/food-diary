@@ -1,5 +1,5 @@
 @if (stars()) {
-    <span class="price price--stars fd-row fd-gap-xs">
+    <span class="price price--stars fd-row fd-gap-card-item">
         <fd-ui-icon class="price__star" name="star" />
         <span class="fd-ui-body">{{ 'PREMIUM_PAGE.STARS.TITLE' | translate }}</span>
         <span class="price__sum fd-stack" [hidden]="starsPrice() === null">
@@ -8,9 +8,9 @@
         </span>
     </span>
 } @else {
-    <span class="price fd-row fd-gap-xs">
+    <span class="price fd-row fd-gap-card-item">
         <span class="price__indicator" aria-hidden="true" [class.price__indicator--selected]="selected()"></span>
-        <span class="price__name fd-row fd-gap-xxs">
+        <span class="price__name fd-row fd-gap-card-inline">
             {{ nameKey() | translate }}
             @if (yearlyComparison()?.percentage; as percent) {
                 <span class="price__saving fd-ui-pill fd-ui-pill--success fd-ui-pill--compact fd-ui-caption-strong">−{{ percent }}%</span>

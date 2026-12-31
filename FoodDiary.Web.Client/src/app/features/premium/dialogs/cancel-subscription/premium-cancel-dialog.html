@@ -1,5 +1,5 @@
 <fd-ui-dialog-shell size="sm" [title]="'PREMIUM_PAGE.CANCELLATION.TITLE' | translate">
-    <div class="fd-stack fd-gap-md">
+    <div class="fd-stack fd-gap-card-section">
         @if (data.messageKey; as key) {
             <p>{{ key | translate }}</p>
         } @else if (data.periodEnd) {

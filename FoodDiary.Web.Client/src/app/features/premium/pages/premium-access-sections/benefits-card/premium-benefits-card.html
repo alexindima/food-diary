@@ -1,15 +1,27 @@
-<fd-ui-card density="profile">
+<fd-ui-card>
     @if (loading()) {
-        <fd-skeleton width="48%" />
-        @for (item of benefits; track item.id) {
-            <div class="benefit fd-row fd-align-center fd-gap-md">
-                <fd-skeleton variant="rect" width="var(--fd-size-control-md)" height="var(--fd-size-control-md)" />
-                <div class="copy placeholder fd-stack fd-gap-xxs">
-                    <fd-skeleton width="60%" /><fd-skeleton /><fd-skeleton width="70%" />
+        <fd-skeleton width="48%" height="var(--fd-text-section-title-size)" />
+        <div class="list">
+            @for (item of benefits; track item.id) {
+                <div class="entry">
+                    <div class="benefit fd-row fd-align-center fd-gap-card-item">
+                        <fd-skeleton variant="rect" width="var(--fd-size-control-md)" height="var(--fd-size-control-md)" />
+                        <div class="copy fd-stack fd-gap-card-inline">
+                            <fd-skeleton class="placeholder-title" width="60%" />
+                            <div
+                                class="hint fd-ui-body-sm placeholder-hint fd-stack fd-gap-card-inline"
+                                [class.placeholder-hint--week]="item.id === 'WEEK'"
+                            >
+                                <fd-skeleton height="1em" />
+                                <fd-skeleton height="1em" width="70%" />
+                            </div>
+                        </div>
+                        <fd-skeleton variant="circle" width="var(--fd-size-icon-sm)" height="var(--fd-size-icon-sm)" />
+                    </div>
                 </div>
-            </div>
-        }
-        <fd-skeleton variant="rect" height="var(--fd-size-control-md)" />
+            }
+        </div>
+        <fd-skeleton variant="rect" height="var(--fd-size-control-touch)" />
     } @else {
         <h2 class="fd-ui-section-title">
             {{ (accessActive() ? 'PREMIUM_PAGE.BENEFITS.TITLE' : 'PREMIUM_PAGE.BENEFITS.OFFER_TITLE') | translate }}
@@ -17,11 +29,11 @@
         <div class="list">
             @for (item of items(); track item.feature.id) {
                 <fd-ui-button class="entry" variant="secondary" fill="text" fullWidth stretchContent (click)="select(item.feature)">
-                    <span class="benefit fd-row fd-align-center fd-gap-md">
+                    <span class="benefit fd-row fd-align-center fd-gap-card-item">
                         <span class="tile" [class.purple]="item.feature.id === 'MEAL'" [class.teal]="item.feature.id === 'WEEK'">
                             <fd-ui-icon [name]="item.feature.icon" />
                         </span>
-                        <span class="copy fd-stack fd-gap-xxs">
+                        <span class="copy fd-stack fd-gap-card-inline">
                             <strong>{{ item.title | translate }}</strong>
                             <span class="hint fd-ui-body-sm">
                                 @if (item.feature.id === 'WEEK' && trialActive()) {

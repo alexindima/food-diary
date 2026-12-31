@@ -1,6 +1,7 @@
-<fd-ui-card class="premium-access-page__card" density="profile">
+<fd-ui-card class="premium-access-page__card">
     <fd-ui-button
         #termsToggle
+        class="premium-access-page__toggle"
         variant="secondary"
         fill="text"
         fullWidth
@@ -9,14 +10,14 @@
         [ariaExpanded]="expanded()"
         (click)="expanded.set(!expanded())"
     >
-        <span class="premium-access-page__disclosure fd-row fd-align-center fd-justify-between fd-gap-sm">
-            <span class="fd-row fd-align-center fd-gap-sm"
+        <span class="premium-access-page__disclosure fd-row fd-align-center fd-justify-between fd-gap-card-item">
+            <span class="fd-row fd-align-center fd-gap-card-item"
                 ><fd-ui-icon name="help_outline" />{{ 'PREMIUM_PAGE.SUPPORT.DISCLOSURE_TITLE' | translate }}</span
             >
             <fd-ui-icon [name]="expanded() ? 'expand_less' : 'expand_more'" />
         </span>
     </fd-ui-button>
-    <div id="premium-subscription-terms" class="fd-stack fd-gap-sm" [hidden]="!expanded()">
+    <div id="premium-subscription-terms" class="fd-stack fd-gap-card-item" [hidden]="!expanded()">
         <h2 class="premium-access-page__title fd-ui-section-title">{{ 'PREMIUM_PAGE.SUPPORT.AI' | translate }}</h2>
         <p class="premium-access-page__text fd-ui-body-sm">{{ 'PREMIUM_PAGE.SUPPORT.AI_HINT' | translate }}</p>
         @if (terms(); as prefix) {

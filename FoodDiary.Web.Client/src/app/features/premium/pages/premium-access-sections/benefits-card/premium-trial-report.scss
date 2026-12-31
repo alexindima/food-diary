@@ -9,7 +9,7 @@
 
 .meter > span {
     flex: 1;
-    height: var(--fd-space-xs);
+    height: var(--fd-size-progress-height-md);
     border-radius: var(--fd-radius-pill);
     background-color: var(--fd-bg-category-teal);
 }

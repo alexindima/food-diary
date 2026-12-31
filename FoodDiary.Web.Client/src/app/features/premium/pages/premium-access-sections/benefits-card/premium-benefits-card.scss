@@ -1,12 +1,9 @@
+@use 'variables' as variables;
+
 :host {
     display: grid;
     min-width: 0;
     container-type: inline-size;
-}
-@container (max-width: 30rem) {
-    .benefit .placeholder {
-        gap: var(--fd-space-xs);
-    }
 }
 h2 {
     margin: 0;
@@ -17,6 +14,7 @@ h2 {
     align-items: center;
 }
 .entry {
+    --fd-button-text-padding-x: 0;
     display: block;
     min-width: 0;
 }
@@ -24,7 +22,7 @@ h2 {
     border-top: var(--fd-border-muted);
 }
 .benefit {
-    padding-block: var(--fd-space-sm);
+    padding-block: var(--fd-space-card-item-gap);
     width: 100%;
     text-align: left;
     white-space: normal;
@@ -61,4 +59,41 @@ strong {
 .teal {
     color: color-mix(in srgb, var(--fd-color-teal-500) 65%, var(--fd-color-text-strong));
     background: var(--fd-bg-category-teal);
+}
+
+@media #{variables.$media-phone} {
+    .benefit {
+        padding-block: var(--fd-space-card-action-gap);
+    }
+}
+.placeholder-title {
+    min-height: 1lh;
+}
+.placeholder-hint {
+    justify-content: center;
+    min-height: 2lh;
+}
+.placeholder-hint--week {
+    min-height: 3lh;
+}
+@container (width > 34rem) {
+    .placeholder-hint:where(:not(.placeholder-hint--week)) {
+        min-height: 1lh;
+        fd-skeleton:last-child {
+            display: none;
+        }
+    }
+}
+@container (width <= 23rem) {
+    .placeholder-hint--week {
+        min-height: 4lh;
+    }
+}
+@container (width <= 21rem) {
+    .placeholder-hint {
+        min-height: 3lh;
+    }
+    .placeholder-hint--week {
+        min-height: 6lh;
+    }
 }

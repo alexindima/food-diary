@@ -29,7 +29,7 @@
         </table>
         <p class="fd-ui-text-muted fd-ui-body-sm">{{ 'PREMIUM_PAGE.SUPPORT.AI_HINT' | translate }}</p>
     } @else {
-        <div class="fd-stack fd-gap-md">
+        <div class="fd-stack fd-gap-card-section">
             <fd-ui-segmented-toggle
                 [fullWidth]="true"
                 [stackOnNarrow]="false"
@@ -37,12 +37,12 @@
                 [ariaLabel]="'PREMIUM_PAGE.EXAMPLES.TITLE' | translate"
                 [(selectedValue)]="active"
             />
-            <div class="example fd-stack fd-gap-md" aria-live="polite">
-                <div class="fd-row fd-align-center fd-gap-md">
+            <div class="example fd-stack fd-gap-card-section" aria-live="polite">
+                <div class="fd-row fd-align-center fd-gap-card-section">
                     @if (active() === 'MEAL') {
                         <img ngSrc="assets/images/premium-breakfast.svg" alt="" width="104" height="94" />
                     }
-                    <div class="fd-stack fd-gap-xxs">
+                    <div class="fd-stack fd-gap-card-inline">
                         <span class="fd-ui-body-sm fd-ui-text-muted">{{ 'PREMIUM_PAGE.EXAMPLES.SAMPLE' | translate }}</span>
                         <strong>{{ `${section()}.TITLE` | translate }}</strong>
                     </div>

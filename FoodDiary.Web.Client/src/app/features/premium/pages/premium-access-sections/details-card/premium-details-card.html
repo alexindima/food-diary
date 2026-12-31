@@ -1,8 +1,8 @@
-<fd-ui-card density="profile">
+<fd-ui-card>
     <h2 class="fd-ui-section-title">{{ 'PREMIUM_PAGE.DETAILS.TITLE' | translate }}</h2>
     @if (reason(); as message) {
-        <div class="explanation fd-stack fd-gap-sm">
-            <h3 class="fd-ui-card-title fd-row fd-align-center fd-gap-xs">
+        <div class="explanation fd-stack fd-gap-card-item">
+            <h3 class="fd-ui-card-title fd-row fd-align-center fd-gap-card-item">
                 <fd-ui-icon [name]="paymentPending() ? 'schedule' : 'info_outline'" />
                 {{ `PREMIUM_PAGE.DETAILS.${message}_TITLE` | translate }}
             </h3>
@@ -11,14 +11,14 @@
     }
     <dl class="premium-access-page__details">
         @for (detail of details(); track detail.labelKey) {
-            <div class="line fd-row fd-align-center fd-justify-between fd-gap-sm">
+            <div class="line fd-row fd-align-center fd-justify-between fd-gap-card-item">
                 <dt class="fd-ui-text-muted">{{ detail.labelKey | translate }}</dt>
                 <dd>{{ detail.translateValue ? (detail.value | translate) : detail.value }}</dd>
             </div>
         }
     </dl>
     @if (accountAction(); as action) {
-        <a class="fd-row fd-gap-xxs fd-align-center" [routerLink]="action.path" [queryParams]="action.query"
+        <a class="fd-row fd-gap-card-inline fd-align-center" [routerLink]="action.path" [queryParams]="action.query"
             >{{ action.label | translate }}<fd-ui-icon name="chevron_right" size="sm"
         /></a>
     } @else if (portal()) {

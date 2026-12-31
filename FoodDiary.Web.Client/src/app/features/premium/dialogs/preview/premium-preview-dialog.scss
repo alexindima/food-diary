@@ -5,7 +5,7 @@ table {
 }
 th,
 td {
-    padding: var(--fd-space-md) var(--fd-space-xs);
+    padding: var(--fd-space-card-item-gap) var(--fd-space-card-inline-gap);
     border-bottom: var(--fd-border-muted);
     text-align: center;
 }
@@ -29,11 +29,11 @@ p {
 }
 .example {
     background: var(--fd-bg-brand-tint-subtle);
-    padding: var(--fd-space-md);
+    padding: var(--fd-space-card-section-gap);
     border-radius: var(--fd-radius-md);
 }
 .suggestion {
-    padding-block-start: var(--fd-space-md);
+    padding-block-start: var(--fd-space-card-section-gap);
     border-top: var(--fd-border-muted);
     color: var(--fd-color-text-muted);
 }
