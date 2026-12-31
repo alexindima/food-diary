@@ -10,6 +10,18 @@
     overflow: hidden;
     background: var(--fd-bg-surface-raised);
 }
+.gallery-cover {
+    position: relative;
+}
+.gallery-counter {
+    position: absolute;
+    inset-block-end: var(--fd-space-card-inline-gap);
+    inset-inline-end: var(--fd-space-card-inline-gap);
+    padding: var(--fd-space-card-tight-gap) var(--fd-space-card-item-gap);
+    border-radius: var(--fd-radius-pill);
+    color: var(--fd-color-white);
+    background: var(--fd-bg-scrim-strong);
+}
 .gallery-cover-wide {
     aspect-ratio: 16 / 9;
 }

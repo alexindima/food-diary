@@ -2,6 +2,11 @@
 
 .portion-control > :first-child {
     margin-inline-end: auto;
+    overflow-wrap: anywhere;
+}
+
+.portion-control fd-ui-button {
+    flex: none;
 }
 
 .portion-value {
@@ -11,14 +16,27 @@
 }
 
 p {
-    margin: var(--fd-space-xs) 0;
+    margin: var(--fd-space-card-inline-gap) 0;
 }
 
 .recipe-detail__list-row {
     justify-content: space-between;
-    min-height: var(--fd-size-control-lg);
     overflow-wrap: anywhere;
-    padding-block: var(--fd-space-xs);
+}
+
+.recipe-detail__list-row fd-ui-checkbox {
+    --fd-size-control-lg: var(--fd-size-control-touch);
+    flex: 1;
+    min-width: 0;
+    display: grid;
+}
+
+.ingredient-name {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: var(--fd-size-control-touch);
+    padding-block: var(--fd-space-card-inline-gap);
 }
 
 .recipe-detail__list-row + .recipe-detail__list-row {
@@ -37,9 +55,14 @@ p {
     text-decoration: line-through;
 }
 
+@media #{variables.$media-phone} {
+    .portion-control {
+        gap: var(--fd-space-card-inline-gap);
+    }
+}
+
 @media #{variables.$media-compact} {
     .portion-control {
-        gap: var(--fd-space-xs);
         font-size: var(--fd-text-body-sm-size);
     }
 }

@@ -9,6 +9,10 @@
     line-height: var(--fd-text-section-title-line-height);
 }
 
+.recipe-detail__header .fd-favorite-button {
+    --fd-favorite-target-size: var(--fd-size-control-touch);
+}
+
 .recipe-detail__plate {
     aspect-ratio: 1;
     background: var(--fd-bg-brand-tint) center/contain no-repeat;
@@ -21,6 +25,17 @@
 
 .recipe-detail__meal {
     margin-inline-start: auto;
+}
+
+@media #{variables.$media-phone} {
+    .recipe-detail {
+        --fd-space-card-compact-gap: var(--fd-space-card-item-gap);
+    }
+
+    .recipe-detail__header h2 {
+        font-size: var(--fd-text-card-title-size);
+        line-height: var(--fd-text-card-title-line-height);
+    }
 }
 
 @media #{variables.$media-compact} {

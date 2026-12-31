@@ -1,9 +1,10 @@
 .heading {
     justify-content: space-between;
+    gap: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
 }
 
 .fd-ui-progress-track {
-    margin-block: var(--fd-space-sm);
+    margin-block: var(--fd-space-card-inline-gap);
 }
 
 .fd-ui-progress-fill {
@@ -20,8 +21,16 @@ ol {
     margin: 0;
 }
 
-li {
-    padding-block: var(--fd-space-md);
+li fd-ui-checkbox {
+    --fd-size-control-lg: var(--fd-size-control-touch);
+    display: grid;
+}
+
+.step-content {
+    box-sizing: border-box;
+    min-height: var(--fd-size-control-touch);
+    justify-content: center;
+    padding-block: var(--fd-space-card-item-gap);
     overflow-wrap: anywhere;
     white-space: pre-line;
 }
@@ -34,7 +43,7 @@ li strong {
     color: var(--fd-color-primary-600);
 }
 
-.done span {
+.done .step-content {
     color: var(--fd-color-text-muted);
     text-decoration: line-through;
 }

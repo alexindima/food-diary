@@ -1,5 +1,5 @@
 @if (status(); as publicationStatus) {
-    <div class="fd-ui-notice-surface fd-ui-body-sm fd-stack fd-gap-sm">
+    <div class="fd-ui-notice-surface fd-ui-body-sm fd-stack fd-gap-card-section">
         <div role="status">
             {{ `RECIPE_PUBLICATION.${publicationStatus}` | translate }}
             @if (publicationStatus !== 'Published') {

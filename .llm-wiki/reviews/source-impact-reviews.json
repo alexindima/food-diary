@@ -323,8 +323,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "ead7288db42725ef428a1751af1f973cd2f3b102a3834b46906f6cee1dc32e88",
-          "reviewReason": "Checked the optional compactLabel gallery input, product label consumer, accessible action bindings and two short translation keys against the regenerated frontend contract. The quality-index changes reflect the gallery input and the dialog viewport dependency. The index definitions, review guidance and risk scoring method still apply."
+          "sha256": "dbc0a9625a0d682bd9cc1279da6ec14ceaf924c8de4c3aae02bcea8f89805028",
+          "reviewReason": "Verified the optional compact gallery input and the own recipe detail binding. Public recipes retain thumbnails. Tests cover opening both modes, changing photos, and the single image case."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -332,10 +332,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "Checked the optional compactLabel gallery input, product label consumer, accessible action bindings and two short translation keys against the regenerated frontend contract. The quality-index changes reflect the gallery input and the dialog viewport dependency. The index definitions, review guidance and risk scoring method still apply.",
+      "reason": "Verified the optional compact gallery input and the own recipe detail binding. Public recipes retain thumbnails. Tests cover opening both modes, changing photos, and the single image case.",
       "baseRef": "HEAD",
-      "gitHead": "b4eb79895cc33d1c8b4164602fcd7e63befa9cb1",
-      "reviewedAtUtc": "2026-12-31T13:35:01.5894800Z"
+      "gitHead": "72ab26d4de5d8ffcb1b154dbd789587ed8e3eec0",
+      "reviewedAtUtc": "2026-12-31T14:14:12.3543100Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -411,14 +411,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "f0dd918ef40a0dc80d3148b6a0ccef32b0102c357da12182d2c833192a8217ef",
-          "reviewReason": "Checked the optional compactLabel gallery input, product label consumer, accessible action bindings and two short translation keys against the regenerated frontend contract. The quality-index changes reflect the gallery input and the dialog viewport dependency. The index definitions, review guidance and risk scoring method still apply."
+          "sha256": "1c636af9077c970c3f12dc1d1e81601f7746ad45823b2756eccd2d7e44a946a1",
+          "reviewReason": "Checked the gallery component size change from 37 to 41 nonblank lines. Its decision count is unchanged and focused component and browser tests cover the additional compact counter."
         }
       ],
-      "reason": "Checked the optional compactLabel gallery input, product label consumer, accessible action bindings and two short translation keys against the regenerated frontend contract. The quality-index changes reflect the gallery input and the dialog viewport dependency. The index definitions, review guidance and risk scoring method still apply.",
+      "reason": "Checked the gallery component size change from 37 to 41 nonblank lines. Its decision count is unchanged and focused component and browser tests cover the additional compact counter.",
       "baseRef": "HEAD",
-      "gitHead": "b4eb79895cc33d1c8b4164602fcd7e63befa9cb1",
-      "reviewedAtUtc": "2026-12-31T13:35:02.7047733Z"
+      "gitHead": "72ab26d4de5d8ffcb1b154dbd789587ed8e3eec0",
+      "reviewedAtUtc": "2026-12-31T14:14:13.6326729Z"
     },
     {
       "pageId": "system.repository-catalog",

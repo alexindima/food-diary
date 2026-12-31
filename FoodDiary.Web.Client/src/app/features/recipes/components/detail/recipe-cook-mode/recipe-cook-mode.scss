@@ -1,22 +1,50 @@
+@use 'variables' as variables;
+
 .recipe-cook-mode {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    overflow-wrap: anywhere;
+
+    &--illustrated {
+        grid-template-columns: minmax(0, 1fr) min(27%, 8.5rem);
+    }
+
     &__empty {
-        padding: var(--fd-space-lg);
+        padding: var(--fd-space-card-wide-gap);
         text-align: center;
     }
 
+    &__ingredients,
     &__progress-row,
+    &__actions {
+        grid-column: 1 / -1;
+    }
+
+    &__progress-row,
+    &__actions,
     &__ingredient-row {
-        display: flex;
-        align-items: center;
         justify-content: space-between;
-        gap: var(--fd-space-md);
+    }
+
+    &__photos:not([hidden]) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    &__photo {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        border-radius: var(--fd-radius-md);
     }
 
     &__image {
+        display: block;
         width: 100%;
-        max-height: 280px;
+        aspect-ratio: 1;
         object-fit: cover;
-        border-radius: var(--fd-radius-md);
+        border-radius: inherit;
     }
 
     &__title,
@@ -32,26 +60,24 @@
     }
 
     &__ingredient-row {
-        padding: var(--fd-space-xs) 0;
+        padding-block: var(--fd-space-card-item-gap);
         border-bottom: var(--fd-border-width) solid var(--fd-color-border-divider-soft);
         color: var(--fd-color-text);
+
+        strong {
+            flex: none;
+            max-width: 45%;
+            text-align: end;
+        }
     }
 
-    &__actions {
-        width: 100%;
+    &__actions fd-ui-button {
+        --fd-button-min-width: 6.5rem;
     }
 }
 
-.recipe-cook-mode__photos {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--fd-space-sm);
-}
-.recipe-cook-mode__photo {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-    max-width: 200px;
-    flex: 1 1 120px;
+@media #{variables.$media-phone} {
+    .recipe-cook-mode__ingredient-row {
+        padding-block: var(--fd-space-card-inline-gap);
+    }
 }

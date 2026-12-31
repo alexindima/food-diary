@@ -13,7 +13,7 @@ import { utcInstant } from '../../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../../shared/models/semantics/entity-id';
 import { RecipeCookModeComponent } from './recipe-cook-mode';
 
-describe('RecipeCookModeComponent', () => {
+describe('RecipeCookModeComponent step photos', () => {
     it('opens the selected step photo with the entire gallery and clears photos when advancing', () => {
         const recipe = createRecipe();
         requiredItem(recipe.steps, 0).images = [
@@ -24,17 +24,28 @@ describe('RecipeCookModeComponent', () => {
         const root = fixture.nativeElement as HTMLElement;
         const photos = root.querySelectorAll<HTMLButtonElement>('.recipe-cook-mode__photo');
         expect(photos).toHaveLength(2);
+        const gallery = root.querySelector('.recipe-cook-mode__photos');
+        assert.instanceOf(gallery, HTMLElement);
+        expect(gallery.hidden).toBe(false);
         requiredItem(photos, 1).click();
         expect(open).toHaveBeenCalledExactlyOnceWith(FdUiImagePreviewDialogComponent, {
             size: 'lg',
             data: { collageImages: [{ url: '/first.jpg' }, { url: '/second.jpg' }], initialIndex: 1 },
         });
         const next = root.querySelector<HTMLButtonElement>('.recipe-cook-mode__actions fd-ui-button:last-child button');
-        expect(next?.disabled).toBe(false);
-        next?.click();
+        assert.instanceOf(next, HTMLButtonElement);
+        expect(next.disabled).toBe(false);
+        next.click();
         fixture.detectChanges();
         expect(root.querySelector('.recipe-cook-mode__instruction')?.textContent).toContain('Bake');
         expect(root.querySelectorAll('.recipe-cook-mode__photo')).toHaveLength(0);
+        expect(gallery.hidden).toBe(true);
+        const back = root.querySelector('.recipe-cook-mode__actions fd-ui-button:first-child button');
+        assert.instanceOf(back, HTMLButtonElement);
+        back.click();
+        fixture.detectChanges();
+        expect(gallery.hidden).toBe(false);
+        expect(root.querySelectorAll('.recipe-cook-mode__photo')).toHaveLength(2);
     });
 
     it('retains the legacy step photo when no gallery was stored', () => {
@@ -50,7 +61,9 @@ describe('RecipeCookModeComponent', () => {
             data: { collageImages: [{ url: '/legacy.jpg' }], initialIndex: 0 },
         });
     });
+});
 
+describe('RecipeCookModeComponent', () => {
     it('steps through recipe instructions', () => {
         const { component, fixture } = setupComponent(createRecipe());
 

@@ -16,22 +16,26 @@ export class PublicRecipeGalleryComponent {
     public readonly name = input.required<string>();
     public readonly illustration = input<string | null>(null);
     public readonly aspect = input<'square' | 'wide'>('square');
+    public readonly compact = input(false);
     protected readonly selected = signal<string | null>(null);
-    protected readonly activeImage = computed(() => {
+    protected readonly activeIndex = computed(() => {
         const selected = this.selected();
-        return selected !== null && this.images().includes(selected) ? selected : this.images()[0];
+        return selected === null ? 0 : Math.max(0, this.images().indexOf(selected));
     });
+    protected readonly activeImage = computed(() => this.images()[this.activeIndex()]);
+    protected readonly counter = computed(() =>
+        this.compact() && this.images().length > 1 ? `${this.activeIndex() + 1} / ${this.images().length}` : null,
+    );
 
     protected preview(): void {
-        const active = this.activeImage();
-        if (active === undefined) {
+        if (this.activeImage() === undefined) {
             return;
         }
         this.dialogs.open(FdUiImagePreviewDialogComponent, {
             size: 'lg',
             data: {
                 collageImages: this.images().map(url => ({ url, alt: this.name() })),
-                initialIndex: Math.max(0, this.images().indexOf(active)),
+                initialIndex: this.activeIndex(),
                 alt: this.name(),
                 title: this.name(),
             },

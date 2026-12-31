@@ -1,8 +1,12 @@
 @use 'variables' as variables;
 
 .recipe-summary {
-    grid-template-columns: min(23%, 6.5rem) minmax(0, 1fr);
+    grid-template-columns: min(26%, 6.5rem) minmax(0, 1fr);
     align-items: center;
+}
+
+.recipe-summary__body .fd-row {
+    gap: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
 }
 
 .recipe-summary__kcal {
@@ -31,7 +35,7 @@
 }
 
 details {
-    margin-block-start: var(--fd-space-sm);
+    margin-block-start: var(--fd-space-card-item-gap);
 }
 
 summary {
@@ -42,9 +46,13 @@ summary {
 
 p,
 dl {
-    margin: var(--fd-space-sm) 0 0;
+    margin: var(--fd-space-card-item-gap) 0 0;
     overflow-wrap: anywhere;
     white-space: pre-line;
+}
+
+dl {
+    gap: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
 }
 
 dd {
@@ -52,8 +60,12 @@ dd {
     font-weight: var(--fd-text-action-weight);
 }
 
-@media #{variables.$media-compact} {
+@media #{variables.$media-xs} {
     .recipe-summary {
-        gap: var(--fd-space-sm);
+        grid-template-columns: min(23%, 6.5rem) minmax(0, 1fr);
+    }
+
+    .recipe-summary__body .fd-row {
+        gap: var(--fd-space-card-inline-gap);
     }
 }

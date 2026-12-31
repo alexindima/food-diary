@@ -1,8 +1,8 @@
 @let facts = detail();
-<div class="recipe-summary fd-grid fd-gap-md">
+<div class="recipe-summary fd-grid fd-gap-card-compact">
     <ng-content />
-    <div class="recipe-summary__body fd-stack fd-gap-xs">
-        <div class="fd-row fd-wrap fd-gap-xs fd-ui-caption">
+    <div class="recipe-summary__body fd-stack fd-gap-card-inline">
+        <div class="fd-row fd-wrap fd-ui-caption">
             @if (facts.totalTime !== null) {
                 <fd-ui-icon name="schedule" size="sm" />
                 <span>{{ facts.totalTime }} {{ 'RECIPE_DETAIL.MIN' | translate }} ·</span>
@@ -25,7 +25,7 @@
                 ><strong class="recipe-summary__kcal">{{ facts.calories | localizedNumber: locale() : 0 : 0 }}</strong>
                 {{ 'RECIPE_DETAIL.PER_SERVING' | translate }}</span
             >
-            <div class="fd-row fd-wrap fd-gap-sm fd-ui-body-sm">
+            <div class="fd-row fd-wrap fd-ui-body-sm">
                 <span [title]="'GENERAL.NUTRIENTS.PROTEIN' | translate"
                     ><b class="protein">{{ 'PUBLIC_RECIPES.CARD.PROTEIN' | translate }}</b>
                     {{ facts.proteins | localizedNumber: locale() : 0 : 1 }} {{ 'GENERAL.UNITS.G' | translate }}</span
@@ -58,7 +58,7 @@
             {{ 'RECIPE_DETAIL.SUMMARY.CALORIES_PER_SERVING' | translate }} ·
             <strong>{{ facts.calories | localizedNumber: locale() : 0 : 0 }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong>
         </p>
-        <dl class="fd-row fd-wrap fd-gap-md">
+        <dl class="fd-row fd-wrap">
             @for (macro of facts.macroSummaryBlocks; track macro.labelKey) {
                 <div>
                     <dt class="fd-ui-caption">{{ macro.labelKey | translate }}</dt>
@@ -67,7 +67,7 @@
             }
         </dl>
         @if (typeof recipe().qualityScore === 'number') {
-            <div class="recipe-summary__quality fd-row fd-gap-xs">
+            <div class="recipe-summary__quality fd-row fd-gap-card-inline">
                 <span>{{ 'PRODUCT_CARD.QUALITY_SCORE' | translate }}</span>
                 <strong [fdUiHint]="qualityHintKey() | translate">{{ facts.qualityScore }}</strong>
                 <fd-ui-button

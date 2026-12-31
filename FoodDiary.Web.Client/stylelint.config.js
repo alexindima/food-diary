@@ -299,6 +299,7 @@ export default {
                 'src/app/features/products/dialogs/product-ai-recognition-dialog/**/*.scss',
                 'src/app/features/products/{pages,components}/{list,manage}/**/*.scss',
                 'src/app/features/recipes/{pages,components}/{list,manage}/**/*.scss',
+                'src/app/features/recipes/components/detail/**/*.scss',
                 'src/app/features/recipes/components/public-{card,gallery,ingredients,nutrition,steps}/**/*.scss',
                 'src/app/features/recipes/pages/public-catalog/{public-catalog,catalog-balance}.scss',
                 'src/app/features/shopping-lists/**/*.scss',

@@ -1,5 +1,5 @@
 <fd-ui-dialog size="md" bodyScrollInset="edge" [disableClose]="busy()">
-    <header fdUiDialogHeader class="recipe-detail__header fd-row fd-gap-xs">
+    <header fdUiDialogHeader class="recipe-detail__header fd-row fd-gap-card-inline">
         <h2>{{ recipe.name }}</h2>
         <fd-ui-button
             class="fd-favorite-button fd-inline-center"
@@ -24,7 +24,7 @@
             (click)="close()"
         />
     </header>
-    <div class="recipe-detail fd-stack fd-gap-lg">
+    <div class="recipe-detail fd-stack fd-gap-card-compact">
         <fd-recipe-publication-notice
             [hidden]="!publicationStatus()"
             [status]="publicationStatus()"
@@ -36,7 +36,7 @@
         <span class="fd-ui-caption" aria-live="polite" [hidden]="!versionChanged()">{{ 'RECIPE_DETAIL.VERSION_CHANGED' | translate }}</span>
         <fd-recipe-detail-summary [recipe]="recipe" [detail]="viewModel()" (weigh)="openWeight(recipe.id)">
             @if (coverImages().length > 0) {
-                <fd-public-recipe-gallery [images]="coverImages()" [name]="recipe.name" />
+                <fd-public-recipe-gallery [compact]="true" [images]="coverImages()" [name]="recipe.name" />
             } @else {
                 <div class="recipe-detail__plate" aria-hidden="true" [style.background-image]="illustration"></div>
             }
@@ -70,7 +70,7 @@
             <span class="fd-ui-caption">{{ warningMessage | translate }}</span>
         }
     </div>
-    <div fdUiDialogFooter class="recipe-detail__actions fd-row fd-gap-xs">
+    <div fdUiDialogFooter class="recipe-detail__actions fd-row fd-gap-card-item">
         @if (shoppingItems().length > 0) {
             <fd-ui-button
                 size="sm"

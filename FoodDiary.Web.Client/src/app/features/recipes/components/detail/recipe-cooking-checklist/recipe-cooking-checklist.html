@@ -1,7 +1,7 @@
 @if (steps().length > 0) {
-    <div class="fd-row fd-gap-sm fd-wrap heading">
+    <div class="fd-row fd-wrap heading">
         <strong>{{ 'RECIPE_DETAIL.COOKING_FOR' | translate: { count: servings() } }} {{ servingKey() | translate }}</strong>
-        <span class="fd-ui-caption fd-row fd-wrap fd-gap-xs" aria-live="polite">
+        <span class="fd-ui-caption fd-row fd-wrap fd-gap-card-inline" aria-live="polite">
             <strong class="ready" [hidden]="!ready()">{{ 'RECIPE_DETAIL.COOK_MODE.READY' | translate }}</strong>
             {{ 'RECIPE_DETAIL.STEPS_COMPLETED' | translate: { done: done(), total: steps().length } }}
         </span>
@@ -23,13 +23,13 @@
             @for (step of steps(); track step.id) {
                 <li [class.done]="step.done">
                     <fd-ui-checkbox [checked]="step.done" (checkedChange)="mark(step.id, $event)">
-                        <span
-                            ><strong
+                        <span class="step-content fd-stack fd-gap-card-tight">
+                            <strong
                                 >{{ 'RECIPE_DETAIL.COOK_MODE.STEP_TITLE' | translate: { index: step.stepNumber } }}.
                                 {{ step.title }}</strong
                             >
-                            {{ step.instruction }}</span
-                        >
+                            <span>{{ step.instruction }}</span>
+                        </span>
                     </fd-ui-checkbox>
                 </li>
             }

@@ -1,6 +1,6 @@
 @if (ingredients().length) {
     <section>
-        <div class="portion-control fd-row fd-gap-sm">
+        <div class="portion-control fd-row fd-gap-card-item">
             <strong>{{ 'RECIPE_DETAIL.SERVING_QUESTION' | translate }}</strong>
             <fd-ui-button
                 variant="outline"
@@ -27,10 +27,10 @@
         <p class="fd-ui-caption">{{ 'RECIPE_DETAIL.AT_HOME' | translate }}</p>
         <p class="fd-ui-caption" [hidden]="!hasUnscaledAmount()">{{ 'RECIPE_DETAIL.TEXT_HINT' | translate }}</p>
         @for (ingredient of rows(); track ingredient.index) {
-            <div class="recipe-detail__list-row fd-row fd-gap-md" [class.at-home]="ingredient.checked">
+            <div class="recipe-detail__list-row fd-row fd-gap-card-item" [class.at-home]="ingredient.checked">
                 @let amount = ingredient.amount;
                 <fd-ui-checkbox [checked]="ingredient.checked" [disabled]="busy()" (checkedChange)="mark(ingredient.index, $event)">
-                    {{ ingredient.name | capitalizeFirstLetter }}
+                    <span class="ingredient-name">{{ ingredient.name | capitalizeFirstLetter }}</span>
                 </fd-ui-checkbox>
                 <strong class="fd-ui-body-sm">
                     {{ typeof amount === 'number' ? (amount | localizedNumber: language() : 0 : 20) : amount }}

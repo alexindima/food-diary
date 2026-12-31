@@ -4,11 +4,15 @@
         class="gallery-cover"
         [class.gallery-cover-wide]="aspect() === 'wide'"
         [attr.aria-label]="'PUBLIC_RECIPES.ENLARGE' | translate"
+        [attr.aria-description]="counter() ? ('PUBLIC_RECIPES.PHOTO_NUMBER' | translate: { number: counter() }) : null"
         (click)="preview()"
     >
         <img [src]="image" [alt]="name()" />
+        @if (counter(); as position) {
+            <span class="gallery-counter fd-ui-caption-strong" aria-hidden="true">{{ position }}</span>
+        }
     </button>
-    @if (images().length > 1) {
+    @if (!compact() && images().length > 1) {
         <div class="gallery-thumbs">
             @for (url of images(); track url) {
                 <button

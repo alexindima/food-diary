@@ -132,6 +132,7 @@ for (const { directory, recursive, checkOffsets } of [
     { directory: 'features/profile/pages/user-manage-sections/locale-choices', recursive: true },
     { directory: 'features/profile/pages/user-manage-sections/notifications-card', recursive: true },
     { directory: 'features/profile/pages/user-manage-sections/security-card', recursive: true },
+    { directory: 'features/recipes/components/detail', recursive: true, checkOffsets: true },
     { directory: 'features/recipes/components/list', recursive: true, checkOffsets: true },
     { directory: 'features/recipes/components/manage', recursive: true, checkOffsets: true },
     { directory: 'features/recipes/components/public-card', recursive: true, checkOffsets: true },
@@ -206,6 +207,7 @@ for (const feature of [
     'products/components/public-product-gallery',
     'products/pages/list',
     'products/pages/manage',
+    'recipes/components/detail',
     'recipes/components/list',
     'recipes/components/manage',
     'recipes/pages/list',
@@ -573,6 +575,26 @@ test('the recipe catalog separates page, card, action and guest spacing', async 
     }
     await checkSpacingCases(join(recipes, 'components/public-card/public-card.scss'), [card, action], [outer, landing, ...rejected]);
     assert.match(await readFile(join(catalog, 'public-catalog.html'), 'utf8'), /\bfd-compact-cards\b/);
+});
+
+test('personal recipe details and cooking steps use only shared card spacing inside the dialog', async () => {
+    const detail = join(app, 'features/recipes/components/detail');
+    const allowed = ['inset-inline-end: var(--fd-space-card-inline-gap);', 'padding-block: var(--fd-space-card-item-gap);'];
+    const rejected = [
+        'gap: var(--fd-space-page-card-gap);',
+        'padding: var(--fd-page-container-padding);',
+        'inset-block-end: 4px;',
+        'row-gap: var(--recipe-step-gap);',
+        '--fd-button-padding-x: var(--fd-space-sm);',
+    ];
+    for (const file of await readdir(detail, { recursive: true })) {
+        const filename = join(detail, file);
+        if (file.endsWith('.scss')) {
+            await checkSpacingCases(filename, allowed, rejected);
+        } else if (file.endsWith('.html') || (file.endsWith('.ts') && !file.endsWith('.spec.ts'))) {
+            assert.doesNotMatch(await readFile(filename, 'utf8'), /(?:\bfd-gap-|--fd-space-)(?!card-)/, file);
+        }
+    }
 });
 
 test('only the recipe detail page owns the page gap and container padding', async () => {

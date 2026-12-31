@@ -3,7 +3,7 @@
   "summary": {
     "components": 764,
     "componentsWithoutDirectSpecs": 305,
-    "inputs": 2639,
+    "inputs": 2640,
     "outputs": 865,
     "apiCalls": 387,
     "templatesWithTranslations": 573,
@@ -20373,6 +20373,11 @@
         {
           "name": "aspect",
           "type": "'square' | 'wide'",
+          "required": false
+        },
+        {
+          "name": "compact",
+          "type": "",
           "required": false
         }
       ],
@@ -69376,6 +69381,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-detail/recipe-detail.html",
       "occurrences": 1,
       "inputsUsed": [
+        "compact",
         "images",
         "name"
       ],

@@ -3,8 +3,9 @@
 @if (step === null) {
     <div class="recipe-cook-mode__empty fd-ui-helper-text">{{ 'RECIPE_DETAIL.COOK_MODE.EMPTY' | translate }}</div>
 } @else {
-    <section class="recipe-cook-mode fd-stack fd-gap-lg">
-        <div class="recipe-cook-mode__progress-row fd-wrap">
+    @let photos = stepPhotos();
+    <section class="recipe-cook-mode fd-grid fd-gap-card-compact" [class.recipe-cook-mode--illustrated]="photos.length > 0">
+        <div class="recipe-cook-mode__progress-row fd-row fd-wrap fd-gap-card-item">
             <span class="fd-ui-caption" aria-live="polite">
                 {{ 'RECIPE_DETAIL.COOK_MODE.PROGRESS' | translate: { current: currentStepIndex() + 1, total: stepCount() } }}
             </span>
@@ -13,8 +14,14 @@
             </fd-ui-checkbox>
         </div>
 
-        <div class="recipe-cook-mode__photos">
-            @let photos = stepPhotos();
+        <div class="recipe-cook-mode__step fd-stack fd-gap-card-inline">
+            <h3 class="recipe-cook-mode__title fd-ui-card-title">
+                {{ step.title ?? ('RECIPE_DETAIL.COOK_MODE.STEP_TITLE' | translate: { index: step.stepNumber }) }}
+            </h3>
+            <p class="recipe-cook-mode__instruction fd-ui-body-sm">{{ step.instruction }}</p>
+        </div>
+
+        <div class="recipe-cook-mode__photos fd-gap-card-inline" [hidden]="!photos.length">
             @for (photo of photos; track $index) {
                 <button
                     type="button"
@@ -27,20 +34,13 @@
             }
         </div>
 
-        <div class="recipe-cook-mode__step fd-stack fd-gap-sm">
-            <h3 class="recipe-cook-mode__title">
-                {{ step.title ?? ('RECIPE_DETAIL.COOK_MODE.STEP_TITLE' | translate: { index: step.stepNumber }) }}
-            </h3>
-            <p class="recipe-cook-mode__instruction fd-ui-body-sm">{{ step.instruction }}</p>
-        </div>
-
         @if (ingredients().length > 0) {
-            <section class="recipe-cook-mode__ingredients fd-stack fd-gap-xs">
+            <section class="recipe-cook-mode__ingredients">
                 <h4 class="recipe-cook-mode__ingredients-title fd-ui-card-title">
                     {{ 'RECIPE_DETAIL.COOK_MODE.INGREDIENTS' | translate }}
                 </h4>
                 @for (ingredient of ingredients(); track $index) {
-                    <div class="recipe-cook-mode__ingredient-row">
+                    <div class="recipe-cook-mode__ingredient-row fd-row fd-gap-card-section">
                         @let amount = ingredient.amount;
                         <span class="fd-ui-body-sm">{{ ingredient.name || ('RECIPE_DETAIL.UNKNOWN_INGREDIENT' | translate) }}</span>
                         <strong class="fd-ui-body-sm">
@@ -52,7 +52,7 @@
             </section>
         }
 
-        <div class="recipe-cook-mode__actions fd-ui-actions fd-ui-actions--split">
+        <div class="recipe-cook-mode__actions fd-row fd-gap-card-item">
             <fd-ui-button
                 type="button"
                 variant="secondary"
