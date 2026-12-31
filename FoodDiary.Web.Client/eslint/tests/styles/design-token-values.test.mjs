@@ -185,6 +185,7 @@ for (const { directory, recursive, checkOffsets } of [
     { directory: 'features/profile/components/privacy-consent-row', recursive: true },
     { directory: 'features/profile/components/privacy-cycle-settings', recursive: true },
     { directory: 'features/profile/components/privacy-marketing-settings', recursive: true },
+    { directory: 'features/profile/dialogs', recursive: true, checkOffsets: true },
     { directory: 'features/profile/pages/privacy-settings', recursive: true },
     { directory: 'features/profile/pages/user-manage', recursive: false },
     { directory: 'features/profile/pages/user-manage-sections/appearance-samples', recursive: true },
@@ -194,6 +195,7 @@ for (const { directory, recursive, checkOffsets } of [
     { directory: 'features/profile/pages/user-manage-sections/dietologist-summary', recursive: true },
     { directory: 'features/profile/pages/user-manage-sections/locale-choices', recursive: true },
     { directory: 'features/profile/pages/user-manage-sections/notifications-card', recursive: true },
+    { directory: 'features/profile/pages/user-manage-sections/profile-cover', recursive: true, checkOffsets: true },
     { directory: 'features/profile/pages/user-manage-sections/security-card', recursive: true },
     { directory: 'features/recipes/components/detail', recursive: true, checkOffsets: true },
     { directory: 'features/recipes/components/list', recursive: true, checkOffsets: true },
@@ -276,6 +278,8 @@ for (const feature of [
     'products/components/public-product-gallery',
     'products/pages/list',
     'products/pages/manage',
+    'profile/dialogs',
+    'profile/pages/user-manage-sections/profile-cover',
     'recipes/components/detail',
     'recipes/components/list',
     'recipes/components/manage',
@@ -1311,6 +1315,7 @@ test('the water portion editor can balance its focus underline without deriving 
 test('profile cards use shared spacing and keep control geometry scoped to its owner', async () => {
     const padding = 'padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);';
     const links = ['padding-inline: var(--link-padding);', 'margin-inline: var(--link-offset);'];
+    const divider = 'inset-inline-start: var(--link-divider-offset);';
     const action = 'margin-inline-start: var(--action-offset);';
     const metrics = [
         'margin-inline: calc(var(--fd-space-card-inline-gap) - var(--metric-item-padding));',
@@ -1325,8 +1330,17 @@ test('profile cards use shared spacing and keep control geometry scoped to its o
         '--fd-space-card-padding-y: var(--fd-space-xxs);',
         '--fd-card-density-default-padding-bottom: 4px;',
     ];
-    await checkSpacingCases(join(profile, 'profile-cover/profile-cover.scss'), [padding, ...links], [...rejected, action, ...metrics]);
-    await checkSpacingCases(join(profile, 'profile-cover/profile-completion.scss'), [padding, action], [...rejected, ...links, ...metrics]);
+    const offsets = ['inset-block-start: 6px;', 'inset-inline-end: var(--fd-space-xxs);'];
+    await checkSpacingCases(
+        join(profile, 'profile-cover/profile-cover.scss'),
+        [padding, ...links, divider],
+        [...rejected, ...offsets, action, ...metrics],
+    );
+    await checkSpacingCases(
+        join(profile, 'profile-cover/profile-completion.scss'),
+        [padding, action],
+        [...rejected, ...offsets, ...links, divider, ...metrics],
+    );
     await checkSpacingCases(
         join(profile, 'comparison-widgets/profile-metrics.scss'),
         [padding, ...metrics],
@@ -1336,6 +1350,27 @@ test('profile cards use shared spacing and keep control geometry scoped to its o
         join(profile, 'comparison-widgets/user-manage-comparison-widgets.scss'),
         [padding],
         [...rejected, ...links, action, ...metrics],
+    );
+});
+
+test('profile completion reserves a line, the shared gap and a touch target while loading', async () => {
+    const source = await readFile(join(profile, 'profile-cover/profile-completion.scss'), 'utf8');
+    const loading = source.match(/\.cover__loading\s*\{[^{}]*min-height:\s*([^;]+);/)?.[1];
+    assert.equal(loading, 'calc(1lh + var(--fd-space-card-tight-gap) + var(--fd-size-control-touch))');
+});
+
+test('profile dialogs keep the shared action gap in the footer and card spacing inside the form', async () => {
+    const dialogs = join(app, 'features/profile/dialogs');
+    for (const name of ['change-password-dialog', 'telegram-disconnect-dialog', 'privacy-consent-dialog']) {
+        const template = await readFile(join(dialogs, name, `${name}.html`), 'utf8');
+        const footer = template.match(/<[^>]*\bfdUiDialogFooter\b[^>]*>/)?.[0];
+        assert.ok(footer, name);
+        assert.deepEqual(footer.match(/\bfd-gap-[\w-]+/g), ['fd-gap-dialog-footer'], name);
+    }
+    await checkSpacingCases(
+        join(dialogs, 'profile-dialog.scss'),
+        ['margin: 0;', 'gap: var(--fd-space-card-section-gap);', 'inset-block-start: var(--fd-space-card-inline-gap);'],
+        ['inset-inline-end: 8px;', 'margin: 1em 0;', 'gap: var(--fd-space-page-card-gap);', 'margin-inline: var(--action-offset);'],
     );
 });
 

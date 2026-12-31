@@ -74,6 +74,12 @@ describe('Telegram disconnect with a password', () => {
         }
         const submit = button(root, 'USER_MANAGE.TELEGRAM_UNLINK');
         const cancel = button(root, 'COMMON.CANCEL');
+        const footer = root.querySelector('.fd-ui-dialog__footer');
+        expect(footer).toBeInstanceOf(HTMLElement);
+        expect(submit.closest('.fd-ui-dialog__footer')).toBe(footer);
+        expect(cancel.closest('.fd-ui-dialog__footer')).toBe(footer);
+        expect(submit.form).toBeInstanceOf(HTMLFormElement);
+        expect(submit.form).toBe(input.form);
         expect(submit.disabled).toBe(true);
         input.value = PASSWORD;
         input.dispatchEvent(new Event('input', { bubbles: true }));

@@ -1,0 +1,28 @@
+@use 'variables' as variables;
+
+p {
+    margin: 0;
+}
+
+@media #{variables.$media-narrow-phone} {
+    .profile-dialog__wide-actions {
+        width: 100%;
+
+        fd-ui-button {
+            --fd-button-host-width: 100%;
+            --fd-button-width: 100%;
+        }
+    }
+}
+
+@media (max-height: 450px) {
+    form fd-ui-dialog {
+        // Reserve one touch target. The flex body shrinks further if footer actions wrap.
+        --fd-dialog-max-height: calc(100dvh - var(--fd-size-control-touch) - var(--fd-space-card-inline-gap));
+        --fd-dialog-footer-block-default: var(--fd-size-control-touch);
+    }
+
+    .profile-dialog__fields {
+        gap: var(--fd-space-card-section-gap);
+    }
+}

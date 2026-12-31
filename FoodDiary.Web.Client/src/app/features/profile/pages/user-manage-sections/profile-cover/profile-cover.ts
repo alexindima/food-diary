@@ -52,8 +52,12 @@ export class ProfileCoverComponent {
         const form = this.userForm();
         return profileFullName(form.firstName().value(), form.lastName().value());
     });
-    protected readonly email = computed(() => this.userForm().email().value() ?? '');
-    protected readonly identityTitle = computed(() => this.fullName() ?? this.email());
+    protected readonly emailParts = computed(() => {
+        const address = this.userForm().email().value() ?? '';
+        const at = address.lastIndexOf('@');
+        const split = at === -1 ? address.length : at + 1;
+        return { prefix: address.slice(0, split), domain: address.slice(split) };
+    });
     protected readonly initials = computed(() => {
         const form = this.userForm();
         return [form.firstName().value(), form.lastName().value()]

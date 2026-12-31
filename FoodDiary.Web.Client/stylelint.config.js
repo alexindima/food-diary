@@ -276,11 +276,11 @@ export default {
         {
             // The link hit areas extend beyond the text alignment in the cover.
             files: ['src/app/features/profile/pages/user-manage-sections/profile-cover/profile-cover.scss'],
-            rules: cardSpacing(['--link-padding', '--link-offset']),
+            rules: cardSpacing(['--link-padding', '--link-offset', '--link-divider-offset'], true),
         },
         {
             files: ['src/app/features/profile/pages/user-manage-sections/profile-cover/profile-completion.scss'],
-            rules: cardSpacing(['--action-offset']),
+            rules: cardSpacing(['--action-offset'], true),
         },
         {
             // Keep the measurement editor and its overview aligned across container sizes.
@@ -294,6 +294,7 @@ export default {
         {
             files: [
                 'src/app/features/profile/pages/user-manage/user-manage.scss',
+                'src/app/features/profile/dialogs/**/*.scss',
                 'src/app/features/profile/components/{account-deletion-offer,privacy-consent-row,privacy-cycle-settings,privacy-marketing-settings}/*.scss',
                 'src/app/features/profile/pages/user-manage-sections/{appearance-samples,locale-choices,connected-devices,notifications-card,security-card,dietologist-*}/*.scss',
                 'src/app/shared/ui/time-zone-picker/time-zone-picker.scss',

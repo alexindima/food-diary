@@ -1,10 +1,10 @@
 <fd-ui-dialog [title]="data.titleKey | translate">
-    <div class="fd-stack fd-gap-sm fd-ui-body-sm">
+    <div class="fd-stack fd-gap-card-section fd-ui-body-sm">
         @for (key of data.messageKeys; track key) {
             <div>{{ key | translate }}</div>
         }
     </div>
-    <div fdUiDialogFooter class="fd-row fd-wrap fd-justify-end fd-gap-sm">
+    <div fdUiDialogFooter class="fd-row fd-wrap fd-justify-end fd-gap-dialog-footer">
         <fd-ui-button type="button" variant="secondary" fill="outline" (click)="dialogRef.close(false)">
             {{ (data.confirmKey ? 'COMMON.CANCEL' : 'COMMON.CLOSE') | translate }}
         </fd-ui-button>

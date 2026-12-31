@@ -72,16 +72,26 @@ describe('Profile cover', () => {
         expect(host.querySelector('.cover__action a')?.getAttribute('href')).toBe('/goals');
     });
 
-    it('shows the available name without repeating the email', () => {
+    it('allows a break after @ without changing the address in either identity row', () => {
         const { fixture, fields, host } = setup();
-        fields.email().value.set('anna@example.test');
+        const address = 'alexandra.konstantinopolskaya@example.test';
+        function checkAddress(selector: string): void {
+            const row = host.querySelector(`.profile-comparison__identity-copy ${selector}`);
+            expect(row?.textContent).toBe(address);
+            const opportunity = row?.querySelector('wbr');
+            expect(opportunity?.previousSibling?.textContent).toBe('alexandra.konstantinopolskaya@');
+            expect(opportunity?.nextSibling?.textContent).toBe('example.test');
+        }
+
+        fields.email().value.set(address);
         fixture.detectChanges();
-        expect(host.querySelector('.profile-comparison__identity-copy strong')?.textContent).toBe('anna@example.test');
+        checkAddress('strong');
         expect(host.querySelector('.profile-comparison__identity-copy span')?.hasAttribute('hidden')).toBe(true);
 
         fields.firstName().value.set('Anna');
         fields.lastName().value.set('Lee');
         fixture.detectChanges();
+        checkAddress('span:not([hidden])');
         expect(host.querySelector('.profile-comparison__identity-copy strong')?.textContent).toBe('Anna Lee');
         expect(host.querySelector('.profile-comparison__avatar')?.textContent).toContain('AL');
 
@@ -157,11 +167,13 @@ describe('Profile measurement availability', () => {
         save({ birthDate: '1990-02-01', gender: Gender.Female, heightCm, activityLevel: 'MODERATE' });
         fixture.componentRef.setInput('currentWeight', undefined);
         fixture.detectChanges();
-        expect(host.querySelector('.cover__completion fd-skeleton')).not.toBeNull();
+        expect(host.querySelectorAll('.cover__completion .cover__loading[aria-busy="true"] fd-skeleton')).toHaveLength(2);
+        expect(host.querySelectorAll('.cover__completion fd-skeleton[variant="circle"]')).toHaveLength(1);
         expect(host.querySelector('.cover__ring-trigger, .cover__action a')).toBeNull();
 
         fixture.componentRef.setInput('hasWeightLoadError', true);
         fixture.detectChanges();
+        expect(host.querySelector('.cover__loading')).toBeNull();
         expect(host.textContent).toContain('USER_MANAGE.COVER.WEIGHT_UNAVAILABLE');
         expect(host.querySelector('.cover__ring-trigger, .cover__action a')).toBeNull();
 

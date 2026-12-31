@@ -1,26 +1,28 @@
-<fd-ui-dialog size="sm" [title]="'USER_MANAGE.TELEGRAM_UNLINK' | translate" [dismissible]="false" [disableClose]="isSubmitting()">
-    <form method="post" class="fd-stack fd-gap-md" [formRoot]="form" [attr.aria-busy]="isSubmitting()">
-        <p>{{ 'USER_MANAGE.TELEGRAM_UNLINK_CONFIRM' | translate }}</p>
-        @if (data.canUsePassword) {
-            <fd-ui-input
-                type="password"
-                autocomplete="current-password"
-                floatLabel="always"
-                [formField]="form.password"
-                [maximumLength]="passwordMaximumLength"
-                [label]="'USER_MANAGE.CURRENT_PASSWORD' | translate"
-            />
-        }
-        @if (data.canUseGoogle) {
-            <div #googleButton [hidden]="isSubmitting()"></div>
-            @if (googleUnavailable()) {
-                <p role="status">{{ 'USER_MANAGE.GOOGLE_UNAVAILABLE' | translate }}</p>
+<form method="post" [formRoot]="form" [attr.aria-busy]="isSubmitting()">
+    <fd-ui-dialog size="sm" [title]="'USER_MANAGE.TELEGRAM_UNLINK' | translate" [dismissible]="false" [disableClose]="isSubmitting()">
+        <div class="profile-dialog__fields fd-stack fd-gap-card-group">
+            <p>{{ 'USER_MANAGE.TELEGRAM_UNLINK_CONFIRM' | translate }}</p>
+            @if (data.canUsePassword) {
+                <fd-ui-input
+                    type="password"
+                    autocomplete="current-password"
+                    floatLabel="always"
+                    [formField]="form.password"
+                    [maximumLength]="passwordMaximumLength"
+                    [label]="'USER_MANAGE.CURRENT_PASSWORD' | translate"
+                />
             }
-        }
-        @if (errorKey(); as error) {
-            <p role="alert">{{ error | translate }}</p>
-        }
-        <div fdUiDialogFooter class="fd-row fd-justify-end fd-gap-sm">
+            @if (data.canUseGoogle) {
+                <div #googleButton [hidden]="isSubmitting()"></div>
+                @if (googleUnavailable()) {
+                    <p role="status">{{ 'USER_MANAGE.GOOGLE_UNAVAILABLE' | translate }}</p>
+                }
+            }
+            @if (errorKey(); as error) {
+                <p role="alert">{{ error | translate }}</p>
+            }
+        </div>
+        <div fdUiDialogFooter class="profile-dialog__wide-actions fd-row fd-wrap fd-justify-end fd-gap-dialog-footer">
             <fd-ui-button
                 type="button"
                 fill="outline"
@@ -41,5 +43,5 @@
                 </fd-ui-button>
             }
         </div>
-    </form>
-</fd-ui-dialog>
+    </fd-ui-dialog>
+</form>

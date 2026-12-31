@@ -38,7 +38,7 @@ type FieldErrors = Record<ErrorField, string | null>;
         FdUiButtonComponent,
     ],
     templateUrl: './change-password-dialog.html',
-    styleUrl: './change-password-dialog.scss',
+    styleUrls: ['../profile-dialog.scss', './change-password-dialog.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChangePasswordDialogComponent {

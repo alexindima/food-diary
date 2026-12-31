@@ -38,6 +38,7 @@ export type TelegramDisconnectDialogData = {
         TranslatePipe,
     ],
     templateUrl: './telegram-disconnect-dialog.html',
+    styleUrl: '../profile-dialog.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TelegramDisconnectDialogComponent {

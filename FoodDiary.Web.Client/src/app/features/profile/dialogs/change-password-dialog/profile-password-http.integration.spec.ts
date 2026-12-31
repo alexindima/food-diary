@@ -77,6 +77,11 @@ function submitButton(host: HTMLElement): HTMLButtonElement {
     if (button === null) {
         throw new Error('Expected password dialog submit button');
     }
+    const form = host.querySelector('form');
+    expect(form).toBeInstanceOf(HTMLFormElement);
+    expect(button.form).toBe(form);
+    expect(button.closest('.fd-ui-dialog__footer')).toBeInstanceOf(HTMLElement);
+    expect(button.closest('.fd-ui-dialog__body')).toBeNull();
     return button;
 }
 

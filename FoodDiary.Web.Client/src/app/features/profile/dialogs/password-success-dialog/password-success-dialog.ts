@@ -9,6 +9,7 @@ import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
     selector: 'fd-user-manage-password-success-dialog',
     imports: [TranslatePipe, FdUiDialogComponent, FdUiDialogFooterDirective, FdUiButtonComponent],
     templateUrl: './password-success-dialog.html',
+    styleUrl: '../profile-dialog.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PasswordSuccessDialogComponent {
