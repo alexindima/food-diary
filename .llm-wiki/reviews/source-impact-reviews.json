@@ -606,15 +606,20 @@
           "reviewReason": "The CI workflow scopes the Node heap adjustment to frontend lint. API compatibility checks, index generation, review inputs and publication gates remain unchanged."
         },
         {
+          "path": ".llm-wiki/policies/api-compatibility-acceptance.json",
+          "sha256": "85a11009668815068747c20de44d98d0608cb797188e11e865bcda1093a2d62e",
+          "reviewReason": "Rechecked the approved meal deletion transition against the original baseline. The payload snapshot now includes cookedWeightGrams and hasIncompleteCaloriesOrMacros. Only the post-change payload fingerprint changed. The OpenAPI contract and the single approved expectedRevision requirement match the coordinated release decision."
+        },
+        {
           "path": "docs/backend/BACKEND_API_CONTRACT_GOVERNANCE.md",
           "sha256": "b915c736325ab24753b85deab7925384722dafa3f07d846b8885ca0daae8b620",
           "reviewReason": "Checked the repeat-day endpoint against its optional operation key and committed receipt. Undo uses the owner-bound token with no response replay. Documenting those existing actions leaves the coordinated meal deletion revision acceptance, routes and snapshots unchanged."
         }
       ],
-      "reason": "The CI workflow scopes the Node heap adjustment to frontend lint. API compatibility checks, index generation, review inputs and publication gates remain unchanged.",
-      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "reviewedAtUtc": "2026-12-31T00:32:18.9008167Z"
+      "reason": "Rechecked the approved meal deletion transition against the original baseline. The payload snapshot now includes cookedWeightGrams and hasIncompleteCaloriesOrMacros. Only the post-change payload fingerprint changed. The OpenAPI contract and the single approved expectedRevision requirement match the coordinated release decision.",
+      "baseRef": "10ede234a345e18d622a973fee231a829801807b",
+      "gitHead": "10ede234a345e18d622a973fee231a829801807b",
+      "reviewedAtUtc": "2026-12-31T00:40:06.4829175Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
