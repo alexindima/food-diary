@@ -1093,9 +1093,10 @@ it('keeps the reviewed product and primary photo when an additional photo upload
     upload.error(new HttpErrorResponse({ status: HttpStatusCode.ServiceUnavailable }));
     await vi.waitFor(() => {
         wizard.detectChanges();
-        expect(wizard.host.querySelector('fd-image-upload-field [role="alert"]')?.textContent).toContain(
-            'IMAGE_UPLOAD_FIELD.ERRORS.UPLOAD_FAILED',
-        );
+        const alert = requiredElement(wizard.host, '.recognition-photos__strip > [role="alert"]', HTMLElement);
+        expect(alert.textContent).toContain('IMAGE_UPLOAD_FIELD.ERRORS.UPLOAD_FAILED');
+        const retry = requiredElement(wizard.host, '.recognition-photos__empty button', HTMLButtonElement);
+        expect(retry.getAttribute('aria-describedby')).toBe(alert.id);
     });
 
     expect(recognitionPhotoUrls(wizard)).toEqual([primary.url]);

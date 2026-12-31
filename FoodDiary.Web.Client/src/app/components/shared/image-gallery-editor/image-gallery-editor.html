@@ -59,9 +59,9 @@
             <fd-image-upload-field
                 #uploader
                 acceptedTypes="image/jpeg,image/png,image/webp"
-                [class.recognition-photos__uploader-hidden]="photos().length > 0 && !hasUploadError()"
+                errorDisplay="external"
+                [class.recognition-photos__uploader-hidden]="photos().length > 0"
                 [appearance]="uploadAppearance()"
-                [class.recognition-photos__add]="photos().length > 0"
                 [showRecommendation]="false"
                 [multiple]="true"
                 [keepPrivate]="keepPrivate()"
@@ -77,18 +77,20 @@
                 [description]="'PRODUCT_AI_DIALOG.IMAGE_DESCRIPTION' | translate"
                 (imagesAdded)="addBatch($event)"
                 (batchUploading)="uploading.set($event)"
-                (hasErrorChange)="hasUploadError.set($event)"
+                (uploadErrorChange)="uploadError.set($event)"
             />
             <div class="recognition-photos__guidance" [hidden]="!strip() || photos().length > 0">
                 <strong>{{ 'PRODUCT_AI_DIALOG.ADD_PHOTOS' | translate }}</strong>
                 <span>{{ 'PRODUCT_AI_DIALOG.IMAGE_DESCRIPTION' | translate }}</span>
             </div>
+            @let error = uploadError();
             @for (slot of emptySlots(); track slot) {
                 <fd-ui-button
                     class="recognition-photos__empty"
                     variant="secondary"
                     fill="text"
                     [ariaLabel]="'PRODUCT_AI_DIALOG.ADD_PHOTOS' | translate"
+                    [ariaDescribedBy]="error?.id ?? null"
                     [disabled]="disabled() || uploading()"
                     [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
                     (click)="uploader.openFilePicker()"
@@ -96,6 +98,14 @@
                     ><span [hidden]="strip()">+</span></fd-ui-button
                 >
             }
+            <span
+                class="fd-ui-error-text"
+                [class.image-upload-field__error]="!!error"
+                [attr.role]="error ? 'alert' : null"
+                [attr.id]="error?.id"
+                [hidden]="!error"
+                >{{ error?.message }}</span
+            >
         }
     </div>
 </div>

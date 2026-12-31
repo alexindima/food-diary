@@ -508,6 +508,71 @@ function prepareNativeResize(
     return { host: fixture.nativeElement as HTMLElement, image, createObjectUrl, revokeObjectUrl };
 }
 
+describe('ImageUploadFieldComponent photo tiles', () => {
+    it('replaces the camera with one accessible loader for the duration of a gallery upload', async () => {
+        const { fixture, imageUploadService, translateService } = await setupImageUploadFieldAsync();
+        translateService.setTranslation('ru', { COMMON: { LOADING: 'Загрузка' } });
+        await firstValueFrom(translateService.use('ru'));
+        const pending = new Subject<ImageSelection>();
+        imageUploadService.upload.mockReturnValueOnce(pending);
+        fixture.componentRef.setInput('appearance', 'photo-tile');
+        fixture.componentRef.setInput('multiple', true);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const zone = requireElement(host, '.image-upload-field__dropzone', HTMLElement);
+        expect(zone.querySelector('.image-upload-field__photo')).toBeInstanceOf(HTMLElement);
+
+        selectFiles(host, new File(['photo'], 'dish.png', { type: 'image/png' }));
+        await vi.waitFor(() => {
+            expect(pending.observed).toBe(true);
+        });
+        fixture.detectChanges();
+        expect(zone.getAttribute('aria-busy')).toBe('true');
+        expect(host.querySelectorAll('[role="status"]')).toHaveLength(1);
+        const status = requireElement(host, 'fd-ui-loader [role="status"]', HTMLElement);
+        expect(status.getAttribute('aria-label')).toBe('Загрузка');
+        expect(status.closest('[aria-hidden="true"]')).toBeNull();
+        expect(zone.querySelector('.image-upload-field__photo')).toBeNull();
+        expect(zone.textContent).not.toContain('IMAGE_UPLOAD_FIELD.UPLOADING');
+
+        pending.next(imageSelection('/dish.png', 'dish'));
+        pending.complete();
+        await vi.waitFor(() => {
+            fixture.detectChanges();
+            expect(zone.getAttribute('aria-busy')).toBe('false');
+        });
+        expect(host.querySelector('[role="status"]')).toBeNull();
+        expect(zone.querySelector('.image-upload-field__photo')).toBeInstanceOf(HTMLElement);
+    });
+
+    it('keeps the meal photo tile in place when the preview and its controls appear and disappear', async () => {
+        const { fixture, component } = await setupImageUploadFieldAsync();
+        fixture.componentRef.setInput('appearance', 'tile');
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const tile = requireElement(host, '.image-upload-field--appearance-tile .image-upload-field__dropzone', HTMLElement);
+        expect(tile.querySelector('.image-upload-field__placeholder')).toBeInstanceOf(HTMLElement);
+
+        component.value.set(imageSelection('https://example.test/portrait.jpg', 'portrait'));
+        fixture.detectChanges();
+        expect(host.querySelector('.image-upload-field__dropzone--has-image')).toBe(tile);
+        expect(tile.querySelector('img.image-upload-field__preview')).toBeInstanceOf(HTMLImageElement);
+        const controls = requireElement(tile, '.image-upload-field__control', HTMLElement);
+        const replace = requireElement(controls, 'button[aria-label="IMAGE_UPLOAD_FIELD.REPLACE"]', HTMLButtonElement);
+        const remove = requireElement(controls, 'button[aria-label="IMAGE_UPLOAD_FIELD.REMOVE"]', HTMLButtonElement);
+        const picker = requireElement(host, 'input[type="file"]', HTMLInputElement);
+        const choose = vi.spyOn(picker, 'click').mockImplementation(() => {});
+        replace.click();
+        expect(choose).toHaveBeenCalledOnce();
+        remove.click();
+        fixture.detectChanges();
+        expect(host.querySelector('.image-upload-field__dropzone')).toBe(tile);
+        expect(tile.querySelector('.image-upload-field__control')).toBeNull();
+        expect(tile.querySelector('.image-upload-field__placeholder')).toBeInstanceOf(HTMLElement);
+        expect(choose).toHaveBeenCalledOnce();
+    });
+});
+
 describe('ImageUploadFieldComponent disabled actions', () => {
     it('disables native replacement and deletion while preserving external clear requests', async () => {
         const { component, fixture } = await setupImageUploadFieldAsync();
@@ -1038,10 +1103,10 @@ describe('ImageUploadFieldComponent partial batches and retry', () => {
         const { fixture, component, imageUploadService } = await setupImageUploadFieldAsync();
         const added = vi.fn<(photos: ImageSelection[]) => void>();
         const busy = vi.fn<(pending: boolean) => void>();
-        const hasError = vi.fn<(error: boolean) => void>();
+        const onError = vi.fn();
         component.imagesAdded.subscribe(added);
         component.batchUploading.subscribe(busy);
-        component.hasErrorChange.subscribe(hasError);
+        component.uploadErrorChange.subscribe(onError);
         const first = new File(['a'], 'first.png', { type: 'image/png' });
         const next = new File(['b'], 'next.png', { type: 'image/png' });
         const chosen = [first, rejected, next];
@@ -1064,7 +1129,7 @@ describe('ImageUploadFieldComponent partial batches and retry', () => {
         expect(imageUploadService.upload).toHaveBeenCalledExactlyOnceWith(first);
         expect(added).toHaveBeenCalledExactlyOnceWith([firstResult]);
         expect(busy.mock.calls).toEqual([[true], [false]]);
-        expect(hasError).toHaveBeenLastCalledWith(true);
+        expect(onError).toHaveBeenLastCalledWith({ id: host.querySelector('[role="alert"]')?.id, message: key });
 
         dropFiles(host, next);
         await vi.waitFor(() => {
@@ -1075,7 +1140,7 @@ describe('ImageUploadFieldComponent partial batches and retry', () => {
         expect(imageUploadService.upload.mock.calls).toEqual([[first], [next]]);
         expect(host.querySelector('[role="alert"]')).toBeNull();
         expect(busy.mock.calls).toEqual([[true], [false], [true], [false]]);
-        expect(hasError).toHaveBeenLastCalledWith(false);
+        expect(onError).toHaveBeenLastCalledWith(null);
     });
 });
 
@@ -1337,6 +1402,72 @@ describe('ImageUploadFieldComponent rendered cropper', () => {
         expect(dialog.open).toBe(false);
         expect(component.value()).toEqual(imageSelection('https://cdn.example.com/image.jpg', 'asset-1'));
         expect(changed).toHaveBeenCalledExactlyOnceWith(component.value());
+    });
+});
+
+describe('ImageUploadFieldComponent portrait cropper', () => {
+    beforeEach(mockNativeDialogMethods);
+
+    it('keeps a keyboard-adjusted portrait crop when the phone rotates into landscape', async () => {
+        const { notifyResize } = mockCropResizeObserver();
+        const { fixture } = await setupImageUploadFieldAsync();
+        const { dialog, image, surface, apply } = await mountCropperAsync(fixture, 'portrait.png');
+        const portrait = { width: 600, height: 800 };
+        Object.defineProperties(image, { naturalWidth: { value: portrait.width }, naturalHeight: { value: portrait.height } });
+        vi.spyOn(surface, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, portrait.width / 2, portrait.height / 2));
+        image.dispatchEvent(new Event('load'));
+        fixture.detectChanges();
+        expect(dialog.style.getPropertyValue('--crop-image-ratio')).toBe(String(portrait.width / portrait.height));
+        const selection = requireElement(surface, '[role="group"]', HTMLElement);
+        const mask = requireElement(surface, '.image-upload-field__crop-mask', HTMLElement);
+        const cropWindow = requireElement(mask, '.image-upload-field__crop-window', HTMLElement);
+        expect(mask.getAttribute('aria-hidden')).toBe('true');
+        expect(mask.contains(selection)).toBe(false);
+        const corners = ['nw', 'ne', 'sw', 'se'];
+        for (const corner of corners) {
+            expect(selection.querySelector(`.image-upload-field__crop-handle--${corner}`)).toBeInstanceOf(HTMLElement);
+        }
+        expect(selection.tabIndex).toBe(0);
+        expect(selection.style.top).toBe('50px');
+        const down = new KeyboardEvent('keydown', { key: 'ArrowDown', shiftKey: true, bubbles: true, cancelable: true });
+        selection.dispatchEvent(down);
+        fixture.detectChanges();
+        expect(down.defaultPrevented).toBe(true);
+        expect(selection.style.top).toBe('60px');
+        expect(cropWindow.style.top).toBe(selection.style.top);
+
+        const landscape = { width: 400, height: 200 };
+        vi.spyOn(surface, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, landscape.width, landscape.height));
+        notifyResize();
+        fixture.detectChanges();
+        expect(selection.style.left).toBe('125px');
+        expect(selection.style.top).toBe('30px');
+        expect(selection.style.width).toBe('150px');
+        expect(selection.style.height).toBe('150px');
+        for (const edge of ['left', 'top', 'width', 'height'] as const) {
+            expect(cropWindow.style[edge]).toBe(selection.style[edge]);
+        }
+        expect(dialog.style.getPropertyValue('--crop-image-ratio')).toBe(String(portrait.width / portrait.height));
+
+        const drawImage = vi.fn();
+        vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage } as unknown as CanvasRenderingContext2D);
+        vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(callback => {
+            callback(new Blob(['cropped'], { type: 'image/png' }));
+        });
+        apply.click();
+        const sourceTop = 120;
+        const avatarSize = 512;
+        expect(drawImage).toHaveBeenCalledExactlyOnceWith(
+            image,
+            0,
+            sourceTop,
+            portrait.width,
+            portrait.width,
+            0,
+            0,
+            avatarSize,
+            avatarSize,
+        );
     });
 });
 

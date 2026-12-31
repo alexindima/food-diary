@@ -23,6 +23,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
+import { FdUiLoaderComponent } from 'fd-ui-kit/loader/fd-ui-loader';
 import { type FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { finalize, firstValueFrom, Subject, takeUntil } from 'rxjs';
 
@@ -55,6 +56,8 @@ const MIN_CROP_SELECTION_SIZE = 48;
 const CROP_KEYBOARD_FAST_STEP = 10;
 const CROP_KEYBOARD_STEP = 1;
 
+export type ImageUploadError = { id: string; message: string };
+
 type CropInteraction = {
     mode: CropInteractionMode;
     pointerId: number;
@@ -70,7 +73,7 @@ type CropPreparation = {
 
 @Component({
     selector: 'fd-image-upload-field',
-    imports: [FdUiButtonComponent, FdUiIconComponent, TranslatePipe, FdUiHintDirective],
+    imports: [FdUiButtonComponent, FdUiIconComponent, FdUiLoaderComponent, TranslatePipe, FdUiHintDirective],
     templateUrl: './image-upload-field.html',
     styleUrl: './image-upload-field.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -100,7 +103,7 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
     public readonly showRecommendation = input(true);
     public readonly recommendedSize = input<string>('2160 x 1080');
     public readonly maxSizeMb = input<number>(DEFAULT_MAX_SIZE_MB);
-    public readonly errorDisplay = input<'inline' | 'toast'>('inline');
+    public readonly errorDisplay = input<'inline' | 'toast' | 'external'>('inline');
     public readonly acceptedTypes = input<string>('image/jpeg,image/png,image/webp,image/gif');
     public readonly cropEnabled = input<boolean>(false);
     public readonly cropSize = input<number | null>(DEFAULT_CROP_SIZE);
@@ -120,7 +123,7 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
     public readonly imageChanged = output<ImageSelection | null>();
     public readonly imagePreparationStarted = output<string>();
     public readonly imagePreparationFailed = output();
-    public readonly hasErrorChange = output<boolean>();
+    public readonly uploadErrorChange = output<ImageUploadError | null>();
 
     private readonly fileInputRef = viewChild<ElementRef<HTMLInputElement>>('fileInput');
     private readonly cropSurfaceRef = viewChild<ElementRef<HTMLDivElement>>('cropSurface');
@@ -148,10 +151,11 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
     private readonly errorSource = signal<string | MessageWithParams | null>(null);
     private readonly errorMessage = translatedMessage(this.translateService, this.errorSource);
     private errorToast?: FdUiToastRef;
-    protected readonly error = computed(() => (this.errorDisplay() === 'inline' ? this.errorMessage() : null));
+    protected readonly error = computed(() => (this.errorDisplay() === 'toast' ? null : this.errorMessage()));
     protected readonly isCropping = signal(false);
     protected readonly isProcessingCrop = signal(false);
     protected readonly cropPreviewUrl = signal<string | null>(null);
+    protected readonly cropImageRatio = signal<number | null>(null);
     protected readonly cropImageBounds = signal<CropRect | null>(null);
     protected readonly cropSelection = signal<CropRect | null>(null);
     private readonly editableCropGeometry = computed(() => {
@@ -173,7 +177,8 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
 
     public constructor() {
         effect(() => {
-            this.hasErrorChange.emit(this.errorSource() !== null);
+            const message = this.error();
+            this.uploadErrorChange.emit(message === null ? null : { id: this.errorId, message });
         });
         this.destroyRef.onDestroy(() => {
             this.cancelUpload();
@@ -385,6 +390,7 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
             return;
         }
         this.cropImageElement = img;
+        this.cropImageRatio.set(imageWidth / imageHeight);
         this.updateCropGeometry(surface, imageWidth, imageHeight);
     }
 
@@ -799,6 +805,7 @@ export class ImageUploadFieldComponent implements FormValueControl<ImageSelectio
         }
         this.cropPreparation = null;
         this.cropImageElement = null;
+        this.cropImageRatio.set(null);
         this.cropImageBounds.set(null);
         this.cropSelection.set(null);
         this.cropInteraction = null;

@@ -1,4 +1,4 @@
-<div [class]="`image-upload-field fd-stack fd-gap-xs ${appearanceClass()}`" [class.image-upload-field--disabled]="disabled()">
+<div [class]="`image-upload-field fd-stack fd-gap-card-item ${appearanceClass()}`" [class.image-upload-field--disabled]="disabled()">
     <input
         #fileInput
         type="file"
@@ -61,13 +61,13 @@
                     (click)="onDeleteClick($event)"
                 />
             </div>
-        } @else if (appearance() === 'photo-tile') {
-            <div class="image-upload-field__photo fd-stack fd-align-center fd-gap-xxs fd-ui-caption-strong" aria-hidden="true">
+        } @else if (appearance() === 'photo-tile' && !isUploading()) {
+            <div class="image-upload-field__photo fd-stack fd-align-center fd-gap-card-inline fd-ui-caption-strong" aria-hidden="true">
                 <fd-ui-icon name="add_a_photo" size="lg" />
                 {{ label() }}
             </div>
-        } @else {
-            <div class="image-upload-field__placeholder fd-gap-xxs">
+        } @else if (appearance() !== 'photo-tile') {
+            <div class="image-upload-field__placeholder fd-gap-card-inline">
                 <div class="image-upload-field__icon">&#8593;</div>
                 <div class="image-upload-field__main-text fd-ui-card-title">
                     {{ selectText() || ('IMAGE_UPLOAD_FIELD.SELECT_FILE' | translate) }}
@@ -83,25 +83,28 @@
                 </div>
             </div>
         }
-        @if (isUploading()) {
+        @if (isUploading() && appearance() !== 'photo-tile') {
             <div class="image-upload-field__overlay fd-place-center fd-ui-action-text" role="status" aria-live="polite">
                 {{ 'IMAGE_UPLOAD_FIELD.UPLOADING' | translate }}
             </div>
         }
     </div>
-    @if (error()) {
+    @if (isUploading() && appearance() === 'photo-tile') {
+        <fd-ui-loader class="image-upload-field__loader" />
+    } @else if (errorDisplay() === 'inline' && error()) {
         <span class="image-upload-field__error fd-ui-error-text" role="alert" [id]="errorId">{{ error() }}</span>
     }
     @defer (when isCropping() && cropPreviewUrl()) {
         @if (isCropping() && cropPreviewUrl()) {
             <dialog
                 #cropDialog
-                class="image-upload-field__cropper fd-stack fd-gap-md"
+                class="image-upload-field__cropper fd-stack"
+                [style.--crop-image-ratio]="cropImageRatio()"
                 [attr.aria-labelledby]="cropTitleId"
                 [attr.aria-describedby]="cropSubtitleId"
                 (cancel)="cancelCrop(); $event.preventDefault()"
             >
-                <div class="image-upload-field__cropper-header fd-stack fd-gap-xxs">
+                <div class="image-upload-field__cropper-header fd-stack">
                     <div class="image-upload-field__cropper-title fd-ui-card-title" [id]="cropTitleId">
                         {{ 'IMAGE_UPLOAD_FIELD.CROP_TITLE' | translate }}
                     </div>
@@ -126,17 +129,26 @@
                         (load)="onCropImageLoaded(cropImage, cropSurface)"
                         (error)="onCropImageFailed(cropImage)"
                     />
-                    @if (cropImageBounds() && cropSelection()) {
+                    @if (cropSelection(); as rect) {
+                        <div class="image-upload-field__crop-mask" aria-hidden="true">
+                            <div
+                                class="image-upload-field__crop-window"
+                                [style.left.px]="rect.x"
+                                [style.top.px]="rect.y"
+                                [style.width.px]="rect.width"
+                                [style.height.px]="rect.height"
+                            ></div>
+                        </div>
                         <div
                             class="image-upload-field__crop-selection"
                             role="group"
                             tabindex="0"
                             [attr.aria-label]="'IMAGE_UPLOAD_FIELD.CROP_TITLE' | translate"
                             [attr.aria-disabled]="isProcessingCrop() ? true : null"
-                            [style.left.px]="cropSelection()?.x"
-                            [style.top.px]="cropSelection()?.y"
-                            [style.width.px]="cropSelection()?.width"
-                            [style.height.px]="cropSelection()?.height"
+                            [style.left.px]="rect.x"
+                            [style.top.px]="rect.y"
+                            [style.width.px]="rect.width"
+                            [style.height.px]="rect.height"
                             (keydown)="onCropKeydown($event)"
                             (pointerdown)="onCropPointerDown($event, 'move')"
                         >
@@ -159,7 +171,7 @@
                         </div>
                     }
                 </div>
-                <div class="image-upload-field__cropper-actions fd-row fd-justify-end fd-wrap fd-gap-xs">
+                <div class="image-upload-field__cropper-actions fd-row fd-justify-end fd-wrap fd-gap-dialog-footer">
                     <fd-ui-button type="button" variant="secondary" fill="ghost" (click)="cancelCrop()">{{
                         'COMMON.CANCEL' | translate
                     }}</fd-ui-button>

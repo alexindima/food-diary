@@ -1,6 +1,4 @@
 .image-upload-field {
-    --image-upload-control-inset: calc(var(--fd-space-xs) + var(--fd-space-micro));
-    --fd-shadow-crop-selection-scrim: 0 0 0 9999px var(--fd-bg-scrim);
     padding: 0;
     border-radius: var(--fd-radius-card);
     background: transparent;
@@ -48,7 +46,7 @@
     &__placeholder {
         display: grid;
         width: 100%;
-        padding: var(--fd-space-xl) var(--fd-space-lg);
+        padding: var(--fd-space-card-group-gap) var(--fd-space-card-section-gap);
         color: var(--fd-color-slate-900);
         text-align: center;
     }
@@ -102,10 +100,6 @@
         letter-spacing: var(--fd-letter-spacing-emphasis);
     }
 
-    &__actions {
-        flex-wrap: wrap;
-    }
-
     &__error {
         color: var(--fd-color-red-700);
     }
@@ -117,8 +111,8 @@
 
     &__control {
         position: absolute;
-        top: var(--image-upload-control-inset);
-        right: var(--image-upload-control-inset);
+        inset-block-start: var(--fd-space-card-action-gap);
+        inset-inline-end: var(--fd-space-card-action-gap);
         display: inline-flex;
         overflow: hidden;
         border-radius: var(--fd-radius-button);
@@ -127,19 +121,16 @@
     }
 
     &__control-btn {
-        --fd-button-width: var(--fd-size-control-toolbar);
-        --fd-button-min-width: var(--fd-size-control-toolbar);
-        --fd-button-height: var(--fd-size-control-compact);
-        --fd-button-height-explicit: var(--fd-size-control-compact);
+        --fd-button-width: var(--fd-size-control-default);
+        --fd-button-min-width: var(--fd-size-control-default);
+        --fd-button-height: var(--fd-size-control-default);
+        --fd-button-height-explicit: var(--fd-size-control-default);
+        --fd-button-touch-min-size: var(--fd-size-control-default);
         --fd-button-padding-x: 0;
         --fd-button-border-radius: 0;
-        --fd-button-background-default: transparent;
-        --fd-button-background-hover: var(--fd-bg-surface-glass-minimal);
-        --fd-button-background-active: var(--fd-bg-surface-glass-medium);
-        --fd-button-border-default: transparent;
-        --fd-button-border-hover: transparent;
-        --fd-button-border-active: transparent;
-        --fd-button-text-default: var(--fd-color-slate-200);
+        --fd-button-secondary-text-text-default: var(--fd-color-white);
+        --fd-button-secondary-text-background-hover: var(--fd-bg-surface-glass-minimal);
+        --fd-button-secondary-text-background-active: var(--fd-bg-surface-glass-medium);
         --fd-button-text-hover: var(--fd-color-white);
         --fd-button-text-active: var(--fd-color-white);
         --fd-button-shadow-default: var(--fd-shadow-none);
@@ -155,50 +146,28 @@
     }
 
     &__control-btn--danger {
-        --fd-button-text-default: var(--fd-color-slate-200);
-        --fd-button-text-hover: var(--fd-color-danger-on-light);
-        --fd-button-text-active: var(--fd-color-danger-on-light);
-        --fd-button-background-hover: var(--fd-bg-danger-transparent-hover);
-        --fd-button-background-active: var(--fd-bg-danger-transparent-active);
-    }
-
-    &__hint--inline {
-        position: absolute;
-        right: var(--image-upload-control-inset);
-        bottom: var(--fd-space-xs);
-        left: var(--image-upload-control-inset);
-        text-align: left;
-    }
-
-    &__label-block {
-        margin-bottom: var(--fd-space-xxs);
-    }
-
-    &__label-title {
-        font-size: var(--fd-text-card-title-size);
-        line-height: var(--fd-text-card-title-line-height);
-        font-weight: var(--fd-text-card-title-weight);
-        color: var(--fd-color-slate-900);
-    }
-
-    &__label-desc {
-        color: var(--fd-color-slate-600);
+        --fd-button-danger-ghost-text-default: var(--fd-color-white);
+        --fd-button-danger-ghost-background-hover: var(--fd-bg-danger-transparent-hover);
+        --fd-button-danger-ghost-background-active: var(--fd-bg-danger-transparent-active);
     }
 
     &__cropper {
         position: fixed;
-        inset: 50% auto auto 50%;
+        inset: 0;
         z-index: var(--fd-z-index-overlay-panel);
-        width: min(720px, 100%);
-        max-width: calc(100dvw - var(--fd-space-lg));
-        max-height: calc(100dvh - var(--fd-space-lg));
-        margin: 0;
-        padding: var(--fd-space-card-profile-gap);
+        --crop-max-height: 520px;
+        --crop-image-ratio: 1;
+        box-sizing: border-box;
+        width: clamp(460px, var(--crop-max-height) * var(--crop-image-ratio) + 2 * var(--fd-space-dialog-padding-lg), 720px);
+        max-width: calc(100dvw - 2 * var(--fd-space-card-padding-x));
+        max-height: calc(100dvh - 2 * var(--fd-space-card-padding-y));
+        margin: auto;
+        padding: var(--fd-space-dialog-padding) var(--fd-space-dialog-padding-lg);
+        gap: var(--fd-space-dialog-padding-lg);
         border: var(--fd-border-muted);
         border-radius: var(--fd-radius-dialog);
         background: var(--fd-bg-surface-raised);
         box-shadow: var(--fd-shadow-xl);
-        transform: translate(-50%, -50%);
 
         &:not([open]) {
             display: none;
@@ -207,6 +176,15 @@
         &::backdrop {
             background: var(--fd-bg-overlay-strong);
         }
+    }
+
+    &__cropper-header {
+        flex: none;
+        gap: var(--fd-space-dialog-heading-gap);
+    }
+
+    &__cropper-actions {
+        flex: none;
     }
 
     &__cropper-title {
@@ -220,11 +198,10 @@
     &__cropper-body {
         position: relative;
         width: 100%;
-        height: clamp(320px, 60vh, 520px);
-        min-height: 320px;
-        max-height: min(70vh, 520px);
-        overflow: hidden;
-        border: var(--fd-border-muted);
+        min-width: 0;
+        min-height: 0;
+        aspect-ratio: var(--crop-image-ratio);
+        max-height: min(64dvh, var(--crop-max-height));
         border-radius: var(--fd-radius-panel);
         background: var(--fd-bg-scrim-faint);
     }
@@ -239,8 +216,53 @@
         max-height: 100%;
         object-fit: contain;
         object-position: center center;
+        border-radius: inherit;
         user-select: none;
         -webkit-user-drag: none;
+    }
+
+    // Short landscape viewports need room for both the square selection and the actions.
+    @media (min-width: 560px) and (max-height: 480px) {
+        &__cropper[open] {
+            display: grid;
+            width: min(720px, 100%);
+            grid-template-columns: minmax(0, 1fr) minmax(225px, 38%);
+            grid-template-rows: 1fr 1fr;
+            row-gap: var(--fd-space-dialog-padding);
+            padding-block: var(--fd-space-dialog-padding-lg);
+        }
+
+        &__cropper-body {
+            grid-area: 1 / 1 / 3 / 2;
+            align-self: center;
+            aspect-ratio: auto;
+            height: calc(100dvh - 2 * (var(--fd-space-card-padding-y) + var(--fd-space-dialog-padding-lg) + var(--fd-border-width)));
+            max-height: none;
+        }
+
+        &__cropper-header {
+            align-self: end;
+        }
+
+        &__cropper-actions {
+            align-self: start;
+            justify-content: flex-start;
+        }
+    }
+
+    // Only clip the dimming layer. The handles must remain usable beyond the image edges.
+    &__crop-mask {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        border-radius: inherit;
+        pointer-events: none;
+    }
+
+    &__crop-window {
+        position: absolute;
+        --fd-shadow-crop-selection-scrim: 0 0 0 9999px var(--fd-bg-scrim);
+        box-shadow: var(--fd-shadow-crop-selection-scrim);
     }
 
     &__crop-selection {
@@ -249,7 +271,6 @@
         cursor: move;
         border: var(--fd-border-width-strong) solid var(--fd-color-white);
         outline: var(--fd-border-width-strong) solid var(--fd-color-primary-600);
-        box-shadow: var(--fd-shadow-crop-selection-scrim);
         touch-action: none;
 
         &::before,
@@ -306,14 +327,22 @@
     &__crop-handle {
         position: absolute;
         z-index: 1;
-        display: block;
-        width: var(--fd-size-control-compact);
-        height: var(--fd-size-control-compact);
-        border: var(--fd-border-width-strong) solid var(--fd-color-primary-600);
-        border-radius: 50%;
-        background: var(--fd-color-white);
-        box-shadow: var(--fd-shadow-md);
+        display: grid;
+        place-items: center;
+        width: var(--fd-size-control-default);
+        height: var(--fd-size-control-default);
         touch-action: none;
+
+        &::before {
+            content: '';
+            box-sizing: border-box;
+            width: var(--fd-size-control-xs);
+            height: var(--fd-size-control-xs);
+            border: var(--fd-border-width-strong) solid var(--fd-color-primary-600);
+            border-radius: 50%;
+            background: var(--fd-color-white);
+            box-shadow: var(--fd-shadow-md);
+        }
 
         &--nw {
             top: 0;
@@ -354,8 +383,8 @@
         }
 
         .image-upload-field__placeholder {
-            gap: var(--fd-space-xs);
-            padding: var(--fd-space-lg) var(--fd-space-sm);
+            gap: var(--fd-space-card-content-gap);
+            padding: var(--fd-space-card-section-gap) var(--fd-space-card-item-gap);
         }
 
         .image-upload-field__icon {
@@ -418,6 +447,8 @@
     }
 
     &--appearance-photo-tile {
+        position: relative;
+
         .image-upload-field__dropzone {
             box-sizing: border-box;
             width: 100%;
@@ -430,7 +461,19 @@
             color: var(--fd-color-primary-700);
         }
 
-        .image-upload-field__overlay,
+        .image-upload-field__dropzone--uploading {
+            opacity: 1;
+        }
+
+        .image-upload-field__loader {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            pointer-events: none;
+            --fd-size-control-sm: var(--fd-size-control-xs);
+        }
+
         .image-upload-field__error {
             overflow-wrap: anywhere;
             text-align: center;
@@ -455,7 +498,11 @@
         height: 100%;
     }
     .image-upload-field__placeholder {
-        padding: var(--fd-space-sm);
+        padding: var(--fd-space-card-item-gap);
+    }
+    .image-upload-field__preview {
+        position: absolute;
+        inset: 0;
     }
     .image-upload-field__icon,
     .image-upload-field__sub-text,
@@ -475,6 +522,6 @@
     place-items: center;
 }
 .image-upload-field--appearance-preview .image-upload-field__placeholder {
-    padding: var(--fd-space-md);
+    padding: var(--fd-space-card-section-gap);
     box-sizing: border-box;
 }

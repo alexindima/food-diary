@@ -152,6 +152,11 @@ export default {
             rules: cardSpacing([], true, ['--fd-space-sidebar-']),
         },
         {
+            // The upload field owns the crop dialog. Gallery tiles use card spacing only.
+            files: ['src/app/components/shared/image-upload-field/**/*.scss'],
+            rules: cardSpacing([], true, ['--fd-space-dialog-']),
+        },
+        {
             files: ['src/app/components/shared/page-header/**/*.scss', 'src/app/components/shared/header-actions-overflow/**/*.scss'],
             rules: cardSpacing(
                 ['--fd-page-actions-gap', '--fd-layout-page-horizontal-padding', '--fd-space-actions-gap', '--fd-space-sidebar-shell-gap'],

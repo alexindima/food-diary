@@ -146,6 +146,7 @@ for (const { directory, recursive, checkOffsets } of [
     { directory: 'components/shared/food-recognition-history', recursive: true, checkOffsets: true },
     { directory: 'components/shared/header-actions-overflow', recursive: true, checkOffsets: true },
     { directory: 'components/shared/image-gallery-editor', recursive: true, checkOffsets: true },
+    { directory: 'components/shared/image-upload-field', recursive: true, checkOffsets: true },
     { directory: 'components/shared/measurement-history', recursive: true },
     { directory: 'components/shared/measurement-history-calendar', recursive: true },
     { directory: 'components/shared/measurement-history-chart', recursive: true },
@@ -631,6 +632,35 @@ test('the product dialog can use compact panel padding without leaking it into t
     ];
     await checkSpacingCases(join(components, 'detail/product-detail/product-detail.scss'), [compact], rejected);
     await checkSpacingCases(join(components, 'public-product-gallery/public-product-gallery.scss'), [], [compact, ...rejected]);
+});
+
+test('the upload field supports crop dialog spacing while gallery tiles keep card spacing', async () => {
+    const shared = join(app, 'components/shared');
+    const upload = join(shared, 'image-upload-field/image-upload-field');
+    const card = ['inset: 0;', 'inset-inline-end: var(--fd-space-card-action-gap);'];
+    const dialog = [
+        'padding: var(--fd-space-dialog-padding) var(--fd-space-dialog-padding-lg);',
+        'gap: var(--fd-space-dialog-heading-gap);',
+    ];
+    const rejected = [
+        'padding: var(--fd-space-card-item-gap) var(--fd-space-lg);',
+        'gap: var(--fd-space-page-card-gap);',
+        'inset: 0 12px auto;',
+        'inset-inline-end: var(--fd-space-xs);',
+        '--fd-button-padding-x: var(--fd-space-sm);',
+    ];
+    await checkSpacingCases(`${upload}.scss`, [...card, ...dialog], rejected);
+    await checkSpacingCases(join(shared, 'image-gallery-editor/image-gallery-editor.scss'), card, [...dialog, ...rejected]);
+
+    const dialogSpacing = new Set(Array.from(tokens.matchAll(/(--fd-space-dialog-[\w-]+):/g), ([, name]) => name));
+    for (const extension of ['scss', 'html', 'ts']) {
+        const filename = `${upload}.${extension}`;
+        const source = await checkTemplateSpacing(filename);
+        assert.doesNotMatch(source, /\bfd-gap-(?!card-|dialog-)|(?:\bfd-gap-|--fd-space-)card-profile\b/, filename);
+        for (const [name] of source.matchAll(/--fd-space-[\w-]+/g)) {
+            assert.ok(cardSpacing.has(name) || dialogSpacing.has(name), `${filename} requires shared card or dialog spacing: ${name}`);
+        }
+    }
 });
 
 test('label recognition reserves unit clearance only in the form and keeps page gaps out of photos and history', async () => {

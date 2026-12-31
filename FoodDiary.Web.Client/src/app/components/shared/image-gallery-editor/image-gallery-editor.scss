@@ -60,8 +60,9 @@
 .recognition-photos__strip > fd-image-upload-field {
     width: 100%;
 }
-.recognition-photos__strip > .recognition-photos__add {
-    width: 110px;
+.recognition-photos__strip > .image-upload-field__error {
+    grid-column: 1 / -1;
+    overflow-wrap: anywhere;
 }
 
 .recognition-photos > p {
@@ -188,7 +189,8 @@
 .recognition-photos--strip {
     .recognition-photos__strip {
         grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: var(--fd-space-card-section-gap);
+        column-gap: var(--fd-space-card-section-gap);
+        row-gap: var(--fd-space-card-content-gap);
     }
     .recognition-photos__item:first-child {
         grid-column: auto;
@@ -232,12 +234,9 @@
             font-size: var(--fd-text-body-sm-size);
         }
     }
-    .recognition-photos__strip > .recognition-photos__add {
-        grid-column: 1/-1;
-    }
     @container (max-width: 340px) {
         .recognition-photos__strip {
-            gap: var(--fd-space-card-item-gap);
+            column-gap: var(--fd-space-card-item-gap);
         }
     }
 }

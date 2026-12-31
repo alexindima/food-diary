@@ -74,7 +74,47 @@ describe('ImageGalleryEditorComponent empty photo tile', () => {
 });
 
 describe('ImageGalleryEditorComponent upload errors', () => {
-    it('shows an invalid file and fills the last gallery slot after choosing one valid photo', async () => {
+    it('places one accessible alert after the entire photo strip when the first photo is invalid', async () => {
+        const upload = vi.fn();
+        TestBed.configureTestingModule({
+            imports: [ImageGalleryEditorComponent],
+            providers: [
+                provideTranslateTesting(),
+                provideRouter([]),
+                { provide: ImageUploadFacade, useValue: { upload } },
+                { provide: FrontendLoggerService, useValue: { warn: vi.fn() } },
+            ],
+        });
+        const fixture = TestBed.createComponent(ImageGalleryEditorComponent);
+        fixture.componentRef.setInput('photos', []);
+        fixture.componentRef.setInput('tile', true);
+        fixture.componentRef.setInput('strip', true);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const zone = requiredItem(host.querySelectorAll<HTMLElement>('.image-upload-field__dropzone'), 0);
+        const picker = requiredItem(host.querySelectorAll<HTMLInputElement>('input[type="file"]'), 0);
+        expect(zone.hasAttribute('aria-describedby')).toBe(false);
+        expect(host.querySelector('[role="alert"]')).toBeNull();
+
+        Object.defineProperty(picker, 'files', { value: [new File(['text'], 'notes.txt', { type: 'text/plain' })] });
+        picker.dispatchEvent(new Event('change'));
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        const alerts = host.querySelectorAll<HTMLElement>('[role="alert"]');
+        expect(alerts).toHaveLength(1);
+        const alert = requiredItem(alerts, 0);
+        expect(alert.hidden).toBe(false);
+        expect(alert.textContent).toContain('IMAGE_UPLOAD_FIELD.ERRORS.ONLY_IMAGES');
+        expect(alert).toBe(host.querySelector('.recognition-photos__strip > :last-child'));
+        expect(alert.id).toBeTruthy();
+        expect(zone.getAttribute('aria-describedby')).toBe(alert.id);
+        expect(upload).not.toHaveBeenCalled();
+    });
+});
+
+describe('ImageGalleryEditorComponent retrying a failed upload', () => {
+    it.each([false, true])('shows an invalid file beside a saved gallery and clears it on retry (strip %s)', async strip => {
         const uploadResult = new Subject<ImageSelection>();
         const upload = vi.fn().mockReturnValue(uploadResult);
         TestBed.configureTestingModule({
@@ -90,7 +130,10 @@ describe('ImageGalleryEditorComponent upload errors', () => {
         const fixture = TestBed.createComponent(ImageGalleryEditorComponent);
         const saved = ['front', 'back', 'label', 'side'].map(name => imageSelection(`https://example.com/${name}.png`, `photo-${name}`));
         fixture.componentRef.setInput('photos', saved);
+        fixture.componentRef.setInput('strip', strip);
         fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const add = requiredItem(host.querySelectorAll<HTMLButtonElement>('.recognition-photos__empty button'), 0);
         const uploaderElement = fixture.debugElement.query(By.directive(ImageUploadFieldComponent));
         const uploaderHost = uploaderElement.nativeElement as HTMLElement;
         expect(uploaderHost.classList.contains('recognition-photos__uploader-hidden')).toBe(true);
@@ -101,8 +144,11 @@ describe('ImageGalleryEditorComponent upload errors', () => {
         await fixture.whenStable();
         fixture.detectChanges();
 
-        expect(uploaderHost.classList.contains('recognition-photos__uploader-hidden')).toBe(false);
-        expect(uploaderHost.querySelector('[role=alert]')?.textContent).toBe('Only images');
+        expect(uploaderHost.classList.contains('recognition-photos__uploader-hidden')).toBe(true);
+        const alert = requiredItem(host.querySelectorAll<HTMLElement>('.recognition-photos__strip > [role=alert]:not([hidden])'), 0);
+        expect(alert.textContent).toBe('Only images');
+        expect(alert.id).toBeTruthy();
+        expect(add.getAttribute('aria-describedby')).toBe(alert.id);
         expect(uploaderHost.querySelector('.image-upload-field__dropzone')?.getAttribute('aria-hidden')).toBe('true');
         expect(fixture.componentInstance.photos()).toEqual(saved);
         expect(upload).not.toHaveBeenCalled();
@@ -136,7 +182,8 @@ describe('ImageGalleryEditorComponent upload errors', () => {
         fixture.detectChanges();
         expect(busy.mock.calls).toEqual([[true]]);
         expect(fixture.componentInstance.photos()).toEqual(saved);
-        expect(uploaderHost.querySelector('[role=alert]')).toBeNull();
+        expect(host.querySelector('[role=alert]')).toBeNull();
+        expect(add.getAttribute('aria-describedby')).not.toBe(alert.id);
         expect(uploaderHost.classList.contains('recognition-photos__uploader-hidden')).toBe(true);
 
         uploadResult.next(added);
@@ -146,7 +193,6 @@ describe('ImageGalleryEditorComponent upload errors', () => {
         expect(busy.mock.calls).toEqual([[true], [false]]);
         const fullGallery = [...saved, added];
         expect(fixture.componentInstance.photos()).toEqual(fullGallery);
-        const host = fixture.nativeElement as HTMLElement;
         const previews = host.querySelectorAll<HTMLImageElement>('.recognition-photos__preview img');
         expect(Array.from(previews, image => image.getAttribute('src'))).toEqual(fullGallery.map(photo => photo.url));
         expect(host.querySelector('input[type="file"]')).toBeNull();

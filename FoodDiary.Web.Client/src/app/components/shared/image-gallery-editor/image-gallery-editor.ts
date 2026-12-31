@@ -11,7 +11,7 @@ import { FdUiMenuComponent, FdUiMenuItemComponent, FdUiMenuTriggerDirective } fr
 
 import { injectImagePreviews } from '../../../shared/lib/image-owner-preview';
 import type { ImageSelection } from '../../../shared/models/image-upload.data';
-import { ImageUploadFieldComponent } from '../image-upload-field/image-upload-field';
+import { type ImageUploadError, ImageUploadFieldComponent } from '../image-upload-field/image-upload-field';
 
 export const IMAGE_GALLERY_MAX_PHOTOS = 5;
 
@@ -44,6 +44,7 @@ export class ImageGalleryEditorComponent {
     public readonly reviewing = input(false);
     public readonly cover = model<ImageSelection | null>(null);
     public readonly uploading = model(false);
+    protected readonly uploadError = signal<ImageUploadError | null>(null);
     private readonly photoPreviews = injectImagePreviews(
         computed(() => this.photos().map(photo => ({ ...photo, requiresOwner: this.keepPrivate() }))),
     ).urls;
@@ -95,7 +96,6 @@ export class ImageGalleryEditorComponent {
     );
 
     protected readonly maxPhotos = IMAGE_GALLERY_MAX_PHOTOS;
-    protected readonly hasUploadError = signal(false);
     protected addBatch(photos: ImageSelection[]): void {
         if (photos.length === 0) {
             return;
