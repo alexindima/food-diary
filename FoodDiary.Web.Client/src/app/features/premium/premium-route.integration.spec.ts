@@ -1286,7 +1286,7 @@ async function renderPremiumAsync(
             ]),
             provideTranslateTesting(),
             ...billingProviders,
-            { provide: PrivacyConsentFacade, useValue: { state: signal(null) } },
+            { provide: PrivacyConsentFacade, useValue: { state: signal({ weeklyAnalysisAvailable: true }) } },
             { provide: PremiumTrialProgressService, useValue: { read: readTrial } },
             { provide: TelegramWebAppService, useValue: { isMiniAppLaunch: (): boolean => isTelegram, openInvoiceAsync: openInvoice } },
             {

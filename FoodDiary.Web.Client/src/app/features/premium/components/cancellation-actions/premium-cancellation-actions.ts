@@ -1,7 +1,7 @@
-import { HttpStatusCode } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { HTTP_STATUS } from 'fd-api/http-status';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
@@ -16,9 +16,20 @@ import type { BillingOverview } from '../../../../shared/models/billing.models';
 import { PremiumCancelDialogComponent, type PremiumCancelDialogData } from '../../dialogs/cancel-subscription/premium-cancel-dialog';
 import { PremiumManageDialogComponent, type PremiumManageDialogData } from '../../dialogs/manage/premium-manage-dialog';
 import { PremiumBillingFacade } from '../../lib/premium-billing.facade';
-import type { CancellationFeedback, CancellationId } from '../../models/cancellation.models';
+import type { CancellationConfirmation, CancellationFeedback, CancellationId } from '../../models/cancellation.models';
 
 const cancellationToast = { key: 'premium-cancellation-result' } as const;
+type CancellationTarget = { overview: BillingOverview; version: string; owner: string };
+
+function shouldRecheck(status: unknown): boolean {
+    return (
+        typeof status !== 'number' ||
+        status < HTTP_STATUS.BadRequest ||
+        status === HTTP_STATUS.RequestTimeout ||
+        status === HTTP_STATUS.Conflict ||
+        status >= HTTP_STATUS.InternalServerError
+    );
+}
 
 @Component({
     selector: 'fd-premium-cancellation-actions',
@@ -40,13 +51,22 @@ export class PremiumCancellationActionsComponent {
     public readonly overviewChanged = output<BillingOverview>();
     protected readonly loading = signal(false);
 
-    private cancellableAgreement(): { overview: BillingOverview; version: string } | null {
+    private cancellableAgreement(): CancellationTarget | null {
         const overview = this.overview();
         const version = overview?.agreementVersion;
-        if (typeof version !== 'string' || this.loading() || overview?.cancellationAvailable !== true) {
+        const owner = this.auth.getUserId();
+        if (owner === null || typeof version !== 'string' || this.loading() || overview?.cancellationAvailable !== true) {
             return null;
         }
-        return { overview, version };
+        return { overview, version, owner };
+    }
+
+    private currentOwner(agreement: CancellationTarget): boolean {
+        return !this.destroyRef.destroyed && this.auth.getUserId() === agreement.owner;
+    }
+
+    private currentTarget(agreement: CancellationTarget): boolean {
+        return this.currentOwner(agreement) && this.overview()?.agreementVersion === agreement.version;
     }
 
     protected async cancelAsync(): Promise<void> {
@@ -54,42 +74,59 @@ export class PremiumCancellationActionsComponent {
         if (agreement === null) {
             return;
         }
-        const { overview, version } = agreement;
         this.loading.set(true);
         try {
-            if (this.management() && !(await this.confirmManagementAsync(overview))) {
+            if (this.management() && !(await this.confirmManagementAsync(agreement))) {
                 return;
             }
             const feedback = await firstValueFrom(this.openCancellationDialog());
-            if (feedback === undefined) {
+            if (feedback === undefined || !this.currentOwner(agreement)) {
                 return;
             }
-            if (this.overview()?.agreementVersion !== version) {
+            if (this.overview()?.agreementVersion !== agreement.version) {
                 this.toast.error(this.translate.instant('PREMIUM_PAGE.CANCELLATION.ERROR'), cancellationToast);
                 return;
             }
-            const confirmation = await firstValueFrom(this.billing.cancelSubscription(version));
-            this.overviewChanged.emit(confirmation.overview);
-            this.toast.success(this.translate.instant('PREMIUM_PAGE.CANCELLATION.SUCCESS'), cancellationToast);
-            this.saveFeedback(confirmation.cancellationId, feedback);
-            this.auth
-                .refreshSession()
-                .pipe(takeUntilDestroyed(this.destroyRef))
-                .subscribe({ error: () => {} });
-        } catch (error: unknown) {
-            this.toast.error(this.translate.instant('PREMIUM_PAGE.CANCELLATION.ERROR'), cancellationToast);
-            await this.refreshOnConflictAsync(error);
+            await this.submitAsync(agreement, feedback);
+        } catch {
+            if (this.currentTarget(agreement)) {
+                this.toast.error(this.translate.instant('PREMIUM_PAGE.CANCELLATION.ERROR'), cancellationToast);
+            }
         } finally {
             this.loading.set(false);
         }
     }
 
-    private async confirmManagementAsync(overview: BillingOverview): Promise<boolean> {
+    private async submitAsync(agreement: CancellationTarget, feedback: CancellationFeedback): Promise<void> {
+        let confirmation: CancellationConfirmation;
+        try {
+            confirmation = await firstValueFrom(this.billing.cancelSubscription(agreement.version));
+        } catch (error: unknown) {
+            await this.reconcileFailureAsync(agreement, error);
+            return;
+        }
+        if (!this.currentTarget(agreement)) {
+            return;
+        }
+        this.overviewChanged.emit(confirmation.overview);
+        this.toast.success(this.translate.instant('PREMIUM_PAGE.CANCELLATION.SUCCESS'), cancellationToast);
+        this.saveFeedback(confirmation.cancellationId, feedback);
+        this.refreshAccess();
+    }
+
+    private refreshAccess(): void {
+        this.auth
+            .refreshSession()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({ error: () => {} });
+    }
+
+    private async confirmManagementAsync(agreement: CancellationTarget): Promise<boolean> {
         const manage = this.dialog.open<PremiumManageDialogComponent, PremiumManageDialogData, boolean>(PremiumManageDialogComponent, {
             preset: 'detail',
             size: 'sm',
             data: {
-                renewalEnabled: this.awaitingRenewal() ? null : overview.renewalEnabled,
+                renewalEnabled: this.awaitingRenewal() ? null : agreement.overview.renewalEnabled,
                 messageKey: this.cancellationNotice() ?? 'PREMIUM_PAGE.DETAILS.MANAGEMENT',
             },
         });
@@ -97,18 +134,34 @@ export class PremiumCancellationActionsComponent {
             manage.close();
         });
         const proceed = await firstValueFrom(manage.afterClosed().pipe(finalize(unregister)));
-        return proceed === true && !this.destroyRef.destroyed && this.overview()?.agreementVersion === overview.agreementVersion;
+        return proceed === true && this.currentTarget(agreement);
     }
 
-    private async refreshOnConflictAsync(error: unknown): Promise<void> {
-        if (getRecordProperty(error, 'status') !== HttpStatusCode.Conflict) {
+    private async reconcileFailureAsync(agreement: CancellationTarget, error: unknown): Promise<void> {
+        if (!this.currentTarget(agreement)) {
             return;
         }
-        // A replacement agreement needs a fresh confirmation. Never replay the previous intent.
-        const current = await firstValueFrom(this.billing.getOverview()).catch(() => null);
-        if (current !== null && !this.destroyRef.destroyed) {
+        // A lost response may follow a committed cancellation. Never replay the mutation or infer a cancellation ID.
+        const status = getRecordProperty(error, 'status');
+        if (shouldRecheck(status)) {
+            const current = await firstValueFrom(this.billing.getOverview().pipe(takeUntilDestroyed(this.destroyRef)));
+            if (!this.currentTarget(agreement)) {
+                return;
+            }
             this.overviewChanged.emit(current);
+            if (current.isPremium !== agreement.overview.isPremium) {
+                this.refreshAccess();
+            }
+            if (
+                status !== HTTP_STATUS.Conflict &&
+                !current.renewalEnabled &&
+                (current.cancelAtPeriodEnd || current.subscriptionStatus === 'canceled')
+            ) {
+                this.toast.info(this.translate.instant('PREMIUM_PAGE.CANCELLATION.RECHECKED'), cancellationToast);
+                return;
+            }
         }
+        this.toast.error(this.translate.instant('PREMIUM_PAGE.CANCELLATION.ERROR'), cancellationToast);
     }
 
     private openCancellationDialog(): Observable<CancellationFeedback | undefined> {

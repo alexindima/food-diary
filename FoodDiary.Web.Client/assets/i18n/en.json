@@ -9677,9 +9677,12 @@
             }
         },
         "TRIAL_REPORT": {
-            "OFFER": "With your consent, get one review after the 7-day trial. Log at least 4 days with data to compare against a goal or a recurring food.",
+            "OFFER": "With your consent, AI can review your trial week once it ends. Log at least 4 days with a recurring food or a goal to compare against.",
             "DAYS": "{{count}} of {{goal}} days logged",
-            "MORE": "{{count}} days logged (minimum {{goal}})",
+            "MINIMUM": "Days logged · {{count}} of {{goal}}",
+            "MORE": "Days logged · {{count}} (minimum {{goal}})",
+            "ENABLE": "Enable AI review in Weekly review.",
+            "REQUIREMENTS": "AI also needs the same food on different days, or 4 days with a goal for the same metric and at least two meals at different times each day.",
             "ACTIVE": "Review enabled. By the end of your trial, log at least 4 days with data to compare against a goal or a recurring food.",
             "CONSENT": "Enable AI review in Weekly review. By the end of your trial, log at least 4 days with data to compare against a goal or a recurring food.",
             "DISABLED": "AI review is currently unavailable. You can still view your weekly summary.",
@@ -9723,7 +9726,7 @@
             "DETAILS_TITLE": "Subscription details",
             "DETAILS_DESCRIPTION": "Check your subscription terms and see what to do if a payment is still processing.",
             "BENEFITS_TITLE": "Premium benefits",
-            "BENEFITS_DESCRIPTION": "Explore examples of meal logging, weekly reviews and recipe imports. With Premium you can open each feature directly.",
+            "BENEFITS_DESCRIPTION": "Explore examples of meal logging and recipe imports. With Premium you can open each feature directly.",
             "BALANCE_LEFT": "remaining",
             "BALANCE_OVER": "over goal",
             "HELP_TITLE": "Replay this tour anytime",
@@ -9733,6 +9736,7 @@
             "TITLE": "Turn off auto-renewal?",
             "ACTION": "Turn off auto-renewal",
             "RENEWAL_PENDING": "Turning off auto-renewal stops future charges. A payment Telegram has already started processing may still go through.",
+            "RECHECKED": "Your subscription now shows auto-renewal is off.",
             "PAID_MESSAGE": "Auto-renewal will stop, and there will be no next charge. Premium and AI features will remain available until {{date}}",
             "IMMEDIATE_MESSAGE": "Your subscription will be canceled immediately. There will be no new charges or renewal attempts.",
             "OPTIONAL_HINT": "This survey is optional. Leave the fields empty to cancel right away. Your feedback helps us improve FoodDiary.",
@@ -9821,6 +9825,7 @@
             },
             "WEEK": {
                 "TITLE": "AI weekly review",
+                "BASIC_HINT": "Your weekly nutrition summary is available on the free plan too.",
                 "DESCRIPTION": "Discover patterns in your meals and get ideas for next week.",
                 "ACTION": "Weekly review",
                 "HINT": "Explore your eating habits and ideas for next week."

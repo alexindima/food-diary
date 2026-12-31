@@ -5,17 +5,15 @@
     } @else {
         @let days = progress.days();
         @if (days !== null) {
-            <span class="count">
-                {{
-                    (days > steps.length ? 'PREMIUM_PAGE.TRIAL_REPORT.MORE' : 'PREMIUM_PAGE.TRIAL_REPORT.DAYS')
-                        | translate: { count: days, goal: steps.length }
-                }}
-            </span>
+            <span class="count">{{ progress.countLabel() | translate: { count: days, goal: steps.length } }}</span>
             <span class="meter fd-row fd-gap-xxs" aria-hidden="true">
                 @for (step of steps; track step) {
                     <span [class.filled]="step <= days"></span>
                 }
             </span>
+        }
+        @if (progress.enable()) {
+            <span>{{ 'PREMIUM_PAGE.TRIAL_REPORT.ENABLE' | translate }}</span>
         }
         <span>{{ progress.hint() | translate }}</span>
     }

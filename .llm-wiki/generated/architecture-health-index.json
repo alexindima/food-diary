@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 139,
     "routedStandaloneComponents": 80,
-    "componentsWithoutDirectSpecs": 306,
+    "componentsWithoutDirectSpecs": 305,
     "criticalSymbolsWithoutTestReferences": 67,
     "explicitDebtMarkers": 14
   },
@@ -1534,7 +1534,7 @@
       "feature": "premium",
       "path": "FoodDiary.Web.Client/src/app/features/premium/dialogs/preview/premium-preview-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/premium/dialogs/preview/premium-preview-dialog.html",
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/premium/dialogs/preview/premium-preview-dialog.spec.ts"
     },
     {
       "class": "PremiumTrialDialogComponent",
@@ -8340,19 +8340,6 @@
           "required": false
         }
       ],
-      "outputs": [],
-      "specPath": null
-    },
-    {
-      "class": "PremiumPreviewDialogComponent",
-      "selector": "fd-premium-preview-dialog",
-      "feature": "premium",
-      "path": "FoodDiary.Web.Client/src/app/features/premium/dialogs/preview/premium-preview-dialog.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/premium/dialogs/preview/premium-preview-dialog.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/premium/dialogs/preview/premium-preview-dialog.scss"
-      ],
-      "inputs": [],
       "outputs": [],
       "specPath": null
     },

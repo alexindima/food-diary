@@ -697,6 +697,37 @@ describe('Premium eligibility refresh', () => {
     });
 });
 
+describe('Premium reservation retry', () => {
+    beforeEach(resetMocks);
+
+    it.each(['same', 'before-retry', 'during-retry'])('only reopens the original Paddle checkout (%s)', async change => {
+        const original = pendingOrder('monthly', 'Paddle');
+        const replacement = { ...original, paddleTransactionId: 'txn_replacement' };
+        billingService.getOverview.mockReturnValue(of(original));
+        paddleOpen.mockRejectedValueOnce(new Error('provider unavailable'));
+        const { component } = setupComponent();
+        await settleAsync();
+        await component['resumeCheckoutAsync']();
+        expectCheckoutErrorToast();
+
+        if (change === 'before-retry') {
+            billingService.getOverview.mockReturnValue(of(replacement));
+        }
+        component['onVisibilityChange']();
+        await settleAsync();
+        if (change === 'during-retry') {
+            billingService.getOverview.mockReturnValue(of(replacement));
+        }
+        retryAction.next();
+        await settleAsync();
+        const expected = change === 'same' ? ['txn_saved', 'txn_saved'] : ['txn_saved'];
+        expect(paddleOpen.mock.calls.map(([id]) => id)).toEqual(expected);
+        expect(billingService.createCheckoutSession).not.toHaveBeenCalled();
+        expect(component['overviewViewModel']().canResumeCheckout).toBe(true);
+        expect(component['errorMessage']()).toBeNull();
+    });
+});
+
 describe('Premium checkout policy', () => {
     beforeEach(resetMocks);
 
@@ -930,6 +961,60 @@ describe('PremiumAccessPageComponent delayed checkout activation', () => {
         expect(component['isLoading']()).toBe(false);
         expect(router.navigate).toHaveBeenCalledWith([], { relativeTo: routeStub, queryParams: {}, replaceUrl: true });
     });
+});
+
+describe('Premium checkout wait reconciliation', () => {
+    beforeEach(() => {
+        resetMocks();
+        vi.useFakeTimers();
+        queryParams = { checkout: 'success' };
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it.each(['deadline', 'legacy', 'during-poll', 'tab-return', 'payment_pending', 'renewal_pending'])(
+        'reconciles the reservation after an unconfirmed checkout return (%s)',
+        async scenario => {
+            const polling = CHECKOUT_POLL_ATTEMPTS * CHECKOUT_POLL_DELAY_MS;
+            const remaining = scenario === 'during-poll' ? -CHECKOUT_POLL_DELAY_MS : CHECKOUT_POLL_DELAY_MS;
+            const pending = {
+                ...pendingOrder('monthly', 'Paddle'),
+                pendingCheckoutUntilUtc: new Date(Date.now() + polling + remaining).toISOString(),
+            };
+            const processing = scenario === 'payment_pending' || scenario === 'renewal_pending';
+            const next = {
+                ...createOverview(),
+                accessState: scenario === 'legacy' ? null : 'free',
+                checkoutBlockReason: processing ? scenario : null,
+                paddleClientToken: 'test_token',
+                paddleMonthlyPriceId: 'month',
+                paddleYearlyPriceId: 'year',
+            };
+            billingService.getOverview.mockReturnValue(of(pending));
+            const { component } = setupComponent();
+            await settleAsync();
+            await vi.advanceTimersByTimeAsync(polling - CHECKOUT_POLL_DELAY_MS);
+            if (scenario === 'during-poll') {
+                billingService.getOverview.mockReturnValue(of(next));
+            }
+            await vi.advanceTimersByTimeAsync(CHECKOUT_POLL_DELAY_MS);
+            await settleAsync();
+            TestBed.tick();
+            billingService.getOverview.mockReturnValue(of(next));
+            if (scenario === 'tab-return') {
+                component['onVisibilityChange']();
+            } else {
+                await vi.advanceTimersByTimeAsync(CHECKOUT_POLL_DELAY_MS);
+            }
+            await settleAsync();
+            expect(component['paymentPending']()).toBe(processing);
+            expect(component['showPlans']()).toBe(!processing);
+            expect(paddlePreview).toHaveBeenCalledTimes(processing ? 0 : 1);
+            expect(toastService.success).not.toHaveBeenCalled();
+            expect(billingService.createCheckoutSession).not.toHaveBeenCalled();
+        },
+    );
 });
 
 describe('PremiumAccessPageComponent activation polling recovery', () => {

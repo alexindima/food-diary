@@ -1,8 +1,26 @@
 import type { BillingOverview } from '../../../../../shared/models/billing.models';
 import type { PremiumOverviewCardViewModel } from '../../premium-access/premium-access-lib/premium-access.types';
+import { getPremiumProviderLabel } from '../../premium-access/premium-access-lib/premium-access-view.mapper';
 
 const hero = 'PREMIUM_PAGE.HERO.';
 const lastFewDays = 4;
+type PremiumTag = { key: string; providerSuffix: string };
+
+export function premiumTag(vm: PremiumOverviewCardViewModel, account: BillingOverview | null, pending: boolean): PremiumTag {
+    if (pending) {
+        return { key: 'PREMIUM_PAGE.STATUS.PROCESSING', providerSuffix: '' };
+    }
+    if (account !== null && vm.checkoutBlockReason === 'checkout_pending') {
+        const provider = account.subscriptionProvider?.toLowerCase();
+        const paddle = provider === 'paddle' && (account.plan === 'monthly' || account.plan === 'yearly');
+        const stars = provider === 'telegramstars' && account.plan === 'monthly';
+        if (paddle || stars) {
+            return { key: planTitle(account), providerSuffix: ` · ${getPremiumProviderLabel(provider)}` };
+        }
+    }
+    return { key: vm.badges.statusLabelKey, providerSuffix: '' };
+}
+
 export function premiumHeadline(vm: PremiumOverviewCardViewModel, account: BillingOverview | null, pending: boolean): string {
     if (pending) {
         return hero + (vm.checkoutBlockReason === 'renewal_pending' ? 'RENEWING' : 'CHECKING');
@@ -27,7 +45,7 @@ function accessTitle(vm: PremiumOverviewCardViewModel, account: BillingOverview 
             return trialTitle(vm.trialDaysLeft);
         }
         case 'paid': {
-            return paidTitle(account);
+            return planTitle(account);
         }
         case 'free': {
             return vm.showStartTrial ? 'PREMIUM_PAGE.OVERVIEW.TRIAL_OFFER_TITLE' : `${hero}DISCOVER`;
@@ -37,7 +55,7 @@ function accessTitle(vm: PremiumOverviewCardViewModel, account: BillingOverview 
         }
     }
 }
-function paidTitle(account: BillingOverview | null): string {
+function planTitle(account: BillingOverview | null): string {
     if (account?.subscriptionProvider?.toLowerCase() === 'telegramstars') {
         return 'PREMIUM_PAGE.STARS.TITLE';
     }

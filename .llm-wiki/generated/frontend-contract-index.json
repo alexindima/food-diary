@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "summary": {
     "components": 764,
-    "componentsWithoutDirectSpecs": 306,
+    "componentsWithoutDirectSpecs": 305,
     "inputs": 2639,
     "outputs": 865,
     "apiCalls": 387,
-    "templatesWithTranslations": 572,
-    "translationKeys": 3068,
+    "templatesWithTranslations": 573,
+    "translationKeys": 3069,
     "consumerEdges": 2190,
     "consumedComponents": 544,
     "unconsumedComponents": 219
@@ -16395,7 +16395,7 @@
       ],
       "inputs": [],
       "outputs": [],
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/premium/dialogs/preview/premium-preview-dialog.spec.ts"
     },
     {
       "class": "PremiumPricingNoteComponent",
@@ -36024,6 +36024,13 @@
       "keys": [
         "PREMIUM_PAGE.ERROR_TITLE",
         "PREMIUM_PAGE.RETRY_ACTION"
+      ]
+    },
+    {
+      "feature": "premium",
+      "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-trial-report.html",
+      "keys": [
+        "PREMIUM_PAGE.TRIAL_REPORT.ENABLE"
       ]
     },
     {

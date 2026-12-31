@@ -48,13 +48,23 @@ import {
     isPaymentPending,
     matchesPremiumOrder,
     nextPremiumRefresh,
+    paymentWaitEnded,
     premiumCheckoutBlock,
     premiumPeriodEnd,
 } from './premium-access-lib/premium-access-policy';
 import { buildPremiumOverviewCardViewModel, buildPremiumPlanCards } from './premium-access-lib/premium-access-view.mapper';
 import { premiumAccessTour } from './premium-access-tour';
 
-type PremiumRetry = 'overview' | 'trial' | 'portal' | 'resume' | 'status' | PremiumCheckoutRequest;
+type ResumeOrder = { transactionId: string; plan: BillingPlan | null };
+type PremiumRetry = 'overview' | 'trial' | 'portal' | 'status' | ResumeOrder | PremiumCheckoutRequest;
+
+function matchesReservation(order: ResumeOrder, overview: BillingOverview | null): boolean {
+    return (
+        overview?.subscriptionProvider?.toLowerCase() === 'paddle' &&
+        overview.paddleTransactionId?.trim() === order.transactionId &&
+        overview.plan === order.plan
+    );
+}
 
 @Component({
     selector: 'fd-premium-access-page',
@@ -243,7 +253,10 @@ export class PremiumAccessPageComponent {
         }
     }
 
-    private updateOverview(overview: BillingOverview): void {
+    private updateOverview(overview: BillingOverview, manualCheck = false): void {
+        if (this.awaitingPayment() && paymentWaitEnded(this.checkoutBlockReason(), overview, manualCheck)) {
+            this.awaitingPayment.set(false);
+        }
         this.overview.set(overview);
         this.refreshAt.set(nextPremiumRefresh(overview, Date.now()));
     }
@@ -463,14 +476,13 @@ export class PremiumAccessPageComponent {
 
     private async retryAfterRefreshAsync(retry: Exclude<PremiumRetry, 'portal' | 'status'>): Promise<void> {
         const owner = this.invitations.account();
-        const transactionId = this.overview()?.paddleTransactionId;
         if (!(await this.loadOverviewAsync()) || owner !== this.invitations.account()) {
             return;
         }
         if (retry === 'trial') {
             await this.retryTrialAsync(owner);
-        } else if (retry === 'resume') {
-            if (typeof transactionId === 'string' && transactionId === this.overview()?.paddleTransactionId) {
+        } else if (typeof retry === 'object' && 'transactionId' in retry) {
+            if (matchesReservation(retry, this.overview())) {
                 await this.resumeCheckoutAsync();
             }
         } else {
@@ -638,7 +650,8 @@ export class PremiumAccessPageComponent {
         if (
             previous?.isPremium !== overview.isPremium ||
             premiumCheckoutBlock(previous) !== premiumCheckoutBlock(overview) ||
-            previous.canStartPremiumTrial !== overview.canStartPremiumTrial
+            previous.canStartPremiumTrial !== overview.canStartPremiumTrial ||
+            (typeof this.retry === 'object' && 'transactionId' in this.retry && !matchesReservation(this.retry, overview))
         ) {
             this.clearActionError();
         }
@@ -671,10 +684,8 @@ export class PremiumAccessPageComponent {
             await this.confirmPaymentAsync(overview);
             return;
         }
-        this.updateOverview(overview);
-        const blockReason = premiumCheckoutBlock(overview);
-        if (manualCheck && blockReason !== 'checkout_pending' && !isPaymentPending(blockReason)) {
-            this.awaitingPayment.set(false);
+        this.updateOverview(overview, manualCheck);
+        if (!this.paymentPending()) {
             this.activationOwner = null;
         }
         if (this.isBrowser && overview.isPremium !== this.authService.isPremium()) {
@@ -780,24 +791,26 @@ export class PremiumAccessPageComponent {
             return;
         }
 
+        const retry = this.paddleRetry(resumeId);
         this.openingPaddleTransaction.set(true);
-        this.errorMessageKey.set(null);
+        this.clearActionError();
         try {
             const resumed = resumeId !== undefined;
-            if (await this.ensurePaddleTransactionOpenAsync(transactionId, resumed)) {
+            if (await this.ensurePaddleTransactionOpenAsync(transactionId, retry)) {
                 await this.afterPaddleOpenAsync(transactionId, resumed);
             }
         } catch (error) {
             if (this.isPageActive()) {
                 this.clearCheckoutOwner();
-                this.showErrorMessage(
-                    this.getErrorKey(error, 'PREMIUM_PAGE.ERROR_CHECKOUT'),
-                    resumeId === undefined ? 'overview' : 'resume',
-                );
+                this.showErrorMessage(this.getErrorKey(error, 'PREMIUM_PAGE.ERROR_CHECKOUT'), retry);
             }
         } finally {
             this.openingPaddleTransaction.set(false);
         }
+    }
+
+    private paddleRetry(resumeId?: string): ResumeOrder | 'overview' {
+        return resumeId === undefined ? 'overview' : { transactionId: resumeId, plan: this.overview()?.plan ?? null };
     }
 
     private skipPaddleTransaction(): boolean {
@@ -855,15 +868,15 @@ export class PremiumAccessPageComponent {
             });
     }
 
-    private async ensurePaddleTransactionOpenAsync(transactionId: string, resume: boolean): Promise<boolean> {
-        if (!resume && this.openedPaddleTransactionId === transactionId) {
+    private async ensurePaddleTransactionOpenAsync(transactionId: string, retry: ResumeOrder | 'overview'): Promise<boolean> {
+        if (retry === 'overview' && this.openedPaddleTransactionId === transactionId) {
             return true;
         }
 
         const paddleClientToken = this.resolvePaddleClientToken();
         if (paddleClientToken === null || !this.canOpenPaddleTransaction(transactionId)) {
             this.clearCheckoutOwner();
-            this.showErrorMessage('PREMIUM_PAGE.ERROR_CHECKOUT', resume ? 'resume' : 'overview');
+            this.showErrorMessage('PREMIUM_PAGE.ERROR_CHECKOUT', retry);
             return false;
         }
 

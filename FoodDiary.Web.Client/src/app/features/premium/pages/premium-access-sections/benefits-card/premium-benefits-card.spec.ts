@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
@@ -5,6 +6,8 @@ import { Subject } from 'rxjs';
 import { describe, expect, it, type Mock, type MockInstance, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
+import { PrivacyConsentFacade } from '../../../../../shared/privacy/privacy-consent.facade';
+import { WeeklyAnalysisInvitationService } from '../../../../../shared/privacy/weekly-analysis-invitation.service';
 import { PremiumPreviewDialogComponent } from '../../../dialogs/preview/premium-preview-dialog';
 import { premiumFeatures, type PremiumPreviewData, type PremiumPreviewResult } from '../../../models/premium-features';
 import { PremiumBenefitsCardComponent } from './premium-benefits-card';
@@ -25,13 +28,19 @@ type RenderedBenefits = {
     card: HTMLElement;
 };
 
-function renderBenefits(accessActive = false): RenderedBenefits {
+function renderBenefits(accessActive = false, weeklyAnalysisAvailable = true): RenderedBenefits {
     const result = new Subject<PremiumPreviewResult | undefined>();
     const close = vi.fn<() => void>();
     const open = vi.fn<PreviewCall>(() => ({ afterClosed: (): Subject<PremiumPreviewResult | undefined> => result, close }));
     TestBed.configureTestingModule({
         imports: [PremiumBenefitsCardComponent],
-        providers: [provideTranslateTesting(), provideRouter([]), { provide: FdUiDialogService, useValue: { open } }],
+        providers: [
+            provideTranslateTesting(),
+            provideRouter([]),
+            { provide: FdUiDialogService, useValue: { open } },
+            { provide: PrivacyConsentFacade, useValue: { state: signal({ weeklyAnalysisAvailable }) } },
+            { provide: WeeklyAnalysisInvitationService, useValue: {} },
+        ],
     });
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     const fixture = TestBed.createComponent(PremiumBenefitsCardComponent);
@@ -66,6 +75,19 @@ describe('Premium benefits', () => {
         expect(open.mock.calls[0]?.[1].data).toMatchObject({ feature: null });
         result.next('plans');
         expect(plans).toHaveBeenCalledOnce();
+    });
+
+    it.each([true, false])('shows the ordinary weekly summary without AI when access is %s and analysis is unavailable', access => {
+        const { card, navigate, open } = renderBenefits(access, false);
+        const weekly = card.querySelectorAll<HTMLButtonElement>('.entry button').item(1);
+        expect(weekly).toBeInstanceOf(HTMLButtonElement);
+        expect(weekly.textContent).toContain('PREMIUM_PAGE.FEATURES.WEEK.BASIC_HINT');
+        expect(weekly.textContent).not.toContain('PREMIUM_PAGE.TRIAL_REPORT.OFFER');
+        weekly.click();
+        expect(navigate).toHaveBeenCalledExactlyOnceWith('/weekly-check-in');
+        expect(open).not.toHaveBeenCalled();
+        card.querySelector<HTMLButtonElement>('fd-ui-button:not(.entry) button')?.click();
+        expect(open.mock.calls[0]?.[1].data.weeklyAnalysisAvailable).toBe(false);
     });
 
     it('opens meal entry, weekly review and recipe import directly with active access', () => {

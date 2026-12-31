@@ -4,29 +4,36 @@ import { signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { describe, expect, it } from 'vitest';
+import { Subject } from 'rxjs';
+import { describe, expect, it, type Mock, vi } from 'vitest';
 
 import { environment } from '../../../../../../environments/environment';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../../services/auth.service';
 import { parseLocalDateInputValue } from '../../../../../shared/lib/local-date.utils';
 import { PrivacyConsentFacade } from '../../../../../shared/privacy/privacy-consent.facade';
+import { WeeklyAnalysisInvitationService } from '../../../../../shared/privacy/weekly-analysis-invitation.service';
 import { PremiumBenefitsCardComponent } from './premium-benefits-card';
 
 type TrialFixture = {
     root: HTMLElement;
     card: ComponentFixture<PremiumBenefitsCardComponent>;
-    consent: WritableSignal<{ weeklyAnalysisAcceptedAtUtc: string } | null>;
+    consent: WritableSignal<ConsentState>;
+    privacy: Subject<{ weeklyAnalysisAvailable: boolean }>;
+    readPrivacy: Mock<() => Subject<{ weeklyAnalysisAvailable: boolean }>>;
     owner: WritableSignal<string | null>;
     http: HttpTestingController;
 };
 
+type ConsentState = { weeklyAnalysisAcceptedAtUtc?: string; weeklyAnalysisAvailable?: boolean } | null;
 const historyUrl = `${environment.apiUrls.weeklyCheckIn}/analyses`;
 const MINIMUM_DAYS = 4;
 const EXTRA_DAYS = 2;
 
-function showBenefits(trial = true): TrialFixture {
-    const consent = signal<{ weeklyAnalysisAcceptedAtUtc: string } | null>(null);
+function showBenefits(trial = true, initial: ConsentState = null): TrialFixture {
+    const consent = signal<ConsentState>(initial);
+    const privacy = new Subject<{ weeklyAnalysisAvailable: boolean }>();
+    const readPrivacy = vi.fn(() => privacy);
     const owner = signal<string | null>('tester');
     TestBed.configureTestingModule({
         imports: [PremiumBenefitsCardComponent],
@@ -38,6 +45,7 @@ function showBenefits(trial = true): TrialFixture {
             { provide: FdUiDialogService, useValue: {} },
             { provide: AuthService, useValue: { getUserId: owner } },
             { provide: PrivacyConsentFacade, useValue: { state: consent } },
+            { provide: WeeklyAnalysisInvitationService, useValue: { account: owner, read: readPrivacy } },
         ],
     });
     const card = TestBed.createComponent(PremiumBenefitsCardComponent);
@@ -45,7 +53,15 @@ function showBenefits(trial = true): TrialFixture {
     card.componentRef.setInput('accessActive', trial);
     card.componentRef.setInput('canTry', !trial);
     TestBed.tick();
-    return { root: card.nativeElement as HTMLElement, card, consent, owner, http: TestBed.inject(HttpTestingController) };
+    return {
+        root: card.nativeElement as HTMLElement,
+        card,
+        consent,
+        owner,
+        privacy,
+        readPrivacy,
+        http: TestBed.inject(HttpTestingController),
+    };
 }
 
 function readTrial(http: HttpTestingController): TestRequest {
@@ -55,9 +71,10 @@ function readTrial(http: HttpTestingController): TestRequest {
     return history;
 }
 
-describe('Premium trial review progress', () => {
+describe('Weekly analysis availability before a trial', () => {
     it('explains trial conditions before activation and only queries for a Food Diary trial', () => {
-        const { card, root, http } = showBenefits(false);
+        const { card, root, http, readPrivacy } = showBenefits(false, { weeklyAnalysisAvailable: true });
+        expect(readPrivacy).not.toHaveBeenCalled();
         expect(root.textContent).toContain('PREMIUM_PAGE.TRIAL_REPORT.OFFER');
         card.componentRef.setInput('canTry', false);
         card.componentRef.setInput('accessActive', true);
@@ -66,20 +83,55 @@ describe('Premium trial review progress', () => {
         http.verify();
     });
 
-    it.each([0, MINIMUM_DAYS - 1, MINIMUM_DAYS, MINIMUM_DAYS + EXTRA_DAYS])(
-        'renders %i actual logged days with a four-day minimum',
-        async days => {
-            const { card, root, http } = showBenefits();
-            expect(root.querySelector('fd-premium-trial-report fd-skeleton')).toBeInstanceOf(HTMLElement);
-            readTrial(http).flush({ availability: 'trial', trialLoggedDays: days, weeks: [] });
-            await card.whenStable();
-            expect(root.textContent).toContain('PREMIUM_PAGE.TRIAL_REPORT.ACTIVE');
-            expect(root.textContent).toContain(days > MINIMUM_DAYS ? 'PREMIUM_PAGE.TRIAL_REPORT.MORE' : 'PREMIUM_PAGE.TRIAL_REPORT.DAYS');
-            expect(root.querySelectorAll('.meter > span')).toHaveLength(MINIMUM_DAYS);
-            expect(root.querySelectorAll('.meter > .filled')).toHaveLength(Math.min(MINIMUM_DAYS, days));
-            http.verify();
-        },
-    );
+    it.each([true, false])('waits for weekly analysis availability (%s) before promoting it', async available => {
+        const { root, card, privacy, readPrivacy, http } = showBenefits(false);
+        expect(readPrivacy).toHaveBeenCalledOnce();
+        expect(root.textContent).toContain('PREMIUM_PAGE.FEATURES.WEEK.BASIC_HINT');
+        expect(root.textContent).not.toContain('PREMIUM_PAGE.TRIAL_REPORT.OFFER');
+        privacy.next({ weeklyAnalysisAvailable: available });
+        await card.whenStable();
+        expect(root.textContent).toContain(available ? 'PREMIUM_PAGE.TRIAL_REPORT.OFFER' : 'PREMIUM_PAGE.FEATURES.WEEK.BASIC_HINT');
+        http.verify();
+    });
+
+    it('keeps weekly summaries available without advertising a trial report on read failure', async () => {
+        const { root, card, privacy, http } = showBenefits(false);
+        privacy.error(new Error('Unavailable'));
+        await card.whenStable();
+        expect(root.textContent).toContain('PREMIUM_PAGE.FEATURES.WEEK.ACTION');
+        expect(root.textContent).not.toContain('PREMIUM_PAGE.TRIAL_REPORT.OFFER');
+        http.verify();
+    });
+});
+
+describe('Premium trial review progress', () => {
+    it.each([
+        [0, 'DAYS', 'ACTIVE'],
+        [MINIMUM_DAYS - 1, 'DAYS', 'ACTIVE'],
+        [MINIMUM_DAYS, 'MINIMUM', 'REQUIREMENTS'],
+        [MINIMUM_DAYS + EXTRA_DAYS, 'MORE', 'REQUIREMENTS'],
+    ] as const)('renders %i actual logged days with a four-day minimum', async (days, label, hint) => {
+        const { card, root, http, readPrivacy } = showBenefits();
+        expect(readPrivacy).not.toHaveBeenCalled();
+        expect(root.querySelector('fd-premium-trial-report fd-skeleton')).toBeInstanceOf(HTMLElement);
+        readTrial(http).flush({ availability: 'trial', trialLoggedDays: days, weeks: [] });
+        await card.whenStable();
+        expect(root.textContent).toContain(`PREMIUM_PAGE.TRIAL_REPORT.${hint}`);
+        expect(root.textContent).toContain(`PREMIUM_PAGE.TRIAL_REPORT.${label}`);
+        expect(root.textContent).not.toContain('PREMIUM_PAGE.TRIAL_REPORT.ENABLE');
+        expect(root.querySelectorAll('.meter > span')).toHaveLength(MINIMUM_DAYS);
+        expect(root.querySelectorAll('.meter > .filled')).toHaveLength(Math.min(MINIMUM_DAYS, days));
+        http.verify();
+    });
+
+    it('keeps the consent reminder and the extra requirements when four days have entries', async () => {
+        const { card, root, http } = showBenefits();
+        readTrial(http).flush({ availability: 'consent_required', weeks: [], trialLoggedDays: MINIMUM_DAYS });
+        await card.whenStable();
+        expect(root.textContent).toContain('PREMIUM_PAGE.TRIAL_REPORT.ENABLE');
+        expect(root.textContent).toContain('PREMIUM_PAGE.TRIAL_REPORT.REQUIREMENTS');
+        http.verify();
+    });
 
     it('does not invent a zero count and refreshes on accepting the analysis invitation', async () => {
         const { card, root, consent, http } = showBenefits();

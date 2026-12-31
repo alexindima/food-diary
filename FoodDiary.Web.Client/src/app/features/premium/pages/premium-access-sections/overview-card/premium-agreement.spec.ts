@@ -114,7 +114,10 @@ describe('Telegram Stars renewal', () => {
             providers: [
                 { provide: FdUiDialogService, useValue: { open } },
                 { provide: FdUiToastService, useValue: { success: vi.fn() } },
-                { provide: AuthService, useValue: { refreshSession: (): Observable<boolean> => of(true) } },
+                {
+                    provide: AuthService,
+                    useValue: { getUserId: (): string => 'owner', refreshSession: (): Observable<boolean> => of(true) },
+                },
                 { provide: PremiumBillingFacade, useValue: { cancelSubscription } },
             ],
         });

@@ -12,7 +12,7 @@
         } @else {
             <div class="tag fd-row fd-align-center fd-gap-xs" [class.active]="vm.accessActive && !vm.statusNeedsAttention">
                 <fd-ui-icon size="sm" [name]="pending() ? 'schedule' : vm.accessActive ? 'check_circle' : 'star'" />
-                {{ (paymentPending() ? 'PREMIUM_PAGE.STATUS.PROCESSING' : vm.badges.statusLabelKey) | translate }}
+                <span>{{ tag().key | translate }}{{ tag().providerSuffix }}</span>
             </div>
             <h2>{{ headline() | translate: { count: vm.trialDaysLeft } }}</h2>
             <div class="description fd-stack fd-gap-xxs">

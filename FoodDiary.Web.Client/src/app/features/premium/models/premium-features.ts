@@ -6,6 +6,7 @@ export const premiumFeatures = [
 export type PremiumFeature = (typeof premiumFeatures)[number];
 export type PremiumPreviewData = {
     feature: PremiumFeature | null;
+    weeklyAnalysisAvailable: boolean;
     access: boolean;
     canTry: boolean;
     hasPlans: boolean;

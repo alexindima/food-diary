@@ -29,15 +29,16 @@ import { premiumFeatures, type PremiumPreviewData, type PremiumPreviewResult } f
 export class PremiumPreviewDialogComponent {
     protected readonly data = inject<PremiumPreviewData>(FD_UI_DIALOG_DATA);
     protected readonly ref = inject(FdUiDialogRef<PremiumPreviewDialogComponent, PremiumPreviewResult>);
+    private readonly examples = premiumFeatures.filter(feature => feature.id !== 'WEEK' || this.data.weeklyAnalysisAvailable);
     protected readonly rows = [
         { id: 'DIARY', free: true },
         { id: 'BODY', free: true },
         { id: 'OWN', free: true },
-        ...premiumFeatures.map(f => ({ id: f.id, free: false })),
+        ...this.examples.map(f => ({ id: f.id, free: false })),
     ];
-    protected readonly tabs = premiumFeatures.map(f => ({ value: f.id, labelKey: `PREMIUM_PAGE.EXAMPLES.${f.id}.TAB` }));
-    protected readonly active = signal(this.data.feature?.id ?? 'MEAL');
-    protected readonly feature = computed(() => premiumFeatures.find(f => f.id === this.active()) ?? premiumFeatures[0]);
+    protected readonly tabs = this.examples.map(f => ({ value: f.id, labelKey: `PREMIUM_PAGE.EXAMPLES.${f.id}.TAB` }));
+    protected readonly active = signal(this.examples.find(f => f.id === this.data.feature?.id)?.id ?? 'MEAL');
+    protected readonly feature = computed(() => this.examples.find(f => f.id === this.active()) ?? premiumFeatures[0]);
     protected readonly section = computed(() => `PREMIUM_PAGE.EXAMPLES.${this.active()}`);
     protected readonly title = computed(() =>
         this.data.feature === null ? 'PREMIUM_PAGE.EXAMPLES.COMPARE_TITLE' : `PREMIUM_PAGE.FEATURES.${this.active()}.TITLE`,

@@ -2,9 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { SkeletonComponent } from '../../../../../components/shared/skeleton/skeleton';
-import { PremiumTrialProgressFacade } from '../../../lib/premium-trial-progress.facade';
-
-const MINIMUM_LOGGED_DAYS = 4;
+import { MINIMUM_LOGGED_DAYS, PremiumTrialProgressFacade } from '../../../lib/premium-trial-progress.facade';
 
 @Component({
     selector: 'fd-premium-trial-report',

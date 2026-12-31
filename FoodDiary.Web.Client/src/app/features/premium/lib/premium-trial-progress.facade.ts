@@ -8,6 +8,7 @@ import { PrivacyConsentFacade } from '../../../shared/privacy/privacy-consent.fa
 import { PremiumTrialProgressService, type TrialProgress } from '../api/premium-trial-progress.service';
 
 const UNKNOWN: TrialProgress = { state: 'unknown', days: null };
+export const MINIMUM_LOGGED_DAYS = 4;
 const HINTS = {
     collecting: 'PREMIUM_PAGE.TRIAL_REPORT.ACTIVE',
     consent: 'PREMIUM_PAGE.TRIAL_REPORT.CONSENT',
@@ -32,5 +33,19 @@ export class PremiumTrialProgressFacade {
     });
     public readonly loading = this.progress.isLoading;
     public readonly days = computed(() => this.progress.value().days);
-    public readonly hint = computed(() => HINTS[this.progress.value().state]);
+    public readonly available = computed(() => {
+        const state = this.progress.value().state;
+        return state === 'collecting' || state === 'consent';
+    });
+    private readonly enoughDays = computed(() => (this.days() ?? 0) >= MINIMUM_LOGGED_DAYS);
+    public readonly enable = computed(() => this.enoughDays() && this.progress.value().state === 'consent');
+    public readonly countLabel = computed(() => {
+        if (!this.enoughDays()) {
+            return 'PREMIUM_PAGE.TRIAL_REPORT.DAYS';
+        }
+        return this.days() === MINIMUM_LOGGED_DAYS ? 'PREMIUM_PAGE.TRIAL_REPORT.MINIMUM' : 'PREMIUM_PAGE.TRIAL_REPORT.MORE';
+    });
+    public readonly hint = computed(() =>
+        this.enoughDays() ? 'PREMIUM_PAGE.TRIAL_REPORT.REQUIREMENTS' : HINTS[this.progress.value().state],
+    );
 }

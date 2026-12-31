@@ -1,7 +1,7 @@
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { type Observable, of, Subject, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
@@ -15,6 +15,8 @@ import { PremiumCancellationActionsComponent } from './premium-cancellation-acti
 const readOverview = vi.fn<PremiumBillingFacade['getOverview']>();
 const cancel = vi.fn<PremiumBillingFacade['cancelSubscription']>();
 const feedback = vi.fn<PremiumBillingFacade['submitCancellationFeedback']>();
+const getUserId = vi.fn<AuthService['getUserId']>();
+const refreshSession = vi.fn<AuthService['refreshSession']>();
 const toast = { success: vi.fn(), info: vi.fn(), error: vi.fn() };
 const scrollIntoViewDescriptor = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView');
 const overview: BillingOverview = {
@@ -68,10 +70,12 @@ beforeEach(() => {
                 useValue: { getOverview: readOverview, cancelSubscription: cancel, submitCancellationFeedback: feedback },
             },
             { provide: FdUiToastService, useValue: toast },
-            { provide: AuthService, useValue: { refreshSession: (): Observable<boolean> => of(true) } },
+            { provide: AuthService, useValue: { getUserId, refreshSession } },
         ],
     });
     cancel.mockReturnValue(of(confirmed));
+    getUserId.mockReturnValue('owner');
+    refreshSession.mockReturnValue(of(true));
     feedback.mockReturnValue(of(undefined));
 });
 
@@ -217,6 +221,103 @@ describe('Premium cancellation', () => {
     });
 });
 
+describe('Premium cancellation recovery', () => {
+    it.each([
+        new HttpErrorResponse({ status: 0 }),
+        new HttpErrorResponse({ status: HttpStatusCode.RequestTimeout }),
+        new HttpErrorResponse({ status: HttpStatusCode.ServiceUnavailable }),
+        new Error('Request timed out'),
+    ])('reads the saved state once when the cancellation response is lost (%s)', async error => {
+        cancel.mockReturnValueOnce(throwError(() => error));
+        readOverview.mockReturnValueOnce(of(confirmed.overview));
+        const { fixture, changed, action } = await setupAsync();
+        const dialog = await openDialogAsync(action, fixture);
+        enterComment(dialog, 'Optional feedback');
+        await stabilizeAsync(fixture);
+        findButton('CONFIRM', dialog).click();
+        await stabilizeAsync(fixture);
+        await waitForAvailableActionAsync(action, fixture);
+
+        expect(cancel).toHaveBeenCalledExactlyOnceWith('displayed-version');
+        expect(readOverview).toHaveBeenCalledOnce();
+        expect(changed).toHaveBeenCalledExactlyOnceWith(confirmed.overview);
+        expect(feedback).not.toHaveBeenCalled();
+        expect(toast.success).not.toHaveBeenCalled();
+        expect(toast.error).not.toHaveBeenCalled();
+        expect(toast.info).toHaveBeenCalledExactlyOnceWith('PREMIUM_PAGE.CANCELLATION.RECHECKED', { key: 'premium-cancellation-result' });
+    });
+
+    it('refreshes session access if the new overview shows immediate cancellation', async () => {
+        cancel.mockReturnValueOnce(throwError(() => new Error('Request timed out')));
+        const ended = { ...confirmed.overview, isPremium: false, subscriptionStatus: 'canceled', cancelAtPeriodEnd: false };
+        readOverview.mockReturnValueOnce(of(ended));
+        const { fixture, changed, action } = await setupAsync();
+        findButton('CONFIRM', await openDialogAsync(action, fixture)).click();
+        await waitForAvailableActionAsync(action, fixture);
+        expect(changed).toHaveBeenCalledExactlyOnceWith(ended);
+        expect(refreshSession).toHaveBeenCalledOnce();
+        expect(toast.info).toHaveBeenCalledOnce();
+        expect(toast.success).not.toHaveBeenCalled();
+    });
+
+    it('keeps a replacement agreement actionable after a lost response', async () => {
+        const replacement = { ...overview, agreementVersion: 'new-version' };
+        cancel.mockReturnValueOnce(throwError(() => new Error('Request timed out')));
+        readOverview.mockReturnValueOnce(of(replacement));
+        const { fixture, changed, action } = await setupAsync();
+        findButton('CONFIRM', await openDialogAsync(action, fixture)).click();
+        await waitForAvailableActionAsync(action, fixture);
+        expect(cancel).toHaveBeenCalledExactlyOnceWith('displayed-version');
+        expect(changed).toHaveBeenCalledExactlyOnceWith(replacement);
+        expect(toast.error).toHaveBeenCalledOnce();
+        expect(toast.success).not.toHaveBeenCalled();
+        expect(toast.info).not.toHaveBeenCalled();
+    });
+
+    it('skips a follow-up read after an explicit rejection', async () => {
+        cancel.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Forbidden })));
+        const { fixture, changed, action } = await setupAsync();
+        findButton('CONFIRM', await openDialogAsync(action, fixture)).click();
+        await waitForAvailableActionAsync(action, fixture);
+        expect(readOverview).not.toHaveBeenCalled();
+        expect(changed).not.toHaveBeenCalled();
+        expect(toast.error).toHaveBeenCalledOnce();
+    });
+});
+
+describe('Premium cancellation ownership', () => {
+    it('does not submit an old confirmation after an account change', async () => {
+        const { fixture, action } = await setupAsync();
+        const dialog = await openDialogAsync(action, fixture);
+        getUserId.mockReturnValue('someone-else');
+        findButton('CONFIRM', dialog).click();
+        await stabilizeAsync(fixture);
+        expect(cancel).not.toHaveBeenCalled();
+        expect(readOverview).not.toHaveBeenCalled();
+    });
+
+    it.each(['owner', 'agreement'])('ignores a late status read after a change of %s', async change => {
+        cancel.mockReturnValueOnce(throwError(() => new Error('Request timed out')));
+        const pending = new Subject<BillingOverview>();
+        readOverview.mockReturnValueOnce(pending);
+        const { fixture, changed, action } = await setupAsync();
+        findButton('CONFIRM', await openDialogAsync(action, fixture)).click();
+        await stabilizeAsync(fixture);
+        expect(readOverview).toHaveBeenCalledOnce();
+        if (change === 'owner') {
+            getUserId.mockReturnValue('someone-else');
+        } else {
+            fixture.componentRef.setInput('overview', { ...overview, agreementVersion: 'new-version' });
+        }
+        pending.next(confirmed.overview);
+        await waitForAvailableActionAsync(action, fixture);
+        expect(changed).not.toHaveBeenCalled();
+        expect(refreshSession).not.toHaveBeenCalled();
+        expect(toast.info).not.toHaveBeenCalled();
+        expect(toast.error).not.toHaveBeenCalled();
+    });
+});
+
 describe('Premium cancellation conflicts and errors', () => {
     it('leaves the agreement unchanged if refreshing after a stale confirmation fails', async () => {
         cancel.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Conflict })));
@@ -265,12 +366,14 @@ describe('Premium cancellation conflicts and errors', () => {
 
     it('does not claim success or save feedback on failure and lets the user retry', async () => {
         cancel.mockReturnValueOnce(throwError(() => new Error('Paddle unavailable')));
+        readOverview.mockReturnValueOnce(throwError(() => new Error('Offline')));
         const { fixture, changed, action } = await setupAsync();
         const dialog = await openDialogAsync(action, fixture);
         enterComment(dialog, 'Reason for leaving');
         await stabilizeAsync(fixture);
         findButton('CONFIRM', dialog).click();
-        await stabilizeAsync(fixture);
+        await waitForAvailableActionAsync(action, fixture);
+        expect(readOverview).toHaveBeenCalledOnce();
         expect(changed).not.toHaveBeenCalled();
         expect(feedback).not.toHaveBeenCalled();
         expect(toast.success).not.toHaveBeenCalled();

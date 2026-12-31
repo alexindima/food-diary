@@ -29,6 +29,33 @@ const activeOverview: BillingOverview = {
 
 describe('Subscription overview actions', () => {
     it.each([
+        { plan: 'monthly', provider: 'Paddle', expected: 'PREMIUM_PAGE.HERO.MONTH · Paddle' },
+        { plan: 'yearly', provider: 'paddle', expected: 'PREMIUM_PAGE.HERO.YEAR · Paddle' },
+        { plan: 'monthly', provider: 'TelegramStars', expected: 'PREMIUM_PAGE.STARS.TITLE · Telegram Stars' },
+    ] as const)('identifies the reserved $plan plan with $provider before continuing', async ({ plan, provider, expected }) => {
+        const fixture = await renderOverviewAsync(pendingOrder(plan, provider));
+        const view = host(fixture);
+        expect(view.querySelector('.tag')?.textContent).toContain(expected);
+        expect(view.querySelector('h2')?.textContent).toContain('PREMIUM_PAGE.HERO.UNFINISHED');
+        expect(view.querySelector('fd-ui-button:not([hidden]) button')?.textContent).toContain('PREMIUM_PAGE.HERO.CONTINUE');
+
+        fixture.componentRef.setInput('paymentPending', true);
+        fixture.detectChanges();
+        expect(view.querySelector('.tag')?.textContent).toContain('PREMIUM_PAGE.STATUS.PROCESSING');
+        expect(view.querySelector('.tag')?.textContent).not.toContain(expected);
+    });
+
+    it.each([
+        { plan: null, provider: 'Paddle' },
+        { plan: 'yearly', provider: 'TelegramStars' },
+        { plan: 'monthly', provider: 'unknown' },
+    ] as const)('does not guess an unsupported $plan tariff for $provider', async ({ plan, provider }) => {
+        const fixture = await renderOverviewAsync(pendingOrder(plan, provider));
+        expect(host(fixture).querySelector('.tag')?.textContent).toContain('PREMIUM_PAGE.STATUS.NONE');
+        expect(host(fixture).querySelector('h2')?.textContent).toContain('PREMIUM_PAGE.HERO.UNFINISHED');
+    });
+
+    it.each([
         { subscriptionStatus: 'unpaid', isPremium: false, hint: 'PAYMENT_ISSUE_WITHOUT_ACCESS' },
         { subscriptionStatus: 'past_due', isPremium: true, hint: 'PAYMENT_ISSUE_WITH_ACCESS' },
     ])('offers payment repair for $subscriptionStatus with Premium access=$isPremium', async ({ hint, ...state }) => {
@@ -142,6 +169,21 @@ describe('Subscription renewal details', () => {
         expect(resume).toHaveBeenCalledOnce();
     });
 });
+
+function pendingOrder(plan: BillingOverview['plan'], provider: string): BillingOverview {
+    return {
+        ...activeOverview,
+        isPremium: false,
+        accessState: 'free',
+        subscriptionStatus: 'pending_checkout',
+        checkoutBlockReason: 'checkout_pending',
+        manageBillingAvailable: false,
+        availableProviders: [provider],
+        subscriptionProvider: provider,
+        paddleTransactionId: provider.toLowerCase() === 'paddle' ? 'txn_reserved' : null,
+        plan,
+    };
+}
 
 async function renderOverviewAsync(overview: BillingOverview): Promise<ComponentFixture<PremiumOverviewCardComponent>> {
     await TestBed.configureTestingModule({

@@ -15,29 +15,23 @@
             {{ (accessActive() ? 'PREMIUM_PAGE.BENEFITS.TITLE' : 'PREMIUM_PAGE.BENEFITS.OFFER_TITLE') | translate }}
         </h2>
         <div class="list">
-            @for (item of benefits; track item.id) {
-                @let key = `PREMIUM_PAGE.FEATURES.${item.id}`;
-                <fd-ui-button class="entry" variant="secondary" fill="text" fullWidth stretchContent (click)="select(item)">
+            @for (item of items(); track item.feature.id) {
+                <fd-ui-button class="entry" variant="secondary" fill="text" fullWidth stretchContent (click)="select(item.feature)">
                     <span class="benefit fd-row fd-align-center fd-gap-md">
-                        <span class="tile" [class.purple]="item.id === 'MEAL'" [class.teal]="item.id === 'WEEK'">
-                            <fd-ui-icon [name]="item.icon" />
+                        <span class="tile" [class.purple]="item.feature.id === 'MEAL'" [class.teal]="item.feature.id === 'WEEK'">
+                            <fd-ui-icon [name]="item.feature.icon" />
                         </span>
                         <span class="copy fd-stack fd-gap-xxs">
-                            <strong>{{ key + (accessActive() ? '.ACTION' : '.TITLE') | translate }}</strong>
+                            <strong>{{ item.title | translate }}</strong>
                             <span class="hint fd-ui-body-sm">
-                                @if (item.id === 'WEEK' && trialActive()) {
+                                @if (item.feature.id === 'WEEK' && trialActive()) {
                                     <fd-premium-trial-report />
                                 } @else {
-                                    {{
-                                        (item.id === 'WEEK' && canTry()
-                                            ? 'PREMIUM_PAGE.TRIAL_REPORT.OFFER'
-                                            : key + (accessActive() ? '.HINT' : '.DESCRIPTION')
-                                        ) | translate
-                                    }}
+                                    {{ item.hint | translate }}
                                 }
                             </span>
                         </span>
-                        <fd-ui-icon size="sm" [name]="accessActive() ? 'chevron_right' : 'info_outline'" />
+                        <fd-ui-icon size="sm" [name]="item.direct ? 'chevron_right' : 'info_outline'" />
                     </span>
                 </fd-ui-button>
             }

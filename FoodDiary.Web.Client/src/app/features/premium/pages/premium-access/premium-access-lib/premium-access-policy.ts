@@ -105,6 +105,22 @@ export function isPaymentPending(reason: string | null): boolean {
     return reason === 'payment_pending' || reason === 'renewal_pending';
 }
 
+/** Only the server can release an observed checkout. A local deadline just triggers a read. */
+export function paymentWaitEnded(previous: string | null, overview: BillingOverview, manualCheck: boolean): boolean {
+    const reason = premiumCheckoutBlock(overview);
+    if (reason === 'checkout_pending' || isPaymentPending(reason)) {
+        return false;
+    }
+    if (manualCheck) {
+        return true;
+    }
+    if (overview.subscriptionStatus === 'pending_checkout') {
+        // A legacy response cannot distinguish an expired reservation from a live one.
+        return typeof overview.accessState === 'string';
+    }
+    return previous === 'checkout_pending' || isPaymentPending(previous);
+}
+
 export function canResumeCheckout(overview: BillingOverview | null): boolean {
     if (overview === null || premiumCheckoutBlock(overview) !== 'checkout_pending') {
         return false;

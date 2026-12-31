@@ -9,7 +9,7 @@ import { SkeletonComponent } from '../../../../../components/shared/skeleton/ske
 import type { BillingOverview } from '../../../../../shared/models/billing.models';
 import { PremiumCancellationActionsComponent } from '../../../components/cancellation-actions/premium-cancellation-actions';
 import type { PremiumOverviewCardViewModel } from '../../premium-access/premium-access-lib/premium-access.types';
-import { premiumHeadline, premiumHint } from './premium-hero';
+import { premiumHeadline, premiumHint, premiumTag } from './premium-hero';
 
 @Component({
     selector: 'fd-premium-overview-card',
@@ -49,6 +49,7 @@ export class PremiumOverviewCardComponent {
     protected readonly pending = computed(() => this.paymentPending() || this.viewModel().checkoutBlockReason === 'checkout_pending');
     protected readonly awaitingRenewal = computed(() => this.viewModel().checkoutBlockReason === 'renewal_pending');
     protected readonly manageableAccount = computed(() => (!this.pending() || this.awaitingRenewal() ? this.overview() : null));
+    protected readonly tag = computed(() => premiumTag(this.viewModel(), this.overview(), this.paymentPending()));
     protected readonly headline = computed(() => premiumHeadline(this.viewModel(), this.overview(), this.paymentPending()));
     protected readonly hint = computed(() => premiumHint(this.viewModel(), this.overview(), this.paymentPending()));
     protected readonly showPeriod = computed(
