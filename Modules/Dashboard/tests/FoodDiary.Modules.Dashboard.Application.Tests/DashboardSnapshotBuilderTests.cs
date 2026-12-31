@@ -513,6 +513,43 @@ public sealed class DashboardSnapshotBuilderTests {
             () => Assert.Equal(110, result.Value.Statistics.ProteinGoal));
     }
 
+    [Fact]
+    public async Task BuildAsync_ForDietologist_UsesOnlyRecordedDaysAndRespectsFastingAccess() {
+        var user = User.Create("dashboard-read-model-statistics@example.com", "hash");
+        user.UpdateGoals(proteinTarget: 110);
+        DateTime date = new(2026, 3, 28, 0, 0, 0, DateTimeKind.Utc);
+        DashboardReadModel readModel = new(
+            [
+                new DashboardStatisticsBucketReadModel(date, date.AddDays(6), 3800, 28, 16, 60, 7, TotalProteins: 200, TotalFats: 120, TotalCarbs: 420, TotalFiber: 50, TrackedDayCount: 2),
+                new DashboardStatisticsBucketReadModel(date.AddDays(1), date.AddDays(1), 2400, 150, 80, 260, 30),
+            ],
+            [],
+            new DashboardBodyReadModel([], [], [], [], HydrationTotalMl: 0),
+            new DashboardMealsReadModel([], Page: 1, Limit: 10, TotalPages: 0, TotalItems: 0));
+        IDashboardReadService readService = Substitute.For<IDashboardReadService>();
+        readService.GetSnapshotDataAsync(
+                user.Id, Arg.Any<DateTime>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(),
+                Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int>(), Arg.Any<DashboardReadSections>(), Arg.Any<CancellationToken>(), Arg.Any<DashboardCalendarRange>())
+            .Returns(Result.Success(readModel));
+        var builder = new DashboardSnapshotBuilder(Substitute.For<ISender>(),
+            new AccessibleUserContextService(user),
+            readService,
+            NullLogger<DashboardSnapshotBuilder>.Instance);
+
+        Result<DashboardSnapshotModel> result = await builder.BuildAsync(
+            CreateRequest(user.Id.Value, Sections(includeStatistics: true), date, date.AddDays(6)) with { ForDietologist = true }, CancellationToken.None);
+
+        ResultAssert.Success(result);
+        Assert.Multiple(
+            () => Assert.Equal(3800, result.Value.Statistics.TotalCalories),
+            () => Assert.Null(result.Value.RecentCompletedFasts),
+            () => Assert.Equal(60, result.Value.Statistics.AverageFats),
+            () => Assert.Equal(210, result.Value.Statistics.AverageCarbs),
+            () => Assert.Equal(25, result.Value.Statistics.AverageFiber),
+            () => Assert.Equal(100, result.Value.Statistics.AverageProteins),
+            () => Assert.Equal(110, result.Value.Statistics.ProteinGoal));
+    }
+
     private static DashboardSnapshotBuilder CreateBuilder(
         User user,
         ISender sender,

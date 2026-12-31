@@ -1,0 +1,78 @@
+<div class="columns fd-grid fd-gap-card-section" [class.columns--split]="desktopMeal()">
+    <fd-ui-card>
+        <div class="fd-stack fd-gap-card-item">
+            <div class="fd-row fd-wrap fd-justify-between fd-align-center fd-gap-card-inline">
+                <div class="fd-row fd-wrap fd-gap-card-inline fd-align-center">
+                    <h2 class="fd-ui-card-title">{{ dayLabel() }}</h2>
+                    <span class="meal-count fd-ui-caption">{{ count() }}</span>
+                </div>
+                <strong [hidden]="!calories()">
+                    {{ calories() }}
+                    <span class="fd-ui-caption" [hidden]="!target()">{{
+                        'DIETOLOGIST_NUTRITION.OF' | translate: { target: target() }
+                    }}</span>
+                    <span class="fd-ui-caption"> {{ 'GENERAL.UNITS.KCAL' | translate }}</span>
+                </strong>
+            </div>
+            <div role="status" class="fd-ui-caption" [hidden]="!unavailable()">{{ 'CLIENT_TASKS.UNAVAILABLE' | translate }}</div>
+            <div class="fd-stack fd-gap-card-tight">
+                @for (meal of rows(); track meal.id) {
+                    <article>
+                        <!-- A row combines a photo, two lines of copy, energy and a mobile disclosure indicator. -->
+                        <button
+                            type="button"
+                            class="meal fd-grid fd-align-center fd-gap-card-item"
+                            [class.meal--active]="meal.selected"
+                            [attr.aria-pressed]="mobile() ? null : meal.selected"
+                            [attr.aria-expanded]="mobile() ? meal.expanded : null"
+                            (click)="select(meal.id)"
+                        >
+                            <img loading="lazy" alt="" [src]="meal.thumbnail" (error)="failures.markFailed(meal.photo)" />
+                            <span class="fd-stack fd-gap-card-tight fd-min-w-0">
+                                <span class="fd-ui-caption"
+                                    ><span [hidden]="!meal.time">{{ meal.time }} · </span
+                                    ><strong class="client-dashboard__row-title">{{ meal.title }}</strong></span
+                                >
+                                <strong class="client-dashboard__row-text fd-ui-body-sm">{{ meal.description }}</strong>
+                            </span>
+                            <span class="energy fd-stack fd-ui-body-sm"
+                                >{{ meal.calories }}<span class="fd-ui-caption">{{ 'GENERAL.UNITS.KCAL' | translate }}</span></span
+                            >
+                            <fd-ui-icon size="sm" [name]="meal.expanded ? 'expand_more' : 'chevron_right'" />
+                        </button>
+                        @if (meal.expanded) {
+                            <fd-client-diary-meal-detail
+                                [meal]="meal"
+                                [inline]="true"
+                                [canRecommend]="canRecommend()"
+                                [returnLabel]="returnLabel()"
+                                (recommend)="recommend.emit($event)"
+                                (returnRequested)="returnRequested.emit()"
+                            />
+                        }
+                    </article>
+                }
+            </div>
+            @if (hasMore()) {
+                <fd-ui-form-error [error]="moreError() ? ('DIETOLOGIST.CLIENT_DASHBOARD.MEALS.LOAD_MORE_ERROR' | translate) : null" />
+                <fd-ui-button class="load-more" variant="secondary" fill="outline" [loading]="loadingMore()" (click)="loadMore.emit()">
+                    {{ 'DIETOLOGIST.CLIENT_DASHBOARD.MEALS.LOAD_MORE' | translate }}
+                </fd-ui-button>
+            }
+            <fd-ui-button icon="arrow_back" fill="outline" [hidden]="!returnLabel() || active()" (click)="returnRequested.emit()">{{
+                returnLabel()
+            }}</fd-ui-button>
+        </div>
+    </fd-ui-card>
+    @if (desktopMeal(); as meal) {
+        <fd-ui-card>
+            <fd-client-diary-meal-detail
+                [meal]="meal"
+                [canRecommend]="canRecommend()"
+                [returnLabel]="returnLabel()"
+                (recommend)="recommend.emit($event)"
+                (returnRequested)="returnRequested.emit()"
+            />
+        </fd-ui-card>
+    }
+</div>

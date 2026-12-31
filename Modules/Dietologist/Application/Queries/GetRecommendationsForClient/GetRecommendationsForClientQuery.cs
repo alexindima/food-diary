@@ -8,4 +8,5 @@ public record GetRecommendationsForClientQuery(
     Guid? UserId,
     Guid ClientUserId,
     int Page = 1,
-    int Limit = 50) : IQuery<Result<IReadOnlyList<RecommendationModel>>>, IUserRequest;
+    int Limit = 50,
+    Guid? RecommendationId = null) : IQuery<Result<IReadOnlyList<RecommendationModel>>>, IUserRequest;

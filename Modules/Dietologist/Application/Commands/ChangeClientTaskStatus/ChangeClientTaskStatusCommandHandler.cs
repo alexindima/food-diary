@@ -70,7 +70,12 @@ public sealed class ChangeClientTaskStatusCommandHandler(
                 "Task status must be Open or Completed."));
         }
 
-        if (task.Status == ClientTaskStatus.Cancelled) {
+        DateTime? expectedRevision = command.ExpectedStatusChangedAtUtc?.ToUniversalTime();
+        if (previousStatus == ClientTaskStatus.Cancelled) {
+            // A serializable retry may observe a cancellation that won the original write.
+            if (expectedRevision.HasValue && expectedRevision != task.StatusChangedAtUtc) {
+                return Result.Failure<ClientTaskModel>(DietologistErrors.TaskStatusChanged);
+            }
             return Result.Failure<ClientTaskModel>(Errors.Validation.Invalid(
                 nameof(command.Status),
                 "A cancelled task cannot be changed."));
@@ -88,8 +93,8 @@ public sealed class ChangeClientTaskStatusCommandHandler(
                 ? Result.Success(task.ToModel(timeProvider.GetUtcNow().UtcDateTime, accessResult.Value.ShareMeals))
                 : Result.Failure<ClientTaskModel>(DietologistErrors.TaskStatusChanged);
         }
-        if ((task.MealType.HasValue || command.ExpectedStatusChangedAtUtc.HasValue) &&
-            task.StatusChangedAtUtc != command.ExpectedStatusChangedAtUtc?.ToUniversalTime()) {
+        // Null is the original revision of a newly assigned task, never a wildcard.
+        if (task.StatusChangedAtUtc != expectedRevision) {
             return Result.Failure<ClientTaskModel>(DietologistErrors.TaskStatusChanged);
         }
 

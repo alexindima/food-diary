@@ -1,0 +1,74 @@
+<div class="layout" data-section="recommendations" [class.with-detail]="selectedTopic()">
+    <fd-ui-card class="list">
+        <h2>{{ 'CLIENT_CARD.RECOMMENDATIONS' | translate }}</h2>
+        <div class="rows">
+            @for (topic of recommendations(); track topic.id) {
+                <!-- Keep the timestamp, unread state and two text previews in one keyboard target. -->
+                <button
+                    type="button"
+                    data-item="advice"
+                    class="item"
+                    [class.selected]="selectedTopic()?.id === topic.id"
+                    (click)="discussionSelected.emit(topic.id)"
+                >
+                    <span class="copy">
+                        <span class="sub">
+                            {{ topic.lastCommentAtUtc ?? topic.createdAtUtc | userDateTime: 'd MMM, HH:mm' : locale() }} ·
+                            {{ (topic.isRead ? 'CLIENT_CARD.READ' : 'CLIENT_CARD.SENT') | translate }}
+                            @if (topic.hasUnreadReplies) {
+                                <span class="unread" [attr.aria-label]="'CLIENT_CARD.UNREAD' | translate"></span>
+                            }
+                        </span>
+                        <strong class="clamp">{{ topic.text }}</strong>
+                        <span class="sub" [class.clamp]="topic.lastCommentText" [hidden]="!topic.lastCommentText">{{
+                            topic.lastCommentText
+                        }}</span>
+                    </span>
+                    <fd-ui-icon name="chevron_right" />
+                </button>
+            } @empty {
+                @if (busy()) {
+                    <fd-skeleton height="7rem" variant="rect" />
+                } @else {
+                    <p class="muted">{{ 'DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.EMPTY' | translate }}</p>
+                }
+            }
+        </div>
+        <fd-ui-button fill="text" [hidden]="!hasMore()" [loading]="busy()" (click)="loadMore.emit()">{{
+            'CLIENT_CARD.LOAD' | translate
+        }}</fd-ui-button>
+    </fd-ui-card>
+    @if (selectedTopic(); as topic) {
+        <fd-ui-card class="detail">
+            <div class="fd-stack fd-gap-card-item">
+                <fd-ui-button class="back" icon="arrow_back" size="sm" fill="text" (click)="backRequested.emit()">{{
+                    'CLIENT_CARD.RECOMMENDATIONS' | translate
+                }}</fd-ui-button>
+                <div class="bar wrap">
+                    <span class="sub">{{ topic.createdAtUtc | userDateTime: 'mediumDate' : locale() }}</span>
+                    <span class="spacer"></span>
+                    <fd-client-meal-link [topic]="topic" [shareMeals]="shareMeals()" (mealSelected)="mealSelected.emit($event)" />
+                </div>
+                <div class="bar wrap">
+                    @for (task of relatedTasks(); track task.id) {
+                        <fd-ui-button icon="assignment" fill="text" size="sm" (click)="taskSelected.emit(task)">{{
+                            task.title
+                        }}</fd-ui-button>
+                    }
+                    <fd-ui-button icon="add" fill="text" size="sm" (click)="taskRequested.emit(topic.id)">{{
+                        'CLIENT_CARD.TASK' | translate
+                    }}</fd-ui-button>
+                </div>
+                <fd-recommendation-thread
+                    [recommendation]="topic"
+                    [dietitian]="true"
+                    [canComment]="topic.canComment !== false"
+                    (opened)="opened.emit($event)"
+                    (replied)="replied.emit($event)"
+                />
+            </div>
+        </fd-ui-card>
+    } @else {
+        <p class="hint">{{ 'CLIENT_CARD.SELECT_TOPIC' | translate }}</p>
+    }
+</div>

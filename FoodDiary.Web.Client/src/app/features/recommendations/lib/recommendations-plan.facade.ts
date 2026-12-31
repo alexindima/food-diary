@@ -214,10 +214,8 @@ export class RecommendationsPlanFacade {
         }
         this.pending.update(ids => new Set(ids).add(task.id));
         const status = task.status === 'Open' ? 'Completed' : 'Open';
-        const change = Boolean(task.mealType)
-            ? this.api.changeTaskStatus(task.id, status, task.statusChangedAtUtc)
-            : this.api.changeTaskStatus(task.id, status);
-        change
+        this.api
+            .changeTaskStatus(task.id, status, task.statusChangedAtUtc)
             .pipe(
                 takeUntilDestroyed(this.destroyRef),
                 finalize(() => {

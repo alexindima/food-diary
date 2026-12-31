@@ -7,13 +7,16 @@ import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { filter, firstValueFrom, of, Subject, take } from 'rxjs';
-import { afterEach, describe, expect, it, type Mock, vi } from 'vitest';
+import { afterEach, describe, expect, it, type Mock, onTestFinished, vi } from 'vitest';
 
 import { nutritionMealFixture, nutritionSnapshotFixture } from '../../../testing/nutrition-details.fixtures';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
-import type { ClientTask, DietologistRecommendation } from '../../shared/models/dietologist.data';
-import { utcInstant } from '../../shared/models/semantics/date-value';
+import { AuthService } from '../../services/auth.service';
+import { parseLocalDateInputValue } from '../../shared/lib/local-date.utils';
+import type { ClientSummary, ClientTask, DietologistRecommendation } from '../../shared/models/dietologist.data';
+import { calendarDate, utcInstant } from '../../shared/models/semantics/date-value';
 import { entityId } from '../../shared/models/semantics/entity-id';
+import { RecommendationsFacade } from '../recommendations/contracts/recommendation-thread';
 import { DietologistService } from './api/dietologist.service';
 import { dietologistRoutes } from './dietologist.routes';
 import type { DietologistDashboardSnapshot } from './lib/dietologist-dashboard.data';
@@ -23,12 +26,18 @@ const CLIENTS_URL = '/dietologist';
 const FIRST_DASHBOARD_URL = '/dietologist/clients/alex';
 const SECOND_DASHBOARD_URL = '/dietologist/clients/mira';
 const CONFIRM_DIALOG = 'fd-ui-confirm-dialog';
-const DISCONNECT_ACTION = 'DIETOLOGIST.CLIENT_DASHBOARD.DISCONNECT';
 const CONFIRM_DISCONNECT_ACTION = 'DIETOLOGIST.CLIENT_DASHBOARD.DISCONNECT_CONFIRM';
 const CLIENTS_HEADING = 'DIETOLOGIST.CLIENTS.HEADING';
 const PROFILE_PERMISSIONS = { ...createClient().permissions, shareMeals: false };
-const FIRST_CLIENT = createClient({ firstName: 'Alex', userId: entityId<'user'>('alex'), permissions: PROFILE_PERMISSIONS });
+const PROFILE_CALENDAR = { calendarToday: '2026-05-26', timeZoneId: 'UTC', signals: [], openTaskCount: 0, completedTaskCount: 0 };
+const FIRST_CLIENT = createClient({
+    ...PROFILE_CALENDAR,
+    firstName: 'Alex',
+    userId: entityId<'user'>('alex'),
+    permissions: PROFILE_PERMISSIONS,
+});
 const SECOND_CLIENT = createClient({
+    ...PROFILE_CALENDAR,
     invitationId: entityId<'dietologist-invitation'>('invitation-2'),
     firstName: 'Mira',
     userId: entityId<'user'>('mira'),
@@ -43,6 +52,7 @@ afterEach(() => {
 
 function setupDashboardRouter(): {
     listClients: Mock<DietologistService['getMyClients']>;
+    loadProfile: Mock<DietologistService['getClientProfile']>;
     loadDashboard: Mock<DietologistService['getClientDashboard']>;
     disconnect: Mock<DietologistService['disconnectClient']>;
     createTask: Mock<DietologistService['createTask']>;
@@ -54,9 +64,21 @@ function setupDashboardRouter(): {
 } {
     vi.stubGlobal(
         'matchMedia',
-        vi.fn(() => ({ matches: false })),
+        vi.fn(() => ({ matches: false, addListener: vi.fn(), removeListener: vi.fn() })),
     );
+    // The harness owns navigation. A delayed jsdom popstate from a closed overlay can dismiss the next client's editor.
+    const pushState = vi.spyOn(window.history, 'pushState').mockImplementation(() => {});
+    onTestFinished(() => {
+        pushState.mockRestore();
+    });
     const listClients = vi.fn<DietologistService['getMyClients']>().mockReturnValue(of([FIRST_CLIENT, SECOND_CLIENT]));
+    const loadProfile = vi.fn<DietologistService['getClientProfile']>().mockImplementation(clientId => {
+        const client = [FIRST_CLIENT, SECOND_CLIENT].find(item => item.userId === clientId);
+        if (client === undefined) {
+            throw new Error(`Unexpected client ID ${clientId}`);
+        }
+        return of(client);
+    });
     const loadDashboard = vi.fn<DietologistService['getClientDashboard']>();
     const disconnect = vi.fn<DietologistService['disconnectClient']>().mockReturnValue(of(void 0));
     const createTask = vi.fn<DietologistService['createTask']>();
@@ -69,10 +91,16 @@ function setupDashboardRouter(): {
         providers: [
             provideTranslateTesting(),
             provideRouter([{ path: 'dietologist', children: dietologistRoutes }]),
+            { provide: AuthService, useValue: { getUserId: (): string => 'coach' } },
+            {
+                provide: RecommendationsFacade,
+                useValue: { getCommentPage: vi.fn(() => of({ page: 1, data: [], totalPages: 0, totalItems: 0 })) },
+            },
             {
                 provide: DietologistService,
                 useValue: {
                     getMyClients: listClients,
+                    getClientProfile: loadProfile,
                     getClientDashboard: loadDashboard,
                     getAttentionSignals: vi.fn(() => of([])),
                     getTasksForClient: vi.fn(() => of([])),
@@ -88,6 +116,7 @@ function setupDashboardRouter(): {
     });
     return {
         listClients,
+        loadProfile,
         loadDashboard,
         disconnect,
         createTask,
@@ -107,7 +136,7 @@ describe('Dietologist dashboard route interactions', () => {
         expect(document.querySelector(CONFIRM_DIALOG)).not.toBeNull();
 
         await harness.navigateByUrl(SECOND_DASHBOARD_URL);
-        expect(dashboardHost(harness).querySelector('h1')?.textContent).toContain('Mira');
+        expect(dashboardHost(harness).querySelector('.client-title')?.textContent).toContain('Mira');
         expect(document.querySelector(CONFIRM_DIALOG)).toBeNull();
         expect(disconnect).not.toHaveBeenCalled();
 
@@ -133,7 +162,7 @@ describe('Dietologist dashboard route interactions', () => {
     });
 
     it('updates shared profile labels in place when the application language changes', async () => {
-        const { listClients } = setupDashboardRouter();
+        const { listClients, loadProfile } = setupDashboardRouter();
         const translate = TestBed.inject(TranslateService);
         translate.setTranslation('en', {
             USER_MANAGE: { GENDER_OPTIONS: { F: 'Female' }, ACTIVITY_LEVEL_OPTIONS: { MODERATE: 'Moderate' } },
@@ -143,7 +172,9 @@ describe('Dietologist dashboard route interactions', () => {
         });
         await firstValueFrom(translate.use('en'));
         const harness = await RouterTestingHarness.create(SECOND_DASHBOARD_URL);
-        const header = dashboardHost(harness).querySelector('fd-client-dashboard-header');
+        actionButton(dashboardHost(harness), 'more').click();
+        harness.detectChanges();
+        const header = document.body.querySelector('[role="dialog"]');
         expect(header?.textContent).toContain('Female');
         expect(header?.textContent).toContain('Moderate');
 
@@ -151,18 +182,43 @@ describe('Dietologist dashboard route interactions', () => {
         harness.detectChanges();
         expect(header?.textContent).toContain('Женский');
         expect(header?.textContent).toContain('Умеренный');
-        expect(listClients).toHaveBeenCalledOnce();
+        expect(loadProfile).toHaveBeenCalledExactlyOnceWith(SECOND_CLIENT.userId);
+        expect(listClients).not.toHaveBeenCalled();
+    });
+});
+
+describe('Dietologist dashboard profile', () => {
+    it('cancels an earlier profile and loads private sections only for the accepted client', async () => {
+        const { listClients, loadProfile, loadRecommendations } = setupDashboardRouter();
+        const pending = new Subject<ClientSummary>();
+        loadProfile.mockReturnValueOnce(pending);
+        const harness = await RouterTestingHarness.create(FIRST_DASHBOARD_URL);
+        expect(pending.observed).toBe(true);
+        expect(loadRecommendations).not.toHaveBeenCalled();
+        await harness.navigateByUrl(SECOND_DASHBOARD_URL);
+        expect(pending.observed).toBe(false);
+        pending.next(FIRST_CLIENT);
+        pending.complete();
+        harness.detectChanges();
+
+        expect(listClients).not.toHaveBeenCalled();
+        expect(loadProfile.mock.calls).toEqual([[FIRST_CLIENT.userId], [SECOND_CLIENT.userId]]);
+        expect(loadRecommendations).toHaveBeenCalledExactlyOnceWith(SECOND_CLIENT.userId, 1, undefined);
+        expect(dashboardHost(harness).querySelector('.client-title')?.textContent).toContain('Mira');
+        expect(dashboardHost(harness).textContent).not.toContain('Alex');
     });
 
     it('uses the configured fallback language for meal and serving counts until the active language changes', async () => {
-        const { listClients, loadDashboard } = setupDashboardRouter();
+        const { loadProfile, loadDashboard } = setupDashboardRouter();
         const count = 5;
         const meal = nutritionMealFixture({
             items: [{ id: 'soup-item', mealId: 'meal-1', amount: count, recipeId: 'shared-soup', recipeName: 'Tomato soup' }],
         });
         const otherMeals = Array.from({ length: count - 1 }, (_, index) => nutritionMealFixture({ id: `meal-${index + 2}` }));
-        listClients.mockReturnValueOnce(of([{ ...FIRST_CLIENT, permissions: { ...PROFILE_PERMISSIONS, shareMeals: true } }]));
-        loadDashboard.mockReturnValueOnce(of(nutritionSnapshotFixture([meal, ...otherMeals])));
+        loadProfile.mockReturnValueOnce(
+            of({ ...FIRST_CLIENT, calendarToday: '2026-10-28', permissions: { ...PROFILE_PERMISSIONS, shareMeals: true } }),
+        );
+        loadDashboard.mockReturnValue(of(nutritionSnapshotFixture([meal, ...otherMeals])));
 
         const translate = TestBed.inject(TranslateService);
         translate.setTranslation('ru', {
@@ -177,20 +233,59 @@ describe('Dietologist dashboard route interactions', () => {
         expect(translate.getCurrentLang()).toBeNull();
 
         const harness = await RouterTestingHarness.create(FIRST_DASHBOARD_URL);
-        const card = dashboardHost(harness).querySelector('fd-client-dashboard-meals-card');
-        expect(card?.querySelector('.client-dashboard__section-head .fd-ui-caption')?.textContent.trim()).toBe('5 приёмов');
-        expect(card?.querySelector('article .client-dashboard__row-text')?.textContent.trim()).toBe('Tomato soup — 5 порций');
+        selectSection(harness, 'diary');
+        checkMealLabels(harness, '5 приёмов', '5 порций');
 
         await firstValueFrom(translate.use('en'));
         harness.detectChanges();
-        expect(card?.querySelector('.client-dashboard__section-head .fd-ui-caption')?.textContent.trim()).toBe('5 meals');
-        expect(card?.querySelector('article .client-dashboard__row-text')?.textContent.trim()).toBe('Tomato soup — 5 servings');
+        checkMealLabels(harness, '5 meals', '5 servings');
     });
 });
 
+function checkMealLabels(harness: RouterTestingHarness, count: string, servings: string): void {
+    const card = dashboardHost(harness).querySelector('fd-client-diary-meal-list');
+    expect(card?.querySelector('.meal-count')?.textContent.trim()).toBe(count);
+    expect(card?.querySelector('.ingredient span')?.textContent.trim()).toBe('Tomato soup');
+    expect(card?.querySelector('.ingredient strong')?.textContent.trim()).toBe(servings);
+}
+
 function openDisconnect(harness: RouterTestingHarness): void {
-    buttonByLabel(dashboardHost(harness), DISCONNECT_ACTION).click();
+    disconnectButton(harness).click();
     harness.detectChanges();
+}
+
+function actionButton(host: ParentNode, action: string): HTMLButtonElement {
+    const button = host.querySelector(`[data-action="${action}"] button`);
+    if (!(button instanceof HTMLButtonElement)) {
+        throw new Error(`Expected client action ${action}`);
+    }
+    return button;
+}
+
+function disconnectButton(harness: RouterTestingHarness): HTMLButtonElement {
+    actionButton(dashboardHost(harness), 'more').click();
+    harness.detectChanges();
+    return actionButton(document.body, 'disconnect');
+}
+
+function selectSection(harness: RouterTestingHarness, section: 'diary' | 'tasks' | 'recommendations'): void {
+    const selected = dashboardHost(harness).querySelector(`fd-ui-segmented-toggle button[value="${section}"]`);
+    if (!(selected instanceof HTMLButtonElement)) {
+        throw new Error(`Expected a dashboard tab for ${section}`);
+    }
+    selected.click();
+    harness.detectChanges();
+}
+
+function openEditor(harness: RouterTestingHarness, action: 'new-task' | 'new-advice'): HTMLFormElement {
+    selectSection(harness, action === 'new-task' ? 'tasks' : 'recommendations');
+    actionButton(dashboardHost(harness), action).click();
+    harness.detectChanges();
+    const form = document.body.querySelector('[role="dialog"] form');
+    if (!(form instanceof HTMLFormElement)) {
+        throw new Error(`Expected the ${action} dialog form`);
+    }
+    return form;
 }
 
 describe('Dietologist dashboard task ownership', () => {
@@ -208,7 +303,7 @@ describe('Dietologist dashboard task ownership', () => {
         expect(firstSave.observed).toBe(true);
 
         await harness.navigateByUrl(SECOND_DASHBOARD_URL);
-        expect(dashboardHost(harness).querySelector('h1')?.textContent).toContain('Mira');
+        expect(dashboardHost(harness).querySelector('.client-title')?.textContent).toContain('Mira');
         expect(firstSave.observed).toBe(false);
         submitDashboardTask(harness, secondTitle);
         expect(createTask).toHaveBeenLastCalledWith(SECOND_CLIENT.userId, { title: secondTitle, details: null, dueAtUtc: null });
@@ -234,26 +329,39 @@ describe('Dietologist dashboard task ownership', () => {
 
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(
-                dashboardHost(harness).querySelector('[aria-labelledby="dietologist-client-tasks-title"] article')?.textContent,
-            ).toContain(secondTitle);
+            expect(dashboardHost(harness).querySelector('[data-section="tasks"] [data-item="task"]')?.textContent).toContain(secondTitle);
         });
         expect(dashboardHost(harness).textContent).not.toContain(firstTitle);
         expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('CLIENT_TASKS.CREATED');
     });
 });
 
-function submitDashboardTask(harness: RouterTestingHarness, title: string): void {
-    const host = dashboardHost(harness);
-    const form = host.querySelector<HTMLFormElement>('[aria-labelledby="dietologist-client-tasks-title"] form');
-    const input = form?.querySelector<HTMLInputElement>('fd-ui-input input') ?? null;
-    if (form === null || input === null) {
+function submitDashboardTask(harness: RouterTestingHarness, title: string): HTMLInputElement {
+    const form = openEditor(harness, 'new-task');
+    const input = form.querySelector<HTMLInputElement>('fd-ui-input input');
+    if (input === null) {
         throw new Error('Expected the client task form');
     }
+    expect(input.value).toBe('');
+    expect(input.disabled).toBe(false);
     input.value = title;
     input.dispatchEvent(new Event('input', { bubbles: true }));
     harness.detectChanges();
     form.requestSubmit();
+    return input;
+}
+
+function recommendationFixture(id: string, text: string): DietologistRecommendation {
+    return {
+        id: entityId<'recommendation'>(id),
+        dietologistUserId: entityId<'user'>('coach'),
+        dietologistFirstName: null,
+        dietologistLastName: null,
+        text,
+        isRead: false,
+        createdAtUtc: utcInstant('2026-05-20T00:00:00Z'),
+        readAtUtc: null,
+    };
 }
 
 describe('Dietologist dashboard recommendation delivery', () => {
@@ -262,16 +370,7 @@ describe('Dietologist dashboard recommendation delivery', () => {
         const initialRead = new Subject<DietologistRecommendation[]>();
         const firstSave = new Subject<DietologistRecommendation>();
         const note = 'Check in again next week';
-        const saved: DietologistRecommendation = {
-            id: entityId<'recommendation'>('new-recommendation'),
-            dietologistUserId: entityId<'user'>('coach'),
-            dietologistFirstName: null,
-            dietologistLastName: null,
-            text: note,
-            isRead: false,
-            createdAtUtc: utcInstant('2026-05-20T00:00:00Z'),
-            readAtUtc: null,
-        };
+        const saved = recommendationFixture('new-recommendation', note);
         const earlier = {
             ...saved,
             id: entityId<'recommendation'>('earlier-recommendation'),
@@ -283,23 +382,28 @@ describe('Dietologist dashboard recommendation delivery', () => {
 
         const harness = await RouterTestingHarness.create(FIRST_DASHBOARD_URL);
         const host = dashboardHost(harness);
-        const { draft, send } = recommendationEditor(harness);
-        const formRoot = getDebugNode(draft.form)?.injector.get(FormRoot);
+        const form = openEditor(harness, 'new-advice');
+        const initial = recommendationFields(form);
+        const formRoot = getDebugNode(form)?.injector.get(FormRoot);
         if (formRoot === undefined) {
             throw new Error('Expected the recommendation form binding');
         }
         expect(initialRead.observed).toBe(true);
 
-        enterRecommendation(harness, draft, '   ');
-        send.click();
+        enterRecommendation(harness, initial.draft, '   ');
+        initial.send.click();
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(draft.value).toBe('');
+            expect(recommendationFields(form).draft.value).toBe('');
             expect(formRoot.fieldTree()().submitting()).toBe(false);
         });
         expect(createRecommendation).not.toHaveBeenCalled();
 
+        const { draft } = recommendationFields(form);
         enterRecommendation(harness, draft, `  ${note}  `);
+        const { send } = recommendationFields(form);
+        expect(formRoot.fieldTree()().valid()).toBe(true);
+        expect(send.disabled).toBe(false);
         send.click();
         await vi.waitFor(() => {
             harness.detectChanges();
@@ -323,7 +427,7 @@ describe('Dietologist dashboard recommendation delivery', () => {
         send.click();
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(draft.value).toBe('');
+            expect(draft.isConnected).toBe(false);
             expect(recommendationTexts(host)).toEqual([note]);
         });
         expect(createRecommendation.mock.calls).toEqual([
@@ -346,7 +450,7 @@ function enterRecommendation(harness: RouterTestingHarness, draft: HTMLTextAreaE
     harness.detectChanges();
 }
 
-it('keeps old task and recommendation failures from appearing on the next client dashboard', async () => {
+it.each(['task', 'advice'] as const)('keeps a late %s error and draft out of the next client’s dialog', async kind => {
     const { createTask, createRecommendation, toastError, toastSuccess } = setupDashboardRouter();
     const oldTask = new Subject<ClientTask>();
     const oldRecommendation = new Subject<DietologistRecommendation>();
@@ -354,69 +458,72 @@ it('keeps old task and recommendation failures from appearing on the next client
     const activeRecommendation = new Subject<DietologistRecommendation>();
     createTask.mockReturnValueOnce(oldTask).mockReturnValueOnce(activeTask);
     createRecommendation.mockReturnValueOnce(oldRecommendation).mockReturnValueOnce(activeRecommendation);
+    const previous = kind === 'task' ? oldTask : oldRecommendation;
+    const current = kind === 'task' ? activeTask : activeRecommendation;
     const harness = await RouterTestingHarness.create(FIRST_DASHBOARD_URL);
-    const first = recommendationEditor(harness);
-    submitDashboardTask(harness, 'Review breakfast');
-    enterRecommendation(harness, first.draft, 'Try more breakfast options');
-    first.send.click();
+
+    function submitDraft(value: string): HTMLInputElement | HTMLTextAreaElement {
+        if (kind === 'task') {
+            return submitDashboardTask(harness, value);
+        }
+        const { draft, send } = recommendationFields(openEditor(harness, 'new-advice'));
+        expect(draft.value).toBe('');
+        expect(draft.disabled).toBe(false);
+        enterRecommendation(harness, draft, value);
+        send.click();
+        return draft;
+    }
+
+    const previousDraft = submitDraft('Review breakfast');
     await vi.waitFor(() => {
-        expect(oldTask.observed).toBe(true);
-        expect(oldRecommendation.observed).toBe(true);
+        expect(previous.observed).toBe(true);
     });
 
-    let responsesWerePending = false;
-    // Settle the requests as the real router enters the new client, before the previous forms handle the rejections.
+    let responseWasPending = false;
+    // Settle the old request between route activation and handling the form rejection.
     TestBed.inject(Router)
         .events.pipe(
             filter(event => event instanceof GuardsCheckEnd && event.urlAfterRedirects === SECOND_DASHBOARD_URL),
             take(1),
         )
         .subscribe(() => {
-            responsesWerePending = oldTask.observed && oldRecommendation.observed;
-            oldTask.error(new Error('Previous task service unavailable'));
-            oldRecommendation.error(new Error('Previous recommendation service unavailable'));
+            responseWasPending = previous.observed;
+            previous.error(new Error('Previous client service unavailable'));
         });
     await harness.navigateByUrl(SECOND_DASHBOARD_URL);
-
-    const host = dashboardHost(harness);
-    const active = recommendationEditor(harness);
-    expect(responsesWerePending).toBe(true);
-    expect(host.querySelector('h1')?.textContent).toContain('Mira');
-    expect(active.draft.value).toBe('');
-    expect(active.draft.disabled).toBe(false);
+    expect(responseWasPending).toBe(true);
+    expect(previousDraft.isConnected).toBe(false);
+    expect(dashboardHost(harness).querySelector('.client-title')?.textContent).toContain('Mira');
     expect(toastError).not.toHaveBeenCalled();
     expect(toastSuccess).not.toHaveBeenCalled();
 
-    submitDashboardTask(harness, 'Review water intake');
-    enterRecommendation(harness, active.draft, 'Keep a bottle nearby');
-    active.send.click();
+    const nextDraft = 'Review water intake';
+    submitDraft(nextDraft);
     await vi.waitFor(() => {
-        expect(activeTask.observed).toBe(true);
-        expect(activeRecommendation.observed).toBe(true);
+        expect(current.observed).toBe(true);
     });
-    expect(createTask).toHaveBeenLastCalledWith(SECOND_CLIENT.userId, { title: 'Review water intake', details: null, dueAtUtc: null });
-    expect(createRecommendation).toHaveBeenLastCalledWith(SECOND_CLIENT.userId, { text: 'Keep a bottle nearby' });
+    if (kind === 'task') {
+        expect(createTask).toHaveBeenLastCalledWith(SECOND_CLIENT.userId, { title: nextDraft, details: null, dueAtUtc: null });
+    } else {
+        expect(createRecommendation).toHaveBeenLastCalledWith(SECOND_CLIENT.userId, { text: nextDraft });
+    }
 
-    activeTask.error(new Error('Active task service unavailable'));
-    activeRecommendation.error(new Error('Active recommendation service unavailable'));
+    current.error(new Error('Active client service unavailable'));
     await vi.waitFor(() => {
-        harness.detectChanges();
-        expect(toastError.mock.calls.map(([key]) => key)).toEqual([
-            'CLIENT_TASKS.CREATE_ERROR',
-            'DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.SEND_ERROR',
-        ]);
-        expect(active.draft.disabled).toBe(false);
+        TestBed.tick();
+        expect(toastError).toHaveBeenCalledExactlyOnceWith(
+            kind === 'task' ? 'CLIENT_TASKS.CREATE_ERROR' : 'DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.SEND_ERROR',
+        );
+        const field = kind === 'task' ? 'fd-ui-input input' : 'textarea';
+        const activeDraft = document.body.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[role="dialog"] form ${field}`);
+        expect(activeDraft?.value).toBe(nextDraft);
+        expect(activeDraft?.disabled).toBe(false);
     });
-    expect(active.draft.value).toBe('Keep a bottle nearby');
-    expect(host.querySelector<HTMLInputElement>('[aria-labelledby="dietologist-client-tasks-title"] form fd-ui-input input')?.value).toBe(
-        'Review water intake',
-    );
 });
 
-function recommendationEditor(harness: RouterTestingHarness): { draft: HTMLTextAreaElement; send: HTMLButtonElement } {
-    const form = dashboardHost(harness).querySelector('.client-dashboard__recommendation-form');
-    const draft = form?.querySelector('textarea') ?? null;
-    const send = form?.querySelector<HTMLButtonElement>('button[type="submit"]') ?? null;
+function recommendationFields(form: HTMLFormElement): { draft: HTMLTextAreaElement; send: HTMLButtonElement } {
+    const draft = form.querySelector('textarea');
+    const send = form.querySelector<HTMLButtonElement>('button[type="submit"]');
     if (draft === null || send === null) {
         throw new Error('Expected the client recommendation form');
     }
@@ -424,37 +531,80 @@ function recommendationEditor(harness: RouterTestingHarness): { draft: HTMLTextA
 }
 
 function recommendationTexts(host: HTMLElement): string[] {
-    return Array.from(host.querySelectorAll('.client-dashboard__recommendation > p'), item => item.textContent.trim());
+    return Array.from(host.querySelectorAll('[data-section="recommendations"] [data-item="advice"] strong'), item =>
+        item.textContent.trim(),
+    );
 }
 
 describe('Dietologist dashboard initial recommendation ownership', () => {
+    it.each([false, true])('gates the discussion’s meal link on current meal sharing (%s)', async shareMeals => {
+        const { loadProfile, loadDashboard, loadRecommendations } = setupDashboardRouter();
+        const meal = nutritionMealFixture({ id: 'lunch' });
+        const topic = {
+            ...recommendationFixture('menu-review', 'Review lunch'),
+            linkedMealDate: calendarDate('2026-10-28'),
+            linkedMealId: entityId<'meal'>('lunch'),
+            hasUnreadReplies: true,
+        };
+        loadProfile.mockReturnValueOnce(
+            of({
+                ...FIRST_CLIENT,
+                calendarToday: '2026-10-28',
+                permissions: { ...PROFILE_PERMISSIONS, shareMeals },
+            }),
+        );
+        loadRecommendations.mockReturnValueOnce(of([topic]));
+        loadDashboard.mockReturnValue(of(nutritionSnapshotFixture([meal])));
+        const harness = await RouterTestingHarness.create(FIRST_DASHBOARD_URL);
+        selectSection(harness, 'recommendations');
+        const host = dashboardHost(harness);
+        const row = host.querySelector<HTMLButtonElement>('[data-item="advice"]');
+        expect(row?.querySelector('.unread')).toBeTruthy();
+        row?.click();
+        harness.detectChanges();
+        expect(host.querySelector('fd-recommendation-thread')).toBeTruthy();
+        const link = host.querySelector<HTMLButtonElement>('.detail fd-client-meal-link button');
+        if (!shareMeals) {
+            expect(link).toBeNull();
+            expect(loadDashboard).not.toHaveBeenCalled();
+            return;
+        }
+        expect(link?.textContent).toContain('CLIENT_CARD.MEAL');
+        link?.click();
+        harness.detectChanges();
+        expect(host.querySelector('fd-client-diary-meal-list')).toBeTruthy();
+        expect(loadDashboard).toHaveBeenLastCalledWith(
+            FIRST_CLIENT.userId,
+            expect.objectContaining({
+                dateFrom: parseLocalDateInputValue(topic.linkedMealDate),
+                dateTo: parseLocalDateInputValue(topic.linkedMealDate),
+            }),
+        );
+    });
+
     it.each(['success', 'error'] as const)('keeps only the active client’s recommendation after a late initial %s', async outcome => {
         const { loadRecommendations } = setupDashboardRouter();
         const pendingRead = new Subject<DietologistRecommendation[]>();
-        const current: DietologistRecommendation = {
-            id: entityId<'recommendation'>('mira-current-note'),
-            dietologistUserId: entityId<'user'>('coach'),
-            dietologistFirstName: null,
-            dietologistLastName: null,
-            text: 'Plan the next check-in',
-            isRead: false,
-            createdAtUtc: utcInstant('2026-05-20T00:00:00Z'),
-            readAtUtc: null,
-        };
+        const current = recommendationFixture('mira-current-note', 'Plan the next check-in');
         loadRecommendations.mockReturnValueOnce(pendingRead).mockReturnValueOnce(of([current]));
 
         const harness = await RouterTestingHarness.create(FIRST_DASHBOARD_URL);
         const firstHost = dashboardHost(harness);
-        expect(firstHost.querySelector('h1')?.textContent).toContain('Alex');
+        selectSection(harness, 'recommendations');
+        expect(firstHost.querySelector('.client-title')?.textContent).toContain('Alex');
         expect(pendingRead.observed).toBe(true);
         expect(recommendationTexts(firstHost)).toEqual([]);
 
         await harness.navigateByUrl(SECOND_DASHBOARD_URL);
         const activeHost = dashboardHost(harness);
+        selectSection(harness, 'recommendations');
         expect(activeHost).toBe(firstHost);
-        expect(activeHost.querySelector('h1')?.textContent).toContain('Mira');
+        expect(activeHost.querySelector('.client-title')?.textContent).toContain('Mira');
         expect(pendingRead.observed).toBe(false);
-        expect(loadRecommendations.mock.calls).toEqual([[FIRST_CLIENT.userId], [SECOND_CLIENT.userId]]);
+        expect(loadRecommendations.mock.calls).toEqual([
+            [FIRST_CLIENT.userId, 1, undefined],
+            [SECOND_CLIENT.userId, 1, undefined],
+        ]);
         expect(recommendationTexts(activeHost)).toEqual([current.text]);
 
         if (outcome === 'success') {
@@ -472,10 +622,10 @@ describe('Dietologist dashboard initial recommendation ownership', () => {
 
 describe('Dietologist dashboard first read', () => {
     it('displays the period summary while recommendations are still loading', async () => {
-        const { listClients, loadDashboard, loadRecommendations } = setupDashboardRouter();
+        const { loadProfile, loadDashboard, loadRecommendations } = setupDashboardRouter();
         const calories = 180;
         const recommendations = new Subject<DietologistRecommendation[]>();
-        listClients.mockReturnValueOnce(of([{ ...FIRST_CLIENT, permissions: { ...PROFILE_PERMISSIONS, shareStatistics: true } }]));
+        loadProfile.mockReturnValueOnce(of({ ...FIRST_CLIENT, permissions: { ...PROFILE_PERMISSIONS, shareStatistics: true } }));
         loadRecommendations.mockReturnValueOnce(recommendations);
         loadDashboard.mockReturnValueOnce(of(dashboardSnapshot(calories)));
 
@@ -493,13 +643,13 @@ describe('Dietologist dashboard first read', () => {
 
 describe('Dietologist dashboard period retry', () => {
     it.each(['initial period', 'selected period'] as const)('retries the exact failed %s from the rendered date form', async failure => {
-        const { listClients, loadDashboard } = setupDashboardRouter();
+        const { listClients, loadProfile, loadDashboard, toastError } = setupDashboardRouter();
         const initialCalories = 140;
         const recoveredCalories = 260;
         const unavailable = new Subject<DietologistDashboardSnapshot>();
         const recovery = new Subject<DietologistDashboardSnapshot>();
         const firstAttempt = failure === 'initial period';
-        listClients.mockReturnValueOnce(of([{ ...FIRST_CLIENT, permissions: { ...PROFILE_PERMISSIONS, shareStatistics: true } }]));
+        loadProfile.mockReturnValueOnce(of({ ...FIRST_CLIENT, permissions: { ...PROFILE_PERMISSIONS, shareStatistics: true } }));
         if (!firstAttempt) {
             loadDashboard.mockReturnValueOnce(of(dashboardSnapshot(initialCalories)));
         }
@@ -509,7 +659,7 @@ describe('Dietologist dashboard period retry', () => {
         const host = dashboardHost(harness);
         if (!firstAttempt) {
             expect(statisticsText(host)).toContain(String(initialCalories));
-            buttonByLabel(host, 'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.LAST_14').click();
+            buttonByLabel(openPeriod(harness), 'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.LAST_14').click();
             harness.detectChanges();
         }
         const attemptsBeforeRetry = firstAttempt ? 1 : 2;
@@ -519,12 +669,11 @@ describe('Dietologist dashboard period retry', () => {
         unavailable.error(new Error('Shared dashboard unavailable'));
         await vi.waitFor(() => {
             harness.detectChanges();
-            expect(host.querySelector('fd-client-dashboard-notices')?.textContent).toContain(
-                'DIETOLOGIST.CLIENT_DASHBOARD.PARTIAL_LOAD_ERROR',
-            );
+            expect(buttonByLabel(host, 'CLIENT_CARD.RETRY').closest('fd-ui-button')?.hasAttribute('hidden')).toBe(false);
+            expect(toastError).toHaveBeenCalledExactlyOnceWith('DIETOLOGIST.CLIENT_DASHBOARD.PARTIAL_LOAD_ERROR');
         });
 
-        const apply = buttonByLabel(host, 'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.APPLY');
+        const apply = buttonByLabel(openPeriod(harness), 'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.APPLY');
         await vi.waitFor(() => {
             harness.detectChanges();
             expect(apply.disabled).toBe(false);
@@ -536,8 +685,9 @@ describe('Dietologist dashboard period retry', () => {
         });
         expect(loadDashboard.mock.calls.at(-1)).toEqual(failedPeriod);
         expect(recovery.observed).toBe(true);
-        expect(apply.disabled).toBe(true);
+        expect(apply.isConnected).toBe(true);
         apply.click();
+        harness.detectChanges();
         expect(loadDashboard).toHaveBeenCalledTimes(attemptsBeforeRetry + 1);
 
         recovery.next(dashboardSnapshot(recoveredCalories));
@@ -545,16 +695,30 @@ describe('Dietologist dashboard period retry', () => {
         await vi.waitFor(() => {
             harness.detectChanges();
             expect(statisticsText(host)).toContain(String(recoveredCalories));
+            expect(apply.isConnected).toBe(false);
         });
-        expect(host.querySelector('fd-client-dashboard-notices')?.textContent).not.toContain(
-            'DIETOLOGIST.CLIENT_DASHBOARD.PARTIAL_LOAD_ERROR',
-        );
-        apply.click();
+        expect(buttonByLabel(host, 'CLIENT_CARD.RETRY').closest('fd-ui-button')?.hasAttribute('hidden')).toBe(true);
+        buttonByLabel(openPeriod(harness), 'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.APPLY').click();
         harness.detectChanges();
         expect(loadDashboard).toHaveBeenCalledTimes(attemptsBeforeRetry + 1);
-        expect(listClients).toHaveBeenCalledOnce();
+        expect(loadProfile).toHaveBeenCalledExactlyOnceWith(FIRST_CLIENT.userId);
+        expect(listClients).not.toHaveBeenCalled();
     });
 });
+
+function openPeriod(harness: RouterTestingHarness): HTMLElement {
+    const button = dashboardHost(harness).querySelector('fd-client-nutrition-period button');
+    if (!(button instanceof HTMLButtonElement)) {
+        throw new Error('Expected a period picker');
+    }
+    button.click();
+    harness.detectChanges();
+    const dialog = document.body.querySelector('[role="dialog"]');
+    if (!(dialog instanceof HTMLElement)) {
+        throw new Error('Expected the period editor');
+    }
+    return dialog;
+}
 
 function dashboardSnapshot(totalCalories: number): DietologistDashboardSnapshot {
     return {
@@ -563,7 +727,7 @@ function dashboardSnapshot(totalCalories: number): DietologistDashboardSnapshot 
         dailyGoal: 2000,
         weeklyCalorieGoal: 14000,
         statistics: { totalCalories, averageProteins: 0, averageFats: 0, averageCarbs: 0, averageFiber: 0 },
-        weeklyCalories: [],
+        weeklyCalories: [{ date: '2026-05-26', calendarDate: '2026-05-26', calories: totalCalories, hasMeals: true }],
         weight: { latest: null, previous: null, desiredWeightKg: null },
         waist: { latest: null, previous: null, desiredWaistCm: null },
         meals: { items: [], total: 0 },
@@ -571,11 +735,11 @@ function dashboardSnapshot(totalCalories: number): DietologistDashboardSnapshot 
 }
 
 function statisticsText(host: HTMLElement): string {
-    return host.querySelector('fd-client-dashboard-metric-list')?.textContent ?? '';
+    return host.querySelector('fd-client-nutrition-trend .average')?.textContent ?? '';
 }
 
 function buttonByLabel(host: ParentNode, label: string): HTMLButtonElement {
-    const button = Array.from(host.querySelectorAll('button')).find(item => item.textContent.trim() === label);
+    const button = Array.from(host.querySelectorAll('button')).find(item => item.textContent.trim().endsWith(label));
     if (button === undefined) {
         throw new Error(`Expected dashboard button ${label}`);
     }
@@ -593,7 +757,7 @@ describe('Dietologist dashboard disconnect lifecycle', () => {
     it('opens one confirmation for rapid repeat activation and can be opened later after canceling', async () => {
         const { disconnect } = setupDashboardRouter();
         const harness = await RouterTestingHarness.create(FIRST_DASHBOARD_URL);
-        const button = buttonByLabel(dashboardHost(harness), DISCONNECT_ACTION);
+        const button = disconnectButton(harness);
         button.click();
         button.click();
         harness.detectChanges();
@@ -622,7 +786,7 @@ describe('Dietologist dashboard disconnect lifecycle', () => {
         await vi.waitFor(() => {
             harness.detectChanges();
             expect(router.url).toBe(FIRST_DASHBOARD_URL);
-            expect(dashboardHost(harness).querySelector('h1')?.textContent).toContain('Alex');
+            expect(dashboardHost(harness).querySelector('.client-title')?.textContent).toContain('Alex');
         });
 
         openDisconnect(harness);
@@ -630,7 +794,7 @@ describe('Dietologist dashboard disconnect lifecycle', () => {
         harness.detectChanges();
         expect(disconnect).toHaveBeenCalledExactlyOnceWith(FIRST_CLIENT.userId, FIRST_CLIENT.invitationId);
         expect(document.querySelector(CONFIRM_DIALOG)).toBeNull();
-        const action = buttonByLabel(dashboardHost(harness), DISCONNECT_ACTION);
+        const action = disconnectButton(harness);
         expect(action.disabled).toBe(true);
         action.click();
         harness.detectChanges();
@@ -678,12 +842,14 @@ describe('Dietologist dashboard disconnect ownership', () => {
         pendingDisconnect.complete();
         harness.detectChanges();
         expect(TestBed.inject(Router).url).toBe(SECOND_DASHBOARD_URL);
-        expect(dashboardHost(harness).querySelector('h1')?.textContent).toContain('Mira');
+        expect(dashboardHost(harness).querySelector('.client-title')?.textContent).toContain('Mira');
         expect(toastInfo).not.toHaveBeenCalled();
         expect(toastError).not.toHaveBeenCalled();
 
-        expect(buttonByLabel(dashboardHost(harness), DISCONNECT_ACTION).disabled).toBe(false);
-        openDisconnect(harness);
+        const action = disconnectButton(harness);
+        expect(action.disabled).toBe(false);
+        action.click();
+        harness.detectChanges();
         expect(document.querySelectorAll(CONFIRM_DIALOG)).toHaveLength(1);
     });
 });

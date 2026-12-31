@@ -38,7 +38,8 @@ internal static class DietologistDashboardProjection {
             CurrentFastingSession: access.Fasting ? dashboard.CurrentFastingSession : null,
             WeightTrend: access.Weight ? dashboard.WeightTrend : [],
             WaistTrend: access.Waist ? dashboard.WaistTrend : [],
-            HydrationHistory: access.Hydration ? dashboard.HydrationHistory : null);
+            HydrationHistory: access.Hydration ? dashboard.HydrationHistory : null,
+            RecentCompletedFasts: access.Fasting ? dashboard.RecentCompletedFasts : null);
 
     private static IReadOnlyList<DailyCaloriesModel> ProjectDays(IReadOnlyList<DailyCaloriesModel> days, bool goals) =>
         [.. days.Select(day => new DailyCaloriesModel(
@@ -52,5 +53,7 @@ internal static class DietologistDashboardProjection {
             ProteinGoal: goals ? day.ProteinGoal : null,
             FatGoal: goals ? day.FatGoal : null,
             CarbGoal: goals ? day.CarbGoal : null,
-            FiberGoal: goals ? day.FiberGoal : null))];
+            FiberGoal: goals ? day.FiberGoal : null,
+            HasMeals: day.HasMeals,
+            CalendarDate: day.CalendarDate))];
 }

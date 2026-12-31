@@ -1,4 +1,5 @@
 using FoodDiary.Modules.Dietologist.Domain.Entities;
+using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Dietologist.Domain.Tests;
@@ -52,6 +53,25 @@ public class RecommendationInvariantTests {
 
         Assert.True(rec.IsRead);
         Assert.NotNull(rec.ReadAtUtc);
+    }
+
+    [Fact]
+    public void MarkClientReplyAsRead_IsIndependentAndDoesNotChangeTheReadTimeOnRetry() {
+        var thread = Recommendation.Create(UserId.New(), UserId.New(), "Lunch");
+        var providerReply = RecommendationCommentId.New();
+        var clientReply = RecommendationCommentId.New();
+        thread.MarkAsRead(providerReply);
+        DateTime? clientRead = thread.ReadAtUtc;
+        thread.MarkClientReplyAsRead(clientReply);
+        DateTime? modified = thread.ModifiedOnUtc;
+
+        thread.MarkClientReplyAsRead(clientReply);
+        Assert.Throws<ArgumentException>(() => thread.MarkClientReplyAsRead(RecommendationCommentId.Empty));
+        Assert.Multiple(
+            () => Assert.Equal(clientRead, thread.ReadAtUtc),
+            () => Assert.Equal(providerReply, thread.LastReadReplyId),
+            () => Assert.Equal(clientReply, thread.LastReadClientReplyId),
+            () => Assert.Equal(modified, thread.ModifiedOnUtc));
     }
 
     [Fact]

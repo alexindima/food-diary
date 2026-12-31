@@ -1,0 +1,13 @@
+<fd-ui-card class="preview">
+    <div class="bar">
+        <h2>{{ 'CLIENT_CARD.TASKS' | translate }}</h2>
+        @if (total()) {
+            <span class="badge">{{ 'CLIENT_CARD.PROGRESS' | translate: { done: counts().done, total: total() } }}</span>
+        }
+        <span class="spacer"></span>
+        <fd-ui-button fill="text" size="sm" (click)="showAll.emit()"
+            >{{ 'CLIENT_CARD.ALL' | translate }} <fd-ui-icon name="chevron_right"
+        /></fd-ui-button>
+    </div>
+    <fd-client-task-rows [tasks]="tasks()" [busy]="busy()" (taskSelected)="taskSelected.emit($event)" />
+</fd-ui-card>

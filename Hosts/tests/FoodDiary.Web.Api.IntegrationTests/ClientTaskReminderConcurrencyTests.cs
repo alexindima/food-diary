@@ -9,12 +9,14 @@ using FoodDiary.Modules.Dietologist.Domain.Entities;
 using FoodDiary.Modules.Dietologist.Domain.Enums;
 using FoodDiary.Modules.Dietologist.Presentation.Mappings;
 using FoodDiary.Modules.Dietologist.Presentation.Requests;
+using FoodDiary.Modules.Dietologist.Presentation.Responses;
 using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.Enums;
 using FoodDiary.Modules.Users.Domain.Contracts.Privacy;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Entities;
 using FoodDiary.Results;
+using FoodDiary.Testing.Assertions;
 using FoodDiary.Web.Api.IntegrationTests.TestInfrastructure;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -28,6 +30,69 @@ public sealed class ClientTaskReminderConcurrencyTests(TestAuthApiWebApplication
     [ExcludeFromCodeCoverage]
     private sealed class FrozenClock(DateTimeOffset now) : TimeProvider {
         public override DateTimeOffset GetUtcNow() => now;
+    }
+
+    [RequiresDockerFact]
+    public async Task ClientProfile_CountsOnlyCurrentTasksAndRequiresTheOpenRevisionToCancelAsync() {
+        await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
+        await using FoodDiaryDbContext db = TransactionWait.CreateWriter(scope.ServiceProvider.GetRequiredService<FoodDiaryDbContext>());
+        var owner = User.Create($"owner-{Guid.NewGuid():N}@example.com", "hash");
+        var client = User.Create($"client-{Guid.NewGuid():N}@example.com", "hash");
+        client.RecordPrivacyConsent(PrivacyConsentPurpose.HealthTracking, granted: true, PrivacyNoticeVersions.Current, DateTime.UtcNow);
+        client.SetTimeZone("Asia/Tokyo");
+        client.UpdatePersonalInfo(firstName: "Anna");
+        DateTime expiry = DateTime.UtcNow.AddDays(1);
+        var earlier = DietologistInvitation.Create(client.Id, owner.Email!, Guid.NewGuid().ToString("N"), expiry, DietologistPermissions.AllEnabled);
+        earlier.Accept(owner.Id);
+        var obsolete = ClientTask.Create(owner.Id, client.Id, "Earlier", details: null, dueAtUtc: null, invitationId: earlier.Id);
+        earlier.Revoke();
+        var current = DietologistInvitation.Create(client.Id, owner.Email!, Guid.NewGuid().ToString("N"), expiry, DietologistPermissions.AllEnabled);
+        current.Accept(owner.Id);
+        var open = ClientTask.Create(owner.Id, client.Id, "Open", details: null, dueAtUtc: null, invitationId: current.Id);
+        var done = ClientTask.Create(owner.Id, client.Id, "Done", details: null, dueAtUtc: null, invitationId: current.Id);
+        var cancelled = ClientTask.Create(owner.Id, client.Id, "Cancelled", details: null, dueAtUtc: null, invitationId: current.Id);
+        done.Complete();
+        cancelled.Cancel();
+        db.AddRange(owner, client, earlier, obsolete, current, open, done, cancelled);
+        await db.SaveChangesAsync();
+
+        using HttpClient browser = factory.CreateClient();
+        browser.DefaultRequestHeaders.Add(TestAuthenticationHandler.AuthenticateHeader, "true");
+        browser.DefaultRequestHeaders.Add(TestAuthenticationHandler.UserIdHeader, owner.Id.Value.ToString());
+        browser.DefaultRequestHeaders.Add(TestAuthenticationHandler.RoleHeader, RoleNames.Dietologist);
+        string url = $"/api/v1/dietologist/clients/{client.Id.Value}";
+        ClientProfileHttpResponse? profile = await browser.GetFromJsonAsync<ClientProfileHttpResponse>(url);
+        Assert.NotNull(profile);
+        Assert.Multiple(
+            () => Assert.Equal(current.Id.Value, profile.Client.InvitationId),
+            () => Assert.Equal("Anna", profile.Client.FirstName),
+            () => Assert.Equal("Asia/Tokyo", profile.TimeZoneId),
+            () => Assert.NotEqual(default, profile.CalendarToday),
+            () => Assert.Equal(1, profile.OpenTaskCount),
+            () => Assert.Equal(1, profile.CompletedTaskCount));
+
+        string cancelUrl = $"/api/v1/dietologist/clients/tasks/{done.Id.Value}/cancel";
+        using HttpResponseMessage completed = await browser.PutAsJsonAsync(cancelUrl, new CancelClientTaskHttpRequest(done.StatusChangedAtUtc));
+        Assert.Equal(HttpStatusCode.Conflict, completed.StatusCode);
+        done.Reopen();
+        current.UpdatePermissions(current.GetPermissions() with { ShareProfile = false });
+        await db.SaveChangesAsync();
+        using HttpResponseMessage stale = await browser.PutAsJsonAsync(cancelUrl, new CancelClientTaskHttpRequest(ExpectedStatusChangedAtUtc: null));
+        Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
+        using HttpResponseMessage accepted = await browser.PutAsJsonAsync(cancelUrl, new CancelClientTaskHttpRequest(done.StatusChangedAtUtc));
+        Assert.Equal(HttpStatusCode.OK, accepted.StatusCode);
+        ClientProfileHttpResponse? restricted = await browser.GetFromJsonAsync<ClientProfileHttpResponse>(url);
+        Assert.NotNull(restricted);
+        Assert.Multiple(
+            () => Assert.Null(restricted.Client.FirstName),
+            () => Assert.Null(restricted.TimeZoneId),
+            () => Assert.Equal(1, restricted.OpenTaskCount),
+            () => Assert.Equal(0, restricted.CompletedTaskCount));
+
+        current.Revoke();
+        await db.SaveChangesAsync();
+        using HttpResponseMessage revoked = await browser.GetAsync(url);
+        Assert.Equal(HttpStatusCode.Forbidden, revoked.StatusCode);
     }
 
     [RequiresDockerFact]
@@ -66,6 +131,8 @@ public sealed class ClientTaskReminderConcurrencyTests(TestAuthApiWebApplication
 
         await using IDbContextTransaction edit = await db.Database.BeginTransactionAsync(token);
         if (cancel) {
+            task.Reopen();
+            await db.SaveChangesAsync(token);
             task.Cancel();
         } else {
             task.Complete();
@@ -74,7 +141,8 @@ public sealed class ClientTaskReminderConcurrencyTests(TestAuthApiWebApplication
         }
         await db.SaveChangesAsync(token);
         Task<HttpResponseMessage> staleWrite = browser.PutAsJsonAsync(
-            $"/api/v1/client-tasks/{task.Id.Value}/status", new { status = cancel ? "Open" : "Completed" }, token);
+            $"/api/v1/client-tasks/{task.Id.Value}/status",
+            new { status = cancel ? "Open" : "Completed", expectedStatusChangedAtUtc = observedAt }, token);
         bool blocked;
         try {
             blocked = await TransactionWait.ObserveAsync(db, staleWrite, token);
@@ -127,7 +195,16 @@ public sealed class ClientTaskReminderConcurrencyTests(TestAuthApiWebApplication
                 await edit.CommitAsync(token);
             }
             Assert.True(blocked, "The competing task mutation must reach the uncommitted row.");
-            await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => stale);
+            if (cancel) {
+                await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => stale);
+            } else {
+                // The serializable completion retries against the winner. Repeating the same
+                // status and meal is a no-op, including the first attempt's notification.
+                ResultAssert.Success(await stale);
+                ClientTask winner = await db.ClientTasks.AsNoTracking().SingleAsync(row => row.Id == task.Id, token);
+                Assert.Equal(ClientTaskStatus.Completed, winner.Status);
+                Assert.Equal(task.StatusChangedAtUtc, winner.StatusChangedAtUtc);
+            }
         }
         Assert.False(await db.Notifications.AnyAsync(n => n.UserId == recipient && n.Type == notification, token));
 
@@ -179,6 +256,7 @@ public sealed class ClientTaskReminderConcurrencyTests(TestAuthApiWebApplication
         await writer.SaveChangesAsync();
         ClientTask stale = await clientWriter.ClientTasks.SingleAsync(row => row.Id == task.Id);
         if (cancel) {
+            task.Reopen();
             task.Cancel();
             stale.Reopen();
         } else {

@@ -8,6 +8,7 @@ namespace FoodDiary.Modules.Dietologist.Application.Commands.CreateRecommendatio
 public record CreateRecommendationCommand(
     Guid? UserId,
     Guid ClientUserId,
-    string Text) : ICommand<Result<RecommendationModel>>, IUserRequest, IIdempotentAtomicCommand {
+    string Text,
+    Guid? MealId = null) : ICommand<Result<RecommendationModel>>, IUserRequest, IIdempotentAtomicCommand {
     public AtomicOperation? Operation { get; init; }
 }

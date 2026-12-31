@@ -19,5 +19,8 @@ public interface IRecommendationReadModelRepository {
         UserId clientUserId,
         int limit = 50,
         int page = 1,
+        RecommendationId? recommendationId = null,
         CancellationToken cancellationToken = default);
+
+    Task<DateOnly?> GetMealDateAsync(UserId clientId, Guid mealId, CancellationToken cancellationToken);
 }

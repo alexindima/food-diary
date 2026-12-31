@@ -11,4 +11,6 @@ public sealed record DailyCaloriesModel(
     double? ProteinGoal = null,
     double? FatGoal = null,
     double? CarbGoal = null,
-    double? FiberGoal = null);
+    double? FiberGoal = null,
+    bool HasMeals = false,
+    DateOnly CalendarDate = default);

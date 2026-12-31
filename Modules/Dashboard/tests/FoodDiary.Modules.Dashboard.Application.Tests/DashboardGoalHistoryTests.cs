@@ -84,15 +84,17 @@ public sealed class DashboardGoalHistoryTests {
         var thursday = new DateTime(2026, 10, 28, 18, 15, 0, DateTimeKind.Utc);
         DateTime friday = thursday.AddDays(1);
         DashboardSnapshotModel snapshot = await BuildAsync(30, 30, offsetMinutes: 345, weekly: [
-            new(thursday, friday.AddTicks(-1), 1800, 0, 0, 0, 0),
+            new(thursday, friday.AddTicks(-1), 1800, 0, 0, 0, 0, MealCount: 1),
             new(friday, friday.AddDays(1).AddTicks(-1), 0, 0, 0, 0, 0),
         ]);
 
         Assert.Collection(snapshot.WeeklyCalories,
             day => Assert.Equal(new DailyCaloriesModel(thursday, 1800,
-                CalorieGoal: 3000, ProteinGoal: 150, FatGoal: 75, CarbGoal: 250, FiberGoal: 25), day),
+                CalorieGoal: 3000, ProteinGoal: 150, FatGoal: 75, CarbGoal: 250, FiberGoal: 25,
+                HasMeals: true, CalendarDate: new DateOnly(2026, 10, 29)), day),
             day => Assert.Equal(new DailyCaloriesModel(friday, 0,
-                CalorieGoal: 2500, ProteinGoal: 120, FatGoal: 75, CarbGoal: 250, FiberGoal: 25), day));
+                CalorieGoal: 2500, ProteinGoal: 120, FatGoal: 75, CarbGoal: 250, FiberGoal: 25,
+                HasMeals: false, CalendarDate: new DateOnly(2026, 10, 30)), day));
     }
 
     [Fact]
@@ -100,7 +102,7 @@ public sealed class DashboardGoalHistoryTests {
         var thursday = new DateTime(2026, 10, 28, 18, 15, 0, DateTimeKind.Utc);
         DateTime friday = thursday.AddDays(1);
         DashboardSnapshotModel snapshot = await BuildAsync(30, 30, offsetMinutes: 345, weekly: [
-            new(thursday, friday.AddTicks(-1), 1800, 0, 0, 0, 0),
+            new(thursday, friday.AddTicks(-1), 1800, 0, 0, 0, 0, MealCount: 1),
             new(friday, friday.AddDays(1).AddTicks(-1), 0, 0, 0, 0, 0),
         ], scaleMacros: true);
 
@@ -110,9 +112,11 @@ public sealed class DashboardGoalHistoryTests {
         Assert.Equal(25, snapshot.Statistics.FiberGoal);
         Assert.Collection(snapshot.WeeklyCalories,
             day => Assert.Equal(new DailyCaloriesModel(thursday, 1800,
-                CalorieGoal: 3000, ProteinGoal: 150, FatGoal: 75, CarbGoal: 250, FiberGoal: 25), day),
+                CalorieGoal: 3000, ProteinGoal: 150, FatGoal: 75, CarbGoal: 250, FiberGoal: 25,
+                HasMeals: true, CalendarDate: new DateOnly(2026, 10, 29)), day),
             day => Assert.Equal(new DailyCaloriesModel(friday, 0,
-                CalorieGoal: 2500, ProteinGoal: 139.21, FatGoal: 87.01, CarbGoal: 290.02, FiberGoal: 25), day));
+                CalorieGoal: 2500, ProteinGoal: 139.21, FatGoal: 87.01, CarbGoal: 290.02, FiberGoal: 25,
+                HasMeals: false, CalendarDate: new DateOnly(2026, 10, 30)), day));
     }
 
     private static async Task<DashboardSnapshotModel> BuildAsync(

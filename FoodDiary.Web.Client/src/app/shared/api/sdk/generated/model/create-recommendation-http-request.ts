@@ -9,5 +9,6 @@
  */
 
 export interface CreateRecommendationHttpRequest {
+    mealId?: string | null;
     text?: string;
 }

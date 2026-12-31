@@ -1,0 +1,11 @@
+<fd-ui-button
+    fill="text"
+    size="sm"
+    iconSize="sm"
+    icon="calendar_today"
+    ariaHasPopup="dialog"
+    [ariaLabel]="'DIETOLOGIST_NUTRITION.PICK_PERIOD' | translate: { range: range() }"
+    (click)="choosePeriod.emit()"
+>
+    <span class="fd-row fd-align-center fd-gap-xxs">{{ range() }}<fd-ui-icon name="expand_more" size="sm" /></span>
+</fd-ui-button>

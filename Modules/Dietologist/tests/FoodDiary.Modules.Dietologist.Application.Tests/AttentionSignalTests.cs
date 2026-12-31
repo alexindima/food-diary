@@ -5,6 +5,7 @@ using FoodDiary.Audit.Contracts.Audit.Models;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
+using FoodDiary.Modules.Dietologist.Application.AttentionSignals;
 using FoodDiary.Modules.Dietologist.Application.AttentionSignals.Commands.SetAttentionSignalState;
 using FoodDiary.Modules.Dietologist.Application.AttentionSignals.Models;
 using FoodDiary.Modules.Dietologist.Application.AttentionSignals.Queries.GetAttentionSignals;
@@ -457,8 +458,7 @@ public sealed class AttentionSignalTests {
 
         return new GetAttentionSignalsQueryHandler(
             invitations,
-            metrics ?? CreateMetricsService(),
-            audits,
+            new AttentionSignalReader(metrics ?? CreateMetricsService(), audits),
             userContext ?? Substitute.For<IUserContextService>(),
             new FixedTimeProvider(UtcNow));
     }

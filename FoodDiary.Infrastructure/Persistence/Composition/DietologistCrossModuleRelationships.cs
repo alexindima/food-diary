@@ -8,8 +8,7 @@ namespace FoodDiary.Infrastructure.Persistence.Composition;
 internal static class DietologistCrossModuleRelationships {
     internal static void Configure(ModelBuilder modelBuilder) {
         // The completion remains in history even if its supporting diary entry is removed.
-        modelBuilder.Entity<ClientTask>().HasOne<Meal>()
-            .WithMany()
+        modelBuilder.Entity<ClientTask>().HasOne<Meal>().WithMany()
             .HasForeignKey(task => task.LinkedMealId)
             .OnDelete(DeleteBehavior.SetNull);
 
@@ -48,6 +47,10 @@ internal static class DietologistCrossModuleRelationships {
             .WithMany()
             .HasForeignKey(e => e.AuthorUserId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<Recommendation>().HasOne<Meal>().WithMany()
+            .HasForeignKey(e => e.LinkedMealId)
+            .OnDelete(DeleteBehavior.SetNull);
 
         modelBuilder.Entity<Recommendation>().HasOne<User>()
             .WithMany()

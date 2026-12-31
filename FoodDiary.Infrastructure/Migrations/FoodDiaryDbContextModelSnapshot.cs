@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261231165743_LinkClientTasksToDiaryMeals";
+        public override string LastMigrationId => "20261231191246_LinkRecommendationMealsAndClientReplies";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -1782,7 +1782,13 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.Property<bool>("IsRead")
                         .HasColumnType("boolean");
 
+                    b.Property<Guid?>("LastReadClientReplyId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid?>("LastReadReplyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("LinkedMealId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime?>("ModifiedOnUtc")
@@ -1807,6 +1813,8 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasIndex("ClientUserId");
 
                     b.HasIndex("InvitationId");
+
+                    b.HasIndex("LinkedMealId");
 
                     b.HasIndex("DietologistUserId", "ClientUserId");
 
@@ -6861,6 +6869,11 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasOne("FoodDiary.Modules.Dietologist.Domain.Entities.DietologistInvitation", null)
                         .WithMany()
                         .HasForeignKey("InvitationId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("FoodDiary.Modules.Meals.Domain.Entities.Meal", null)
+                        .WithMany()
+                        .HasForeignKey("LinkedMealId")
                         .OnDelete(DeleteBehavior.SetNull);
                 });
 

@@ -226,9 +226,10 @@ describe('Client task HTTP contract', () => {
     });
 
     it.each(['Completed', 'Open'] as const)('writes the task status %s and returns the server timestamp', async status => {
-        const pending = firstValueFrom(tasks.changeStatus(TASK_ID, status));
+        const expectedStatusChangedAtUtc = status === 'Completed' ? null : utcInstant('2026-05-01T10:00:00.123456Z');
+        const pending = firstValueFrom(tasks.changeStatus(TASK_ID, status, { expectedStatusChangedAtUtc }));
         const request = http.expectOne({ method: 'PUT', url: `${TASKS_URL}/${TASK_ID}/status` });
-        expect(request.request.body).toEqual({ status });
+        expect(request.request.body).toEqual({ status, expectedStatusChangedAtUtc });
         const updated = {
             ...OPEN_TASK,
             status,
@@ -246,7 +247,7 @@ describe('Client task HTTP contract', () => {
     });
 
     it('propagates a removed assignment when marking a task complete', async () => {
-        const pending = firstValueFrom(tasks.changeStatus(TASK_ID, 'Completed'));
+        const pending = firstValueFrom(tasks.changeStatus(TASK_ID, 'Completed', { expectedStatusChangedAtUtc: null }));
         http.expectOne({ method: 'PUT', url: `${TASKS_URL}/${TASK_ID}/status` }).flush(INACCESSIBLE, {
             status: HttpStatusCode.NotFound,
             statusText: 'Not Found',

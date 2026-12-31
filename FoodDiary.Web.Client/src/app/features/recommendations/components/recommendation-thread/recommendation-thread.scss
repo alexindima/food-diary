@@ -143,3 +143,13 @@ fd-ui-textarea {
 .error {
     color: var(--fd-color-danger);
 }
+
+:host(.dietitian) {
+    padding: 0;
+    .timeline {
+        max-block-size: 25rem;
+    }
+    header:where([hidden]) {
+        display: none;
+    }
+}

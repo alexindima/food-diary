@@ -268,12 +268,14 @@ public partial class DietologistFeatureTests {
     private static CreateRecommendationCommandHandler CreateRecommendationHandler(
         InMemoryInvitationRepository? invitationRepository = null,
         IRecommendationWriteRepository? recommendationRepository = null,
-        IDietologistUserContextService? userRepository = null) {
+        IDietologistUserContextService? userRepository = null,
+        IRecommendationReadModelRepository? readModels = null) {
         invitationRepository ??= new InMemoryInvitationRepository();
         return new(
             invitationRepository, invitationRepository,
             recommendationRepository ?? new InMemoryRecommendationRepository(),
-            userRepository ?? new InMemoryUserRepository());
+            userRepository ?? new InMemoryUserRepository(),
+            readModels ?? new InMemoryRecommendationRepository());
     }
 
     // InviteDietologist
@@ -446,6 +448,14 @@ public partial class DietologistFeatureTests {
                 invitation.ShareGoals,
                 invitation.ShareHydration,
                 invitation.ShareFasting));
+        }
+
+        public async Task<ClientOverviewReadModel?> GetActiveClientOverviewAsync(
+            UserId clientUserId, UserId dietologistUserId, CancellationToken cancellationToken) {
+            DietologistInvitationReadModel? invitation = await GetActiveByClientAndDietologistReadModelAsync(
+                clientUserId, dietologistUserId, cancellationToken);
+            return invitation is null ? null : new ClientOverviewReadModel(
+                invitation.InvitationId, invitation.Permissions, TimeZoneId: null, OpenTaskCount: 0, CompletedTaskCount: 0);
         }
 
         public Task<DietologistInvitationReadModel?> GetActiveByClientAndDietologistReadModelAsync(
@@ -812,10 +822,15 @@ public partial class DietologistFeatureTests {
             Task.FromResult<IReadOnlyList<Recommendation>>(
                 _recommendations.Where(r => r.ClientUserId == clientUserId).Take(limit).ToList());
 
+        public Task<DateOnly?> GetMealDateAsync(UserId clientId, Guid mealId, CancellationToken cancellationToken) =>
+            Task.FromResult<DateOnly?>(null);
+
         public Task<IReadOnlyList<RecommendationReadModel>> GetByDietologistAndClientReadModelsAsync(
-            UserId dietologistUserId, UserId clientUserId, int limit = 50, int page = 1, CancellationToken cancellationToken = default) =>
+            UserId dietologistUserId, UserId clientUserId, int limit = 50, int page = 1,
+            RecommendationId? recommendationId = null, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<RecommendationReadModel>>(
                 _recommendations.Where(r => r.DietologistUserId == dietologistUserId && r.ClientUserId == clientUserId)
+                    .Where(r => !recommendationId.HasValue || r.Id == recommendationId)
                     .Skip((page - 1) * limit)
                     .Take(limit)
                     .Select(ToReadModel)

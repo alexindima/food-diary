@@ -119,6 +119,17 @@ export const CLIENT_API_MOCKS: readonly ClientApiMock[] = [
     { path: '/recipes/aedb763f-4093-57d4-a1d3-6e7683dfef48', createResponse: createOwnedRecipe },
     { path: '/dietologist/clients/attention', createResponse: () => [] },
     { path: '/dietologist/clients', createResponse: createDietologistClients },
+    {
+        path: '/dietologist/clients/df5c8427-d6a2-5bf0-94cf-de5001707c03',
+        createResponse: () => ({
+            client: createDietologistClients()[0],
+            calendarToday: '2026-04-19',
+            timeZoneId: 'UTC',
+            signals: [],
+            openTaskCount: 0,
+            completedTaskCount: 0,
+        }),
+    },
     { path: '/dietologist/recommendation-templates', createResponse: () => [] },
     {
         path: '/dietologist/clients/df5c8427-d6a2-5bf0-94cf-de5001707c03/dashboard',

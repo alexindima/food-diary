@@ -1,0 +1,36 @@
+<fd-ui-card class="last-reply">
+    @if (reply(); as latest) {
+        <div class="bar">
+            <fd-ui-icon name="chat_bubble_outline" />
+            <h2>{{ 'CLIENT_CARD.LATEST' | translate }}</h2>
+            @if (latest.hasUnreadReplies) {
+                <span class="unread" [attr.aria-label]="'CLIENT_CARD.UNREAD' | translate"></span>
+            }
+            <span class="spacer"></span>
+            <span class="sub">{{ latest.lastClientReplyAtUtc | userDateTime: 'd MMM, HH:mm' : locale() }}</span>
+        </div>
+        <p class="quote">{{ latest.lastClientReplyText }}</p>
+        <div class="bar wrap">
+            <fd-client-meal-link [topic]="latest" [shareMeals]="shareMeals()" (mealSelected)="mealSelected.emit($event)" />
+            <span class="spacer"></span>
+            <fd-ui-button size="sm" variant="secondary" icon="send" (click)="discussionSelected.emit(latest.id)">{{
+                'CLIENT_CARD.REPLY' | translate
+            }}</fd-ui-button>
+        </div>
+    } @else if (busy()) {
+        <fd-skeleton height="7rem" variant="rect" />
+    } @else {
+        <div class="bar">
+            <fd-ui-icon name="chat_bubble_outline" />
+            <h2>{{ 'CLIENT_CARD.RECOMMENDATIONS' | translate }}</h2>
+        </div>
+        @if (recent(); as recommendation) {
+            <p class="quote">{{ recommendation.text }}</p>
+            <fd-ui-button fill="text" size="sm" (click)="discussionSelected.emit(recommendation.id)">{{
+                'CLIENT_CARD.DISCUSS' | translate
+            }}</fd-ui-button>
+        } @else {
+            <p class="muted">{{ 'CLIENT_CARD.NO_REPLIES' | translate }}</p>
+        }
+    }
+</fd-ui-card>

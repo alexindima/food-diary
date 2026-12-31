@@ -1,10 +1,14 @@
 import type { ClientTask, DietologistRecommendation, RecommendationComment } from '../../models/dietologist.data';
 import { optionalCalendarDate, optionalUtcInstant, utcInstant } from '../../models/semantics/date-value';
-import { entityId } from '../../models/semantics/entity-id';
+import { entityId, type MealId } from '../../models/semantics/entity-id';
 import type { ClientTaskHttpResponse } from './generated/model/client-task-http-response';
 import type { RecommendationCommentHttpResponse } from './generated/model/recommendation-comment-http-response';
 import type { RecommendationHttpResponse } from './generated/model/recommendation-http-response';
 import { requireSdkFields, sdkEnum } from './sdk-response';
+
+function linkedMealId(value: string | null | undefined): MealId | null | undefined {
+    return value === null || value === undefined ? value : entityId<'meal'>(value);
+}
 
 export function clientTaskFromSdk(response: ClientTaskHttpResponse): ClientTask {
     const value = requireSdkFields(response, ['id', 'dietologistUserId', 'clientUserId', 'title', 'status', 'isOverdue', 'createdAtUtc']);
@@ -19,8 +23,7 @@ export function clientTaskFromSdk(response: ClientTaskHttpResponse): ClientTask 
         dueAtUtc: optionalUtcInstant(value.dueAtUtc ?? null),
         statusChangedAtUtc: optionalUtcInstant(value.statusChangedAtUtc ?? null),
 
-        linkedMealId:
-            value.linkedMealId === null || value.linkedMealId === undefined ? value.linkedMealId : entityId<'meal'>(value.linkedMealId),
+        linkedMealId: linkedMealId(value.linkedMealId),
         linkedMealDate: optionalCalendarDate(value.linkedMealDate),
         id: entityId<'client-task'>(value.id),
         dietologistUserId: entityId<'user'>(value.dietologistUserId),
@@ -35,6 +38,9 @@ export function recommendationFromSdk(response: RecommendationHttpResponse): Die
         ...value,
         dietologistFirstName: value.dietologistFirstName ?? null,
         dietologistLastName: value.dietologistLastName ?? null,
+        linkedMealId: linkedMealId(value.linkedMealId),
+        linkedMealDate: optionalCalendarDate(value.linkedMealDate),
+        lastClientReplyAtUtc: optionalUtcInstant(value.lastClientReplyAtUtc),
         lastCommentAtUtc: value.lastCommentAtUtc === undefined ? undefined : optionalUtcInstant(value.lastCommentAtUtc),
         lastCommentAuthorUserId:
             value.lastCommentAuthorUserId === null || value.lastCommentAuthorUserId === undefined

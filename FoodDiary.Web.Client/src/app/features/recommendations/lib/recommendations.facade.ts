@@ -62,10 +62,8 @@ export class RecommendationsFacade {
     public changeTaskStatus(
         taskId: ClientTaskId,
         status: Extract<ClientTaskStatus, 'Open' | 'Completed'>,
-        expectedStatusChangedAtUtc?: UtcInstant | null,
+        expectedStatusChangedAtUtc: UtcInstant | null,
     ): Observable<ClientTask> {
-        return expectedStatusChangedAtUtc === undefined
-            ? this.clientTasksService.changeStatus(taskId, status)
-            : this.clientTasksService.changeStatus(taskId, status, { expectedStatusChangedAtUtc });
+        return this.clientTasksService.changeStatus(taskId, status, { expectedStatusChangedAtUtc });
     }
 }

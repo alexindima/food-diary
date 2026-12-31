@@ -3,6 +3,7 @@ import type { DailyAdvice } from './daily-advice.data';
 import type { FastingSession } from './fasting.data';
 import type { HydrationDaily, HydrationEntry } from './hydration.data';
 import type { Meal } from './meal.data';
+import type { UtcInstant } from './semantics/date-value';
 import type { TdeeInsight } from './tdee-insight.data';
 import type { DashboardLayoutSettings } from './user.data';
 import type { WaistEntrySummaryPoint } from './waist-entry.data';
@@ -21,6 +22,7 @@ export type DashboardSnapshot<TMeal = Meal> = {
     hydration?: HydrationDaily | null;
     hydrationHistory?: DashboardHydrationHistory | null;
     advice?: DailyAdvice | null;
+    recentCompletedFasts?: Array<{ startedAtUtc: UtcInstant; endedAtUtc: UtcInstant }> | null;
     currentFastingSession?: FastingSession | null;
     weightTrend?: WeightEntrySummaryPoint[];
     waistTrend?: WaistEntrySummaryPoint[];
@@ -49,6 +51,8 @@ export type DashboardStatistics = {
 };
 
 export type WeeklyCaloriesPoint = {
+    hasMeals?: boolean;
+    calendarDate?: string;
     date: string;
     calories: number;
     proteins?: number;
@@ -75,6 +79,7 @@ export type DashboardWaist = {
 };
 
 export type DashboardMeals<TMeal = Meal> = {
+    revision?: string | null;
     items: TMeal[];
     total: number;
 };

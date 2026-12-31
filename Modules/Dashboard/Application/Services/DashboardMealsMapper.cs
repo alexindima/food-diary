@@ -8,7 +8,8 @@ internal static class DashboardMealsMapper {
     public static DashboardMealsModel ToModel(DashboardMealsReadModel response) {
         return new DashboardMealsModel(
             [.. response.Items.Select(ToMealModel)],
-            response.TotalItems);
+            response.TotalItems,
+            response.Revision);
     }
 
     private static MealModel ToMealModel(DashboardMealReadModel meal) {

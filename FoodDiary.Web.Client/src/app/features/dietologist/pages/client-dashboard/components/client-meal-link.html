@@ -1,0 +1,7 @@
+@let reply = topic();
+@if (reply.linkedMealId && reply.linkedMealDate && shareMeals()) {
+    <fd-ui-button fill="text" size="sm" icon="menu_book" (click)="mealSelected.emit(reply)">
+        {{ 'CLIENT_CARD.MEAL' | translate }} · {{ reply.linkedMealDate | calendarDate: 'd MMM' : locale() }}
+        <fd-ui-icon name="chevron_right" />
+    </fd-ui-button>
+}

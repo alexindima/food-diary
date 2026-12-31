@@ -85,6 +85,12 @@ export function dashboardSnapshotFromSdk(response: DashboardSnapshotHttpResponse
                 }),
             };
         }),
+        recentCompletedFasts: sdkMaybe(value.recentCompletedFasts, fasts =>
+            fasts.map(item => {
+                const fast = requireSdkFields(item, ['startedAtUtc', 'endedAtUtc']);
+                return { startedAtUtc: utcInstant(fast.startedAtUtc), endedAtUtc: utcInstant(fast.endedAtUtc) };
+            }),
+        ),
         currentFastingSession: sdkMaybe(value.currentFastingSession, fastingSessionFromSdk),
         currentCycle: sdkMaybe(value.currentCycle, cycleFromSdk),
         cycleHidden: value.cycleHidden ?? false,

@@ -1,6 +1,10 @@
+using FoodDiary.Audit.Contracts.Audit.Common;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
+using FoodDiary.Modules.Dietologist.Application.AttentionSignals;
+using FoodDiary.Modules.Dietologist.Application.AttentionSignals.Models;
 using FoodDiary.Modules.Dietologist.Application.Models;
+using FoodDiary.Modules.Dietologist.Application.Queries.GetClientProfile;
 using FoodDiary.Modules.Dietologist.Application.Services;
 using FoodDiary.Modules.Dietologist.Contracts.Models;
 using FoodDiary.Modules.Dietologist.Domain.Enums;
@@ -82,6 +86,82 @@ public sealed class DietologistClientListBoundaryTests {
         }
         Assert.Single(repository.ReceivedCalls());
         await access.Received(1).EnsureCanAccessAsync(user, cancellation.Token);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ClientProfile_UsesOnlyRequestedClientAndComputesTodayEvenWithPrivateProfile(bool shareProfile) {
+        var user = UserId.New();
+        DietologistInvitationReadModel row = CreateInvitation(user, shareProfile);
+        var client = new UserId(row.ClientUserId);
+        IDietologistInvitationReadModelRepository invitations = Substitute.For<IDietologistInvitationReadModelRepository>();
+        using var cancellation = new CancellationTokenSource();
+        invitations.GetActiveByClientAndDietologistReadModelAsync(client, user, cancellation.Token).Returns(row);
+        invitations.GetActiveClientOverviewAsync(client, user, cancellation.Token)
+            .Returns(new ClientOverviewReadModel(row.InvitationId, row.Permissions, "Asia/Tokyo", 8, 61));
+        var utc = new DateTime(2026, 11, 10, 22, 0, 0, DateTimeKind.Utc);
+        TimeProvider clock = Substitute.For<TimeProvider>();
+        clock.GetUtcNow().Returns(new DateTimeOffset(utc));
+        IAttentionSignalMetricsReadService metrics = Substitute.For<IAttentionSignalMetricsReadService>();
+        metrics.GetAsync(Arg.Is<IReadOnlyCollection<UserId>>(ids => ids.Count == 1 && ids.Contains(client)),
+            utc.Date.AddDays(-13), utc.Date, cancellation.Token).Returns([
+            new AttentionSignalMetricsReadModel(client.Value, 2000, utc.AddDays(-5), [], []),
+        ]);
+        IAuditEntryReadService audits = Substitute.For<IAuditEntryReadService>();
+        audits.GetLatestForTargetsAsync(user.Value, "AttentionSignal", Arg.Any<IReadOnlyList<string>>(), cancellation.Token)
+            .Returns([]);
+        var handler = new GetClientProfileQueryHandler(invitations, Substitute.For<ICurrentUserAccessService>(),
+            new AttentionSignalReader(metrics, audits), clock);
+
+        ClientProfileModel result = ResultAssert.Success(await handler.Handle(
+            new GetClientProfileQuery(user.Value, client.Value), cancellation.Token));
+
+        AttentionSignalModel signal = Assert.Single(result.Signals);
+        Assert.Multiple(
+            () => Assert.Equal(client.Value, signal.ClientUserId),
+            () => Assert.Equal("DiaryInactivity", signal.Type),
+            () => Assert.Equal(shareProfile ? "Anna Example" : row.ClientEmail, signal.ClientDisplayName),
+            () => Assert.Equal(shareProfile ? "Anna" : null, result.Client.FirstName),
+            () => Assert.Equal(shareProfile ? "Asia/Tokyo" : null, result.TimeZoneId),
+            () => Assert.Equal(new DateOnly(2026, 11, 11), result.CalendarToday),
+            () => Assert.Equal(8, result.OpenTaskCount),
+            () => Assert.Equal(61, result.CompletedTaskCount));
+        Assert.Equal(2, invitations.ReceivedCalls().Count());
+        Assert.Single(metrics.ReceivedCalls());
+    }
+
+    [Theory]
+    [InlineData("missing", "Dietologist.AccessDenied")]
+    [InlineData("revoked", "Dietologist.AccessDenied")]
+    [InlineData("reconnected", "Dietologist.AccessDenied")]
+    [InlineData("permissions", "Dietologist.PermissionDenied")]
+    public async Task ClientProfile_RejectsMissingOrChangedAccess(string change, string code) {
+        var user = UserId.New();
+        DietologistInvitationReadModel row = CreateInvitation(user, shareProfile: true);
+        var client = new UserId(row.ClientUserId);
+        IDietologistInvitationReadModelRepository invitations = Substitute.For<IDietologistInvitationReadModelRepository>();
+        if (change is not "missing") {
+            invitations.GetActiveByClientAndDietologistReadModelAsync(client, user, CancellationToken.None).Returns(row);
+        }
+        if (change is "reconnected" or "permissions") {
+            invitations.GetActiveClientOverviewAsync(client, user, CancellationToken.None).Returns(new ClientOverviewReadModel(
+                change is "reconnected" ? Guid.NewGuid() : row.InvitationId,
+                change is "permissions" ? row.Permissions with { ShareProfile = false } : row.Permissions,
+                "UTC", 0, 0));
+        }
+        IAttentionSignalMetricsReadService metrics = Substitute.For<IAttentionSignalMetricsReadService>();
+        metrics.GetAsync(Arg.Any<IReadOnlyCollection<UserId>>(), Arg.Any<DateTime>(), Arg.Any<DateTime>(), CancellationToken.None)
+            .Returns([]);
+        var handler = new GetClientProfileQueryHandler(invitations, Substitute.For<ICurrentUserAccessService>(),
+            new AttentionSignalReader(metrics, Substitute.For<IAuditEntryReadService>()), TimeProvider.System);
+
+        ResultAssert.Failure(await handler.Handle(new GetClientProfileQuery(user.Value, client.Value), CancellationToken.None), code);
+        if (change is "missing") {
+            Assert.Empty(metrics.ReceivedCalls());
+        } else {
+            Assert.Single(metrics.ReceivedCalls());
+        }
     }
 
     private static DietologistInvitationReadModel CreateInvitation(UserId dietologist, bool shareProfile) => new(

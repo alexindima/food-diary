@@ -38,21 +38,34 @@ public sealed class CancelClientTaskCommandHandler(
             return Result.Failure<ClientTaskModel>(taskIdResult.Error);
         }
 
-        ClientTask? task = await taskRepository.GetByIdAsync(
-            taskIdResult.Value, asTracking: true, cancellationToken);
-        if (task is null || task.DietologistUserId != userIdResult.Value) {
+        // Read only to identify the relationship. A completion can commit while we wait
+        // for its lock, so do not put the initial task in the change tracker.
+        ClientTask? observed = await taskRepository.GetByIdAsync(
+            taskIdResult.Value, asTracking: false, cancellationToken);
+        if (observed is null || observed.DietologistUserId != userIdResult.Value) {
             return Result.Failure<ClientTaskModel>(DietologistErrors.InvitationNotFound);
         }
 
         Result<DietologistInvitation> accessResult = await DietologistAccessPolicy.LockTaskRelationshipAsync(
-            invitationRepository, task.DietologistUserId, task.ClientUserId, task, cancellationToken);
+            invitationRepository, observed.DietologistUserId, observed.ClientUserId, observed, cancellationToken);
         if (accessResult.IsFailure) {
             return Result.Failure<ClientTaskModel>(accessResult.Error);
         }
 
-        bool wasCancelled = task.Status == ClientTaskStatus.Cancelled;
-        task.Cancel();
-        if (!wasCancelled) {
+        ClientTask? task = await taskRepository.GetByIdAsync(
+            taskIdResult.Value, asTracking: true, cancellationToken);
+        if (task is null || task.DietologistUserId != userIdResult.Value || task.ClientUserId != observed.ClientUserId ||
+            task.InvitationId != accessResult.Value.Id) {
+            return Result.Failure<ClientTaskModel>(DietologistErrors.AccessDenied);
+        }
+
+        if (task.Status != ClientTaskStatus.Cancelled) {
+            // A null revision describes the original open task only, never a reopened one.
+            if (task.Status != ClientTaskStatus.Open ||
+                task.StatusChangedAtUtc != command.ExpectedStatusChangedAtUtc?.ToUniversalTime()) {
+                return Result.Failure<ClientTaskModel>(DietologistErrors.TaskStatusChanged);
+            }
+            task.Cancel();
             await notificationWriter.AddAsync(
                 DietologistNotificationFactory.CreateClientTaskCancelled(task.ClientUserId, task.Id.Value),
                 cancellationToken: cancellationToken);

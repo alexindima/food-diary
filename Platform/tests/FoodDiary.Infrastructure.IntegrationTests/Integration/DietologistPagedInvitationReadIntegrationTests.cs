@@ -59,6 +59,53 @@ public sealed class DietologistPagedInvitationReadIntegrationTests(PostgresDatab
     }
 
     [RequiresDockerFact]
+    public async Task ClientOverview_CountsAllPagesForTheCurrentInvitationAndRechecksConsentAsync() {
+        await using FoodDiaryDbContext writer = await databaseFixture.CreateDbContextAsync();
+        var coach = User.Create("overview-coach@example.test", "hash");
+        var client = User.Create("overview-client@example.test", "hash");
+        client.RecordPrivacyConsent(PrivacyConsentPurpose.HealthTracking, granted: true, PrivacyNoticeVersions.Current, DateTime.UtcNow);
+        client.SetTimeZone("Asia/Tokyo");
+        DateTime expiry = DateTime.UtcNow.AddDays(7);
+        var previous = DietologistInvitation.Create(client.Id, coach.Email!, "previous", expiry, DietologistPermissions.AllEnabled);
+        previous.Accept(coach.Id);
+        var former = ClientTask.Create(coach.Id, client.Id, "Earlier", details: null, dueAtUtc: null, invitationId: previous.Id);
+        previous.Revoke();
+        var active = DietologistInvitation.Create(client.Id, coach.Email!, "current", expiry, new DietologistPermissions(ShareProfile: false));
+        active.Accept(coach.Id);
+        var cancelled = ClientTask.Create(coach.Id, client.Id, "Cancelled", details: null, dueAtUtc: null, invitationId: active.Id);
+        cancelled.Cancel();
+        writer.AddRange(coach, client, previous, active, former, cancelled);
+        const int completed = 53;
+        for (int index = 0; index <= completed; index++) {
+            var task = ClientTask.Create(coach.Id, client.Id, "Check-in", details: null, dueAtUtc: null, invitationId: active.Id);
+            if (index < completed) {
+                task.Complete();
+            }
+            writer.Add(task);
+        }
+        await writer.SaveChangesAsync();
+
+        var capture = new DashboardFieldCountInterceptor();
+        await using var reader = new FoodDiaryDbContext(new DbContextOptionsBuilder<FoodDiaryDbContext>()
+            .UseNpgsql(writer.Database.GetConnectionString()).AddInterceptors(capture).Options);
+        var repository = new DietologistInvitationReadService(reader);
+        ClientOverviewReadModel? overview = await repository.GetActiveClientOverviewAsync(client.Id, coach.Id, CancellationToken.None);
+        Assert.NotNull(overview);
+        Assert.Single(capture.FieldCounts);
+        Assert.Multiple(
+            () => Assert.Equal(active.Id.Value, overview.InvitationId),
+            () => Assert.False(overview.Permissions.ShareProfile),
+            () => Assert.Equal("Asia/Tokyo", overview.TimeZoneId),
+            () => Assert.Equal(1, overview.OpenTaskCount),
+            () => Assert.Equal(completed, overview.CompletedTaskCount));
+        Assert.Null(await repository.GetActiveClientOverviewAsync(client.Id, client.Id, CancellationToken.None));
+        client.RecordPrivacyConsent(PrivacyConsentPurpose.HealthTracking, granted: false, PrivacyNoticeVersions.Current, DateTime.UtcNow);
+        await writer.SaveChangesAsync();
+        Assert.Null(await repository.GetActiveClientOverviewAsync(client.Id, coach.Id, CancellationToken.None));
+        Assert.Empty(reader.ChangeTracker.Entries());
+    }
+
+    [RequiresDockerFact]
     public async Task BulkPermissions_OneNarrowReadExcludesRevokedConsentAndUnrelatedClientsAsync() {
         await using FoodDiaryDbContext writer = await databaseFixture.CreateDbContextAsync();
         var coach = User.Create("bulk-coach@example.test", "hash");

@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { CompletedFastHttpResponse } from './completed-fast-http-response';
 import { CycleHttpResponse } from './cycle-http-response';
 import { DailyAdviceHttpResponse } from './daily-advice-http-response';
 import { DailyCaloriesHttpResponse } from './daily-calories-http-response';
@@ -35,6 +36,7 @@ export interface DashboardSnapshotHttpResponse {
     hydration?: HydrationDailyHttpResponse | null;
     hydrationHistory?: DashboardHydrationHistoryHttpResponse | null;
     meals?: DashboardMealsHttpResponse;
+    recentCompletedFasts?: Array<CompletedFastHttpResponse> | null;
     statistics?: DashboardStatisticsHttpResponse;
     tdeeInsight?: TdeeInsightHttpResponse | null;
     waist?: DashboardWaistHttpResponse;

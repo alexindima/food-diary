@@ -28,4 +28,5 @@ public sealed record DashboardSnapshotHttpResponse(
     TdeeInsightHttpResponse? TdeeInsight = null,
     CycleHttpResponse? CurrentCycle = null,
     bool CycleHidden = false,
-    DashboardHydrationHistoryHttpResponse? HydrationHistory = null);
+    DashboardHydrationHistoryHttpResponse? HydrationHistory = null,
+    IReadOnlyList<CompletedFastHttpResponse>? RecentCompletedFasts = null);

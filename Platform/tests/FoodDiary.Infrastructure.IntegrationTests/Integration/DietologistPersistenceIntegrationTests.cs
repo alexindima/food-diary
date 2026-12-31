@@ -214,6 +214,45 @@ public sealed class DietologistPersistenceIntegrationTests(PostgresDatabaseFixtu
     }
 
     [RequiresDockerFact]
+    public async Task ClientTasks_AfterZoneChangeKeepMealOnAssignedSundayAndManualTaskOnLocalDeadlineAsync() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var author = User.Create($"author-{Guid.NewGuid():N}@example.com", "hash");
+        var client = User.Create($"client-{Guid.NewGuid():N}@example.com", "hash");
+        client.SetTimeZone("UTC");
+        var invitation = DietologistInvitation.Create(client.Id, author.Email!, Guid.NewGuid().ToString("N"),
+            DateTime.UtcNow.AddDays(1), DietologistPermissions.AllEnabled);
+        invitation.Accept(author.Id);
+        var monday = new DateTime(2027, 1, 4, 0, 0, 0, DateTimeKind.Utc);
+        DateTime deadline = monday.AddMilliseconds(-1);
+        var sunday = DateOnly.FromDateTime(deadline);
+        var dinner = ClientTask.Create(author.Id, client.Id, "Dinner", details: null, deadline, invitation.Id,
+            mealType: MealType.Dinner, mealDate: sunday);
+        var manual = ClientTask.Create(author.Id, client.Id, "Weigh in", details: null, deadline, invitation.Id);
+        context.AddRange(author, client, invitation, dinner, manual);
+        await context.SaveChangesAsync();
+
+        var reader = new ClientTaskReadService(context);
+        Task<IReadOnlyList<ClientTaskReadModel>> ReadAsync(ClientTaskFilter filter) =>
+            reader.GetByClientAsync(client.Id, 1, 10, filter, CancellationToken.None);
+        Assert.Equal(2, (await ReadAsync(new ClientTaskFilter(FromUtc: monday.AddDays(-7), ToUtc: monday))).Count);
+        client.SetTimeZone("Europe/Moscow");
+        await context.SaveChangesAsync();
+
+        DateTime boundary = monday.AddHours(-3);
+        ClientTaskReadModel previous = Assert.Single(await ReadAsync(new ClientTaskFilter(
+            FromUtc: boundary.AddDays(-7), ToUtc: boundary)));
+        ClientTaskReadModel next = Assert.Single(await ReadAsync(new ClientTaskFilter(
+            FromUtc: boundary, ToUtc: boundary.AddDays(7))));
+        ClientTaskReadModel diary = Assert.Single(await ReadAsync(new ClientTaskFilter(DiaryDate: sunday)));
+        Assert.Multiple(
+            () => Assert.Equal(dinner.Id.Value, previous.Id),
+            () => Assert.Equal(dinner.Id.Value, diary.Id),
+            () => Assert.Equal(deadline, previous.DueAtUtc),
+            () => Assert.Equal(manual.Id.Value, next.Id));
+        Assert.Equal(2, (await ReadAsync(new ClientTaskFilter(FromUtc: deadline, ToUtc: monday))).Count);
+    }
+
+    [RequiresDockerFact]
     public async Task ClientTasks_ApplyOwnershipRelationshipAndDeadlineBeforePaging() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var author = User.Create($"author-{Guid.NewGuid():N}@example.com", "hash");

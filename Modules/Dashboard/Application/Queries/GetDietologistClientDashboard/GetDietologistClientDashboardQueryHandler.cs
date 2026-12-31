@@ -65,7 +65,7 @@ public sealed class GetDietologistClientDashboardQueryHandler(
                     IncludeExercise: false,
                     IncludeTdee: false,
                     IncludeCycle: false),
-                UseUserTimeZone: true),
+                UseUserTimeZone: true, ForDietologist: true),
             cancellationToken);
         if (dashboardResult.IsFailure) {
             return dashboardResult;

@@ -34,6 +34,10 @@ export class DietologistFacade {
         return this.dietologistService.getInvitationForCurrentUser(invitationId);
     }
 
+    public getClientProfile(clientUserId: UserId): Observable<ClientSummary> {
+        return this.dietologistService.getClientProfile(clientUserId);
+    }
+
     public getMyClients(): Observable<ClientSummary[]> {
         return this.dietologistService.getMyClients();
     }
@@ -58,8 +62,8 @@ export class DietologistFacade {
         return this.dietologistService.getClientGoals(clientUserId);
     }
 
-    public getRecommendationsForClient(clientUserId: UserId): Observable<DietologistRecommendation[]> {
-        return this.dietologistService.getRecommendationsForClient(clientUserId);
+    public getRecommendationsForClient(clientUserId: UserId, page = 1, recommendationId?: string): Observable<DietologistRecommendation[]> {
+        return this.dietologistService.getRecommendationsForClient(clientUserId, page, recommendationId);
     }
 
     public disconnectClient(clientUserId: UserId, expectedInvitationId: DietologistInvitationId): Observable<void> {
@@ -70,16 +74,16 @@ export class DietologistFacade {
         return this.dietologistService.createRecommendation(clientUserId, request);
     }
 
-    public getTasksForClient(clientUserId: UserId): Observable<ClientTask[]> {
-        return this.dietologistService.getTasksForClient(clientUserId);
+    public getTasksForClient(clientUserId: UserId, page = 1): Observable<ClientTask[]> {
+        return this.dietologistService.getTasksForClient(clientUserId, page);
     }
 
     public createTask(clientUserId: UserId, request: CreateClientTaskRequest): Observable<ClientTask> {
         return this.dietologistService.createTask(clientUserId, request);
     }
 
-    public cancelTask(taskId: ClientTaskId): Observable<ClientTask> {
-        return this.dietologistService.cancelTask(taskId);
+    public cancelTask(taskId: ClientTaskId, expectedStatusChangedAtUtc: string | null = null): Observable<ClientTask> {
+        return this.dietologistService.cancelTask(taskId, expectedStatusChangedAtUtc);
     }
 
     public searchRecommendationTemplates(search = '', includeArchived = false): Observable<RecommendationTemplate[]> {
@@ -122,3 +126,5 @@ export class DietologistFacade {
         return this.dietologistService.revokeRelationship(expectedInvitationId);
     }
 }
+
+export { CLIENT_SECTION_PAGE_SIZE } from '../api/dietologist.service';

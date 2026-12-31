@@ -1,5 +1,19 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { HttpStatusCode } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, linkedSignal, signal, viewChild } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    DestroyRef,
+    effect,
+    inject,
+    input,
+    linkedSignal,
+    signal,
+    type TemplateRef,
+    untracked,
+    viewChild,
+} from '@angular/core';
 import { rxResource, takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { disabled, form, FormField, maxLength, required, validate } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -10,9 +24,14 @@ import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiDateInputComponent } from 'fd-ui-kit/date-input/fd-ui-date-input';
 import { FdUiConfirmDialogComponent, type FdUiConfirmDialogData } from 'fd-ui-kit/dialog/fd-ui-confirm-dialog';
+import { FdUiDialogComponent } from 'fd-ui-kit/dialog/fd-ui-dialog';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
+import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.directive';
+import type { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiFormDirective, focusFirstInvalidField } from 'fd-ui-kit/form/fd-ui-form.directive';
+import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
+import { FdUiSegmentedToggleComponent } from 'fd-ui-kit/segmented-toggle/fd-ui-segmented-toggle';
 import { FdUiSelectComponent } from 'fd-ui-kit/select/fd-ui-select';
 import { FdUiTextareaComponent } from 'fd-ui-kit/textarea/fd-ui-textarea';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
@@ -23,7 +42,6 @@ import {
     filter,
     finalize,
     firstValueFrom,
-    forkJoin,
     map,
     type Observable,
     of,
@@ -33,10 +51,12 @@ import {
     tap,
 } from 'rxjs';
 
-import { ClientTaskListComponent } from '../../../../components/shared/client-task-list/client-task-list';
+import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
+import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
+import { PageSkeletonComponent } from '../../../../components/shared/page-skeleton/page-skeleton';
+import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { resolveTranslateLanguage } from '../../../../shared/i18n/translate-language.utils';
-import { UserDateTimePipe } from '../../../../shared/i18n/user-date-time.pipe';
 import { formatDateInputValue, parseLocalDateInputValue } from '../../../../shared/lib/local-date.utils';
 import { MEAL_TYPE_OPTIONS, type MealTypeOption } from '../../../../shared/lib/meal-type.util';
 import { withoutSetItem } from '../../../../shared/lib/without-set-item';
@@ -46,14 +66,16 @@ import type {
     ClientTask,
     DietologistClientGoals,
     DietologistRecommendation,
+    RecommendationComment,
     RecommendationTemplate,
 } from '../../../../shared/models/dietologist.data';
-import type { RecommendationId } from '../../../../shared/models/semantics/entity-id';
+import { entityId, type MealId, type RecommendationCommentId, type RecommendationId } from '../../../../shared/models/semantics/entity-id';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
-import { RecommendationThreadComponent } from '../../../recommendations/contracts/recommendation-thread';
+import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
+import { RecommendationDraftsFacade, RecommendationsFacade } from '../../../recommendations/contracts/recommendation-thread';
 import { getClientTitle } from '../../lib/client-title';
 import { createClientValueFormatting } from '../../lib/client-value-formatting';
-import { DietologistFacade } from '../../lib/dietologist.facade';
+import { CLIENT_SECTION_PAGE_SIZE, DietologistFacade } from '../../lib/dietologist.facade';
 import type { DietologistDashboardSnapshot } from '../../lib/dietologist-dashboard.data';
 import {
     buildBodyTiles,
@@ -102,39 +124,49 @@ import {
 import { appendClientMealPage } from './client-dashboard-lib/client-meal-pages';
 import { ClientDashboardTemplatesComponent } from './client-dashboard-templates';
 import { CLIENT_DASHBOARD_TOUR } from './client-dashboard-tour';
-import { ClientDashboardFastingCardComponent } from './components/client-dashboard-fasting-card';
-import { ClientDashboardHeaderComponent } from './components/client-dashboard-header';
-import { ClientDashboardHydrationCardComponent } from './components/client-dashboard-hydration-card';
+import { ClientAccessSummaryComponent } from './components/client-access-summary';
+import { ClientAdviceListComponent } from './components/client-advice-list';
 import { ClientDashboardMealsCardComponent } from './components/client-dashboard-meals-card';
-import { ClientDashboardMetricListComponent } from './components/client-dashboard-metric-list';
-import { ClientDashboardNoticesComponent } from './components/client-dashboard-notices';
-import { ClientDashboardSummaryCardComponent } from './components/client-dashboard-summary-card';
-import { type ClientTaskMealData, ClientTaskMealDialogComponent } from './components/client-task-meal-dialog';
+import { ClientLatestReplyComponent } from './components/client-latest-reply';
+import { ClientOverviewComponent } from './components/client-overview';
+import { ClientTaskListComponent } from './components/client-task-list';
+import { ClientTasksPreviewComponent } from './components/client-tasks-preview';
 
+const TASK_PREVIEW_LIMIT = 3;
 const TEMPLATE_NAME_MAX_LENGTH = 120;
 const CLIENT_DASHBOARD_TREND_DAYS = 14;
 const DEFAULT_PERIOD_DAYS = 7;
+const MAX_LINKED_MEAL_PAGES = 5;
 const PERIOD_PRESET_DAYS = {
     week: 7,
     twoWeeks: 14,
     month: 30,
 } as const;
 
-type ClientDashboardDetails = {
-    goals: DietologistClientGoals | null;
-    recommendations: DietologistRecommendation[];
-    tasks: ClientTask[];
-    templates: RecommendationTemplate[];
-};
-
+type ClientTab = 'overview' | 'diary' | 'tasks' | 'recommendations';
 type DashboardRequest = { clientId: ClientSummary['userId']; period: DashboardPeriod<CalendarDay> };
 
 @Component({
     selector: 'fd-client-dashboard',
     imports: [
+        PageHeaderComponent,
+        PageBodyComponent,
         ClientTaskListComponent,
+        ClientAdviceListComponent,
+        ClientOverviewComponent,
+        ClientLatestReplyComponent,
+        ClientTasksPreviewComponent,
+        ClientAccessSummaryComponent,
+        FdPageContainerDirective,
+        NgTemplateOutlet,
+        SkeletonComponent,
+        PageSkeletonComponent,
+        FdUiDialogComponent,
+        FdUiDialogFooterDirective,
+        FdUiIconComponent,
+        FdUiSegmentedToggleComponent,
         ClientDashboardTemplatesComponent,
-        UserDateTimePipe,
+
         FormField,
         FdUiFormDirective,
         TranslatePipe,
@@ -146,20 +178,15 @@ type DashboardRequest = { clientId: ClientSummary['userId']; period: DashboardPe
         FdUiCheckboxComponent,
         FdUiSelectComponent,
         FdUiTextareaComponent,
-        ClientDashboardHeaderComponent,
-        ClientDashboardNoticesComponent,
-        ClientDashboardMetricListComponent,
         ClientDashboardMealsCardComponent,
-        ClientDashboardSummaryCardComponent,
-        ClientDashboardHydrationCardComponent,
-        ClientDashboardFastingCardComponent,
-        RecommendationThreadComponent,
     ],
     templateUrl: './client-dashboard.html',
     styleUrl: './client-dashboard.scss',
+    providers: [RecommendationDraftsFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ClientDashboardComponent {
+    private readonly discussions = inject(RecommendationsFacade);
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     private readonly dietologistFacade = inject(DietologistFacade);
@@ -179,6 +206,7 @@ export class ClientDashboardComponent {
     private readonly templateNameInput = viewChild<FdUiInputComponent>('templateNameInput');
     private readonly clientChanged = new Subject<void>();
     private readonly dashboardPeriodChanged = new Subject<void>();
+    private explicitPeriod = false;
     private clientRevision = 0;
     private loadedMealPage = 1;
 
@@ -245,9 +273,11 @@ export class ClientDashboardComponent {
             required(path.dateFrom);
             required(path.dateTo);
             validate(path.dateTo, context => {
-                const start = parseLocalDateInputValue(context.valueOf(path.dateFrom));
-                const end = parseLocalDateInputValue(context.value());
-                return start !== null && end !== null && start > end ? { kind: 'dateOrder' } : undefined;
+                const dateFrom = context.valueOf(path.dateFrom);
+                const dateTo = context.value();
+                return dateFrom.length > 0 && dateTo.length > 0 && parsePeriod({ dateFrom, dateTo }) === null
+                    ? { kind: 'dateRange' }
+                    : undefined;
             });
         },
         {
@@ -260,7 +290,7 @@ export class ClientDashboardComponent {
         this.dateFilterForm
             .dateTo()
             .errors()
-            .some(error => error.kind === 'dateOrder'),
+            .some(error => error.kind === 'dateRange'),
     );
 
     protected toggleDiscussion(recommendationId: string): void {
@@ -436,6 +466,415 @@ export class ClientDashboardComponent {
     );
     protected readonly recommendationItems = computed<ClientRecommendationView[]>(() => buildRecommendationViews(this.recommendations()));
 
+    private readonly editor = viewChild.required<TemplateRef<unknown>>('editor');
+    private activeDialog: FdUiDialogRef | null = null;
+    protected readonly initials = computed(() =>
+        this.clientTitle()
+            .trim()
+            .split(/\s+/u)
+            .slice(0, 2)
+            .map(v => v[0])
+            .join('')
+            .toUpperCase(),
+    );
+    private ageLabel(person: ClientSummary): string | null {
+        const birthday = parseLocalDateInputValue(person.birthDate ?? ''),
+            today = parseLocalDateInputValue(person.calendarToday ?? '');
+        if (birthday === null || today === null || birthday > today) {
+            return null;
+        }
+        const years = today.getFullYear() - birthday.getFullYear();
+        const anniversary = new Date(today.getFullYear(), birthday.getMonth(), birthday.getDate());
+        return new Intl.NumberFormat(this.locale(), { style: 'unit', unit: 'year', unitDisplay: 'long' }).format(
+            years - Number(today < anniversary),
+        );
+    }
+
+    private zoneLabel(zone?: string | null): string | null {
+        if (zone === null || zone === undefined) {
+            return null;
+        }
+        try {
+            return (
+                new Intl.DateTimeFormat(this.locale(), { timeZone: zone, timeZoneName: 'shortOffset' })
+                    .formatToParts()
+                    .find(part => part.type === 'timeZoneName')?.value ?? null
+            );
+        } catch {
+            return null;
+        }
+    }
+    protected readonly bio = computed(() => {
+        const person = this.client();
+        if (person?.permissions.shareProfile !== true) {
+            return '';
+        }
+        return [
+            this.ageLabel(person),
+            this.profileDetails().find(p => p.labelKey.endsWith('.HEIGHT') && p.value !== '-')?.value,
+            this.zoneLabel(person.timeZoneId),
+        ]
+            .filter(Boolean)
+            .join(' · ');
+    });
+    protected readonly linkedMealTitle = computed(
+        () =>
+            buildMealViews(this.diary(), this.valueFormatting(), key => this.translateService.instant(key), this.locale()).find(
+                item => item.id === this.linkedMeal(),
+            )?.title ?? this.translateService.instant('CLIENT_CARD.MEAL'),
+    );
+    protected readonly selectedDayLabel = computed(() => {
+        const date = parseLocalDateInputValue(this.selectedDay());
+        return date === null ? '' : new Intl.DateTimeFormat(this.locale(), { day: 'numeric', month: 'short' }).format(date);
+    });
+    protected readonly panel = signal<'task' | 'write' | 'period' | 'more'>('more');
+    protected readonly tab = signal<ClientTab>('overview');
+    protected readonly selectedDay = signal('');
+    protected readonly selectedMealId = signal<string | null>(null);
+    protected readonly linkedMeal = signal<MealId | null>(null);
+    protected readonly returnSection = signal<'tasks' | 'recommendations' | null>(null);
+    protected readonly selectedTaskId = signal<string | null>(null);
+    protected readonly diary = signal<DietologistDashboardSnapshot | null>(null);
+    protected readonly diaryLoading = signal(false);
+    protected readonly diaryFailed = signal(false);
+    protected readonly taskPage = signal(0);
+    protected readonly advicePage = signal(0);
+    protected readonly tasksBusy = signal(false);
+    protected readonly adviceBusy = signal(false);
+    protected readonly goalsBusy = signal(false);
+    protected readonly moreTasks = signal(false);
+    protected readonly moreAdvice = signal(false);
+    protected readonly taskCount = signal({ open: 0, done: 0 });
+    protected readonly tabs = computed(() => {
+        this.locale();
+        const entries: ClientTab[] = ['overview', 'diary', 'tasks', 'recommendations'];
+        const icons = { overview: 'dashboard', diary: 'menu_book', tasks: 'assignment', recommendations: 'chat_bubble_outline' };
+        return entries.map(value => ({
+            value,
+            icon: icons[value],
+            label: this.translateService.instant(`CLIENT_CARD.${value.toUpperCase()}`),
+        }));
+    });
+    protected readonly hasNutrition = computed(() => {
+        const permissions = this.client()?.permissions;
+        return (
+            permissions !== undefined &&
+            (permissions.shareStatistics ||
+                permissions.shareMeals ||
+                permissions.shareWeight ||
+                permissions.shareWaist ||
+                permissions.shareGoals)
+        );
+    });
+    protected readonly visibleTasks = computed(() =>
+        this.tasks()
+            .filter(item => item.status !== 'Cancelled')
+            .slice(0, TASK_PREVIEW_LIMIT),
+    );
+    protected readonly latestReply = computed(
+        () =>
+            this.recommendations()
+                .filter(item => Boolean(item.lastClientReplyAtUtc) && Boolean(item.lastClientReplyText))
+                .sort((a, b) => {
+                    const priority = Number(b.hasUnreadReplies === true) - Number(a.hasUnreadReplies === true);
+                    return priority !== 0 ? priority : (b.lastClientReplyAtUtc ?? '').localeCompare(a.lastClientReplyAtUtc ?? '');
+                })[0] ?? null,
+    );
+    protected readonly selectedTopic = computed(() => this.recommendations().find(t => t.id === this.openDiscussionId()) ?? null);
+    protected readonly selectedTask = computed(() => this.tasks().find(t => t.id === this.selectedTaskId()) ?? null);
+    protected readonly relatedTasks = computed(() => this.tasks().filter(task => task.recommendationId === this.openDiscussionId()));
+    protected readonly returnLabel = computed(() => {
+        this.locale();
+        const section = this.returnSection();
+        return section === null
+            ? null
+            : this.translateService.instant(section === 'tasks' ? 'CLIENT_CARD.BACK_TASK' : 'CLIENT_CARD.BACK_REPLY');
+    });
+    private readonly dayChanged = new Subject<void>();
+    private readonly detailRetry = new Subject<void>();
+    private templatesRequested = false;
+    private dayRevision = 0;
+
+    private readonly topicRequest = new Subject<void>();
+    private readonly draftMeals = new Map<string, RecommendationFormModel>();
+    protected readonly confirmBusy = computed(() => this.savingTask() || this.savingRecommendation() || this.savingTemplate());
+
+    private prepareAdvice(mealId?: string): boolean {
+        if (mealId !== undefined && !this.canLink(mealId)) {
+            return false;
+        }
+        const previous = this.linkedMeal() ?? '';
+        const next = mealId ?? '';
+        if (previous !== next) {
+            this.draftMeals.set(previous, this.recommendationModel());
+            this.recommendationForm().reset(this.draftMeals.get(next) ?? { text: '', templateName: '' });
+            this.templateAttempted.set(false);
+        }
+        this.linkedMeal.set(mealId !== undefined ? entityId<'meal'>(mealId) : null);
+        this.requestTemplates();
+        return true;
+    }
+
+    private canLink(mealId: string): boolean {
+        return this.client()?.permissions.shareMeals === true && this.diary()?.meals.items.some(meal => meal.id === mealId) === true;
+    }
+    protected openPanel(panel: 'task' | 'write' | 'period' | 'more', mealId?: string, recommendationId?: RecommendationId): void {
+        if (this.activeDialog !== null || this.client() === null) {
+            return;
+        }
+        this.panel.set(panel);
+        if (panel === 'period') {
+            this.dateFilterForm().reset({ dateFrom: this.selectedDateFrom(), dateTo: this.selectedDateTo() });
+        }
+        if (panel === 'write' && !this.prepareAdvice(mealId)) {
+            return;
+        }
+        if (panel === 'task' && recommendationId !== undefined) {
+            this.taskLink().reset(recommendationId);
+        }
+        const ref = this.dialogService.open(this.editor(), {
+            size: panel === 'more' ? 'sm' : 'md',
+            autoFocus: 'dialog',
+            closePredicate: () => !this.confirmBusy(),
+        });
+        this.activeDialog = ref;
+        ref.afterClosed()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(() => {
+                if (this.activeDialog === ref) {
+                    this.activeDialog = null;
+                }
+            });
+    }
+    protected closeEditor(): void {
+        this.activeDialog?.close();
+        this.activeDialog = null;
+    }
+    protected selectTab(tab: ClientTab): void {
+        this.tab.set(tab);
+        this.returnSection.set(null);
+        if (tab === 'diary') {
+            this.openDay(this.selectedDay().length > 0 ? this.selectedDay() : this.selectedDateTo());
+        }
+    }
+    protected openDay(day: string, mealId: string | null = null, from: 'tasks' | 'recommendations' | null = null, followLink = true): void {
+        const client = this.client();
+        const date = parseLocalDateInputValue(day);
+        if (client === null || date === null) {
+            return;
+        }
+        this.returnSection.set(from);
+        if (day < this.selectedDateFrom() || day > this.selectedDateTo()) {
+            const period = { dateFrom: addDays(date, 1 - DEFAULT_PERIOD_DAYS), dateTo: date };
+            this.selectedPeriod.set(toCalendarPeriod(period));
+            this.dateFilterModel.set({ dateFrom: formatDateInputValue(period.dateFrom), dateTo: day });
+            this.dashboardPeriodChanged.next();
+        }
+        this.tab.set('diary');
+        this.selectedDay.set(day);
+        this.selectedMealId.set(mealId);
+        this.dayChanged.next();
+        this.dayRevision++;
+        this.diary.set(null);
+        this.loadingMoreMeals.set(false);
+        this.moreMealsError.set(false);
+        this.diaryFailed.set(false);
+        this.loadedMealPage = 1;
+        if (!client.permissions.shareMeals) {
+            return;
+        }
+        this.loadDayPage(1, followLink ? mealId : null);
+    }
+    protected loadMoreMeals(): void {
+        const snapshot = this.diary();
+        if (snapshot === null || this.diaryLoading() || this.loadingMoreMeals() || snapshot.meals.total <= snapshot.meals.items.length) {
+            return;
+        }
+        this.loadDayPage(this.loadedMealPage + 1);
+    }
+    private loadDayPage(page: number, targetId: string | null = null): void {
+        const client = this.client(),
+            date = parseLocalDateInputValue(this.selectedDay());
+        if (date === null || client?.permissions.shareMeals !== true) {
+            return;
+        }
+        const generation = this.dayRevision;
+        let received = false;
+        const busy = page === 1 ? this.diaryLoading : this.loadingMoreMeals;
+        busy.set(true);
+        this.moreMealsError.set(false);
+        this.dietologistFacade
+            .getClientDashboard(client.userId, {
+                dateFrom: date,
+                dateTo: date,
+                page,
+                pageSize: 10,
+                locale: resolveTranslateLanguage(this.translateService),
+                trendDays: 1,
+            })
+            .pipe(
+                takeUntil(this.dayChanged),
+                takeUntil(this.clientChanged),
+                takeUntilDestroyed(this.destroyRef),
+                finalize(() => {
+                    if (generation === this.dayRevision) {
+                        busy.set(false);
+                        if (received && targetId !== null) {
+                            this.findLinkedMeal(page, targetId);
+                        }
+                    }
+                }),
+            )
+            .subscribe({
+                next: result => {
+                    const previous = this.diary();
+                    if (previous !== null && page > 1) {
+                        const merged = appendClientMealPage(previous, result);
+                        if (merged === null) {
+                            this.dashboardResource.reload();
+                            this.openDay(this.selectedDay(), this.selectedMealId(), this.returnSection(), false);
+                            this.toastService.info(this.translateService.instant('CLIENT_CARD.CHANGED'));
+                            return;
+                        }
+                        this.diary.set(merged);
+                        if (targetId === null) {
+                            this.dashboardResource.reload();
+                        }
+                    } else {
+                        this.diary.set(result);
+                    }
+                    this.loadedMealPage = page;
+                    received = true;
+                },
+                error: (error: unknown) => {
+                    if (this.accessLost(error)) {
+                        return;
+                    }
+                    if (page === 1) {
+                        this.diaryFailed.set(true);
+                    } else {
+                        this.moreMealsError.set(true);
+                    }
+                },
+            });
+    }
+    private findLinkedMeal(page: number, targetId: string): void {
+        const meals = this.diary()?.meals;
+        if (
+            meals !== undefined &&
+            this.returnSection() !== null &&
+            this.selectedMealId() === targetId &&
+            page < MAX_LINKED_MEAL_PAGES &&
+            meals.items.length < meals.total &&
+            !meals.items.some(meal => meal.id === targetId)
+        ) {
+            this.loadDayPage(page + 1, targetId);
+        }
+    }
+    protected returnFromDay(): void {
+        this.tab.set(this.returnSection() ?? 'overview');
+        this.returnSection.set(null);
+    }
+    protected showTopicMeal(topic: DietologistRecommendation): void {
+        if (
+            topic.linkedMealId === null ||
+            topic.linkedMealId === undefined ||
+            topic.linkedMealDate === null ||
+            topic.linkedMealDate === undefined ||
+            this.client()?.permissions.shareMeals !== true
+        ) {
+            return;
+        }
+        this.openDiscussionId.set(topic.id);
+        this.openDay(topic.linkedMealDate, topic.linkedMealId, 'recommendations');
+    }
+    protected openLinkedMeal(task: ClientTask): void {
+        const client = this.client();
+        const day = task.linkedMealDate ?? task.mealDate ?? '';
+        if (client?.permissions.shareMeals !== true || task.clientUserId !== client.userId) {
+            return;
+        }
+        if (task.linkedMealId === null || task.linkedMealId === undefined || task.canViewMeals !== true || task.status !== 'Completed') {
+            return;
+        }
+        this.selectedTaskId.set(task.id);
+        this.openDay(day, task.linkedMealId, 'tasks');
+    }
+    protected showTask(task: ClientTask): void {
+        this.tab.set('tasks');
+        this.selectedTaskId.set(task.id);
+    }
+    protected showDiscussion(id: string): void {
+        this.tab.set('recommendations');
+        this.openDiscussionId.set(id);
+        this.topicRequest.next();
+        const client = this.client();
+        if (client === null || this.selectedTopic() !== null) {
+            return;
+        }
+        this.dietologistFacade
+            .getRecommendationsForClient(client.userId, 1, id)
+            .pipe(takeUntil(this.topicRequest), takeUntil(this.clientChanged), takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+                next: items => {
+                    const selected = items.find(item => item.id === id);
+                    if (selected !== undefined) {
+                        this.recommendations.update(current => this.mergeInitialItems([selected], current));
+                    } else {
+                        this.toastService.info(this.translateService.instant('CLIENT_CARD.MISSING'));
+                    }
+                },
+                error: () => this.toastService.error(this.translateService.instant('DIETOLOGIST.CLIENT_DASHBOARD.PARTIAL_LOAD_ERROR')),
+            });
+    }
+    protected markOpened(event: { recommendationId: RecommendationId; lastCommentId: RecommendationCommentId | null }): void {
+        const topic = this.selectedTopic();
+        if (
+            topic?.hasUnreadReplies !== true ||
+            topic.id !== event.recommendationId ||
+            event.lastCommentId === null ||
+            this.tab() !== 'recommendations'
+        ) {
+            return;
+        }
+        this.discussions
+            .markAsRead(topic.id, event.lastCommentId)
+            .pipe(takeUntil(this.clientChanged), takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+                next: () => {
+                    this.recommendations.update(items =>
+                        items.map(item =>
+                            item.id === topic.id && item.lastCommentId === topic.lastCommentId
+                                ? { ...item, hasUnreadReplies: false }
+                                : item,
+                        ),
+                    );
+                },
+                error: () => {
+                    this.loadAdvice(1);
+                },
+            });
+    }
+    protected replied(comment: RecommendationComment): void {
+        this.recommendations.update(items => {
+            const topic = items.find(item => item.id === comment.recommendationId);
+            if (topic === undefined) {
+                return items;
+            }
+            return [
+                {
+                    ...topic,
+                    lastCommentId: comment.id,
+                    lastCommentAtUtc: comment.createdAtUtc,
+                    lastCommentText: comment.text,
+                    lastCommentAuthorUserId: comment.authorUserId,
+                    commentCount: (topic.commentCount ?? 0) + 1,
+                },
+                ...items.filter(item => item.id !== topic.id),
+            ];
+        });
+    }
+
     private readonly routeClientId = toSignal(
         this.route.paramMap.pipe(
             map(params => params.get('clientId')),
@@ -455,6 +894,28 @@ export class ClientDashboardComponent {
     );
 
     public constructor() {
+        effect(() => {
+            const client = this.client(),
+                id = this.recommendationId();
+            if (client !== null && id !== null && id.length > 0) {
+                untracked(() => {
+                    this.showDiscussion(id);
+                });
+            }
+        });
+        effect(() => {
+            const error = this.dashboardResource.error();
+            if (error !== undefined) {
+                untracked(() => {
+                    if (!this.accessLost(error)) {
+                        this.toastService.error(this.translateService.instant('DIETOLOGIST.CLIENT_DASHBOARD.PARTIAL_LOAD_ERROR'));
+                    }
+                });
+            }
+        });
+        this.destroyRef.onDestroy(() => {
+            this.closeEditor();
+        });
         connectClientDashboardScreen({
             client: this.client,
             dashboard: this.dashboard,
@@ -473,31 +934,72 @@ export class ClientDashboardComponent {
             canRecommend: this.canRecommend,
             recommendationDisabledReason: this.recommendationDisabledReason,
             applyPeriod: period => {
+                this.explicitPeriod = true;
                 this.applyPeriod(period);
             },
         });
     }
 
-    private loadRouteClient(clientId: string | null): Observable<ClientDashboardDetails | null> {
-        return this.dietologistFacade.getMyClients().pipe(
-            switchMap(clients => {
-                const found = clients.find(client => client.userId === clientId) ?? null;
-                this.client.set(found);
-                this.loading.set(false);
-                if (found === null) {
+    private loadRouteClient(clientId: string | null): Observable<ClientSummary | null> {
+        const request: Observable<ClientSummary | null> =
+            clientId !== null && clientId.length > 0 ? this.dietologistFacade.getClientProfile(entityId<'user'>(clientId)) : of(null);
+        return request.pipe(
+            catchError((error: unknown) => {
+                if (this.denied(error)) {
                     return of(null);
                 }
-                return this.loadClientDetails(found);
+                throw error;
             }),
             tap({
+                next: found => {
+                    this.loading.set(false);
+                    if (found === null) {
+                        return;
+                    }
+                    this.client.set(found);
+                    this.taskCount.set({ open: found.openTaskCount ?? 0, done: found.completedTaskCount ?? 0 });
+                    if (!this.explicitPeriod) {
+                        this.showRecentDays(DEFAULT_PERIOD_DAYS);
+                    }
+                    this.loadClientDetails(found);
+                },
                 error: () => {
                     this.loading.set(false);
                 },
             }),
         );
     }
-
+    private denied(error: unknown): boolean {
+        return (
+            typeof error === 'object' &&
+            error !== null &&
+            'status' in error &&
+            (error.status === HttpStatusCode.Forbidden || error.status === HttpStatusCode.NotFound)
+        );
+    }
+    private accessLost(error: unknown): boolean {
+        if (!this.denied(error)) {
+            return false;
+        }
+        this.resetClientState();
+        this.loading.set(false);
+        this.toastService.error(this.translateService.instant('CLIENT_CARD.REFRESH_ACCESS'));
+        return true;
+    }
+    protected retry(): void {
+        const current = this.client();
+        if (current === null) {
+            this.loading.set(true);
+            this.clientResource.reload();
+            return;
+        }
+        this.supportingSectionFailed.set(false);
+        this.detailRetry.next();
+        this.dashboardResource.reload();
+        this.loadClientDetails(current);
+    }
     private resetClientState(): void {
+        this.explicitPeriod = false;
         this.clientRevision++;
         this.clientChanged.next();
         this.client.set(null);
@@ -512,6 +1014,23 @@ export class ClientDashboardComponent {
         this.savingRecommendation.set(false);
         this.savingTask.set(false);
         this.savingTemplate.set(false);
+        this.closeEditor();
+        this.templatesRequested = false;
+        this.dayRevision++;
+        this.tab.set('overview');
+        this.diary.set(null);
+        this.diaryLoading.set(false);
+        this.diaryFailed.set(false);
+        this.selectedDay.set('');
+        this.selectedTaskId.set(null);
+        this.selectedMealId.set(null);
+        this.linkedMeal.set(null);
+        this.draftMeals.clear();
+        this.returnSection.set(null);
+        this.moreTasks.set(false);
+        this.moreAdvice.set(false);
+        this.taskPage.set(0);
+        this.advicePage.set(0);
         this.changingTaskIds.set(new Set());
         this.loadedMealPage = 1;
         this.supportingSectionFailed.set(false);
@@ -558,6 +1077,7 @@ export class ClientDashboardComponent {
         }
 
         this.selectPeriod(nextPeriod);
+        const editor = this.activeDialog;
         await firstValueFrom(
             this.settledDashboard.pipe(
                 takeUntil(this.dashboardPeriodChanged),
@@ -566,6 +1086,9 @@ export class ClientDashboardComponent {
             ),
             { defaultValue: false },
         );
+        if (editor !== null && this.activeDialog === editor) {
+            this.closeEditor();
+        }
     }
 
     protected showPreviousPeriod(): void {
@@ -577,86 +1100,12 @@ export class ClientDashboardComponent {
     }
 
     protected showRecentDays(days: number): void {
-        this.applyPeriod(recentPeriod(days));
+        this.applyPeriod(recentPeriod(days, parseLocalDateInputValue(this.client()?.calendarToday ?? '') ?? new Date()));
+        this.closeEditor();
     }
 
     protected showToday(): void {
         this.showRecentDays(1);
-    }
-
-    protected openLinkedMeal(task: ClientTask): void {
-        const client = this.client();
-        const day = parseLocalDateInputValue(task.linkedMealDate ?? task.mealDate);
-        if (
-            day === null ||
-            task.linkedMealId === null ||
-            task.linkedMealId === undefined ||
-            task.canViewMeals !== true ||
-            client?.permissions.shareMeals !== true ||
-            task.clientUserId !== client.userId ||
-            task.status !== 'Completed'
-        ) {
-            return;
-        }
-        const ref = this.dialogService.open<ClientTaskMealDialogComponent, ClientTaskMealData, void>(ClientTaskMealDialogComponent, {
-            size: 'sm',
-            ariaLabel: this.translateService.instant('CLIENT_TASKS.OPEN_MEAL'),
-            data: { clientId: client.userId, mealId: task.linkedMealId, day },
-        });
-        this.clientChanged.pipe(takeUntil(ref.afterClosed()), takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-            ref.close();
-        });
-    }
-
-    protected loadMoreMeals(): void {
-        void this.loadMoreMealsAsync();
-    }
-
-    private async loadMoreMealsAsync(): Promise<void> {
-        const client = this.client();
-        const snapshot = this.dashboard();
-        const request = this.dashboardRequest();
-        if (client === null || snapshot === null || request === undefined || !this.canLoadMoreMeals(client, snapshot)) {
-            return;
-        }
-
-        const nextPage = this.loadedMealPage + 1;
-        this.loadingMoreMeals.set(true);
-        this.moreMealsError.set(false);
-        try {
-            const result = await firstValueFrom(
-                this.loadDietologistDashboardSnapshot(request, nextPage).pipe(
-                    catchError(() => of(null)),
-                    takeUntil(this.dashboardPeriodChanged),
-                    takeUntil(this.clientChanged),
-                    takeUntilDestroyed(this.destroyRef),
-                ),
-                { defaultValue: null },
-            );
-            if (this.destroyRef.destroyed || request !== this.dashboardRequest()) {
-                return;
-            }
-            if (result === null) {
-                this.moreMealsError.set(true);
-                return;
-            }
-
-            this.dashboard.set(appendClientMealPage(snapshot, result));
-            this.loadedMealPage = nextPage;
-        } finally {
-            if (!this.destroyRef.destroyed && request === this.dashboardRequest()) {
-                this.loadingMoreMeals.set(false);
-            }
-        }
-    }
-
-    private canLoadMoreMeals(client: ClientSummary, snapshot: DietologistDashboardSnapshot): boolean {
-        return (
-            client.permissions.shareMeals &&
-            snapshot.meals.items.length < snapshot.meals.total &&
-            !this.detailsLoading() &&
-            !this.loadingMoreMeals()
-        );
     }
 
     protected submitRecommendation(): void {
@@ -745,27 +1194,67 @@ export class ClientDashboardComponent {
             });
     }
 
-    protected cancelTask(task: ClientTask): void {
-        if (this.changingTaskIds().has(task.id)) {
+    private refreshCounts(): void {
+        const client = this.client();
+        if (client === null) {
             return;
         }
-
-        this.changingTaskIds.update(ids => new Set(ids).add(task.id));
         this.dietologistFacade
-            .cancelTask(task.id)
+            .getClientProfile(client.userId)
             .pipe(takeUntil(this.clientChanged), takeUntilDestroyed(this.destroyRef))
             .subscribe({
-                next: updated => {
-                    this.tasks.update(tasks => tasks.map(item => (item.id === updated.id ? updated : item)));
-                    this.changingTaskIds.update(ids => withoutSetItem(ids, task.id));
+                next: profile => {
+                    this.taskCount.set({ open: profile.openTaskCount ?? 0, done: profile.completedTaskCount ?? 0 });
                 },
-                error: () => {
-                    this.toastService.error(this.translateService.instant('CLIENT_TASKS.CHANGE_ERROR'));
-                    this.changingTaskIds.update(ids => withoutSetItem(ids, task.id));
+                error: (failure: unknown) => {
+                    if (!this.accessLost(failure)) {
+                        this.sectionFailure();
+                    }
                 },
             });
     }
-
+    protected cancelTask(task: ClientTask): void {
+        if (
+            this.changingTaskIds().has(task.id) ||
+            task.clientUserId !== this.client()?.userId ||
+            task.status !== 'Open' ||
+            task.canChangeStatus === false
+        ) {
+            return;
+        }
+        this.changingTaskIds.update(ids => new Set(ids).add(task.id));
+        this.openDisconnectConfirmation(task)
+            .pipe(
+                filter(confirmed => confirmed === true),
+                switchMap(() => this.dietologistFacade.cancelTask(task.id, task.statusChangedAtUtc)),
+                takeUntil(this.clientChanged),
+                takeUntilDestroyed(this.destroyRef),
+                finalize(() => {
+                    this.changingTaskIds.update(ids => withoutSetItem(ids, task.id));
+                }),
+            )
+            .subscribe({
+                next: updated => {
+                    this.tasks.update(tasks => tasks.map(item => (item.id === updated.id ? updated : item)));
+                    this.taskCount.update(value => ({ ...value, open: Math.max(0, value.open - 1) }));
+                    this.toastService.success(this.translateService.instant('CLIENT_CARD.CANCELLED'));
+                },
+                error: (error: unknown) => {
+                    if (this.accessLost(error)) {
+                        return;
+                    }
+                    if (typeof error === 'object' && error !== null && 'status' in error && error.status === HttpStatusCode.Conflict) {
+                        this.tasks.set([]);
+                        this.selectedTaskId.set(null);
+                        this.loadTasks(1);
+                        this.refreshCounts();
+                        this.toastService.info(this.translateService.instant('CLIENT_CARD.TASK_CHANGED'));
+                        return;
+                    }
+                    this.toastService.error(this.translateService.instant('CLIENT_TASKS.CHANGE_ERROR'));
+                },
+            });
+    }
     private async submitRecommendationAsync(): Promise<void> {
         const client = this.client();
         if (client === null || this.recommendationDisabled() || this.recommendationForm().invalid()) {
@@ -781,11 +1270,12 @@ export class ClientDashboardComponent {
         }
 
         this.savingRecommendation.set(true);
+        const mealId = this.linkedMeal();
         const revision = this.clientRevision;
         try {
             const recommendation = await firstValueFrom(
                 this.dietologistFacade
-                    .createRecommendation(client.userId, { text })
+                    .createRecommendation(client.userId, mealId !== null ? { text, mealId } : { text })
                     .pipe(takeUntil(this.clientChanged), takeUntilDestroyed(this.destroyRef)),
                 { defaultValue: null },
             );
@@ -795,6 +1285,8 @@ export class ClientDashboardComponent {
             this.recommendations.update(items => [recommendation, ...items.filter(item => item.id !== recommendation.id)]);
             this.recommendationForm().reset({ ...this.recommendationModel(), text: '' });
             this.savingRecommendation.set(false);
+            this.closeEditor();
+            this.showDiscussion(recommendation.id);
             this.toastService.success(this.translateService.instant('DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.SENT'));
         } catch {
             if (!this.isCurrentClient(revision)) {
@@ -834,6 +1326,10 @@ export class ClientDashboardComponent {
             this.taskForm().reset({ title: '', details: '', dueDate: '' });
             this.mealRequirement().reset({ type: null, photo: false });
             this.taskLink().reset(null);
+            this.taskCount.update(value => ({ ...value, open: value.open + 1 }));
+            this.savingTask.set(false);
+            this.closeEditor();
+            this.showTask(task);
             this.toastService.success(this.translateService.instant('CLIENT_TASKS.CREATED'));
         } catch {
             if (this.isCurrentClient(revision)) {
@@ -852,6 +1348,7 @@ export class ClientDashboardComponent {
             return;
         }
 
+        this.closeEditor();
         this.disconnecting.set(true);
         this.openDisconnectConfirmation()
             .pipe(
@@ -877,13 +1374,20 @@ export class ClientDashboardComponent {
             });
     }
 
-    private openDisconnectConfirmation(): Observable<boolean | undefined> {
+    private openDisconnectConfirmation(task?: ClientTask): Observable<boolean | undefined> {
         const dialogRef = this.dialogService.open<FdUiConfirmDialogComponent, FdUiConfirmDialogData, boolean>(FdUiConfirmDialogComponent, {
             preset: 'confirm',
             data: {
-                title: this.translateService.instant('DIETOLOGIST.CLIENT_DASHBOARD.DISCONNECT_TITLE'),
-                message: this.translateService.instant('DIETOLOGIST.CLIENT_DASHBOARD.DISCONNECT_MESSAGE'),
-                confirmLabel: this.translateService.instant('DIETOLOGIST.CLIENT_DASHBOARD.DISCONNECT_CONFIRM'),
+                title: this.translateService.instant(
+                    task !== undefined ? 'CLIENT_CARD.CANCEL_TITLE' : 'DIETOLOGIST.CLIENT_DASHBOARD.DISCONNECT_TITLE',
+                ),
+                message: this.translateService.instant(
+                    task !== undefined ? 'CLIENT_CARD.CANCEL_MESSAGE' : 'DIETOLOGIST.CLIENT_DASHBOARD.DISCONNECT_MESSAGE',
+                    { title: task?.title },
+                ),
+                confirmLabel: this.translateService.instant(
+                    task !== undefined ? 'CLIENT_CARD.CANCEL_TASK' : 'DIETOLOGIST.CLIENT_DASHBOARD.DISCONNECT_CONFIRM',
+                ),
                 cancelLabel: this.translateService.instant('COMMON.CANCEL'),
                 danger: true,
             },
@@ -914,38 +1418,129 @@ export class ClientDashboardComponent {
         return value;
     }
 
-    private loadClientDetails(client: ClientSummary): Observable<ClientDashboardDetails> {
-        return forkJoin({
-            goals: client.permissions.shareGoals
-                ? this.dietologistFacade.getClientGoals(client.userId).pipe(this.handleSectionLoadError<DietologistClientGoals, null>(null))
-                : of(null),
-            recommendations: this.dietologistFacade
-                .getRecommendationsForClient(client.userId)
-                .pipe(this.handleSectionLoadError<DietologistRecommendation[], DietologistRecommendation[]>([])),
-            tasks: this.dietologistFacade
-                .getTasksForClient(client.userId)
-                .pipe(this.handleSectionLoadError<ClientTask[], ClientTask[]>([])),
-            templates: this.dietologistFacade
-                .searchRecommendationTemplates()
-                .pipe(this.handleSectionLoadError<RecommendationTemplate[], RecommendationTemplate[]>([])),
-        }).pipe(
-            tap(result => {
-                this.goals.set(result.goals);
-                this.recommendations.update(items => this.mergeInitialItems(result.recommendations, items));
-                this.tasks.update(items => this.mergeInitialItems(result.tasks, items));
-                this.recommendationTemplates.update(items =>
-                    this.mergeInitialItems(result.templates, items).sort((left, right) => left.name.localeCompare(right.name)),
-                );
-            }),
-        );
+    private loadClientDetails(client: ClientSummary): void {
+        this.loadTasks(1);
+        this.loadAdvice(1);
+        if (!client.permissions.shareGoals) {
+            return;
+        }
+        this.goalsBusy.set(true);
+        this.dietologistFacade
+            .getClientGoals(client.userId)
+            .pipe(
+                takeUntil(this.detailRetry),
+                takeUntil(this.clientChanged),
+                takeUntilDestroyed(this.destroyRef),
+                finalize(() => {
+                    this.goalsBusy.set(false);
+                }),
+            )
+            .subscribe({
+                next: goals => {
+                    this.goals.set(goals);
+                },
+                error: (error: unknown) => {
+                    this.goals.set(null);
+                    if (!this.accessLost(error)) {
+                        this.sectionFailure();
+                    }
+                },
+            });
     }
-
+    private sectionFailure(): void {
+        if (!this.supportingSectionFailed()) {
+            this.toastService.error(this.translateService.instant('DIETOLOGIST.CLIENT_DASHBOARD.PARTIAL_LOAD_ERROR'));
+        }
+        this.supportingSectionFailed.set(true);
+    }
+    protected loadAdvice(page: number): void {
+        const client = this.client();
+        if (client === null || this.adviceBusy()) {
+            return;
+        }
+        this.adviceBusy.set(true);
+        this.dietologistFacade
+            .getRecommendationsForClient(client.userId, page)
+            .pipe(
+                takeUntil(this.detailRetry),
+                takeUntil(this.clientChanged),
+                takeUntilDestroyed(this.destroyRef),
+                finalize(() => {
+                    this.adviceBusy.set(false);
+                }),
+            )
+            .subscribe({
+                next: items => {
+                    this.advicePage.set(page);
+                    this.moreAdvice.set(items.length === CLIENT_SECTION_PAGE_SIZE);
+                    this.recommendations.update(current => this.mergeInitialItems(items, current));
+                },
+                error: (error: unknown) => {
+                    if (!this.accessLost(error)) {
+                        this.sectionFailure();
+                    }
+                },
+            });
+    }
+    protected loadTasks(page: number): void {
+        const client = this.client();
+        if (client === null || this.tasksBusy()) {
+            return;
+        }
+        this.tasksBusy.set(true);
+        this.dietologistFacade
+            .getTasksForClient(client.userId, page)
+            .pipe(
+                takeUntil(this.detailRetry),
+                takeUntil(this.clientChanged),
+                takeUntilDestroyed(this.destroyRef),
+                finalize(() => {
+                    this.tasksBusy.set(false);
+                }),
+            )
+            .subscribe({
+                next: items => {
+                    this.taskPage.set(page);
+                    this.moreTasks.set(items.length === CLIENT_SECTION_PAGE_SIZE);
+                    this.tasks.update(current => this.mergeInitialItems(items, current));
+                },
+                error: (error: unknown) => {
+                    if (!this.accessLost(error)) {
+                        this.sectionFailure();
+                    }
+                },
+            });
+    }
+    private requestTemplates(): void {
+        if (this.templatesRequested) {
+            return;
+        }
+        this.templatesRequested = true;
+        this.dietologistFacade
+            .searchRecommendationTemplates()
+            .pipe(takeUntil(this.clientChanged), takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+                next: items => {
+                    this.recommendationTemplates.update(current =>
+                        this.mergeInitialItems(items, current).sort((a, b) => a.name.localeCompare(b.name)),
+                    );
+                },
+                error: () => {
+                    this.templatesRequested = false;
+                    this.sectionFailure();
+                },
+            });
+    }
     private selectPeriod(period: DashboardPeriod<Date>): void {
         this.selectedPeriod.set(toCalendarPeriod(period));
+        this.selectedDay.set(formatDateInputValue(period.dateTo));
         this.dashboardPeriodChanged.next();
         this.loadingMoreMeals.set(false);
         this.moreMealsError.set(false);
         this.loadedMealPage = 1;
+        if (this.tab() === 'diary') {
+            this.openDay(this.selectedDay());
+        }
     }
 
     private mergeInitialItems<T extends { id: string }>(loaded: T[], current: T[]): T[] {
@@ -982,15 +1577,5 @@ export class ClientDashboardComponent {
     private applyPeriod(period: DashboardPeriod<Date>): void {
         this.dateFilterModel.set({ dateFrom: formatDateInputValue(period.dateFrom), dateTo: formatDateInputValue(period.dateTo) });
         this.selectPeriod(period);
-    }
-
-    private handleSectionLoadError<T, TFallback>(fallback: TFallback): (source: Observable<T>) => Observable<T | TFallback> {
-        return source =>
-            source.pipe(
-                catchError(() => {
-                    this.supportingSectionFailed.set(true);
-                    return of(fallback);
-                }),
-            );
     }
 }

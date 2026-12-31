@@ -1,4 +1,5 @@
 import { parseLocalDateInputValue } from '../../../../../shared/lib/local-date.utils';
+export const MAX_PERIOD_DAYS = 366;
 const HOURS_PER_DAY = 24;
 const MINUTES_PER_HOUR = 60;
 const SECONDS_PER_MINUTE = 60;
@@ -21,8 +22,7 @@ export function toCalendarPeriod({ dateFrom, dateTo }: DashboardPeriod<Date>): D
     return { dateFrom: toCalendarDay(dateFrom), dateTo: toCalendarDay(dateTo) };
 }
 
-export function recentPeriod(days: number): DashboardPeriod<Date> {
-    const dateTo = new Date();
+export function recentPeriod(days: number, dateTo = new Date()): DashboardPeriod<Date> {
     return { dateFrom: addDays(dateTo, -(days - 1)), dateTo };
 }
 
@@ -34,7 +34,7 @@ export function getSelectedPeriodValue(period: DashboardPeriod<CalendarDay>): Da
 export function parsePeriod({ dateFrom, dateTo }: DateFilterFormModel): DashboardPeriod<Date> | null {
     const parsedFrom = parseLocalDateInputValue(dateFrom);
     const parsedTo = parseLocalDateInputValue(dateTo);
-    if (parsedFrom === null || parsedTo === null || parsedFrom > parsedTo) {
+    if (parsedFrom === null || parsedTo === null || parsedFrom > parsedTo || addDays(parsedFrom, MAX_PERIOD_DAYS) <= parsedTo) {
         return null;
     }
 

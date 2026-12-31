@@ -46,6 +46,11 @@ export const DIETOLOGIST_INVITATION_PRESETS = {
 } satisfies Record<string, DietologistPermissions>;
 
 export type ClientSummary = {
+    timeZoneId?: string | null;
+    calendarToday?: string;
+    signals?: AttentionSignal[];
+    openTaskCount?: number;
+    completedTaskCount?: number;
     invitationId: DietologistInvitationId;
     userId: UserId;
     email: string | null;
@@ -75,6 +80,10 @@ export type DietologistClientGoals = {
 };
 
 export type DietologistRecommendation = {
+    linkedMealId?: MealId | null;
+    linkedMealDate?: CalendarDate | null;
+    lastClientReplyText?: string | null;
+    lastClientReplyAtUtc?: UtcInstant | null;
     canComment?: boolean;
     hasUnreadReplies?: boolean;
     commentCount?: number;
@@ -93,6 +102,7 @@ export type DietologistRecommendation = {
 };
 
 export type CreateRecommendationRequest = {
+    mealId?: MealId | null;
     text: string;
 };
 

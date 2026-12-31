@@ -15,6 +15,10 @@ public sealed class CreateRecommendationCommandValidator : AbstractValidator<Cre
             .WithErrorCode("Validation.Required")
             .WithMessage("Client user ID is required");
 
+        RuleFor(x => x.MealId)
+            .NotEqual(Guid.Empty)
+            .WithErrorCode("Validation.Invalid");
+
         RuleFor(x => x.Text)
             .NotEmpty()
             .WithErrorCode("Validation.Required")

@@ -16,13 +16,17 @@ public static class DietologistAccessPolicy {
     [RequiresTransaction]
     internal static async Task<Result<DietologistInvitationId>> LockRecommendationRelationshipAsync(
         IDietologistInvitationCreationRepository locks, IDietologistInvitationReadModelRepository invitations,
-        UserId dietologistId, UserId clientId, Recommendation? existing, CancellationToken cancellationToken) {
+        UserId dietologistId, UserId clientId, Recommendation? existing, CancellationToken cancellationToken,
+        bool requireMeals = false) {
         await locks.LockClientAsync(clientId, cancellationToken);
         IReadOnlyDictionary<UserId, RecommendationRecipientReadModel> recipients =
             await invitations.GetActiveRecipientsAsync(dietologistId, [clientId], cancellationToken);
         if (!recipients.TryGetValue(clientId, out RecommendationRecipientReadModel? recipient) ||
             (existing is not null && existing.InvitationId != recipient.InvitationId)) {
             return Result.Failure<DietologistInvitationId>(DietologistErrors.AccessDenied);
+        }
+        if (requireMeals && !recipient.Permissions.ShareMeals) {
+            return Result.Failure<DietologistInvitationId>(DietologistErrors.PermissionDenied);
         }
         Error? permissionError = existing is null ? EnsureRecommendationPermission(recipient.Permissions.ToApplicationModel()) : null;
         return permissionError is null

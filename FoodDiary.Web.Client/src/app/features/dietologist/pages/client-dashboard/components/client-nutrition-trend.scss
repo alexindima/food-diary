@@ -1,0 +1,24 @@
+:host {
+    display: grid;
+    gap: var(--fd-space-card-inline-gap);
+    min-width: 0;
+}
+
+.average {
+    font-size: var(--fd-text-display-xs-size);
+    line-height: var(--fd-text-display-xs-line-height);
+
+    + span {
+        align-self: end;
+    }
+}
+
+.target::before {
+    content: '';
+    width: var(--fd-size-control-xxs);
+    border-block-start: var(--fd-border-width) dashed currentColor;
+}
+
+fd-ui-trend-chart {
+    --fd-trend-chart-height: 12rem;
+}

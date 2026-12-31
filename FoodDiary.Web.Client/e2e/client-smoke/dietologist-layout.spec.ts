@@ -11,14 +11,16 @@ const invitationId = '822dbe9e-71d7-5da5-b6f0-40ac2dc168bf';
 const narrow = { width: 320, height: 680 };
 const metricCount = 4;
 const layouts = [
-    { width: narrow.width, columns: 2 },
-    { width: 390, columns: 2 },
-    { width: 767, columns: 4 },
-    { width: 768, columns: 4 },
+    { width: narrow.width, columns: 1 },
+    { width: 390, columns: 1 },
+    { width: 767, columns: 1 },
+    { width: 768, columns: 1 },
     // At 769px the sidebar takes space away from the cards.
-    { width: 769, columns: 2 },
-    { width: 820, columns: 2 },
-    { width: 1440, columns: 4 },
+    { width: 769, columns: 1 },
+    { width: 820, columns: 1 },
+    { width: 960, columns: 1 },
+    { width: 961, columns: 2 },
+    { width: 1440, columns: 2 },
 ];
 const signal = {
     id: 'ac528092-46df-4832-954f-000000000030',
@@ -109,20 +111,31 @@ for (const uiStyle of ['modern', 'classic'] as const) {
             await expect(page.locator('.bulk-review__text')).toHaveText('Запишите завтрак в дневник.');
         });
 
-        test('fits dates and balances statistics as the sidebar changes the available width', async ({ page }) => {
+        test('fits the overview, nutrient rows and date dialog as the sidebar changes the available width', async ({ page }) => {
             await setupAsync(page, uiStyle, 'Dietologist');
             await page.goto(`/dietologist/clients/${clientId}`);
-            const metrics = page.locator('.client-dashboard__metrics').first();
-            await expect(metrics.locator('.client-dashboard__metric')).toHaveCount(metricCount);
-            const dates = page.locator('.client-dashboard__date-filter input');
-            await expect(dates).toHaveCount(2);
+            const overview = page.locator('fd-client-overview .overview');
+            const summary = overview.locator('fd-client-dashboard-summary-card');
+            await expect(summary.locator('.nutrients .track')).toHaveCount(metricCount);
+            await expect(overview.locator('.last-reply')).toBeVisible();
+            await expect(overview.locator('.preview')).toBeVisible();
             for (const { width, columns: expectedColumns } of layouts) {
                 await page.setViewportSize({ width, height: 960 });
-                await checkCardInsetsAsync(page.locator('.client-dashboard__date-filter, .client-dashboard__section'));
+                await checkCardInsetsAsync(overview.locator('.fd-ui-card__content > :first-child'));
+                const columns = await overview.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length);
+                expect(columns, `Overview at ${width}px`).toBe(expectedColumns);
+                const overflow = await overview.evaluate(element => element.scrollWidth - element.clientWidth);
+                expect(overflow, `Overview at ${width}px`).toBeLessThanOrEqual(1);
+            }
+
+            await summary.locator('fd-client-nutrition-period').getByRole('button').click();
+            const dates = page.locator('.client-dashboard__date-field input');
+            await expect(dates).toHaveCount(2);
+            await expect(dates.last()).toBeVisible();
+            for (const { width } of layouts) {
+                await page.setViewportSize({ width, height: 960 });
                 const overflow = await dates.evaluateAll(inputs => inputs.map(input => input.scrollWidth - input.clientWidth));
                 expect(Math.max(...overflow), `Date field at ${width}px`).toBeLessThanOrEqual(1);
-                const columns = await metrics.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length);
-                expect(columns, `Statistics at ${width}px`).toBe(expectedColumns);
             }
         });
 

@@ -22,7 +22,11 @@ import { BulkCreateRecommendationsHttpRequest } from '../model/bulk-create-recom
 
 import { BulkRecommendationResultHttpResponse } from '../model/bulk-recommendation-result-http-response';
 
+import { CancelClientTaskHttpRequest } from '../model/cancel-client-task-http-request';
+
 import { ClientGoalsHttpResponse } from '../model/client-goals-http-response';
+
+import { ClientProfileHttpResponse } from '../model/client-profile-http-response';
 
 import { ClientSummaryHttpResponse } from '../model/client-summary-http-response';
 
@@ -91,6 +95,11 @@ export interface GetDietologistClientsAttentionRequestParams {
     lookbackDays?: number;
 }
 
+export interface GetDietologistClientsByClientUserIdRequestParams {
+    clientUserId: string;
+    version: string;
+}
+
 export interface GetDietologistClientsByClientUserIdDashboardRequestParams {
     clientUserId: string;
     version: string;
@@ -113,6 +122,7 @@ export interface GetDietologistClientsByClientUserIdRecommendationsRequestParams
     version: string;
     page?: number;
     limit?: number;
+    recommendationId?: string;
 }
 
 export interface GetDietologistClientsByClientUserIdTasksRequestParams {
@@ -214,6 +224,7 @@ export interface PutDietologistClientsAttentionBySignalIdStateRequestParams {
 export interface PutDietologistClientsTasksByTaskIdCancelRequestParams {
     taskId: string;
     version: string;
+    cancelClientTaskHttpRequest?: CancelClientTaskHttpRequest;
 }
 
 export interface PutDietologistPermissionsRequestParams {
@@ -725,6 +736,87 @@ export class DietologistSdk extends BaseService {
     }
 
     /**
+     * @endpoint get /api/v{version}/dietologist/clients/{clientUserId}
+     * @param requestParameters
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public getDietologistClientsByClientUserId(
+        requestParameters: GetDietologistClientsByClientUserIdRequestParams,
+        observe?: 'body',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<ClientProfileHttpResponse>;
+    public getDietologistClientsByClientUserId(
+        requestParameters: GetDietologistClientsByClientUserIdRequestParams,
+        observe?: 'response',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<HttpResponse<ClientProfileHttpResponse>>;
+    public getDietologistClientsByClientUserId(
+        requestParameters: GetDietologistClientsByClientUserIdRequestParams,
+        observe?: 'events',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<HttpEvent<ClientProfileHttpResponse>>;
+    public getDietologistClientsByClientUserId(
+        requestParameters: GetDietologistClientsByClientUserIdRequestParams,
+        observe: any = 'body',
+        reportProgress: boolean = false,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<any> {
+        const clientUserId = requestParameters?.clientUserId;
+        if (clientUserId === null || clientUserId === undefined) {
+            throw new Error('Required parameter clientUserId was null or undefined when calling getDietologistClientsByClientUserId.');
+        }
+        const version = requestParameters?.version;
+        if (version === null || version === undefined) {
+            throw new Error('Required parameter version was null or undefined when calling getDietologistClientsByClientUserId.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (Bearer) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('Bearer', 'Authorization', localVarHeaders, 'Bearer ');
+
+        // authentication (BrowserSession) required
+
+        const localVarHttpHeaderAcceptSelected: string | undefined =
+            options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept(['application/json', 'text/json', 'text/plain']);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v${this.configuration.encodeParam({ name: 'version', value: version, in: 'path', style: 'simple', explode: false, dataType: 'string', dataFormat: undefined })}/dietologist/clients/${this.configuration.encodeParam({ name: 'clientUserId', value: clientUserId, in: 'path', style: 'simple', explode: false, dataType: 'string', dataFormat: 'uuid' })}`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<ClientProfileHttpResponse>('get', `${basePath}${localVarPath}`, {
+            context: localVarHttpContext,
+            responseType: <any>responseType_,
+            ...(withCredentials ? { withCredentials } : {}),
+            headers: localVarHeaders,
+            observe: observe,
+            ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+            reportProgress: reportProgress,
+        });
+    }
+
+    /**
      * @endpoint get /api/v{version}/dietologist/clients/{clientUserId}/dashboard
      * @param requestParameters
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
@@ -957,12 +1049,21 @@ export class DietologistSdk extends BaseService {
         }
         const page = requestParameters?.page;
         const limit = requestParameters?.limit;
+        const recommendationId = requestParameters?.recommendationId;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Page', <any>page, QueryParamStyle.Form, true);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Limit', <any>limit, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'recommendationId',
+            <any>recommendationId,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -2451,6 +2552,7 @@ export class DietologistSdk extends BaseService {
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling putDietologistClientsTasksByTaskIdCancel.');
         }
+        const cancelClientTaskHttpRequest = requestParameters?.cancelClientTaskHttpRequest;
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -2469,6 +2571,13 @@ export class DietologistSdk extends BaseService {
 
         const localVarTransferCache: boolean = options?.transferCache ?? true;
 
+        // to determine the Content-Type header
+        const consumes: string[] = ['application/*+json', 'application/json', 'text/json'];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
         let responseType_: 'text' | 'json' | 'blob' = 'json';
         if (localVarHttpHeaderAcceptSelected) {
             if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
@@ -2484,6 +2593,7 @@ export class DietologistSdk extends BaseService {
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<ClientTaskHttpResponse>('put', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
+            body: cancelClientTaskHttpRequest,
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,

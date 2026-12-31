@@ -89,8 +89,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "49e7b42826748f8446a08a581e8d71c90f1ebae2bde285e70976fa0744b2445b",
-          "reviewReason": "The regenerated user SDK adds optional linkedMealDate to ClientTaskHttpResponse. The dashboard consumes this calendar date with a fallback to mealDate. The existing SDK boundary and regeneration instructions still apply."
+          "sha256": "87d0490e519804aaf475af56aeb99243a631a33b1c4ec7d5887c9778b94d9149",
+          "reviewReason": "Reviewed the generated user OpenAPI document for the dietologist client profile, meal links and client replies. The Angular client consumes these changes through its generated user SDK and existing dietologist feature services. The documented SDK ownership and browser session boundaries still apply."
         },
         {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
@@ -98,10 +98,10 @@
           "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
         }
       ],
-      "reason": "The regenerated user SDK adds optional linkedMealDate to ClientTaskHttpResponse. The dashboard consumes this calendar date with a fallback to mealDate. The existing SDK boundary and regeneration instructions still apply.",
+      "reason": "Reviewed the generated user OpenAPI document for the dietologist client profile, meal links and client replies. The Angular client consumes these changes through its generated user SDK and existing dietologist feature services. The documented SDK ownership and browser session boundaries still apply.",
       "baseRef": "HEAD",
-      "gitHead": "43fcf2a6f54e8cbaee038c0cd122f5a23b8cdf02",
-      "reviewedAtUtc": "2026-12-31T18:15:22.7197912Z"
+      "gitHead": "72385333cfc0804f3b4f8f0cc64d25329da1e540",
+      "reviewedAtUtc": "2026-12-31T19:48:27.8916113Z"
     },
     {
       "pageId": "module.mail-services",
@@ -617,14 +617,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "57c77b7d2ff92227b8285c3dc370d5544a011c187806d6ecd20440a22a980e73",
-          "reviewReason": "The full HTTP snapshot adds nullable date linkedMealDate to ClientTaskHttpResponse. The user SDK marks the date optional and no request field, route or status changes. The existing snapshot review guidance still applies."
+          "sha256": "3808b5246dc743bb202a5595ec68c59d81d78bec43710c9dd91ac2b7e4e6ae84",
+          "reviewReason": "Compared the dietologist client endpoints and recommendation schemas in the host contract with the generated user SDK. The client profile, reply acknowledgement and task cancellation operations use the existing versioned API. Meal links and the recommendation filter are optional. The snapshot verification and compatibility review procedure still applies."
         }
       ],
-      "reason": "The full HTTP snapshot adds nullable date linkedMealDate to ClientTaskHttpResponse. The user SDK marks the date optional and no request field, route or status changes. The existing snapshot review guidance still applies.",
+      "reason": "Compared the dietologist client endpoints and recommendation schemas in the host contract with the generated user SDK. The client profile, reply acknowledgement and task cancellation operations use the existing versioned API. Meal links and the recommendation filter are optional. The snapshot verification and compatibility review procedure still applies.",
       "baseRef": "HEAD",
-      "gitHead": "43fcf2a6f54e8cbaee038c0cd122f5a23b8cdf02",
-      "reviewedAtUtc": "2026-12-31T18:15:26.2323051Z"
+      "gitHead": "72385333cfc0804f3b4f8f0cc64d25329da1e540",
+      "reviewedAtUtc": "2026-12-31T19:48:29.4021156Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

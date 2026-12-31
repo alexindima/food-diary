@@ -7,6 +7,7 @@ using FoodDiary.Modules.Dietologist.Application.Commands.DisconnectDietologist;
 using FoodDiary.Modules.Dietologist.Application.Models;
 using FoodDiary.Modules.Dashboard.Contracts.Queries.GetDietologistClientDashboard;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetClientGoals;
+using FoodDiary.Modules.Dietologist.Application.Queries.GetClientProfile;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetMyClients;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetRecommendationsForClient;
 using FoodDiary.Mediator;
@@ -37,6 +38,35 @@ public sealed class DietologistClientsControllerTests {
         Assert.Equal(client.UserId, response[0].UserId);
         GetMyClientsQuery query = Assert.IsType<GetMyClientsQuery>(sentRequest);
         Assert.Equal(userId, query.UserId);
+    }
+
+    [Fact]
+    public async Task GetClientProfile_ReturnsTheRequestedClientCalendarSignalsAndCounts() {
+        ClientSummaryModel client = CreateClient();
+        var userId = Guid.NewGuid();
+        var today = new DateOnly(2026, 12, 4);
+        var model = new ClientProfileModel(client, "Asia/Tokyo", today,
+            [new("status", client.UserId, client.FirstName, "DiaryInactivity", "High", "NoRecentDiaryEntries",
+                client.AcceptedAtUtc, SnoozedUntilUtc: null)], 12, 75);
+        IRequest<Result<ClientProfileModel>>? sentRequest = null;
+        DietologistClientsController controller = CreateController(
+            SubstituteSender.Create(Result.Success(model), request => sentRequest = request));
+
+        IActionResult result = await controller.GetClientProfile(client.UserId, userId);
+
+        OkObjectResult ok = Assert.IsType<OkObjectResult>(result);
+        ClientProfileHttpResponse response = Assert.IsType<ClientProfileHttpResponse>(ok.Value);
+        Assert.Equal(new GetClientProfileQuery(userId, client.UserId), Assert.IsType<GetClientProfileQuery>(sentRequest));
+        AttentionSignalHttpResponse signal = Assert.Single(response.Signals);
+        Assert.Multiple(
+            () => Assert.Equal(client.UserId, response.Client.UserId),
+            () => Assert.Equal(client.InvitationId, response.Client.InvitationId),
+            () => Assert.Equal(client.Permissions.ShareGoals, response.Client.Permissions.ShareGoals),
+            () => Assert.Equal("Asia/Tokyo", response.TimeZoneId),
+            () => Assert.Equal(today, response.CalendarToday),
+            () => Assert.Equal(client.UserId, signal.ClientUserId),
+            () => Assert.Equal(12, response.OpenTaskCount),
+            () => Assert.Equal(75, response.CompletedTaskCount));
     }
 
     [Fact]
@@ -103,7 +133,13 @@ public sealed class DietologistClientsControllerTests {
 
     [Fact]
     public async Task GetRecommendationsForClient_SendsQueryAndReturnsRecommendations() {
-        RecommendationModel recommendation = CreateRecommendation();
+        RecommendationModel recommendation = CreateRecommendation() with {
+            LastClientReplyText = "Question",
+            LastClientReplyAtUtc = DateTime.UtcNow,
+            HasUnreadReplies = true,
+            LinkedMealId = Guid.NewGuid(),
+            LinkedMealDate = new DateOnly(2026, 7, 26),
+        };
         IRequest<Result<IReadOnlyList<RecommendationModel>>>? sentRequest = null;
         ISender sender = SubstituteSender.Create(Result.Success<IReadOnlyList<RecommendationModel>>([recommendation]), request => sentRequest = request);
         DietologistClientsController controller = CreateController(sender);
@@ -114,8 +150,14 @@ public sealed class DietologistClientsControllerTests {
 
         OkObjectResult ok = Assert.IsType<OkObjectResult>(result);
         List<RecommendationHttpResponse> response = Assert.IsType<List<RecommendationHttpResponse>>(ok.Value);
-        Assert.Single(response);
-        Assert.Equal(recommendation.Id, response[0].Id);
+        RecommendationHttpResponse item = Assert.Single(response);
+        Assert.Multiple(
+            () => Assert.Equal(recommendation.Id, item.Id),
+            () => Assert.Equal(recommendation.LastClientReplyText, item.LastClientReplyText),
+            () => Assert.Equal(recommendation.LastClientReplyAtUtc, item.LastClientReplyAtUtc),
+            () => Assert.True(item.HasUnreadReplies),
+            () => Assert.Equal(recommendation.LinkedMealId, item.LinkedMealId),
+            () => Assert.Equal(recommendation.LinkedMealDate, item.LinkedMealDate));
         GetRecommendationsForClientQuery query = Assert.IsType<GetRecommendationsForClientQuery>(sentRequest);
         Assert.Equal(userId, query.UserId);
         Assert.Equal(clientUserId, query.ClientUserId);
@@ -131,9 +173,11 @@ public sealed class DietologistClientsControllerTests {
         var userId = Guid.NewGuid();
         var clientUserId = Guid.NewGuid();
 
-        await controller.GetRecommendationsForClient(clientUserId, userId, new GetRecommendationsHttpQuery(Page: 2, Limit: 10));
+        var recommendationId = Guid.NewGuid();
+        await controller.GetRecommendationsForClient(clientUserId, userId, new GetRecommendationsHttpQuery(Page: 2, Limit: 10), recommendationId);
 
         GetRecommendationsForClientQuery query = Assert.IsType<GetRecommendationsForClientQuery>(sentRequest);
+        Assert.Equal(recommendationId, query.RecommendationId);
         Assert.Equal(userId, query.UserId);
         Assert.Equal(clientUserId, query.ClientUserId);
         Assert.Equal(2, query.Page);
@@ -148,7 +192,7 @@ public sealed class DietologistClientsControllerTests {
         DietologistClientsController controller = CreateController(sender);
         var userId = Guid.NewGuid();
         var clientUserId = Guid.NewGuid();
-        var request = new CreateRecommendationHttpRequest("Eat more fiber");
+        var request = new CreateRecommendationHttpRequest("Eat more fiber", Guid.NewGuid());
 
         IActionResult result = await controller.CreateRecommendation(clientUserId, userId, request);
 
@@ -161,6 +205,7 @@ public sealed class DietologistClientsControllerTests {
         Assert.Equal(userId, command.UserId);
         Assert.Equal(clientUserId, command.ClientUserId);
         Assert.Equal("Eat more fiber", command.Text);
+        Assert.Equal(request.MealId, command.MealId);
     }
 
     private static DietologistClientsController CreateController(ISender sender) =>

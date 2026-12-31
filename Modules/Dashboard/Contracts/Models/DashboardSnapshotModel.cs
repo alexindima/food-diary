@@ -29,4 +29,5 @@ public sealed record DashboardSnapshotModel(
     TdeeInsightModel? TdeeInsight = null,
     CycleModel? CurrentCycle = null,
     bool CycleHidden = false,
-    DashboardHydrationHistoryModel? HydrationHistory = null);
+    DashboardHydrationHistoryModel? HydrationHistory = null,
+    IReadOnlyList<CompletedFastModel>? RecentCompletedFasts = null);

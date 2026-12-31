@@ -4,4 +4,5 @@ namespace FoodDiary.Modules.Dashboard.Contracts.Models;
 
 public sealed record DashboardMealsModel(
     IReadOnlyList<MealModel> Items,
-    int Total);
+    int Total,
+    string? Revision = null);

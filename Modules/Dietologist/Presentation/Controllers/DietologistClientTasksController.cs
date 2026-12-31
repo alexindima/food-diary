@@ -40,8 +40,13 @@ public sealed class DietologistClientTasksController(ISender mediator) : Authori
 
     [HttpPut("tasks/{taskId:guid}/cancel")]
     [ProducesResponseType<ClientTaskHttpResponse>(StatusCodes.Status200OK)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status403Forbidden)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
-    public Task<IActionResult> CancelTask(Guid taskId, [FromCurrentUser] Guid userId) =>
-        HandleOk(taskId.ToCancelClientTaskCommand(userId), static value => value.ToHttpResponse());
+    public Task<IActionResult> CancelTask(
+        Guid taskId,
+        [FromCurrentUser] Guid userId,
+        [FromBody] CancelClientTaskHttpRequest? request = null) =>
+        HandleOk(taskId.ToCancelClientTaskCommand(userId, request?.ExpectedStatusChangedAtUtc), static value => value.ToHttpResponse());
 }

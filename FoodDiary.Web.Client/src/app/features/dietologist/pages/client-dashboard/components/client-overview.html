@@ -1,0 +1,29 @@
+@if (client().signals?.[0]; as signal) {
+    <div class="insight"><fd-ui-icon name="info_outline" />{{ `ATTENTION.REASON.${signal.reason}` | translate }}</div>
+}
+<div class="overview" data-tour-id="client-dashboard-metrics" [class.minimal]="!hasNutrition()">
+    @if (hasNutrition()) {
+        <fd-client-dashboard-summary-card
+            class="summary"
+            [client]="client()"
+            [dateFrom]="dateFrom()"
+            [dateTo]="dateTo()"
+            [selectedDay]="selectedDay()"
+            [snapshot]="snapshot()"
+            [goals]="goals()"
+            [loading]="loading()"
+            (choosePeriod)="choosePeriod.emit()"
+            (daySelected)="daySelected.emit($event)"
+        />
+    }
+    <ng-content />
+</div>
+<fd-client-overview-extras
+    [permissions]="client().permissions"
+    [showPeriod]="!hasNutrition() && hasPeriodFilterPermission()"
+    [hasAnyPermission]="hasAnyPermission()"
+    [hydration]="hydration()"
+    [fasting]="fasting()"
+    [history]="snapshot()?.recentCompletedFasts ?? []"
+    (choosePeriod)="choosePeriod.emit()"
+/>

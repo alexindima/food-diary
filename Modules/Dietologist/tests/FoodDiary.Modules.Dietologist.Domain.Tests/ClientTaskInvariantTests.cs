@@ -72,6 +72,22 @@ public sealed class ClientTaskInvariantTests {
     }
 
     [Fact]
+    public void Cancel_PreservesCompletionUntilClientReopens() {
+        var task = ClientTask.Create(UserId.New(), UserId.New(), "Task", details: null, dueAtUtc: null);
+        task.Complete();
+        DateTime? completedAt = task.StatusChangedAtUtc;
+
+        Assert.Throws<InvalidOperationException>(task.Cancel);
+        Assert.Multiple(
+            () => Assert.Equal(ClientTaskStatus.Completed, task.Status),
+            () => Assert.Equal(completedAt, task.StatusChangedAtUtc));
+
+        task.Reopen();
+        task.Cancel();
+        Assert.Equal(ClientTaskStatus.Cancelled, task.Status);
+    }
+
+    [Fact]
     public void Cancel_BlocksLaterClientChanges() {
         var task = ClientTask.Create(
             UserId.New(),

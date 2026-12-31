@@ -1,6 +1,6 @@
 <div #timeline class="timeline fd-stack fd-gap-md" [attr.aria-busy]="loading()">
     @if (recommendation(); as item) {
-        <header class="fd-row fd-gap-xs">
+        <header class="fd-row fd-gap-xs" [hidden]="dietitian()">
             <span class="avatar fd-ui-body-sm" aria-hidden="true">{{
                 author().initials || ('RECOMMENDATIONS.DISCUSSION.DIETITIAN' | translate).slice(0, 1)
             }}</span>
@@ -13,7 +13,7 @@
             }}</time>
         </header>
         <h3 class="fd-ui-card-title" [hidden]="!introduction().heading">{{ introduction().heading }}</h3>
-        <p class="bubble fd-ui-body">{{ introduction().body }}</p>
+        <p class="bubble fd-ui-body" [class.own]="dietitian()" [class.message]="dietitian()">{{ introduction().body }}</p>
         <ng-content />
     } @else {
         <h3 class="fd-ui-body">{{ 'RECOMMENDATIONS.DISCUSSION.TITLE' | translate }}</h3>
@@ -80,7 +80,12 @@
                 [autosize]="true"
                 [maximumLength]="limit"
                 [label]="
-                    (client() ? 'RECOMMENDATIONS.DISCUSSION.MESSAGE_PLACEHOLDER' : 'RECOMMENDATIONS.DISCUSSION.MESSAGE_LABEL') | translate
+                    (dietitian()
+                        ? 'CLIENT_CARD.REPLY_CLIENT'
+                        : client()
+                          ? 'RECOMMENDATIONS.DISCUSSION.MESSAGE_PLACEHOLDER'
+                          : 'RECOMMENDATIONS.DISCUSSION.MESSAGE_LABEL'
+                    ) | translate
                 "
             />
             <fd-ui-button

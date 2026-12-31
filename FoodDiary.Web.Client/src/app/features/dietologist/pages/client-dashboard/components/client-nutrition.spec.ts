@@ -1,0 +1,179 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { TranslateService } from '@ngx-translate/core';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { nutritionMealFixture, nutritionSnapshotFixture } from '../../../../../../testing/nutrition-details.fixtures';
+import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
+import { DEFAULT_DIETOLOGIST_PERMISSIONS } from '../../../../../shared/models/dietologist.data';
+import { ViewportService } from '../../../../../shared/platform/viewport.service';
+import { createClient } from '../../clients/dietologist-clients-lib/dietologist-clients.test-data';
+import { nutritionDays, nutritionWeek } from '../client-dashboard-lib/client-nutrition-days';
+import { ClientDashboardMealsCardComponent } from './client-dashboard-meals-card';
+import { ClientDashboardSummaryCardComponent } from './client-dashboard-summary-card';
+
+const start = '2026-10-22';
+const end = '2026-10-28';
+const client = createClient({ permissions: DEFAULT_DIETOLOGIST_PERMISSIONS, timeZoneId: 'Asia/Tokyo' });
+const meal = nutritionMealFixture({
+    id: 'breakfast',
+    date: '2026-10-27T23:35:00Z',
+    items: [{ id: 'rice', mealId: 'breakfast', amount: 75, productId: 'p1', productName: 'Rice' }],
+});
+const snapshot = nutritionSnapshotFixture([meal], {
+    weeklyCalories: [
+        { date: '2026-10-21T15:00:00Z', calendarDate: start, calories: 0, hasMeals: true },
+        { date: '2026-10-23', calories: 0, hasMeals: false },
+        { date: end, calories: 200, hasMeals: true },
+    ],
+    weight: { latest: { weightKg: 74, date: end }, previous: null, desiredWeightKg: null },
+    waist: { latest: { circumferenceCm: 83, date: end }, previous: null, desiredWaistCm: null },
+});
+const mobile = signal(false);
+
+function button(root: HTMLElement, selector: string): HTMLButtonElement {
+    const element = root.querySelector(selector);
+    if (!(element instanceof HTMLButtonElement)) {
+        throw new Error(`Missing button ${selector}`);
+    }
+    return element;
+}
+
+beforeEach(() => {
+    mobile.set(false);
+    TestBed.configureTestingModule({
+        providers: [...provideTranslateTesting(), { provide: ViewportService, useValue: { isMobile: mobile } }],
+    });
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', {
+        DIETOLOGIST_NUTRITION: { RECORDED: '{{count}} of {{total}} recorded', GOAL: 'Goal {{value}}' },
+        GENERAL: { UNITS: { G: 'g', KG: 'kg', CM: 'cm' } },
+    });
+    translate.use('en');
+});
+
+describe('Client nutrition summary', () => {
+    it('keeps the last seven calendar dates together and reaches the earlier partial week across a DST boundary', () => {
+        const days = nutritionDays('2026-10-20', end, [], 'en');
+        const week = nutritionWeek(days, end);
+        expect(week.days[0]?.key).toBe(start);
+        expect(week.previous).toBe('2026-10-21');
+        expect(nutritionWeek(days, '2026-10-21').next).toBe(start);
+        const periodLength = 9;
+        expect(days).toHaveLength(periodLength);
+        expect(days.every(day => day.hasMeals === null)).toBe(true);
+    });
+
+    it('counts a zero-calorie meal, excludes empty days and opens the exact client date from a column', () => {
+        const fixture = TestBed.createComponent(ClientDashboardSummaryCardComponent);
+        const ref = fixture.componentRef;
+        const root = fixture.nativeElement as HTMLElement;
+        ref.setInput('client', client);
+        ref.setInput('dateFrom', start);
+        ref.setInput('dateTo', end);
+        ref.setInput('snapshot', snapshot);
+        ref.setInput('goals', { dailyCalorieTarget: 1800, proteinTarget: 110, fiberTarget: 28, desiredWeightKg: 70, desiredWaistCm: 80 });
+        const open = vi.fn();
+        ref.instance.daySelected.subscribe(open);
+        fixture.detectChanges();
+        expect(root.querySelector('.average')?.textContent).toContain('100');
+        expect(root.textContent).toContain('2 of 7 recorded');
+        expect(root.textContent).toContain('Goal 70 kg');
+        expect(root.textContent).toContain('Goal 80 cm');
+        expect(root.querySelector('.nutrients')?.textContent).toContain('28');
+        expect(root.querySelector('.nutrients')?.textContent).toContain('100');
+        expect(root.querySelector('.nutrients')?.textContent).not.toContain('110');
+        button(root, 'fd-ui-trend-chart button').click();
+        expect(open).toHaveBeenCalledWith(start);
+
+        ref.setInput(
+            'client',
+            createClient({ permissions: { ...client.permissions, shareMeals: false, shareGoals: false, shareWeight: false } }),
+        );
+        fixture.detectChanges();
+        button(root, 'fd-ui-trend-chart button').click();
+        expect(open).toHaveBeenCalledTimes(1);
+        expect(root.textContent).not.toContain('Goal 70 kg');
+        expect(root.querySelector('.nutrients')?.textContent).not.toContain('100');
+        expect(root.textContent).not.toContain('74 kg');
+        expect(root.textContent).toContain('83 cm');
+        ref.setInput('client', createClient());
+        fixture.detectChanges();
+        expect(root.querySelector('fd-ui-trend-chart')).toBeNull();
+        expect(root.textContent).not.toContain('83 cm');
+    });
+});
+
+describe('Client diary', () => {
+    it('opens the next logged day from the empty state and omits activity markers when statistics are private', () => {
+        const fixture = TestBed.createComponent(ClientDashboardMealsCardComponent);
+        const ref = fixture.componentRef;
+        const root = fixture.nativeElement as HTMLElement;
+        ref.setInput('client', client);
+        ref.setInput('dateFrom', start);
+        ref.setInput('dateTo', end);
+        ref.setInput('selectedDay', '2026-10-23');
+        ref.setInput('periodSnapshot', snapshot);
+        ref.setInput('loading', true);
+        fixture.detectChanges();
+        expect(root.querySelector('fd-page-skeleton')).toBeInstanceOf(HTMLElement);
+        expect(root.querySelector('.empty')).toBeNull();
+        ref.setInput('loading', false);
+        ref.setInput('snapshot', nutritionSnapshotFixture());
+        fixture.detectChanges();
+        const selected = vi.fn();
+        ref.instance.daySelected.subscribe(selected);
+        button(root, '.empty fd-ui-button:not([hidden]) button').click();
+        expect(selected).toHaveBeenCalledExactlyOnceWith(end);
+        expect(root.querySelectorAll('.dot--recorded')).toHaveLength(2);
+        ref.setInput('client', createClient());
+        fixture.detectChanges();
+        expect(root.querySelector('.dot:not([hidden])')).toBeNull();
+        expect(root.querySelector('.empty fd-ui-button:not([hidden])')).toBeNull();
+    });
+
+    it('opens inline only on selection and routes the action to that exact meal or its discussion', () => {
+        mobile.set(true);
+        const fixture = TestBed.createComponent(ClientDashboardMealsCardComponent);
+        const ref = fixture.componentRef;
+        const root = fixture.nativeElement as HTMLElement;
+        ref.setInput('client', client);
+        ref.setInput('dateFrom', start);
+        ref.setInput('dateTo', end);
+        ref.setInput('selectedDay', end);
+        ref.setInput('periodSnapshot', snapshot);
+        ref.setInput('snapshot', snapshot);
+        const recommend = vi.fn();
+        const back = vi.fn();
+        ref.instance.mealSelected.subscribe(id => {
+            ref.setInput('selectedMealId', id);
+        });
+        ref.instance.recommend.subscribe(recommend);
+        ref.instance.returnRequested.subscribe(back);
+        fixture.detectChanges();
+
+        expect(root.querySelector('fd-client-diary-meal-detail')).toBeNull();
+        const row = button(root, 'article button.meal');
+        expect(row.textContent).toContain('08:35');
+        row.click();
+        fixture.detectChanges();
+        expect(root.querySelector('article .ingredient')?.textContent).toContain('75 g');
+        button(root, 'article fd-client-diary-meal-detail button').click();
+        expect(recommend).toHaveBeenCalledWith('breakfast');
+        ref.setInput('returnLabel', 'Return to discussion');
+        fixture.detectChanges();
+        button(root, 'article fd-client-diary-meal-detail button').click();
+        expect(back).toHaveBeenCalledOnce();
+        expect(recommend).toHaveBeenCalledOnce();
+        row.click();
+        fixture.detectChanges();
+        expect(root.querySelector('fd-client-diary-meal-detail')).toBeNull();
+
+        ref.setInput('client', createClient({ permissions: { ...client.permissions, shareProfile: false } }));
+        fixture.detectChanges();
+        expect(row.textContent).not.toContain('08:35');
+        ref.setInput('client', createClient({ permissions: { ...client.permissions, shareMeals: false } }));
+        fixture.detectChanges();
+        expect(root.textContent).not.toContain('Rice');
+    });
+});

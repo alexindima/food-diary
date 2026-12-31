@@ -97,6 +97,9 @@ public sealed class ClientTask : Entity<ClientTaskId> {
         if (Status == ClientTaskStatus.Cancelled) {
             return;
         }
+        if (Status != ClientTaskStatus.Open) {
+            throw new InvalidOperationException("Only an open task can be cancelled.");
+        }
 
         ChangeStatus(ClientTaskStatus.Cancelled);
     }

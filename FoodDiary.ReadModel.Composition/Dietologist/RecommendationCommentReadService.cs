@@ -10,14 +10,14 @@ namespace FoodDiary.ReadModel.Composition.Dietologist;
 
 internal sealed class RecommendationCommentReadService(ICompositionReadContext context) : IRecommendationCommentReadModelRepository {
     public Task<RecommendationCommentId?> GetVisibleReplyAsync(
-        RecommendationId recommendationId, UserId dietologistId, RecommendationCommentId lastCommentId,
+        RecommendationId recommendationId, UserId replyAuthorId, RecommendationCommentId lastCommentId,
         CancellationToken cancellationToken) {
-        // Match the visible page head and resolve the provider reply in the same snapshot.
+        // Match the visible page head and resolve the other participant’s reply in the same snapshot.
         IQueryable<RecommendationComment> comments = context.RecommendationComments.AsNoTracking()
             .Where(c => c.RecommendationId == recommendationId);
         return comments.OrderByDescending(c => c.CreatedOnUtc).ThenByDescending(c => c.Id)
             .Take(1).Where(c => c.Id == lastCommentId)
-            .Select(c => comments.Where(reply => reply.AuthorUserId == dietologistId)
+            .Select(c => comments.Where(reply => reply.AuthorUserId == replyAuthorId)
                 .OrderByDescending(reply => reply.CreatedOnUtc).ThenByDescending(reply => reply.Id)
                 .Select(reply => (RecommendationCommentId?)reply.Id).FirstOrDefault())
             .SingleOrDefaultAsync(cancellationToken);

@@ -18,7 +18,7 @@ import {
 import { DietologistSdk } from '../../../shared/api/sdk/generated/api/dietologist.service';
 import { clientTaskFromSdk, recommendationFromSdk } from '../../../shared/api/sdk/recommendation-sdk.mapper';
 import { createSdkConnection } from '../../../shared/api/sdk/sdk-connection';
-import { sdkOptional } from '../../../shared/api/sdk/sdk-response';
+import { requireSdkFields, sdkOptional } from '../../../shared/api/sdk/sdk-response';
 import { formatDateInputValue } from '../../../shared/lib/local-date.utils';
 import type {
     AttentionSignal,
@@ -40,6 +40,7 @@ import type {
 import type { ClientTaskId, DietologistInvitationId, RecommendationTemplateId, UserId } from '../../../shared/models/semantics/entity-id';
 import type { DietologistDashboardSnapshot } from '../lib/dietologist-dashboard.data';
 
+export const CLIENT_SECTION_PAGE_SIZE = 12;
 const DEFAULT_CLIENT_DASHBOARD_PAGE_SIZE = 5;
 const DEFAULT_CLIENT_DASHBOARD_TREND_DAYS = 14;
 
@@ -69,6 +70,22 @@ export class DietologistService {
         return this.sdk.client
             .getDietologistInvitationsByInvitationIdCurrentUser({ version: this.sdk.version, invitationId })
             .pipe(map(invitationFromSdk));
+    }
+
+    public getClientProfile(clientUserId: UserId): Observable<ClientSummary> {
+        return this.sdk.client.getDietologistClientsByClientUserId({ version: this.sdk.version, clientUserId }).pipe(
+            map(profile => {
+                const data = requireSdkFields(profile, ['client', 'calendarToday', 'signals', 'openTaskCount', 'completedTaskCount']);
+                return {
+                    ...clientSummaryFromSdk(data.client),
+                    timeZoneId: data.timeZoneId,
+                    calendarToday: data.calendarToday,
+                    signals: data.signals.map(attentionSignalFromSdk),
+                    openTaskCount: data.openTaskCount,
+                    completedTaskCount: data.completedTaskCount,
+                };
+            }),
+        );
     }
 
     public getMyClients(): Observable<ClientSummary[]> {
@@ -129,12 +146,16 @@ export class DietologistService {
             .pipe(map(clientGoalsFromSdk));
     }
 
-    public getRecommendationsForClient(clientUserId: UserId): Observable<DietologistRecommendation[]> {
-        return loadPagedCollection((page, limit) =>
-            this.sdk.client
-                .getDietologistClientsByClientUserIdRecommendations({ version: this.sdk.version, clientUserId, page, limit })
-                .pipe(map(values => values.map(recommendationFromSdk))),
-        );
+    public getRecommendationsForClient(clientUserId: UserId, page = 1, recommendationId?: string): Observable<DietologistRecommendation[]> {
+        return this.sdk.client
+            .getDietologistClientsByClientUserIdRecommendations({
+                version: this.sdk.version,
+                clientUserId,
+                page,
+                limit: CLIENT_SECTION_PAGE_SIZE,
+                recommendationId,
+            })
+            .pipe(map(values => values.map(recommendationFromSdk)));
     }
 
     public disconnectClient(clientUserId: UserId, expectedInvitationId: DietologistInvitationId): Observable<void> {
@@ -152,12 +173,10 @@ export class DietologistService {
         ).pipe(map(recommendationFromSdk));
     }
 
-    public getTasksForClient(clientUserId: UserId): Observable<ClientTask[]> {
-        return loadPagedCollection((page, limit) =>
-            this.sdk.client
-                .getDietologistClientsByClientUserIdTasks({ version: this.sdk.version, clientUserId, page, limit })
-                .pipe(map(values => values.map(clientTaskFromSdk))),
-        );
+    public getTasksForClient(clientUserId: UserId, page = 1): Observable<ClientTask[]> {
+        return this.sdk.client
+            .getDietologistClientsByClientUserIdTasks({ version: this.sdk.version, clientUserId, page, limit: CLIENT_SECTION_PAGE_SIZE })
+            .pipe(map(values => values.map(clientTaskFromSdk)));
     }
 
     public createTask(clientUserId: UserId, request: CreateClientTaskRequest): Observable<ClientTask> {
@@ -171,8 +190,14 @@ export class DietologistService {
         ).pipe(map(clientTaskFromSdk));
     }
 
-    public cancelTask(taskId: ClientTaskId): Observable<ClientTask> {
-        return this.sdk.client.putDietologistClientsTasksByTaskIdCancel({ version: this.sdk.version, taskId }).pipe(map(clientTaskFromSdk));
+    public cancelTask(taskId: ClientTaskId, expectedStatusChangedAtUtc: string | null = null): Observable<ClientTask> {
+        return this.sdk.client
+            .putDietologistClientsTasksByTaskIdCancel({
+                version: this.sdk.version,
+                taskId,
+                cancelClientTaskHttpRequest: { expectedStatusChangedAtUtc },
+            })
+            .pipe(map(clientTaskFromSdk));
     }
 
     public searchRecommendationTemplates(search = '', includeArchived = false): Observable<RecommendationTemplate[]> {

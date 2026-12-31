@@ -3,6 +3,7 @@ using FoodDiary.Modules.Exercises.Contracts.Queries.ReadExerciseCalories;
 using FoodDiary.Modules.Exercises.Contracts.Queries.ReadExerciseCalorieTotals;
 using FoodDiary.Modules.Exercises.Contracts.Models;
 using FoodDiary.Modules.Fasting.Contracts.Queries.ReadCurrentFasting;
+using FoodDiary.Modules.Fasting.Contracts.Queries.ReadRecentCompletedFasts;
 using FoodDiary.Application.Contracts.Common.Validation;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Results;
@@ -186,6 +187,11 @@ internal sealed class DashboardSectionDataLoader(
         context.Sections.IncludeFasting
             ? sender.Send(new ReadCurrentFastingQuery(context.UserId), cancellationToken)
             : Task.FromResult<FastingSessionModel?>(null);
+
+    public Task<IReadOnlyList<CompletedFastModel>> LoadRecentCompletedFastsAsync(
+        DashboardBuildContext context,
+        CancellationToken cancellationToken) =>
+        sender.Send(new ReadRecentCompletedFastsQuery(context.UserId, context.DayStart, context.DayEnd), cancellationToken);
 
     public async Task<ExerciseCalorieTotals> LoadCaloriesBurnedAsync(
         DashboardBuildContext context,

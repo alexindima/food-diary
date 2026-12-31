@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Routing.Patterns;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Npgsql;
 
 namespace FoodDiary.Web.Api.Tests.Extensions;
 
@@ -46,6 +47,22 @@ public sealed class ApiExceptionHandlerTests {
         Assert.Equal("The resource was modified by another request. Please retry.", response.Message);
         Assert.Equal("trace-id", response.TraceId);
         AssertPrivacySafeLog(context, logger, LogLevel.Warning);
+    }
+
+    [Fact]
+    public async Task TryHandleAsync_WhenALinkedMealWasDeletedBeforeCommit_ReturnsConflict() {
+        DefaultHttpContext context = CreateHttpContext();
+        var handler = new ApiExceptionHandler(NullLogger<ApiExceptionHandler>.Instance);
+        var violation = new PostgresException("Missing meal", "ERROR", "ERROR", PostgresErrorCodes.ForeignKeyViolation,
+            constraintName: "FK_Recommendations_Meals_LinkedMealId");
+
+        bool handled = await handler.TryHandleAsync(context, new DbUpdateException("Conflict", violation), CancellationToken.None);
+
+        ApiErrorHttpResponse response = await ReadResponseAsync(context);
+        Assert.Multiple(
+            () => Assert.True(handled),
+            () => Assert.Equal(StatusCodes.Status409Conflict, context.Response.StatusCode),
+            () => Assert.Equal("Concurrency.Conflict", response.Error));
     }
 
     [Fact]

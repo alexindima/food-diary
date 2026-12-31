@@ -39,6 +39,7 @@ const COMMENT_MAX_LENGTH = 2000;
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         '[class.client]': 'client()',
+        '[class.dietitian]': 'dietitian()',
         '(document:visibilitychange)': 'onVisibilityChange()',
     },
 })
@@ -52,6 +53,7 @@ export class RecommendationThreadComponent {
     public readonly recommendationId = input<string>();
     public readonly recommendation = input<DietologistRecommendation>();
     public readonly titleText = input<string>();
+    public readonly dietitian = input(false);
     public readonly canComment = input(true);
     public readonly opened = output<{ recommendationId: RecommendationId; lastCommentId: RecommendationCommentId | null }>();
     public readonly replied = output<RecommendationComment>();
@@ -59,7 +61,11 @@ export class RecommendationThreadComponent {
     protected readonly locale = injectCurrentLanguage();
     protected readonly client = computed(() => this.recommendation() !== undefined);
     private readonly id = computed(() => this.recommendation()?.id ?? entityId<'recommendation'>(this.recommendationId() ?? ''));
-    protected readonly messages = new RecommendationMessages(this.id, this.client, this.replies);
+    protected readonly messages = new RecommendationMessages(
+        this.id,
+        computed(() => this.client() || this.dietitian()),
+        this.replies,
+    );
     protected readonly comments = this.messages.comments;
     protected readonly loading = this.messages.loading;
     protected readonly loadFailed = this.messages.failed;
@@ -110,11 +116,13 @@ export class RecommendationThreadComponent {
             const dayStart = item !== undefined && previousDay !== localDay ? comment.createdAtUtc : null;
             previousDay = localDay;
             const name = [comment.authorFirstName, comment.authorLastName].filter(Boolean).join(' ').trim();
-            const fallback = item !== undefined ? this.author().name : comment.authorEmail;
+            const fallback = item !== undefined ? (this.dietitian() ? null : this.author().name) : comment.authorEmail;
             return {
                 ...comment,
                 dayStart,
-                own: item !== undefined && comment.authorUserId !== item.dietologistUserId,
+                own:
+                    item !== undefined &&
+                    (this.dietitian() ? comment.authorUserId === item.dietologistUserId : comment.authorUserId !== item.dietologistUserId),
                 name: name.length > 0 ? name : fallback,
             };
         });

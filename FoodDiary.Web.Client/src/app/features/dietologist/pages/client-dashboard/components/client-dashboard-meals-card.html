@@ -1,38 +1,68 @@
-@if (meals().length > 0) {
-    <fd-ui-card>
-        <div class="client-dashboard__section fd-stack fd-gap-card-item">
-            <div class="client-dashboard__section-head fd-row fd-wrap fd-justify-between fd-gap-card-section">
-                <h2 class="fd-ui-card-title">{{ 'DIETOLOGIST.CLIENT_DASHBOARD.SECTIONS.MEALS_TITLE' | translate }}</h2>
-                <span class="fd-ui-caption"> {{ countLabelKey() | translate: { count: total() } }} </span>
-            </div>
-            <div class="client-dashboard__list fd-stack fd-gap-card-item">
-                @for (meal of meals(); track meal.id) {
-                    <article class="client-dashboard__row">
-                        <div class="fd-row fd-justify-between fd-gap-card-item">
-                            <div class="fd-stack fd-gap-card-tight">
-                                <strong class="client-dashboard__row-title">{{ meal.title }}</strong>
-                                <span class="fd-ui-caption">{{ meal.date | userDateTime: 'short' : locale() }}</span>
-                            </div>
-                            <strong class="client-dashboard__row-value">{{ meal.calories }}</strong>
-                        </div>
-                        <p class="client-dashboard__row-text fd-ui-body-sm">{{ meal.itemSummary }}</p>
-                        <span class="fd-ui-caption">{{ meal.macros }}</span>
-                    </article>
-                }
-                @if (meals().length < total()) {
-                    <fd-ui-form-error [error]="loadError() ? ('DIETOLOGIST.CLIENT_DASHBOARD.MEALS.LOAD_MORE_ERROR' | translate) : null" />
-                    <fd-ui-button type="button" variant="secondary" fill="outline" [loading]="loading()" (click)="loadMore.emit()">
-                        {{ 'DIETOLOGIST.CLIENT_DASHBOARD.MEALS.LOAD_MORE' | translate }}
-                    </fd-ui-button>
-                }
-            </div>
-        </div>
-    </fd-ui-card>
-} @else if (showEmptyState()) {
-    <fd-ui-card>
-        <div class="client-dashboard__section fd-stack fd-gap-card-item">
-            <h2 class="fd-ui-card-title">{{ 'DIETOLOGIST.CLIENT_DASHBOARD.SECTIONS.MEALS_TITLE' | translate }}</h2>
-            <p class="client-dashboard__placeholder fd-ui-body-sm">{{ 'DIETOLOGIST.CLIENT_DASHBOARD.MEALS.EMPTY' | translate }}</p>
-        </div>
-    </fd-ui-card>
+@if (shared()) {
+    <fd-client-diary-days
+        [dateFrom]="dateFrom()"
+        [dateTo]="dateTo()"
+        [days]="days()"
+        [selectedDay]="selectedDay()"
+        (daySelected)="daySelected.emit($event)"
+        (choosePeriod)="choosePeriod.emit()"
+    />
+    <div [attr.aria-busy]="loading()">
+        @if (loading() && !snapshot()) {
+            <fd-ui-card>
+                <fd-page-skeleton>
+                    <div class="fd-stack fd-gap-card-item">
+                        <fd-skeleton width="40%" />
+                        <fd-skeleton height="4rem" variant="rect" />
+                        <fd-skeleton height="4rem" variant="rect" />
+                        <fd-skeleton height="4rem" variant="rect" />
+                    </div>
+                </fd-page-skeleton>
+            </fd-ui-card>
+        } @else if (meals().length) {
+            <fd-client-diary-meal-list
+                [meals]="meals()"
+                [dayLabel]="dayLabel()"
+                [calories]="calories()"
+                [target]="target()"
+                [count]="countKey() | translate: { count: count() }"
+                [selectedMealId]="selectedMealId()"
+                [returnLabel]="returnLabel()"
+                [canRecommend]="canRecommend()"
+                [hasMore]="hasMore()"
+                [loadingMore]="loadingMore()"
+                [moreError]="moreError()"
+                (loadMore)="loadMore.emit()"
+                (mealSelected)="mealSelected.emit($event)"
+                (recommend)="recommend.emit($event)"
+                (returnRequested)="returnRequested.emit()"
+            />
+        } @else {
+            <fd-ui-card>
+                <div class="empty fd-stack fd-align-center fd-gap-card-item">
+                    <fd-ui-icon name="menu_book" size="lg" />
+                    <h2 class="fd-ui-card-title">
+                        {{
+                            (!snapshot() || selectedMealId() ? 'CLIENT_TASKS.UNAVAILABLE' : 'DIETOLOGIST_NUTRITION.EMPTY_DAY')
+                                | translate: { date: dayLabel() }
+                        }}
+                    </h2>
+                    <span class="fd-ui-caption" [hidden]="!snapshot() || selectedMealId() || !client().permissions.shareStatistics">
+                        {{ 'DIETOLOGIST_NUTRITION.SKIP_EMPTY' | translate }}
+                    </span>
+                    @if (nearest(); as day) {
+                        <fd-ui-button fill="text" [hidden]="!snapshot()" (click)="daySelected.emit(day.key)">
+                            {{
+                                (day.key > selectedDay() ? 'DIETOLOGIST_NUTRITION.NEXT_ENTRY' : 'DIETOLOGIST_NUTRITION.PREVIOUS_ENTRY')
+                                    | translate
+                            }}
+                        </fd-ui-button>
+                    }
+                    <fd-ui-button icon="arrow_back" fill="outline" [hidden]="!returnLabel()" (click)="returnRequested.emit()">{{
+                        returnLabel()
+                    }}</fd-ui-button>
+                </div>
+            </fd-ui-card>
+        }
+    </div>
 }

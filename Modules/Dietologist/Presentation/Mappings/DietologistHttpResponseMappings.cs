@@ -85,6 +85,13 @@ public static class DietologistHttpResponseMappings {
                     model.Permissions.ToHttpResponse(), model.AcceptedAtUtc);
     }
 
+    extension(ClientProfileModel model) {
+        public ClientProfileHttpResponse ToHttpResponse() =>
+            new(model.Client.ToHttpResponse(), model.TimeZoneId, model.CalendarToday,
+                [.. model.Signals.Select(signal => signal.ToHttpResponse())],
+                model.OpenTaskCount, model.CompletedTaskCount);
+    }
+
     extension(ClientSummaryModel model) {
         public ClientSummaryHttpResponse ToHttpResponse() =>
                 new(model.UserId, model.Email, model.FirstName, model.LastName,
@@ -110,7 +117,9 @@ public static class DietologistHttpResponseMappings {
                     model.DietologistLastName, model.Text, model.IsRead,
                     model.CreatedAtUtc, model.ReadAtUtc, model.CanComment, model.HasUnreadReplies,
                     model.CommentCount, model.LastCommentText, model.LastCommentAtUtc,
-                    model.LastCommentAuthorUserId, model.LastCommentId);
+                    model.LastCommentAuthorUserId, model.LastCommentId,
+                    model.LastClientReplyText, model.LastClientReplyAtUtc,
+                    model.LinkedMealId, model.LinkedMealDate);
     }
 
     extension(RecommendationCommentModel model) {

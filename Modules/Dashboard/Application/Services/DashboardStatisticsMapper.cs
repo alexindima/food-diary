@@ -43,7 +43,9 @@ internal static class DashboardStatisticsMapper {
                     goals.ProteinTarget,
                     goals.FatTarget,
                     goals.CarbTarget,
-                    goals.FiberTarget);
+                    goals.FiberTarget,
+                    response.MealCount > 0 || response.TrackedDayCount > 0,
+                    day);
             })
             .ToList();
     }

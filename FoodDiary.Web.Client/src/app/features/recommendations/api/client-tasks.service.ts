@@ -43,10 +43,10 @@ export class ClientTasksService {
     public changeStatus(
         taskId: ClientTaskId,
         status: Extract<ClientTaskStatus, 'Open' | 'Completed'>,
-        link?: { mealId?: MealId; expectedStatusChangedAtUtc: UtcInstant | null },
+        change: { mealId?: MealId; expectedStatusChangedAtUtc: UtcInstant | null },
     ): Observable<ClientTask> {
         return this.sdk.client
-            .putClientTasksByTaskIdStatus({ version: this.sdk.version, taskId, changeClientTaskStatusHttpRequest: { status, ...link } })
+            .putClientTasksByTaskIdStatus({ version: this.sdk.version, taskId, changeClientTaskStatusHttpRequest: { status, ...change } })
             .pipe(map(clientTaskFromSdk));
     }
 }

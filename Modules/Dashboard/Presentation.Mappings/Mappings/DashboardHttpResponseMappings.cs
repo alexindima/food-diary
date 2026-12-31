@@ -43,7 +43,8 @@ public static class DashboardHttpResponseMappings {
                 model.HydrationHistory is null ? null : new DashboardHydrationHistoryHttpResponse(
                     model.HydrationHistory.Entries.Select(static entry => new HydrationEntryHttpResponse(
                         entry.Id, entry.TimestampUtc, entry.AmountMl)).ToList(),
-                    model.HydrationHistory.HasMore)
+                    model.HydrationHistory.HasMore),
+                model.RecentCompletedFasts?.Select(static fast => new CompletedFastHttpResponse(fast.StartedAtUtc, fast.EndedAtUtc)).ToList()
             );
         }
     }
@@ -68,7 +69,8 @@ public static class DashboardHttpResponseMappings {
         private DailyCaloriesHttpResponse ToHttpResponse() {
             return new DailyCaloriesHttpResponse(
                 model.Date, model.Calories, model.Proteins, model.Fats, model.Carbs, model.Fiber,
-                model.CalorieGoal, model.ProteinGoal, model.FatGoal, model.CarbGoal, model.FiberGoal);
+                model.CalorieGoal, model.ProteinGoal, model.FatGoal, model.CarbGoal, model.FiberGoal,
+                model.HasMeals, model.CalendarDate);
         }
     }
 
@@ -96,7 +98,8 @@ public static class DashboardHttpResponseMappings {
         private DashboardMealsHttpResponse ToHttpResponse() {
             return new DashboardMealsHttpResponse(
                 model.Items.Select(static item => item.ToHttpResponse()).ToList(),
-                model.Total
+                model.Total,
+                model.Revision
             );
         }
     }

@@ -29,10 +29,19 @@
                 @if (fastingView.checkInSummary; as checkInSummary) {
                     <p class="client-dashboard__row-text fd-ui-body-sm">{{ checkInSummary }}</p>
                 }
-            } @else {
+            } @else if (!history().length) {
                 <p class="client-dashboard__placeholder fd-ui-body-sm">
                     {{ 'DIETOLOGIST.CLIENT_DASHBOARD.FASTING.EMPTY' | translate }}
                 </p>
+            }
+            @if (history().length) {
+                <strong>{{ 'CLIENT_CARD.FAST_HISTORY' | translate }}</strong>
+                @for (fast of history(); track $index) {
+                    <div class="fd-ui-body-sm">
+                        {{ fast.startedAtUtc | userDateTime: 'd MMM, HH:mm' : locale() }} –
+                        {{ fast.endedAtUtc | userDateTime: 'd MMM, HH:mm' : locale() }}
+                    </div>
+                }
             }
         </div>
     </fd-ui-card>

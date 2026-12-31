@@ -243,11 +243,23 @@ describe('Recommendation task routes', () => {
         action?.click();
         view(harness);
         const complete = http.expectOne(r => r.method === 'PUT' && r.url === `${TASKS_URL}/${FIRST_TASK_ID}/status`);
-        expect(complete.request.body).toEqual({ status: 'Completed' });
-        complete.flush({ ...firstTask, status: 'Completed', isOverdue: false });
+        expect(complete.request.body).toEqual({ status: 'Completed', expectedStatusChangedAtUtc: null });
+        const stamp = '2026-05-01T11:00:00.123456Z';
+        complete.flush({ ...firstTask, status: 'Completed', statusChangedAtUtc: stamp, isOverdue: false });
         await waitForAsyncTasksAsync();
         expect(view(harness).textContent).toContain('RECOMMENDATIONS.PLAN.REOPEN');
         http.expectOne(r => r.url === TASKS_URL && r.params.get('openOnly') === 'true').flush([]);
+        await waitForAsyncTasksAsync();
+        const reopen = view(harness).querySelector('.hero .actions button');
+        assert.instanceOf(reopen, HTMLButtonElement);
+        reopen.click();
+        view(harness);
+        const undo = http.expectOne(r => r.method === 'PUT' && r.url === `${TASKS_URL}/${FIRST_TASK_ID}/status`);
+        expect(undo.request.body).toEqual({ status: 'Open', expectedStatusChangedAtUtc: stamp });
+        undo.flush({ ...firstTask, statusChangedAtUtc: '2026-05-01T11:02:00Z' });
+        await waitForAsyncTasksAsync();
+        expect(view(harness).textContent).toContain('RECOMMENDATIONS.PLAN.DONE');
+        http.expectOne(r => r.url === TASKS_URL && r.params.get('openOnly') === 'true').flush([firstTask]);
     });
     it('shows archived items without active task controls or a week request', async () => {
         const harness = await renderRecommendationsAsync(`${RECOMMENDATIONS_PATH}?archive=1`);

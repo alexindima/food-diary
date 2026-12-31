@@ -307,6 +307,7 @@
             "GET /api/v{version}/dietologist/clients/attention": "getDietologistClientsAttention",
             "PUT /api/v{version}/dietologist/clients/attention/{signalId}/state": "putDietologistClientsAttentionBySignalIdState",
             "GET /api/v{version}/dietologist/clients": "getDietologistClients",
+            "GET /api/v{version}/dietologist/clients/{clientUserId}": "getDietologistClientsByClientUserId",
             "DELETE /api/v{version}/dietologist/clients/{clientUserId}": "deleteDietologistClientsByClientUserId",
             "GET /api/v{version}/dietologist/clients/{clientUserId}/dashboard": "getDietologistClientsByClientUserIdDashboard",
             "GET /api/v{version}/dietologist/clients/{clientUserId}/goals": "getDietologistClientsByClientUserIdGoals",

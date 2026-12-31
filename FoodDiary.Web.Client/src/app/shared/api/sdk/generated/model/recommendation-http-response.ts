@@ -18,10 +18,14 @@ export interface RecommendationHttpResponse {
     hasUnreadReplies?: boolean;
     id?: string;
     isRead?: boolean;
+    lastClientReplyAtUtc?: string | null;
+    lastClientReplyText?: string | null;
     lastCommentAtUtc?: string | null;
     lastCommentAuthorUserId?: string | null;
     lastCommentId?: string | null;
     lastCommentText?: string | null;
+    linkedMealDate?: string | null;
+    linkedMealId?: string | null;
     readAtUtc?: string | null;
     text?: string;
 }

@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.Meals.Contracts.Common;
@@ -49,13 +50,39 @@ internal sealed class DashboardMealsReadService(ICompositionReadContext context,
         ILookup<MealId, DashboardMealItemReadModel> itemsByMealId = await _mealItemsLoader.LoadAsync(userId, mealIds, cancellationToken);
         ILookup<MealId, DashboardMealAiSessionReadModel> aiSessionsByMealId = await _aiSessionsLoader.LoadAsync(mealIds, cancellationToken);
 
+        // The client diary reads one calendar day at a time. A deletion and an insertion
+        // can leave the count unchanged while moving the page boundary.
+        string? revision = totalItems > pageSize && normalizedTo - normalizedFrom <= TimeSpan.FromHours(26)
+            ? await DayRevisionAsync(userId, normalizedFrom, normalizedTo, totalItems, cancellationToken)
+            : null;
         int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
         return Result.Success(new DashboardMealsReadModel(
             [.. meals.Select(meal => ToReadModel(meal, itemsByMealId, aiSessionsByMealId))],
             pageNumber,
             pageSize,
             totalPages,
-            totalItems));
+            totalItems,
+            revision));
+    }
+
+    private async Task<string?> DayRevisionAsync(UserId userId, DateTime from, DateTime to, int count, CancellationToken cancellationToken) {
+        if (count > PaginationPolicy.MaxCollectionSize) {
+            return null;
+        }
+
+        var entries = await context.Meals.AsNoTracking()
+            .Where(meal => meal.UserId == userId && meal.Date >= from && meal.Date <= to)
+            .OrderBy(meal => meal.Id)
+            .Select(meal => new { meal.Id, meal.Date, meal.ModifiedOnUtc })
+            .Take(PaginationPolicy.MaxCollectionSize)
+            .ToListAsync(cancellationToken);
+        using var revision = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var entry in entries) {
+            revision.AppendData(entry.Id.Value.ToByteArray());
+            revision.AppendData(BitConverter.GetBytes(entry.Date.Ticks));
+            revision.AppendData(BitConverter.GetBytes(entry.ModifiedOnUtc?.Ticks ?? 0));
+        }
+        return Convert.ToHexString(revision.GetHashAndReset());
     }
 
     private IQueryable<DashboardMealProjection> CreateFilteredMealsQuery(UserId userId, DateTime normalizedFrom, DateTime normalizedTo) {

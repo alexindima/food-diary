@@ -43,10 +43,11 @@ public sealed class ApiExceptionHandler(
                 }
             // The diary insert guard rechecks account state under a row lock, including for a first write.
             case DbUpdateException { InnerException: DbException { SqlState: "FD001" } }:
-            // An image was deleted after validation, or the draft started using it after the usage check.
+            // A concurrent deletion invalidated a validated meal or image reference.
             case DbUpdateException {
                 InnerException: PostgresException {
-                    SqlState: PostgresErrorCodes.ForeignKeyViolation, ConstraintName: "FK_RecipePublicationImages_ActiveAsset",
+                    SqlState: PostgresErrorCodes.ForeignKeyViolation,
+                    ConstraintName: "FK_RecipePublicationImages_ActiveAsset" or "FK_Recommendations_Meals_LinkedMealId",
                 },
             }:
             case DbUpdateConcurrencyException:

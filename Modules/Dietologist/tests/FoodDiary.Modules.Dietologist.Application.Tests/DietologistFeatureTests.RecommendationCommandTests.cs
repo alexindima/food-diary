@@ -192,8 +192,86 @@ public partial class DietologistFeatureTests {
     }
 
     [Fact]
+    public async Task CreateRecommendation_LinksOnlyAnOwnedMealAfterCheckingTheSharingPermissionAsync() {
+        var provider = UserId.New();
+        var client = UserId.New();
+        var users = new InMemoryUserRepository();
+        users.Seed(CreateUser(provider));
+        var invitations = new InMemoryInvitationRepository();
+        DietologistInvitation invitation = CreateAcceptedInvitation(client, provider, new DietologistPermissions(ShareMeals: false));
+        invitations.Seed(invitation);
+        var recommendations = new InMemoryRecommendationRepository();
+        IRecommendationReadModelRepository reader = Substitute.For<IRecommendationReadModelRepository>();
+        CreateRecommendationCommandHandler handler = CreateRecommendationHandler(invitations, recommendations, users, reader);
+        var mealId = Guid.NewGuid();
+        var command = new CreateRecommendationCommand(provider.Value, client.Value, "Lunch", mealId);
+
+        ResultAssert.Failure(await handler.Handle(command, CancellationToken.None), "Dietologist.PermissionDenied");
+        await reader.DidNotReceiveWithAnyArgs().GetMealDateAsync(default, default, default);
+        invitation.UpdatePermissions(DietologistPermissions.AllEnabled);
+        ResultAssert.Failure(await handler.Handle(command, CancellationToken.None), "Validation.Invalid");
+        Assert.Empty(recommendations.Added);
+
+        var date = new DateOnly(2026, 12, 12);
+        reader.GetMealDateAsync(client, mealId, Arg.Any<CancellationToken>()).Returns(date);
+        RecommendationModel result = ResultAssert.Success(await handler.Handle(command, CancellationToken.None));
+        Recommendation stored = Assert.Single(recommendations.Added);
+        Assert.Multiple(
+            () => Assert.Equal(mealId, stored.LinkedMealId?.Value),
+            () => Assert.Equal(invitation.Id, stored.InvitationId),
+            () => Assert.Equal(mealId, result.LinkedMealId),
+            () => Assert.Equal(date, result.LinkedMealDate));
+    }
+
+    [Fact]
+    public async Task MarkRecommendationRead_ProviderMustSeeTheCurrentReplyUnderTheOriginalInvitationAsync() {
+        var provider = UserId.New();
+        var client = UserId.New();
+        var users = new InMemoryUserRepository();
+        users.Seed(CreateUser(provider));
+        var invitations = new InMemoryInvitationRepository();
+        DietologistInvitation invitation = CreateAcceptedInvitation(client, provider);
+        invitations.Seed(invitation);
+        var thread = Recommendation.Create(provider, client, "Lunch", invitation.Id);
+        var recommendations = new InMemoryRecommendationRepository();
+        recommendations.Seed(thread);
+        IRecommendationCommentReadModelRepository comments = Substitute.For<IRecommendationCommentReadModelRepository>();
+        MarkRecommendationReadCommandHandler handler = CreateMarkReadHandler(recommendations, users, comments, invitations);
+        var head = RecommendationCommentId.New();
+        var reply = RecommendationCommentId.New();
+        comments.GetVisibleReplyAsync(thread.Id, client, head, Arg.Any<CancellationToken>()).Returns(reply);
+        var mark = new MarkRecommendationReadCommand(provider.Value, thread.Id.Value);
+        ResultAssert.Success(await handler.Handle(mark, CancellationToken.None));
+        ResultAssert.Success(await handler.Handle(mark with { LastCommentId = Guid.NewGuid() }, CancellationToken.None));
+        Assert.Null(thread.LastReadClientReplyId);
+
+        ResultAssert.Success(await handler.Handle(mark with { LastCommentId = head.Value }, CancellationToken.None));
+        Assert.Multiple(
+            () => Assert.Equal(reply, thread.LastReadClientReplyId),
+            () => Assert.Null(thread.LastReadReplyId),
+            () => Assert.Null(thread.ReadAtUtc),
+            () => Assert.False(thread.IsRead));
+
+        invitation.Revoke();
+        invitations.Seed(CreateAcceptedInvitation(client, provider));
+        comments.GetVisibleReplyAsync(thread.Id, client, head, Arg.Any<CancellationToken>()).Returns(RecommendationCommentId.New());
+        ResultAssert.Failure(await handler.Handle(mark with { LastCommentId = head.Value }, CancellationToken.None),
+            "Dietologist.InvitationNotFound");
+        Assert.Equal(reply, thread.LastReadClientReplyId);
+    }
+
+    private static MarkRecommendationReadCommandHandler CreateMarkReadHandler(
+        IRecommendationWriteRepository recommendations,
+        InMemoryUserRepository users,
+        IRecommendationCommentReadModelRepository comments,
+        InMemoryInvitationRepository? invitations = null) {
+        invitations ??= new InMemoryInvitationRepository();
+        return new MarkRecommendationReadCommandHandler(recommendations, users, comments, invitations, invitations);
+    }
+
+    [Fact]
     public async Task MarkRecommendationRead_WithNullUserId_ReturnsFailure() {
-        var handler = new MarkRecommendationReadCommandHandler(
+        MarkRecommendationReadCommandHandler handler = CreateMarkReadHandler(
             new InMemoryRecommendationRepository(), new InMemoryUserRepository(), Substitute.For<IRecommendationCommentReadModelRepository>());
 
         Result result = await handler.Handle(
@@ -208,7 +286,7 @@ public partial class DietologistFeatureTests {
         var userId = UserId.New();
         var userRepo = new InMemoryUserRepository();
         userRepo.Seed(CreateUser(userId));
-        var handler = new MarkRecommendationReadCommandHandler(new InMemoryRecommendationRepository(), userRepo, Substitute.For<IRecommendationCommentReadModelRepository>());
+        MarkRecommendationReadCommandHandler handler = CreateMarkReadHandler(new InMemoryRecommendationRepository(), userRepo, Substitute.For<IRecommendationCommentReadModelRepository>());
 
         Result result = await handler.Handle(
             new MarkRecommendationReadCommand(userId.Value, Guid.NewGuid()),
@@ -222,7 +300,7 @@ public partial class DietologistFeatureTests {
         var userId = UserId.New();
         var userRepo = new InMemoryUserRepository();
         userRepo.Seed(CreateUser(userId));
-        var handler = new MarkRecommendationReadCommandHandler(new InMemoryRecommendationRepository(), userRepo, Substitute.For<IRecommendationCommentReadModelRepository>());
+        MarkRecommendationReadCommandHandler handler = CreateMarkReadHandler(new InMemoryRecommendationRepository(), userRepo, Substitute.For<IRecommendationCommentReadModelRepository>());
 
         Result result = await handler.Handle(
             new MarkRecommendationReadCommand(userId.Value, Guid.Empty),
@@ -242,7 +320,7 @@ public partial class DietologistFeatureTests {
 
         var userRepo = new InMemoryUserRepository();
         userRepo.Seed(CreateUser(otherId));
-        var handler = new MarkRecommendationReadCommandHandler(recRepo, userRepo, Substitute.For<IRecommendationCommentReadModelRepository>());
+        MarkRecommendationReadCommandHandler handler = CreateMarkReadHandler(recRepo, userRepo, Substitute.For<IRecommendationCommentReadModelRepository>());
 
         Result result = await handler.Handle(
             new MarkRecommendationReadCommand(otherId.Value, recommendation.Id.Value),
@@ -260,7 +338,7 @@ public partial class DietologistFeatureTests {
 
         var userRepo = new InMemoryUserRepository();
         userRepo.Seed(CreateUser(clientId));
-        var handler = new MarkRecommendationReadCommandHandler(recRepo, userRepo, Substitute.For<IRecommendationCommentReadModelRepository>());
+        MarkRecommendationReadCommandHandler handler = CreateMarkReadHandler(recRepo, userRepo, Substitute.For<IRecommendationCommentReadModelRepository>());
 
         Result result = await handler.Handle(
             new MarkRecommendationReadCommand(clientId.Value, recommendation.Id.Value),
@@ -283,7 +361,7 @@ public partial class DietologistFeatureTests {
         var reply = RecommendationCommentId.New();
         comments.GetVisibleReplyAsync(recommendation.Id, recommendation.DietologistUserId, visible, Arg.Any<CancellationToken>())
             .Returns(reply);
-        var handler = new MarkRecommendationReadCommandHandler(recommendations, users, comments);
+        MarkRecommendationReadCommandHandler handler = CreateMarkReadHandler(recommendations, users, comments);
         var mark = new MarkRecommendationReadCommand(clientId.Value, recommendation.Id.Value);
 
         ResultAssert.Success(await handler.Handle(mark, CancellationToken.None));
@@ -306,7 +384,7 @@ public partial class DietologistFeatureTests {
 
         var userRepo = new InMemoryUserRepository();
         userRepo.Seed(CreateDeletedUser(clientId));
-        var handler = new MarkRecommendationReadCommandHandler(recRepo, userRepo, Substitute.For<IRecommendationCommentReadModelRepository>());
+        MarkRecommendationReadCommandHandler handler = CreateMarkReadHandler(recRepo, userRepo, Substitute.For<IRecommendationCommentReadModelRepository>());
 
         Result result = await handler.Handle(
             new MarkRecommendationReadCommand(clientId.Value, recommendation.Id.Value),

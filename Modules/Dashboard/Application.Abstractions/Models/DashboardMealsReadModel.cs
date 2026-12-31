@@ -5,4 +5,5 @@ public sealed record DashboardMealsReadModel(
     int Page,
     int Limit,
     int TotalPages,
-    int TotalItems);
+    int TotalItems,
+    string? Revision = null);

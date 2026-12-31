@@ -54,6 +54,6 @@ public sealed class GetClientTasksForDietologistQueryHandler(
             cancellationToken);
         DateTime utcNow = timeProvider.GetUtcNow().UtcDateTime;
         return Result.Success<IReadOnlyList<ClientTaskModel>>(
-            tasks.Select(task => task.ToModel(utcNow)).ToList());
+            tasks.Select(task => task.ToModel(utcNow, forDietologist: true)).ToList());
     }
 }

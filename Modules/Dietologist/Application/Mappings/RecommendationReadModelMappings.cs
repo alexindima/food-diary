@@ -20,5 +20,9 @@ internal static class RecommendationReadModelMappings {
             recommendation.LastCommentText,
             recommendation.LastCommentAtUtc,
             recommendation.LastCommentAuthorUserId,
-            recommendation.LastCommentId);
+            recommendation.LastCommentId,
+            recommendation.LastClientReplyText,
+            recommendation.LastClientReplyAtUtc,
+            recommendation.LinkedMealId,
+            recommendation.LinkedMealDate);
 }

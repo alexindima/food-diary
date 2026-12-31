@@ -15,4 +15,8 @@ public sealed record RecommendationHttpResponse(
     string? LastCommentText = null,
     DateTime? LastCommentAtUtc = null,
     Guid? LastCommentAuthorUserId = null,
-    Guid? LastCommentId = null);
+    Guid? LastCommentId = null,
+    string? LastClientReplyText = null,
+    DateTime? LastClientReplyAtUtc = null,
+    Guid? LinkedMealId = null,
+    DateOnly? LinkedMealDate = null);

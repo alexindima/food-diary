@@ -1,14 +1,54 @@
 :host {
-    // Stay transparent so the card participates directly in the sections stack gap.
-    display: contents;
+    display: grid;
+    min-width: 0;
 }
 
-.client-dashboard__summary-value {
-    color: var(--fd-color-text);
-    font-size: var(--fd-text-display-xs-size);
-    line-height: var(--fd-text-display-xs-line-height);
+.summary {
+    height: 100%;
+    font-variant-numeric: tabular-nums;
+
+    [hidden] {
+        display: none;
+    }
 }
 
-.client-dashboard__summary-meta {
+.nutrients,
+.measures {
+    border-block-start: var(--fd-border-default);
+    padding-block-start: var(--fd-space-card-section-gap);
+}
+
+.nutrients {
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
+
+    strong {
+        text-align: end;
+    }
+}
+
+.track {
+    height: var(--fd-space-xs);
+    background: var(--fd-color-border);
+    border-radius: var(--fd-radius-pill);
+
+    span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+    }
+
+    &--inactive {
+        visibility: hidden;
+    }
+}
+
+.measures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow-wrap: anywhere;
+
+    > div:nth-child(even) {
+        border-inline-start: var(--fd-border-default);
+        padding-inline-start: var(--fd-space-card-section-gap);
+    }
 }

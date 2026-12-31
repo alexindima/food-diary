@@ -25,6 +25,10 @@ internal interface IDashboardSectionDataLoader {
         DashboardBuildContext context,
         CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<CompletedFastModel>> LoadRecentCompletedFastsAsync(
+        DashboardBuildContext context,
+        CancellationToken cancellationToken);
+
     Task<ExerciseCalorieTotals> LoadCaloriesBurnedAsync(
         DashboardBuildContext context,
         CancellationToken cancellationToken);

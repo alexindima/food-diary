@@ -897,6 +897,17 @@
                 },
                 "type": "object"
             },
+            "CancelClientTaskHttpRequest": {
+                "additionalProperties": false,
+                "properties": {
+                    "expectedStatusChangedAtUtc": {
+                        "format": "date-time",
+                        "nullable": true,
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "CancelSubscriptionHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
@@ -1036,6 +1047,41 @@
                         "format": "double",
                         "nullable": true,
                         "type": "number"
+                    }
+                },
+                "type": "object"
+            },
+            "ClientProfileHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "calendarToday": {
+                        "format": "date",
+                        "type": "string"
+                    },
+                    "client": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ClientSummaryHttpResponse"
+                            }
+                        ]
+                    },
+                    "completedTaskCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "openTaskCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "signals": {
+                        "items": {
+                            "$ref": "#/components/schemas/AttentionSignalHttpResponse"
+                        },
+                        "type": "array"
+                    },
+                    "timeZoneId": {
+                        "nullable": true,
+                        "type": "string"
                     }
                 },
                 "type": "object"
@@ -1283,6 +1329,20 @@
                 "additionalProperties": false,
                 "properties": {
                     "ticket": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "CompletedFastHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "endedAtUtc": {
+                        "format": "date-time",
+                        "type": "string"
+                    },
+                    "startedAtUtc": {
+                        "format": "date-time",
                         "type": "string"
                     }
                 },
@@ -1974,6 +2034,11 @@
             "CreateRecommendationHttpRequest": {
                 "additionalProperties": false,
                 "properties": {
+                    "mealId": {
+                        "format": "uuid",
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "text": {
                         "type": "string"
                     }
@@ -2582,6 +2647,10 @@
             "DailyCaloriesHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
+                    "calendarDate": {
+                        "format": "date",
+                        "type": "string"
+                    },
                     "calorieGoal": {
                         "format": "double",
                         "nullable": true,
@@ -2621,6 +2690,9 @@
                         "format": "double",
                         "nullable": true,
                         "type": "number"
+                    },
+                    "hasMeals": {
+                        "type": "boolean"
                     },
                     "proteinGoal": {
                         "format": "double",
@@ -2744,6 +2816,10 @@
                         },
                         "type": "array"
                     },
+                    "revision": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "total": {
                         "format": "int32",
                         "type": "integer"
@@ -2827,6 +2903,13 @@
                                 "$ref": "#/components/schemas/DashboardMealsHttpResponse"
                             }
                         ]
+                    },
+                    "recentCompletedFasts": {
+                        "items": {
+                            "$ref": "#/components/schemas/CompletedFastHttpResponse"
+                        },
+                        "nullable": true,
+                        "type": "array"
                     },
                     "statistics": {
                         "allOf": [
@@ -8303,6 +8386,15 @@
                     "isRead": {
                         "type": "boolean"
                     },
+                    "lastClientReplyAtUtc": {
+                        "format": "date-time",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "lastClientReplyText": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "lastCommentAtUtc": {
                         "format": "date-time",
                         "nullable": true,
@@ -8319,6 +8411,16 @@
                         "type": "string"
                     },
                     "lastCommentText": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "linkedMealDate": {
+                        "format": "date",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "linkedMealId": {
+                        "format": "uuid",
                         "nullable": true,
                         "type": "string"
                     },
@@ -27607,6 +27709,37 @@
                         }
                     }
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/*+json": {
+                            "schema": {
+                                "allOf": [
+                                    {
+                                        "$ref": "#/components/schemas/CancelClientTaskHttpRequest"
+                                    }
+                                ]
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "allOf": [
+                                    {
+                                        "$ref": "#/components/schemas/CancelClientTaskHttpRequest"
+                                    }
+                                ]
+                            }
+                        },
+                        "text/json": {
+                            "schema": {
+                                "allOf": [
+                                    {
+                                        "$ref": "#/components/schemas/CancelClientTaskHttpRequest"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "content": {
@@ -27628,6 +27761,26 @@
                         },
                         "description": "OK"
                     },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
                     "401": {
                         "content": {
                             "application/json": {
@@ -27641,6 +27794,16 @@
                     "403": {
                         "content": {
                             "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ApiErrorHttpResponse"
                                 }
@@ -27687,6 +27850,16 @@
                             }
                         },
                         "description": "Conflict"
+                    },
+                    "413": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Payload Too Large"
                     },
                     "500": {
                         "content": {
@@ -27824,6 +27997,119 @@
                             }
                         },
                         "description": "Conflict"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "Bearer": []
+                    },
+                    {
+                        "BrowserSession": []
+                    }
+                ],
+                "tags": ["Dietologist"]
+            },
+            "get": {
+                "operationId": "getDietologistClientsByClientUserId",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "clientUserId",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "version",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ClientProfileHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ClientProfileHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ClientProfileHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Forbidden"
                     },
                     "500": {
                         "content": {
@@ -28097,6 +28383,16 @@
                                 "schema": {
                                     "$ref": "#/components/schemas/ApiErrorHttpResponse"
                                 }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
                             }
                         },
                         "description": "Forbidden"
@@ -28176,6 +28472,14 @@
                             "maximum": 100,
                             "minimum": 1,
                             "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "recommendationId",
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
                         }
                     },
                     {
@@ -28378,6 +28682,16 @@
                                 "schema": {
                                     "$ref": "#/components/schemas/ApiErrorHttpResponse"
                                 }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
                             }
                         },
                         "description": "Forbidden"
@@ -28385,6 +28699,16 @@
                     "409": {
                         "content": {
                             "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ApiErrorHttpResponse"
                                 }

@@ -14,4 +14,5 @@ public sealed record DashboardSnapshotRequest(
     int? TimeZoneOffsetMinutes = null,
     DashboardUserContextModel? UserContext = null,
     string? TimeZoneId = null,
-    bool UseUserTimeZone = false);
+    bool UseUserTimeZone = false,
+    bool ForDietologist = false);

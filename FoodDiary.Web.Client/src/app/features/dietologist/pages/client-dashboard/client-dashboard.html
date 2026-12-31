@@ -1,284 +1,381 @@
-<div class="client-dashboard fd-stack fd-gap-page-card fd-compact-cards">
-    <div class="client-dashboard__header fd-stack fd-gap-card-inline">
-        <div class="client-dashboard__header-actions fd-row fd-justify-between fd-gap-card-item">
-            <fd-ui-button variant="secondary" fill="outline" (click)="goBack()">
-                {{ 'DIETOLOGIST.CLIENT_DASHBOARD.BACK' | translate }}
-            </fd-ui-button>
-            <fd-ui-button
-                data-tour-id="client-dashboard-tour-help"
-                appearance="toolbar"
-                variant="secondary"
-                fill="outline"
-                icon="help_outline"
-                [fdUiHint]="'DIETOLOGIST.CLIENT_DASHBOARD.TOUR.START_TOUR' | translate"
-                [ariaLabel]="'DIETOLOGIST.CLIENT_DASHBOARD.TOUR.START_TOUR' | translate"
-                (click)="startClientDashboardTour()"
-            />
-        </div>
-        <fd-client-dashboard-header
-            data-tour-id="client-dashboard-profile"
-            [show]="true"
-            [title]="clientTitle()"
-            [email]="client()?.email ?? ''"
-            [chips]="profileChips()"
+<div fdPageContainer class="client-dashboard fd-stack fd-gap-xl fd-compact-cards">
+    <fd-page-header
+        [title]="'DIETOLOGIST.CLIENT_DASHBOARD.TITLE' | translate"
+        [backVisible]="true"
+        [backAriaLabel]="'CLIENT_CARD.CLIENTS' | translate"
+        (back)="goBack()"
+    >
+        <fd-ui-button
+            fdPageHeaderPinned
+            data-action="more"
+            variant="secondary"
+            fill="outline"
+            icon="more_horiz"
+            [ariaLabel]="'CLIENT_CARD.MORE' | translate"
+            [hidden]="!client()"
+            (click)="openPanel('more')"
+            ><span class="more-text">{{ 'CLIENT_CARD.MORE' | translate }}</span></fd-ui-button
+        >
+        <fd-ui-button
+            data-tour-id="client-dashboard-tour-help"
+            appearance="toolbar"
+            variant="secondary"
+            fill="outline"
+            icon="help_outline"
+            [fdUiHint]="'DIETOLOGIST.CLIENT_DASHBOARD.TOUR.START_TOUR' | translate"
+            [ariaLabel]="'DIETOLOGIST.CLIENT_DASHBOARD.TOUR.START_TOUR' | translate"
+            (click)="startClientDashboardTour()"
         />
-    </div>
-
-    <div class="client-dashboard__content fd-stack fd-gap-page-card">
-        @if (loading()) {
-            <p class="fd-ui-body-sm">{{ 'DIETOLOGIST.CLIENT_DASHBOARD.LOADING' | translate }}</p>
-        } @else if (error(); as errorKey) {
-            <p class="client-dashboard__error fd-ui-body-sm">{{ errorKey | translate }}</p>
-        } @else if (!client()) {
-            <p class="fd-ui-body-sm">{{ 'DIETOLOGIST.CLIENT_DASHBOARD.NOT_FOUND' | translate }}</p>
-        } @else {
-            <div class="client-dashboard__actions fd-row fd-wrap fd-gap-card-item">
-                <fd-ui-button
-                    variant="danger"
-                    fill="outline"
-                    [disabled]="disconnecting()"
-                    [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
-                    (click)="disconnectClient()"
-                >
-                    {{ 'DIETOLOGIST.CLIENT_DASHBOARD.DISCONNECT' | translate }}
-                </fd-ui-button>
-            </div>
-
-            @if (hasPeriodFilterPermission()) {
-                <fd-ui-card data-tour-id="client-dashboard-period">
-                    <div class="client-dashboard__period">
-                        <form method="post" class="client-dashboard__date-filter fd-grid fd-gap-card-item" [formRoot]="dateFilterForm">
-                            <div class="client-dashboard__date-field">
-                                <fd-ui-date-input
-                                    [label]="'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.FROM_LABEL' | translate"
-                                    [placeholder]="'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.FROM_PLACEHOLDER' | translate"
-                                    [formField]="dateFilterForm.dateFrom"
-                                />
-                            </div>
-                            <div class="client-dashboard__date-field">
-                                <fd-ui-date-input
-                                    [label]="'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.TO_LABEL' | translate"
-                                    [placeholder]="'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.TO_PLACEHOLDER' | translate"
-                                    [formField]="dateFilterForm.dateTo"
-                                    [error]="
-                                        dateFilterRangeInvalid()
-                                            ? ('DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.INVALID_RANGE' | translate)
-                                            : null
-                                    "
-                                />
-                            </div>
-                            <fd-ui-button class="client-dashboard__date-apply" type="submit" [loading]="detailsLoading()">
-                                {{ 'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.APPLY' | translate }}
-                            </fd-ui-button>
-                            <div class="client-dashboard__date-actions fd-grid fd-gap-card-inline">
-                                <div class="client-dashboard__date-presets fd-grid fd-gap-card-inline">
-                                    <fd-ui-button
-                                        type="button"
-                                        variant="secondary"
-                                        fill="outline"
-                                        (click)="showRecentDays(periodPresetDays.week)"
-                                    >
-                                        {{ 'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.LAST_7' | translate }}
-                                    </fd-ui-button>
-                                    <fd-ui-button
-                                        type="button"
-                                        variant="secondary"
-                                        fill="outline"
-                                        (click)="showRecentDays(periodPresetDays.twoWeeks)"
-                                    >
-                                        {{ 'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.LAST_14' | translate }}
-                                    </fd-ui-button>
-                                    <fd-ui-button
-                                        type="button"
-                                        variant="secondary"
-                                        fill="outline"
-                                        (click)="showRecentDays(periodPresetDays.month)"
-                                    >
-                                        {{ 'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.LAST_30' | translate }}
-                                    </fd-ui-button>
-                                    <fd-ui-button type="button" variant="secondary" fill="outline" (click)="showToday()">
-                                        {{ 'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.TODAY' | translate }}
-                                    </fd-ui-button>
-                                </div>
-                                <div class="client-dashboard__date-navigation fd-grid fd-gap-card-inline">
-                                    <fd-ui-button type="button" variant="secondary" fill="outline" (click)="showPreviousPeriod()">
-                                        {{ 'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.PREVIOUS_PERIOD' | translate }}
-                                    </fd-ui-button>
-                                    <fd-ui-button type="button" variant="secondary" fill="outline" (click)="showNextPeriod()">
-                                        {{ 'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.NEXT_PERIOD' | translate }}
-                                    </fd-ui-button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                    <p class="fd-ui-body-sm">{{ 'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.TIME_ZONE_HINT' | translate }}</p>
-                </fd-ui-card>
-            }
-
-            <fd-client-dashboard-notices [detailsLoading]="sectionsLoading()" [sectionLoadError]="sectionLoadError()" />
-
-            <div class="client-dashboard__sections fd-stack fd-gap-page-card" data-tour-id="client-dashboard-metrics">
-                <fd-client-dashboard-metric-list
-                    titleKey="DIETOLOGIST.CLIENT_DASHBOARD.SECTIONS.STATISTICS_TITLE"
-                    [tiles]="nutritionTiles()"
-                />
-                <fd-client-dashboard-metric-list titleKey="DIETOLOGIST.CLIENT_DASHBOARD.SECTIONS.PROGRESS_TITLE" [tiles]="bodyTiles()" />
-                <fd-client-dashboard-metric-list
-                    titleKey="DIETOLOGIST.CLIENT_DASHBOARD.SECTIONS.PROFILE_TITLE"
-                    [tiles]="profileDetails()"
-                    [wide]="true"
-                />
-                <fd-client-dashboard-meals-card
-                    [meals]="mealItems()"
-                    [total]="dashboard()?.meals?.total ?? 0"
-                    [showEmptyState]="client()?.permissions?.shareMeals ?? false"
-                    [loading]="detailsLoading() || loadingMoreMeals()"
-                    [loadError]="moreMealsError()"
-                    (loadMore)="loadMoreMeals()"
-                />
-                <fd-client-dashboard-summary-card
-                    titleKey="DIETOLOGIST.CLIENT_DASHBOARD.SECTIONS.WEIGHT_TITLE"
-                    [summary]="weightSummary()"
-                />
-                <fd-client-dashboard-summary-card titleKey="DIETOLOGIST.CLIENT_DASHBOARD.SECTIONS.WAIST_TITLE" [summary]="waistSummary()" />
-                <fd-client-dashboard-hydration-card [hydration]="hydrationSummary()" />
-                <fd-client-dashboard-fasting-card [fasting]="fastingSummary()" [visible]="client()?.permissions?.shareFasting ?? false" />
-                <fd-client-dashboard-metric-list titleKey="DIETOLOGIST.CLIENT_DASHBOARD.SECTIONS.GOALS_TITLE" [tiles]="goalTiles()" />
-                @if (!hasAnyPermission()) {
-                    <p class="client-dashboard__no-data fd-ui-body-sm">{{ 'DIETOLOGIST.CLIENT_DASHBOARD.NO_DATA' | translate }}</p>
-                }
-
-                <fd-ui-card>
-                    <section
-                        class="client-dashboard__section fd-stack fd-gap-card-section"
-                        aria-labelledby="dietologist-client-tasks-title"
-                    >
-                        <h2 id="dietologist-client-tasks-title" class="fd-ui-card-title">{{ 'CLIENT_TASKS.TITLE' | translate }}</h2>
-                        <form method="post" class="fd-stack fd-gap-card-item" [formRoot]="taskForm">
-                            <fd-ui-input [label]="'CLIENT_TASKS.FORM.TITLE' | translate" [formField]="taskForm.title" />
-                            <fd-ui-textarea [label]="'CLIENT_TASKS.FORM.DETAILS' | translate" [rows]="3" [formField]="taskForm.details" />
-                            <fd-ui-select
-                                [label]="'CLIENT_TASKS.FORM.COMPLETION' | translate"
-                                [options]="mealOptions()"
-                                [formField]="mealRequirement.type"
-                            />
-                            <fd-ui-date-input
-                                [label]="(forDiary() ? 'CLIENT_TASKS.FORM.MEAL_DATE' : 'CLIENT_TASKS.FORM.DUE_DATE') | translate"
-                                [formField]="taskForm.dueDate"
-                            />
-                            <div class="fd-stack fd-gap-card-tight" [hidden]="!forDiary()">
-                                <fd-ui-checkbox [formField]="mealRequirement.photo" [label]="'CLIENT_TASKS.FORM.PHOTO' | translate" />
-                                <span class="fd-ui-caption">{{ 'CLIENT_TASKS.FORM.SHARING' | translate }}</span>
-                            </div>
-                            <div [hidden]="linkOptions().length <= 1">
-                                <fd-ui-select
-                                    [label]="'RECOMMENDATIONS.PLAN.LINK' | translate"
-                                    [options]="linkOptions()"
-                                    [formField]="taskLink"
-                                />
-                            </div>
-                            <fd-ui-button type="submit">
-                                {{ 'CLIENT_TASKS.FORM.CREATE' | translate }}
-                            </fd-ui-button>
-                        </form>
-
-                        <fd-client-task-list
-                            mode="dietologist"
-                            [tasks]="tasks()"
-                            [pendingIds]="changingTaskIds()"
-                            (mealRequested)="openLinkedMeal($event)"
-                            (actionRequested)="cancelTask($event)"
-                        />
-                    </section>
-                </fd-ui-card>
-
-                <fd-ui-card data-tour-id="client-dashboard-recommendations">
-                    <div class="client-dashboard__section client-dashboard__recommendations fd-stack fd-gap-card-section">
-                        <h2 class="fd-ui-card-title">{{ 'DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.TITLE' | translate }}</h2>
-                        <fd-client-dashboard-templates
-                            [templates]="recommendationTemplates()"
-                            [archivingIds]="archivingTemplateIds()"
-                            [busy]="savingRecommendation() || savingTemplate()"
-                            (selected)="useRecommendationTemplate($event)"
-                            (archiveRequested)="archiveRecommendationTemplate($event)"
-                        />
-                        <form
-                            method="post"
-                            class="client-dashboard__recommendation-form fd-stack fd-gap-card-item"
-                            [formRoot]="recommendationForm"
-                        >
-                            <p class="fd-ui-caption" [hidden]="canRecommend()">
-                                {{ 'DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.PERMISSIONS_REQUIRED' | translate }}
-                            </p>
-                            <fd-ui-textarea
-                                [label]="'DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.TEXT_LABEL' | translate"
-                                [placeholder]="'DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.TEXT_PLACEHOLDER' | translate"
-                                [rows]="5"
-                                [formField]="recommendationForm.text"
-                            />
-                            <div class="fd-row fd-wrap fd-gap-card-item">
-                                <fd-ui-input
-                                    #templateNameInput
-                                    [label]="'RECOMMENDATION_TEMPLATES.NAME' | translate"
-                                    [error]="templateNameError()"
-                                    [formField]="recommendationForm.templateName"
-                                />
-                                <fd-ui-button
-                                    type="button"
-                                    variant="secondary"
-                                    fill="outline"
-                                    [disabled]="!canRecommend()"
-                                    [disabledReason]="'DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.PERMISSIONS_REQUIRED' | translate"
-                                    [loading]="savingTemplate() || savingRecommendation()"
-                                    (click)="createRecommendationTemplate()"
-                                >
-                                    {{ 'RECOMMENDATION_TEMPLATES.SAVE' | translate }}
-                                </fd-ui-button>
-                            </div>
-                            <div class="client-dashboard__recommendation-actions fd-row fd-wrap fd-justify-between fd-gap-card-item">
-                                <span class="fd-ui-caption"> {{ 'DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.LIMIT' | translate }} </span>
-                                <fd-ui-button
-                                    type="submit"
-                                    [disabled]="recommendationDisabled()"
-                                    [disabledReason]="recommendationDisabledReason()"
-                                >
-                                    {{ 'DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.SEND' | translate }}
-                                </fd-ui-button>
-                            </div>
-                        </form>
-
-                        <div class="client-dashboard__recommendation-list fd-stack fd-gap-card-item">
-                            @for (item of recommendationItems(); track item.id) {
-                                <article class="client-dashboard__recommendation">
-                                    <div class="fd-row fd-wrap fd-justify-between fd-gap-card-item">
-                                        <span class="fd-ui-caption">{{ item.createdAtUtc | userDateTime: 'mediumDate' : locale() }}</span>
-                                        <span class="client-dashboard__recommendation-status fd-ui-pill fd-ui-overline">
-                                            {{ item.statusKey | translate }}
-                                        </span>
-                                    </div>
-                                    <p class="fd-ui-body-sm">{{ item.text }}</p>
-                                    <fd-ui-button
-                                        type="button"
-                                        variant="secondary"
-                                        fill="outline"
-                                        [ariaExpanded]="openDiscussionId() === item.id"
-                                        (click)="toggleDiscussion(item.id)"
-                                    >
-                                        {{ 'RECOMMENDATIONS.DISCUSSION.TITLE' | translate }}
-                                    </fd-ui-button>
-                                    @if (openDiscussionId() === item.id) {
-                                        <fd-recommendation-thread [recommendationId]="item.id" />
-                                    }
-                                </article>
-                            } @empty {
-                                <p class="client-dashboard__placeholder fd-ui-body-sm">
-                                    {{ 'DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.EMPTY' | translate }}
-                                </p>
-                            }
+    </fd-page-header>
+    <fd-page-body
+        ><div class="fd-stack fd-gap-page-card">
+            @if (loading()) {
+                <fd-page-skeleton>
+                    <fd-skeleton height="9rem" variant="rect" />
+                    <fd-skeleton height="2.75rem" variant="rect" />
+                    <div class="layout"><fd-skeleton height="25rem" variant="rect" /><fd-skeleton height="16rem" variant="rect" /></div>
+                </fd-page-skeleton>
+            } @else if (client(); as person) {
+                <section class="hero" data-tour-id="client-dashboard-profile">
+                    <img class="scene" src="assets/images/dietologist-client.svg" alt="" />
+                    <div class="identity">
+                        @if (person.permissions.shareProfile && person.profileImage) {
+                            <img class="avatar" alt="" [src]="person.profileImage" />
+                        } @else {
+                            <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+                        }
+                        <div>
+                            <h2 class="client-title">{{ clientTitle() }}</h2>
+                            <p class="sub" [hidden]="!bio()">{{ bio() }}</p>
                         </div>
                     </div>
-                </fd-ui-card>
-            </div>
-        }
-    </div>
+                    <div class="actions" data-tour-id="client-dashboard-recommendations">
+                        <fd-ui-button
+                            data-action="new-advice"
+                            icon="edit"
+                            [disabled]="recommendationDisabled()"
+                            [disabledReason]="recommendationDisabledReason()"
+                            (click)="openPanel('write')"
+                            >{{ 'CLIENT_CARD.ADVICE' | translate }}</fd-ui-button
+                        >
+                        <fd-ui-button data-action="new-task" icon="add" variant="secondary" (click)="openPanel('task')">{{
+                            'CLIENT_CARD.TASK' | translate
+                        }}</fd-ui-button>
+                    </div>
+                </section>
+                <fd-ui-segmented-toggle
+                    appearance="soft"
+                    size="compact"
+                    data-tour-id="client-dashboard-period"
+                    [options]="tabs()"
+                    [selectedValue]="tab()"
+                    [fullWidth]="true"
+                    [stackOnNarrow]="false"
+                    [ariaLabel]="'CLIENT_CARD.SECTIONS' | translate"
+                    (selectedValueChange)="selectTab($event)"
+                />
+
+                <fd-ui-button icon="refresh" fill="text" [hidden]="!sectionLoadError()" (click)="retry()">{{
+                    'CLIENT_CARD.RETRY' | translate
+                }}</fd-ui-button>
+                <ng-container
+                    [ngTemplateOutlet]="{ overview: overview, diary: diaryPanel, tasks: taskList, recommendations: adviceList }[tab()]"
+                />
+                <ng-template #overview
+                    ><fd-client-overview
+                        [client]="person"
+                        [dateFrom]="selectedDateFrom()"
+                        [dateTo]="selectedDateTo()"
+                        [selectedDay]="selectedDay()"
+                        [snapshot]="dashboard()"
+                        [goals]="goals()"
+                        [loading]="detailsLoading() || goalsBusy()"
+                        [hasNutrition]="hasNutrition()"
+                        [hasPeriodFilterPermission]="hasPeriodFilterPermission()"
+                        [hasAnyPermission]="hasAnyPermission()"
+                        [hydration]="hydrationSummary()"
+                        [fasting]="fastingSummary()"
+                        (choosePeriod)="openPanel('period')"
+                        (daySelected)="openDay($event)"
+                        ><fd-client-latest-reply
+                            [reply]="latestReply()"
+                            [recent]="recommendations()[0]"
+                            [busy]="adviceBusy()"
+                            [shareMeals]="person.permissions.shareMeals"
+                            (discussionSelected)="showDiscussion($event)"
+                            (mealSelected)="showTopicMeal($event)" /><fd-client-tasks-preview
+                            [counts]="taskCount()"
+                            [tasks]="visibleTasks()"
+                            [busy]="tasksBusy()"
+                            (taskSelected)="showTask($event)"
+                            (showAll)="selectTab('tasks')" /></fd-client-overview
+                ></ng-template>
+                <ng-template #diaryPanel
+                    ><fd-client-dashboard-meals-card
+                        [client]="person"
+                        [dateFrom]="selectedDateFrom()"
+                        [dateTo]="selectedDateTo()"
+                        [selectedDay]="selectedDay()"
+                        [snapshot]="diary()"
+                        [goals]="goals()"
+                        [loading]="diaryLoading()"
+                        [periodSnapshot]="dashboard()"
+                        [selectedMealId]="selectedMealId()"
+                        [returnLabel]="returnLabel()"
+                        [canRecommend]="canRecommend()"
+                        [loadingMore]="loadingMoreMeals()"
+                        [moreError]="moreMealsError()"
+                        (loadMore)="loadMoreMeals()"
+                        (mealSelected)="selectedMealId.set($event)"
+                        (recommend)="openPanel('write', $event)"
+                        (returnRequested)="returnFromDay()"
+                        (choosePeriod)="openPanel('period')"
+                        (daySelected)="openDay($event, null, returnSection())"
+                    />
+                    <fd-ui-button
+                        fill="text"
+                        icon="refresh"
+                        [hidden]="!diaryFailed()"
+                        (click)="openDay(selectedDay(), selectedMealId(), returnSection())"
+                        >{{ 'CLIENT_CARD.RETRY' | translate }}</fd-ui-button
+                    ></ng-template
+                >
+                <ng-template #taskList
+                    ><fd-client-task-list
+                        [tasks]="tasks()"
+                        [selectedTask]="selectedTask()"
+                        [busy]="tasksBusy()"
+                        [hasMore]="moreTasks()"
+                        [shareMeals]="person.permissions.shareMeals"
+                        [changingTaskIds]="changingTaskIds()"
+                        (loadMore)="loadTasks(taskPage() + 1)"
+                        (taskSelected)="showTask($event)"
+                        (backRequested)="selectedTaskId.set(null)"
+                        (mealSelected)="openLinkedMeal($event)"
+                        (discussionSelected)="showDiscussion($event)"
+                        (cancelRequested)="cancelTask($event)"
+                /></ng-template>
+                <ng-template #adviceList
+                    ><fd-client-advice-list
+                        [recommendations]="recommendations()"
+                        [selectedTopic]="selectedTopic()"
+                        [busy]="adviceBusy()"
+                        [hasMore]="moreAdvice()"
+                        [shareMeals]="person.permissions.shareMeals"
+                        [relatedTasks]="relatedTasks()"
+                        (loadMore)="loadAdvice(advicePage() + 1)"
+                        (discussionSelected)="showDiscussion($event)"
+                        (backRequested)="openDiscussionId.set(null)"
+                        (mealSelected)="showTopicMeal($event)"
+                        (taskSelected)="showTask($event)"
+                        (taskRequested)="openPanel('task', undefined, $event)"
+                        (opened)="markOpened($event)"
+                        (replied)="replied($event)"
+                /></ng-template>
+            } @else {
+                <fd-ui-card
+                    ><div class="empty">
+                        <p>{{ error() ?? 'DIETOLOGIST.CLIENT_DASHBOARD.NOT_FOUND' | translate }}</p>
+                        <fd-ui-button fill="outline" icon="refresh" (click)="retry()">{{ 'CLIENT_CARD.RETRY' | translate }}</fd-ui-button>
+                    </div></fd-ui-card
+                >
+            }
+        </div></fd-page-body
+    >
 </div>
+<ng-template #editor>
+    <ng-container [ngTemplateOutlet]="{ task: taskEditor, write: writeEditor, period: periodEditor, more: moreEditor }[panel()]" />
+</ng-template>
+<ng-template #taskEditor>
+    <form method="post" class="editor-form" [formRoot]="taskForm">
+        <fd-ui-dialog [title]="'CLIENT_CARD.NEW_TASK' | translate" [disableClose]="confirmBusy()">
+            <div class="editor-fields fd-stack fd-gap-card-item">
+                <fd-ui-input [label]="'CLIENT_TASKS.FORM.TITLE' | translate" [formField]="taskForm.title" />
+                <fd-ui-textarea [label]="'CLIENT_TASKS.FORM.DETAILS' | translate" [rows]="3" [formField]="taskForm.details" />
+                <fd-ui-select
+                    [label]="'CLIENT_TASKS.FORM.COMPLETION' | translate"
+                    [options]="mealOptions()"
+                    [formField]="mealRequirement.type"
+                />
+                <fd-ui-date-input
+                    [label]="(forDiary() ? 'CLIENT_TASKS.FORM.MEAL_DATE' : 'CLIENT_TASKS.FORM.DUE_DATE') | translate"
+                    [formField]="taskForm.dueDate"
+                />
+                <div class="fd-stack fd-gap-card-tight" [hidden]="!forDiary()">
+                    <fd-ui-checkbox [formField]="mealRequirement.photo" [label]="'CLIENT_TASKS.FORM.PHOTO' | translate" />
+                    <span class="fd-ui-caption">{{ 'CLIENT_TASKS.FORM.SHARING' | translate }}</span>
+                </div>
+                <div [hidden]="linkOptions().length <= 1">
+                    <fd-ui-select [label]="'RECOMMENDATIONS.PLAN.LINK' | translate" [options]="linkOptions()" [formField]="taskLink" />
+                </div>
+                <fd-ui-button
+                    fill="text"
+                    type="button"
+                    [hidden]="!moreAdvice()"
+                    [loading]="adviceBusy()"
+                    (click)="loadAdvice(advicePage() + 1)"
+                    >{{ 'CLIENT_CARD.MORE_ADVICE' | translate }}</fd-ui-button
+                >
+            </div>
+            <div fdUiDialogFooter class="footer">
+                <fd-ui-button
+                    type="button"
+                    fill="outline"
+                    variant="secondary"
+                    [disabled]="confirmBusy()"
+                    [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                    (click)="closeEditor()"
+                    >{{ 'COMMON.CANCEL' | translate }}</fd-ui-button
+                >
+                <fd-ui-button type="submit" [loading]="savingTask()">{{ 'CLIENT_TASKS.FORM.CREATE' | translate }}</fd-ui-button>
+            </div>
+        </fd-ui-dialog>
+    </form></ng-template
+>
+<ng-template #writeEditor>
+    <form method="post" class="editor-form" [formRoot]="recommendationForm">
+        <fd-ui-dialog [title]="'CLIENT_CARD.NEW_ADVICE' | translate" [disableClose]="confirmBusy()">
+            <div class="editor-fields fd-stack fd-gap-card-item">
+                <p class="insight" [hidden]="!linkedMeal()">
+                    <fd-ui-icon name="menu_book" />{{ linkedMealTitle() }} · {{ selectedDayLabel() }}
+                </p>
+                <fd-client-dashboard-templates
+                    [templates]="recommendationTemplates()"
+                    [archivingIds]="archivingTemplateIds()"
+                    [busy]="savingRecommendation() || savingTemplate()"
+                    (selected)="useRecommendationTemplate($event)"
+                    (archiveRequested)="archiveRecommendationTemplate($event)"
+                />
+                <p class="fd-ui-caption" [hidden]="canRecommend()">
+                    {{ 'DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.PERMISSIONS_REQUIRED' | translate }}
+                </p>
+                <fd-ui-textarea
+                    [label]="'DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.TEXT_LABEL' | translate"
+                    [placeholder]="'DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.TEXT_PLACEHOLDER' | translate"
+                    [rows]="5"
+                    [formField]="recommendationForm.text"
+                />
+                <div class="fd-row fd-wrap fd-gap-card-item">
+                    <fd-ui-input
+                        #templateNameInput
+                        [label]="'RECOMMENDATION_TEMPLATES.NAME' | translate"
+                        [error]="templateNameError()"
+                        [formField]="recommendationForm.templateName"
+                    />
+                    <fd-ui-button
+                        type="button"
+                        variant="secondary"
+                        fill="outline"
+                        [disabled]="!canRecommend()"
+                        [disabledReason]="'DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.PERMISSIONS_REQUIRED' | translate"
+                        [loading]="savingTemplate() || savingRecommendation()"
+                        (click)="createRecommendationTemplate()"
+                    >
+                        {{ 'RECOMMENDATION_TEMPLATES.SAVE' | translate }}
+                    </fd-ui-button>
+                </div>
+                <span class="sub">{{ 'DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.LIMIT' | translate }}</span>
+            </div>
+            <div fdUiDialogFooter class="footer">
+                <fd-ui-button
+                    type="button"
+                    fill="outline"
+                    variant="secondary"
+                    [disabled]="confirmBusy()"
+                    [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                    (click)="closeEditor()"
+                    >{{ 'COMMON.CANCEL' | translate }}</fd-ui-button
+                >
+                <fd-ui-button
+                    type="submit"
+                    [disabled]="recommendationDisabled()"
+                    [loading]="savingRecommendation()"
+                    [disabledReason]="recommendationDisabledReason()"
+                    >{{ 'DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.SEND' | translate }}</fd-ui-button
+                >
+            </div>
+        </fd-ui-dialog>
+    </form></ng-template
+>
+<ng-template #periodEditor>
+    <form method="post" class="editor-form" [formRoot]="dateFilterForm">
+        <fd-ui-dialog [title]="'CLIENT_CARD.PERIOD' | translate" [disableClose]="confirmBusy()">
+            <div class="editor-fields fd-stack fd-gap-card-item">
+                <div class="client-dashboard__date-actions fd-grid fd-gap-card-inline">
+                    <div class="client-dashboard__date-presets fd-grid fd-gap-card-inline">
+                        <fd-ui-button type="button" variant="secondary" fill="outline" (click)="showRecentDays(periodPresetDays.week)">
+                            {{ 'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.LAST_7' | translate }}
+                        </fd-ui-button>
+                        <fd-ui-button type="button" variant="secondary" fill="outline" (click)="showRecentDays(periodPresetDays.twoWeeks)">
+                            {{ 'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.LAST_14' | translate }}
+                        </fd-ui-button>
+                        <fd-ui-button type="button" variant="secondary" fill="outline" (click)="showRecentDays(periodPresetDays.month)">
+                            {{ 'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.LAST_30' | translate }}
+                        </fd-ui-button>
+                        <fd-ui-button type="button" variant="secondary" fill="outline" (click)="showToday()">
+                            {{ 'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.TODAY' | translate }}
+                        </fd-ui-button>
+                    </div>
+                    <div class="client-dashboard__date-navigation fd-grid fd-gap-card-inline">
+                        <fd-ui-button type="button" variant="secondary" fill="outline" (click)="showPreviousPeriod()">
+                            {{ 'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.PREVIOUS_PERIOD' | translate }}
+                        </fd-ui-button>
+                        <fd-ui-button type="button" variant="secondary" fill="outline" (click)="showNextPeriod()">
+                            {{ 'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.NEXT_PERIOD' | translate }}
+                        </fd-ui-button>
+                    </div>
+                </div>
+                <div class="dates">
+                    <div class="client-dashboard__date-field">
+                        <fd-ui-date-input
+                            [label]="'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.FROM_LABEL' | translate"
+                            [placeholder]="'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.FROM_PLACEHOLDER' | translate"
+                            [formField]="dateFilterForm.dateFrom"
+                        />
+                    </div>
+                    <div class="client-dashboard__date-field">
+                        <fd-ui-date-input
+                            [label]="'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.TO_LABEL' | translate"
+                            [placeholder]="'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.TO_PLACEHOLDER' | translate"
+                            [formField]="dateFilterForm.dateTo"
+                            [error]="
+                                dateFilterRangeInvalid() ? ('DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.INVALID_RANGE' | translate) : null
+                            "
+                        />
+                    </div>
+                </div>
+            </div>
+            <div fdUiDialogFooter class="footer">
+                <fd-ui-button
+                    type="button"
+                    fill="outline"
+                    variant="secondary"
+                    [disabled]="confirmBusy()"
+                    [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                    (click)="closeEditor()"
+                    >{{ 'COMMON.CANCEL' | translate }}</fd-ui-button
+                >
+                <fd-ui-button class="client-dashboard__date-apply" type="submit">{{
+                    'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.APPLY' | translate
+                }}</fd-ui-button>
+            </div>
+        </fd-ui-dialog>
+    </form></ng-template
+>
+<ng-template #moreEditor>
+    <fd-ui-dialog size="sm" [title]="clientTitle()">
+        @if (client(); as person) {
+            <fd-client-access-summary [client]="person" [profileDetails]="profileDetails()" [visibleSections]="visibleSections()" />
+        }
+        <div fdUiDialogFooter class="footer">
+            <fd-ui-button
+                data-action="disconnect"
+                variant="danger"
+                fill="outline"
+                [loading]="disconnecting()"
+                (click)="disconnectClient()"
+                >{{ 'DIETOLOGIST.CLIENT_DASHBOARD.DISCONNECT' | translate }}</fd-ui-button
+            >
+        </div>
+    </fd-ui-dialog></ng-template
+>

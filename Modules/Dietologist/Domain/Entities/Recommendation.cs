@@ -1,6 +1,7 @@
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Dietologist.Domain.Events;
 using FoodDiary.Domain.Primitives;
+using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Dietologist.Domain.Entities;
@@ -12,6 +13,8 @@ public sealed class Recommendation : AggregateRoot<RecommendationId> {
     public UserId ClientUserId { get; private set; }
     public DietologistInvitationId? InvitationId { get; private set; }
     public RecommendationCommentId? LastReadReplyId { get; private set; }
+    public RecommendationCommentId? LastReadClientReplyId { get; private set; }
+    public MealId? LinkedMealId { get; private set; }
     public string Text { get; private set; } = string.Empty;
     public bool IsRead { get; private set; }
     public DateTime? ReadAtUtc { get; private set; }
@@ -23,9 +26,13 @@ public sealed class Recommendation : AggregateRoot<RecommendationId> {
         UserId dietologistUserId,
         UserId clientUserId,
         string text,
-        DietologistInvitationId? invitationId = null) {
+        DietologistInvitationId? invitationId = null,
+        MealId? linkedMealId = null) {
         EnsureUserId(dietologistUserId, nameof(dietologistUserId));
         EnsureUserId(clientUserId, nameof(clientUserId));
+        if (linkedMealId.HasValue && (linkedMealId == MealId.Empty || !invitationId.HasValue)) {
+            throw new ArgumentException("A meal link requires a meal and a relationship.", nameof(linkedMealId));
+        }
 
         string normalizedText = NormalizeText(text);
         var recommendation = new Recommendation {
@@ -33,6 +40,7 @@ public sealed class Recommendation : AggregateRoot<RecommendationId> {
             DietologistUserId = dietologistUserId,
             ClientUserId = clientUserId,
             InvitationId = invitationId,
+            LinkedMealId = linkedMealId,
             Text = normalizedText,
             IsRead = false,
         };
@@ -52,6 +60,18 @@ public sealed class Recommendation : AggregateRoot<RecommendationId> {
         IsRead = true;
         ReadAtUtc ??= DomainTime.UtcNow;
         LastReadReplyId = lastReadReplyId ?? LastReadReplyId;
+        SetModified();
+    }
+
+    public void MarkClientReplyAsRead(RecommendationCommentId replyId) {
+        if (replyId == RecommendationCommentId.Empty) {
+            throw new ArgumentException("A client reply is required.", nameof(replyId));
+        }
+        if (LastReadClientReplyId == replyId) {
+            return;
+        }
+
+        LastReadClientReplyId = replyId;
         SetModified();
     }
 

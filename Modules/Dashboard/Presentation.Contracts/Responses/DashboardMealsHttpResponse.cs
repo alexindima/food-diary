@@ -4,4 +4,5 @@ namespace FoodDiary.Modules.Dashboard.Presentation.Contracts.Responses;
 
 public sealed record DashboardMealsHttpResponse(
     IReadOnlyList<MealHttpResponse> Items,
-    int Total);
+    int Total,
+    string? Revision = null);

@@ -1,5 +1,6 @@
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Dietologist.Domain.Entities;
+using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -32,6 +33,12 @@ internal sealed class RecommendationConfiguration : IEntityTypeConfiguration<Rec
         builder.Property(e => e.LastReadReplyId)
             .HasConversion(id => id.HasValue ? id.Value.Value : (Guid?)null,
                 value => value.HasValue ? new RecommendationCommentId(value.Value) : null);
+        builder.Property(e => e.LastReadClientReplyId)
+            .HasConversion(id => id.HasValue ? id.Value.Value : (Guid?)null,
+                value => value.HasValue ? new RecommendationCommentId(value.Value) : null);
+        builder.Property(e => e.LinkedMealId)
+            .HasConversion(id => id.HasValue ? id.Value.Value : (Guid?)null,
+                value => value.HasValue ? new MealId(value.Value) : null);
 
         builder.Property(e => e.Text)
             .IsRequired()

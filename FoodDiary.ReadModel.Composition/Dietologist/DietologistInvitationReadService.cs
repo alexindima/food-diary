@@ -106,6 +106,28 @@ internal sealed class DietologistInvitationReadService(ICompositionReadContext c
                 i.ShareFasting))
             .SingleOrDefaultAsync(cancellationToken);
 
+    public Task<ClientOverviewReadModel?> GetActiveClientOverviewAsync(
+        UserId clientUserId,
+        UserId dietologistUserId,
+        CancellationToken cancellationToken) {
+        IQueryable<ClientTask> tasks = context.ClientTasks.AsNoTracking()
+            .Where(task => task.ClientUserId == clientUserId && task.DietologistUserId == dietologistUserId);
+        return (from invitation in context.DietologistInvitations.AsNoTracking().Where(EligibleDelegatedClient())
+                join client in context.Users.AsNoTracking() on invitation.ClientUserId equals client.Id
+                where invitation.ClientUserId == clientUserId && invitation.DietologistUserId == dietologistUserId
+                where context.Users.AsNoTracking().Any(actor =>
+                    actor.Id == invitation.DietologistUserId && actor.IsActive && actor.DeletedAt == null)
+                select new ClientOverviewReadModel(
+                    invitation.Id.Value,
+                    new DietologistPermissionsReadModel(
+                        invitation.ShareMeals, invitation.ShareStatistics, invitation.ShareWeight, invitation.ShareWaist,
+                        invitation.ShareGoals, invitation.ShareHydration, invitation.ShareProfile, invitation.ShareFasting),
+                    client.Preferences.TimeZoneId,
+                    tasks.Count(task => task.InvitationId == invitation.Id && task.Status == ClientTaskStatus.Open),
+                    tasks.Count(task => task.InvitationId == invitation.Id && task.Status == ClientTaskStatus.Completed)))
+            .SingleOrDefaultAsync(cancellationToken);
+    }
+
     public async Task<DietologistInvitationReadModel?> GetActiveByClientAndDietologistReadModelAsync(
         UserId clientUserId,
         UserId dietologistUserId,

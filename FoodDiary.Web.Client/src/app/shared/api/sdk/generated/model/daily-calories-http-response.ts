@@ -9,6 +9,7 @@
  */
 
 export interface DailyCaloriesHttpResponse {
+    calendarDate?: string;
     calorieGoal?: number | null;
     calories?: number;
     carbGoal?: number | null;
@@ -18,6 +19,7 @@ export interface DailyCaloriesHttpResponse {
     fats?: number;
     fiber?: number;
     fiberGoal?: number | null;
+    hasMeals?: boolean;
     proteinGoal?: number | null;
     proteins?: number;
 }

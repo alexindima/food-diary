@@ -3,15 +3,19 @@ import { HttpTestingController, provideHttpClientTesting, type TestRequest } fro
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { firstValueFrom } from 'rxjs';
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
+import { AuthService } from '../../services/auth.service';
 import type { AttentionSignalHttpResponse } from '../../shared/api/sdk/generated/model/attention-signal-http-response';
 import type { BulkRecommendationRecipientResultHttpResponse } from '../../shared/api/sdk/generated/model/bulk-recommendation-recipient-result-http-response';
 import type { BulkRecommendationResultHttpResponse } from '../../shared/api/sdk/generated/model/bulk-recommendation-result-http-response';
+import type { ClientProfileHttpResponse } from '../../shared/api/sdk/generated/model/client-profile-http-response';
 import type { ClientTaskHttpResponse } from '../../shared/api/sdk/generated/model/client-task-http-response';
 import type { RecommendationHttpResponse } from '../../shared/api/sdk/generated/model/recommendation-http-response';
 import type { RecommendationTemplateHttpResponse } from '../../shared/api/sdk/generated/model/recommendation-template-http-response';
@@ -28,13 +32,12 @@ const TEMPLATES_API = `${BASE_URL}/recommendation-templates`;
 const BULK_API = `${BASE_URL}/recommendations/bulk`;
 const BULK_SECTION = '[aria-labelledby="bulk-recommendations-title"]';
 const ATTENTION_SECTION = '[aria-labelledby="attention-title"]';
-const TASK_SECTION = '[aria-labelledby="dietologist-client-tasks-title"]';
+const TASK_SECTION = '[data-section="tasks"]';
 const TASK_CREATE = 'CLIENT_TASKS.FORM.CREATE';
 const TASK_CANCEL = 'CLIENT_TASKS.CANCEL';
-const TASK_OPEN = 'CLIENT_TASKS.STATUS.OPEN';
+const TASK_OPEN = 'CLIENT_CARD.OPEN';
 const SNOOZE = 'ATTENTION.SNOOZE';
-const RECOMMENDATION_FORM = '.client-dashboard__recommendation-form';
-const RECOMMENDATION_LIST = '.client-dashboard__recommendation-list';
+const RECOMMENDATION_LIST = '[data-section="recommendations"]';
 const CREATED_AT = '2026-05-17T09:00:00.000Z';
 const NOW = '2026-05-17T12:00:00.000Z';
 const SNOOZED_UNTIL = '2026-05-24T12:00:00.000Z';
@@ -68,9 +71,10 @@ const TASK = {
     dueAtUtc: null,
     status: 'Open',
     isOverdue: false,
+    canChangeStatus: true,
     createdAtUtc: CREATED_AT,
 } satisfies ClientTaskHttpResponse;
-const OTHER_TASK = { ...TASK, id: 'check-in-2', title: 'Keep the activity reminder' };
+const OTHER_TASK = { ...TASK, id: 'check-in-2', title: 'Keep the activity reminder', statusChangedAtUtc: '2026-05-17T10:05:04.123456Z' };
 const TEMPLATE = {
     id: 'protein-template',
     name: 'Protein guide',
@@ -89,17 +93,28 @@ const RECOMMENDATION = {
 let http: HttpTestingController;
 const toastSuccess = vi.fn<FdUiToastService['success']>();
 const toastError = vi.fn<FdUiToastService['error']>();
+const toastInfo = vi.fn<FdUiToastService['info']>();
 
 beforeEach(() => {
+    vi.stubGlobal(
+        'matchMedia',
+        vi.fn(() => ({ matches: false })),
+    );
+    const pushState = vi.spyOn(window.history, 'pushState').mockImplementation(() => {});
+    onTestFinished(() => {
+        pushState.mockRestore();
+    });
     toastSuccess.mockClear();
     toastError.mockClear();
+    toastInfo.mockClear();
     TestBed.configureTestingModule({
         providers: [
             provideTranslateTesting(),
             provideRouter([{ path: 'dietologist', children: dietologistRoutes }]),
             provideHttpClient(),
             provideHttpClientTesting(),
-            { provide: FdUiToastService, useValue: { success: toastSuccess, error: toastError } },
+            { provide: AuthService, useValue: { getUserId: (): string => TASK.dietologistUserId } },
+            { provide: FdUiToastService, useValue: { success: toastSuccess, error: toastError, info: toastInfo } },
         ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -252,7 +267,11 @@ it('does not request private client resources when the deep link is absent from 
     const unlistedId = 'unlisted-client';
     const unlistedUrl = `${CLIENTS_URL}/clients/${unlistedId}`;
     const harness = await RouterTestingHarness.create(unlistedUrl);
-    firstPage(CLIENTS_API).flush([CLIENT]);
+    requestFor('GET', `${CLIENTS_API}/${unlistedId}`).flush(
+        { error: 'Dietologist.AccessDenied' },
+        { status: HttpStatusCode.Forbidden, statusText: 'Forbidden' },
+    );
+    http.expectNone(CLIENTS_API);
 
     const dashboard = render(harness);
     expect(TestBed.inject(Router).url).toBe(unlistedUrl);
@@ -263,14 +282,16 @@ it('does not request private client resources when the deep link is absent from 
 
 it('keeps a failed reminder draft and applies the accepted task states only to its own row', async () => {
     const harness = await openDashboardAsync();
+    selectSection(harness, 'tasks');
     const tasks = element(render(harness), TASK_SECTION, HTMLElement);
-    const title = element(tasks, 'form input[type="text"]', HTMLInputElement);
-    const details = element(tasks, 'form textarea', HTMLTextAreaElement);
+    const editor = openEditor(harness, 'new-task');
+    const title = element(editor, 'input[type="text"]', HTMLInputElement);
+    const details = element(editor, 'textarea', HTMLTextAreaElement);
     setText(title, `  ${TASK.title}  `);
     setText(details, `  ${TASK.details}  `);
     harness.detectChanges();
 
-    button(tasks, TASK_CREATE).click();
+    button(editor, TASK_CREATE).click();
     const first = createTaskRequest();
     const key = first.request.headers.get('Idempotency-Key');
     expect(key).toBeTruthy();
@@ -294,19 +315,20 @@ it('keeps a failed reminder draft and applies the accepted task states only to i
     expect(details.value).toBe(`  ${TASK.details}  `);
     expect(tasks.textContent).not.toContain(TASK.title);
 
-    button(tasks, TASK_CREATE).click();
+    button(editor, TASK_CREATE).click();
     createTaskRequest().flush(TASK);
     await vi.waitFor(() => {
         harness.detectChanges();
         expect(taskRow(tasks, TASK.title).textContent).toContain(TASK_OPEN);
     });
-    expect(title.value).toBe('');
-    expect(details.value).toBe('');
-    expect(taskRow(tasks, TASK.title).textContent).toContain(TASK.details);
+    expect(editor.isConnected).toBe(false);
+    expect(element(tasks, '.detail', HTMLElement).textContent).toContain(TASK.details);
     expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('CLIENT_TASKS.CREATED');
 
-    button(taskRow(tasks, TASK.title), TASK_CANCEL).click();
-    requestFor('PUT', `${CLIENTS_API}/tasks/${TASK.id}/cancel`).flush({
+    confirmCancellation(harness, tasks);
+    const cancellation = requestFor('PUT', `${CLIENTS_API}/tasks/${TASK.id}/cancel`);
+    expect(cancellation.request.body).toEqual({ expectedStatusChangedAtUtc: null });
+    cancellation.flush({
         ...TASK,
         status: 'Cancelled',
         statusChangedAtUtc: NOW,
@@ -314,17 +336,48 @@ it('keeps a failed reminder draft and applies the accepted task states only to i
     harness.detectChanges();
 
     const cancelled = taskRow(tasks, TASK.title);
-    expect(cancelled.textContent).toContain('CLIENT_TASKS.STATUS.CANCELLED');
-    expect(cancelled.querySelector('button')).toBeNull();
+    expect(cancelled.textContent).toContain('CLIENT_CARD.CANCELLED');
+    expect(element(tasks, '.detail', HTMLElement).textContent).not.toContain(TASK_CANCEL);
+    expandTask(harness, taskRow(tasks, OTHER_TASK.title));
     expect(taskRow(tasks, OTHER_TASK.title).textContent).toContain(TASK_OPEN);
-    expect(button(taskRow(tasks, OTHER_TASK.title), TASK_CANCEL).disabled).toBe(false);
+    expect(button(element(tasks, '.detail', HTMLElement), TASK_CANCEL).disabled).toBe(false);
+});
+
+it('sends the exact reopened task revision and reloads a concurrent completion without cancelling it', async () => {
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en', { CLIENT_CARD: { PROGRESS: '{{done}} of {{total}}' } });
+    await firstValueFrom(translate.use('en'));
+    const harness = await openDashboardAsync();
+    expect(element(render(harness), 'fd-client-tasks-preview .badge', HTMLElement).textContent.trim()).toBe('0 of 1');
+    selectSection(harness, 'tasks');
+    const tasks = element(render(harness), TASK_SECTION, HTMLElement);
+    const other = taskRow(tasks, OTHER_TASK.title);
+    expandTask(harness, other);
+    confirmCancellation(harness, tasks);
+    const cancellation = requestFor('PUT', `${CLIENTS_API}/tasks/${OTHER_TASK.id}/cancel`);
+    expect(cancellation.request.body).toEqual({ expectedStatusChangedAtUtc: OTHER_TASK.statusChangedAtUtc });
+    cancellation.flush({ error: 'Dietologist.TaskStatusChanged' }, { status: HttpStatusCode.Conflict, statusText: 'Conflict' });
+    flushProfile(CLIENT, { openTaskCount: 0, completedTaskCount: 1 });
+    firstPage(TASKS_API, '12').flush([
+        { ...OTHER_TASK, status: 'Completed', statusChangedAtUtc: NOW, canChangeStatus: false } satisfies ClientTaskHttpResponse,
+    ]);
+    harness.detectChanges();
+    const completed = taskRow(tasks, OTHER_TASK.title);
+    expect(completed.textContent).toContain('CLIENT_CARD.DONE');
+    expandTask(harness, completed);
+    expect(element(tasks, '.detail', HTMLElement).textContent).not.toContain(TASK_CANCEL);
+    expect(toastInfo).toHaveBeenCalledExactlyOnceWith('CLIENT_CARD.TASK_CHANGED');
+    expect(toastSuccess).not.toHaveBeenCalled();
+    selectSection(harness, 'overview');
+    expect(element(render(harness), 'fd-client-tasks-preview .badge', HTMLElement).textContent.trim()).toBe('1 of 1');
 });
 
 it('cancels the pending reminder from the previous client and lets the next client save independently', async () => {
     const harness = await openDashboardAsync();
-    const originalTasks = element(render(harness), TASK_SECTION, HTMLElement);
-    setText(element(originalTasks, 'form input[type="text"]', HTMLInputElement), TASK.title);
-    setText(element(originalTasks, 'form textarea', HTMLTextAreaElement), TASK.details);
+    selectSection(harness, 'tasks');
+    const originalTasks = openEditor(harness, 'new-task');
+    setText(element(originalTasks, 'input[type="text"]', HTMLInputElement), TASK.title);
+    setText(element(originalTasks, 'textarea', HTMLTextAreaElement), TASK.details);
     harness.detectChanges();
     button(originalTasks, TASK_CREATE).click();
     const previous = createTaskRequest();
@@ -336,20 +389,24 @@ it('cancels the pending reminder from the previous client and lets the next clie
     });
     const replacementApi = `${CLIENTS_API}/${replacement.userId}`;
     await harness.navigateByUrl(`${CLIENTS_URL}/clients/${replacement.userId}`);
-    firstPage(CLIENTS_API).flush([CLIENT, replacement]);
-    firstPage(`${replacementApi}/recommendations`).flush([]);
-    firstPage(`${replacementApi}/tasks`).flush([]);
-    firstPage(TEMPLATES_API).flush([]);
+    flushProfile(replacement, { openTaskCount: 0, completedTaskCount: 0 });
+    firstPage(`${replacementApi}/recommendations`, '12').flush([]);
+    firstPage(`${replacementApi}/tasks`, '12').flush([]);
+    http.expectNone(TEMPLATES_API);
 
     const dashboard = render(harness);
-    expect(dashboard.querySelector('h1')?.textContent).toContain(replacement.firstName);
+    expect(dashboard.querySelector('.client-title')?.textContent).toContain(replacement.firstName);
     expect(previous.cancelled).toBe(true);
     expect(toastError).not.toHaveBeenCalled();
     expect(toastSuccess).not.toHaveBeenCalled();
 
+    selectSection(harness, 'tasks');
     const replacementTasks = element(dashboard, TASK_SECTION, HTMLElement);
-    const title = element(replacementTasks, 'form input[type="text"]', HTMLInputElement);
+    expect(originalTasks.isConnected).toBe(false);
+    const replacementForm = openEditor(harness, 'new-task');
+    const title = element(replacementForm, 'input[type="text"]', HTMLInputElement);
     expect(title.value).toBe('');
+    expect(element(replacementForm, 'textarea', HTMLTextAreaElement).value).toBe('');
     const nextTask = {
         ...TASK,
         id: 'replacement-task',
@@ -359,7 +416,7 @@ it('cancels the pending reminder from the previous client and lets the next clie
     } satisfies ClientTaskHttpResponse;
     setText(title, nextTask.title);
     harness.detectChanges();
-    button(replacementTasks, TASK_CREATE).click();
+    button(replacementForm, TASK_CREATE).click();
     const pending = requestFor('POST', `${replacementApi}/tasks`);
     expect(pending.request.body).toEqual({ title: nextTask.title, details: null, dueAtUtc: null });
     pending.flush(nextTask);
@@ -374,8 +431,14 @@ it('cancels the pending reminder from the previous client and lets the next clie
 
 it('can reuse a stored recommendation and archive its template without removing the sent recommendation', async () => {
     const harness = await openDashboardAsync();
+    selectSection(harness, 'recommendations');
     const dashboard = render(harness);
-    const composer = element(dashboard, RECOMMENDATION_FORM, HTMLFormElement);
+    const composer = openEditor(harness, 'new-advice');
+    const templates = firstPage(TEMPLATES_API);
+    expect(templates.request.params.get('search')).toBe('');
+    expect(templates.request.params.get('includeArchived')).toBe('false');
+    templates.flush([]);
+    harness.detectChanges();
     const message = element(composer, 'textarea', HTMLTextAreaElement);
     setText(message, `  ${TEMPLATE.text}  `);
     setText(element(composer, 'input[type="text"]', HTMLInputElement), `  ${TEMPLATE.name}  `);
@@ -388,7 +451,7 @@ it('can reuse a stored recommendation and archive its template without removing 
     harness.detectChanges();
 
     setText(message, '');
-    button(dashboard, TEMPLATE.name).click();
+    button(document.body, TEMPLATE.name).click();
     harness.detectChanges();
     expect(message.value).toBe(TEMPLATE.text);
     button(composer, 'DIETOLOGIST.CLIENT_DASHBOARD.RECOMMENDATIONS.SEND').click();
@@ -399,13 +462,19 @@ it('can reuse a stored recommendation and archive its template without removing 
         harness.detectChanges();
         expect(element(dashboard, RECOMMENDATION_LIST, HTMLElement).textContent).toContain(RECOMMENDATION.text);
     });
-    expect(message.value).toBe('');
+    expect(composer.isConnected).toBe(false);
+    const comments = requestFor('GET', `${environment.apiUrls.recommendations}/${RECOMMENDATION.id}/comments`);
+    expect(comments.request.params.get('newestFirst')).toBe('true');
+    comments.flush({ page: 1, limit: 20, data: [], totalPages: 0, totalItems: 0 });
+    harness.detectChanges();
 
-    button(dashboard, 'RECOMMENDATION_TEMPLATES.ARCHIVE_SHORT').click();
+    const next = openEditor(harness, 'new-advice');
+    expect(element(next, 'textarea', HTMLTextAreaElement).value).toBe('');
+    button(document.body, 'RECOMMENDATION_TEMPLATES.ARCHIVE_SHORT').click();
     requestFor('DELETE', `${TEMPLATES_API}/${TEMPLATE.id}`).flush(null);
     harness.detectChanges();
 
-    expect(dashboard.textContent).toContain('RECOMMENDATION_TEMPLATES.EMPTY');
+    expect(document.body.textContent).toContain('RECOMMENDATION_TEMPLATES.EMPTY');
     expect(element(dashboard, RECOMMENDATION_LIST, HTMLElement).textContent).toContain(RECOMMENDATION.text);
 });
 
@@ -414,10 +483,6 @@ function requestFor(method: string, url: string): TestRequest {
 }
 
 async function openBulkDirectoryAsync(): Promise<RouterTestingHarness> {
-    vi.stubGlobal(
-        'matchMedia',
-        vi.fn(() => ({ matches: false })),
-    );
     const harness = await RouterTestingHarness.create(CLIENTS_URL);
     firstPage(CLIENTS_API).flush([CLIENT, SECOND_BULK_CLIENT]);
     attentionRequest('3').flush([]);
@@ -461,10 +526,10 @@ function completeBulk(request: TestRequest, idempotencyKey: string, recipients: 
     request.flush({ idempotencyKey, recipients } satisfies BulkRecommendationResultHttpResponse);
 }
 
-function firstPage(url: string): TestRequest {
+function firstPage(url: string, limit = '100'): TestRequest {
     const request = requestFor('GET', url);
     expect(request.request.params.get('page')).toBe('1');
-    expect(request.request.params.get('limit')).toBe('100');
+    expect(request.request.params.get('limit')).toBe(limit);
     return request;
 }
 
@@ -500,19 +565,38 @@ function unavailable(request: TestRequest): void {
 
 async function openDashboardAsync(): Promise<RouterTestingHarness> {
     const harness = await RouterTestingHarness.create(CLIENT_URL);
-    firstPage(CLIENTS_API).flush([CLIENT]);
+    flushProfile(CLIENT, { openTaskCount: 1, completedTaskCount: 0 });
     harness.detectChanges();
     flushDashboard();
     requestFor('GET', `${CLIENT_API}/goals`).flush({ id: CLIENT.userId, dailyCalorieTarget: 2100 });
-    firstPage(RECOMMENDATIONS_API).flush([]);
-    firstPage(TASKS_API).flush([OTHER_TASK]);
-    const templates = firstPage(TEMPLATES_API);
-    expect(templates.request.params.get('search')).toBe('');
-    expect(templates.request.params.get('includeArchived')).toBe('false');
-    templates.flush([]);
+    firstPage(RECOMMENDATIONS_API, '12').flush([]);
+    firstPage(TASKS_API, '12').flush([OTHER_TASK]);
+    http.expectNone(TEMPLATES_API);
 
-    expect(render(harness).querySelector('h1')?.textContent).toContain(CLIENT.firstName);
+    expect(render(harness).querySelector('.client-title')?.textContent).toContain(CLIENT.firstName);
     return harness;
+}
+
+function flushProfile(client: typeof CLIENT, counts: Pick<ClientProfileHttpResponse, 'openTaskCount' | 'completedTaskCount'>): void {
+    http.expectNone(CLIENTS_API);
+    requestFor('GET', `${CLIENTS_API}/${client.userId}`).flush({
+        client,
+        timeZoneId: 'Asia/Tokyo',
+        calendarToday: '2026-05-17',
+        signals: [],
+        ...counts,
+    } satisfies ClientProfileHttpResponse);
+}
+
+function selectSection(harness: RouterTestingHarness, section: 'overview' | 'tasks' | 'recommendations'): void {
+    element(render(harness), `fd-ui-segmented-toggle button[value="${section}"]`, HTMLButtonElement).click();
+    harness.detectChanges();
+}
+
+function openEditor(harness: RouterTestingHarness, action: 'new-task' | 'new-advice'): HTMLFormElement {
+    element(render(harness), `[data-action="${action}"] button`, HTMLButtonElement).click();
+    harness.detectChanges();
+    return element(document.body, '[role="dialog"] form', HTMLFormElement);
 }
 
 function flushDashboard(): void {
@@ -521,7 +605,7 @@ function flushDashboard(): void {
     const from = params.get('dateFrom');
     const to = params.get('dateTo');
     expect(from).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(to).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(to).toBe('2026-05-17');
     request.flush({
         date: from,
         dateTo: to,
@@ -552,11 +636,25 @@ function button(host: ParentNode, label: string): HTMLButtonElement {
 }
 
 function taskRow(host: ParentNode, title: string): HTMLElement {
-    const match = Array.from(host.querySelectorAll('article')).find(candidate => candidate.querySelector('strong')?.textContent === title);
+    const match = Array.from(host.querySelectorAll<HTMLElement>('[data-item="task"]')).find(candidate =>
+        candidate.textContent.includes(title),
+    );
     if (match === undefined) {
         throw new Error(`Expected the reminder «${title}»`);
     }
     return match;
+}
+
+function confirmCancellation(harness: RouterTestingHarness, section: HTMLElement): void {
+    button(element(section, '.detail', HTMLElement), TASK_CANCEL).click();
+    harness.detectChanges();
+    const confirmation = element(document.body, 'fd-ui-confirm-dialog', HTMLElement);
+    button(confirmation, 'CLIENT_CARD.CANCEL_TASK').click();
+}
+
+function expandTask(harness: RouterTestingHarness, row: HTMLElement): void {
+    row.click();
+    harness.detectChanges();
 }
 
 function element<T extends HTMLElement>(host: ParentNode, selector: string, type: new () => T): T {

@@ -41,7 +41,7 @@ public static class DietologistMappings {
             permissions.ShareProfile,
             permissions.ShareFasting);
 
-    public static RecommendationModel ToModel(this Recommendation recommendation) =>
+    public static RecommendationModel ToModel(this Recommendation recommendation, DateOnly? linkedMealDate = null) =>
         new(
             recommendation.Id.Value,
             recommendation.DietologistUserId.Value,
@@ -51,7 +51,10 @@ public static class DietologistMappings {
             recommendation.IsRead,
             recommendation.CreatedOnUtc,
             recommendation.ReadAtUtc,
-            CanComment: recommendation.InvitationId.HasValue);
+            CanComment: recommendation.InvitationId.HasValue,
+            LinkedMealId: recommendation.LinkedMealId?.Value,
+            LinkedMealDate: linkedMealDate);
+
     public static DietologistRelationshipModel ToRelationshipModel(this DietologistInvitationReadModel invitation) =>
         new(
             invitation.InvitationId,

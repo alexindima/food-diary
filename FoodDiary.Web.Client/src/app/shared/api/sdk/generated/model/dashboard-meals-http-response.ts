@@ -11,5 +11,6 @@ import { MealHttpResponse } from './meal-http-response';
 
 export interface DashboardMealsHttpResponse {
     items?: Array<MealHttpResponse>;
+    revision?: string | null;
     total?: number;
 }

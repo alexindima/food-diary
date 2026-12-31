@@ -1,0 +1,27 @@
+<fd-ui-card>
+    <div class="fd-stack fd-gap-card-inline">
+        <div class="fd-row fd-wrap fd-align-center fd-justify-between fd-gap-card-inline">
+            <h2 class="fd-ui-card-title">{{ 'DIETOLOGIST_NUTRITION.DIARY' | translate }}</h2>
+            <fd-client-nutrition-period [dateFrom]="dateFrom()" [dateTo]="dateTo()" (choosePeriod)="choosePeriod.emit()" />
+        </div>
+        @if (pageable()) {
+            <fd-client-nutrition-week [week]="week()" (changeWeek)="daySelected.emit($event)" />
+        }
+        <div class="days fd-grid fd-gap-xxs" role="group" [attr.aria-label]="'DIETOLOGIST_NUTRITION.DIARY' | translate">
+            <!-- The segmented toggle cannot show separate weekday, day number and diary status lines. -->
+            @for (day of options(); track day.key) {
+                <button
+                    type="button"
+                    class="day fd-stack fd-align-center fd-gap-card-tight"
+                    [attr.aria-label]="day.description"
+                    [attr.aria-pressed]="day.key === selectedDay()"
+                    (click)="daySelected.emit(day.key)"
+                >
+                    <span class="fd-ui-caption">{{ day.weekday }}</span>
+                    <strong>{{ day.day }}</strong>
+                    <span class="dot" [class.dot--recorded]="day.hasMeals" [hidden]="day.hasMeals === null"></span>
+                </button>
+            }
+        </div>
+    </div>
+</fd-ui-card>

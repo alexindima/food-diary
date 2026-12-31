@@ -7,7 +7,7 @@ namespace FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 public interface IRecommendationCommentReadModelRepository {
     Task<RecommendationCommentId?> GetVisibleReplyAsync(
         RecommendationId recommendationId,
-        UserId dietologistId,
+        UserId replyAuthorId,
         RecommendationCommentId lastCommentId,
         CancellationToken cancellationToken);
 

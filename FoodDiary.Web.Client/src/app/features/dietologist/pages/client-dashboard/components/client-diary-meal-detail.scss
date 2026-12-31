@@ -1,0 +1,49 @@
+:host {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+}
+
+.detail {
+    overflow-wrap: anywhere;
+
+    &--inline {
+        padding: var(--fd-space-card-inline-gap);
+    }
+}
+
+.plate {
+    width: var(--fd-size-control-xl);
+    aspect-ratio: 1;
+}
+
+.energy {
+    background: var(--fd-bg-brand-tint);
+}
+
+.photo {
+    width: 100%;
+    max-height: 42dvh;
+    object-fit: contain;
+    border-radius: var(--fd-radius-md);
+}
+
+.ingredient {
+    padding-block: var(--fd-space-card-item-gap);
+    border-block-start: var(--fd-border-default);
+
+    strong {
+        flex-shrink: 0;
+        max-width: 50%;
+        text-align: end;
+    }
+}
+
+p {
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+fd-ui-button {
+    margin-block-start: auto;
+}

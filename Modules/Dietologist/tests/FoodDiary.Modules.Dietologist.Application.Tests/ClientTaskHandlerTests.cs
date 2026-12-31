@@ -422,7 +422,7 @@ public sealed class ClientTaskHandlerTests {
             var otherTask = ClientTask.Create(UserId.New(), UserId.New(), "Task", null, null);
             tasks.GetByIdAsync(
                     Arg.Any<ClientTaskId>(),
-                    true,
+                    false,
                     Arg.Any<CancellationToken>())
                 .Returns(otherTask);
         }
@@ -438,6 +438,63 @@ public sealed class ClientTaskHandlerTests {
             CancellationToken.None);
 
         ResultAssert.Failure(result);
+    }
+
+    [Fact]
+    public async Task CancelClientTask_CompletionWhileWaitingForRelationshipLock_PreservesStatusAndSendsNothing() {
+        var dietologist = User.Create("dietologist@example.com", "hash");
+        var clientId = UserId.New();
+        DietologistInvitation invitation = Accepted(dietologist.Id, clientId);
+        var task = ClientTask.Create(dietologist.Id, clientId, "Task", null, UtcNow, invitation.Id);
+        IClientTaskRepository tasks = CreateTaskRepository(task);
+        INotificationWriter notifications = Substitute.For<INotificationWriter>();
+        IDietologistInvitationCreationRepository invitations = ForTask(invitation);
+        invitations.GetOpenForUpdateAsync(clientId, CancellationToken.None).Returns(_ => {
+            task.Complete();
+            return new[] { invitation };
+        });
+        var handler = new CancelClientTaskCommandHandler(
+            tasks, invitations, CreateUserContext(dietologist), notifications, TimeProvider.System);
+
+        Result<ClientTaskModel> result = await handler.Handle(
+            new CancelClientTaskCommand(dietologist.Id.Value, task.Id.Value), CancellationToken.None);
+
+        ResultAssert.Failure(result, DietologistErrors.TaskStatusChanged.Code);
+        Assert.Equal(ClientTaskStatus.Completed, task.Status);
+        Received.InOrder(() => {
+            _ = tasks.GetByIdAsync(task.Id, asTracking: false, CancellationToken.None);
+            _ = invitations.GetOpenForUpdateAsync(clientId, CancellationToken.None);
+            _ = tasks.GetByIdAsync(task.Id, asTracking: true, CancellationToken.None);
+        });
+        await notifications.DidNotReceiveWithAnyArgs().AddAsync(default!);
+    }
+
+    [Fact]
+    public async Task CancelClientTask_RequiresCurrentOpenRevisionEvenAfterCompletionAndReopen() {
+        var dietologist = User.Create("dietologist@example.com", "hash");
+        var clientId = UserId.New();
+        DietologistInvitation invitation = Accepted(dietologist.Id, clientId);
+        var task = ClientTask.Create(dietologist.Id, clientId, "Task", null, null, invitation.Id);
+        INotificationWriter notifications = Substitute.For<INotificationWriter>();
+        var handler = new CancelClientTaskCommandHandler(
+            CreateTaskRepository(task), ForTask(invitation), CreateUserContext(dietologist), notifications, TimeProvider.System);
+        var original = new CancelClientTaskCommand(dietologist.Id.Value, task.Id.Value);
+        task.Complete();
+        CancelClientTaskCommand completed = original with { ExpectedStatusChangedAtUtc = task.StatusChangedAtUtc };
+        ResultAssert.Failure(await handler.Handle(completed, CancellationToken.None), DietologistErrors.TaskStatusChanged.Code);
+        task.Reopen();
+        DateTime? reopenedAt = task.StatusChangedAtUtc;
+        ResultAssert.Failure(await handler.Handle(original, CancellationToken.None), DietologistErrors.TaskStatusChanged.Code);
+        ResultAssert.Failure(await handler.Handle(completed, CancellationToken.None), DietologistErrors.TaskStatusChanged.Code);
+        Assert.Multiple(
+            () => Assert.Equal(ClientTaskStatus.Open, task.Status),
+            () => Assert.Equal(reopenedAt, task.StatusChangedAtUtc));
+        await notifications.DidNotReceiveWithAnyArgs().AddAsync(default!);
+
+        ResultAssert.Success(await handler.Handle(
+            original with { ExpectedStatusChangedAtUtc = reopenedAt }, CancellationToken.None));
+        Assert.Equal(ClientTaskStatus.Cancelled, task.Status);
+        await notifications.ReceivedWithAnyArgs(1).AddAsync(default!);
     }
 
     [Fact]
@@ -480,12 +537,11 @@ public sealed class ClientTaskHandlerTests {
         Result<ClientTaskModel> unchanged = await handler.Handle(
             new ChangeClientTaskStatusCommand(client.Id.Value, task.Id.Value, "completed"),
             CancellationToken.None);
-        Result<ClientTaskModel> reopened = await handler.Handle(
-            new ChangeClientTaskStatusCommand(client.Id.Value, task.Id.Value, "Open"),
-            CancellationToken.None);
-
         ResultAssert.Success(completed);
         ResultAssert.Success(unchanged);
+        var reopen = new ChangeClientTaskStatusCommand(client.Id.Value, task.Id.Value, "Open",
+            ExpectedStatusChangedAtUtc: completed.Value.StatusChangedAtUtc);
+        Result<ClientTaskModel> reopened = await handler.Handle(reopen, CancellationToken.None);
         ResultAssert.Success(reopened);
         Assert.Multiple(
             () => Assert.Equal(ClientTaskStatus.Completed, completed.Value.Status),
@@ -496,6 +552,34 @@ public sealed class ClientTaskHandlerTests {
             Arg.Is<NotificationRequest>(notification => notification != null && notification.UserId == dietologistId),
             false,
             Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ChangeClientTaskStatus_OrdinaryTaskRejectsMissingAndStaleRevisionsAcrossTabs() {
+        var client = User.Create("client@example.com", "hash");
+        var dietologistId = UserId.New();
+        DietologistInvitation invitation = Accepted(dietologistId, client.Id);
+        var task = ClientTask.Create(dietologistId, client.Id, "Task", null, null, invitation.Id);
+        INotificationWriter notifications = Substitute.For<INotificationWriter>();
+        var handler = new ChangeClientTaskStatusCommandHandler(
+            CreateTaskRepository(task), ForTask(invitation), CreateUserContext(client), notifications,
+            new FixedTimeProvider(UtcNow), Substitute.For<IClientTaskMealReader>(), Substitute.For<IUserCalendarProfileReadService>());
+        var complete = new ChangeClientTaskStatusCommand(client.Id.Value, task.Id.Value, "Completed");
+
+        task.Complete();
+        ChangeClientTaskStatusCommand staleUndo = complete with { Status = "Open", ExpectedStatusChangedAtUtc = task.StatusChangedAtUtc };
+        task.Reopen();
+        ResultAssert.Failure(await handler.Handle(complete, CancellationToken.None), DietologistErrors.TaskStatusChanged.Code);
+        Assert.Equal(ClientTaskStatus.Open, task.Status);
+        task.Complete();
+        DateTime? currentRevision = task.StatusChangedAtUtc;
+        ResultAssert.Failure(await handler.Handle(staleUndo, CancellationToken.None), DietologistErrors.TaskStatusChanged.Code);
+        ResultAssert.Failure(await handler.Handle(staleUndo with { ExpectedStatusChangedAtUtc = null }, CancellationToken.None),
+            DietologistErrors.TaskStatusChanged.Code);
+        Assert.Multiple(
+            () => Assert.Equal(ClientTaskStatus.Completed, task.Status),
+            () => Assert.Equal(currentRevision, task.StatusChangedAtUtc));
+        await notifications.DidNotReceiveWithAnyArgs().AddAsync(default!, default, default);
     }
 
     [Theory]
@@ -552,6 +636,10 @@ public sealed class ClientTaskHandlerTests {
             CancellationToken.None);
 
         ResultAssert.Failure(result);
+        ResultAssert.Failure(await handler.Handle(
+            new ChangeClientTaskStatusCommand(client.Id.Value, task.Id.Value, status,
+                ExpectedStatusChangedAtUtc: cancelledAt?.AddMicroseconds(-1)), CancellationToken.None),
+            DietologistErrors.TaskStatusChanged.Code);
         Assert.Multiple(
             () => Assert.Equal(ErrorKind.Validation, result.Error.Kind),
             () => Assert.Equal(ClientTaskStatus.Cancelled, task.Status),
@@ -693,10 +781,12 @@ public sealed class ClientTaskHandlerTests {
         Assert.Collection(result.Value,
             task => {
                 Assert.Equal(clientId.Value, task.ClientUserId);
+                Assert.True(task.CanChangeStatus);
                 Assert.False(task.IsOverdue);
                 Assert.Null(task.LinkedMealDate);
             },
             task => {
+                Assert.False(task.CanChangeStatus);
                 Assert.Equal(assigned, task.MealDate);
                 Assert.Equal(linkedMealId, task.LinkedMealId);
                 Assert.Equal(assigned.AddDays(1), task.LinkedMealDate);
@@ -731,7 +821,7 @@ public sealed class ClientTaskHandlerTests {
 
     private static IClientTaskRepository CreateTaskRepository(ClientTask task) {
         IClientTaskRepository repository = Substitute.For<IClientTaskRepository>();
-        repository.GetByIdAsync(task.Id, true, Arg.Any<CancellationToken>())
+        repository.GetByIdAsync(task.Id, Arg.Any<bool>(), Arg.Any<CancellationToken>())
             .Returns(task);
         return repository;
     }

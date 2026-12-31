@@ -24,6 +24,11 @@ public interface IDietologistInvitationReadModelRepository {
         UserId dietologistUserId,
         CancellationToken cancellationToken = default);
 
+    Task<ClientOverviewReadModel?> GetActiveClientOverviewAsync(
+        UserId clientUserId,
+        UserId dietologistUserId,
+        CancellationToken cancellationToken);
+
     Task<DietologistInvitationReadModel?> GetActiveByClientAndDietologistReadModelAsync(
         UserId clientUserId,
         UserId dietologistUserId,

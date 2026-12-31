@@ -1,4 +1,5 @@
 using FluentValidation;
+using FoodDiary.Modules.Dietologist.Application.AttentionSignals;
 using FoodDiary.Modules.Dietologist.Application.EventHandlers;
 using FoodDiary.Email.Contracts.Email.Common;
 using FoodDiary.Modules.Notifications.Contracts.Common;
@@ -19,6 +20,7 @@ public static class DependencyInjection {
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, includeInternalTypes: true);
 
         services.AddScoped<RecommendationAuthorLabels>();
+        services.AddScoped<AttentionSignalReader>();
         services.AddScoped<IDietologistDashboardAccessService, DietologistDashboardAccessService>();
         services.AddScoped<IDietologistInvitationReadService, DietologistInvitationReadService>();
         services.AddScoped<IProfileDietologistReadService>(static provider =>

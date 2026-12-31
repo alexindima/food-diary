@@ -1,0 +1,29 @@
+<div class="rows">
+    @for (row of rows(); track row.task.id) {
+        <!-- The whole row is one keyboard target with its title and deadline as the accessible name. -->
+        <button
+            type="button"
+            data-item="task"
+            class="item"
+            [class.selected]="selectedTask()?.id === row.task.id"
+            (click)="taskSelected.emit(row.task)"
+        >
+            <span class="marker" [class.done]="row.task.status === 'Completed'" [class.late]="row.task.isOverdue">
+                <fd-ui-icon [name]="row.icon" />
+            </span>
+            <span class="copy">
+                <strong>{{ row.task.title }}</strong>
+                <span class="sub" [class.late]="row.task.isOverdue">
+                    {{ row.label | translate }} {{ row.date | userDateTime: 'd MMM' : locale() }}
+                </span>
+            </span>
+            <fd-ui-icon name="chevron_right" />
+        </button>
+    } @empty {
+        @if (busy()) {
+            <fd-skeleton height="8rem" variant="rect" />
+        } @else {
+            <p class="muted">{{ 'CLIENT_TASKS.EMPTY' | translate }}</p>
+        }
+    }
+</div>

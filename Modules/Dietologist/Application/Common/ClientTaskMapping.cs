@@ -26,7 +26,7 @@ internal static class ClientTaskMapping {
             LinkedMealId: task.LinkedMealId?.Value,
             CanViewMeals: canViewMeals);
 
-    public static ClientTaskModel ToModel(this ClientTaskReadModel task, DateTime utcNow) =>
+    public static ClientTaskModel ToModel(this ClientTaskReadModel task, DateTime utcNow, bool forDietologist = false) =>
         new(
             task.Id,
             task.DietologistUserId,
@@ -39,7 +39,7 @@ internal static class ClientTaskMapping {
             task.CreatedAtUtc,
             task.StatusChangedAtUtc,
             task.RecommendationId,
-            task.CanChangeStatus,
+            task.CanChangeStatus && (!forDietologist || task.Status == ClientTaskStatus.Open),
             task.DietologistFirstName,
             task.DietologistLastName,
             task.MealType,

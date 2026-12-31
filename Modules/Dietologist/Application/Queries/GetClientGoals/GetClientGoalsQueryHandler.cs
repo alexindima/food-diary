@@ -1,6 +1,7 @@
 using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Application.Contracts.Common.Abstractions.Results;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
+using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
 using FoodDiary.Modules.Dietologist.Application.Models;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Results;
@@ -41,15 +42,13 @@ public sealed class GetClientGoalsQueryHandler(
             return UserIdParser.ToFailure<ClientGoalsModel>(clientResult);
         }
 
-        Result<DietologistPermissionsModel> accessResult = await DietologistAccessPolicy.EnsureCanAccessClientReadModelAsync(
-            invitationRepository, dietologistUserId, clientResult.Value, cancellationToken);
-        if (accessResult.IsFailure) {
-            return Result.Failure<ClientGoalsModel>(accessResult.Error);
+        DietologistDashboardInvitationReadModel? access = await invitationRepository.GetActiveDashboardInvitationAsync(
+            clientResult.Value, dietologistUserId, cancellationToken);
+        if (access is null) {
+            return Result.Failure<ClientGoalsModel>(DietologistErrors.AccessDenied);
         }
-
-        Error? permissionError = DietologistAccessPolicy.EnsurePermission(accessResult.Value, "Goals");
-        if (permissionError is not null) {
-            return Result.Failure<ClientGoalsModel>(permissionError);
+        if (!access.ShareGoals) {
+            return Result.Failure<ClientGoalsModel>(DietologistErrors.PermissionDenied);
         }
 
         Result<UserClientGoalsModel> goalsResult = await dietologistUserContextService
@@ -57,6 +56,15 @@ public sealed class GetClientGoalsQueryHandler(
         if (goalsResult.IsFailure) {
             return Result.Failure<ClientGoalsModel>(goalsResult.Error);
         }
+        DietologistDashboardInvitationReadModel? current = await invitationRepository.GetActiveDashboardInvitationAsync(
+            clientResult.Value, dietologistUserId, cancellationToken);
+        if (current?.InvitationId != access.InvitationId) {
+            return Result.Failure<ClientGoalsModel>(DietologistErrors.AccessDenied);
+        }
+        if (!current.ShareGoals) {
+            return Result.Failure<ClientGoalsModel>(DietologistErrors.PermissionDenied);
+        }
+
         UserClientGoalsModel goals = goalsResult.Value;
         return Result.Success(new ClientGoalsModel(
             clientResult.Value.Value,

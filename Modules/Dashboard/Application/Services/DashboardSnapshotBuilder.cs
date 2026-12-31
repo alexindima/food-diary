@@ -67,6 +67,13 @@ public sealed class DashboardSnapshotBuilder : IDashboardSnapshotBuilder {
         DashboardReadModel readModel = readResult.Value;
         Result<DailyAdviceModel>? adviceResult = await _dataLoader.LoadAdviceAsync(context, cancellationToken);
         FastingSessionModel? fastingSession = await _dataLoader.LoadFastingAsync(context, cancellationToken);
+        IReadOnlyList<CompletedFastModel>? recentFasts = null;
+        if (request.ForDietologist && context.Sections.IncludeFasting) {
+            recentFasts = await _dataLoader.LoadRecentCompletedFastsAsync(context, cancellationToken);
+            if (fastingSession?.StartedAtUtc > context.DayEnd) {
+                fastingSession = null;
+            }
+        }
         DashboardLayoutModel? layout = context.Sections.IncludeLayout
             ? ParseDashboardLayout(context.CurrentUser.DashboardLayoutJson, context.UserId)
             : null;
@@ -80,7 +87,7 @@ public sealed class DashboardSnapshotBuilder : IDashboardSnapshotBuilder {
             context.DayEndStart,
             context.CurrentUser.GetCalorieTargetForDate(context.Calendar.Date) ?? 0,
             GetPeriodCalorieGoal(context),
-            BuildStatistics(readModel.Statistics, context, dailyGoals),
+            BuildStatistics(readModel.Statistics, context, dailyGoals, request.ForDietologist),
             DashboardMapping.ToWeeklyCalories(readModel.WeeklyStatistics, context.CurrentUser, context.Calendar.TimeZone),
             BuildWeight(readModel.Body, context),
             BuildWaist(readModel.Body, context),
@@ -97,19 +104,29 @@ public sealed class DashboardSnapshotBuilder : IDashboardSnapshotBuilder {
                 ? DashboardCycleProjection.ForWeek(currentCycleResult.Value, DateOnly.FromDateTime(context.Calendar.Date))
                 : null,
             CycleHidden: currentCycleResult?.IsSuccess == true && currentCycleResult.Value?.HideFromDashboard == true,
-            HydrationHistory: context.Sections.IncludeHydration ? readModel.Body.HydrationHistory : null));
+            HydrationHistory: context.Sections.IncludeHydration ? readModel.Body.HydrationHistory : null,
+            RecentCompletedFasts: recentFasts));
     }
 
     private static DashboardStatisticsModel BuildStatistics(
         IReadOnlyList<DashboardStatisticsBucketReadModel> statistics,
         DashboardBuildContext context,
-        IReadOnlyList<UserDailyGoals> dailyGoals) {
+        IReadOnlyList<UserDailyGoals> dailyGoals,
+        bool averageRecordedDays) {
         if (!context.Sections.IncludeStatistics) {
             return new DashboardStatisticsModel(0, 0, 0, 0, 0, ProteinGoal: null, FatGoal: null, CarbGoal: null, FiberGoal: null);
         }
 
         DashboardStatisticsBucketReadModel? first = statistics.Count > 0 ? statistics[0] : null;
         DashboardStatisticsModel statisticsModel = DashboardMapping.ToStatisticsModel(first, context.CurrentUser);
+        if (averageRecordedDays && first is { TrackedDayCount: > 0 }) {
+            statisticsModel = statisticsModel with {
+                AverageProteins = first.TotalProteins / first.TrackedDayCount,
+                AverageFats = first.TotalFats / first.TrackedDayCount,
+                AverageCarbs = first.TotalCarbs / first.TrackedDayCount,
+                AverageFiber = first.TotalFiber / first.TrackedDayCount,
+            };
+        }
         return statisticsModel with {
             ProteinGoal = AverageGoal(dailyGoals.Select(goals => goals.ProteinTarget)),
             FatGoal = AverageGoal(dailyGoals.Select(goals => goals.FatTarget)),

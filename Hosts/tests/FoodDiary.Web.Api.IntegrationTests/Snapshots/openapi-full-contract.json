@@ -12354,13 +12354,35 @@
       "Operations": [
         {
           "Method": "put",
-          "HasRequestBody": false,
+          "HasRequestBody": true,
+          "RequestBody": {
+            "Required": false,
+            "Content": [
+              {
+                "MediaType": "application/*\u002Bjson",
+                "Reference": "#/components/schemas/CancelClientTaskHttpRequest",
+                "Nullable": false
+              },
+              {
+                "MediaType": "application/json",
+                "Reference": "#/components/schemas/CancelClientTaskHttpRequest",
+                "Nullable": false
+              },
+              {
+                "MediaType": "text/json",
+                "Reference": "#/components/schemas/CancelClientTaskHttpRequest",
+                "Nullable": false
+              }
+            ]
+          },
           "ResponseCodes": [
             "200",
+            "400",
             "401",
             "403",
             "404",
             "409",
+            "413",
             "500"
           ],
           "SuccessResponses": [
@@ -12423,6 +12445,52 @@
               "Required": true,
               "Type": "string",
               "Format": "uuid"
+            }
+          ],
+          "PathParameters": [
+            {
+              "Name": "clientUserId",
+              "Location": "path",
+              "Required": true,
+              "Type": "string",
+              "Format": "uuid"
+            },
+            {
+              "Name": "version",
+              "Location": "path",
+              "Required": true,
+              "Type": "string"
+            }
+          ]
+        },
+        {
+          "Method": "get",
+          "HasRequestBody": false,
+          "ResponseCodes": [
+            "200",
+            "400",
+            "401",
+            "403",
+            "500"
+          ],
+          "SuccessResponses": [
+            {
+              "StatusCode": "200",
+              "MediaType": "application/json",
+              "Reference": "#/components/schemas/ClientProfileHttpResponse",
+              "Nullable": false
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/json",
+              "Reference": "#/components/schemas/ClientProfileHttpResponse",
+              "Nullable": false
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/plain",
+              "Reference": "#/components/schemas/ClientProfileHttpResponse",
+              "Nullable": false
             }
           ],
           "PathParameters": [
@@ -12662,6 +12730,13 @@
               "Default": "1",
               "Minimum": 1,
               "Maximum": 10000
+            },
+            {
+              "Name": "recommendationId",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "Format": "uuid"
             }
           ],
           "PathParameters": [
@@ -31982,6 +32057,18 @@
       ]
     },
     {
+      "Name": "CancelClientTaskHttpRequest",
+      "Properties": [
+        {
+          "Name": "expectedStatusChangedAtUtc",
+          "Required": false,
+          "Type": "string",
+          "Format": "date-time",
+          "Nullable": true
+        }
+      ]
+    },
+    {
       "Name": "CancelSubscriptionHttpResponse",
       "Properties": [
         {
@@ -33031,6 +33118,51 @@
       ]
     },
     {
+      "Name": "ClientProfileHttpResponse",
+      "Properties": [
+        {
+          "Name": "calendarToday",
+          "Required": false,
+          "Type": "string",
+          "Format": "date",
+          "Nullable": false
+        },
+        {
+          "Name": "client",
+          "Required": false,
+          "Reference": "#/components/schemas/ClientSummaryHttpResponse",
+          "Nullable": false
+        },
+        {
+          "Name": "completedTaskCount",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "openTaskCount",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "signals",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemReference": "#/components/schemas/AttentionSignalHttpResponse"
+        },
+        {
+          "Name": "timeZoneId",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        }
+      ]
+    },
+    {
       "Name": "ClientSummaryHttpResponse",
       "Properties": [
         {
@@ -33284,6 +33416,25 @@
           "Required": false,
           "Type": "string",
           "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "CompletedFastHttpResponse",
+      "Properties": [
+        {
+          "Name": "endedAtUtc",
+          "Required": false,
+          "Type": "string",
+          "Format": "date-time",
+          "Nullable": false
+        },
+        {
+          "Name": "startedAtUtc",
+          "Required": false,
+          "Type": "string",
+          "Format": "date-time",
+          "Nullable": false
         }
       ]
     },
@@ -34341,6 +34492,13 @@
       "Name": "CreateRecommendationHttpRequest",
       "Properties": [
         {
+          "Name": "mealId",
+          "Required": false,
+          "Type": "string",
+          "Format": "uuid",
+          "Nullable": true
+        },
+        {
           "Name": "text",
           "Required": false,
           "Type": "string",
@@ -35227,6 +35385,13 @@
       "Name": "DailyCaloriesHttpResponse",
       "Properties": [
         {
+          "Name": "calendarDate",
+          "Required": false,
+          "Type": "string",
+          "Format": "date",
+          "Nullable": false
+        },
+        {
           "Name": "calorieGoal",
           "Required": false,
           "Type": "number",
@@ -35288,6 +35453,12 @@
           "Type": "number",
           "Format": "double",
           "Nullable": true
+        },
+        {
+          "Name": "hasMeals",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
         },
         {
           "Name": "proteinGoal",
@@ -35443,6 +35614,12 @@
           "ItemReference": "#/components/schemas/MealHttpResponse"
         },
         {
+          "Name": "revision",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "total",
           "Required": false,
           "Type": "integer",
@@ -35529,6 +35706,13 @@
           "Required": false,
           "Reference": "#/components/schemas/DashboardMealsHttpResponse",
           "Nullable": false
+        },
+        {
+          "Name": "recentCompletedFasts",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemReference": "#/components/schemas/CompletedFastHttpResponse"
         },
         {
           "Name": "statistics",
@@ -44007,6 +44191,19 @@
           "Nullable": false
         },
         {
+          "Name": "lastClientReplyAtUtc",
+          "Required": false,
+          "Type": "string",
+          "Format": "date-time",
+          "Nullable": true
+        },
+        {
+          "Name": "lastClientReplyText",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "lastCommentAtUtc",
           "Required": false,
           "Type": "string",
@@ -44031,6 +44228,20 @@
           "Name": "lastCommentText",
           "Required": false,
           "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "linkedMealDate",
+          "Required": false,
+          "Type": "string",
+          "Format": "date",
+          "Nullable": true
+        },
+        {
+          "Name": "linkedMealId",
+          "Required": false,
+          "Type": "string",
+          "Format": "uuid",
           "Nullable": true
         },
         {

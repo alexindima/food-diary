@@ -1,16 +1,79 @@
-@if (summary(); as measurement) {
-    <fd-ui-card>
-        <div class="client-dashboard__section fd-stack fd-gap-card-item">
+<fd-ui-card [attr.aria-busy]="loading()">
+    <div class="summary fd-stack fd-justify-between fd-gap-card-section">
+        <div class="fd-row fd-wrap fd-align-center fd-justify-between fd-gap-card-inline">
             <h2 class="fd-ui-card-title">{{ titleKey() | translate }}</h2>
-            <strong class="client-dashboard__summary-value">{{ measurement.value }}</strong>
-            <div class="client-dashboard__summary-meta fd-row fd-wrap fd-gap-card-inline">
-                <span class="fd-ui-caption">{{ measurement.date | calendarDate: 'mediumDate' : locale() }}</span>
-                @if (measurement.delta; as delta) {
-                    <span class="fd-ui-pill fd-ui-pill--compact fd-ui-caption">
-                        {{ 'DIETOLOGIST.CLIENT_DASHBOARD.BODY.DELTA' | translate: { delta } }}
+            <fd-client-nutrition-period
+                [hidden]="!periodVisible()"
+                [dateFrom]="dateFrom()"
+                [dateTo]="dateTo()"
+                (choosePeriod)="choosePeriod.emit()"
+            />
+        </div>
+        @if (loading() && !snapshot()) {
+            <fd-page-skeleton>
+                <div class="fd-stack fd-gap-card-group">
+                    <fd-skeleton width="40%" />
+                    <fd-skeleton height="12rem" variant="rect" />
+                    <fd-skeleton height="6rem" variant="rect" />
+                    <fd-skeleton width="75%" />
+                </div>
+            </fd-page-skeleton>
+        } @else {
+            @if (access().shareStatistics && snapshot()) {
+                <fd-client-nutrition-trend
+                    [days]="days()"
+                    [goal]="calorieGoal()"
+                    [shareGoals]="access().shareGoals"
+                    [selectedDay]="day()"
+                    [canOpen]="access().shareMeals"
+                    (daySelected)="daySelected.emit($event)"
+                />
+            } @else {
+                <div class="fd-row fd-wrap fd-align-center fd-justify-between fd-gap-card-item">
+                    <span class="fd-ui-caption" [hidden]="access().shareStatistics">{{
+                        'DIETOLOGIST_NUTRITION.NO_STATS' | translate
+                    }}</span>
+                    <strong [hidden]="!goalLabel()">{{ 'DIETOLOGIST_NUTRITION.GOAL' | translate: { value: goalLabel() } }}</strong>
+                    <fd-ui-button fill="text" size="sm" [hidden]="!access().shareMeals" (click)="daySelected.emit(day())">
+                        <span class="fd-row fd-align-center fd-gap-xxs"
+                            >{{ 'CLIENT_TASKS.OPEN_DIARY' | translate }}<fd-ui-icon name="chevron_right" size="sm"
+                        /></span>
+                    </fd-ui-button>
+                </div>
+            }
+            <div class="nutrients fd-grid fd-gap-card-item" [hidden]="!nutrients().length">
+                @for (metric of nutrients(); track metric.label) {
+                    <span class="fd-ui-body-sm">{{ metric.label | translate }}</span>
+                    <span class="track" aria-hidden="true" [class.track--inactive]="metric.progress === null">
+                        <span [style.background]="metric.color" [style.width.%]="metric.progress"></span>
                     </span>
+                    <strong class="fd-ui-caption-strong">
+                        {{ metric.value ?? '—' }}<span class="fd-ui-text-muted" [hidden]="!metric.target"> / {{ metric.target }}</span>
+                        {{ 'GENERAL.UNITS.G' | translate }}
+                    </strong>
                 }
             </div>
-        </div>
-    </fd-ui-card>
-}
+            <div class="measures fd-grid fd-gap-card-section" [hidden]="!measures().length">
+                @for (metric of measures(); track metric.label) {
+                    <div class="fd-stack fd-gap-card-tight">
+                        <span class="fd-ui-caption"
+                            >{{ metric.label | translate
+                            }}<span [hidden]="!metric.current"> · {{ metric.current?.date | calendarDate: 'd MMM' : locale() }}</span></span
+                        >
+                        <div class="fd-row fd-wrap fd-align-center fd-gap-card-inline" [hidden]="!metric.current">
+                            <strong>{{ metric.current?.value }}</strong>
+                            <span
+                                class="fd-ui-caption"
+                                [attr.title]="'DIETOLOGIST.CLIENT_DASHBOARD.BODY.DELTA' | translate: { delta: metric.current?.delta }"
+                                >{{ metric.current?.delta }}</span
+                            >
+                        </div>
+                        <span class="fd-ui-body-sm" [hidden]="!metric.target">{{
+                            'DIETOLOGIST_NUTRITION.GOAL' | translate: { value: metric.target }
+                        }}</span>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</fd-ui-card>

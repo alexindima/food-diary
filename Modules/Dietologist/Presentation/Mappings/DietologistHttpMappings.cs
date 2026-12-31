@@ -24,6 +24,7 @@ using FoodDiary.Modules.Dashboard.Contracts.Queries.GetDietologistClientDashboar
 using FoodDiary.Modules.Dietologist.Application.AttentionSignals.Queries.GetAttentionSignals;
 using FoodDiary.Modules.Dietologist.Application.AttentionSignals.Commands.SetAttentionSignalState;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetClientGoals;
+using FoodDiary.Modules.Dietologist.Application.Queries.GetClientProfile;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetInvitationByToken;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetInvitationForCurrentUser;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetMyClients;
@@ -130,6 +131,9 @@ public static class DietologistHttpMappings {
     }
 
     extension(Guid clientUserId) {
+        public GetClientProfileQuery ToClientProfileQuery(Guid userId) =>
+                new(userId, clientUserId);
+
         public GetClientGoalsQuery ToClientGoalsQuery(Guid userId) =>
                 new(userId, clientUserId);
 
@@ -137,14 +141,14 @@ public static class DietologistHttpMappings {
                 new(userId, clientUserId, page, limit);
 
         public GetRecommendationsForClientQuery ToRecommendationsForClientQuery(
-        Guid userId, int page = 1, int limit = 50) =>
-                new(userId, clientUserId, page, limit);
+        Guid userId, int page = 1, int limit = 50, Guid? recommendationId = null) =>
+                new(userId, clientUserId, page, limit, recommendationId);
     }
 
     extension(CreateRecommendationHttpRequest request) {
         public CreateRecommendationCommand ToCommand(
         Guid userId, Guid clientUserId) =>
-                new(userId, clientUserId, request.Text);
+                new(userId, clientUserId, request.Text, request.MealId);
     }
 
     extension(CreateClientTaskHttpRequest request) {
@@ -163,8 +167,8 @@ public static class DietologistHttpMappings {
     }
 
     extension(Guid taskId) {
-        public CancelClientTaskCommand ToCancelClientTaskCommand(Guid userId) =>
-                new(userId, taskId);
+        public CancelClientTaskCommand ToCancelClientTaskCommand(Guid userId, DateTime? expectedStatusChangedAtUtc = null) =>
+                new(userId, taskId, expectedStatusChangedAtUtc);
     }
 
     extension(RecommendationTemplateHttpRequest request) {

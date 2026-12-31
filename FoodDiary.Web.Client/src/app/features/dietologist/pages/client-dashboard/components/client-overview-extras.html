@@ -1,0 +1,14 @@
+@if (showPeriod()) {
+    <fd-ui-button fill="outline" icon="date_range" (click)="choosePeriod.emit()">{{ 'CLIENT_CARD.PERIOD' | translate }}</fd-ui-button>
+}
+<div class="extras">
+    @if (permissions().shareHydration) {
+        <fd-client-dashboard-hydration-card [hydration]="hydration()" />
+    }
+    @if (permissions().shareFasting) {
+        <fd-client-dashboard-fasting-card [fasting]="fasting()" [history]="history()" [visible]="true" />
+    }
+</div>
+@if (!hasAnyPermission()) {
+    <p class="muted">{{ 'CLIENT_CARD.NO_ACCESS' | translate }}</p>
+}

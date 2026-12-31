@@ -825,6 +825,37 @@ public partial class DietologistFeatureTests {
         Assert.Equal(new ClientGoalsModel(clientId.Value, 2100, 125, 65, 220, 30, 2300, HydrationGoal: null, 71, 82, 9000), result.Value);
     }
 
+    [Theory]
+    [InlineData("revoked", "Dietologist.AccessDenied")]
+    [InlineData("reconnected", "Dietologist.AccessDenied")]
+    [InlineData("permission", "Dietologist.PermissionDenied")]
+    public async Task GetClientGoals_DiscardsReadWhenAccessChangesBeforeReturning(string change, string error) {
+        var dietologistId = UserId.New();
+        var clientId = UserId.New();
+        DietologistInvitation invitation = CreateAcceptedInvitation(clientId, dietologistId);
+        var invitations = new InMemoryInvitationRepository();
+        invitations.Seed(invitation);
+        var users = new InMemoryUserRepository();
+        users.Seed(CreateUser(dietologistId, "diet@example.com"));
+        IUserClientGoalsReadService goals = Substitute.For<IUserClientGoalsReadService>();
+        goals.GetClientGoalsAsync(clientId, CancellationToken.None).Returns(_ => {
+            if (change is "permission") {
+                invitation.UpdatePermissions(invitation.GetPermissions() with { ShareGoals = false });
+            } else {
+                invitation.Revoke();
+                if (change is "reconnected") {
+                    invitations.Seed(CreateAcceptedInvitation(clientId, dietologistId));
+                }
+            }
+            return Result.Success(new UserClientGoalsModel(2100, 125, 65, 220, 30, 2300, HydrationGoal: null, 71, 82, 9000));
+        });
+        var handler = new GetClientGoalsQueryHandler(invitations, new DietologistUserContextService(users, users, goals), users);
+
+        ResultAssert.Failure(await handler.Handle(
+            new GetClientGoalsQuery(dietologistId.Value, clientId.Value), CancellationToken.None), error);
+        await goals.Received(1).GetClientGoalsAsync(clientId, CancellationToken.None);
+    }
+
     [Fact]
     public async Task GetClientGoals_WhenDietologistDeleted_ReturnsFailure() {
         var dietologistId = UserId.New();

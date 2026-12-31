@@ -1,0 +1,31 @@
+@let data = meal();
+<div class="detail fd-stack fd-gap-card-item" [class.detail--inline]="inline()">
+    @if (!inline()) {
+        <div class="fd-row fd-wrap fd-align-center fd-justify-between fd-gap-card-inline">
+            <h3 class="fd-ui-card-title">
+                {{ data.title }}<span [hidden]="!data.time"> · {{ data.time }}</span>
+            </h3>
+            <span class="energy fd-ui-caption fd-ui-pill">{{ data.calories }} {{ 'GENERAL.UNITS.KCAL' | translate }}</span>
+        </div>
+        <div class="fd-row fd-align-center fd-gap-card-item">
+            <img class="plate" alt="" [src]="data.plate" [hidden]="photo()" />
+            <strong>{{ data.description }}</strong>
+        </div>
+    }
+    @if (photo(); as url) {
+        <img class="photo" [src]="url" [alt]="data.title" (error)="failures.markFailed(url)" />
+    }
+    <div>
+        @for (item of data.ingredients; track $index) {
+            <div class="ingredient fd-row fd-justify-between fd-gap-card-item fd-ui-body-sm">
+                <span class="fd-ui-text-muted">{{ item.name }}</span>
+                <strong>{{ item.quantity }}</strong>
+            </div>
+        }
+    </div>
+    <p class="fd-ui-body-sm" [hidden]="!data.comment || (!inline() && data.description === data.comment)">{{ data.comment }}</p>
+    <span class="fd-ui-caption">{{ data.macros }}</span>
+    <fd-ui-button fill="outline" [hidden]="!returnLabel() && !canRecommend()" [fullWidth]="true" [icon]="action()" (click)="activate()">
+        {{ returnLabel() ?? ('DIETOLOGIST_NUTRITION.RECOMMEND' | translate) }}
+    </fd-ui-button>
+</div>

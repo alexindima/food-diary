@@ -33,7 +33,7 @@ public sealed class DefaultCommentPaginationTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class LegacyCommentReader(IReadOnlyList<RecommendationCommentReadModel> rows) : IRecommendationCommentReadModelRepository {
-        public Task<RecommendationCommentId?> GetVisibleReplyAsync(RecommendationId recommendationId, UserId dietologistId,
+        public Task<RecommendationCommentId?> GetVisibleReplyAsync(RecommendationId recommendationId, UserId replyAuthorId,
             RecommendationCommentId lastCommentId, CancellationToken cancellationToken) => throw new InvalidOperationException();
         public List<(RecommendationId, CancellationToken)> Reads { get; } = [];
         public Task<IReadOnlyList<RecommendationCommentReadModel>> GetByRecommendationAsync(RecommendationId recommendationId, CancellationToken cancellationToken = default) {

@@ -12,13 +12,14 @@ import { provideTranslateTesting } from '../../../../../testing/translate-testin
 import type { ClientTask, DietologistRecommendation } from '../../../../shared/models/dietologist.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
+import { RecommendationsFacade } from '../../../recommendations/lib/recommendations.facade';
 import { DietologistFacade } from '../../lib/dietologist.facade';
 import type { DietologistDashboardSnapshot } from '../../lib/dietologist-dashboard.data';
 import { createClient } from '../clients/dietologist-clients-lib/dietologist-clients.test-data';
 import { ClientDashboardComponent } from './client-dashboard';
 
 const api = {
-    getMyClients: vi.fn(),
+    getClientProfile: vi.fn(),
     getClientDashboard: vi.fn(),
     getClientGoals: vi.fn(),
     getRecommendationsForClient: vi.fn(),
@@ -47,11 +48,10 @@ const permissions = {
 
 beforeEach(async () => {
     vi.clearAllMocks();
-    api.getMyClients.mockReturnValue(
-        of([
-            createClient({ userId: entityId<'user'>('A'), firstName: 'Client A', permissions }),
-            createClient({ userId: entityId<'user'>('B'), firstName: 'Client B', permissions }),
-        ]),
+    api.getClientProfile.mockImplementation((id: string) =>
+        id === 'missing'
+            ? throwError(() => ({ status: HttpStatusCode.NotFound }))
+            : of(createClient({ userId: entityId<'user'>(id), firstName: `Client ${id}`, permissions })),
     );
     api.getClientDashboard.mockImplementation((id: string) => of(snapshot(id === 'A' ? CLIENT_A_CALORIES : CLIENT_B_CALORIES)));
     api.getClientGoals.mockImplementation((id: string) => of({ id }));
@@ -70,6 +70,7 @@ beforeEach(async () => {
             ),
             provideTranslateTesting(),
             { provide: DietologistFacade, useValue: api },
+            { provide: RecommendationsFacade, useValue: { getCommentPage: vi.fn(() => of({ page: 1, totalPages: 1, data: [] })) } },
             { provide: FdUiToastService, useValue: toast },
             { provide: FdUiDialogService, useValue: dialog },
         ],
@@ -113,7 +114,7 @@ describe('ClientDashboardComponent reused route identity', () => {
         );
         expect(reused).toBe(component);
         expect(component['openDiscussionId']()).toBe('second');
-        expect(api.getMyClients).toHaveBeenCalledOnce();
+        expect(api.getClientProfile).toHaveBeenCalledOnce();
         expect(component['recommendationModel']().text).toBe('Keep same-client draft');
         await harness.navigateByUrl('/dietologist/clients/A', ClientDashboardComponent);
         expect(component['openDiscussionId']()).toBeNull();
@@ -128,11 +129,11 @@ describe('ClientDashboardComponent reused route identity', () => {
         await harness.navigateByUrl('/dietologist/clients/B?recommendationId=A', ClientDashboardComponent);
         expect(component['openDiscussionId']()).toBe('A');
         expect(component['recommendations']().map(item => item.id)).toEqual(['B']);
-        expect(api.getMyClients).toHaveBeenCalledTimes(2);
+        expect(api.getClientProfile).toHaveBeenCalledTimes(2);
     });
 
     it('can load another client after a failed route load', async () => {
-        api.getMyClients.mockReturnValueOnce(throwError(() => new Error('offline')));
+        api.getClientProfile.mockReturnValueOnce(throwError(() => new Error('offline')));
         const harness = await RouterTestingHarness.create();
         const component = await harness.navigateByUrl('/dietologist/clients/A', ClientDashboardComponent);
         expect(component['error']()).not.toBeNull();

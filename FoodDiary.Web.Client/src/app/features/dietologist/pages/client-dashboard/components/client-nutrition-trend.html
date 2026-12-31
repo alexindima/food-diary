@@ -1,0 +1,38 @@
+@let unit = 'GENERAL.UNITS.KCAL' | translate;
+<div class="fd-row fd-wrap fd-align-center fd-justify-between fd-gap-card-inline">
+    <div class="fd-stack fd-gap-card-tight">
+        <span class="fd-ui-caption">{{ 'DIETOLOGIST_NUTRITION.DAILY_AVERAGE' | translate }}</span>
+        <div class="fd-row fd-gap-card-inline">
+            <strong class="average">{{ average().value ?? '—' }}</strong>
+            <span class="fd-ui-caption" [hidden]="!average().count">{{ unit }}</span>
+        </div>
+    </div>
+    @if (target(); as value) {
+        <span class="target fd-ui-caption fd-row fd-align-center fd-gap-xxs">
+            {{ 'DIETOLOGIST_NUTRITION.GOAL' | translate: { value: `${value} ${unit}` } }}
+        </span>
+    }
+</div>
+@if (pageable()) {
+    <fd-client-nutrition-week [week]="week()" (changeWeek)="active.set($event)" />
+}
+<fd-ui-trend-chart
+    [title]="'GENERAL.NUTRIENTS.CALORIES' | translate"
+    [categories]="categories()"
+    [axisUnit]="unit"
+    [axisValueFormatter]="formatter().format"
+    [referenceValue]="activeGoal()"
+    [referenceValues]="steppedTargets()"
+    [allowZeroReference]="true"
+    (categorySelected)="select($event)"
+/>
+<div class="fd-row fd-wrap fd-justify-between fd-align-center fd-gap-card-inline">
+    <span class="fd-ui-caption">{{ 'DIETOLOGIST_NUTRITION.RECORDED' | translate: average() }}</span>
+    @if (canOpen()) {
+        <fd-ui-button fill="text" size="sm" (click)="daySelected.emit(active())">
+            <span class="fd-row fd-align-center fd-gap-xxs"
+                >{{ 'CLIENT_TASKS.OPEN_DIARY' | translate }}<fd-ui-icon name="chevron_right" size="sm"
+            /></span>
+        </fd-ui-button>
+    }
+</div>

@@ -6,4 +6,5 @@ namespace FoodDiary.Modules.Dietologist.Application.Commands.CancelClientTask;
 
 public sealed record CancelClientTaskCommand(
     Guid? UserId,
-    Guid TaskId) : ICommand<Result<ClientTaskModel>>, IAtomicCommand, IUserRequest;
+    Guid TaskId,
+    DateTime? ExpectedStatusChangedAtUtc = null) : ICommand<Result<ClientTaskModel>>, IAtomicCommand, IUserRequest;

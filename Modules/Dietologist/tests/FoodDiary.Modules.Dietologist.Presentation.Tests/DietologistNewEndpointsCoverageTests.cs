@@ -261,9 +261,9 @@ public sealed class DietologistNewEndpointsCoverageTests {
             new DietologistClientTasksController(SubstituteSender.Create(
                 Result.Success(model),
                 request => cancelRequest = request)));
-        IActionResult cancel = await cancelController.CancelTask(model.Id, userId);
+        IActionResult cancel = await cancelController.CancelTask(model.Id, userId, new CancelClientTaskHttpRequest(UtcNow));
         Assert.IsType<ClientTaskHttpResponse>(Assert.IsType<OkObjectResult>(cancel).Value);
-        Assert.IsType<CancelClientTaskCommand>(cancelRequest);
+        Assert.Equal(new CancelClientTaskCommand(userId, model.Id, UtcNow), Assert.IsType<CancelClientTaskCommand>(cancelRequest));
     }
 
     [Fact]

@@ -1,9 +1,5 @@
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
-using FoodDiary.Audit.Contracts.Audit.Common;
-using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
-using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
 using FoodDiary.Modules.Dietologist.Application.AttentionSignals.Models;
-using FoodDiary.Modules.Dietologist.Application.AttentionSignals.Policies;
 using FoodDiary.Modules.Dietologist.Application.Common;
 using FoodDiary.Modules.Dietologist.Application.Models;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
@@ -14,8 +10,7 @@ namespace FoodDiary.Modules.Dietologist.Application.AttentionSignals.Queries.Get
 
 public sealed class GetAttentionSignalsQueryHandler(
     IDietologistInvitationReadService invitationReadService,
-    IAttentionSignalMetricsReadService metricsReadService,
-    IAuditEntryReadService auditReadService,
+    AttentionSignalReader signals,
     ICurrentUserAccessService currentUserAccessService,
     TimeProvider timeProvider)
     : IQueryHandler<GetAttentionSignalsQuery, Result<IReadOnlyList<AttentionSignalModel>>> {
@@ -38,30 +33,7 @@ public sealed class GetAttentionSignalsQueryHandler(
             return Result.Failure<IReadOnlyList<AttentionSignalModel>>(clientsResult.Error);
         }
 
-        DateTime nowUtc = timeProvider.GetUtcNow().UtcDateTime;
-        int lookbackDays = Math.Clamp(query.LookbackDays, 7, 90);
-        IReadOnlyList<AttentionSignalMetricsReadModel> metrics = await metricsReadService.GetAsync(
-            [.. clientsResult.Value.Select(client => new UserId(client.UserId))],
-            nowUtc.Date.AddDays(-(lookbackDays - 1)),
-            nowUtc.Date,
-            cancellationToken);
-        IReadOnlyDictionary<Guid, AttentionSignalMetricsReadModel> metricsByClient =
-            metrics.ToDictionary(item => item.ClientUserId);
-        var signals = new List<AttentionSignalModel>();
-        foreach (ClientSummaryModel client in clientsResult.Value) {
-            if (metricsByClient.TryGetValue(client.UserId, out AttentionSignalMetricsReadModel? clientMetrics)) {
-                AttentionSignalPolicy.AddClientSignals(signals, client, clientMetrics, query, nowUtc);
-            }
-        }
-
-        IReadOnlyDictionary<string, AttentionSignalState> states = await AttentionSignalAudit.ReadLatestAsync(
-            auditReadService, dietologistId, signals, cancellationToken);
-        IReadOnlyList<AttentionSignalModel> visible = [
-            .. signals
-                .Where(signal => !states.TryGetValue(signal.Id, out AttentionSignalState? state) || state.IsVisibleAt(nowUtc))
-                .OrderByDescending(signal => AttentionSignalPolicy.SeverityOrder(signal.Severity))
-                .ThenByDescending(signal => signal.DetectedAtUtc),
-        ];
-        return Result.Success(visible);
+        return Result.Success(await signals.ReadAsync(
+            dietologistId, clientsResult.Value, query, timeProvider.GetUtcNow().UtcDateTime, cancellationToken));
     }
 }

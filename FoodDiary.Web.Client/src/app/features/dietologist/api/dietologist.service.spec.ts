@@ -36,7 +36,7 @@ const LOCAL_DATE_YEAR = 2026;
 const MAY_MONTH_INDEX = 4;
 const PERIOD_START_DAY = 17;
 const PERIOD_END_DAY = 23;
-const COLLECTION_PAGE_LIMIT = 100;
+const COLLECTION_PAGE_LIMIT = 12;
 const NO_MEALS_DASHBOARD_RESPONSE = {
     date: '2026-05-17',
     dateTo: '2026-05-23',
@@ -205,7 +205,7 @@ describe('DietologistService client workspace', () => {
         goalsReq.flush({ id: 'client-1', email: 'client@example.com' });
 
         service.getRecommendationsForClient(entityId<'user'>('client-1')).subscribe();
-        const recommendationsReq = httpMock.expectOne(`${BASE_URL}/clients/client-1/recommendations?page=1&limit=100`);
+        const recommendationsReq = httpMock.expectOne(`${BASE_URL}/clients/client-1/recommendations?page=1&limit=12`);
         expect(recommendationsReq.request.method).toBe('GET');
         recommendationsReq.flush([]);
     });
@@ -313,17 +313,20 @@ describe('DietologistService client list and attention', () => {
 });
 
 describe('DietologistService tasks and templates', () => {
-    it('loads all task pages and preserves empty optional task fields', async () => {
+    it('loads task pages on demand and preserves empty optional task fields', async () => {
         const task = makeTaskResponse();
         const tasks = firstValueFrom(service.getTasksForClient(entityId<'user'>(task.clientUserId)));
-        const firstPage = httpMock.expectOne(`${BASE_URL}/clients/${task.clientUserId}/tasks?page=1&limit=100`);
+        const firstPage = httpMock.expectOne(`${BASE_URL}/clients/${task.clientUserId}/tasks?page=1&limit=12`);
         expect(firstPage.request.method).toBe('GET');
         firstPage.flush(Array.from({ length: COLLECTION_PAGE_LIMIT }, (_, index) => ({ ...task, id: `task-${index}` })));
-        const secondPage = httpMock.expectOne(`${BASE_URL}/clients/${task.clientUserId}/tasks?page=2&limit=100`);
+        expect(await tasks).toHaveLength(COLLECTION_PAGE_LIMIT);
+        httpMock.verify();
+        const next = firstValueFrom(service.getTasksForClient(entityId<'user'>(task.clientUserId), 2));
+        const secondPage = httpMock.expectOne(`${BASE_URL}/clients/${task.clientUserId}/tasks?page=2&limit=12`);
         secondPage.flush([task]);
 
-        const result = await tasks;
-        expect(result).toHaveLength(COLLECTION_PAGE_LIMIT + 1);
+        const result = await next;
+        expect(result).toHaveLength(1);
         expect(result.at(-1)).toEqual({ ...task, details: null, dueAtUtc: null, statusChangedAtUtc: null });
     });
 

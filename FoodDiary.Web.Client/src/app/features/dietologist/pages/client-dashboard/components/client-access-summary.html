@@ -1,0 +1,16 @@
+<div class="fd-stack fd-gap-card-item">
+    @for (detail of profileDetails(); track detail.labelKey) {
+        <div class="bar">
+            <span class="sub">{{ detail.labelKey | translate }}</span><span class="spacer"></span>{{ detail.value }}
+        </div>
+    }
+    <h2>{{ 'CLIENT_CARD.ACCESS' | translate }}</h2>
+    @for (section of visibleSections(); track section.titleKey) {
+        <div class="bar"><fd-ui-icon name="check_circle_outline" />{{ section.titleKey | translate }}</div>
+    } @empty {
+        <p class="sub">{{ 'CLIENT_CARD.NO_ACCESS' | translate }}</p>
+    }
+    @for (signal of client().signals; track $index) {
+        <p>{{ `ATTENTION.REASON.${signal.reason}` | translate }}</p>
+    }
+</div>

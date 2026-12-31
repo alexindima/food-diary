@@ -1,0 +1,21 @@
+<div class="fd-row fd-align-center fd-justify-between">
+    <fd-ui-button
+        fill="text"
+        icon="chevron_left"
+        size="sm"
+        [ariaLabel]="'DIETOLOGIST_NUTRITION.PREVIOUS_DAYS' | translate"
+        [disabled]="!week().previous"
+        [disabledReason]="'DIETOLOGIST_NUTRITION.PREVIOUS_DAYS' | translate"
+        (click)="move(week().previous)"
+    />
+    <span aria-live="polite" class="fd-ui-caption">{{ range() }}</span>
+    <fd-ui-button
+        fill="text"
+        icon="chevron_right"
+        size="sm"
+        [ariaLabel]="'DIETOLOGIST_NUTRITION.NEXT_DAYS' | translate"
+        [disabled]="!week().next"
+        [disabledReason]="'DIETOLOGIST_NUTRITION.NEXT_DAYS' | translate"
+        (click)="move(week().next)"
+    />
+</div>

@@ -83,6 +83,7 @@ function configureDirectory(): DirectoryFixture {
                 provide: DietologistService,
                 useValue: {
                     ...api,
+                    getClientProfile: vi.fn<DietologistService['getClientProfile']>().mockReturnValue(of(SECOND_CLIENT)),
                     getTasksForClient: vi.fn<DietologistService['getTasksForClient']>().mockReturnValue(of([])),
                     getRecommendationsForClient: vi.fn<DietologistService['getRecommendationsForClient']>().mockReturnValue(of([])),
                     searchRecommendationTemplates: vi.fn<DietologistService['searchRecommendationTemplates']>().mockReturnValue(of([])),
@@ -210,7 +211,7 @@ describe('Dietologist registered directory', () => {
         registry.prepareNavigation();
         await open(SECOND_CLIENT.userId);
         expect(TestBed.inject(Router).url).toBe(`${DIRECTORY}/clients/${SECOND_CLIENT.userId}`);
-        expect(root(harness).querySelector('fd-client-dashboard-header')).not.toBeNull();
+        expect(root(harness).querySelector('[data-tour-id="client-dashboard-profile"]')).not.toBeNull();
         expect(registry.read()).toMatchObject({
             kind: 'client-dashboard',
             data: { clientId: SECOND_CLIENT.userId, permissions: SECOND_CLIENT.permissions },
