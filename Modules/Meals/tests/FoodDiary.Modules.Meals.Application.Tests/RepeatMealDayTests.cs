@@ -9,10 +9,15 @@ using FoodDiary.Modules.Meals.Contracts.Common;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Meals.Domain.Entities;
+using FoodDiary.Modules.Meals.Domain.ValueObjects;
 using FoodDiary.Modules.Meals.Service.Contracts.Models;
+using FoodDiary.Modules.Products.Contracts.Common;
+using FoodDiary.Modules.Products.Contracts.Models;
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Recipes.Contracts.Common;
+using FoodDiary.Modules.Recipes.Contracts.Models;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
@@ -185,6 +190,57 @@ public sealed class RepeatMealDayTests {
             Meal copy = Assert.IsType<Meal>(Assert.Single(_writes.ReceivedCalls()).GetArguments()[0]);
             Assert.Equal(200, Assert.Single(copy.Items).SnapshotRecipeGramsPerServing);
         }
+    }
+
+    [Theory]
+    [InlineData("unchanged", null)]
+    [InlineData("changed", "Recipe.ServingConflict")]
+    [InlineData("hidden", "Recipe.NotAccessible")]
+    [InlineData("duplicate", "Meal.Changed")]
+    public async Task LegacyRecipeIsVerifiedAtOriginalQuantityBeforeCopyingTheBatchAsync(string scenario, string? error) {
+        Assert.Single(_source.Items).ApplyProductSnapshot("Milk", imageUrl: null, MeasurementUnit.G, 100, 50, 3, 1, 7, 0, 0);
+        var source = Meal.Create(_owner, _source.Date.AddHours(5), MealType.Lunch);
+        var recipe = new RecipeNutritionSnapshot(RecipeId.New(), "Rice", ImageUrl: null, 3, 400, 10, 0, 80,
+            scenario is "changed" ? 5 : 4, 0, ProductNutrient.None, "current");
+        source.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(1));
+        source.AddProduct(ProductId.New(), ProductUnitQuantity.FromUnits(50))
+            .ApplyProductSnapshot("Milk", imageUrl: null, MeasurementUnit.G, 100, 50, 3, 1, 7, 0, 0);
+        source.ApplyNutrition(new MealNutritionUpdate(158.33, 4.83, 0.5, 30.17, 1.33, 0, IsAutoCalculated: true));
+        RepeatMealDayCommand command = _command with { Items = [Item(_source), Item(source)] };
+        if (scenario is "duplicate") {
+            var target = Meal.Create(_owner, source.Date.AddDays(1), MealType.Lunch);
+            target.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(1.5));
+            target.AddProduct(source.Items.Single(item => item.IsProduct).ProductId!.Value, ProductUnitQuantity.FromUnits(75))
+                .ApplyProductSnapshot("Milk", imageUrl: null, MeasurementUnit.G, 100, 50, 3, 1, 7, 0, 0);
+            Lock(_source, source, target);
+            command = command with { TargetMeals = [new(target.Id.Value, target.GetEditRevision())] };
+        } else {
+            Lock(_source, source);
+        }
+        IRecipeNutritionReadService recipes = Substitute.For<IRecipeNutritionReadService>();
+        recipes.GetAccessibleByIdsAsync(Arg.Any<IEnumerable<RecipeId>>(), _owner, CancellationToken.None)
+            .Returns(call => call.ArgAt<IEnumerable<RecipeId>>(0).Where(_ => scenario is not "hidden").ToDictionary(id => id, _ => recipe));
+        IProductNutritionReadService products = Substitute.For<IProductNutritionReadService>();
+        products.GetAccessibleByIdsAsync(Arg.Any<IEnumerable<ProductId>>(), _owner, CancellationToken.None)
+            .Returns(new Dictionary<ProductId, ProductNutritionSnapshot>());
+        var handler = new RepeatMealDayCommandHandler(
+            _profiles, _store, _writes, new MealNutritionService(products, recipes), _undo, _outbox, _clock);
+
+        Result<RepeatedMealDayModel> result = await handler.Handle(command, CancellationToken.None);
+
+        if (error is not null) {
+            ResultAssert.Failure(result, error);
+            Assert.Empty(_writes.ReceivedCalls());
+            Assert.Empty(_outbox.ReceivedCalls());
+            return;
+        }
+
+        Assert.Equal(2, ResultAssert.Success(result).Count);
+        Meal copy = Assert.IsType<Meal>(_writes.ReceivedCalls().Last().GetArguments()[0]);
+        Assert.Equal(237.5, copy.TotalCalories);
+        Assert.Equal(2, copy.TotalFiber);
+        Assert.True(copy.Items.Single(i => i.IsRecipe).HasNutritionSnapshot);
+        Assert.False(source.Items.Single(i => i.IsRecipe).HasNutritionSnapshot);
     }
 
     [Fact]

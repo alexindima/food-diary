@@ -9,4 +9,9 @@ public interface IMealNutritionService {
         Meal meal,
         UserId userId,
         CancellationToken cancellationToken = default);
+
+    Task<Result<MealNutritionSummary>> CalculateLegacyRepeatAsync(
+        Meal copy,
+        Meal source,
+        CancellationToken cancellationToken);
 }

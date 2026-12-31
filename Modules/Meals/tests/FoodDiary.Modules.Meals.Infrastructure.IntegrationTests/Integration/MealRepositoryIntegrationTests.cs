@@ -7,6 +7,7 @@ using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Infrastructure.IntegrationTests.Integration;
 using FoodDiary.Modules.Meals.Infrastructure.Persistence.Meals;
+using FoodDiary.Modules.Meals.Application.Abstractions.Models;
 using FoodDiary.Modules.Meals.Domain.ValueObjects;
 using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
@@ -374,6 +375,66 @@ public sealed class MealRepositoryIntegrationTests(PostgresDatabaseFixture datab
         AssertIds([lunchWithAi.Id, dinnerNoImage.Id], withoutImageIds);
         Assert.Equal([lunchWithAi.Id], withAiIds);
         AssertIds([breakfastWithImage.Id, dinnerNoImage.Id], withoutAiIds);
+    }
+
+    [RequiresDockerFact]
+    public async Task GetPagedAsync_OtherIncludesUntypedMealsOnlyWhenSelected() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var user = User.Create($"meal-types-{Guid.NewGuid():N}@example.com", "hash");
+        var date = new DateTime(2026, 6, 1, 8, 0, 0, DateTimeKind.Utc);
+        var untyped = Meal.Create(user.Id, date);
+        var other = Meal.Create(user.Id, date.AddHours(1), MealType.Other);
+        var lunch = Meal.Create(user.Id, date.AddHours(4), MealType.Lunch);
+        context.AddRange(user, untyped, other, lunch);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        var repository = new MealRepository(context.Meals, new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
+        var filters = new MealQueryFilters(DateFrom: null, DateTo: null, MealTypes: [MealType.Other]);
+        AssertIds([untyped.Id, other.Id], await GetMealIdsAsync(repository, user.Id, filters));
+        AssertIds([lunch.Id], await GetMealIdsAsync(repository, user.Id, filters with { MealTypes = [MealType.Lunch] }));
+        AssertIds([untyped.Id, other.Id, lunch.Id], await GetMealIdsAsync(repository, user.Id, filters with { MealTypes = [MealType.Other, MealType.Lunch] }));
+    }
+
+    [RequiresDockerFact]
+    public async Task DiaryCalorieBounds_KeepActualZeroAndManualValuesButExcludeUnknownCalories() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var user = User.Create($"meal-calories-{Guid.NewGuid():N}@example.com", "hash");
+        var recipe = Recipe.Create(user.Id, "Saved recipe", 1);
+        var date = new DateTime(2026, 6, 1, 8, 0, 0, DateTimeKind.Utc);
+        Meal WithRecipe(int day, double? calories) {
+            var meal = Meal.Create(user.Id, date.AddDays(day));
+            meal.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(1))
+                .ApplyRecipeSnapshot("Saved recipe", imageUrl: null, 1, calories, 0, 0, 0, totalFiber: null, totalAlcohol: 0);
+            return meal;
+        }
+
+        Meal unknown = WithRecipe(0, calories: null);
+        Meal zero = WithRecipe(1, 0);
+        Meal manual = WithRecipe(2, calories: null);
+        manual.ApplyNutrition(CreateManualNutrition(150));
+        Meal manualZero = WithRecipe(2, calories: null);
+        manualZero.ApplyNutrition(CreateManualNutrition(0));
+        Meal partial = WithRecipe(3, calories: null);
+        partial.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(1))
+            .ApplyRecipeSnapshot("Known portion", imageUrl: null, 1, 200, 0, 0, 0, 0, 0);
+        partial.ApplyNutrition(new MealNutritionUpdate(200, 0, 0, 0, 0, 0, IsAutoCalculated: true));
+        context.AddRange(user, recipe, unknown, zero, manual, manualZero, partial);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        var repository = new MealRepository(context.Meals, new ProductSnapshotReadService(context.Products), new MealSourceSnapshotQuery(context));
+        var filters = new MealQueryFilters(DateFrom: null, DateTo: null);
+        AssertIds([unknown.Id, zero.Id, manual.Id, manualZero.Id, partial.Id], await GetMealIdsAsync(repository, user.Id, filters));
+        AssertIds([zero.Id, manualZero.Id], await GetMealIdsAsync(repository, user.Id, filters with { CaloriesTo = 0 }));
+        AssertIds([zero.Id, manual.Id, manualZero.Id, partial.Id], await GetMealIdsAsync(repository, user.Id, filters with { CaloriesFrom = 0 }));
+        AssertIds([manual.Id], await GetMealIdsAsync(repository, user.Id, filters with { CaloriesFrom = 150, CaloriesTo = 150 }));
+
+        MealDiaryPage? page = await repository.GetDiaryPageAsync(user.Id, 1, 10, filters with { CaloriesTo = 150 },
+            search: null, TimeZoneInfo.Utc, CancellationToken.None);
+        Assert.NotNull(page);
+        Assert.Equal(2, page.TotalItems);
+        Assert.Equal(new[] { manual.Id.Value, manualZero.Id.Value, zero.Id.Value }.Order(), page.Items.Select(meal => meal.Id).Order());
     }
 
     [RequiresDockerFact]

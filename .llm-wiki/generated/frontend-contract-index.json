@@ -14587,8 +14587,8 @@
           "required": false
         },
         {
-          "name": "isToday",
-          "type": "",
+          "name": "repeatSuggestion",
+          "type": "DiaryRepeatSuggestion",
           "required": false
         },
         {
@@ -14739,8 +14739,8 @@
           "required": true
         },
         {
-          "name": "isToday",
-          "type": "",
+          "name": "repeatSuggestion",
+          "type": "DiaryRepeatSuggestion",
           "required": false
         }
       ],
@@ -35232,7 +35232,6 @@
       "keys": [
         "COMMON.CANCEL",
         "COMMON.LOADING",
-        "MEAL_LIST.REPEAT_DAY.EMPTY",
         "MEAL_LIST.REPEAT_DAY.FILTER_HINT",
         "MEAL_LIST.REPEAT_DAY.FROM",
         "MEAL_LIST.REPEAT_DAY.NO_SELECTION",
@@ -35425,6 +35424,7 @@
         "MEAL_LIST.KCAL",
         "MEAL_LIST.MATCHES",
         "MEAL_LIST.OPEN_DAY",
+        "MEAL_LIST.OPEN_DAY_SHORT",
         "MEAL_LIST.REPEAT_DAY.TITLE"
       ]
     },
@@ -48145,6 +48145,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-history-day.html",
       "occurrences": 3,
       "inputsUsed": [
+        "ariaLabel",
         "fill",
         "icon",
         "size",
@@ -56873,7 +56874,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-history-day.html",
-      "occurrences": 2,
+      "occurrences": 3,
       "inputsUsed": [
         "name",
         "size"
@@ -65491,9 +65492,9 @@
         "history",
         "isLoading",
         "isPlannedOpen",
-        "isToday",
         "onlyDateFilter",
         "plannedGroups",
+        "repeatSuggestion",
         "timeZoneId",
         "totalItems",
         "totalPages"
@@ -65526,7 +65527,7 @@
         "entries",
         "favoriteLoadingIds",
         "isLoading",
-        "isToday",
+        "repeatSuggestion",
         "timeZoneId"
       ],
       "outputsHandled": [

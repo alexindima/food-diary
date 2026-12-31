@@ -7,6 +7,7 @@ import { catchError, EMPTY, finalize, forkJoin, map, type Observable, Subject, s
 
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { formatDateInputValue, parseLocalDateInputValue } from '../../../../shared/lib/local-date.utils';
+import { getStringProperty } from '../../../../shared/lib/unknown-value.utils';
 import type { Meal, MealDaySummary, MealOverview } from '../../../../shared/models/meal.data';
 import { parseProfileInput, profileInputFields } from '../../../../shared/platform/profile-instant';
 import { MealService } from '../../api/meal.service';
@@ -130,7 +131,9 @@ export class MealRepeatDayFacade {
                 );
                 this.loading.set(false);
             });
-        this.retry();
+        if (this.data.sourceDate !== '') {
+            this.retry();
+        }
     }
 
     private loadDay(diaryDate: string): Observable<ReturnType<typeof readDay>> {
@@ -229,6 +232,10 @@ export class MealRepeatDayFacade {
                     this.ref.close({ targetDate: request.targetDate });
                 },
                 error: (error: unknown) => {
+                    if (error instanceof HttpErrorResponse && getStringProperty(error.error, 'error') === 'Recipe.ServingConflict') {
+                        this.problem.set(`${PREFIX}RECIPE_CHANGED`);
+                        return;
+                    }
                     const stale =
                         error instanceof HttpErrorResponse && [HttpStatusCode.Conflict, HttpStatusCode.NotFound].includes(error.status);
                     this.problem.set(PREFIX + (stale ? 'CHANGED' : 'SAVE_ERROR'));

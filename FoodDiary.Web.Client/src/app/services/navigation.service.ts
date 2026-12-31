@@ -21,8 +21,14 @@ export const MEAL_DIARY_QUERY_FIELDS: readonly string[] = [
     'hasAiSession',
 ];
 
+type DiaryHistory = {
+    diaryQuery: Record<string, string>;
+    diaryScroll: number;
+    diaryReturnToDay?: boolean;
+};
+
 /** Editor return state only. Never accept a redirect URL or unrelated route parameters. */
-export function readDiaryHistory(state: unknown): { diaryQuery: Record<string, string>; diaryScroll: number } | undefined {
+export function readDiaryHistory(state: unknown): DiaryHistory | undefined {
     const params = getRecordProperty(state, 'diaryQuery');
     if (!isRecord(params) || params['view'] !== 'history') {
         return undefined;
@@ -34,7 +40,11 @@ export function readDiaryHistory(state: unknown): { diaryQuery: Record<string, s
         }
     }
     const scroll = getNumberProperty(state, 'diaryScroll') ?? 0;
-    return { diaryQuery, diaryScroll: Number.isFinite(scroll) && scroll > 0 ? scroll : 0 };
+    return {
+        diaryQuery,
+        diaryScroll: Number.isFinite(scroll) && scroll > 0 ? scroll : 0,
+        ...(isRecord(state) && state['diaryReturnToDay'] === true ? { diaryReturnToDay: true } : {}),
+    };
 }
 
 @Service()
@@ -89,8 +99,8 @@ export class NavigationService {
 
     public async navigateToMealListAsync(day?: Date, savedDay?: Date): Promise<boolean> {
         const origin = day === undefined ? readDiaryHistory(this.location.getState()) : undefined;
-        const queryParams =
-            day === undefined && savedDay === undefined && origin !== undefined ? origin.diaryQuery : this.mealDiaryQuery(day ?? savedDay);
+        const returnToHistory = savedDay === undefined && origin !== undefined && origin.diaryReturnToDay !== true;
+        const queryParams = returnToHistory ? origin.diaryQuery : this.mealDiaryQuery(day ?? savedDay);
         if (queryParams === undefined) {
             return this.router.navigate(['/meals']);
         }
@@ -101,7 +111,7 @@ export class NavigationService {
                       queryParams,
                       replaceUrl: true,
                       state: origin,
-                      scroll: origin !== undefined && savedDay === undefined ? 'manual' : undefined,
+                      scroll: returnToHistory ? 'manual' : undefined,
                   }
                 : { queryParams },
         );

@@ -7577,8 +7577,8 @@
           "required": true
         },
         {
-          "name": "isToday",
-          "type": "",
+          "name": "repeatSuggestion",
+          "type": "DiaryRepeatSuggestion",
           "required": false
         }
       ],

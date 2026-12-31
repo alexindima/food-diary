@@ -217,6 +217,29 @@ describe('Meal editor return navigation', () => {
         expect(router.lastSuccessfulNavigation()?.extras.scroll).toBe('manual');
     });
 
+    it.each(['add', 'edit'])('returns from %s to the opened day while keeping the earlier search available', async action => {
+        const day = '2026-12-22';
+        await RouterTestingHarness.create(`/meals?dateFrom=${day}&dateTo=${day}`);
+        const location = TestBed.inject(Location);
+        const router = TestBed.inject(Router);
+        const navigation = TestBed.inject(NavigationService);
+        const state = {
+            diaryQuery: { view: 'history', search: 'rice', page: '2', mealTypes: 'LUNCH,SNACK', dateFrom: '2026-12-01' },
+            diaryScroll: 329,
+            diaryReturnToDay: true,
+        };
+        location.replaceState(router.url, '', state);
+        if (action === 'add') {
+            await navigation.navigateToMealAddAsync('LUNCH', { day: new Date(`${day}T00:00:00`) });
+        } else {
+            await navigation.navigateToMealEditAsync('meal-1');
+        }
+        await navigation.navigateToMealListAsync();
+        expect(router.url).toBe(`/meals?dateFrom=${day}&dateTo=${day}`);
+        expect(location.getState()).toMatchObject(state);
+        expect(router.lastSuccessfulNavigation()?.extras.scroll).toBeUndefined();
+    });
+
     it('opens the day actually saved and keeps a way back to the previous history results', async () => {
         await RouterTestingHarness.create('/meals/add?dateFrom=2026-12-21&dateTo=2026-12-21');
         const location = TestBed.inject(Location);

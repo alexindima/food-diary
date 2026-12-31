@@ -8,6 +8,7 @@ import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import {
     catchError,
     defer,
+    EMPTY,
     finalize,
     firstValueFrom,
     ignoreElements,
@@ -25,7 +26,9 @@ import {
 import { NavigationService } from '../../../../services/navigation.service';
 import { UserService } from '../../../../shared/api/user.service';
 import { toLocalDayStartIso, toNextLocalDayStartIso } from '../../../../shared/lib/local-date.utils';
+import { nutritionConflictKey } from '../../../../shared/lib/nutrition-conflict';
 import { RequestPagedData } from '../../../../shared/lib/request-paged-data';
+import { getStringProperty } from '../../../../shared/lib/unknown-value.utils';
 import type { FavoriteMeal, Meal, MealDaySummary, MealOverview, MealOverviewFilters } from '../../../../shared/models/meal.data';
 import type { UtcInstant } from '../../../../shared/models/semantics/date-value';
 import type { FavoriteMealId, MealId } from '../../../../shared/models/semantics/entity-id';
@@ -37,6 +40,7 @@ import { MealService } from '../../api/meal.service';
 import type { MealDetailActionResult } from '../../components/detail/meal-detail-lib/meal-detail.types';
 import type { MealRepeatDialogData, MealRepeatDialogResult } from '../../dialogs/meal-repeat-dialog/meal-repeat-dialog';
 import { MEAL_LIST_OVERVIEW_FAVORITES_LIMIT, MEAL_LIST_PAGE_SIZE } from './meal-list.config';
+import { writeMealListQuery } from './meal-list-query';
 
 export type MealListStructuredFilters = {
     history?: boolean;
@@ -50,6 +54,12 @@ export type MealListStructuredFilters = {
     caloriesTo: number | null;
     hasImage: boolean | null;
     hasAiSession: boolean | null;
+};
+
+type MutationOrigin = {
+    filters: MealListStructuredFilters;
+    revision: number;
+    refreshFavorites: boolean;
 };
 
 @Injectable()
@@ -67,6 +77,8 @@ export class MealListFacade {
     public readonly profileZone = computed(() => this.profiles.user()?.timeZoneId);
     public readonly version = this.invalidation.mealsVersion;
     private readonly overviewRequests = new Subject<void>();
+    private viewRevision = 0;
+    private viewKey = '';
     private favoriteCountRead: Subscription | null = null;
     private favoriteCountRevision = 0;
     private favoriteOverviewPending = false;
@@ -88,6 +100,17 @@ export class MealListFacade {
         this.currentPageIndexState.set(page - 1);
     }
 
+    // Invalidate dialog continuations as soon as the page changes, even before rxResource subscribes.
+    public noteOverviewRequested(page: number, filters: MealListStructuredFilters): void {
+        const key = JSON.stringify([writeMealListQuery({ ...filters, page }), filters.diaryDate, filters.timeZoneId]);
+        if (key !== this.viewKey) {
+            this.viewKey = key;
+            this.viewRevision++;
+            this.repeatedAt.set(null);
+        }
+        this.lastRequestedVersion = this.version();
+    }
+
     public loadFavorites(): void {
         this.favoriteCountRevision++;
         this.favoriteCountRead?.unsubscribe();
@@ -105,12 +128,13 @@ export class MealListFacade {
     }
 
     public loadMeals(page: number, filtersModel: MealListStructuredFilters): Observable<void> {
-        return this.loadOverview(page, filtersModel, false);
+        return this.requestOverview(page, filtersModel, false);
     }
 
     public async handleMealDetailsAsync(meal: Meal, filters: MealListStructuredFilters, repeatDate = new Date()): Promise<boolean> {
+        const revision = this.viewRevision;
         const { MealDetailComponent } = await import('../../components/detail/meal-detail/meal-detail');
-        if (this.isDestroyed()) {
+        if (!this.isCurrentView(revision)) {
             return false;
         }
 
@@ -135,7 +159,7 @@ export class MealListFacade {
             ),
             { defaultValue: undefined },
         );
-        if (result === undefined || this.isDestroyed()) {
+        if (result === undefined || !this.isCurrentView(revision)) {
             return false;
         }
         if (result.action === 'FavoriteChanged' || result.action === 'Edit') {
@@ -154,8 +178,9 @@ export class MealListFacade {
     }
 
     public async openRepeatAsync(meal: Meal, date: Date, filters: MealListStructuredFilters, favoriteChanged = false): Promise<boolean> {
+        const revision = this.viewRevision;
         const { MealRepeatDialogComponent } = await import('../../dialogs/meal-repeat-dialog/meal-repeat-dialog');
-        if (this.isDestroyed()) {
+        if (!this.isCurrentView(revision)) {
             return false;
         }
         const dialog = this.dialogService.open<
@@ -171,6 +196,9 @@ export class MealListFacade {
             return false;
         }
         release();
+        if (!this.isCurrentView(revision)) {
+            return false;
+        }
         if (result === undefined) {
             if (favoriteChanged) {
                 await firstValueFrom(this.loadOverview(this.currentPageIndex() + 1, filters, true), { defaultValue: undefined });
@@ -181,13 +209,18 @@ export class MealListFacade {
             this.mealService
                 .repeat(meal.id, result.date, result.mealType, { servings: result.servings, expectedRevision: meal.revision })
                 .pipe(
-                    tap(() => {
-                        this.repeatedAt.set(result.date);
+                    map(() => {
                         this.invalidation.reportMealMutation();
+                        if (!this.isCurrentView(revision)) {
+                            return false;
+                        }
+                        this.repeatedAt.set(result.date);
                         this.lastRequestedVersion = this.version();
+                        return true;
                     }),
-                    map(() => true),
-                    catchError((error: unknown) => this.handleDetailMutationError(error, filters, favoriteChanged)),
+                    catchError((error: unknown) =>
+                        this.handleDetailMutationError(error, { filters, revision, refreshFavorites: favoriteChanged }),
+                    ),
                     takeUntilDestroyed(this.destroyRef),
                 ),
             { defaultValue: false },
@@ -195,12 +228,17 @@ export class MealListFacade {
     }
 
     private async handleDetailNavigationAsync(result: MealDetailActionResult, filters: MealListStructuredFilters): Promise<void> {
+        const revision = this.viewRevision;
         if (result.action === 'FavoriteChanged' || result.favoriteChanged) {
             await firstValueFrom(this.loadOverview(this.currentPageIndex() + 1, filters, true), { defaultValue: undefined });
         }
-        if (result.action === 'Edit' && !this.isDestroyed()) {
+        if (result.action === 'Edit' && this.isCurrentView(revision)) {
             await this.navigationService.navigateToMealEditAsync(result.id);
         }
+    }
+
+    private isCurrentView(revision: number): boolean {
+        return !this.isDestroyed() && this.viewRevision === revision;
     }
 
     private isDestroyed(): boolean {
@@ -208,7 +246,14 @@ export class MealListFacade {
     }
 
     public loadInitialOverview(filtersModel: MealListStructuredFilters, page = 1): Observable<void> {
-        return this.loadOverview(page, filtersModel, true);
+        return this.requestOverview(page, filtersModel, true);
+    }
+
+    private requestOverview(page: number, filters: MealListStructuredFilters, includeFavorites: boolean): Observable<void> {
+        return defer(() => {
+            this.noteOverviewRequested(page, filters);
+            return this.loadOverview(page, filters, includeFavorites);
+        });
     }
 
     private loadOverview(page: number, filtersModel: MealListStructuredFilters, includeFavorites: boolean): Observable<void> {
@@ -276,13 +321,10 @@ export class MealListFacade {
         if (expectedRevision === undefined || expectedRevision === null || expectedRevision.trim() === '') {
             return this.refreshChangedMeal(filtersModel, refreshPicker);
         }
-        return this.mealService.repeat(favorite.mealId, target.date, target.mealType, { servings: 1, expectedRevision }).pipe(
-            tap(() => {
-                this.invalidation.reportMealMutation();
-            }),
-            switchMap(() => this.loadOverview(this.currentPageIndex() + 1, filtersModel, false)),
-            map(() => true),
-            catchError((error: unknown) => this.handleDetailMutationError(error, filtersModel, false, refreshPicker)),
+        return this.mutateAndRefresh(
+            this.mealService.repeat(favorite.mealId, target.date, target.mealType, { servings: 1, expectedRevision }),
+            { filters: filtersModel, revision: this.viewRevision, refreshFavorites: false },
+            refreshPicker,
         );
     }
 
@@ -292,32 +334,48 @@ export class MealListFacade {
         refreshFavorites = false,
         revision?: string | null,
     ): Observable<boolean> {
-        return this.mealService.deleteById(mealId, revision).pipe(
-            tap(() => {
+        return this.mutateAndRefresh(this.mealService.deleteById(mealId, revision), {
+            filters: filtersModel,
+            revision: this.viewRevision,
+            refreshFavorites,
+        });
+    }
+
+    private mutateAndRefresh(request: Observable<unknown>, origin: MutationOrigin, refreshPicker?: () => void): Observable<boolean> {
+        return request.pipe(
+            switchMap(() => {
+                // Keep the write, but let the page invalidate its current selection if the user moved on.
                 this.invalidation.reportMealMutation();
+                if (!this.isCurrentView(origin.revision)) {
+                    return of(refreshPicker !== undefined);
+                }
+                return this.loadOverview(this.currentPageIndex() + 1, origin.filters, origin.refreshFavorites).pipe(map(() => true));
             }),
-            switchMap(() => this.loadOverview(this.currentPageIndex() + 1, filtersModel, refreshFavorites)),
-            map(() => true),
-            catchError((error: unknown) => this.handleDetailMutationError(error, filtersModel, refreshFavorites)),
+            catchError((error: unknown) => this.handleDetailMutationError(error, origin, refreshPicker)),
+            takeUntilDestroyed(this.destroyRef),
         );
     }
 
-    private handleDetailMutationError(
-        error: unknown,
-        filters: MealListStructuredFilters,
-        refreshFavorites: boolean,
-        refreshPicker?: () => void,
-    ): Observable<boolean> {
+    private handleDetailMutationError(error: unknown, origin: MutationOrigin, refreshPicker?: () => void): Observable<boolean> {
+        const { filters, revision, refreshFavorites } = origin;
+        const current = this.isCurrentView(revision);
         if (error instanceof HttpErrorResponse && [HttpStatusCode.Conflict, HttpStatusCode.NotFound].includes(error.status)) {
-            return this.refreshChangedMeal(filters, refreshPicker);
+            const key = nutritionConflictKey(getStringProperty(error.error, 'error'));
+            if (key !== undefined) {
+                this.toastService.error(this.translateService.instant(key));
+                return refreshPicker !== undefined ? EMPTY : of(false);
+            }
+            return this.refreshChangedMeal(current ? filters : undefined, refreshPicker);
         }
         this.showOperationError();
-        return refreshFavorites ? this.loadOverview(this.currentPageIndex() + 1, filters, true).pipe(map(() => false)) : of(false);
+        return current && refreshFavorites
+            ? this.loadOverview(this.currentPageIndex() + 1, filters, true).pipe(map(() => false))
+            : of(false);
     }
 
-    private refreshChangedMeal(filters: MealListStructuredFilters, refreshPicker?: () => void): Observable<boolean> {
+    private refreshChangedMeal(filters: MealListStructuredFilters | undefined, refreshPicker?: () => void): Observable<boolean> {
         this.toastService.error(this.translateService.instant('MEAL_LIST.ENTRY_CHANGED'));
-        const refresh = this.loadOverview(this.currentPageIndex() + 1, filters, true);
+        const refresh = filters === undefined ? of(void 0) : this.loadOverview(this.currentPageIndex() + 1, filters, true);
         if (refreshPicker !== undefined) {
             // Refresh the open picker without turning the conflict into a second generic save error.
             refreshPicker();

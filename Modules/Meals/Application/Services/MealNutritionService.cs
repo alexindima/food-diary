@@ -14,10 +14,23 @@ public sealed class MealNutritionService(
     IProductNutritionReadService productLookupService,
     IRecipeNutritionReadService recipeLookupService) : IMealNutritionService {
 
-    public async Task<Result<MealNutritionSummary>> CalculateAsync(
+    public Task<Result<MealNutritionSummary>> CalculateAsync(
         Meal meal,
         UserId userId,
-        CancellationToken cancellationToken = default) {
+        CancellationToken cancellationToken = default) =>
+        CalculateCoreAsync(meal, userId, legacySource: null, cancellationToken);
+
+    public Task<Result<MealNutritionSummary>> CalculateLegacyRepeatAsync(
+        Meal copy,
+        Meal source,
+        CancellationToken cancellationToken) =>
+        CalculateCoreAsync(copy, source.UserId, source, cancellationToken);
+
+    private async Task<Result<MealNutritionSummary>> CalculateCoreAsync(
+        Meal meal,
+        UserId userId,
+        Meal? legacySource,
+        CancellationToken cancellationToken) {
         var productIds = meal.Items
             .Where(i => i.ProductId.HasValue && !i.HasNutritionSnapshot)
             .Select(i => i.ProductId!.Value)
@@ -49,8 +62,12 @@ public sealed class MealNutritionService(
             return Result.Failure<MealNutritionSummary>(RecipeErrors.NotAccessible(missingRecipe.Value));
         }
 
+        if (legacySource is not null && !MatchesLegacySource(meal, legacySource, products, recipes)) {
+            return Result.Failure<MealNutritionSummary>(RecipeErrors.ServingConflict);
+        }
         foreach (MealItem item in meal.Items) {
             if (!item.HasNutritionSnapshot && item.RecipeId is { } id &&
+                (legacySource is null || item.GetExpectedRecipeRevision() is not null) &&
                 !string.Equals(item.GetExpectedRecipeRevision(), recipes[id].ServingRevision, StringComparison.Ordinal)) {
                 return Result.Failure<MealNutritionSummary>(RecipeErrors.ServingConflict);
             }
@@ -59,6 +76,33 @@ public sealed class MealNutritionService(
         ApplyItemSnapshots(meal, products, recipes);
         MealNutritionSummary summary = MealNutritionCalculator.Calculate(meal, products, recipes);
         return Result.Success(summary);
+    }
+
+    // Before recipe snapshots, only the original meal totals were persisted. Check the
+    // accessible sources at their original quantities and the diary's two-decimal precision.
+    private static bool MatchesLegacySource(
+        Meal copy,
+        Meal source,
+        IReadOnlyDictionary<ProductId, ProductNutritionSnapshot> products,
+        IReadOnlyDictionary<RecipeId, RecipeNutritionSnapshot> recipes) {
+        if (source.UserId != copy.UserId || source.Id == copy.Id ||
+            !source.Items.Where(i => !i.HasNutritionSnapshot && i.IsRecipe)
+                .Select(i => i.RecipeId!.Value).ToHashSet().SetEquals(recipes.Keys)) {
+            return false;
+        }
+        if (!source.IsNutritionAutoCalculated) {
+            // Manual amounts are scaled from the diary and never replaced by calculated totals.
+            return true;
+        }
+        MealNutritionSummary original = MealNutritionCalculator.Calculate(source, products, recipes);
+        return Rounded(original.Calories) == source.TotalCalories &&
+            Rounded(original.Proteins) == source.TotalProteins &&
+            Rounded(original.Fats) == source.TotalFats &&
+            Rounded(original.Carbs) == source.TotalCarbs &&
+            Rounded(original.Fiber) == source.TotalFiber &&
+            Rounded(original.Alcohol) == source.TotalAlcohol;
+
+        static double Rounded(double value) => Math.Round(value, 2, MidpointRounding.ToEven);
     }
 
     private static void ApplyItemSnapshots(

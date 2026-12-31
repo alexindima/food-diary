@@ -64,6 +64,7 @@ import { DiaryPlanComponent } from '../../../meal-plans/contracts/diary-plan';
 import { MEAL_DEVELOPMENT_TOOLS } from '../../contracts/meal-development-tools';
 import { AiMealCreateFacade } from '../../lib/ai/ai-meal-create.facade';
 import { calendarDay, diaryWeekStart, isDiaryHistory, shiftDay } from '../../lib/list/diary-calendar';
+import { injectDiaryRepeatSuggestion } from '../../lib/list/diary-repeat-suggestion';
 import { MealListFacade, type MealListStructuredFilters } from '../../lib/list/meal-list.facade';
 import { emptyMealFilters, mealFilterChips, removeMealFilter } from '../../lib/list/meal-list-filter-chips';
 import { type MealListQuery, mealListQueryKey, readMealListQuery, writeMealListQuery } from '../../lib/list/meal-list-query';
@@ -177,6 +178,11 @@ export class MealListComponent {
     protected readonly dayLoading = computed(() => this.mealData.isLoading() || this.requestedOverview() === undefined);
 
     protected readonly mealData = this.mealListFacade.mealData;
+    protected readonly repeatSuggestion = injectDiaryRepeatSuggestion(() =>
+        !this.isHistory() && this.isToday() && !this.dayLoading() && this.summary()?.mealCount === 0
+            ? { day: this.selectedDay(), zone: this.zone(), recorded: this.datesWithMeals() }
+            : undefined,
+    );
     protected readonly errorKey = computed(
         () => this.mealListFacade.errorKey() ?? (this.routeWriteFailed() && !this.mealData.isLoading() ? 'ERRORS.LOAD_FAILED_TITLE' : null),
     );
@@ -360,16 +366,16 @@ export class MealListComponent {
 
     private rememberEditorOrigin(): void {
         const state = this.location.getState();
-        if (!this.isHistory() && readDiaryHistory(state) === undefined) {
+        const fromHistory = this.isHistory();
+        const query = fromHistory ? { ...this.searchModel(), history: true, page: this.requestedPage } : this.historyQuery;
+        if (query === null && readDiaryHistory(state) === undefined) {
             return;
         }
-        const diaryQuery = this.isHistory()
-            ? writeMealListQuery({ ...this.searchModel(), history: true, page: this.requestedPage })
-            : undefined;
         this.location.replaceState(this.location.path(true), '', {
             ...(isRecord(state) ? state : {}),
-            diaryQuery,
-            diaryScroll: this.currentScroll(),
+            diaryQuery: query === null ? undefined : writeMealListQuery(query),
+            diaryScroll: fromHistory ? this.currentScroll() : this.historyScroll,
+            diaryReturnToDay: !fromHistory,
         });
     }
 
@@ -509,10 +515,15 @@ export class MealListComponent {
     private repeatDay(): Date {
         return this.isHistory() ? (this.lastDay ?? this.today()) : this.selectedDay();
     }
+    private repeatSourceDate(fromHistory: Date | undefined, target: Date): string {
+        if (fromHistory !== undefined) {
+            return formatDateInputValue(fromHistory);
+        }
+        return this.repeatSuggestion()?.sourceDate ?? formatDateInputValue(shiftDay(target, -1));
+    }
     protected async openRepeatDayAsync(fromHistory: Date | undefined): Promise<void> {
         const target = this.repeatDay();
-        const source = fromHistory ?? shiftDay(target, -1);
-        const sourceDate = formatDateInputValue(source);
+        const sourceDate = this.repeatSourceDate(fromHistory, target);
         const targetDate = formatDateInputValue(target);
         const profileZone = this.mealListFacade.profileZone();
         const visibleGroup =
@@ -683,10 +694,11 @@ export class MealListComponent {
 
     private requestOverview(page: number, initial = false, replace = false): void {
         this.requestedPage = page;
-        this.mealListFacade.lastRequestedVersion = this.mealListFacade.version();
+        const filters = this.structuredFilters;
+        this.mealListFacade.noteOverviewRequested(page, filters);
         this.syncRoute(page, initial || replace);
         this.overview.set(undefined);
-        this.requestedOverview.set({ page, filters: this.structuredFilters, initial });
+        this.requestedOverview.set({ page, filters, initial });
     }
 
     private get structuredFilters(): MealListStructuredFilters {

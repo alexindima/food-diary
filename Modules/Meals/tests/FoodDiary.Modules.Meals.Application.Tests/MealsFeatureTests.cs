@@ -755,6 +755,9 @@ public partial class MealsFeatureTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class NoopMealNutritionService : IMealNutritionService {
+        public Task<Result<MealNutritionSummary>> CalculateLegacyRepeatAsync(Meal copy, Meal source, CancellationToken cancellationToken) =>
+            CalculateAsync(copy, source.UserId, cancellationToken);
+
         public Task<Result<MealNutritionSummary>> CalculateAsync(
             Meal meal,
             UserId userId,
@@ -764,6 +767,9 @@ public partial class MealsFeatureTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class FixedMealNutritionService(MealNutritionSummary nutritionSummary) : IMealNutritionService {
+        public Task<Result<MealNutritionSummary>> CalculateLegacyRepeatAsync(Meal copy, Meal source, CancellationToken cancellationToken) =>
+            CalculateAsync(copy, source.UserId, cancellationToken);
+
         public Task<Result<MealNutritionSummary>> CalculateAsync(
             Meal meal,
             UserId userId,
@@ -773,6 +779,9 @@ public partial class MealsFeatureTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class FailingMealNutritionService : IMealNutritionService {
+        public Task<Result<MealNutritionSummary>> CalculateLegacyRepeatAsync(Meal copy, Meal source, CancellationToken cancellationToken) =>
+            CalculateAsync(copy, source.UserId, cancellationToken);
+
         public Task<Result<MealNutritionSummary>> CalculateAsync(
             Meal meal,
             UserId userId,

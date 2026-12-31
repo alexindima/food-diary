@@ -53,7 +53,8 @@
             <strong>{{ 'MEAL_LIST.EMPTY_DAY' | translate }}</strong>
             <span>{{ 'MEAL_LIST.EMPTY_HINT' | translate }}</span>
             <fd-ui-button size="sm" variant="secondary" icon="content_copy" (click)="dayRepeated.emit()">{{
-                (isToday() ? 'MEAL_LIST.REPEAT_DAY.YESTERDAY' : 'MEAL_LIST.REPEAT_DAY.TITLE') | translate
+                repeatSuggestion()?.labelKey ?? 'MEAL_LIST.REPEAT_DAY.TITLE'
+                    | translate: { date: (repeatSuggestion()?.sourceDate || undefined | calendarDate: datePattern() : language()) }
             }}</fd-ui-button>
         </div>
     } @else {

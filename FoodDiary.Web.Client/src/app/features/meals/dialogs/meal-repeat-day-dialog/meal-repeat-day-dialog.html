@@ -46,7 +46,7 @@
             <fd-meal-repeat-day-choices />
             <fd-meal-repeat-day-totals [summary]="day.summary()" />
         } @else if (!day.errorKey()) {
-            <p role="status">{{ 'MEAL_LIST.REPEAT_DAY.EMPTY' | translate }}</p>
+            <p role="status">{{ (day.sourceDate() ? 'MEAL_LIST.REPEAT_DAY.EMPTY' : 'MEAL_LIST.REPEAT_DAY.PICK_SOURCE') | translate }}</p>
         }
     </div>
     <div fdUiDialogFooter class="actions fd-row fd-align-center fd-gap-xs">

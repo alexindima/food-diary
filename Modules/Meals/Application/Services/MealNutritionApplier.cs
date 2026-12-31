@@ -7,11 +7,20 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Meals.Application.Services;
 
 internal static class MealNutritionApplier {
+    public static Task<Result> ApplyAsync(
+        Meal meal,
+        UserId userId,
+        IMealNutritionService mealNutritionService,
+        MealNutritionInput input,
+        CancellationToken cancellationToken) =>
+        ApplyAsync(meal, userId, mealNutritionService, input, legacySource: null, cancellationToken);
+
     public static async Task<Result> ApplyAsync(
         Meal meal,
         UserId userId,
         IMealNutritionService mealNutritionService,
         MealNutritionInput input,
+        Meal? legacySource,
         CancellationToken cancellationToken) {
         ManualNutritionInput? manual = null;
         if (!input.IsNutritionAutoCalculated) {
@@ -23,7 +32,9 @@ internal static class MealNutritionApplier {
             }
             manual = manualValidation.Value;
         }
-        Result<MealNutritionSummary> nutritionResult = await mealNutritionService.CalculateAsync(meal, userId, cancellationToken);
+        Result<MealNutritionSummary> nutritionResult = legacySource is null
+            ? await mealNutritionService.CalculateAsync(meal, userId, cancellationToken)
+            : await mealNutritionService.CalculateLegacyRepeatAsync(meal, legacySource, cancellationToken);
         if (nutritionResult.IsFailure) {
             return nutritionResult;
         }

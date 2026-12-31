@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3687,
+    "typescriptFiles": 3690,
     "symbols": 1195,
     "routes": 124,
     "features": 48,
-    "specs": 1136,
+    "specs": 1138,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
@@ -1276,6 +1276,7 @@
         "FoodDiary.Web.Client/src/app/features/meals/lib/ai/ai-meal-result.mapper.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/detail/meal-detail.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/favorites/meal-favorites-picker.facade.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/meals/lib/list/diary-repeat-suggestion.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/list/meal-list-filter-chips.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/list/meal-list-query.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/list/meal-list.facade.spec.ts",
@@ -6865,7 +6866,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/list/meal-list.facade.ts",
-      "line": 56
+      "line": 66
     },
     {
       "name": "MealManageFacade",
@@ -6907,7 +6908,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/repeat-day/meal-repeat-day.facade.ts",
-      "line": 46
+      "line": 47
     },
     {
       "name": "MealContainerComponent",
@@ -6956,14 +6957,14 @@
       "role": "Component",
       "selector": "fd-meal-list-content",
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-content.ts",
-      "line": 20
+      "line": 21
     },
     {
       "name": "MealListDayComponent",
       "role": "Component",
       "selector": "fd-meal-list-day",
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-day.ts",
-      "line": 27
+      "line": 32
     },
     {
       "name": "MealListHistoryDayComponent",
@@ -7005,7 +7006,7 @@
       "role": "Component",
       "selector": "fd-meal-list",
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list.ts",
-      "line": 105
+      "line": 106
     },
     {
       "name": "MealAddComponent",
@@ -9371,7 +9372,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/services/navigation.service.ts",
-      "line": 41
+      "line": 51
     },
     {
       "name": "RouteLoadingService",
@@ -11100,8 +11101,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 5985,
-      "russianProperties": 5985,
+      "englishProperties": 5990,
+      "russianProperties": 5990,
       "countsMatch": true
     },
     {

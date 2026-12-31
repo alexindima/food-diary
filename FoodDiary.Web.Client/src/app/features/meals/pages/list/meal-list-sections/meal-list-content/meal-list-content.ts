@@ -4,6 +4,7 @@ import { FdUiPaginationComponent } from 'fd-ui-kit/pagination/fd-ui-pagination';
 
 import { ErrorStateComponent } from '../../../../../../components/shared/error-state/error-state';
 import type { Meal } from '../../../../../../shared/models/meal.data';
+import type { DiaryRepeatSuggestion } from '../../../../lib/list/diary-repeat-suggestion';
 import type { MealDateGroupView } from '../../meal-list-lib/meal-list.types';
 import { MealListDayComponent } from './meal-list-day';
 import { type MealListEmptyState, MealListHistoryComponent } from './meal-list-history';
@@ -29,7 +30,7 @@ export class MealListContentComponent {
     public readonly mealTypeAdd = output<string>();
     public readonly dayAdd = output<Date>();
     public readonly dayRepeated = output<Date | undefined>();
-    public readonly isToday = input(false);
+    public readonly repeatSuggestion = input<DiaryRepeatSuggestion>();
     public readonly sortToggle = output();
     protected readonly allGroups = computed(() => [...this.plannedGroups(), ...this.groups()]);
     public readonly errorKey = input.required<string | null>();

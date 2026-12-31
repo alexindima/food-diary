@@ -1,4 +1,6 @@
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects;
+using FoodDiary.Modules.Recipes.Contracts.Common;
+using FoodDiary.Modules.Recipes.Contracts.Models;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
@@ -160,6 +162,48 @@ public partial class MealsFeatureTests {
         meal.UpdateComment("Changed since preview");
         Assert.Equal(MealErrors.Changed(), ResultAssert.Failure(await handler.Handle(command, CancellationToken.None)));
         Assert.Same(copy, repository.LastAddedMeal);
+    }
+
+    [Theory]
+    [InlineData(true, 250)]
+    [InlineData(false, 400)]
+    public async Task RepeatMealCommandHandler_LegacyRecipeUsesAuthorizedServingAndKeepsManualTotalsAsync(
+        bool automatic, double calories) {
+        var user = User.Create("repeat-legacy@example.com", "hash");
+        var meal = Meal.Create(user.Id, DateTime.UtcNow, MealType.Lunch);
+        var recipe = new RecipeNutritionSnapshot(RecipeId.New(), "Soup", ImageUrl: null, 3, 500, 30, 9, 54, TotalFiber: null, 0,
+            ProductNutrient.Fiber, "current") { TotalGrams = 900 };
+        MealItem original = meal.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(1.5));
+        meal.ApplyNutrition(new MealNutritionUpdate(calories, 15, 4.5, 27, 0, 0, automatic));
+        IRecipeNutritionReadService recipes = Substitute.For<IRecipeNutritionReadService>();
+        recipes.GetAccessibleByIdsAsync(Arg.Any<IEnumerable<RecipeId>>(), user.Id, CancellationToken.None)
+            .Returns(call => call.ArgAt<IEnumerable<RecipeId>>(0).ToDictionary(id => id, _ => recipe));
+        var nutrition = new MealNutritionService(new NoopProductLookupService(), recipes);
+        var repository = new SingleMealRepository(meal);
+        RepeatMealCommandHandler handler = RepeatMealHandler(repository, nutrition, CreateCurrentUserAccessService(user));
+        var command = new RepeatMealCommand(user.Id.Value, meal.Id.Value, meal.Date.AddDays(1), MealType: null, 1.5, meal.GetEditRevision());
+
+        ResultAssert.Success(await handler.Handle(command, CancellationToken.None));
+
+        Meal copy = Assert.IsType<Meal>(repository.LastAddedMeal);
+        MealItem item = Assert.Single(copy.Items);
+        Assert.Multiple(
+            () => Assert.Equal(2.25, item.Amount),
+            () => Assert.Equal(automatic, copy.IsNutritionAutoCalculated),
+            () => Assert.Equal(calories * 1.5, copy.TotalCalories),
+            () => Assert.Equal(22.5, copy.TotalProteins),
+            () => Assert.Equal(ProductNutrient.Fiber, item.SnapshotUnknownNutrients),
+            () => Assert.True(item.HasNutritionSnapshot),
+            () => Assert.False(original.HasNutritionSnapshot),
+            () => Assert.Equal(command.ExpectedRevision, meal.GetEditRevision()));
+
+        // A new entry still requires an explicit current serving revision.
+        var fresh = Meal.Create(user.Id, meal.Date);
+        MealItem unsaved = fresh.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(1));
+        ResultAssert.Failure(await nutrition.CalculateAsync(fresh, user.Id), "Recipe.ServingConflict");
+        unsaved.ExpectRecipeServing("stale");
+        ResultAssert.Failure(await nutrition.CalculateAsync(fresh, user.Id), "Recipe.ServingConflict");
+        Assert.False(unsaved.HasNutritionSnapshot);
     }
 
     [Theory]

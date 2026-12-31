@@ -288,6 +288,27 @@ describe('Meal repeat previews', () => {
     });
 });
 describe('Meal repeat conflicts', () => {
+    it('allows choosing a source without fetching an empty yesterday or showing an initial error', () => {
+        const { model, queryOverview } = setup([], [], { ...dates, sourceDate: '' });
+        expect(queryOverview).not.toHaveBeenCalled();
+        expect(model.errorKey()).toBeNull();
+        expect(model.canSave()).toBe(false);
+        model.setDates(dates.sourceDate, dates.targetDate);
+        expect(queryOverview).toHaveBeenCalledTimes(2);
+    });
+
+    it('allows skipping a recipe that cannot be verified without resetting the other choices', () => {
+        const { model, repeatDay, close } = setup([entry('old'), entry('other', 'Dinner')]);
+        repeatDay.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 409, error: { error: 'Recipe.ServingConflict' } })));
+        model.save();
+        expect(model.errorKey()).toBe('MEAL_LIST.REPEAT_DAY.RECIPE_CHANGED');
+        expect(model.canRetry()).toBe(false);
+        expect(close).not.toHaveBeenCalled();
+        model.toggle('old');
+        expect(model.errorKey()).toBeNull();
+        model.save();
+        expect(repeatDay.mock.calls[1]?.[0].items.map(item => item.mealId)).toEqual(['other']);
+    });
     it('does not close or offer undo if a source loses its revision after preview and the server rejects it', () => {
         const source = entry('lunch');
         const { model, repeatDay, close, offer } = setup([source]);

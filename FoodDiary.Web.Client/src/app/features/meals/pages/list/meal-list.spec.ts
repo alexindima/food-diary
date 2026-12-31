@@ -1334,7 +1334,7 @@ function registerCalendarTests(context: TestContext): void {
 }
 
 function registerDiaryReturnTests(context: TestContext): void {
-    it('restores scroll for a saved history query and drops the old origin on adding from a day', async () => {
+    it('keeps the history query and its own scroll when opening the editor via a day', async () => {
         context.fixture().destroy();
         const query = { view: 'history', search: 'rice' };
         const top = 325;
@@ -1352,10 +1352,21 @@ function registerDiaryReturnTests(context: TestContext): void {
         fixture.detectChanges();
         TestBed.tick();
         expect(scrollTo).toHaveBeenCalledWith({ top, behavior: 'instant' });
+        Object.defineProperty(viewport, 'scrollTop', { value: top, writable: true });
         fixture.componentInstance['switchView']('day');
+        viewport.scrollTop = 0;
         expect(fixture.componentInstance['selectedDay']()).toEqual(fixture.componentInstance['today']());
         await fixture.componentInstance['goToMealAddAsync']();
-        expect(replace).toHaveBeenCalledWith(expect.any(String), '', expect.objectContaining({ retained: true, diaryQuery: undefined }));
+        expect(replace).toHaveBeenCalledWith(
+            expect.any(String),
+            '',
+            expect.objectContaining({
+                retained: true,
+                diaryQuery: expect.objectContaining(query) as unknown,
+                diaryScroll: top,
+                diaryReturnToDay: true,
+            }),
+        );
     });
 
     it('returns to the editor origin from a saved day and accepts an empty browser state', async () => {

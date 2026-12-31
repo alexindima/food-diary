@@ -82,7 +82,11 @@ public sealed class RepeatMealDayCommandHandler(
             if (copy.IsFailure) {
                 return Result.Failure<RepeatedMealDayModel>(copy.Error);
             }
-            if (!item.AllowDuplicate && existing.Any(new MealComposition(copy.Value).Matches)) {
+            // A target recorded before recipe snapshots has no serving revision either.
+            if (!item.AllowDuplicate && existing.Length > 0 &&
+                (existing.Any(new MealComposition(copy.Value).Matches) ||
+                    (source.Items.Any(i => i.IsRecipe && !i.HasNutritionSnapshot) &&
+                     existing.Any(new MealComposition(source, item.Servings).Matches)))) {
                 return Result.Failure<RepeatedMealDayModel>(MealErrors.Changed());
             }
             copies.Add(copy.Value);

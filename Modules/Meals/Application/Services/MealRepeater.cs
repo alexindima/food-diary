@@ -30,8 +30,9 @@ internal static class MealRepeater {
             return Result.Failure<Meal>(Errors.Validation.Invalid("Servings", "Invalid scaled AI item."));
         }
 
+        Meal? legacySource = source.Items.Any(i => i.IsRecipe && !i.HasNutritionSnapshot) ? source : null;
         Result result = await MealNutritionApplier.ApplyAsync(
-            meal, source.UserId, nutrition, ScaleNutrition(source, servings), cancellationToken);
+            meal, source.UserId, nutrition, ScaleNutrition(source, servings), legacySource, cancellationToken);
         return result.IsFailure ? Result.Failure<Meal>(result.Error) : Result.Success(meal);
     }
 

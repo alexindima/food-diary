@@ -424,7 +424,15 @@ public sealed class MealRepository(
         }
 
         if (filters.MealTypes is { Count: > 0 }) {
-            query = query.Where(m => m.MealType.HasValue && filters.MealTypes.Contains(m.MealType.Value));
+            query = query.Where(m => filters.MealTypes.Contains(m.MealType ?? MealType.Other));
+        }
+
+        if (filters.CaloriesFrom.HasValue || filters.CaloriesTo.HasValue) {
+            // Mirror the diary card: a partial positive total is approximate, but an
+            // incomplete automatic zero is unknown and cannot match a numeric range.
+            query = query.Where(m => !m.IsNutritionAutoCalculated || m.TotalCalories != 0 ||
+                !m.Items.Any(i => i.SnapshotBaseAmount == null || i.SnapshotCaloriesPerBase == null ||
+                    (i.SnapshotUnknownNutrients & ProductNutrient.Calories) != ProductNutrient.None));
         }
 
         if (filters.CaloriesFrom.HasValue) {
