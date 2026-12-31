@@ -71,7 +71,7 @@ function graphDependencyFingerprintPath(databasePath) {
     : `${databasePath}.fingerprint`;
 }
 
-async function withBuildLock(callback, lockTiming = () => {}, signal, afterWait) {
+async function withBuildLock(callback, lockTiming = () => {}, signal, readPublication) {
   const lockStarted = performance.now();
   const lockPath = resolve(repositoryRoot, '.artifacts/llm-wiki/code-graph/build.lock');
   const ownerPath = resolve(lockPath, 'owner.json');
@@ -81,19 +81,20 @@ async function withBuildLock(callback, lockTiming = () => {}, signal, afterWait)
   const staleMs = Number(process.env.LLM_WIKI_GRAPH_LOCK_STALE_MS ?? 300_000);
   const deadline = Date.now() + timeoutMs;
   let waited = false;
+  const tryReuse = async () => {
+    const waitedMs = performance.now() - lockStarted;
+    const current = await readPublication();
+    signal?.throwIfAborted();
+    if (current) lockTiming(waitedMs);
+    return current;
+  };
   while (true) {
     signal?.throwIfAborted();
-    // Waiters can validate the finished publication concurrently. A miss
-    // must take the lock and start over, including the worktree snapshot.
-    if (waited && afterWait && !existsSync(lockPath)) {
-      const waitedMs = performance.now() - lockStarted;
-      const current = await afterWait();
-      signal?.throwIfAborted();
-      if (current) {
-        lockTiming(waitedMs);
-        return current;
-      }
-      afterWait = undefined;
+    // Validate a completed publication concurrently with other waiters.
+    if (waited && readPublication && !existsSync(lockPath)) {
+      const current = await tryReuse();
+      if (current) return current;
+      readPublication = undefined;
     }
     try {
       mkdirSync(lockPath);
@@ -112,6 +113,14 @@ async function withBuildLock(callback, lockTiming = () => {}, signal, afterWait)
         }
       } catch (statError) {
         if (statError.code !== 'ENOENT') throw statError;
+        continue;
+      }
+      // A WAL snapshot may already match even during a different build.
+      // Probe only on first contention. Never repeat Git scans while polling.
+      if (!waited && readPublication) {
+        const current = await tryReuse();
+        if (current) return current;
+        waited = true;
         continue;
       }
       if (Date.now() >= deadline) throw new Error(`Timed out waiting for code graph build lock: ${lockPath}`);
@@ -1149,7 +1158,7 @@ async function readContextDocumentation() {
   return candidates;
 }
 
-// Only implicit refreshes may join another writer's completed build.
+// Only implicit refreshes may join another writer's committed build.
 // The caller still reads SQLite with a new snapshot.
 function currentGraphForWaiter(database, databasePath, current) {
   const sidecar = graphDependencyFingerprintPath(databasePath);
@@ -1168,7 +1177,7 @@ function currentGraphForWaiter(database, databasePath, current) {
     changeSetFingerprint: fingerprint, changeSetGitHead: current.head };
 }
 
-async function readPublicationAfterWait() {
+async function readCommittedPublication() {
   const started = performance.now();
   const snapshot = await changeSetSnapshot();
   recordGraphPhase('sourceSnapshot', started);
@@ -3743,7 +3752,7 @@ try {
       }
     }, duration => { graphPhaseMs.lockWait = duration; }, graphCancellation.signal,
     options['reuse-current'] === 'true' && options.force !== 'true' && options['write-cache-kib'] === undefined
-      ? readPublicationAfterWait : undefined);
+      ? readCommittedPublication : undefined);
   } else {
     database = openDatabase(prepareTestPlan && !existsSync(databasePath) ? ':memory:' : databasePath);
     // Batch search already owns its transaction. Other read commands also need

@@ -363,6 +363,36 @@ test('small edits keep unchanged rows and match a clean projection including dup
   });
 });
 
+test('an implicit refresh can read a verified publication while the next writer holds the lock', () => {
+  withPublicationFixture((root, graph, run) => {
+    const first = JSON.parse(run('code-graph.mjs', ['build']));
+    const lock = join(dirname(graph), 'build.lock');
+    mkdirSync(lock);
+    writeFileSync(join(lock, 'owner.json'), JSON.stringify({ pid: process.pid, token: 'writer' }));
+    const writer = new DatabaseSync(graph);
+    try {
+      writer.exec("BEGIN IMMEDIATE; UPDATE metadata SET value='uncommitted' WHERE key='change_set_fingerprint'");
+      const attempt = (...args) => spawnSync(process.execPath, [join(root, '.llm-wiki/tools/code-graph.mjs'),
+        'build', '--reuse-current', ...args], { cwd: root, encoding: 'utf8', timeout: 30000,
+        env: { ...process.env, LLM_WIKI_GRAPH_LOCK_TIMEOUT_MS: '0' } });
+      const reader = attempt();
+      assert.equal(reader.status, 0, 'verified WAL reader waited for the active writer: ' + reader.stderr);
+      const result = JSON.parse(reader.stdout);
+      assert.equal(result.reusedCurrent, true);
+      assert.equal(result.changeSetFingerprint, first.changeSetFingerprint);
+      assert.equal(result.graphDependencyFingerprint, first.graphDependencyFingerprint);
+      assert.match(attempt('--force').stderr, /Timed out waiting for code graph build lock/);
+      const sidecar = join(dirname(graph), 'code-graph.fingerprint');
+      writeFileSync(sidecar, 'stale');
+      assert.match(attempt().stderr, /Timed out waiting for code graph build lock/);
+      writeFileSync(sidecar, first.graphDependencyFingerprint);
+      writeFileSync(join(root, 'Source.ps1'), 'function Get-Second {}');
+      assert.match(attempt().stderr, /Timed out waiting for code graph build lock/);
+      assert.equal(JSON.parse(readFileSync(join(lock, 'owner.json'))).token, 'writer');
+    } finally { writer.close(); }
+  });
+});
+
 test('MCP publishes a durable WAL snapshot before passive maintenance and keeps the last reader safe', () => {
   withPublicationFixture((root, graph, run) => {
     const checkpoint = () => run('code-graph-checkpoint.mjs');
@@ -737,18 +767,23 @@ test('the real graph writer lock survives an awaited callback and releases on su
     await new Promise(resolve => setTimeout(resolve, 10));
     assert.ok(existsSync(lock), 'writer lock was released while input reads were pending');
     assert.equal(JSON.parse(readFileSync(join(lock, 'owner.json'), 'utf8')).pid, process.pid);
+    const probes = [];
     const waiters = [1, 2].map(id => withLock(() => assert.fail('reused publication must not write'), undefined, undefined,
-      () => { assert.ok(!existsSync(lock)); return { id }; }));
+      () => {
+        probes.push([id, existsSync(lock)]);
+        return existsSync(lock) ? null : { id };
+      }));
     release();
     assert.equal(await pending, 'completed');
     assert.deepEqual(await Promise.all(waiters), [{ id: 1 }, { id: 2 }]);
+    assert.deepEqual(probes.filter(([, held]) => held).map(([id]) => id), [1, 2]);
     const writer = withLock(async () => 'newer');
-    let probes = 0;
+    const misses = [];
     const missed = withLock(() => { assert.ok(existsSync(lock)); return 'repaired'; }, undefined, undefined,
-      () => { probes++; return null; });
+      () => { misses.push(existsSync(lock)); return null; });
     await writer;
     assert.equal(await missed, 'repaired');
-    assert.equal(probes, 1);
+    assert.deepEqual(misses, [true, false]);
     assert.ok(!existsSync(lock));
     const failure = new Error('asynchronous input failure');
     await assert.rejects(withLock(async () => { await Promise.resolve(); throw failure; }), error => error === failure);
