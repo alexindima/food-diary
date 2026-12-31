@@ -1,4 +1,4 @@
-<div fdPageContainer class="recommendations-page fd-stack fd-gap-xl">
+<div fdPageContainer class="recommendations-page fd-stack fd-gap-page-header fd-compact-cards">
     <fd-page-header
         [title]="title() | translate"
         [backVisible]="inDetail() || plan.archived()"
@@ -54,8 +54,8 @@
             <div class="layout">
                 <fd-plan-hero class="wide" [hidden]="plan.archived()" />
                 @if (plan.showLists()) {
-                    <fd-ui-card density="profile" data-tour-id="recommendations-list"><fd-advice-list /></fd-ui-card>
-                    <fd-ui-card density="profile"><fd-task-week /></fd-ui-card>
+                    <fd-ui-card data-tour-id="recommendations-list"><fd-advice-list /></fd-ui-card>
+                    <fd-ui-card><fd-task-week /></fd-ui-card>
                 }
             </div>
         }

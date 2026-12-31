@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 .flush {
     --fd-space-card-profile-padding: 0;
     --fd-space-card-profile-padding-mobile: 0;
@@ -17,17 +19,21 @@ aside {
 }
 .state {
     display: grid;
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-card-content-gap);
 }
 .discussion fd-task-rows:not([hidden]) {
     border-block: var(--fd-border-muted);
 }
-@media (max-width: 767px) {
+@media (max-width: 960px) {
     aside {
         display: none;
     }
     .discussion {
         grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media #{variables.$media-phone} {
+    .discussion {
         height: calc(100dvh - 9rem - env(safe-area-inset-bottom));
     }
 }

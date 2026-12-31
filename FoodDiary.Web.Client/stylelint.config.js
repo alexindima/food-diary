@@ -342,6 +342,7 @@ export default {
                 'src/app/features/recipes/components/public-{card,gallery,ingredients,nutrition,steps}/**/*.scss',
                 'src/app/features/recipes/dialogs/{catalog-portion,recipe-favorites-picker,recipe-select-dialog,recipe-weight}/**/*.scss',
                 'src/app/features/recipes/pages/public-catalog/{public-catalog,catalog-balance}.scss',
+                'src/app/features/recommendations/**/*.scss',
                 'src/app/features/shopping-lists/**/*.scss',
                 'src/app/features/statistics/**/*.scss',
                 'src/app/features/waist-history/**/*.scss',
@@ -363,8 +364,16 @@ export default {
         },
         {
             // Keep the banner text clear of the illustration.
-            files: ['src/app/features/auth/components/auth-banner/auth-banner.scss'],
+            files: [
+                'src/app/features/auth/components/auth-banner/auth-banner.scss',
+                'src/app/features/recommendations/components/plan-hero/plan-hero.scss',
+            ],
             rules: cardSpacing(['--artwork-clearance'], true),
+        },
+        {
+            // Only the reply field compensates for the space around its focus outline.
+            files: ['src/app/features/recommendations/components/recommendation-thread/recommendation-thread.scss'],
+            rules: cardSpacing(['--composer-offset'], true),
         },
         {
             // The dietologist pages own the outer gutters. Nested cards and dialogs use card spacing only.
@@ -397,6 +406,7 @@ export default {
                 'src/app/features/recipes/components/manage/recipe-manage/recipe-manage.scss',
                 'src/app/features/recipes/components/manage/recipe-review/recipe-review.scss',
                 'src/app/features/recipes/components/manage/recipe-steps-list/recipe-steps-list.scss',
+                'src/app/features/recommendations/pages/recommendations-page/recommendations-page.scss',
                 'src/app/features/shopping-lists/pages/shopping-list-page/_shopping-list-layout.scss',
                 'src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-page.scss',
                 'src/app/features/statistics/pages/statistics.scss',

@@ -200,6 +200,7 @@ for (const { directory, recursive, checkOffsets } of [
     { directory: 'features/recipes/components/public-card', recursive: true, checkOffsets: true },
     { directory: 'features/recipes/pages/list', recursive: true, checkOffsets: true },
     { directory: 'features/recipes/pages/manage', recursive: true, checkOffsets: true },
+    { directory: 'features/recommendations', recursive: true, checkOffsets: true },
     { directory: 'features/shopping-lists', recursive: true },
     { directory: 'features/statistics', recursive: true },
     { directory: 'features/waist-history', recursive: true },
@@ -281,6 +282,7 @@ for (const feature of [
     'recipes/pages/manage',
     'recipes/components/public-card',
     'recipes/pages/public-catalog',
+    'recommendations',
     'weekly-check-in',
 ]) {
     test(`${feature.replaceAll('-', ' ')} uses shared spacing on Angular component hosts as well as in templates`, async () => {
@@ -382,6 +384,33 @@ for (const directory of [
         }
     });
 }
+
+test('recommendation grid, artwork and reply offsets stay with their owners', async () => {
+    const root = join(app, 'features/recommendations');
+    const page = join(root, 'pages/recommendations-page/recommendations-page');
+    const thread = join(root, 'components/recommendation-thread/recommendation-thread.scss');
+    const outer = 'gap: var(--fd-space-page-card-gap);';
+    const artwork = 'padding-inline-end: var(--artwork-clearance);';
+    const reply = 'margin: var(--composer-offset);';
+    const card = [
+        'padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);',
+        'inset: 0 var(--fd-space-card-inline-gap) auto;',
+    ];
+    const rejected = ['inset: 0 var(--fd-space-xs) auto;', 'padding-inline-end: 31%;', '--fd-space-card-profile-padding: 12px;'];
+    await checkSpacingCases(`${page}.scss`, [...card, outer], [...rejected, artwork, reply]);
+    await checkSpacingCases(join(root, 'components/plan-hero/plan-hero.scss'), [...card, artwork], [...rejected, outer, reply]);
+    await checkSpacingCases(thread, [...card, reply], [...rejected, outer, artwork]);
+    await checkSpacingCases(join(root, 'components/advice-list/advice-list.scss'), card, [...rejected, outer, artwork, reply]);
+
+    const template = await readFile(`${page}.html`, 'utf8');
+    assert.match(template, /\bfd-compact-cards\b/);
+    assert.match(template, /\bfd-gap-page-header\b/);
+    const offsets = [...(await readFile(thread, 'utf8')).matchAll(/--composer-offset:\s*([^;]+)/g)];
+    assert.ok(offsets.length > 0);
+    for (const [, value] of offsets) {
+        assert.match(value, /^calc\(-1 \* var\(--fd-space-card-(?:inline|item)-gap\)\)$/);
+    }
+});
 
 test('dietologist page gutters stay outside nested cards, the bulk review and shared client tasks', async () => {
     const root = join(app, 'features/dietologist');

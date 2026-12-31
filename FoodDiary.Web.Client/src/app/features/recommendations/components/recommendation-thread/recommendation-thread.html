@@ -1,10 +1,10 @@
-<div #timeline class="timeline fd-stack fd-gap-md" [attr.aria-busy]="loading()">
+<div #timeline class="timeline fd-stack fd-gap-card-group" [attr.aria-busy]="loading()">
     @if (recommendation(); as item) {
-        <header class="fd-row fd-gap-xs" [hidden]="dietitian()">
+        <header class="fd-row fd-gap-card-item" [hidden]="dietitian()">
             <span class="avatar fd-ui-body-sm" aria-hidden="true">{{
                 author().initials || ('RECOMMENDATIONS.DISCUSSION.DIETITIAN' | translate).slice(0, 1)
             }}</span>
-            <div class="author fd-stack fd-gap-xxs">
+            <div class="author fd-stack fd-gap-card-inline">
                 <strong class="fd-ui-body">{{ author().name || ('RECOMMENDATIONS.DISCUSSION.DIETITIAN' | translate) }}</strong>
                 <span class="fd-ui-caption" [hidden]="!author().name">{{ 'RECOMMENDATIONS.DISCUSSION.DIETITIAN' | translate }}</span>
             </div>
@@ -20,12 +20,12 @@
     }
 
     @if (loading()) {
-        <div class="fd-stack fd-gap-sm" role="status" [attr.aria-label]="'RECOMMENDATIONS.DISCUSSION.LOADING' | translate">
+        <div class="fd-stack fd-gap-card-section" role="status" [attr.aria-label]="'RECOMMENDATIONS.DISCUSSION.LOADING' | translate">
             <fd-skeleton class="outgoing" width="72%" variant="rect" height="var(--fd-size-control-lg)" />
             <fd-skeleton width="56%" variant="rect" height="var(--fd-size-control-lg)" />
         </div>
     } @else if (loadFailed()) {
-        <div class="fd-row fd-gap-sm fd-wrap">
+        <div class="fd-row fd-gap-card-section fd-wrap">
             <span class="error fd-ui-body-sm" role="alert">{{ 'RECOMMENDATIONS.DISCUSSION.LOAD_ERROR' | translate }}</span>
             <fd-ui-button size="sm" variant="secondary" fill="outline" (click)="retryLoad()">
                 {{ 'ERRORS.RETRY' | translate }}
@@ -33,7 +33,7 @@
         </div>
     } @else {
         @if (earlier().next !== null) {
-            <div class="older fd-stack fd-gap-xxs">
+            <div class="older fd-stack fd-gap-card-inline">
                 <span class="error fd-ui-body-sm" role="alert" [hidden]="!earlier().failed">{{
                     'RECOMMENDATIONS.DISCUSSION.OLDER_ERROR' | translate
                 }}</span>
@@ -42,18 +42,18 @@
                 </fd-ui-button>
             </div>
         }
-        <div class="messages fd-stack fd-gap-md" role="log" [attr.aria-label]="'RECOMMENDATIONS.DISCUSSION.TITLE' | translate">
+        <div class="messages fd-stack fd-gap-card-group" role="log" [attr.aria-label]="'RECOMMENDATIONS.DISCUSSION.TITLE' | translate">
             @for (comment of rows(); track comment.id) {
                 <time class="day fd-ui-caption" [hidden]="!comment.dayStart" [attr.datetime]="comment.dayStart">{{
                     comment.dayStart | userDateTime: 'longDate' : locale()
                 }}</time>
                 <article
-                    class="bubble fd-stack fd-gap-xxs"
+                    class="bubble fd-stack fd-gap-card-inline"
                     [class.message]="client()"
                     [class.own]="comment.own"
                     [attr.title]="comment.createdAtUtc | userDateTime: 'short' : locale()"
                 >
-                    <div class="metadata fd-row fd-justify-between fd-gap-xs fd-wrap">
+                    <div class="metadata fd-row fd-justify-between fd-gap-card-item fd-wrap">
                         <strong class="fd-ui-caption" [class.fd-visually-hidden-focusable]="client()">{{
                             comment.own
                                 ? ('RECOMMENDATIONS.DISCUSSION.YOU' | translate)
@@ -72,8 +72,8 @@
     }
 </div>
 @if (canComment()) {
-    <div class="composer fd-stack fd-gap-xs">
-        <div class="fd-row fd-gap-xs">
+    <div class="composer fd-stack fd-gap-card-item">
+        <div class="fd-row fd-gap-card-item">
             <fd-ui-textarea
                 [formField]="messageField"
                 [rows]="1"

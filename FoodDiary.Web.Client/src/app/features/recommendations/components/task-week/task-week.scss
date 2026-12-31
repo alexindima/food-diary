@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
     min-width: 0;
@@ -8,11 +10,14 @@
 .dots {
     display: flex;
     align-items: center;
-    gap: var(--fd-space-sm);
 }
 .heading {
     justify-content: space-between;
     flex-wrap: wrap;
+    gap: var(--fd-space-card-item-gap);
+}
+.progress {
+    gap: var(--fd-space-card-section-gap);
 }
 progress {
     width: 3.75rem;
@@ -36,13 +41,13 @@ p {
 }
 p,
 h3 {
-    padding-block: var(--fd-space-md);
+    padding-block: var(--fd-space-card-item-gap);
 }
 .days {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: var(--fd-space-xs);
-    margin-block: var(--fd-space-md) var(--fd-space-sm);
+    gap: var(--fd-space-card-item-gap);
+    margin-block: var(--fd-space-card-item-gap);
 }
 .days button {
     background: var(--fd-bg-muted-tint-subtle);
@@ -54,8 +59,8 @@ h3 {
     cursor: pointer;
     display: grid;
     justify-items: center;
-    padding: var(--fd-space-sm) 0;
-    gap: var(--fd-space-xxs);
+    padding: var(--fd-space-card-section-gap) 0;
+    gap: var(--fd-space-card-inline-gap);
     min-height: 4.25rem;
     align-content: center;
 }
@@ -74,7 +79,7 @@ h3 {
 }
 .dots {
     height: 0.375rem;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
 }
 i {
     background: var(--fd-color-teal-700);
@@ -99,7 +104,7 @@ i {
 .nav fd-ui-button:last-child {
     margin-inline-start: auto;
 }
-@media (max-width: 767px) {
+@media #{variables.$media-phone} {
     progress {
         width: 2rem;
     }
@@ -115,7 +120,7 @@ i {
     display: none;
 }
 
-@media (max-width: 360px) {
+@media #{variables.$media-xs} {
     .nav strong span {
         display: none;
     }
@@ -124,7 +129,7 @@ i {
         white-space: nowrap;
     }
     .days {
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
     }
     .days button strong {
         font-size: var(--fd-text-body-sm-size);

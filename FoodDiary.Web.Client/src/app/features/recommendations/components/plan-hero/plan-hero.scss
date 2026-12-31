@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 .flush {
     --fd-space-card-profile-padding: 0;
     --fd-space-card-profile-padding-mobile: 0;
@@ -8,15 +10,20 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-card-content-gap);
     padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     overflow-wrap: anywhere;
     position: relative;
     isolation: isolate;
     justify-content: center;
-    min-height: 13.5rem;
+    min-height: var(--hero-min-height);
     background: linear-gradient(108deg, var(--fd-bg-surface-raised) 26%, var(--fd-bg-brand-tint));
-    padding-inline-end: 31%;
+}
+@media (min-width: 540px) {
+    .hero {
+        --artwork-clearance: 31%;
+        padding-inline-end: var(--artwork-clearance);
+    }
 }
 .hero h2 {
     font-size: var(--fd-text-title-md-size);
@@ -43,16 +50,16 @@
 .badge {
     display: flex;
     align-items: center;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-item-gap);
     flex-wrap: wrap;
 }
 .badge {
     border-radius: var(--fd-radius-pill);
     background: var(--fd-bg-category-orange);
     color: var(--fd-color-amber-700);
-    padding: var(--fd-space-xxs) var(--fd-space-sm);
+    padding: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
     font-size: var(--fd-text-caption-size);
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
 }
 .late {
     color: var(--fd-color-danger);
@@ -71,7 +78,7 @@
 .mobile {
     display: none;
 }
-@media (max-width: 767px) {
+@media #{variables.$media-phone} {
     .desktop {
         display: none;
     }
@@ -79,14 +86,9 @@
         display: inline;
     }
 
-    .hero {
-        padding: var(--fd-space-md);
-        min-height: 11.5rem;
-        gap: var(--fd-space-sm);
-    }
     .hero .actions {
         max-width: 78%;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-compact-gap);
     }
     .hero p {
         font-size: var(--fd-text-body-sm-size);
@@ -96,7 +98,7 @@
         width: 33%;
     }
     .meta {
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-compact-gap);
         font-size: var(--fd-text-caption-size);
     }
 }

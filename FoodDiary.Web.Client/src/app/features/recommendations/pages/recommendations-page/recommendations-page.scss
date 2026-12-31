@@ -1,10 +1,13 @@
+@use 'variables' as variables;
+
 :host {
+    --hero-min-height: 13.5rem;
     display: block;
     min-width: 0;
 }
 .layout {
     display: grid;
-    gap: var(--fd-space-xl);
+    gap: var(--fd-space-page-card-gap);
     grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
     align-items: start;
 }
@@ -17,16 +20,26 @@
 }
 .placeholder {
     display: grid;
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-card-content-gap);
+}
+.wide .placeholder {
+    // The loading card already supplies the insets that the illustrated hero owns.
+    min-height: calc(var(--hero-min-height) - 2 * var(--fd-space-card-padding-y));
+    align-content: space-between;
 }
 @media (max-width: 960px) {
     .layout {
         grid-template-columns: minmax(0, 1fr);
-        gap: var(--fd-space-md);
     }
 }
 
-@media (max-width: 360px) {
+@media #{variables.$media-phone} {
+    :host {
+        --hero-min-height: 11.5rem;
+    }
+}
+
+@media #{variables.$media-xs} {
     .archive-label {
         display: none;
     }
