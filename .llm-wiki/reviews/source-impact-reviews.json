@@ -244,19 +244,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "e04b71dfcd0aeccce17b21432a948e9edaa92834d95030bcca935f0a8a8f3f66",
-          "reviewReason": "The regenerated index records ClientTaskReadService consuming UserCalendar.DateAt to resolve the current meal day. This is an existing public contract and the index still describes the correct module discovery process."
+          "sha256": "62f9d57619d7fc0aaecb9a90c627b308f66307917873e06934844270dc4f8aaf",
+          "reviewReason": "The added MCP test uses the existing snapshot and command interfaces. Contract documents and consumer positions retain their public keys and order. No application endpoint changed."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "b4500399ce195a2c44e33a1e2828d5aa50a7a1b8e8bf691ba63e894206b32aea",
-          "reviewReason": "The regenerated index records ClientTaskReadService consuming UserCalendar.DateAt to resolve the current meal day. This is an existing public contract and the index still describes the correct module discovery process."
+          "sha256": "aeb8fe8c8f38d876da493c6ee026b48bd03c839e38346740b15f3b4a6a348ebb",
+          "reviewReason": "The added MCP test uses the existing snapshot and command interfaces. Contract documents and consumer positions retain their public keys and order. No application endpoint changed."
         }
       ],
-      "reason": "The regenerated index records ClientTaskReadService consuming UserCalendar.DateAt to resolve the current meal day. This is an existing public contract and the index still describes the correct module discovery process.",
-      "baseRef": "HEAD",
-      "gitHead": "43fcf2a6f54e8cbaee038c0cd122f5a23b8cdf02",
-      "reviewedAtUtc": "2026-12-31T18:15:24.0814670Z"
+      "reason": "The added MCP test uses the existing snapshot and command interfaces. Contract documents and consumer positions retain their public keys and order. No application endpoint changed.",
+      "baseRef": "9eb6e16b86",
+      "gitHead": "e4e28fedc244d3a440016004059cbfa9071c677e",
+      "reviewedAtUtc": "2026-12-31T18:56:58.6454405Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -406,19 +406,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "b4500399ce195a2c44e33a1e2828d5aa50a7a1b8e8bf691ba63e894206b32aea",
-          "reviewReason": "Regenerated metrics reflect task date grouping, the diary status subscription, and recommendation pagination and reply tests. These change the measured complexity and references without altering the documented ranking rules."
+          "sha256": "aeb8fe8c8f38d876da493c6ee026b48bd03c839e38346740b15f3b4a6a348ebb",
+          "reviewReason": "Reviewed concurrent publication checks, moving the publication test into the short guard checkout, ordinal shifts, test subjects and the read-only CLI overlay. Recovery requires a fresh Git check and a stable result while the existing writer and verification rules remain in force."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "00a40ab2c92a304ef7baec29a0507bda31874bca96bd6d49c26a30a92fb7b67a",
-          "reviewReason": "Regenerated metrics reflect task date grouping, the diary status subscription, and recommendation pagination and reply tests. These change the measured complexity and references without altering the documented ranking rules."
+          "sha256": "397df5fc9ac9d7037bfffbceae0ea7ea64b287454220c74f92531109d3812f7f",
+          "reviewReason": "Reviewed concurrent publication checks, moving the publication test into the short guard checkout, ordinal shifts, test subjects and the read-only CLI overlay. Recovery requires a fresh Git check and a stable result while the existing writer and verification rules remain in force."
         }
       ],
-      "reason": "Regenerated metrics reflect task date grouping, the diary status subscription, and recommendation pagination and reply tests. These change the measured complexity and references without altering the documented ranking rules.",
-      "baseRef": "HEAD",
-      "gitHead": "43fcf2a6f54e8cbaee038c0cd122f5a23b8cdf02",
-      "reviewedAtUtc": "2026-12-31T18:15:25.2955341Z"
+      "reason": "Reviewed concurrent publication checks, moving the publication test into the short guard checkout, ordinal shifts, test subjects and the read-only CLI overlay. Recovery requires a fresh Git check and a stable result while the existing writer and verification rules remain in force.",
+      "baseRef": "9eb6e16b86",
+      "gitHead": "e4e28fedc244d3a440016004059cbfa9071c677e",
+      "reviewedAtUtc": "2026-12-31T19:56:09.8272274Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -473,8 +473,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "cc67a41f78ddf2be288a348179c554dcfa4e8121046d080d48afc7ceab43e02e",
-          "reviewReason": "The ClientTaskReadService symbol offset and topology input fingerprint changed. The host, worker, provider and scheduling inventories are unchanged."
+          "sha256": "d94443083bc8a81b6c568b2e97ec3bb404f99d4bc8bd06c6ec245c0e0c4bd56c",
+          "reviewReason": "Checked the Wiki changes against the navigation and runtime guides. Only derived search order, catalog maintenance and concurrency recovery changed. Runtime ownership and deployment instructions remain valid."
         },
         {
           "path": "docker-compose.yml",
@@ -497,10 +497,10 @@
           "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
         }
       ],
-      "reason": "The ClientTaskReadService symbol offset and topology input fingerprint changed. The host, worker, provider and scheduling inventories are unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "43fcf2a6f54e8cbaee038c0cd122f5a23b8cdf02",
-      "reviewedAtUtc": "2026-12-31T18:15:25.7273965Z"
+      "reason": "Checked the Wiki changes against the navigation and runtime guides. Only derived search order, catalog maintenance and concurrency recovery changed. Runtime ownership and deployment instructions remain valid.",
+      "baseRef": "9eb6e16b86",
+      "gitHead": "e4e28fedc244d3a440016004059cbfa9071c677e",
+      "reviewedAtUtc": "2026-12-31T18:56:59.3503951Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -556,8 +556,8 @@
         },
         {
           "path": ".llm-wiki/tools/Invoke-LlmWikiReadOnlyTool.ps1",
-          "sha256": "05df1c2def180036ea143b0e8c3c51469b58556b3630ab16009a1fced58b5068",
-          "reviewReason": "Read-only research now rejects parent repository discovery before checkout or cleanup. The private snapshot and concurrent edit isolation rules still apply to the shorter regression fixture."
+          "sha256": "ef9e89795def67d2b0dbf30b062f04671fce4488d569df1e6db08db5d03e834f",
+          "reviewReason": "Reviewed concurrent publication checks, moving the publication test into the short guard checkout, ordinal shifts, test subjects and the read-only CLI overlay. Recovery requires a fresh Git check and a stable result while the existing writer and verification rules remain in force."
         },
         {
           "path": ".llm-wiki/tools/LlmWikiQueryCache.ps1",
@@ -571,8 +571,8 @@
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiReadOnlyGuard.ps1",
-          "sha256": "f03444d06fb815b55c3a3a952eae8d561cb1e185b8eec3128b7d5d81fb2f9aa8",
-          "reviewReason": "Read-only research now rejects parent repository discovery before checkout or cleanup. The private snapshot and concurrent edit isolation rules still apply to the shorter regression fixture."
+          "sha256": "fa4d62fbe2de45723db4bf6eef2983e6207d22b5db559c8348bc827dc3cb82b9",
+          "reviewReason": "Reviewed concurrent publication checks, moving the publication test into the short guard checkout, ordinal shifts, test subjects and the read-only CLI overlay. Recovery requires a fresh Git check and a stable result while the existing writer and verification rules remain in force."
         },
         {
           "path": "docs/ai/AI_DEVELOPMENT.md",
@@ -590,10 +590,10 @@
           "reviewReason": "The recipe maintenance route on lines 316 to 318 still runs verify-nutrition-mutation.mjs after restoring the local tool. That alias ran the recipe profile alone and detected all 74 nutrition changes. The new commands in AI_DEVELOPMENT.md extend the available checks to exercises and TDEE without changing task classification."
         }
       ],
-      "reason": "Task runtime settings permit only the localhost alias for WebAuthn in isolated test runs. Checkout ownership, reservation, port binding and shutdown stay unchanged.",
-      "baseRef": "HEAD",
-      "gitHead": "b0986bc6cb0b48062c4e352844cc8ccf71268fd7",
-      "reviewedAtUtc": "2026-12-19T23:43:16.0893824Z"
+      "reason": "Reviewed concurrent publication checks, moving the publication test into the short guard checkout, ordinal shifts, test subjects and the read-only CLI overlay. Recovery requires a fresh Git check and a stable result while the existing writer and verification rules remain in force.",
+      "baseRef": "9eb6e16b86",
+      "gitHead": "e4e28fedc244d3a440016004059cbfa9071c677e",
+      "reviewedAtUtc": "2026-12-31T19:56:10.0016024Z"
     },
     {
       "pageId": "workflow-api-compatibility",
@@ -664,14 +664,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "823f96994332e583ad17243ec4f03cd34d65c0438916552ecab5a9eba75b9776",
-          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
+          "sha256": "236b1fd1548428efda5a668db38a4d0de37ef3f0558ceb97162b8e7cf7c1718c",
+          "reviewReason": "The added MCP test uses the existing snapshot and command interfaces. Contract documents and consumer positions retain their public keys and order. No application endpoint changed."
         }
       ],
-      "reason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged.",
-      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "reviewedAtUtc": "2026-12-31T00:32:22.1953853Z"
+      "reason": "The added MCP test uses the existing snapshot and command interfaces. Contract documents and consumer positions retain their public keys and order. No application endpoint changed.",
+      "baseRef": "9eb6e16b86",
+      "gitHead": "e4e28fedc244d3a440016004059cbfa9071c677e",
+      "reviewedAtUtc": "2026-12-31T18:56:59.6558303Z"
     },
     {
       "pageId": "workflow-change-manifest",
@@ -1000,14 +1000,19 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "823f96994332e583ad17243ec4f03cd34d65c0438916552ecab5a9eba75b9776",
-          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
+          "sha256": "236b1fd1548428efda5a668db38a4d0de37ef3f0558ceb97162b8e7cf7c1718c",
+          "reviewReason": "Reviewed concurrent publication checks, ordinal shifts, test subjects and the read-only CLI overlay. Recovery requires a fresh Git check and a stable result while the existing writer and verification rules remain in force."
+        },
+        {
+          "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
+          "sha256": "1e00dc3446f2d873abd4b7116f70d1b06e80281d54bd4d0ea19c4d47ef8b04ca",
+          "reviewReason": "Reviewed concurrent publication checks, ordinal shifts, test subjects and the read-only CLI overlay. Recovery requires a fresh Git check and a stable result while the existing writer and verification rules remain in force."
         }
       ],
-      "reason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged.",
-      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "reviewedAtUtc": "2026-12-31T00:32:24.5520812Z"
+      "reason": "Reviewed concurrent publication checks, ordinal shifts, test subjects and the read-only CLI overlay. Recovery requires a fresh Git check and a stable result while the existing writer and verification rules remain in force.",
+      "baseRef": "9eb6e16b86",
+      "gitHead": "e4e28fedc244d3a440016004059cbfa9071c677e",
+      "reviewedAtUtc": "2026-12-31T18:56:59.9075024Z"
     },
     {
       "pageId": "workflow-domain-data-review",
@@ -1142,8 +1147,8 @@
       "sources": [
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "823f96994332e583ad17243ec4f03cd34d65c0438916552ecab5a9eba75b9776",
-          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
+          "sha256": "236b1fd1548428efda5a668db38a4d0de37ef3f0558ceb97162b8e7cf7c1718c",
+          "reviewReason": "Checked the Wiki changes against the navigation and runtime guides. Only derived search order, catalog maintenance and concurrency recovery changed. Runtime ownership and deployment instructions remain valid."
         },
         {
           "path": ".llm-wiki/tools/Get-LlmWikiDiffContext.ps1",
@@ -1156,10 +1161,10 @@
           "reviewReason": "Impact simulation still requests the complete diff and feature catalog. The shared read excludes feature requests and retains all normalized source hash checks."
         }
       ],
-      "reason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged.",
-      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "reviewedAtUtc": "2026-12-31T00:32:25.4369519Z"
+      "reason": "Checked the Wiki changes against the navigation and runtime guides. Only derived search order, catalog maintenance and concurrency recovery changed. Runtime ownership and deployment instructions remain valid.",
+      "baseRef": "9eb6e16b86",
+      "gitHead": "e4e28fedc244d3a440016004059cbfa9071c677e",
+      "reviewedAtUtc": "2026-12-31T18:57:00.1071321Z"
     },
     {
       "pageId": "workflow-implementation-plan",
@@ -1523,14 +1528,9 @@
       "pageSha256": "b60f38c1d4bb6323e6d9a1128ef46cbe3f2c097c8abd5f71e062f9d48a25997c",
       "sources": [
         {
-          "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "b2c8163f58e0a8cdca6073762a0614f8074cb9ebb006376c2e0c648bba4df2a2",
-          "reviewReason": "The checkout continuation reads the current user billing projection through the authenticated API. No new analytics, external data destination or persistence table is introduced."
-        },
-        {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "823f96994332e583ad17243ec4f03cd34d65c0438916552ecab5a9eba75b9776",
-          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
+          "sha256": "236b1fd1548428efda5a668db38a4d0de37ef3f0558ceb97162b8e7cf7c1718c",
+          "reviewReason": "Reviewed query ranking and catalog movement. The new probes read only existing local SQLite metadata and indexed files. No query text or private paths enter the usage counters."
         },
         {
           "path": ".llm-wiki/tools/Find-LlmWikiSensitiveData.ps1",
@@ -1548,10 +1548,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "The checkout continuation reads the current user billing projection through the authenticated API. No new analytics, external data destination or persistence table is introduced.",
-      "baseRef": "HEAD",
-      "gitHead": "ff8ae12adde82f08504303825f29bb621d65d47d",
-      "reviewedAtUtc": "2026-12-31T12:22:52.8127373Z"
+      "reason": "Reviewed query ranking and catalog movement. The new probes read only existing local SQLite metadata and indexed files. No query text or private paths enter the usage counters.",
+      "baseRef": "9eb6e16b86",
+      "gitHead": "e4e28fedc244d3a440016004059cbfa9071c677e",
+      "reviewedAtUtc": "2026-12-31T18:57:00.3201777Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1757,8 +1757,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "cc67a41f78ddf2be288a348179c554dcfa4e8121046d080d48afc7ceab43e02e",
-          "reviewReason": "The changed topology fingerprint reflects the client task query projection in the existing API. The same host serves the endpoint with no new infrastructure, worker, provider or migration."
+          "sha256": "d94443083bc8a81b6c568b2e97ec3bb404f99d4bc8bd06c6ec245c0e0c4bd56c",
+          "reviewReason": "Checked the Wiki changes against the navigation and runtime guides. Only derived search order, catalog maintenance and concurrency recovery changed. Runtime ownership and deployment instructions remain valid."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1771,10 +1771,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "The changed topology fingerprint reflects the client task query projection in the existing API. The same host serves the endpoint with no new infrastructure, worker, provider or migration.",
-      "baseRef": "HEAD",
-      "gitHead": "43fcf2a6f54e8cbaee038c0cd122f5a23b8cdf02",
-      "reviewedAtUtc": "2026-12-31T18:15:26.6858166Z"
+      "reason": "Checked the Wiki changes against the navigation and runtime guides. Only derived search order, catalog maintenance and concurrency recovery changed. Runtime ownership and deployment instructions remain valid.",
+      "baseRef": "9eb6e16b86",
+      "gitHead": "e4e28fedc244d3a440016004059cbfa9071c677e",
+      "reviewedAtUtc": "2026-12-31T18:57:00.5576975Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2236,14 +2236,14 @@
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
-          "sha256": "823f96994332e583ad17243ec4f03cd34d65c0438916552ecab5a9eba75b9776",
-          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
+          "sha256": "236b1fd1548428efda5a668db38a4d0de37ef3f0558ceb97162b8e7cf7c1718c",
+          "reviewReason": "Checked the Wiki changes against the navigation and runtime guides. Only derived search order, catalog maintenance and concurrency recovery changed. Runtime ownership and deployment instructions remain valid."
         }
       ],
-      "reason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged.",
-      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "reviewedAtUtc": "2026-12-31T00:32:30.0447563Z"
+      "reason": "Checked the Wiki changes against the navigation and runtime guides. Only derived search order, catalog maintenance and concurrency recovery changed. Runtime ownership and deployment instructions remain valid.",
+      "baseRef": "9eb6e16b86",
+      "gitHead": "e4e28fedc244d3a440016004059cbfa9071c677e",
+      "reviewedAtUtc": "2026-12-31T18:57:00.7706959Z"
     }
   ]
 }

@@ -3,9 +3,9 @@
   "summary": {
     "contracts": 2081,
     "ambiguousContracts": 36,
-    "consumerEdges": 21595,
+    "consumerEdges": 21597,
     "productionConsumerEdges": 12102,
-    "testConsumerEdges": 9493,
+    "testConsumerEdges": 9495,
     "consumedContracts": 2081,
     "unconsumedContracts": 0
   },
@@ -110495,6 +110495,19 @@
         "FoodDiary.Development.Mcp/ChangeSets/IChangeSetSnapshotService.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteWikiContextSearchTests.Publication.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "IChangeSetSnapshotService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "FoodDiary.Development.Mcp/ChangeSets/IChangeSetSnapshotService.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteWikiContextSearchTests.WriteGuarantees.cs",
       "isTest": true,
       "referenceCount": 2
@@ -213187,6 +213200,19 @@
         "FoodDiary.Development.Mcp/Wiki/IWikiCommandExecutor.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteWikiContextSearchTests.Publication.cs",
+      "isTest": true,
+      "referenceCount": 2
+    },
+    {
+      "contract": "IWikiCommandExecutor",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "FoodDiary.Development.Mcp/Wiki/IWikiCommandExecutor.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteWikiContextSearchTests.WriteGuarantees.cs",
       "isTest": true,
       "referenceCount": 2
@@ -213319,7 +213345,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Tooling/tests/FoodDiary.Development.Mcp.Tests/WikiQueryServiceTests.NavigationRecovery.cs",
       "isTest": true,
-      "referenceCount": 8
+      "referenceCount": 12
     },
     {
       "contract": "IWikiFlowScopeSearch",

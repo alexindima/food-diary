@@ -16,11 +16,11 @@
   "hotspots": [
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-      "nonBlankLines": 2445,
-      "decisionPoints": 874,
+      "nonBlankLines": 2545,
+      "decisionPoints": 977,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1359.9
+      "structuralRiskScore": 1516.4
     },
     {
       "path": ".llm-wiki/wiki.ps1",
@@ -48,11 +48,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
-      "nonBlankLines": 938,
-      "decisionPoints": 259,
+      "nonBlankLines": 964,
+      "decisionPoints": 266,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 407.26
+      "structuralRiskScore": 418.28
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/recipes.service.ts",
@@ -95,20 +95,20 @@
       "structuralRiskScore": 331.62
     },
     {
+      "path": "FoodDiary.Development.Mcp/Wiki/SqliteModuleContractReader.cs",
+      "nonBlankLines": 627,
+      "decisionPoints": 207,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 323.04
+    },
+    {
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/push-notification.service.ts",
       "nonBlankLines": 929,
       "decisionPoints": 198,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 315.58
-    },
-    {
-      "path": "FoodDiary.Development.Mcp/Wiki/SqliteModuleContractReader.cs",
-      "nonBlankLines": 605,
-      "decisionPoints": 192,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 300.1
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/users.service.ts",
@@ -351,6 +351,14 @@
       "structuralRiskScore": 186.24
     },
     {
+      "path": ".llm-wiki/tools/Invoke-LlmWikiReadOnlyTool.ps1",
+      "nonBlankLines": 616,
+      "decisionPoints": 114,
+      "criticalSymbols": 1,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 185.32
+    },
+    {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.ts",
       "nonBlankLines": 799,
       "decisionPoints": 112,
@@ -381,14 +389,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 180.84
-    },
-    {
-      "path": ".llm-wiki/tools/Invoke-LlmWikiReadOnlyTool.ps1",
-      "nonBlankLines": 601,
-      "decisionPoints": 111,
-      "criticalSymbols": 1,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 180.52
     },
     {
       "path": "FoodDiary.Web.Client/src/app/components/shared/image-upload-field/image-upload-field.ts",
@@ -1594,11 +1594,11 @@
     },
     {
       "path": ".llm-wiki/tools/Invoke-LlmWikiReadOnlyTool.ps1",
-      "nonBlankLines": 601,
-      "decisionPoints": 111,
+      "nonBlankLines": 616,
+      "decisionPoints": 114,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 180.52
+      "structuralRiskScore": 185.32
     },
     {
       "path": ".llm-wiki/tools/Invoke-LlmWikiSelfMaintenance.ps1",
@@ -3018,11 +3018,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Protocol/DevelopmentContext.cs",
-      "nonBlankLines": 142,
-      "decisionPoints": 37,
+      "nonBlankLines": 145,
+      "decisionPoints": 40,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 58.34
+      "structuralRiskScore": 62.9
     },
     {
       "path": "FoodDiary.Development.Mcp/Protocol/DevelopmentContextComponentError.cs",
@@ -3090,11 +3090,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Protocol/ModuleContractLink.cs",
-      "nonBlankLines": 25,
+      "nonBlankLines": 27,
       "decisionPoints": 4,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 6.5
+      "structuralRiskScore": 6.54
     },
     {
       "path": "FoodDiary.Development.Mcp/Protocol/ModuleContractScope.cs",
@@ -3266,11 +3266,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
-      "nonBlankLines": 2445,
-      "decisionPoints": 874,
+      "nonBlankLines": 2545,
+      "decisionPoints": 977,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1359.9
+      "structuralRiskScore": 1516.4
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteFlowScopeReader.cs",
@@ -3282,19 +3282,19 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteModuleContractReader.cs",
-      "nonBlankLines": 605,
-      "decisionPoints": 192,
+      "nonBlankLines": 627,
+      "decisionPoints": 207,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 300.1
+      "structuralRiskScore": 323.04
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteWikiContextSearch.cs",
-      "nonBlankLines": 197,
-      "decisionPoints": 35,
+      "nonBlankLines": 221,
+      "decisionPoints": 36,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 56.44
+      "structuralRiskScore": 58.42
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteWriteGuaranteeReader.cs",
@@ -3370,11 +3370,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
-      "nonBlankLines": 938,
-      "decisionPoints": 259,
+      "nonBlankLines": 964,
+      "decisionPoints": 266,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 407.26
+      "structuralRiskScore": 418.28
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/WikiRuntimeMetrics.cs",
@@ -74907,7 +74907,7 @@
       "role": "Controller",
       "path": "Modules/ClientTelemetry/Presentation/Features/Logs/LogsController.cs",
       "line": 22,
-      "testReferenceCount": 12,
+      "testReferenceCount": 13,
       "testReferences": [
         "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/FrontendObservabilityIntegrationTests.cs",
         "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/OpenApiSdkExportTests.cs",
@@ -74920,6 +74920,7 @@
         "Tooling/tests/FoodDiary.ArchitectureTests/HttpWritePolicyTests.cs",
         "Tooling/tests/FoodDiary.ArchitectureTests/PresentationConventionsTests.cs",
         "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteWikiContextSearchTests.Batch.cs",
+        "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteWikiContextSearchTests.Publication.cs",
         "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteWikiContextSearchTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
@@ -75927,10 +75928,12 @@
       "role": "QueryHandler",
       "path": "Modules/Export/Application/Queries/ExportDiary/ExportDiaryQueryHandler.cs",
       "line": 18,
-      "testReferenceCount": 2,
+      "testReferenceCount": 4,
       "testReferences": [
         "Modules/Export/tests/FoodDiary.Modules.Export.Application.Tests/ExportFeatureTests.cs",
-        "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs"
+        "Tooling/tests/FoodDiary.ArchitectureTests/ApplicationGuardrailTests.cs",
+        "Tooling/tests/FoodDiary.Development.Mcp.Tests/ProtocolCompactionTests.cs",
+        "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteModuleContractReaderTests.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
@@ -79160,9 +79163,11 @@
       "role": "QueryHandler",
       "path": "Modules/OpenFoodFacts/Application/Queries/SearchByBarcode/SearchByBarcodeQueryHandler.cs",
       "line": 8,
-      "testReferenceCount": 1,
+      "testReferenceCount": 3,
       "testReferences": [
-        "Modules/OpenFoodFacts/tests/FoodDiary.Modules.OpenFoodFacts.Application.Tests/OpenFoodFactsFeatureTests.cs"
+        "Modules/OpenFoodFacts/tests/FoodDiary.Modules.OpenFoodFacts.Application.Tests/OpenFoodFactsFeatureTests.cs",
+        "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteModuleContractReaderTests.cs",
+        "Tooling/tests/FoodDiary.Development.Mcp.Tests/SqliteWikiContextSearchTests.SubjectCoverage.cs"
       ],
       "coverageKind": "direct-symbol-reference",
       "coveredThrough": []
