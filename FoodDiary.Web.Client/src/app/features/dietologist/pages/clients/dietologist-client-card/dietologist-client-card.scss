@@ -1,0 +1,57 @@
+@use 'variables' as variables;
+
+.dietologist-clients {
+    &__card {
+        cursor: pointer;
+    }
+
+    &__card-content {
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
+        overflow-wrap: anywhere;
+    }
+
+    &__date {
+        grid-column: 2;
+    }
+
+    &__avatar {
+        grid-row: 1 / span 2;
+        width: 52px;
+        height: 52px;
+        border-radius: var(--fd-radius-pill);
+        background: linear-gradient(
+            145deg,
+            var(--fd-color-primary-100),
+            color-mix(in srgb, var(--fd-color-primary-100) 45%, var(--fd-color-white))
+        );
+        color: var(--fd-color-primary-700);
+        font-size: var(--fd-text-title-sm-size);
+        font-weight: var(--fd-text-section-title-weight);
+        overflow: hidden;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+
+    &__chip {
+        --fd-pill-bg: var(--fd-bg-status-info);
+        --fd-pill-border: transparent;
+        --fd-pill-color: var(--fd-color-primary-700);
+    }
+
+    &__name {
+        line-height: 1.3;
+    }
+
+    @media #{variables.$media-phone} {
+        &__avatar {
+            width: var(--fd-size-control-md);
+            height: var(--fd-size-control-md);
+        }
+    }
+}

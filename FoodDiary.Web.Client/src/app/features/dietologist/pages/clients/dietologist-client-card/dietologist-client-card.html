@@ -2,7 +2,7 @@
 @let title = itemView.title ?? ('ATTENTION.UNNAMED_CLIENT' | translate);
 
 <fd-ui-card class="dietologist-clients__card" fdUiActivate [attr.aria-label]="title" (fdUiActivated)="openClient()">
-    <div class="dietologist-clients__card-content fd-row fd-justify-between fd-gap-md">
+    <div class="dietologist-clients__card-content fd-grid">
         <div
             class="dietologist-clients__avatar fd-inline-center"
             [class.dietologist-clients__avatar--image]="!!itemView.client.profileImage"
@@ -13,11 +13,11 @@
                 <span>{{ itemView.initials }}</span>
             }
         </div>
-        <div class="dietologist-clients__info fd-stack fd-gap-xxs">
+        <div class="dietologist-clients__info fd-stack fd-gap-card-inline">
             <span class="dietologist-clients__name fd-ui-action-text">{{ title }}</span>
-            <span class="dietologist-clients__email fd-ui-caption">{{ itemView.client.email }}</span>
+            <span class="dietologist-clients__email fd-ui-caption fd-ui-text-muted">{{ itemView.client.email }}</span>
             @if (itemView.client.permissions.shareProfile) {
-                <div class="dietologist-clients__meta fd-row fd-wrap fd-gap-xs">
+                <div class="dietologist-clients__meta fd-row fd-wrap fd-gap-card-inline">
                     @if (displayHeight(); as height) {
                         <span class="dietologist-clients__chip fd-ui-pill fd-ui-pill--primary fd-ui-overline">
                             {{ height }}
@@ -36,7 +36,7 @@
                 </div>
             }
         </div>
-        <span class="dietologist-clients__date fd-ui-caption">
+        <span class="dietologist-clients__date fd-ui-caption fd-ui-text-muted">
             {{ 'DIETOLOGIST.CLIENTS.CONNECTED' | translate: { date: itemView.connectedDateLabel } }}
         </span>
     </div>

@@ -7,8 +7,8 @@
     "outputs": 857,
     "apiCalls": 386,
     "templatesWithTranslations": 568,
-    "translationKeys": 3062,
-    "consumerEdges": 2164,
+    "translationKeys": 3061,
+    "consumerEdges": 2167,
     "consumedComponents": 541,
     "unconsumedComponents": 216
   },
@@ -6454,7 +6454,7 @@
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-client-card/dietologist-client-card.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-client-card/dietologist-client-card.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-page.scss"
+        "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-client-card/dietologist-client-card.scss"
       ],
       "inputs": [
         {
@@ -6477,9 +6477,7 @@
       "feature": "dietologist",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-list/dietologist-clients-list.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-list/dietologist-clients-list.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-page.scss"
-      ],
+      "stylePaths": [],
       "inputs": [
         {
           "name": "loading",
@@ -34029,7 +34027,6 @@
         "ATTENTION.DESCRIPTION",
         "ATTENTION.EMPTY",
         "ATTENTION.INACTIVITY_DAYS",
-        "ATTENTION.INVALID_SETTINGS",
         "ATTENTION.LOAD_ERROR",
         "ATTENTION.SETTINGS",
         "ATTENTION.SNOOZE",
@@ -52459,6 +52456,23 @@
       "component": "FdUiCheckboxComponent",
       "selector": "fd-ui-checkbox",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/checkbox/fd-ui-checkbox.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "checked",
+        "disabled",
+        "id",
+        "label"
+      ],
+      "outputsHandled": [
+        "checkedChange"
+      ]
+    },
+    {
+      "component": "FdUiCheckboxComponent",
+      "selector": "fd-ui-checkbox",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/checkbox/fd-ui-checkbox.ts",
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-item.html",
       "occurrences": 1,
@@ -56259,6 +56273,19 @@
       "component": "FdUiIconComponent",
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "explore",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/explore/pages/explore/explore-page.html",
       "occurrences": 1,
@@ -59245,6 +59272,22 @@
       "inputsUsed": [
         "error",
         "label"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiInputComponent",
+      "selector": "fd-ui-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
+      "consumerFeature": "dietologist",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-page.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "id",
+        "maximum",
+        "minimum",
+        "step",
+        "type"
       ],
       "outputsHandled": []
     },

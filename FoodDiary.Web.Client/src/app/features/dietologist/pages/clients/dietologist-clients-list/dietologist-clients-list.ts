@@ -9,7 +9,6 @@ import type { ClientCardViewModel } from '../dietologist-clients-lib/dietologist
     selector: 'fd-dietologist-clients-list',
     imports: [TranslatePipe, DietologistClientCardComponent],
     templateUrl: './dietologist-clients-list.html',
-    styleUrl: '../dietologist-clients-page.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DietologistClientsListComponent {

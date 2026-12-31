@@ -1,10 +1,10 @@
-<section class="fd-stack fd-gap-sm" aria-labelledby="recommendation-templates-title">
+<section class="fd-stack fd-gap-card-item" aria-labelledby="recommendation-templates-title">
     <h3 id="recommendation-templates-title" class="fd-ui-body">
         {{ 'RECOMMENDATION_TEMPLATES.TITLE' | translate }}
     </h3>
-    <div class="fd-row fd-wrap fd-gap-xs">
+    <div class="fd-row fd-wrap fd-gap-card-inline">
         @for (template of templates(); track template.id) {
-            <div class="client-dashboard__template fd-gap-xs">
+            <div class="client-dashboard__template fd-gap-card-inline">
                 <fd-ui-button
                     type="button"
                     variant="secondary"

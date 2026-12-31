@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3697,
+    "typescriptFiles": 3698,
     "symbols": 1196,
     "routes": 124,
     "features": 48,
-    "specs": 1143,
+    "specs": 1144,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
@@ -5746,14 +5746,14 @@
       "role": "Component",
       "selector": "fd-dietologist-clients-list",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-list/dietologist-clients-list.ts",
-      "line": 15
+      "line": 14
     },
     {
       "name": "DietologistClientsPageComponent",
       "role": "Component",
       "selector": "fd-dietologist-clients-page",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-page.ts",
-      "line": 61
+      "line": 62
     },
     {
       "name": "DietologistInvitationPageComponent",

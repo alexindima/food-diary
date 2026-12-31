@@ -1,6 +1,6 @@
 @if (visible()) {
     <fd-ui-card>
-        <div class="client-dashboard__section client-dashboard__summary-section">
+        <div class="client-dashboard__section fd-stack fd-gap-card-item">
             <h2 class="fd-ui-card-title">{{ 'DIETOLOGIST.CLIENT_DASHBOARD.SECTIONS.FASTING_TITLE' | translate }}</h2>
             @if (fasting(); as fastingView) {
                 <strong class="client-dashboard__summary-value">{{ fastingView.status }}</strong>
@@ -11,7 +11,7 @@
                         </span>
                         <strong class="client-dashboard__detail-value">{{ fastingView.protocol }}</strong>
                     </div>
-                    <div class="client-dashboard__detail">
+                    <div class="client-dashboard__detail client-dashboard__detail--started">
                         <span class="client-dashboard__detail-label fd-ui-caption">
                             {{ 'DIETOLOGIST.CLIENT_DASHBOARD.FASTING.STARTED' | translate }}
                         </span>

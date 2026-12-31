@@ -1,6 +1,6 @@
 @if (tiles().length > 0) {
     <fd-ui-card>
-        <div class="client-dashboard__section">
+        <div class="client-dashboard__section fd-stack fd-gap-card-item">
             <h2 class="fd-ui-card-title">{{ titleKey() | translate }}</h2>
             <div class="client-dashboard__metrics" [class.client-dashboard__metrics--wide]="wide()">
                 @for (tile of tiles(); track tile.labelKey) {

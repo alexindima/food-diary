@@ -1,17 +1,19 @@
 .client-task {
     overflow-wrap: anywhere;
+
+    p {
+        margin: 0;
+        white-space: pre-wrap;
+    }
+
     &--outlined {
         display: grid;
-        gap: var(--fd-space-xs);
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--fd-space-card-inline-gap);
         min-width: 0;
-        padding: var(--fd-space-sm);
+        padding: var(--fd-space-card-item-gap);
         border: var(--fd-border-default);
         border-radius: var(--fd-radius-sm);
         background: var(--fd-bg-surface);
-
-        p {
-            margin: 0;
-            white-space: pre-wrap;
-        }
     }
 }

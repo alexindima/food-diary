@@ -121,6 +121,32 @@ function attention(host: HTMLElement): HTMLElement {
     return section;
 }
 
+function openBulkComposer(host: HTMLElement): { details: HTMLDetailsElement; summary: HTMLElement } {
+    const summary = host.querySelector('#bulk-recommendations-title');
+    const details = summary?.closest('details');
+    if (!(summary instanceof HTMLElement) || !(details instanceof HTMLDetailsElement)) {
+        throw new Error('Expected the bulk recommendation disclosure');
+    }
+    expect(details.open).toBe(false);
+    summary.click();
+    expect(details.open).toBe(true);
+    return { details, summary };
+}
+
+function selectUnnamedClient(host: HTMLElement, clientId: string): HTMLInputElement {
+    const recipient = host.querySelector(`#bulk-client-${clientId}`);
+    if (!(recipient instanceof HTMLInputElement)) {
+        throw new Error('Expected the unnamed client to be selectable');
+    }
+    const label = recipient.labels?.item(0);
+    if (!(label instanceof HTMLLabelElement)) {
+        throw new Error('Expected the unnamed client label');
+    }
+    expect(label.textContent.trim()).toBe('ATTENTION.UNNAMED_CLIENT');
+    label.click();
+    return recipient;
+}
+
 function fillDraft(harness: RouterTestingHarness, text: string): void {
     const control = root(harness).querySelector('textarea');
     if (control === null) {
@@ -140,7 +166,7 @@ function setInactivityFilter(harness: RouterTestingHarness): void {
     }
     summary.click();
     input.value = String(INACTIVITY_DAYS);
-    input.dispatchEvent(new Event('change', { bubbles: true }));
+    input.dispatchEvent(new Event('input', { bubbles: true }));
     button(panel, 'ATTENTION.APPLY').click();
 }
 
@@ -172,6 +198,7 @@ describe('Dietologist registered directory', () => {
         }
         await expect(open('unknown-client')).rejects.toThrow('Client ID is not in the current list');
         expect(TestBed.inject(Router).url).toBe(DIRECTORY);
+        openBulkComposer(root(harness));
         fillDraft(harness, 'A local recommendation draft');
         expect(registry.read()).toMatchObject({ dirty: true });
         expect(() => {
@@ -300,13 +327,16 @@ describe('Dietologist bulk review for a client without a name or email', () => {
         );
         const harness = await RouterTestingHarness.create(DIRECTORY);
         const host = root(harness);
-        const recipient = host.querySelector<HTMLInputElement>(`#bulk-client-${client.userId}`);
-        if (recipient === null) {
-            throw new Error('Expected the unnamed client to be selectable');
-        }
-        recipient.click();
+        const { details, summary } = openBulkComposer(host);
+        const recipient = selectUnnamedClient(host, client.userId);
         const text = 'Try the meal planning suggestions';
         fillDraft(harness, ` ${text} `);
+        summary.click();
+        expect(details.open).toBe(false);
+        expect(api.bulkCreateRecommendations).not.toHaveBeenCalled();
+        summary.click();
+        expect(recipient.checked).toBe(true);
+        expect(host.querySelector('textarea')?.value).toBe(` ${text} `);
         const send = button(host, 'BULK_RECOMMENDATIONS.SEND');
         send.click();
         const firstReview = await bulkReviewAsync(harness);

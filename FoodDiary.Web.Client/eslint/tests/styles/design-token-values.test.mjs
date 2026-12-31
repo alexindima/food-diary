@@ -77,6 +77,7 @@ for (const file of ['ai-input-bar', 'ai-input-action-bar']) {
 }
 
 for (const { directory, recursive, checkOffsets } of [
+    { directory: 'components/shared/client-task-list', recursive: true, checkOffsets: true },
     { directory: 'components/shared/dashboard-widget-frame', recursive: true },
     { directory: 'components/shared/dashboard-widget-header', recursive: true },
     { directory: 'components/shared/day-nutrition-summary', recursive: true },
@@ -93,6 +94,7 @@ for (const { directory, recursive, checkOffsets } of [
     { directory: 'features/dashboard/components/meal-timeline', recursive: true },
     { directory: 'features/dashboard/components/tdee-insight-card', recursive: true },
     { directory: 'features/dashboard/components/weight-trend-card', recursive: true },
+    { directory: 'features/dietologist', recursive: true, checkOffsets: true },
     { directory: 'features/fasting', recursive: true },
     { directory: 'features/gamification', recursive: true },
     { directory: 'features/goals', recursive: true },
@@ -180,6 +182,7 @@ for (const { directory, recursive, checkOffsets } of [
 
 for (const feature of [
     'cycle-tracking',
+    'dietologist',
     'fasting',
     'meal-plans/pages/detail',
     'meal-plans/pages/list',
@@ -206,6 +209,37 @@ for (const feature of [
         }
     });
 }
+
+test('dietologist page gutters stay outside nested cards, the bulk review and shared client tasks', async () => {
+    const root = join(app, 'features/dietologist');
+    const tasks = join(app, 'components/shared/client-task-list');
+    const outer = ['gap: var(--fd-space-page-card-gap);', 'padding-inline: var(--fd-layout-page-horizontal-padding);'];
+    const card = ['inset-inline-end: var(--fd-space-card-inline-gap);', '--fd-button-padding-x: var(--fd-space-card-item-gap);'];
+    const rejected = [
+        'inset-block-start: 8px;',
+        'padding: var(--fd-space-dietologist-padding);',
+        '--fd-button-padding-x: var(--fd-space-md);',
+    ];
+    for (const page of [
+        'clients/dietologist-clients-page',
+        'client-dashboard/client-dashboard',
+        'invitation/dietologist-invitation-page',
+    ]) {
+        const layout = join(root, 'pages', page);
+        await checkSpacingCases(`${layout}.scss`, [...outer, ...card], rejected);
+        assert.match(await readFile(`${layout}.html`, 'utf8'), /\bfd-compact-cards\b/, layout);
+    }
+    for (const file of [
+        join(root, 'pages/client-dashboard/components/client-dashboard-metric-list.scss'),
+        join(root, 'pages/clients/dietologist-client-card/dietologist-client-card.scss'),
+        join(root, 'dialogs/bulk-recommendation-review/bulk-recommendation-review.scss'),
+        join(tasks, 'client-task-item.scss'),
+    ]) {
+        await checkSpacingCases(file, card, [...outer, ...rejected]);
+    }
+    await checkTemplateSpacing(join(tasks, 'client-task-list.ts'));
+    await checkTemplateSpacing(join(tasks, 'client-task-item.ts'));
+});
 
 test('the nutrition assistant uses compact cards and positions the reply hint with card spacing', async () => {
     const root = join(app, 'features/nutrition-assistant');

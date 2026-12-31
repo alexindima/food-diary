@@ -1,18 +1,35 @@
+@use 'variables' as variables;
+
+:host {
+    display: grid;
+    flex: 1 0 auto;
+    grid-template-columns: minmax(0, 1fr);
+}
+
 .dietologist-invitation {
-    min-height: 100dvh;
-    padding: var(--fd-space-xl) var(--fd-space-md);
-}
+    padding: var(--fd-space-page-card-gap) var(--fd-layout-page-horizontal-padding);
 
-.dietologist-invitation__card {
-    width: min(560px, 100%);
-}
+    &__card {
+        width: min(560px, 100%);
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
 
-.dietologist-invitation__description {
-    margin: 0 0 var(--fd-space-md);
-    color: var(--fd-color-text-muted);
-}
+    h1,
+    p {
+        margin: 0;
+    }
 
-.dietologist-invitation__meta {
-    margin: 0 0 var(--fd-space-md);
-    color: var(--fd-color-slate-600);
+    &__description,
+    &__meta {
+        color: var(--fd-color-text-muted);
+    }
+
+    @media #{variables.$media-compact} {
+        &__actions {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            --fd-button-width: 100%;
+        }
+    }
 }

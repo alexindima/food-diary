@@ -1,9 +1,18 @@
-.bulk-review__recipients {
-    padding-inline-start: var(--fd-space-lg);
+.bulk-review {
     overflow-wrap: anywhere;
-}
 
-.bulk-review__text {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    h3,
+    p,
+    ul {
+        margin: 0;
+    }
+
+    &__recipients {
+        padding: 0;
+        list-style: none;
+    }
+
+    &__text {
+        white-space: pre-wrap;
+    }
 }

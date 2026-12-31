@@ -1,4 +1,4 @@
-<div class="dietologist-invitation fd-center">
+<div class="dietologist-invitation fd-center fd-compact-cards">
     <fd-ui-card class="dietologist-invitation__card">
         <h1 class="fd-ui-title-md">{{ 'DIETOLOGIST_INVITATION.TITLE' | translate }}</h1>
         @if (state() === 'loading') {
@@ -11,7 +11,7 @@
                 {{ 'DIETOLOGIST_INVITATION.EXPIRES' | translate: { date: invitationView.expiresDateLabel } }}
             </p>
             <fd-ui-form-error [error]="errorMessage()" />
-            <div class="dietologist-invitation__actions fd-row fd-wrap fd-gap-sm">
+            <div class="dietologist-invitation__actions fd-row fd-wrap fd-gap-card-item">
                 <fd-ui-button type="button" variant="primary" [loading]="isSubmitting()" (click)="accept()">
                     {{ 'DIETOLOGIST_INVITATION.ACCEPT' | translate }}
                 </fd-ui-button>
@@ -21,35 +21,35 @@
             </div>
         } @else if (state() === 'accepted') {
             <p class="dietologist-invitation__description fd-ui-body-sm">{{ 'DIETOLOGIST_INVITATION.SUCCESS_ACCEPT' | translate }}</p>
-            <div class="dietologist-invitation__actions fd-row fd-wrap fd-gap-sm">
+            <div class="dietologist-invitation__actions fd-row fd-wrap fd-gap-card-item">
                 <fd-ui-button type="button" variant="primary" (click)="goToClients()">
                     {{ 'DIETOLOGIST_INVITATION.OPEN_CLIENTS' | translate }}
                 </fd-ui-button>
             </div>
         } @else if (state() === 'declined') {
             <p class="dietologist-invitation__description fd-ui-body-sm">{{ 'DIETOLOGIST_INVITATION.SUCCESS_DECLINE' | translate }}</p>
-            <div class="dietologist-invitation__actions fd-row fd-wrap fd-gap-sm">
+            <div class="dietologist-invitation__actions fd-row fd-wrap fd-gap-card-item">
                 <fd-ui-button type="button" variant="primary" (click)="goHome()">
                     {{ 'DIETOLOGIST_INVITATION.GO_HOME' | translate }}
                 </fd-ui-button>
             </div>
         } @else if (state() === 'expired') {
             <p class="dietologist-invitation__description fd-ui-body-sm">{{ 'DIETOLOGIST_INVITATION.EXPIRED' | translate }}</p>
-            <div class="dietologist-invitation__actions fd-row fd-wrap fd-gap-sm">
+            <div class="dietologist-invitation__actions fd-row fd-wrap fd-gap-card-item">
                 <fd-ui-button type="button" variant="primary" (click)="goHome()">
                     {{ 'DIETOLOGIST_INVITATION.GO_HOME' | translate }}
                 </fd-ui-button>
             </div>
         } @else if (state() === 'revoked') {
             <p class="dietologist-invitation__description fd-ui-body-sm">{{ 'DIETOLOGIST_INVITATION.REVOKED' | translate }}</p>
-            <div class="dietologist-invitation__actions fd-row fd-wrap fd-gap-sm">
+            <div class="dietologist-invitation__actions fd-row fd-wrap fd-gap-card-item">
                 <fd-ui-button type="button" variant="primary" (click)="goHome()">
                     {{ 'DIETOLOGIST_INVITATION.GO_HOME' | translate }}
                 </fd-ui-button>
             </div>
         } @else {
             <fd-ui-form-error [error]="errorMessage() || ('DIETOLOGIST_INVITATION.ERROR_LOAD' | translate)" />
-            <div class="dietologist-invitation__actions fd-row fd-wrap fd-gap-sm">
+            <div class="dietologist-invitation__actions fd-row fd-wrap fd-gap-card-item">
                 <fd-ui-button type="button" variant="primary" (click)="goHome()">
                     {{ 'DIETOLOGIST_INVITATION.GO_HOME' | translate }}
                 </fd-ui-button>

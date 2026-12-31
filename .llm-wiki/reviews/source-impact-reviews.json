@@ -323,8 +323,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "9ab539375c04d57da60a79795546a545d73eb6f3c031e1d2916206a9b62c7562",
-          "reviewReason": "Checked the new AssistantActionsComponent stylesheet and the existing autosize input now used by AssistantComposerComponent. The index still lists component styles and bound inputs with the documented schema and query commands."
+          "sha256": "606c4815aa65ab289d3a07f42c51b0e709d855a1c8147b70951b5116b397e7a4",
+          "reviewReason": "Verified the dietologist client card stylesheet ownership, the numeric input, icon and checkbox consumers and the validation message moved out of the template. The existing index schema and consumer queries still cover these contracts."
         },
         {
           "path": ".llm-wiki/wiki.ps1",
@@ -332,10 +332,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "Checked the new AssistantActionsComponent stylesheet and the existing autosize input now used by AssistantComposerComponent. The index still lists component styles and bound inputs with the documented schema and query commands.",
+      "reason": "Verified the dietologist client card stylesheet ownership, the numeric input, icon and checkbox consumers and the validation message moved out of the template. The existing index schema and consumer queries still cover these contracts.",
       "baseRef": "HEAD",
-      "gitHead": "760b92694c4d46663f30438b8f914a372d05f364",
-      "reviewedAtUtc": "2026-12-31T11:09:42.0631518Z"
+      "gitHead": "52d7aae3a5e6785e4c8b16f6fe5f78ea013a4424",
+      "reviewedAtUtc": "2026-12-31T11:33:38.3766905Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -406,14 +406,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "5eb1246042ad6ab18a43a76aab47b7db3d04ed1aab9253f20a89aed8312ac5d1",
-          "reviewReason": "Reviewed the updated line counts for assistant actions and the extra decision to skip auto-scroll for empty chats. The quality index still uses the documented scoring inputs and test-reference categories."
+          "sha256": "eee50c40571041c588859165edbe793df60eda962c8800b265437d5c936b8781",
+          "reviewReason": "Checked the reduced branch and line counts in the dietologist client list after adopting signal form validation and moving card styles. The quality analysis rules and risk score interpretation are unchanged."
         }
       ],
-      "reason": "Reviewed the updated line counts for assistant actions and the extra decision to skip auto-scroll for empty chats. The quality index still uses the documented scoring inputs and test-reference categories.",
+      "reason": "Checked the reduced branch and line counts in the dietologist client list after adopting signal form validation and moving card styles. The quality analysis rules and risk score interpretation are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "760b92694c4d46663f30438b8f914a372d05f364",
-      "reviewedAtUtc": "2026-12-31T11:09:42.7885745Z"
+      "gitHead": "52d7aae3a5e6785e4c8b16f6fe5f78ea013a4424",
+      "reviewedAtUtc": "2026-12-31T11:33:39.8945629Z"
     },
     {
       "pageId": "system.repository-catalog",

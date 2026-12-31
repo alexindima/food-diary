@@ -1,5 +1,5 @@
-<div class="dietologist-clients fd-stack">
-    <div class="dietologist-clients__header fd-row fd-justify-between fd-gap-md">
+<div class="dietologist-clients fd-compact-cards fd-stack fd-gap-page-card">
+    <div class="dietologist-clients__header fd-row fd-justify-between fd-gap-card-section">
         <h1 class="dietologist-clients__title fd-page-title">{{ 'DIETOLOGIST.CLIENTS.HEADING' | translate }}</h1>
         <fd-ui-button
             data-tour-id="dietologist-clients-tour-help"
@@ -13,77 +13,51 @@
         />
     </div>
 
-    <div class="dietologist-clients__content fd-stack">
+    <div class="dietologist-clients__content fd-stack fd-gap-page-card">
         <fd-ui-card>
-            <section class="fd-stack fd-gap-md" aria-labelledby="attention-title">
-                <div class="fd-stack fd-gap-md">
+            <section class="fd-stack fd-gap-card-section" aria-labelledby="attention-title">
+                <div class="fd-stack fd-gap-card-section">
                     <div>
                         <h2 id="attention-title" class="fd-ui-card-title">{{ 'ATTENTION.TITLE' | translate }}</h2>
                         <p class="fd-ui-body-sm">{{ 'ATTENTION.DESCRIPTION' | translate }}</p>
                     </div>
-                    <details>
+                    <details #settings>
                         <summary>{{ 'ATTENTION.SETTINGS' | translate }}</summary>
-                        <div class="fd-stack fd-gap-sm">
-                            <label for="attention-inactivity">{{ 'ATTENTION.INACTIVITY_DAYS' | translate }}</label>
-                            <input
-                                #inactivityInput
-                                required
-                                id="attention-inactivity"
-                                type="number"
-                                min="1"
-                                max="30"
-                                [attr.aria-invalid]="invalidAttentionSettings().has('inactivityDays') ? 'true' : null"
-                                [attr.aria-describedby]="
-                                    invalidAttentionSettings().has('inactivityDays') ? 'attention-settings-error' : null
-                                "
-                                [value]="attentionSettings().inactivityDays"
-                                (change)="updateAttentionSetting('inactivityDays', inactivityInput.value)"
-                            />
-                            <label for="attention-calories">{{ 'ATTENTION.CALORIE_DEVIATION' | translate }}</label>
-                            <input
-                                #calorieInput
-                                required
-                                id="attention-calories"
-                                type="number"
-                                min="5"
-                                max="100"
-                                [attr.aria-invalid]="invalidAttentionSettings().has('calorieDeviationPercent') ? 'true' : null"
-                                [attr.aria-describedby]="
-                                    invalidAttentionSettings().has('calorieDeviationPercent') ? 'attention-settings-error' : null
-                                "
-                                [value]="attentionSettings().calorieDeviationPercent"
-                                (change)="updateAttentionSetting('calorieDeviationPercent', calorieInput.value)"
-                            />
-                            <label for="attention-weight">{{ 'ATTENTION.WEIGHT_CHANGE' | translate }}</label>
-                            <input
-                                #weightInput
-                                required
-                                id="attention-weight"
-                                type="number"
-                                min="0.5"
-                                max="20"
-                                step="0.5"
-                                [attr.aria-invalid]="invalidAttentionSettings().has('weightChangePercent') ? 'true' : null"
-                                [attr.aria-describedby]="
-                                    invalidAttentionSettings().has('weightChangePercent') ? 'attention-settings-error' : null
-                                "
-                                [value]="attentionSettings().weightChangePercent"
-                                (change)="updateAttentionSetting('weightChangePercent', weightInput.value)"
-                            />
-                            <p
-                                id="attention-settings-error"
-                                role="alert"
-                                class="fd-ui-body-sm"
-                                [hidden]="invalidAttentionSettings().size === 0"
-                            >
-                                {{ 'ATTENTION.INVALID_SETTINGS' | translate }}
-                            </p>
-                            <fd-ui-button
-                                type="button"
-                                variant="secondary"
-                                fill="outline"
-                                (click)="applyAttentionSettings([inactivityInput, calorieInput, weightInput])"
-                            >
+                        <div class="fd-stack fd-gap-card-item">
+                            <div class="dietologist-clients__setting fd-grid fd-gap-card-item">
+                                <label for="attention-inactivity">{{ 'ATTENTION.INACTIVITY_DAYS' | translate }}</label>
+                                <fd-ui-input
+                                    type="number"
+                                    id="attention-inactivity"
+                                    [minimum]="attentionLimits.inactivityDays.minimum"
+                                    [maximum]="attentionLimits.inactivityDays.maximum"
+                                    [step]="attentionLimits.inactivityDays.step"
+                                    [formField]="attentionForm.inactivityDays"
+                                />
+                            </div>
+                            <div class="dietologist-clients__setting fd-grid fd-gap-card-item">
+                                <label for="attention-calories">{{ 'ATTENTION.CALORIE_DEVIATION' | translate }}</label>
+                                <fd-ui-input
+                                    type="number"
+                                    id="attention-calories"
+                                    [minimum]="attentionLimits.calorieDeviationPercent.minimum"
+                                    [maximum]="attentionLimits.calorieDeviationPercent.maximum"
+                                    [step]="attentionLimits.calorieDeviationPercent.step"
+                                    [formField]="attentionForm.calorieDeviationPercent"
+                                />
+                            </div>
+                            <div class="dietologist-clients__setting fd-grid fd-gap-card-item">
+                                <label for="attention-weight">{{ 'ATTENTION.WEIGHT_CHANGE' | translate }}</label>
+                                <fd-ui-input
+                                    type="number"
+                                    id="attention-weight"
+                                    [minimum]="attentionLimits.weightChangePercent.minimum"
+                                    [maximum]="attentionLimits.weightChangePercent.maximum"
+                                    [step]="attentionLimits.weightChangePercent.step"
+                                    [formField]="attentionForm.weightChangePercent"
+                                />
+                            </div>
+                            <fd-ui-button type="button" variant="secondary" fill="outline" (click)="applyAttentionSettings(settings)">
                                 {{ 'ATTENTION.APPLY' | translate }}
                             </fd-ui-button>
                         </div>
@@ -93,30 +67,29 @@
                 @if (attentionLoading()) {
                     <p class="fd-ui-body-sm" aria-live="polite">{{ 'COMMON.LOADING' | translate }}</p>
                 } @else if (attentionError()) {
-                    <div role="alert" class="fd-stack fd-gap-sm">
+                    <div role="alert" class="fd-stack fd-gap-card-item">
                         <p class="fd-ui-body-sm">{{ 'ATTENTION.LOAD_ERROR' | translate }}</p>
-                        <fd-ui-button
-                            type="button"
-                            variant="secondary"
-                            fill="outline"
-                            (click)="applyAttentionSettings([inactivityInput, calorieInput, weightInput])"
-                        >
+                        <fd-ui-button type="button" variant="secondary" fill="outline" (click)="applyAttentionSettings(settings)">
                             {{ 'DIETOLOGIST.CLIENTS.RETRY' | translate }}
                         </fd-ui-button>
                     </div>
                 } @else if (attentionSignals().length === 0) {
                     <p class="fd-ui-body-sm">{{ 'ATTENTION.EMPTY' | translate }}</p>
                 } @else {
-                    <div class="fd-stack fd-gap-sm">
+                    <div class="fd-stack fd-gap-card-item">
                         @for (signal of attentionItems(); track signal.id) {
-                            <article class="fd-stack fd-gap-xs">
-                                <div class="fd-row fd-justify-between fd-gap-sm">
+                            <article class="dietologist-clients__signal fd-stack fd-gap-card-inline">
+                                <div class="dietologist-clients__signal-heading fd-row fd-wrap fd-justify-between">
                                     <strong>{{ signal.clientDisplayName ?? ('ATTENTION.UNNAMED_CLIENT' | translate) }}</strong>
-                                    <span>{{ `ATTENTION.SEVERITY.${signal.severity}` | translate }}</span>
+                                    <span class="fd-ui-caption fd-ui-text-muted">{{
+                                        `ATTENTION.SEVERITY.${signal.severity}` | translate
+                                    }}</span>
                                 </div>
                                 <p class="fd-ui-body-sm">{{ `ATTENTION.REASON.${signal.reason}` | translate }}</p>
-                                <time [attr.datetime]="signal.detectedAtUtc">{{ signal.detectedDateLabel }}</time>
-                                <div class="fd-row fd-gap-sm">
+                                <time class="fd-ui-caption fd-ui-text-muted" [attr.datetime]="signal.detectedAtUtc">{{
+                                    signal.detectedDateLabel
+                                }}</time>
+                                <div class="dietologist-clients__signal-actions fd-row fd-wrap fd-gap-card-item">
                                     <fd-ui-button
                                         type="button"
                                         variant="secondary"
@@ -144,7 +117,7 @@
         </fd-ui-card>
 
         @if (loadError()) {
-            <div class="dietologist-clients__load-error fd-stack fd-gap-sm" role="alert">
+            <div class="dietologist-clients__load-error fd-stack fd-gap-card-item" role="alert">
                 <p class="fd-ui-body-sm">{{ 'DIETOLOGIST.CLIENTS.LOAD_ERROR' | translate }}</p>
                 <fd-ui-button type="button" variant="secondary" fill="outline" (click)="retryLoad()">
                     {{ 'DIETOLOGIST.CLIENTS.RETRY' | translate }}
@@ -153,48 +126,46 @@
         } @else {
             @if (!loading() && clients().length > 0) {
                 <fd-ui-card>
-                    <section class="fd-stack fd-gap-md" aria-labelledby="bulk-recommendations-title">
-                        <h2 id="bulk-recommendations-title" class="fd-ui-card-title">
-                            {{ 'BULK_RECOMMENDATIONS.TITLE' | translate }}
-                        </h2>
-                        <p class="fd-ui-body-sm">{{ 'BULK_RECOMMENDATIONS.DESCRIPTION' | translate }}</p>
-                        <div class="fd-stack fd-gap-xs">
-                            @for (client of clients(); track client.userId) {
-                                <div class="fd-row fd-gap-sm">
-                                    <input
-                                        #clientCheckbox
-                                        type="checkbox"
-                                        [id]="`bulk-client-${client.userId}`"
-                                        [checked]="selectedClientIds().has(client.userId)"
+                    <!-- A native disclosure keeps the draft and recipient controls mounted when closed. -->
+                    <details class="dietologist-clients__bulk">
+                        <summary
+                            id="bulk-recommendations-title"
+                            class="dietologist-clients__bulk-title fd-row fd-justify-between fd-gap-card-item"
+                        >
+                            <span class="fd-ui-card-title">{{ 'BULK_RECOMMENDATIONS.TITLE' | translate }}</span>
+                            <fd-ui-icon name="expand_more" size="md" />
+                        </summary>
+                        <section class="fd-stack fd-gap-card-section" aria-labelledby="bulk-recommendations-title">
+                            <p class="fd-ui-body-sm">{{ 'BULK_RECOMMENDATIONS.DESCRIPTION' | translate }}</p>
+                            <div class="dietologist-clients__recipients fd-grid">
+                                @for (item of clientItems(); track item.client.userId) {
+                                    <fd-ui-checkbox
+                                        [id]="`bulk-client-${item.client.userId}`"
+                                        [label]="item.title ?? ('ATTENTION.UNNAMED_CLIENT' | translate)"
+                                        [checked]="selectedClientIds().has(item.client.userId)"
                                         [disabled]="bulkSending()"
-                                        (change)="toggleClientSelection(client.userId, clientCheckbox.checked)"
+                                        (checkedChange)="toggleClientSelection(item.client.userId, $event)"
                                     />
-                                    <label class="dietologist-clients__recipient" [for]="`bulk-client-${client.userId}`">
-                                        @let hasName = client.firstName || client.lastName;
-                                        @let firstName = client.firstName ?? '';
-                                        @let lastName = client.lastName ?? '';
-                                        <span>{{ hasName ? `${firstName} ${lastName}` : client.email }}</span>
-                                    </label>
-                                </div>
-                            }
-                        </div>
-                        <form method="post" class="fd-stack fd-gap-sm" [formRoot]="bulkForm" (submit)="sendBulkRecommendation()">
-                            <fd-ui-textarea
-                                [label]="'BULK_RECOMMENDATIONS.TEXT' | translate"
-                                [rows]="4"
-                                [formField]="bulkForm.text"
-                                [error]="bulkTextError()"
-                            />
-                            <fd-ui-button
-                                type="submit"
-                                [disabled]="selectedClientIds().size === 0"
-                                [disabledReason]="'BULK_RECOMMENDATIONS.DESCRIPTION' | translate"
-                                [loading]="bulkSending()"
-                            >
-                                {{ 'BULK_RECOMMENDATIONS.SEND' | translate: { count: selectedClientIds().size } }}
-                            </fd-ui-button>
-                        </form>
-                    </section>
+                                }
+                            </div>
+                            <form method="post" class="fd-stack fd-gap-card-item" [formRoot]="bulkForm" (submit)="sendBulkRecommendation()">
+                                <fd-ui-textarea
+                                    [label]="'BULK_RECOMMENDATIONS.TEXT' | translate"
+                                    [rows]="4"
+                                    [formField]="bulkForm.text"
+                                    [error]="bulkTextError()"
+                                />
+                                <fd-ui-button
+                                    type="submit"
+                                    [disabled]="selectedClientIds().size === 0"
+                                    [disabledReason]="'BULK_RECOMMENDATIONS.DESCRIPTION' | translate"
+                                    [loading]="bulkSending()"
+                                >
+                                    {{ 'BULK_RECOMMENDATIONS.SEND' | translate: { count: selectedClientIds().size } }}
+                                </fd-ui-button>
+                            </form>
+                        </section>
+                    </details>
                 </fd-ui-card>
             }
             <fd-dietologist-clients-list

@@ -1,4 +1,4 @@
-<div class="fd-stack fd-gap-sm">
+<div class="fd-stack" [class.fd-gap-page-card]="mode() === 'client'" [class.fd-gap-card-item]="mode() === 'dietologist'">
     @for (task of tasks(); track task.id) {
         @let pending = pendingIds().has(task.id);
         @if (mode() === 'client') {

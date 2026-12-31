@@ -13,7 +13,7 @@ import type { ClientCardViewModel } from '../dietologist-clients-lib/dietologist
     selector: 'fd-dietologist-client-card',
     imports: [FdUiActivateDirective, NgOptimizedImage, TranslatePipe, FdUiCardComponent],
     templateUrl: './dietologist-client-card.html',
-    styleUrl: '../dietologist-clients-page.scss',
+    styleUrl: './dietologist-client-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DietologistClientCardComponent {

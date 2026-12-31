@@ -3,6 +3,10 @@
     display: contents;
 }
 
+p {
+    margin: 0;
+}
+
 .client-dashboard__warning {
     color: var(--fd-color-text-muted);
 }

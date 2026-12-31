@@ -1,6 +1,6 @@
 @if (hydration(); as hydrationView) {
     <fd-ui-card>
-        <div class="client-dashboard__section client-dashboard__summary-section">
+        <div class="client-dashboard__section fd-stack fd-gap-card-item">
             <h2 class="fd-ui-card-title">{{ 'DIETOLOGIST.CLIENT_DASHBOARD.SECTIONS.HYDRATION_TITLE' | translate }}</h2>
             <strong class="client-dashboard__summary-value">{{ hydrationView.total }}</strong>
             @if (hydrationView.goal; as goal) {

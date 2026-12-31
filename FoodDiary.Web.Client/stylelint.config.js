@@ -281,9 +281,11 @@ export default {
         },
         {
             files: [
+                'src/app/components/shared/client-task-list/**/*.scss',
                 'src/app/components/shared/measurement-history/**/*.scss',
                 'src/app/components/shared/measurement-history-{calendar,chart,overview}/**/*.scss',
                 'src/app/features/cycle-tracking/**/*.scss',
+                'src/app/features/dietologist/**/*.scss',
                 'src/app/features/fasting/**/*.scss',
                 'src/app/features/gamification/**/*.scss',
                 'src/app/features/goals/**/*.scss',
@@ -303,6 +305,15 @@ export default {
                 'src/app/features/weight-history/**/*.scss',
             ],
             rules: cardSpacing([], true),
+        },
+        {
+            // The dietologist pages own the outer gutters. Nested cards and dialogs use card spacing only.
+            files: [
+                'src/app/features/dietologist/pages/client-dashboard/client-dashboard.scss',
+                'src/app/features/dietologist/pages/clients/dietologist-clients-page.scss',
+                'src/app/features/dietologist/pages/invitation/dietologist-invitation-page.scss',
+            ],
+            rules: cardSpacing(['--fd-space-page-card-gap', '--fd-layout-page-horizontal-padding'], true),
         },
         {
             // Only the page layouts and grids of peer cards use the outer gap.

@@ -1,45 +1,40 @@
-@use 'variables' as variables;
-
 .client-dashboard {
-    display: flex;
-    flex-direction: column;
-    gap: var(--fd-page-header-gap);
-    padding: 0 var(--fd-layout-page-horizontal-padding) var(--fd-space-page-card-gap);
     max-width: 800px;
     margin: 0 auto;
+    padding: var(--fd-space-card-item-gap) var(--fd-layout-page-horizontal-padding) var(--fd-space-page-card-gap);
+    overflow-wrap: anywhere;
 
-    &__header {
-        overflow-wrap: anywhere;
+    p {
+        margin: 0;
     }
 
-    &__content {
-        gap: var(--fd-space-page-card-gap);
+    &__period {
+        container-type: inline-size;
     }
 
     &__date-filter {
-        display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
-        gap: var(--fd-space-sm);
         align-items: start;
-        padding: var(--fd-space-md);
+
+        // Keep the floating labels clear of the card border.
+        padding-block-start: var(--fd-space-card-inline-gap);
     }
 
     &__date-actions {
         grid-column: 1 / -1;
-        align-items: center;
-        justify-content: flex-start;
+        grid-template-columns: minmax(0, 1fr);
+        --fd-button-host-width: 100%;
+        --fd-button-width: 100%;
+        --fd-button-height-explicit: 100%;
+        --fd-button-padding-x: var(--fd-space-card-inline-gap);
     }
 
-    &__sections {
-        gap: var(--fd-space-page-card-gap);
+    &__date-presets {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
-    &__section {
-        padding: var(--fd-space-md);
-
-        h2 {
-            margin: 0 0 var(--fd-space-xs);
-        }
+    &__date-navigation {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     &__placeholder,
@@ -50,34 +45,30 @@
 
     &__no-data {
         text-align: center;
-        padding: var(--fd-space-xl);
-    }
-
-    &__recommendations {
-        display: grid;
-        gap: var(--fd-space-md);
+        padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     }
 
     &__recommendation-form {
-        max-width: 680px;
-    }
+        fd-ui-input {
+            flex: 1 1 13rem;
+            min-width: 0;
+        }
 
-    &__recommendation-actions {
-        align-items: center;
+        fd-ui-button {
+            max-width: 100%;
+        }
     }
 
     &__recommendation {
         display: grid;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-inline-gap);
         min-width: 0;
-        overflow-wrap: anywhere;
-        padding: var(--fd-space-sm);
+        padding: var(--fd-space-card-item-gap);
         border: var(--fd-border-default);
         border-radius: var(--fd-radius-sm);
         background: var(--fd-bg-surface);
 
         p {
-            margin: 0;
             white-space: pre-wrap;
         }
     }
@@ -89,39 +80,24 @@
     }
 }
 
-@media #{variables.$media-tablet} {
-    .client-dashboard {
-        &__date-filter {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
+@container (width <= 30rem) {
+    .client-dashboard__date-filter {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 
-        &__date-apply {
-            --fd-button-host-width: 100%;
-            --fd-button-width: 100%;
-            grid-column: 1 / -1;
-        }
-
-        &__date-actions {
-            --fd-button-host-width: 100%;
-            --fd-button-width: 100%;
-            --fd-button-height-explicit: 100%;
-            display: grid;
-            grid-template-columns: 1fr;
-        }
-
-        &__date-presets,
-        &__date-navigation {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            align-items: stretch;
-        }
+    .client-dashboard__date-apply {
+        --fd-button-host-width: 100%;
+        --fd-button-width: 100%;
+        grid-column: 1 / -1;
     }
 }
 
-@media #{variables.$media-mobile} {
-    .client-dashboard {
-        &__date-filter {
-            grid-template-columns: 1fr;
-        }
+@container (width <= 20.75rem) {
+    .client-dashboard__date-filter {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .client-dashboard__date-presets {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }

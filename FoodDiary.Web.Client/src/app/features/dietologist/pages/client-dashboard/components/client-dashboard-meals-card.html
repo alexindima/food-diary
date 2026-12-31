@@ -1,15 +1,15 @@
 @if (meals().length > 0) {
     <fd-ui-card>
-        <div class="client-dashboard__section">
-            <div class="client-dashboard__section-head fd-row fd-justify-between fd-gap-md">
+        <div class="client-dashboard__section fd-stack fd-gap-card-item">
+            <div class="client-dashboard__section-head fd-row fd-wrap fd-justify-between fd-gap-card-section">
                 <h2 class="fd-ui-card-title">{{ 'DIETOLOGIST.CLIENT_DASHBOARD.SECTIONS.MEALS_TITLE' | translate }}</h2>
                 <span class="fd-ui-caption"> {{ countLabelKey() | translate: { count: total() } }} </span>
             </div>
-            <div class="client-dashboard__list fd-stack fd-gap-sm">
+            <div class="client-dashboard__list fd-stack fd-gap-card-item">
                 @for (meal of meals(); track meal.id) {
                     <article class="client-dashboard__row">
-                        <div class="fd-row fd-justify-between fd-gap-sm">
-                            <div class="fd-stack fd-gap-xxs">
+                        <div class="fd-row fd-justify-between fd-gap-card-item">
+                            <div class="fd-stack fd-gap-card-tight">
                                 <strong class="client-dashboard__row-title">{{ meal.title }}</strong>
                                 <span class="fd-ui-caption">{{ meal.date | userDateTime: 'short' : locale() }}</span>
                             </div>
@@ -30,7 +30,7 @@
     </fd-ui-card>
 } @else if (showEmptyState()) {
     <fd-ui-card>
-        <div class="client-dashboard__section">
+        <div class="client-dashboard__section fd-stack fd-gap-card-item">
             <h2 class="fd-ui-card-title">{{ 'DIETOLOGIST.CLIENT_DASHBOARD.SECTIONS.MEALS_TITLE' | translate }}</h2>
             <p class="client-dashboard__placeholder fd-ui-body-sm">{{ 'DIETOLOGIST.CLIENT_DASHBOARD.MEALS.EMPTY' | translate }}</p>
         </div>

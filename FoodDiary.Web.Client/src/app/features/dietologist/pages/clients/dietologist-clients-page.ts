@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, linkedSignal, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { disabled, form, FormField, maxLength, required, validate } from '@angular/forms/signals';
+import { disabled, form, FormField, max, maxLength, min, required, validate } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiHintDirective } from 'fd-ui-kit';
+import { FdUiCheckboxComponent, FdUiHintDirective, FdUiIconComponent, FdUiInputComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { FdUiFormDirective } from 'fd-ui-kit/form/fd-ui-form.directive';
+import { FdUiFormDirective, focusFirstInvalidField } from 'fd-ui-kit/form/fd-ui-form.directive';
 import { FD_VALIDATION_ERRORS, type FdValidationErrors, resolveSignalFormFieldError } from 'fd-ui-kit/form-error/fd-ui-form-error';
 import { FdUiTextareaComponent } from 'fd-ui-kit/textarea/fd-ui-textarea';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
@@ -28,13 +28,11 @@ import { DietologistClientsListComponent } from './dietologist-clients-list/diet
 import { DIETOLOGIST_CLIENTS_TOUR } from './dietologist-clients-tour';
 
 const BULK_RECOMMENDATION_MAX_LENGTH = 2000;
-const ATTENTION_LIMITS: Record<keyof AttentionSignalSettings, { minimum: number; maximum: number }> = {
-    inactivityDays: { minimum: 1, maximum: 30 },
-    calorieDeviationPercent: { minimum: 5, maximum: 100 },
-    sustainedDays: { minimum: 2, maximum: 14 },
-    weightChangePercent: { minimum: 0.5, maximum: 20 },
-    lookbackDays: { minimum: 7, maximum: 90 },
-};
+const ATTENTION_LIMITS = {
+    inactivityDays: { minimum: 1, maximum: 30, step: 1 },
+    calorieDeviationPercent: { minimum: 5, maximum: 100, step: 1 },
+    weightChangePercent: { minimum: 0.5, maximum: 20, step: 0.5 },
+} as const;
 const ATTENTION_SNOOZE_DAYS = 7;
 const HOURS_PER_DAY = 24;
 const MINUTES_PER_HOUR = 60;
@@ -49,6 +47,9 @@ const MILLISECONDS_PER_DAY = HOURS_PER_DAY * MINUTES_PER_HOUR * SECONDS_PER_MINU
         FdUiFormDirective,
         TranslatePipe,
         FdUiHintDirective,
+        FdUiIconComponent,
+        FdUiInputComponent,
+        FdUiCheckboxComponent,
         FdUiButtonComponent,
         FdUiCardComponent,
         FdUiTextareaComponent,
@@ -76,13 +77,24 @@ export class DietologistClientsPageComponent {
     protected readonly clients = computed(() => (this.clientsResource.hasValue() ? this.clientsResource.value() : []));
     protected readonly loading = this.clientsResource.isLoading;
     protected readonly loadError = computed(() => this.clientsResource.error() !== undefined);
-    protected readonly invalidAttentionSettings = signal<ReadonlySet<keyof AttentionSignalSettings>>(new Set());
-    protected readonly attentionSettings = signal<AttentionSignalSettings>({
+    protected readonly attentionLimits = ATTENTION_LIMITS;
+    private readonly attentionSettings = signal<AttentionSignalSettings>({
         inactivityDays: 3,
         calorieDeviationPercent: 25,
         sustainedDays: 3,
         weightChangePercent: 3,
         lookbackDays: 14,
+    });
+    protected readonly attentionForm = form(this.attentionSettings, path => {
+        for (const key of ['inactivityDays', 'calorieDeviationPercent', 'weightChangePercent'] as const) {
+            const { minimum, maximum } = ATTENTION_LIMITS[key];
+            required(path[key]);
+            min(path[key], minimum);
+            max(path[key], maximum);
+        }
+        validate(path.inactivityDays, context =>
+            Number.isInteger(context.value()) ? undefined : { kind: 'invalidNumber', message: 'ATTENTION.INVALID_SETTINGS' },
+        );
     });
     private readonly appliedAttentionSettings = signal(this.attentionSettings());
     private readonly attentionResource = rxResource({
@@ -147,32 +159,11 @@ export class DietologistClientsPageComponent {
         this.reloadAttentionSignals();
     }
 
-    protected updateAttentionSetting(key: keyof AttentionSignalSettings, rawValue: string): void {
-        const value = Number(rawValue);
-        const { minimum, maximum } = ATTENTION_LIMITS[key];
-        const valid =
-            rawValue.trim().length > 0 &&
-            Number.isFinite(value) &&
-            value >= minimum &&
-            value <= maximum &&
-            (key !== 'inactivityDays' || Number.isInteger(value));
-        this.invalidAttentionSettings.update(keys => {
-            const next = new Set(keys);
-            if (valid) {
-                next.delete(key);
-            } else {
-                next.add(key);
-            }
-            return next;
-        });
-        if (valid) {
-            this.attentionSettings.update(settings => ({ ...settings, [key]: value }));
-        }
-    }
-
-    protected applyAttentionSettings(fields: readonly HTMLInputElement[]): void {
-        if (this.invalidAttentionSettings().size > 0) {
-            fields.find(field => !field.validity.valid)?.focus();
+    protected applyAttentionSettings(settings: HTMLDetailsElement): void {
+        if (this.attentionForm().invalid()) {
+            settings.open = true;
+            this.attentionForm().markAsTouched();
+            focusFirstInvalidField(this.attentionForm);
             return;
         }
         this.appliedAttentionSettings.set({ ...this.attentionSettings() });

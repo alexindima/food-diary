@@ -400,7 +400,20 @@ describe('DietologistClientsPageComponent', () => {
     });
 });
 
-describe('Dietologist attention settings validation', () => {
+it.each([
+    ['#attention-inactivity', 'ATTENTION.INACTIVITY_DAYS', ['1', '30', '1']],
+    ['#attention-calories', 'ATTENTION.CALORIE_DEVIATION', ['5', '100', '1']],
+    ['#attention-weight', 'ATTENTION.WEIGHT_CHANGE', ['0.5', '20', '0.5']],
+] as const)('preserves the accessible label and native number constraints for %s', (selector, label, constraints) => {
+    createComponent();
+    const input = attentionInput(openAttentionSettings(), selector);
+    expect(input.labels?.[0]?.textContent).toBe(label);
+    expect(input.type).toBe('number');
+    expect(input.required).toBe(true);
+    expect([input.min, input.max, input.step]).toEqual(constraints);
+});
+
+describe('Dietologist attention settings refresh', () => {
     it.each(['success', 'error'] as const)('cancels the older request and keeps the latest result after a stale %s', async outcome => {
         const initialRequest = new Subject<AttentionSignal[]>();
         const latestRequest = new Subject<AttentionSignal[]>();
@@ -441,7 +454,9 @@ describe('Dietologist attention settings validation', () => {
         expect(host.textContent).toContain('Latest client signal');
         expect(host.textContent).not.toContain('Stale client signal');
     });
+});
 
+describe('Dietologist attention settings validation', () => {
     it.each(['', '0', '1.5', '31'])('does not request signals for invalid inactivity value %s', value => {
         createComponent();
         dietologistService.getAttentionSignals.mockClear();
@@ -451,6 +466,7 @@ describe('Dietologist attention settings validation', () => {
         clickAttentionAction(settings, 'ATTENTION.APPLY');
 
         expect(inactivity.getAttribute('aria-invalid')).toBe('true');
+        expect(inactivity.getAttribute('aria-describedby')).toBe(settings.querySelector('[role="alert"]')?.id);
         expect(inactivity.ownerDocument.activeElement).toBe(inactivity);
         expect(dietologistService.getAttentionSignals).not.toHaveBeenCalled();
     });
@@ -472,7 +488,9 @@ describe('Dietologist attention settings validation', () => {
         expect(dietologistService.getAttentionSignals).toHaveBeenCalledTimes(1);
 
         changeAttentionInput(calories, '100');
+        settings.open = false;
         clickAttentionAction(host, 'DIETOLOGIST.CLIENTS.RETRY');
+        expect(settings.open).toBe(true);
         expect(weight.ownerDocument.activeElement).toBe(weight);
         expect(dietologistService.getAttentionSignals).toHaveBeenCalledTimes(1);
 
@@ -485,7 +503,7 @@ describe('Dietologist attention settings validation', () => {
             expect.objectContaining({ calorieDeviationPercent: 100, weightChangePercent: 0.5 }),
         );
         expect(host.textContent).not.toContain('ATTENTION.LOAD_ERROR');
-        expect(settings.querySelector('[role="alert"]')?.hasAttribute('hidden')).toBe(true);
+        expect(settings.querySelector('[role="alert"]')).toBeNull();
     });
 });
 
@@ -511,7 +529,7 @@ function attentionInput(settings: HTMLDetailsElement, selector: string): HTMLInp
 
 function changeAttentionInput(input: HTMLInputElement, value: string): void {
     input.value = value;
-    input.dispatchEvent(new Event('change', { bubbles: true }));
+    input.dispatchEvent(new Event('input', { bubbles: true }));
     fixture.detectChanges();
 }
 

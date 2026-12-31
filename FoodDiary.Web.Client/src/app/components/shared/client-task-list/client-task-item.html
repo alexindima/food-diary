@@ -1,6 +1,6 @@
 @let item = task();
-<article class="client-task fd-stack fd-gap-sm" [class.client-task--outlined]="mode() === 'dietologist'">
-    <div class="fd-row fd-justify-between fd-gap-sm">
+<article class="client-task fd-stack fd-gap-card-item" [class.client-task--outlined]="mode() === 'dietologist'">
+    <div class="fd-row fd-wrap fd-justify-between fd-gap-card-item">
         <strong>{{ item.title }}</strong>
         <span class="fd-ui-pill fd-ui-caption fd-nowrap">
             {{ `CLIENT_TASKS.STATUS.${(item.status | uppercase)}` | translate }}

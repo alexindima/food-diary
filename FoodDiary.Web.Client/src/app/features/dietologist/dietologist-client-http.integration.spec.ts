@@ -217,7 +217,7 @@ it('applies the directory attention threshold and lets the dietologist retry a f
     element(attention, 'summary', HTMLElement).click();
     const inactivityDays = element(attention, '#attention-inactivity', HTMLInputElement);
     inactivityDays.value = '5';
-    inactivityDays.dispatchEvent(new Event('change', { bubbles: true }));
+    inactivityDays.dispatchEvent(new Event('input', { bubbles: true }));
     button(attention, 'ATTENTION.APPLY').click();
     harness.detectChanges();
     attentionRequest('5').flush([ATTENTION_SIGNAL]);
@@ -422,6 +422,8 @@ async function openBulkDirectoryAsync(): Promise<RouterTestingHarness> {
     firstPage(CLIENTS_API).flush([CLIENT, SECOND_BULK_CLIENT]);
     attentionRequest('3').flush([]);
     harness.detectChanges();
+    await harness.fixture.whenStable();
+    element(render(harness), '#bulk-recommendations-title', HTMLElement).click();
     return harness;
 }
 

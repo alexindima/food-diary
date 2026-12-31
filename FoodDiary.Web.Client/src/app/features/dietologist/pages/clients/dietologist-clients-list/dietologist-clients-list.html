@@ -1,9 +1,9 @@
 @if (loading()) {
-    <p class="fd-ui-body-sm">{{ 'DIETOLOGIST.CLIENTS.LOADING' | translate }}</p>
+    <div class="fd-ui-body-sm">{{ 'DIETOLOGIST.CLIENTS.LOADING' | translate }}</div>
 } @else if (items().length === 0) {
-    <p class="dietologist-clients__empty fd-ui-body-sm">{{ 'DIETOLOGIST.CLIENTS.EMPTY' | translate }}</p>
+    <div class="dietologist-clients__empty fd-ui-body-sm fd-ui-text-muted">{{ 'DIETOLOGIST.CLIENTS.EMPTY' | translate }}</div>
 } @else {
-    <div class="dietologist-clients__list fd-stack">
+    <div class="dietologist-clients__list fd-stack fd-gap-page-card">
         @for (item of items(); track item.client.userId) {
             <fd-dietologist-client-card [item]="item" (clientOpen)="clientOpen.emit($event)" />
         }
