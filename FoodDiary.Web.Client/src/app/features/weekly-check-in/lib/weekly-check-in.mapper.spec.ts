@@ -1,114 +1,87 @@
 import { describe, expect, it } from 'vitest';
 
-import type { WeekTrend } from '../models/weekly-check-in.data';
-import {
-    buildWeeklyCheckInSuggestionRows,
-    buildWeeklyCheckInTrendCard,
-    buildWeeklyCheckInTrendCards,
-    getWeeklyCheckInTrendColor,
-    getWeeklyCheckInTrendIcon,
-} from './weekly-check-in.mapper';
+import type { WeekSummary, WeekTrend } from '../models/weekly-check-in.data';
+import { buildWeeklyReview } from './weekly-check-in.mapper';
 
-const TREND: WeekTrend = {
-    calorieChange: 120,
-    proteinChange: -4.5,
-    fatChange: 1,
-    carbChange: 2,
-    weightChange: -0.8,
-    waistChange: -1.2,
-    hydrationChange: 250,
-    mealsLoggedChange: 3,
-};
+describe('weekly review mapper', () => {
+    it('recognizes the server low-protein suggestion exactly once alongside its legacy keys', () => {
+        const review = buildWeeklyReview(createWeek(), createTrends(), ['suggestion.low_protein']);
+        expect(review?.insights).toContainEqual(
+            expect.objectContaining({ key: 'protein', labelKey: 'WEEKLY_CHECK_IN.INSIGHTS.PROTEIN_LOW' }),
+        );
 
-describe('weekly check-in mapper', () => {
-    it('builds suggestion rows from suggestion keys', () => {
-        expect(buildWeeklyCheckInSuggestionRows(['ADD_PROTEIN'])).toEqual([
-            {
-                key: 'ADD_PROTEIN',
-                labelKey: 'WEEKLY_CHECK_IN.ADD_PROTEIN',
-            },
-        ]);
+        const legacy = buildWeeklyReview(createWeek(), createTrends(), ['suggestion.low_protein', 'suggestion.add_protein', 'ADD_PROTEIN']);
+        expect(legacy?.insights).toEqual(review?.insights);
+    });
+
+    it('prioritizes data sufficiency and a logging focus for sparse weeks', () => {
+        const review = buildWeeklyReview(createWeek({ daysLogged: 2 }), createTrends({ hydrationChange: 271 }), ['ADD_PROTEIN']);
+
+        expect(review).toMatchObject({
+            daysLogged: 2,
+            hasEnoughData: false,
+            summaryKey: 'WEEKLY_CHECK_IN.SUMMARY.LIMITED',
+            focusTarget: 5,
+            focusTitleKey: 'WEEKLY_CHECK_IN.FOCUS.LOGGING_TITLE',
+        });
+        expect(review?.insights.map(insight => insight.key)).toEqual(['hydration', 'protein', 'logging']);
+    });
+
+    it.each([
+        { daysLogged: 3, reliable: false, target: 5, focus: 'LOGGING' },
+        { daysLogged: 4, reliable: true, target: 5, focus: 'LOGGING' },
+        { daysLogged: 5, reliable: true, target: 7, focus: 'CONSISTENCY' },
+    ])('evaluates data sufficiency and focus independently at $daysLogged days', ({ daysLogged, reliable, target, focus }) => {
+        const review = buildWeeklyReview(createWeek({ daysLogged }), createTrends(), []);
+
+        expect(review).toMatchObject({
+            hasEnoughData: reliable,
+            summaryKey: reliable ? 'WEEKLY_CHECK_IN.SUMMARY.RELIABLE' : 'WEEKLY_CHECK_IN.SUMMARY.LIMITED',
+            focusTarget: target,
+            focusTitleKey: `WEEKLY_CHECK_IN.FOCUS.${focus}_TITLE`,
+        });
+    });
+
+    it('does not claim nutrition signals for a week without meal entries', () => {
+        const review = buildWeeklyReview(createWeek({ daysLogged: 0, mealsLogged: 0 }), createTrends({ hydrationChange: 271 }), []);
+        expect(review?.summaryKey).toBe('WEEKLY_CHECK_IN.SUMMARY.EMPTY');
+        expect(review?.insights.map(insight => insight.key)).toEqual(['hydration']);
+    });
+
+    it('returns null until weekly data is available', () => {
+        expect(buildWeeklyReview(void 0, void 0, [])).toBeNull();
     });
 });
 
-describe('weekly check-in trend cards mapper', () => {
-    it('builds trend cards with optional weight card', () => {
-        const cards = buildWeeklyCheckInTrendCards(TREND);
+function createWeek(overrides: Partial<WeekSummary> = {}): WeekSummary {
+    return {
+        totalCalories: 1740,
+        avgDailyCalories: 870,
+        avgProteins: 34.6,
+        avgFats: 33.6,
+        avgCarbs: 111.4,
+        mealsLogged: 3,
+        daysLogged: 2,
+        weightStart: 113,
+        weightEnd: 113,
+        waistStart: null,
+        waistEnd: null,
+        totalHydrationMl: 542,
+        avgDailyHydrationMl: 271,
+        ...overrides,
+    };
+}
 
-        expect(cards.map(card => card.key)).toEqual(['calories', 'protein', 'weight', 'waist', 'hydration']);
-        expect(cards[0]).toMatchObject({
-            key: 'calories',
-            valuePrefix: '+',
-            icon: 'trending_up',
-            color: 'var(--fd-color-green-500)',
-        });
-        expect(cards[1]?.unitSeparator).toBe(' ');
-        expect(cards[2]).toMatchObject({
-            key: 'weight',
-            icon: 'trending_down',
-            color: 'var(--fd-color-green-500)',
-        });
-        expect(cards[3]).toMatchObject({
-            key: 'waist',
-            icon: 'trending_down',
-            color: 'var(--fd-color-green-500)',
-        });
-    });
-
-    it('skips weight trend card when weight change is missing', () => {
-        expect(buildWeeklyCheckInTrendCards({ ...TREND, weightChange: null }).map(card => card.key)).toEqual([
-            'calories',
-            'protein',
-            'waist',
-            'hydration',
-        ]);
-    });
-
-    it('skips waist trend card when waist change is missing', () => {
-        expect(buildWeeklyCheckInTrendCards({ ...TREND, waistChange: null }).map(card => card.key)).toEqual([
-            'calories',
-            'protein',
-            'weight',
-            'hydration',
-        ]);
-    });
-
-    it('returns empty cards when trends are missing', () => {
-        expect(buildWeeklyCheckInTrendCards(null)).toEqual([]);
-        expect(buildWeeklyCheckInTrendCards(void 0)).toEqual([]);
-    });
-
-    it('builds single trend card formatting metadata', () => {
-        const card = buildWeeklyCheckInTrendCard({
-            key: 'protein',
-            labelKey: 'WEEKLY_CHECK_IN.PROTEIN',
-            value: -1,
-            unitKey: 'GENERAL.UNITS.G',
-            numberFormat: '1.1-1',
-            unitSeparator: '',
-        });
-
-        expect(card).toEqual({
-            key: 'protein',
-            labelKey: 'WEEKLY_CHECK_IN.PROTEIN',
-            value: -1,
-            unitKey: 'GENERAL.UNITS.G',
-            unitSeparator: '',
-            numberFormat: '1.1-1',
-            valuePrefix: '',
-            color: 'var(--fd-color-danger)',
-            icon: 'trending_down',
-        });
-    });
-
-    it('maps trend icon and color by value direction', () => {
-        expect(getWeeklyCheckInTrendIcon(1)).toBe('trending_up');
-        expect(getWeeklyCheckInTrendIcon(-1)).toBe('trending_down');
-        expect(getWeeklyCheckInTrendIcon(0)).toBe('trending_flat');
-        expect(getWeeklyCheckInTrendColor(0)).toBe('var(--fd-color-slate-500)');
-        expect(getWeeklyCheckInTrendColor(1)).toBe('var(--fd-color-green-500)');
-        expect(getWeeklyCheckInTrendColor(-1)).toBe('var(--fd-color-danger)');
-        expect(getWeeklyCheckInTrendColor(1, true)).toBe('var(--fd-color-danger)');
-        expect(getWeeklyCheckInTrendColor(-1, true)).toBe('var(--fd-color-green-500)');
-    });
-});
+function createTrends(overrides: Partial<WeekTrend> = {}): WeekTrend {
+    return {
+        calorieChange: -182,
+        proteinChange: -1.2,
+        fatChange: 0,
+        carbChange: 0,
+        weightChange: 0,
+        waistChange: null,
+        hydrationChange: 0,
+        mealsLoggedChange: 0,
+        ...overrides,
+    };
+}

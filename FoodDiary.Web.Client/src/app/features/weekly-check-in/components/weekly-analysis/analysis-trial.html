@@ -1,5 +1,5 @@
 @if (vm.data()?.trial; as trial) {
-    <section class="fd-stack fd-gap-xs fd-ui-body-sm">
+    <section class="fd-stack fd-gap-card-inline fd-ui-body-sm">
         <strong>{{ 'WEEKLY_CHECK_IN.ANALYSIS.TRIAL' | translate }}</strong>
         <span
             >{{ trial.localStart | calendarDate: 'mediumDate' : language() }} –

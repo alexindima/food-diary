@@ -15,7 +15,6 @@ import type { WeeklyReviewViewModel } from '../app/features/weekly-check-in/lib/
 import type { WeekSummary } from '../app/features/weekly-check-in/models/weekly-check-in.data';
 import type { UpsertWeeklyGoalPayload, WeeklyGoal } from '../app/features/weekly-check-in/models/weekly-goal.data';
 import { WeeklyCheckInPageComponent } from '../app/features/weekly-check-in/pages/weekly-check-in-page/weekly-check-in-page';
-import { kilogramsToPounds, MeasurementSystemService } from '../app/shared/measurements/measurement-system.service';
 import { calendarDate } from '../app/shared/models/semantics/date-value';
 import { ViewportService } from '../app/shared/platform/viewport.service';
 import { waitForAsyncTasksAsync } from './async-testing';
@@ -137,12 +136,10 @@ export function setupWeeklyPage(): {
     facade: WeeklyCheckInFacadeMock;
     dialog: { open: ReturnType<typeof vi.fn<(_component: unknown, config?: FdUiDialogConfig<DialogData>) => unknown>> };
     tour: { start: ReturnType<typeof vi.fn<FdTourService['start']>> };
-    measurements: WritableSignal<'metric' | 'imperial'>;
 } {
     const facade = createFacadeMock();
     const dialog = { open: vi.fn<(_component: unknown, config?: FdUiDialogConfig<DialogData>) => unknown>() };
     const tour = { start: vi.fn<FdTourService['start']>() };
-    const measurements = signal<'metric' | 'imperial'>('metric');
     TestBed.configureTestingModule({
         imports: [WeeklyCheckInPageComponent],
         providers: [
@@ -151,12 +148,11 @@ export function setupWeeklyPage(): {
             { provide: WeeklyAnalysisService, useValue: { history: (): Observable<{ weeks: never[] }> => of({ weeks: [] }) } },
             { provide: FdUiDialogService, useValue: dialog },
             { provide: FdTourService, useValue: tour },
-            { provide: MeasurementSystemService, useValue: { system: measurements, displayWeight: kilogramsToPounds } },
         ],
     }).overrideComponent(WeeklyCheckInPageComponent, {
         set: { providers: [WeeklyAnalysisFacade, { provide: WeeklyCheckInFacade, useValue: facade }] },
     });
-    return { facade, dialog, tour, measurements };
+    return { facade, dialog, tour };
 }
 
 export function renderWeeklyPage(): ComponentFixture<WeeklyCheckInPageComponent> {

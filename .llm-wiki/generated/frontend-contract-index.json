@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 760,
+    "components": 758,
     "componentsWithoutDirectSpecs": 302,
-    "inputs": 2610,
+    "inputs": 2608,
     "outputs": 857,
     "apiCalls": 386,
-    "templatesWithTranslations": 569,
-    "translationKeys": 3066,
-    "consumerEdges": 2164,
+    "templatesWithTranslations": 568,
+    "translationKeys": 3064,
+    "consumerEdges": 2161,
     "consumedComponents": 541,
-    "unconsumedComponents": 218
+    "unconsumedComponents": 216
   },
   "components": [
     {
@@ -26801,44 +26801,6 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-check-in-page.spec.ts"
     },
     {
-      "class": "WeeklyCheckInSuggestionsCardComponent",
-      "selector": "fd-weekly-check-in-suggestions-card",
-      "feature": "weekly-check-in",
-      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-check-in-suggestions-card/weekly-check-in-suggestions-card.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-check-in-suggestions-card/weekly-check-in-suggestions-card.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-check-in-page.scss"
-      ],
-      "inputs": [
-        {
-          "name": "suggestions",
-          "type": "WeeklyCheckInSuggestionViewModel[]",
-          "required": true
-        }
-      ],
-      "outputs": [],
-      "specPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-check-in-suggestions-card/weekly-check-in-suggestions-card.spec.ts"
-    },
-    {
-      "class": "WeeklyCheckInTrendsComponent",
-      "selector": "fd-weekly-check-in-trends",
-      "feature": "weekly-check-in",
-      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-check-in-trends/weekly-check-in-trends.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-check-in-trends/weekly-check-in-trends.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-check-in-page.scss"
-      ],
-      "inputs": [
-        {
-          "name": "trends",
-          "type": "WeeklyCheckInTrendCardViewModel[]",
-          "required": true
-        }
-      ],
-      "outputs": [],
-      "specPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-check-in-trends/weekly-check-in-trends.spec.ts"
-    },
-    {
       "class": "WeeklyDaysComponent",
       "selector": "fd-weekly-days",
       "feature": "weekly-check-in",
@@ -38797,14 +38759,6 @@
         "WEEKLY_CHECK_IN.ANALYSIS.OVERVIEW",
         "WEEKLY_CHECK_IN.ANALYSIS.READ",
         "WEEKLY_CHECK_IN.ANALYSIS.READY_TEXT"
-      ]
-    },
-    {
-      "feature": "weekly-check-in",
-      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-check-in-suggestions-card/weekly-check-in-suggestions-card.html",
-      "keys": [
-        "WEEKLY_CHECK_IN.NO_SUGGESTIONS",
-        "WEEKLY_CHECK_IN.SUGGESTIONS_TITLE"
       ]
     },
     {
@@ -52189,18 +52143,6 @@
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "weekly-check-in",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-check-in-suggestions-card/weekly-check-in-suggestions-card.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "title"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiCardComponent",
-      "selector": "fd-ui-card",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
-      "consumerFeature": "weekly-check-in",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-check-in-page.html",
       "occurrences": 2,
       "inputsUsed": [],
@@ -52233,7 +52175,9 @@
       "consumerFeature": "weekly-check-in",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-overview.html",
       "occurrences": 1,
-      "inputsUsed": [],
+      "inputsUsed": [
+        "density"
+      ],
       "outputsHandled": []
     },
     {
@@ -58180,30 +58124,6 @@
       "consumerFeature": "weekly-check-in",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.html",
       "occurrences": 2,
-      "inputsUsed": [
-        "name"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiIconComponent",
-      "selector": "fd-ui-icon",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
-      "consumerFeature": "weekly-check-in",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-check-in-suggestions-card/weekly-check-in-suggestions-card.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "name"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiIconComponent",
-      "selector": "fd-ui-icon",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
-      "consumerFeature": "weekly-check-in",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-check-in-trends/weekly-check-in-trends.html",
-      "occurrences": 1,
       "inputsUsed": [
         "name"
       ],

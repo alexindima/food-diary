@@ -27,15 +27,12 @@
     .copy {
         flex-basis: 8rem;
     }
-    .goal {
-        gap: var(--fd-space-xs);
-    }
     .copy h2 {
         font-size: var(--fd-text-body-sm-size);
         text-wrap: balance;
     }
 }
-@container (max-width: 430px) {
+@container (max-width: 350px) {
     .copy {
         flex-basis: 100%;
     }

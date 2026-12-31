@@ -1,6 +1,6 @@
 <fd-ui-card class="insight">
-    <div class="insight__body fd-stack fd-gap-md">
-        <header class="fd-row fd-align-center fd-gap-sm">
+    <div class="insight__body fd-stack fd-gap-card-section">
+        <header class="fd-row fd-align-center fd-gap-card-item">
             <span class="insight__spark"><fd-ui-icon name="auto_awesome" /></span>
             <h2 class="fd-ui-card-title">{{ titleKey() | translate }}</h2>
             @if (vm.isNew()) {
@@ -11,7 +11,7 @@
         </header>
         @if (loading()) {
             <fd-page-skeleton>
-                <div class="fd-stack fd-gap-md">
+                <div class="insight__placeholder fd-stack fd-gap-card-section">
                     <fd-skeleton width="66%" height="var(--fd-text-body-size)" />
                     <fd-skeleton width="98%" />
                     <fd-skeleton width="78%" />
@@ -19,23 +19,23 @@
                 </div>
             </fd-page-skeleton>
         } @else if (vm.report(); as result) {
-            <div role="status" class="insight__flags fd-row fd-wrap fd-gap-sm fd-ui-body-sm">
+            <div role="status" class="insight__flags fd-row fd-wrap fd-gap-card-item fd-ui-body-sm">
                 @for (flag of flags(); track flag) {
                     <span>{{ flag | translate }}</span>
                 }
             </div>
-            <div class="fd-stack fd-gap-xs">
+            <div class="fd-stack fd-gap-card-inline">
                 <h3>{{ 'WEEKLY_CHECK_IN.ANALYSIS.OVERVIEW' | translate }}</h3>
                 <p class="insight__summary">
                     {{ preview() || ('WEEKLY_CHECK_IN.ANALYSIS.READY_TEXT' | translate) }}
                 </p>
             </div>
             @if (vm.previewAdvice(); as focus) {
-                <div class="insight__idea fd-stack fd-gap-xs">
-                    <strong class="fd-row fd-align-center fd-gap-xs"
+                <div class="insight__idea fd-stack fd-gap-card-inline">
+                    <strong class="fd-row fd-align-center fd-gap-card-inline"
                         ><fd-ui-icon name="lightbulb_outline" />{{ 'WEEKLY_CHECK_IN.ANALYSIS.IDEA' | translate }}</strong
                     >
-                    <div class="fd-stack fd-gap-xxs fd-ui-body-sm">
+                    <div class="fd-stack fd-gap-card-inline fd-ui-body-sm">
                         <p>{{ focus.title }}</p>
                         <p [hidden]="!additions()">
                             <strong>{{ 'WEEKLY_CHECK_IN.ANALYSIS.ADDITIONS' | translate }}</strong> · {{ additions() }}

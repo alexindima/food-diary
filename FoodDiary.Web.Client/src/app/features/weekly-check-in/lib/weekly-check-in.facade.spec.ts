@@ -5,7 +5,6 @@ import { of, Subject, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { UserService } from '../../../shared/api/user.service';
-import { MeasurementSystemService } from '../../../shared/measurements/measurement-system.service';
 import { type CalendarDate, calendarDate } from '../../../shared/models/semantics/date-value';
 import { WeeklyCheckInService } from '../api/weekly-check-in.service';
 import { WeeklyGoalService } from '../api/weekly-goal.service';
@@ -79,7 +78,6 @@ function setup(timeZoneId = PROFILE_ZONE): {
     facade: WeeklyCheckInFacade;
     dataService: { getData: ReturnType<typeof vi.fn> };
     goals: { getGoal: ReturnType<typeof vi.fn>; upsertGoal: ReturnType<typeof vi.fn> };
-    measurementSystem: ReturnType<typeof signal<'metric' | 'imperial'>>;
     user: ReturnType<typeof signal<{ timeZoneId: string }>>;
 } {
     vi.useFakeTimers({ toFake: ['Date'] });
@@ -90,7 +88,6 @@ function setup(timeZoneId = PROFILE_ZONE): {
         getGoal: vi.fn((_week: CalendarDate) => of<WeeklyGoal | null>(GOAL)),
         upsertGoal: vi.fn((_payload: UpsertWeeklyGoalPayload) => of<WeeklyGoal | null>(GOAL)),
     };
-    const measurementSystem = signal<'metric' | 'imperial'>('metric');
     const user = signal({ timeZoneId });
     TestBed.configureTestingModule({
         providers: [
@@ -98,10 +95,9 @@ function setup(timeZoneId = PROFILE_ZONE): {
             { provide: UserService, useValue: { user } },
             { provide: WeeklyCheckInService, useValue: dataService },
             { provide: WeeklyGoalService, useValue: goals },
-            { provide: MeasurementSystemService, useValue: { system: measurementSystem } },
         ],
     });
-    return { facade: TestBed.inject(WeeklyCheckInFacade), dataService, goals, measurementSystem, user };
+    return { facade: TestBed.inject(WeeklyCheckInFacade), dataService, goals, user };
 }
 
 async function settleAsync(): Promise<void> {
@@ -268,9 +264,7 @@ describe('WeeklyCheckInFacade (1)', () => {
         expect(facade.isLoading()).toBe(false);
         expect(facade.isGoalLoading()).toBe(false);
         expect(facade.isSelectedWeekGoalLoading()).toBe(false);
-        expect(facade.review()).toBeDefined();
-        expect(facade.suggestionRows()).toEqual([]);
-        expect(facade.trendCards().length).toBeGreaterThan(0);
+        expect(facade.review()?.daysLogged).toBe(createData().thisWeek.daysLogged);
     });
     it('does not show another selected week during loading or after a failed request', async () => {
         const { facade, dataService } = setup();
@@ -427,12 +421,14 @@ describe('WeeklyCheckInFacade (3)', () => {
         expect(goals.getGoal).not.toHaveBeenCalled();
         expect(facade.weeklyGoal()).toEqual(GOAL);
     });
-    it('recalculates display cards when measurement units change', async () => {
-        const { facade, measurementSystem } = setup();
+    it('uses both weekly trends and server suggestions in the detailed review', async () => {
+        const { facade, dataService } = setup();
+        const data = createData();
+        dataService.getData.mockReturnValueOnce(
+            of({ ...data, trends: { ...data.trends, hydrationChange: 1 }, suggestions: ['suggestion.low_protein'] }),
+        );
+        expect(facade.review()).toBeNull();
         await settleAsync();
-        const metric = facade.trendCards();
-        measurementSystem.set('imperial');
-        expect(facade.trendCards()).not.toEqual(metric);
-        expect(facade.trends()?.weightChange).toBe(-1);
+        expect(facade.review()?.insights.map(insight => insight.key)).toEqual(expect.arrayContaining(['hydration', 'protein']));
     });
 });

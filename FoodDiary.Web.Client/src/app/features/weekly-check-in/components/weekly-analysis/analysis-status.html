@@ -1,4 +1,4 @@
-<div class="fd-stack fd-gap-sm" role="status">
+<div class="fd-stack fd-gap-card-item" role="status">
     <h3>{{ title() | translate }}</h3>
     @if (comparison(); as sample) {
         <p>{{ 'WEEKLY_CHECK_IN.ANALYSIS.MISSING_COMPARISONS' | translate: sample }}</p>
@@ -8,7 +8,7 @@
     @if (progress(); as days) {
         @let label = 'WEEKLY_CHECK_IN.ANALYSIS.MISSING_DAYS' | translate: days;
         <div
-            class="coverage fd-stack fd-gap-xs"
+            class="coverage fd-stack fd-gap-card-inline"
             role="progressbar"
             aria-valuemin="0"
             [attr.aria-label]="label"
@@ -16,7 +16,7 @@
             [attr.aria-valuemax]="days.total"
         >
             <span class="fd-ui-body-sm">{{ label }}</span>
-            <div class="fd-row fd-gap-xxs" aria-hidden="true">
+            <div class="fd-row fd-gap-card-inline" aria-hidden="true">
                 @for (step of daySteps; track step) {
                     <span class="step" [class.logged]="step < days.count"></span>
                 }

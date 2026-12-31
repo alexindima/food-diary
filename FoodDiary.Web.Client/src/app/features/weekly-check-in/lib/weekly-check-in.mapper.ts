@@ -1,139 +1,84 @@
-import { centimetersToInches, kilogramsToPounds, type MeasurementSystem } from '../../../shared/measurements/measurement-system.service';
-import type { WeekTrend } from '../models/weekly-check-in.data';
-import type {
-    WeeklyCheckInSuggestionViewModel,
-    WeeklyCheckInTrendCardConfig,
-    WeeklyCheckInTrendCardViewModel,
-} from './weekly-check-in.types';
+import type { WeekSummary, WeekTrend } from '../models/weekly-check-in.data';
+import type { WeeklyReviewInsightViewModel, WeeklyReviewViewModel } from './weekly-check-in.types';
 
-const TREND_ICON_UP = 'trending_up';
-const TREND_ICON_DOWN = 'trending_down';
-const TREND_ICON_FLAT = 'trending_flat';
-const TREND_COLOR_NEUTRAL = 'var(--fd-color-slate-500)';
-const TREND_COLOR_POSITIVE = 'var(--fd-color-green-500)';
-const TREND_COLOR_NEGATIVE = 'var(--fd-color-danger)';
-const BODY_TREND_INSERT_INDEX = 2;
+const DAYS_IN_WEEK = 7;
+const MINIMUM_RELIABLE_DAYS = 4;
+const LOGGING_FOCUS_DAYS = 5;
 
-export function buildWeeklyCheckInSuggestionRows(suggestions: string[]): WeeklyCheckInSuggestionViewModel[] {
-    return suggestions.map(suggestion => ({
-        key: suggestion,
-        labelKey: `WEEKLY_CHECK_IN.${suggestion}`,
-    }));
-}
-
-export function buildWeeklyCheckInTrendCards(
-    trends: WeekTrend | null | undefined,
-    measurementSystem: MeasurementSystem = 'metric',
-): WeeklyCheckInTrendCardViewModel[] {
-    if (trends === null || trends === undefined) {
-        return [];
+export function buildWeeklyReview(
+    week: WeekSummary | undefined,
+    trends: WeekTrend | undefined,
+    suggestions: string[],
+): WeeklyReviewViewModel | null {
+    if (week === undefined) {
+        return null;
     }
 
-    const cards: WeeklyCheckInTrendCardViewModel[] = [
-        buildWeeklyCheckInTrendCard({
-            key: 'calories',
-            labelKey: 'WEEKLY_CHECK_IN.CALORIES',
-            value: trends.calorieChange,
-            unitKey: 'GENERAL.UNITS.KCAL',
-            numberFormat: '1.0-0',
-        }),
-        buildWeeklyCheckInTrendCard({
-            key: 'protein',
-            labelKey: 'WEEKLY_CHECK_IN.PROTEIN',
-            value: trends.proteinChange,
-            unitKey: 'GENERAL.UNITS.G',
-            numberFormat: '1.1-1',
-        }),
-        buildWeeklyCheckInTrendCard({
-            key: 'hydration',
-            labelKey: 'WEEKLY_CHECK_IN.HYDRATION',
-            value: trends.hydrationChange,
-            unitKey: 'GENERAL.UNITS.ML',
-            numberFormat: '1.0-0',
-        }),
-    ];
+    const daysLogged = Math.min(Math.max(week.daysLogged, 0), DAYS_IN_WEEK);
+    const hasEnoughData = daysLogged >= MINIMUM_RELIABLE_DAYS;
 
-    if (trends.weightChange !== null) {
-        cards.splice(
-            BODY_TREND_INSERT_INDEX,
-            0,
-            buildWeeklyCheckInTrendCard({
-                key: 'weight',
-                labelKey: 'WEEKLY_CHECK_IN.WEIGHT',
-                value: displayWeight(trends.weightChange, measurementSystem),
-                unitKey: weightUnitKey(measurementSystem),
-                numberFormat: '1.1-1',
-                invertPositive: true,
-            }),
-        );
-    }
-
-    if (trends.waistChange !== null) {
-        cards.splice(
-            trends.weightChange !== null ? BODY_TREND_INSERT_INDEX + 1 : BODY_TREND_INSERT_INDEX,
-            0,
-            buildWeeklyCheckInTrendCard({
-                key: 'waist',
-                labelKey: 'WEEKLY_CHECK_IN.WAIST',
-                value: displayLength(trends.waistChange, measurementSystem),
-                unitKey: lengthUnitKey(measurementSystem),
-                numberFormat: '1.1-1',
-                invertPositive: true,
-            }),
-        );
-    }
-
-    return cards;
-}
-
-export function buildWeeklyCheckInTrendCard(config: WeeklyCheckInTrendCardConfig): WeeklyCheckInTrendCardViewModel {
-    const { key, labelKey, value, unitKey, numberFormat, invertPositive = false, unitSeparator = ' ' } = config;
     return {
-        key,
-        labelKey,
-        value,
-        unitKey,
-        unitSeparator,
-        numberFormat,
-        valuePrefix: value > 0 ? '+' : '',
-        color: getWeeklyCheckInTrendColor(value, invertPositive),
-        icon: getWeeklyCheckInTrendIcon(value),
+        daysLogged,
+        hasEnoughData,
+        summaryKey: getSummaryKey(daysLogged, hasEnoughData),
+        focusTitleKey: daysLogged < LOGGING_FOCUS_DAYS ? 'WEEKLY_CHECK_IN.FOCUS.LOGGING_TITLE' : 'WEEKLY_CHECK_IN.FOCUS.CONSISTENCY_TITLE',
+        focusDescriptionKey:
+            daysLogged < LOGGING_FOCUS_DAYS ? 'WEEKLY_CHECK_IN.FOCUS.LOGGING_DESCRIPTION' : 'WEEKLY_CHECK_IN.FOCUS.CONSISTENCY_DESCRIPTION',
+        focusTarget: daysLogged < LOGGING_FOCUS_DAYS ? LOGGING_FOCUS_DAYS : DAYS_IN_WEEK,
+        insights: buildInsights(trends, suggestions, daysLogged),
     };
 }
 
-export function getWeeklyCheckInTrendIcon(value: number): string {
-    if (value > 0) {
-        return TREND_ICON_UP;
+function buildInsights(trends: WeekTrend | undefined, suggestions: string[], daysLogged: number): WeeklyReviewInsightViewModel[] {
+    const insights: WeeklyReviewInsightViewModel[] = [];
+
+    if (trends !== undefined && trends.hydrationChange > 0) {
+        insights.push(createInsight('hydration', 'water_drop', 'positive', 'WEEKLY_CHECK_IN.INSIGHTS.HYDRATION_IMPROVED'));
     }
 
-    if (value < 0) {
-        return TREND_ICON_DOWN;
+    if (
+        suggestions.includes('suggestion.low_protein') ||
+        suggestions.includes('suggestion.add_protein') ||
+        suggestions.includes('ADD_PROTEIN')
+    ) {
+        insights.push(createInsight('protein', 'fitness_center', 'attention', 'WEEKLY_CHECK_IN.INSIGHTS.PROTEIN_LOW'));
     }
 
-    return TREND_ICON_FLAT;
-}
-
-export function getWeeklyCheckInTrendColor(value: number, invertPositive = false): string {
-    if (value === 0) {
-        return TREND_COLOR_NEUTRAL;
+    if (daysLogged > 0) {
+        insights.push(createInsight('logging', 'event_available', 'info', getLoggingProgressLabelKey(daysLogged)));
     }
 
-    const isPositive = invertPositive ? value < 0 : value > 0;
-    return isPositive ? TREND_COLOR_POSITIVE : TREND_COLOR_NEGATIVE;
+    if (insights.length === 0) {
+        insights.push(createInsight('start', 'auto_awesome', 'info', 'WEEKLY_CHECK_IN.INSIGHTS.START_LOGGING'));
+    }
+
+    return insights;
 }
 
-function displayWeight(weightKg: number, system: MeasurementSystem): number {
-    return system === 'imperial' ? kilogramsToPounds(weightKg) : weightKg;
+function getLoggingProgressLabelKey(daysLogged: number): string {
+    if (daysLogged === 1) {
+        return 'WEEKLY_CHECK_IN.INSIGHTS.LOGGING_PROGRESS_ONE';
+    }
+
+    if (daysLogged < LOGGING_FOCUS_DAYS) {
+        return 'WEEKLY_CHECK_IN.INSIGHTS.LOGGING_PROGRESS_FEW';
+    }
+
+    return 'WEEKLY_CHECK_IN.INSIGHTS.LOGGING_PROGRESS_MANY';
 }
 
-function displayLength(lengthCm: number, system: MeasurementSystem): number {
-    return system === 'imperial' ? centimetersToInches(lengthCm) : lengthCm;
+function createInsight(
+    key: string,
+    icon: string,
+    tone: WeeklyReviewInsightViewModel['tone'],
+    labelKey: string,
+): WeeklyReviewInsightViewModel {
+    return { key, icon, tone, labelKey };
 }
 
-function weightUnitKey(system: MeasurementSystem): string {
-    return system === 'imperial' ? 'GENERAL.UNITS.LB' : 'GENERAL.UNITS.KG';
-}
-
-function lengthUnitKey(system: MeasurementSystem): string {
-    return system === 'imperial' ? 'GENERAL.UNITS.IN' : 'GENERAL.UNITS.CM';
+function getSummaryKey(daysLogged: number, hasEnoughData: boolean): string {
+    if (daysLogged === 0) {
+        return 'WEEKLY_CHECK_IN.SUMMARY.EMPTY';
+    }
+    return hasEnoughData ? 'WEEKLY_CHECK_IN.SUMMARY.RELIABLE' : 'WEEKLY_CHECK_IN.SUMMARY.LIMITED';
 }

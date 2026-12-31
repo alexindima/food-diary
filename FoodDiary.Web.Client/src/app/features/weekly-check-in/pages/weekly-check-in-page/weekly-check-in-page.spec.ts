@@ -41,23 +41,30 @@ beforeEach(() => {
 });
 
 describe('WeeklyCheckInPageComponent loading and recovery', () => {
-    it('initializes once and replaces the initial loader with the report', () => {
+    it('replaces both initial loaders without remounting the independent analysis card', () => {
         context.facade.isLoading.set(true);
         context.facade.review.set(null);
         const fixture = renderWeeklyPage();
         const element = getElement(fixture);
         expect(context.facade.initialize).toHaveBeenCalledExactlyOnceWith();
         expect(element.querySelector('.check-in')?.getAttribute('aria-busy')).toBe('true');
-        expect(element.querySelector('[data-skeleton="overview"]')).not.toBeNull();
+        const analysis = element.querySelector('fd-weekly-analysis');
+        expect(analysis).toBeInstanceOf(HTMLElement);
+        expect(element.querySelector('[data-skeleton="overview"] fd-skeleton')).toBeInstanceOf(HTMLElement);
+        expect(element.querySelector('[data-skeleton="days"] fd-skeleton')).toBeInstanceOf(HTMLElement);
         expect(element.querySelector('fd-weekly-overview')).toBeNull();
+        expect(element.querySelector('fd-weekly-days')).toBeNull();
         expect(getButton(element, TOUR_HELP).disabled).toBe(true);
 
         context.facade.isLoading.set(false);
         context.facade.review.set(REVIEW);
         fixture.detectChanges();
         expect(element.querySelector('[data-skeleton="overview"]')).toBeNull();
+        expect(element.querySelector('[data-skeleton="days"]')).toBeNull();
         expect(element.querySelector('.check-in')?.getAttribute('aria-busy')).toBe('false');
-        expect(element.querySelector('fd-weekly-overview')).not.toBeNull();
+        expect(element.querySelector('fd-weekly-overview')).toBeInstanceOf(HTMLElement);
+        expect(element.querySelector('fd-weekly-days')).toBeInstanceOf(HTMLElement);
+        expect(element.querySelector('fd-weekly-analysis')).toBe(analysis);
         expect(getButton(element, TOUR_HELP).disabled).toBe(false);
         expect(context.facade.initialize).toHaveBeenCalledTimes(1);
     });
@@ -69,7 +76,9 @@ describe('WeeklyCheckInPageComponent loading and recovery', () => {
         fixture.detectChanges();
         expect(element.querySelector('.check-in--refreshing')?.getAttribute('aria-busy')).toBe('true');
         expect(element.querySelector('fd-weekly-overview')).not.toBeNull();
+        expect(element.querySelector('fd-weekly-days')).toBeInstanceOf(HTMLElement);
         expect(element.querySelector('[data-skeleton="overview"]')).toBeNull();
+        expect(element.querySelector('[data-skeleton="days"]')).toBeNull();
         context.facade.isRefreshing.set(false);
         fixture.detectChanges();
         expect(element.querySelector('.check-in--refreshing')).toBeNull();
@@ -295,7 +304,9 @@ describe('WeeklyCheckInPageComponent week selection and display', () => {
             vi.useRealTimers();
         }
     });
+});
 
+describe('WeeklyCheckInPageComponent tour', () => {
     it('ignores a help click after loading starts while the old button is still visible', () => {
         const fixture = renderWeeklyPage();
         const help = getButton(getElement(fixture), TOUR_HELP);
@@ -309,11 +320,15 @@ describe('WeeklyCheckInPageComponent week selection and display', () => {
 
     it('starts the localized page tour from the rendered help action', () => {
         const element = getElement(renderWeeklyPage());
-        getButton(element, '[data-tour-id="weekly-check-in-tour-help"] button').click();
+        getButton(element, TOUR_HELP).click();
         expect(context.tour.start).toHaveBeenCalledTimes(1);
         const [definition, options] = requiredItem(context.tour.start.mock.calls, 0);
         expect(definition.id).toBe('weekly-check-in');
         expect(definition.steps.map(step => step.title)).toContain('WEEKLY_CHECK_IN.TOUR.TRENDS_TITLE');
+        expect(definition.steps.map(step => step.id)).toEqual(expect.arrayContaining(['trends', 'suggestions']));
+        for (const step of definition.steps) {
+            expect(element.querySelectorAll(step.target)).toHaveLength(1);
+        }
         expect(options).toEqual({ force: true });
     });
 });

@@ -11,15 +11,15 @@
         (click)="details.emit()"
     />
 </ng-template>
-<fd-ui-card class="overview">
+<fd-ui-card class="overview" density="profile">
     <div class="overview__inside">
         <div class="panorama" [class.past]="vm.isSelectedWeekPast()">
             <img class="landscape" ngSrc="assets/images/weekly-overview.svg" alt="" fill priority sizes="(max-width: 768px) 58vw, 40vw" />
-            <div class="eyebrow fd-row fd-align-center fd-gap-xxs">
+            <div class="eyebrow fd-row fd-align-center fd-gap-card-inline">
                 <fd-ui-icon name="calendar_today" />{{ summary().period | translate: { period: range() } }}
                 <ng-container [ngTemplateOutlet]="metrics().length === 0 ? reportButton : null" />
             </div>
-            <div class="headline fd-row fd-align-center fd-gap-sm">
+            <div class="headline fd-row fd-align-center fd-gap-card-section">
                 <h2 [attr.data-days-logged]="week().daysLogged">{{ summary().heading | translate: { count: week().daysLogged } }}</h2>
                 <div class="status" data-tour-id="weekly-check-in-current-goal">
                     @if (vm.hasSelectedWeekGoalError()) {

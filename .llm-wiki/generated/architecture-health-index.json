@@ -10,7 +10,7 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 36,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 138,
+    "selectorUnreferencedComponents": 136,
     "routedStandaloneComponents": 80,
     "componentsWithoutDirectSpecs": 302,
     "criticalSymbolsWithoutTestReferences": 69,
@@ -2007,22 +2007,6 @@
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-dialog.html",
       "specPath": null
-    },
-    {
-      "class": "WeeklyCheckInSuggestionsCardComponent",
-      "selector": "fd-weekly-check-in-suggestions-card",
-      "feature": "weekly-check-in",
-      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-check-in-suggestions-card/weekly-check-in-suggestions-card.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-check-in-suggestions-card/weekly-check-in-suggestions-card.html",
-      "specPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-check-in-suggestions-card/weekly-check-in-suggestions-card.spec.ts"
-    },
-    {
-      "class": "WeeklyCheckInTrendsComponent",
-      "selector": "fd-weekly-check-in-trends",
-      "feature": "weekly-check-in",
-      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-check-in-trends/weekly-check-in-trends.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-check-in-trends/weekly-check-in-trends.html",
-      "specPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-check-in-trends/weekly-check-in-trends.spec.ts"
     },
     {
       "class": "WeeklyGoalDialogComponent",

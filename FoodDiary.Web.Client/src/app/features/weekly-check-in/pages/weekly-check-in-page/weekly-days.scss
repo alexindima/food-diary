@@ -10,7 +10,7 @@
     flex: 1;
     justify-content: center;
     text-align: center;
-    padding-block-start: var(--fd-space-md);
+    padding-block-start: var(--fd-space-card-section-gap);
     p {
         color: var(--fd-color-text-muted);
         margin: 0;
@@ -29,15 +29,15 @@
 fd-ui-trend-chart {
     --fd-trend-chart-height: 11rem;
     display: block;
-    margin-block: var(--fd-space-sm);
+    margin-block: var(--fd-space-card-item-gap);
 }
 .day {
     border-top: var(--fd-border-default);
-    padding-top: var(--fd-space-sm);
+    padding-top: var(--fd-space-card-section-gap);
     min-height: 5.25rem;
     display: grid;
     align-content: start;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-inline-gap);
     font-variant-numeric: tabular-nums;
     p {
         margin: 0;
@@ -49,15 +49,15 @@ fd-ui-trend-chart {
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: var(--fd-space-xxs) var(--fd-space-xs);
+    gap: var(--fd-space-card-inline-gap);
     font-size: var(--fd-text-body-sm-size);
 }
 .track {
-    height: var(--fd-space-xs);
+    height: var(--fd-size-progress-height-md);
     border-radius: var(--fd-radius-pill);
     overflow: hidden;
     display: flex;
-    gap: var(--fd-space-micro);
+    gap: var(--fd-space-card-tight-gap);
 }
 .legend {
     color: var(--fd-color-text-muted);
@@ -65,15 +65,15 @@ fd-ui-trend-chart {
     span {
         display: inline-flex;
         align-items: center;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
     }
     b {
         color: var(--fd-color-text);
         font-weight: var(--fd-font-weight-semibold);
     }
     i {
-        width: var(--fd-space-xs);
-        height: var(--fd-space-xs);
+        width: var(--fd-size-progress-height-md);
+        height: var(--fd-size-progress-height-md);
         border-radius: var(--fd-radius-sm);
     }
 }

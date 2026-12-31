@@ -1,13 +1,13 @@
 <fd-ui-card>
-    <div class="heading fd-row fd-align-center fd-gap-xs">
+    <div class="heading fd-row fd-align-center fd-gap-card-inline">
         <fd-ui-icon name="bar_chart" />
         <h2 class="fd-ui-card-title">{{ 'WEEKLY_CHECK_IN.PAGE.DAYS' | translate }}</h2>
     </div>
     @if (week().daysLogged === 0) {
-        <div class="empty fd-stack fd-align-center fd-gap-sm">
+        <div class="empty fd-stack fd-align-center fd-gap-card-item">
             <img ngSrc="assets/images/privacy/diary.svg" width="94" height="80" alt="" />
             <p class="fd-ui-body-sm">{{ 'WEEKLY_CHECK_IN.PAGE.EMPTY_DAYS' | translate }}</p>
-            <a class="fd-inline-center fd-gap-xxs" routerLink="/meals" [queryParams]="diaryRange()">
+            <a class="fd-inline-center fd-gap-card-inline" routerLink="/meals" [queryParams]="diaryRange()">
                 {{ 'WEEKLY_CHECK_IN.PAGE.OPEN_DIARY' | translate }}<fd-ui-icon name="chevron_right" size="sm" />
             </a>
         </div>

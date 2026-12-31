@@ -22,7 +22,7 @@
     [attr.aria-busy]="vm.isRefreshing() || vm.isLoading()"
 >
     <fd-page-header [title]="'WEEKLY_CHECK_IN.TITLE' | translate">
-        <div fdPageHeaderPinned class="actions fd-row fd-align-center fd-gap-xs">
+        <div fdPageHeaderPinned class="actions fd-row fd-align-center fd-gap-card-item">
             <ng-container [ngTemplateOutlet]="mobile() ? null : picker" />
             <fd-ui-button
                 icon="history"
@@ -54,7 +54,7 @@
         @if (vm.isLoading()) {
             <fd-page-skeleton class="overview-loader"
                 ><fd-ui-card data-skeleton="overview">
-                    <div class="overview-placeholder fd-stack fd-gap-md">
+                    <div class="overview-placeholder fd-stack fd-gap-card-section">
                         <fd-skeleton width="26%" />
                         <fd-skeleton width="52%" height="var(--fd-size-control-sm)" />
                         <fd-skeleton width="48%" />
@@ -75,7 +75,7 @@
             @if (vm.isLoading()) {
                 <fd-page-skeleton class="days-loader"
                     ><fd-ui-card data-skeleton="days">
-                        <div class="fd-stack fd-gap-md">
+                        <div class="days-placeholder fd-stack fd-gap-card-section">
                             <fd-skeleton width="40%" />
                             <div class="bars" aria-hidden="true">
                                 @for (height of [56, 86, 61, 38, 70, 44, 88]; track $index) {

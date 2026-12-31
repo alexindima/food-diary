@@ -8,15 +8,15 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3699,
-    "symbols": 1197,
+    "typescriptFiles": 3694,
+    "symbols": 1195,
     "routes": 124,
     "features": 48,
-    "specs": 1143,
+    "specs": 1141,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 748,
+      "Component": 746,
       "Directive": 25,
       "Facade": 114,
       "Other": 55,
@@ -2043,8 +2043,6 @@
         "WeeklyCheckInFacade",
         "WeeklyCheckInPageComponent",
         "WeeklyCheckInService",
-        "WeeklyCheckInSuggestionsCardComponent",
-        "WeeklyCheckInTrendsComponent",
         "WeeklyDaysComponent",
         "WeeklyGoalContentComponent",
         "WeeklyGoalDialogComponent",
@@ -2059,14 +2057,11 @@
         "FoodDiary.Web.Client/src/app/features/weekly-check-in/api/weekly-check-in.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/weekly-check-in/api/weekly-goal.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-check-in-suggestions-card/weekly-check-in-suggestions-card.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-check-in-trends/weekly-check-in-trends.spec.ts",
         "FoodDiary.Web.Client/src/app/features/weekly-check-in/dialogs/weekly-goal-dialog/weekly-goal-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/weekly-check-in/dialogs/weekly-review-dialog/weekly-review-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/weekly-check-in/lib/weekly-calendar-timezone.spec.ts",
         "FoodDiary.Web.Client/src/app/features/weekly-check-in/lib/weekly-check-in.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/weekly-check-in/lib/weekly-check-in.mapper.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/weekly-check-in/lib/weekly-review.mapper.spec.ts",
         "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-check-in-page.spec.ts",
         "FoodDiary.Web.Client/src/app/features/weekly-check-in/weekly-check-in-route.integration.spec.ts"
       ]
@@ -9196,20 +9191,6 @@
       "line": 42
     },
     {
-      "name": "WeeklyCheckInSuggestionsCardComponent",
-      "role": "Component",
-      "selector": "fd-weekly-check-in-suggestions-card",
-      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-check-in-suggestions-card/weekly-check-in-suggestions-card.ts",
-      "line": 15
-    },
-    {
-      "name": "WeeklyCheckInTrendsComponent",
-      "role": "Component",
-      "selector": "fd-weekly-check-in-trends",
-      "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-check-in-trends/weekly-check-in-trends.ts",
-      "line": 17
-    },
-    {
       "name": "WeeklyGoalDialogComponent",
       "role": "Component",
       "selector": "fd-weekly-goal-dialog",
@@ -9235,7 +9216,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/lib/weekly-check-in.facade.ts",
-      "line": 23
+      "line": 21
     },
     {
       "name": "WeeklyCheckInPageComponent",

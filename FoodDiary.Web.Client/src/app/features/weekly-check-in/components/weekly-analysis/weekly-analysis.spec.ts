@@ -617,6 +617,27 @@ describe('Weekly analysis data requirements', () => {
 });
 
 describe('Analysis preview transitions', () => {
+    it('keeps the preview skeleton until the selected report arrives', async () => {
+        const { fixture, api, host } = setup();
+        const pending = new Subject<AnalysisReport>();
+        api.report.mockReturnValueOnce(pending);
+        fixture.detectChanges();
+        await vi.waitFor(() => {
+            expect(api.report).toHaveBeenCalledExactlyOnceWith(period.id);
+        });
+        fixture.detectChanges();
+        expect(host.querySelector('fd-page-skeleton fd-skeleton')).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector('fd-analysis-status')).toBeNull();
+        expect(host.querySelector('.insight__read')).toBeNull();
+
+        pending.next(report);
+        pending.complete();
+        await fixture.whenStable();
+        expect(host.querySelector('fd-page-skeleton')).toBeNull();
+        expect(host.querySelector('.insight__read button')).toBeInstanceOf(HTMLButtonElement);
+        expect(api.markViewed).not.toHaveBeenCalled();
+    });
+
     it('drops a pending response and clears the previous period immediately', async () => {
         const { fixture, api, host, week } = setup();
         const pending = new Subject<AnalysisReport>();
@@ -644,9 +665,12 @@ describe('Analysis preview transitions', () => {
         week.set(calendarDate('2026-03-09'));
         fixture.detectChanges();
         expect(host.querySelector('.insight__read')).toBeNull();
+        expect(host.querySelector('fd-page-skeleton')).toBeInstanceOf(HTMLElement);
         delayed.next(analysisHistoryFromSdk({ weeks: [] }));
         delayed.complete();
         await fixture.whenStable();
+        expect(host.querySelector('fd-page-skeleton')).toBeNull();
+        expect(host.querySelector('fd-analysis-status')).toBeInstanceOf(HTMLElement);
         expect(host.textContent).not.toContain('One focus');
     });
     it('opens a linked trial exactly once and keeps the viewed record readable', async () => {

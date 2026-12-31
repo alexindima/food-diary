@@ -205,6 +205,47 @@ for (const feature of [
     });
 }
 
+test('the weekly check-in keeps the page gap between cards and uses shared spacing inside the overview and AI preview', async () => {
+    const weekly = join(app, 'features/weekly-check-in');
+    const page = join(weekly, 'pages/weekly-check-in-page');
+    const analysis = join(weekly, 'components/weekly-analysis');
+    const layout = join(page, 'weekly-check-in-page');
+    const outer = 'gap: var(--fd-space-page-card-gap);';
+    const card = [
+        'padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);',
+        'gap: var(--fd-space-card-item-gap);',
+        'inset-inline-end: var(--fd-space-card-inline-gap);',
+    ];
+    const rejected = [
+        'padding: 0 12px;',
+        'padding-inline-start: clamp(var(--fd-space-card-item-gap), 2cqi, var(--fd-space-card-wide-gap));',
+        'margin-block-end: calc(-1 * var(--fd-space-xs));',
+        'row-gap: var(--fd-space-sm);',
+        'gap: var(--fd-space-weekly-analysis-gap);',
+        'inset-block-start: var(--fd-space-xxs);',
+        '--fd-button-padding-x: var(--fd-space-md);',
+    ];
+    for (const component of [
+        layout,
+        join(page, 'weekly-overview'),
+        join(page, 'weekly-days'),
+        join(page, 'weekly-goal-content'),
+        join(analysis, 'weekly-analysis'),
+        join(analysis, 'analysis-status'),
+        join(analysis, 'analysis-trial'),
+    ]) {
+        if (component === layout) {
+            await checkSpacingCases(`${component}.scss`, [...card, outer], rejected);
+        } else {
+            await checkSpacingCases(`${component}.scss`, card, [outer, ...rejected]);
+        }
+        for (const ext of ['scss', 'html', 'ts']) {
+            await checkTemplateSpacing(`${component}.${ext}`);
+        }
+    }
+    assert.match(await readFile(`${layout}.html`, 'utf8'), /\bfd-compact-cards\b/);
+});
+
 test('meal plan details keep page gaps on peer cards and reserve the menu button width only in the header', async () => {
     const detail = join(app, 'features/meal-plans/pages/detail');
     const sections = join(detail, 'meal-plan-detail-sections');

@@ -4,7 +4,6 @@ import { NEVER, of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { UserService } from '../../../shared/api/user.service';
-import { MeasurementSystemService } from '../../../shared/measurements/measurement-system.service';
 import type { CalendarDate } from '../../../shared/models/semantics/date-value';
 import { WeeklyCheckInService } from '../api/weekly-check-in.service';
 import { WeeklyGoalService } from '../api/weekly-goal.service';
@@ -22,7 +21,6 @@ function setup(instant: string, timeZoneId?: string): WeeklyCheckInFacade {
             { provide: UserService, useValue: { user: signal({ timeZoneId }) } },
             { provide: WeeklyCheckInService, useValue: { getData: vi.fn((_week: CalendarDate) => NEVER) } },
             { provide: WeeklyGoalService, useValue: { getGoal: vi.fn((_week: CalendarDate) => of(null)) } },
-            { provide: MeasurementSystemService, useValue: { system: signal<'metric' | 'imperial'>('metric') } },
         ],
     });
     return TestBed.inject(WeeklyCheckInFacade);
