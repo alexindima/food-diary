@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using System.Diagnostics;
 using FoodDiary.Development.Mcp.Infrastructure;
 using FoodDiary.Development.Mcp.Protocol;
+using Microsoft.Data.Sqlite;
 
 namespace FoodDiary.Development.Mcp.Wiki;
 
@@ -9,6 +10,7 @@ public sealed class SqliteWikiContextSearch : IWikiContextSearch, IWikiFlowScope
     private readonly SqliteContextSearchReader _reader;
     private readonly SqliteFlowScopeReader _flowReader;
     private readonly WikiRuntimeTelemetry _telemetry;
+    private readonly string _publicationConnection;
 
     public SqliteWikiContextSearch(WikiRuntimeTelemetry telemetry)
         : this(RepositoryRootResolver.Resolve(), telemetry) {
@@ -18,6 +20,29 @@ public sealed class SqliteWikiContextSearch : IWikiContextSearch, IWikiFlowScope
         _reader = new SqliteContextSearchReader(repositoryRoot);
         _flowReader = new SqliteFlowScopeReader(repositoryRoot);
         _telemetry = telemetry;
+        _publicationConnection = new SqliteConnectionStringBuilder {
+            DataSource = Path.Combine(repositoryRoot, ".artifacts", "llm-wiki", "code-graph", "code-graph.sqlite"),
+            Mode = SqliteOpenMode.ReadOnly,
+            Pooling = true,
+            DefaultTimeout = 2,
+        }.ToString();
+    }
+
+    // This key changes in the same transaction as the FTS tables. It is only
+    // a wake-up hint. SearchAsync still checks completeness and the Git hash
+    // in its own read transaction before returning any candidates.
+    internal async Task<string?> ReadPublicationAsync(CancellationToken cancellationToken) {
+        try {
+            await using var connection = new SqliteConnection(_publicationConnection);
+            await connection.OpenAsync(cancellationToken);
+            await using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = "SELECT value FROM metadata WHERE key = 'change_set_fingerprint'";
+            return await command.ExecuteScalarAsync(cancellationToken) as string;
+        } catch (SqliteException) {
+            // The writer may still be creating or replacing the database.
+            cancellationToken.ThrowIfCancellationRequested();
+            return null;
+        }
     }
 
     public async Task<DevelopmentFlowScope> ExpandFlowScopeAsync(

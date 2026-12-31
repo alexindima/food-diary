@@ -175,6 +175,64 @@ public sealed partial class WikiQueryServiceTests {
         await _snapshots.Received(2).RefreshAsync(relevantPaths: null, Arg.Any<CancellationToken>());
     }
 
+    [Fact]
+    public async Task NavigationAfterPublicationOvertake_ReusesTheMatchingGraphWithoutASecondBuild() {
+        var current = new ChangeSetSnapshot("new", "winner", [], DateTimeOffset.UtcNow);
+        _snapshots.RefreshAsync(relevantPaths: null, Arg.Any<CancellationToken>())
+            .Returns(current with { Fingerprint = "previous" }, current);
+        IWikiContextSearch search = Substitute.For<IWikiContextSearch>();
+        WikiContextSearchResult stale = CreateSqlContext(ready: false, fresh: false, unavailableReason: "snapshot-mismatch");
+        search.SearchAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),
+            Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>(), Arg.Any<string?>())
+            .Returns(stale, stale with { ChangeSetFingerprint = "winner" },
+                CreateSqlContext(ready: true, fresh: true) with { ChangeSetFingerprint = "winner", GitHead = "new" });
+        _executor.ExecuteAsync("graph-build", Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
+            .Returns(CreateResult("graph-build", []));
+        var service = new WikiQueryService(_executor, _snapshots, contextSearch: search);
+
+        DevelopmentContext result = await service.GetDevelopmentContextAsync("Inspect", "Candidate",
+            plannedPath: null, baseRevision: null, headRevision: null, navigationOnly: true, CancellationToken.None);
+
+        Assert.Equal("winner", result.SnapshotFingerprint);
+        Assert.Equal("winner", result.SqlContextSearch!.ChangeSetFingerprint);
+        Assert.Empty(result.ComponentErrors);
+        await _executor.Received(1).ExecuteAsync("graph-build", Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>());
+    }
+
+    [Theory]
+    [InlineData("latest", "latest", true)]
+    [InlineData("latest", "more-edits", false)]
+    [InlineData("stale", "latest", false)]
+    public async Task NavigationRetryUsesTheWritersNewSnapshotOnlyWhenTheFinalReadMatches(
+        string indexed, string final, bool expectedSuccess) {
+        var settled = new ChangeSetSnapshot("head", "settled", [], DateTimeOffset.UtcNow);
+        _snapshots.RefreshAsync(relevantPaths: null, Arg.Any<CancellationToken>())
+            .Returns(settled, settled, settled with { Fingerprint = "latest" }, settled with { Fingerprint = final });
+        IWikiContextSearch search = Substitute.For<IWikiContextSearch>();
+        search.SearchAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),
+            Arg.Any<IReadOnlyList<string>?>(), Arg.Any<CancellationToken>(), Arg.Any<string?>())
+            .Returns(CreateSqlContext(ready: true, fresh: true),
+                CreateSqlContext(ready: false, fresh: false, unavailableReason: "snapshot-mismatch"),
+                CreateSqlContext(ready: true, fresh: true) with {
+                    ChangeSetFingerprint = indexed, GitHead = "head",
+                    Candidates = [new WikiContextSearchCandidate(1, "Latest.cs", "code", "symbol", 80, 1, [])],
+                });
+        _executor.ExecuteAsync("graph-build", Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
+            .Returns(CreateResult("graph-build", []));
+        var service = new WikiQueryService(_executor, _snapshots, contextSearch: search);
+        Task<DevelopmentContext> request = service.GetDevelopmentContextAsync("Inspect", "Candidate",
+            plannedPath: null, baseRevision: null, headRevision: null, navigationOnly: true, CancellationToken.None);
+        if (expectedSuccess) {
+            DevelopmentContext result = await request;
+            Assert.Equal("latest", result.SnapshotFingerprint);
+            Assert.Equal(["Latest.cs"], result.ExpandedScopePaths);
+        } else {
+            DevelopmentMcpException error = await Assert.ThrowsAsync<DevelopmentMcpException>(() => request);
+            Assert.Equal(DevelopmentMcpErrorCodes.SnapshotChanged, error.ErrorCode);
+        }
+        await _executor.Received(1).ExecuteAsync("graph-build", Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>());
+    }
+
     private static IWikiContextSearch CreateNavigationReader() {
         IWikiContextSearch search = Substitute.For<IWikiContextSearch>();
         search.SearchAsync(Arg.Any<string>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<string?>(),

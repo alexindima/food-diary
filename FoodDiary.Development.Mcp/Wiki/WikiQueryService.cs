@@ -181,9 +181,10 @@ public sealed class WikiQueryService(
         // A different MCP process may already have published the new snapshot.
         // After a slow lookup or a failed writer, probe SQLite once without
         // starting another build. A stale publication had its own settling check.
-        bool failedWriter = first.ContextFallbackReason is "graph-refresh-" + DevelopmentMcpErrorCodes.WikiCommandFailed;
-        bool readOnlyRetry = failedWriter || elapsed >= TimeSpan.FromSeconds(30);
-        if (!failedWriter && first.SqlContextSearch is not { Ready: true, Fresh: true } &&
+        bool probeOnly = first.ContextFallbackReason is "graph-refresh-" + DevelopmentMcpErrorCodes.WikiCommandFailed
+            or "snapshot-mismatch";
+        bool readOnlyRetry = probeOnly || elapsed >= TimeSpan.FromSeconds(30);
+        if (!probeOnly && first.SqlContextSearch is not { Ready: true, Fresh: true } &&
             first.ContextFallbackReason is not ("graph-refresh-" + DevelopmentMcpErrorCodes.SnapshotChanged)) {
             throw SnapshotChanged(first.SnapshotFingerprint, observed.Fingerprint, relevantPaths: null);
         }
@@ -200,14 +201,15 @@ public sealed class WikiQueryService(
                 // Discard all evidence, including links, and repeat only navigation.
                 DevelopmentContext current = await CollectDevelopmentContextAsync(intent, query, plannedPath, baseRevision, headRevision,
                     navigationOnly: true, settled, allowGraphRefresh: !readOnlyRetry, retry.Token);
-                if (readOnlyRetry && (current.SqlContextSearch is not { Ready: true, Fresh: true } projection ||
-                    !string.Equals(projection.ChangeSetFingerprint, settled.Fingerprint, StringComparison.Ordinal))) {
+                // A writer can settle on a newer version during its own bounded retry.
+                // CollectDevelopmentContextAsync re-reads Git before selecting *any*
+                // evidence from that publication. Validate the actual result again.
+                bool advanced = !string.Equals(current.SnapshotFingerprint, settled.Fingerprint, StringComparison.Ordinal);
+                if ((readOnlyRetry || advanced) && (current.SqlContextSearch is not { Ready: true, Fresh: true } projection ||
+                    !string.Equals(projection.ChangeSetFingerprint, current.SnapshotFingerprint, StringComparison.Ordinal))) {
                     throw SnapshotChanged(first.SnapshotFingerprint, observed.Fingerprint, relevantPaths: null);
                 }
-                if (!string.Equals(current.SnapshotFingerprint, settled.Fingerprint, StringComparison.Ordinal)) {
-                    throw SnapshotChanged(settled.Fingerprint, current.SnapshotFingerprint, relevantPaths: null);
-                }
-                await EnsureSnapshotUnchangedAsync(settled.Fingerprint, relevantPaths: null, retry.Token);
+                await EnsureSnapshotUnchangedAsync(current.SnapshotFingerprint, relevantPaths: null, retry.Token);
                 retry.Token.ThrowIfCancellationRequested();
                 if (current.ContextFallbackReason is not ("snapshot-mismatch" or "graph-refresh-" + DevelopmentMcpErrorCodes.SnapshotChanged)) {
                     return current;
@@ -255,7 +257,31 @@ public sealed class WikiQueryService(
             async Task<string?> PublishAndReadAsync(CancellationToken writerToken) {
                 string? publication;
                 long queued = Stopwatch.GetTimestamp();
-                await _refreshGate.WaitAsync(writerToken);
+                // A different process can commit before our worker completes.
+                // A waiter needs neither its result nor its checkpoint. Back off
+                // between cheap metadata reads and avoid polling Git on a miss.
+                string? seen = sqlContext?.ChangeSetFingerprint;
+                var reader = contextSearch as SqliteWikiContextSearch;
+                int delay = reader is not null && sqlContext?.UnavailableReason is "snapshot-mismatch" or "database-missing"
+                    ? 250 : Timeout.Infinite;
+                int probes = 0;
+                while (!await _refreshGate.WaitAsync(delay, writerToken)) {
+                    delay = ++probes >= 32 ? Timeout.Infinite : Math.Min(delay * 2, 4000);
+                    string? indexed = await reader!.ReadPublicationAsync(writerToken);
+                    if (string.IsNullOrEmpty(indexed) || string.Equals(indexed, seen, StringComparison.Ordinal)) { continue; }
+                    seen = indexed;
+                    TimeSpan wait = Stopwatch.GetElapsedTime(queued);
+                    ChangeSetSnapshot candidate = await snapshots.RefreshAsync(relevantPaths: null, writerToken);
+                    if (!string.Equals(candidate.Fingerprint, indexed, StringComparison.Ordinal)) { continue; }
+                    WikiContextSearchResult? ready = await SearchSqlContextAsync(
+                        contextSearch, query, explicitPath, candidate.Fingerprint, writerToken);
+                    if (ready is not { Ready: true, Fresh: true } ||
+                        !string.Equals(ready.ChangeSetFingerprint, candidate.Fingerprint, StringComparison.Ordinal)) { continue; }
+                    _telemetry.RecordCommandStage("context-search", "graph-wait", wait);
+                    fullSnapshot = candidate;
+                    sqlContext = ready;
+                    return indexed;
+                }
                 try {
                     _telemetry.RecordCommandStage("context-search", "graph-wait", Stopwatch.GetElapsedTime(queued));
                     if (generation == Interlocked.Read(ref _refreshGeneration)) {
@@ -268,9 +294,9 @@ public sealed class WikiQueryService(
                 } finally {
                     _refreshGate.Release();
                 }
-                fullSnapshot = await snapshots.RefreshAsync(relevantPaths: null, cancellationToken);
+                fullSnapshot = await snapshots.RefreshAsync(relevantPaths: null, writerToken);
                 sqlContext = await SearchSqlContextAsync(
-                    contextSearch, query, explicitPath, fullSnapshot.Fingerprint, cancellationToken);
+                    contextSearch, query, explicitPath, fullSnapshot.Fingerprint, writerToken);
                 return publication;
             }
 

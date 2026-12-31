@@ -139,9 +139,12 @@ the checkout produces `invalid_repository_path`.
   If that snapshot changes during a lookup taking less than 30 seconds,
   navigation can retry once after Git reports a stable snapshot. Recovery
   shares a 45-second budget with the original lookup. After a longer lookup
-  or a failed graph command, navigation can spend up to three extra seconds
-  reading a graph already published for the new snapshot. This read-only
-  retry cannot start a build. Further changes return `snapshot_changed`.
+  or a failed graph command, or when a publication overtakes the Git scan,
+  navigation can spend up to three extra seconds reading a graph already
+  published for the new snapshot. This read-only retry cannot start a build.
+  If a retrying writer settles on a newer version, navigation uses only the
+  results read against that version. A conflict with the final independent
+  Git check still returns `snapshot_changed`.
   A stale graph can still trigger a refresh. A complete revision range takes
   precedence and always returns the normal plan.
   If the type and member are known, try `WikiQueryService.GetDevelopmentContextAsync`.
@@ -250,7 +253,10 @@ the checkout produces `invalid_repository_path`.
   Unscoped discovery and directory exploration use the fast graph plan. The tool
   accepts the projection only for the exact Git/worktree fingerprint. A caller
   waiting on a missing database or snapshot mismatch can reuse a complete projection published
-  by another session. The server releases its writer gate before rechecking
+  by another session. While queued it checks for a committed SQLite fingerprint
+  with increasing delays from 250 ms up to four seconds, at most 32 times.
+  A change lets the caller recheck Git and run its own query before the
+  original writer command exits. The server releases its writer gate before rechecking
   the snapshot or ranking each caller's results. Inspect the `context-search`
   stage `graph-wait` to separate time waiting for publication from SQL reads.
   The writer and queued readers compare the same published fingerprint
