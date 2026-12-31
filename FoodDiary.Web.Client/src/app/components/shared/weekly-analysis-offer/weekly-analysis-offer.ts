@@ -11,6 +11,7 @@ import { canInvite, WeeklyAnalysisInvitationService } from '../../../shared/priv
     selector: 'fd-weekly-analysis-offer',
     imports: [TranslatePipe, FdUiButtonComponent, FdUiCardComponent, FdUiIconComponent],
     templateUrl: './weekly-analysis-offer.html',
+    styleUrl: './weekly-analysis-offer.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { '[hidden]': '!visible()' },
 })

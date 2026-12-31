@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { DASHBOARD_LAYOUT_CONFIG } from '../../../config/runtime-ui.tokens';
 import { UserService } from '../../../shared/api/user.service';
 import type { DashboardLayoutSettings } from '../../../shared/models/user.data';
+import { BrowserWindowService } from '../../../shared/platform/browser-window.service';
 
 type NormalizedDashboardLayout = DashboardLayoutSettings & { web: string[]; mobile: string[] };
 
@@ -22,6 +23,7 @@ export class DashboardLayoutService {
     private readonly userService = inject(UserService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly config = inject(DASHBOARD_LAYOUT_CONFIG);
+    private readonly browserWindow = inject(BrowserWindowService);
 
     private readonly layoutInitialized = signal<boolean>(false);
     private readonly layoutSnapshot = signal<NormalizedDashboardLayout | null>(null);
@@ -60,8 +62,16 @@ export class DashboardLayoutService {
         return !this.areLayoutsEqual(previous, current);
     });
 
-    public updateViewportWidth(width: number): void {
-        this.viewportWidth.set(width);
+    public constructor() {
+        // Opening the sidebar can narrow the editor without changing the saved layout being edited.
+        const syncViewport = (): void => {
+            const width = this.browserWindow.getViewportWidth();
+            if (width > 0) {
+                this.viewportWidth.set(width);
+            }
+        };
+        syncViewport();
+        this.destroyRef.onDestroy(this.browserWindow.onResize(syncViewport));
     }
 
     // The profile can arrive before the dashboard. Keep the snapshot authoritative for the editor.

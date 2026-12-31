@@ -1,7 +1,7 @@
 @use 'design-tokens';
 @use 'variables' as variables;
 
-@mixin apply-dashboard-shell($color-text-secondary) {
+@mixin apply-dashboard-shell {
     &__date-button {
         margin-left: 0;
     }
@@ -42,11 +42,16 @@
 
     &__grid--compact-editor {
         grid-template-columns: minmax(0, 1fr);
-        gap: var(--fd-space-xs);
 
         .dashboard__column {
             grid-column: 1;
-            gap: var(--fd-space-xs);
+        }
+
+        @media #{variables.$media-phone-up} {
+            &,
+            .dashboard__column {
+                gap: var(--fd-space-card-item-gap);
+            }
         }
     }
 
@@ -71,10 +76,16 @@
 
     &__quick-add {
         --ai-input-composer-shadow: var(--fd-shadow-lg);
+    }
+
+    &__quick-add,
+    fd-weekly-analysis-offer:not([hidden]) {
         margin-bottom: var(--fd-space-dashboard-column-gap);
     }
 
     &__edit-hint {
+        --fd-space-inline-alert-content-gap: var(--fd-space-card-item-gap);
+
         // Keep the focus outline visible when entering the editor from the footer.
         scroll-margin-block-start: var(--fd-space-page-card-gap);
         grid-column: 1 / -1;

@@ -49,7 +49,7 @@ h2 {
 
 .promotion__actions {
     --fd-button-white-space: normal;
-    --fd-button-text-padding-x: var(--fd-space-xs);
+    --fd-button-text-padding-x: var(--fd-space-card-item-gap);
 }
 
 @media #{variables.$media-phablet} {

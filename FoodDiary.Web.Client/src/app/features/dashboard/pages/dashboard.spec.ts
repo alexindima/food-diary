@@ -37,6 +37,8 @@ const CALORIE_TARGET = 2100;
 const ONE_HOUR_MS = 3600000;
 const DESKTOP_DASHBOARD_WIDTH = 1024;
 const NARROW_DASHBOARD_WIDTH = 420;
+const COMPACT_DASHBOARD_LIMIT = 768;
+const TABLET_DASHBOARD_WIDTH_WITH_SIDEBAR = 699;
 const expectedInstant: unknown = expect.any(Date);
 
 // Keep the production page template and its bindings. Child components have their own
@@ -421,7 +423,7 @@ describe('Dashboard inline energy card', () => {
 });
 
 describe('Dashboard content bounds', () => {
-    it('uses the initial dashboard width when the browser cannot observe resizing', async () => {
+    it('uses the initial dashboard width for a compact web editor without a resize observer', async () => {
         const measurements = vi
             .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
             .mockReturnValue(new DOMRect(0, 0, NARROW_DASHBOARD_WIDTH));
@@ -431,13 +433,16 @@ describe('Dashboard content bounds', () => {
             vi.unstubAllGlobals();
         });
 
-        const { fixture, host, layout } = await setupAsync();
-        expect(host.querySelector('.dashboard')).not.toBeNull();
-        expect(layout.updateViewportWidth).toHaveBeenCalledExactlyOnceWith(NARROW_DASHBOARD_WIDTH);
+        const { fixture, host, layout, child } = await setupAsync();
+        layout.isEditingLayout.set(true);
+        fixture.detectChanges();
+        expect(host.querySelector('.dashboard__grid--compact-editor')).toBeInstanceOf(HTMLElement);
+        expect(child('fd-dashboard-edit-hint').properties['compact']).toBe(true);
+        expect(child('fd-dashboard-edit-hint').properties['mobileLayout']).toBe(false);
         fixture.destroy();
     });
 
-    it('updates its layout for usable measurements and disconnects the observer on departure', async () => {
+    it('changes only editor density when the available space shrinks and disconnects on departure', async () => {
         const measurements = vi
             .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
             .mockReturnValue(new DOMRect(0, 0, DESKTOP_DASHBOARD_WIDTH));
@@ -461,19 +466,33 @@ describe('Dashboard content bounds', () => {
             vi.unstubAllGlobals();
         });
 
-        const { fixture, host, layout } = await setupAsync();
+        const { fixture, host, layout, child } = await setupAsync();
         const resize = observers.at(0);
         const dashboard = host.querySelector('.dashboard');
         if (resize === undefined || dashboard === null) {
             throw new Error('Missing Dashboard resize observer');
         }
         expect(resize.observe).toHaveBeenCalledExactlyOnceWith(dashboard);
-        expect(layout.updateViewportWidth).toHaveBeenCalledExactlyOnceWith(DESKTOP_DASHBOARD_WIDTH);
-
+        layout.isEditingLayout.set(true);
+        fixture.detectChanges();
+        expect(child('fd-dashboard-edit-hint').properties['compact']).toBe(false);
+        resize.emit(measurement(dashboard, COMPACT_DASHBOARD_LIMIT));
+        fixture.detectChanges();
+        expect(child('fd-dashboard-edit-hint').properties['compact']).toBe(true);
+        expect(child('fd-dashboard-edit-hint').properties['mobileLayout']).toBe(false);
+        resize.emit(measurement(dashboard, TABLET_DASHBOARD_WIDTH_WITH_SIDEBAR));
+        fixture.detectChanges();
+        expect(host.querySelector('.dashboard__grid--compact-editor')).toBeInstanceOf(HTMLElement);
+        expect(child('fd-dashboard-edit-hint').properties['mobileLayout']).toBe(false);
+        resize.emit(measurement(dashboard, DESKTOP_DASHBOARD_WIDTH));
         resize.emit(measurement(dashboard, 0));
+        fixture.detectChanges();
+        expect(child('fd-dashboard-edit-hint').properties['compact']).toBe(false);
+        layout.layoutKey.set('mobile');
         resize.emit(measurement(dashboard, NARROW_DASHBOARD_WIDTH));
-
-        expect(layout.updateViewportWidth.mock.calls).toEqual([[DESKTOP_DASHBOARD_WIDTH], [NARROW_DASHBOARD_WIDTH]]);
+        fixture.detectChanges();
+        expect(child('fd-dashboard-edit-hint').properties['compact']).toBe(true);
+        expect(child('fd-dashboard-edit-hint').properties['mobileLayout']).toBe(true);
         fixture.destroy();
         expect(resize.disconnect).toHaveBeenCalledOnce();
     });
@@ -671,7 +690,6 @@ class DashboardTestState {
         saveAsync: vi.fn(),
         discard: vi.fn(),
         openSettings: vi.fn(),
-        updateViewportWidth: vi.fn(),
     };
     public readonly viewport = { isMobile: signal(false) };
     public readonly navigation = {

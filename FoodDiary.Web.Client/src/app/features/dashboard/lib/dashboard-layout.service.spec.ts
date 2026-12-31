@@ -3,31 +3,34 @@ import { type Observable, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, type Mock, vi } from 'vitest';
 
 import { requiredItem } from '../../../../testing/required-item';
-import { DASHBOARD_LAYOUT_CONFIG } from '../../../config/runtime-ui.tokens';
 import { UserService } from '../../../shared/api/user.service';
 import type { DashboardLayoutSettings } from '../../../shared/models/user.data';
+import { BrowserWindowService } from '../../../shared/platform/browser-window.service';
 import { DashboardLayoutService } from './dashboard-layout.service';
 
 const MOBILE_WIDTH = 500;
 const DESKTOP_WIDTH = 1200;
+const TABLET_WIDTH = 820;
+const WEB_BREAKPOINT = 768;
+const LAST_PHONE_WIDTH = WEB_BREAKPOINT - 1;
+const WIDE_TABLET_WIDTH = 894;
 
 describe('Dashboard Dynamics layout', () => {
     it('previews the profile layout at each width without locking the layout before the dashboard arrives', () => {
-        const { service } = setupService();
+        const { service, resize } = setupService();
         const profile = { web: ['summary', 'weight'], mobile: ['hydration', 'nutrition-hidden'] };
-        service.updateViewportWidth(DESKTOP_WIDTH);
         expect(service.loadingBlocks(profile)).toEqual(['summary', 'weight', 'nutrition']);
-        service.updateViewportWidth(MOBILE_WIDTH);
+        resize(MOBILE_WIDTH);
         expect(service.loadingBlocks(profile)).toEqual(['summary', 'hydration']);
         service.initializeLayout({ mobile: ['summary', 'waist'] });
         expect(service.loadingBlocks(profile)).toEqual(['summary', 'waist', 'nutrition']);
     });
 
     it('keeps Dynamics visible for existing customized layouts and preserves its opt-out when enabling another card', () => {
-        const { service } = setupService();
+        const { service, resize } = setupService();
         service.initializeLayout({ web: ['summary'], mobile: ['nutrition-hidden'] });
         expect(service.isBlockVisible('nutrition')).toBe(true);
-        service.updateViewportWidth(MOBILE_WIDTH);
+        resize(MOBILE_WIDTH);
         expect(service.isBlockVisible('nutrition')).toBe(false);
         expect(service.visibleBlocks()).toEqual(['summary']);
         service.openSettings();
@@ -39,9 +42,8 @@ describe('Dashboard Dynamics layout', () => {
     });
 
     it.each([DESKTOP_WIDTH, MOBILE_WIDTH])('saves and restores Dynamics visibility at width %s', async width => {
-        const { service, userService } = setupService();
+        const { service, userService } = setupService(width);
         service.initializeLayout(null);
-        service.updateViewportWidth(width);
         expect(service.isBlockVisible('nutrition')).toBe(true);
         service.openSettings();
         service.toggleBlock('nutrition');
@@ -62,19 +64,71 @@ describe('Dashboard Dynamics layout', () => {
     });
 });
 
+describe('Dashboard selection by viewport', () => {
+    it.each([
+        [LAST_PHONE_WIDTH, 'mobile'],
+        [WEB_BREAKPOINT, 'web'],
+        [WEB_BREAKPOINT + 1, 'web'],
+        [TABLET_WIDTH, 'web'],
+        [WIDE_TABLET_WIDTH - 1, 'web'],
+        [WIDE_TABLET_WIDTH, 'web'],
+    ] as const)('uses the %i px viewport for loading, editing and saving the %s selection', async (width, key) => {
+        const { service, userService } = setupService(width);
+        const layout = { web: ['summary', 'weight'], mobile: ['summary', 'waist'] };
+        expect(service.layoutKey()).toBe(key);
+        expect(service.loadingBlocks(layout)).toEqual([...layout[key], 'nutrition']);
+        service.initializeLayout(layout);
+        expect(service.visibleBlocks()).toEqual(layout[key]);
+        service.openSettings();
+        service.toggleBlock('hydration');
+        expect(await service.saveAsync()).toBe(true);
+        const expected = ['summary', 'hydration', ...layout[key].slice(1)];
+        expect(userService.updateDashboardLayout).toHaveBeenCalledExactlyOnceWith({ ...layout, [key]: expected });
+        expect(service.visibleBlocks()).toEqual(expected);
+    });
+
+    it('preserves edits to both layouts when crossing the breakpoint before saving', async () => {
+        const { service, userService, resize } = setupService(LAST_PHONE_WIDTH);
+        service.initializeLayout({ web: ['summary', 'weight'], mobile: ['summary', 'waist'] });
+        service.openSettings();
+        service.toggleBlock('waist');
+        resize(WEB_BREAKPOINT);
+        expect(service.visibleBlocks()).toEqual(['summary', 'weight']);
+        service.toggleBlock('hydration');
+        resize(TABLET_WIDTH);
+        expect(service.visibleBlocks()).toEqual(['summary', 'hydration', 'weight']);
+        resize(LAST_PHONE_WIDTH);
+        expect(service.visibleBlocks()).toEqual(['summary']);
+        expect(await service.saveAsync()).toBe(true);
+        expect(userService.updateDashboardLayout).toHaveBeenCalledExactlyOnceWith({
+            web: ['summary', 'hydration', 'weight'],
+            mobile: ['summary'],
+        });
+    });
+
+    it('uses the configured fallback without a viewport and stops observing when destroyed', () => {
+        const { service, resize } = setupService(0);
+        expect(service.layoutKey()).toBe('web');
+        resize(LAST_PHONE_WIDTH);
+        expect(service.layoutKey()).toBe('mobile');
+        TestBed.resetTestingModule();
+        resize(TABLET_WIDTH);
+        expect(service.layoutKey()).toBe('mobile');
+    });
+});
+
 describe('DashboardLayoutService', () => {
     it('normalizes incoming layout and keeps summary visible first', () => {
-        const { service } = setupService();
+        const { service, resize } = setupService();
 
         service.initializeLayout({
             web: ['hydration', 'unknown', 'hydration'],
             mobile: [],
         });
 
-        service.updateViewportWidth(DESKTOP_WIDTH);
         expect(service.visibleBlocks()).toEqual(['summary', 'hydration']);
 
-        service.updateViewportWidth(MOBILE_WIDTH);
+        resize(MOBILE_WIDTH);
         expect(service.visibleBlocks()[0]).toBe('summary');
         expect(service.visibleBlocks()).toContain('meals');
     });
@@ -83,7 +137,6 @@ describe('DashboardLayoutService', () => {
         const { service, userService } = setupService();
 
         service.initializeLayout({ web: ['summary', 'hydration'], mobile: ['summary'] });
-        service.updateViewportWidth(DESKTOP_WIDTH);
         service.openSettings();
         service.toggleBlock('hydration');
 
@@ -112,7 +165,6 @@ describe('DashboardLayoutService', () => {
         const { service, userService } = setupService();
 
         service.initializeLayout({ web: ['summary', 'hydration'], mobile: ['summary'] });
-        service.updateViewportWidth(DESKTOP_WIDTH);
         service.openSettings();
         service.toggleBlock('hydration');
         service.discard();
@@ -125,10 +177,9 @@ describe('DashboardLayoutService', () => {
 
 describe('Dashboard layout for partial profiles', () => {
     it('uses desktop defaults and keeps the stored mobile layout when the user saves a desktop change', async () => {
-        const { service, userService } = setupService();
+        const { service, userService, resize } = setupService();
         const mobile = ['summary', 'fasting'];
         service.initializeLayout({ mobile, setupHintDismissed: true });
-        service.updateViewportWidth(DESKTOP_WIDTH);
         expect(service.isBlockVisible('hydration')).toBe(true);
         expect(service.layoutSettings().setupHintDismissed).toBe(true);
 
@@ -141,7 +192,7 @@ describe('Dashboard layout for partial profiles', () => {
         expect(saved.web).toEqual(['summary', 'meals', 'fasting', 'cycle', 'weight', 'waist', 'tdee', 'advice']);
         expect(saved.mobile).toEqual(mobile);
         expect(service.isBlockVisible('hydration')).toBe(false);
-        service.updateViewportWidth(MOBILE_WIDTH);
+        resize(MOBILE_WIDTH);
         expect(service.visibleBlocks()).toEqual(mobile);
     });
 });
@@ -160,16 +211,16 @@ describe('Dashboard layout invariants', () => {
     });
 
     it('keeps desktop and mobile visibility independent and restores both on discard', () => {
-        const { service } = setupService();
+        const { service, resize } = setupService();
         service.initializeLayout({ web: ['summary', 'hydration'], mobile: ['summary', 'meals'] });
         service.openSettings();
         service.toggleBlock('hydration');
-        service.updateViewportWidth(MOBILE_WIDTH);
+        resize(MOBILE_WIDTH);
         expect(service.visibleBlocks()).toEqual(['summary', 'meals']);
         service.toggleBlock('meals');
         service.discard();
         expect(service.visibleBlocks()).toEqual(['summary', 'meals']);
-        service.updateViewportWidth(DESKTOP_WIDTH);
+        resize(DESKTOP_WIDTH);
         expect(service.visibleBlocks()).toEqual(['summary', 'hydration']);
     });
 
@@ -294,8 +345,9 @@ describe('Dashboard layout save recovery', () => {
     });
 });
 
-function setupService(): {
+function setupService(width = DESKTOP_WIDTH): {
     service: DashboardLayoutService;
+    resize: (width: number) => void;
     userService: {
         updateDashboardLayout: Mock<(layout: DashboardLayoutSettings) => Observable<{ dashboardLayout?: DashboardLayoutSettings } | null>>;
     };
@@ -303,21 +355,33 @@ function setupService(): {
     const userService = {
         updateDashboardLayout: vi.fn((layout: DashboardLayoutSettings) => of({ dashboardLayout: layout })),
     };
+    let viewportWidth = width;
+    let listener: (() => void) | undefined;
+    const browserWindow = {
+        getViewportWidth: (): number => viewportWidth,
+        onResize: (update: () => void): (() => void) => {
+            listener = update;
+            return (): void => {
+                listener = undefined;
+            };
+        },
+    };
 
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
         providers: [
             DashboardLayoutService,
             { provide: UserService, useValue: userService },
-            {
-                provide: DASHBOARD_LAYOUT_CONFIG,
-                useValue: { defaultViewportWidth: DESKTOP_WIDTH, mobileBreakpointPx: 768 },
-            },
+            { provide: BrowserWindowService, useValue: browserWindow },
         ],
     });
 
     return {
         service: TestBed.inject(DashboardLayoutService),
+        resize: (nextWidth): void => {
+            viewportWidth = nextWidth;
+            listener?.();
+        },
         userService,
     };
 }

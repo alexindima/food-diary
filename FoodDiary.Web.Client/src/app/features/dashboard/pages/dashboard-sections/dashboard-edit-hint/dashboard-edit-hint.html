@@ -1,8 +1,10 @@
 @let label = isSaving() ? ('DASHBOARD.SETTINGS.SAVING' | translate) : actionLabel();
 @if (compact()) {
-    <div class="fd-stack fd-gap-xs">
+    <div class="fd-stack fd-gap-card-item">
         <strong class="fd-ui-card-title">{{ 'DASHBOARD.SETTINGS.TITLE' | translate }}</strong>
-        <span class="fd-ui-caption fd-ui-text-muted">{{ 'DASHBOARD.SETTINGS.MOBILE_HINT' | translate }}</span>
+        <span class="fd-ui-caption fd-ui-text-muted">
+            {{ (mobileLayout() ? 'DASHBOARD.SETTINGS.MOBILE_HINT' : 'DASHBOARD.SETTINGS.COMPACT_HINT') | translate }}
+        </span>
         <fd-ui-button type="button" icon="check" [fullWidth]="true" [loading]="isSaving()" (click)="save.emit()">
             {{ label }}
         </fd-ui-button>

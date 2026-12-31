@@ -2083,7 +2083,7 @@ function setupFacade(user: () => { timeZoneId: string } | null = () => null): {
         deleteEntry: ReturnType<typeof vi.fn>;
         getEntriesUtc: ReturnType<typeof vi.fn>;
     };
-    layout: { initializeLayout: ReturnType<typeof vi.fn>; updateViewportWidth: ReturnType<typeof vi.fn> };
+    layout: { initializeLayout: ReturnType<typeof vi.fn> };
     snapshot: DashboardSnapshot;
     translateService: {
         getCurrentLang: ReturnType<typeof vi.fn>;
@@ -2102,7 +2102,7 @@ function setupFacade(user: () => { timeZoneId: string } | null = () => null): {
         deleteEntry: vi.fn(() => of(void 0)),
         getEntriesUtc: vi.fn(() => of([])),
     };
-    const layout = { initializeLayout: vi.fn(), updateViewportWidth: vi.fn() };
+    const layout = { initializeLayout: vi.fn() };
     const translateService = {
         getCurrentLang: vi.fn(() => 'en'),
         getFallbackLang: vi.fn(() => 'en'),

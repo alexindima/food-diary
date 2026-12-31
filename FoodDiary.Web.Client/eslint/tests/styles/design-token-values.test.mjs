@@ -147,22 +147,26 @@ for (const { directory, recursive, checkOffsets } of [
     { directory: 'components/shared/header-actions-overflow', recursive: true, checkOffsets: true },
     { directory: 'components/shared/image-gallery-editor', recursive: true, checkOffsets: true },
     { directory: 'components/shared/image-upload-field', recursive: true, checkOffsets: true },
+    { directory: 'components/shared/meal-card/meal-thumbnail', recursive: true, checkOffsets: true },
     { directory: 'components/shared/measurement-history', recursive: true },
     { directory: 'components/shared/measurement-history-calendar', recursive: true },
     { directory: 'components/shared/measurement-history-chart', recursive: true },
     { directory: 'components/shared/measurement-history-overview', recursive: true },
     { directory: 'components/shared/nutrition-weekly-trend-card', recursive: true },
     { directory: 'components/shared/page-header', recursive: true, checkOffsets: true },
+    { directory: 'components/shared/weekly-analysis-offer', recursive: true, checkOffsets: true },
     { directory: 'features/auth', recursive: true, checkOffsets: true },
     { directory: 'features/cycle-tracking', recursive: true },
     { directory: 'features/dashboard/components/cycle-summary-card', recursive: true },
     { directory: 'features/dashboard/components/daily-advice-card', recursive: true },
     { directory: 'features/dashboard/components/dashboard-fasting-card', recursive: true },
+    { directory: 'features/dashboard/components/dashboard-passkey-promotion', recursive: true, checkOffsets: true },
     { directory: 'features/dashboard/components/hydration-card', recursive: true },
     { directory: 'features/dashboard/components/meal-timeline', recursive: true },
     { directory: 'features/dashboard/components/tdee-insight-card', recursive: true },
     { directory: 'features/dashboard/components/weight-trend-card', recursive: true },
     { directory: 'features/dashboard/dialogs/dashboard-setup-dialog', recursive: true, checkOffsets: true },
+    { directory: 'features/dashboard/pages', recursive: false, checkOffsets: true },
     { directory: 'features/dietologist', recursive: true, checkOffsets: true },
     { directory: 'features/fasting', recursive: true },
     { directory: 'features/gamification', recursive: true },
@@ -214,7 +218,9 @@ for (const { directory, recursive, checkOffsets } of [
     { directory: 'shell/sidebar', recursive: true, checkOffsets: true },
     { directory: '../../projects/fd-ui-kit/src/lib/sidebar', recursive: true, checkOffsets: true },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-advice-block', recursive: false },
+    { directory: 'features/dashboard/pages/dashboard-sections/dashboard-block', recursive: false, checkOffsets: true },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-cycle-block', recursive: false },
+    { directory: 'features/dashboard/pages/dashboard-sections/dashboard-edit-hint', recursive: false, checkOffsets: true },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-meals-block', recursive: false },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-nutrition-block', recursive: false },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-summary-block', recursive: false },
@@ -264,6 +270,7 @@ for (const { directory, recursive, checkOffsets } of [
 for (const feature of [
     'auth',
     'cycle-tracking',
+    'dashboard',
     'dietologist',
     'fasting',
     'meal-plans/dialogs',
@@ -1175,6 +1182,48 @@ test('the dashboard setup card checks every positioned inset', async () => {
 });
 
 test('the dashboard setup template avoids primitive spacing utilities', () => checkTemplateSpacing(`${setupCard}.html`));
+
+test('dashboard spacing keeps the grid, editor switch and meal photo count independent', async () => {
+    const page = join(app, 'features/dashboard/pages');
+    const block = join(page, 'dashboard-sections/dashboard-block');
+    const grid = 'gap: var(--fd-space-dashboard-grid-gap);';
+    const column = 'gap: var(--fd-space-dashboard-column-gap);';
+    const aside = 'gap: var(--fd-space-dashboard-aside-gap);';
+    const thumb = 'padding-inline: var(--switch-inset);';
+    const offset = 'inset-block-start: var(--fd-space-card-inline-gap);';
+    const rejected = ['inset-inline-start: var(--fd-space-xxs);', 'inset-block-start: 4px;', 'padding: 0 var(--fd-space-sm);'];
+    await checkSpacingCases(
+        join(page, '_dashboard-shell.scss'),
+        [grid, column, '--fd-space-card-padding-x: var(--fd-space-dashboard-card-inset);'],
+        [aside, thumb, ...rejected],
+    );
+    await checkSpacingCases(join(page, 'dashboard.scss'), [column, aside, offset], [grid, thumb, ...rejected]);
+    const editor = join(block, 'dashboard-block.scss');
+    await checkSpacingCases(editor, [thumb], [grid, column, aside, ...rejected]);
+    assert.match(await readFile(editor, 'utf8'), /outline-offset:\s*var\(--fd-(?:space-card-[\w-]+|outline-offset)\)/);
+    await checkSpacingCases(join(block, 'dashboard-block-skeleton.scss'), [], [thumb, grid, column, ...rejected]);
+    const photo = join(app, 'components/shared/meal-card/meal-thumbnail/meal-thumbnail');
+    await checkSpacingCases(`${photo}.scss`, [offset], [grid, column, thumb, ...rejected]);
+    await checkTemplateSpacing(`${photo}.ts`);
+});
+
+test('dashboard offers keep layout spacing out of shared content and reserve dialog tokens for consent', async () => {
+    const weekly = join(app, 'components/shared/weekly-analysis-offer/weekly-analysis-offer');
+    const passkey = join(app, 'features/dashboard/components/dashboard-passkey-promotion/dashboard-passkey-promotion');
+    const column = 'margin-bottom: var(--fd-space-dashboard-column-gap);';
+    const footer = 'gap: var(--fd-space-dialog-footer-gap);';
+    const action = '--fd-button-text-padding-x: var(--fd-space-card-item-gap);';
+    const rejected = ['--fd-button-text-padding-x: var(--fd-space-xs);', 'gap: var(--fd-space-page-card-gap);', 'margin: 1em 0;'];
+    await checkSpacingCases(`${passkey}.scss`, [column, action], [footer, ...rejected]);
+    await checkSpacingCases(`${weekly}.scss`, [action], [column, footer, ...rejected]);
+    await checkSpacingCases(`${weekly}-dialog.scss`, [footer], [column, ...rejected]);
+    for (const offer of [weekly, passkey]) {
+        assert.doesNotMatch(await checkTemplateSpacing(`${offer}.html`), /\bfd-gap-(?!card-)/);
+    }
+    assert.doesNotMatch(await checkTemplateSpacing(`${weekly}-dialog.html`), /\bfd-gap-(?!card-|dialog-)/);
+    await checkTemplateSpacing(`${weekly}.ts`);
+    await checkTemplateSpacing(`${weekly}-dialog.ts`);
+});
 
 test('only the dashboard setup dialog shell can opt into compact dialog padding', async () => {
     const setup = join(app, 'features/dashboard/dialogs/dashboard-setup-dialog');

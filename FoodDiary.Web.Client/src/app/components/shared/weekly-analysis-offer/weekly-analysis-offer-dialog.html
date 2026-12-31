@@ -1,6 +1,6 @@
 @let step = vm.step();
 <fd-ui-dialog [title]="vm.title() | translate">
-    <div class="fd-stack fd-gap-md" aria-live="polite">
+    <div class="fd-stack fd-gap-card-section" aria-live="polite">
         @if (vm.saved()) {
             <p class="fd-ui-body">{{ `WEEKLY_OFFER.OUTCOME.${vm.outcome()}` | translate }}</p>
             <p class="fd-ui-body" [hidden]="step !== 'push'">{{ 'WEEKLY_OFFER.PUSH' | translate }}</p>
@@ -24,7 +24,7 @@
             />
             <details class="fd-ui-body-sm">
                 <summary>{{ 'PRIVACY_CHOICES.DETAILS' | translate }}</summary>
-                <div class="fd-stack fd-gap-sm">
+                <div class="fd-stack fd-gap-card-item">
                     <div [hidden]="!vm.needsAi()" [innerHTML]="'AI_CONSENT.TEXT' | translate"></div>
                     <p>{{ 'WEEKLY_ANALYSIS_CONSENT.TEXT' | translate }}</p>
                     <p>{{ 'WEEKLY_OFFER.REQUIREMENTS' | translate }}</p>
@@ -34,7 +34,7 @@
         <p class="fd-ui-body-sm fd-ui-text-muted">{{ 'WEEKLY_OFFER.MANAGE' | translate }}</p>
         <p role="alert" [hidden]="!vm.failed()">{{ vm.failureMessage() | translate }}</p>
     </div>
-    <div fdUiDialogFooter class="fd-row fd-wrap fd-gap-sm fd-justify-end">
+    <div fdUiDialogFooter class="fd-row fd-wrap fd-gap-dialog-footer fd-justify-end">
         <fd-ui-button
             variant="secondary"
             fill="ghost"

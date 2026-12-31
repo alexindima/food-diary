@@ -11,11 +11,11 @@
 
 .meal-thumbnail__count {
     position: absolute;
-    inset-block-start: var(--fd-space-xxs);
-    inset-inline-start: var(--fd-space-xxs);
+    inset-block-start: var(--fd-space-card-inline-gap);
+    inset-inline-start: var(--fd-space-card-inline-gap);
     min-width: var(--fd-size-pill-height-tiny);
     height: var(--fd-size-pill-height-tiny);
-    padding-inline: var(--fd-space-xxs);
+    padding-inline: var(--fd-space-card-inline-gap);
     border-radius: var(--fd-radius-pill);
     background: var(--fd-bg-scrim);
     color: var(--fd-color-white);

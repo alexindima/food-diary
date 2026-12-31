@@ -8,6 +8,7 @@ import { WeeklyAnalysisOfferFacade } from './weekly-analysis-offer.facade';
     selector: 'fd-weekly-analysis-offer-dialog',
     imports: [TranslatePipe, FdUiButtonComponent, FdUiCheckboxComponent, FdUiDialogComponent, FdUiDialogFooterDirective],
     templateUrl: './weekly-analysis-offer-dialog.html',
+    styleUrl: './weekly-analysis-offer-dialog.scss',
     providers: [WeeklyAnalysisOfferFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })

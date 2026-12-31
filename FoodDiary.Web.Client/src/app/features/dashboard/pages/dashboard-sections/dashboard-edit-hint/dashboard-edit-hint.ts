@@ -13,6 +13,7 @@ import { NoticeBannerComponent } from '../../../../../components/shared/notice-b
 export class DashboardEditHintComponent {
     public readonly actionLabel = input.required<string>();
     public readonly compact = input.required<boolean>();
+    public readonly mobileLayout = input.required<boolean>();
     public readonly isSaving = input(false);
     public readonly saveFailed = input(false);
     public readonly save = output();

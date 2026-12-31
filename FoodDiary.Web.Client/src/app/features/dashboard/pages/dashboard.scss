@@ -11,15 +11,13 @@
     background: var(--fd-bg-page);
 }
 
-$color-text-secondary: var(--fd-color-text-muted);
-
 .dashboard {
     --fd-layout-page-section-spacing: var(--fd-space-page-card-gap);
     flex: 1 1 auto;
     margin: 0 auto;
     position: relative;
     min-height: 100%;
-    @include dashboard-shell.apply-dashboard-shell($color-text-secondary);
+    @include dashboard-shell.apply-dashboard-shell;
 
     &__column {
         align-content: start;
@@ -39,7 +37,7 @@ $color-text-secondary: var(--fd-color-text-muted);
         display: flex;
         justify-content: center;
         align-items: flex-start;
-        padding-top: var(--fd-space-xl);
+        padding-block-start: var(--fd-space-card-axis-clearance);
         border-radius: var(--fd-radius-card);
         background: color-mix(in srgb, var(--fd-bg-page) 12%, transparent);
         pointer-events: none;
@@ -47,7 +45,7 @@ $color-text-secondary: var(--fd-color-text-muted);
 
     &__refresh-overlay fd-ui-loader {
         position: sticky;
-        top: var(--fd-space-xl);
+        inset-block-start: var(--fd-space-card-axis-clearance);
     }
 
     &__column > :empty {
@@ -129,14 +127,6 @@ $color-text-secondary: var(--fd-color-text-muted);
         min-width: 0;
         --fd-card-hover-transform: var(--fd-transform-card-hover);
         --fd-card-hover-shadow: var(--fd-shadow-lg);
-    }
-
-    &__empty {
-        border: var(--fd-border-dashed);
-        border-radius: var(--fd-radius-panel);
-        padding: var(--fd-space-lg);
-        text-align: center;
-        color: $color-text-secondary;
     }
 
     @media #{variables.$media-desktop} {

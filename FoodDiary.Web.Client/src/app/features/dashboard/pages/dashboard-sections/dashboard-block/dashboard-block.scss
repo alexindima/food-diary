@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: block;
     min-width: 0;
@@ -22,7 +24,7 @@
 
     &:focus-visible {
         outline: var(--fd-outline-focus);
-        outline-offset: var(--fd-space-xxs);
+        outline-offset: var(--fd-space-card-inline-gap);
     }
 }
 
@@ -33,7 +35,7 @@
     border-radius: inherit;
     display: grid;
     place-items: center;
-    padding: var(--fd-space-sm);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     background: color-mix(in srgb, var(--fd-bg-surface-raised) 55%, transparent);
     border: var(--fd-border-default);
     pointer-events: none;
@@ -45,7 +47,9 @@
     border: var(--fd-border-strong);
     border-radius: var(--fd-radius-card);
     box-shadow: var(--fd-shadow-md);
-    padding: var(--fd-space-sm) var(--fd-space-md);
+    box-sizing: border-box;
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+    min-block-size: var(--fd-size-control-touch);
     max-inline-size: 100%;
     min-inline-size: min(100%, 17rem);
 
@@ -75,12 +79,13 @@
     }
 
     &__track {
+        --switch-inset: calc((var(--fd-size-switch-track-height) - var(--fd-size-switch-thumb)) / 2);
         display: flex;
         align-items: center;
         flex: none;
         inline-size: var(--fd-size-switch-track-width);
         block-size: var(--fd-size-switch-track-height);
-        padding-inline: calc((var(--fd-size-switch-track-height) - var(--fd-size-switch-thumb)) / 2);
+        padding-inline: var(--switch-inset);
         background: var(--fd-bg-brand);
         border-radius: var(--fd-radius-switch);
 
@@ -112,7 +117,7 @@
 }
 
 :host(.dashboard__block--meals:where([aria-pressed])) .preview {
-    padding: var(--fd-space-sm);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
 }
 
 :host(.is-compact) {
@@ -127,7 +132,10 @@
     .choice {
         inline-size: 100%;
         box-shadow: var(--fd-shadow-sm);
-        padding: var(--fd-space-sm);
+
+        @media #{variables.$media-phone-up} {
+            padding-block: var(--fd-space-card-item-gap);
+        }
     }
 }
 

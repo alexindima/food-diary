@@ -28,6 +28,7 @@ import { PageBodyComponent } from '../../../components/shared/page-body/page-bod
 import { PageHeaderComponent } from '../../../components/shared/page-header/page-header';
 import { PageSkeletonComponent } from '../../../components/shared/page-skeleton/page-skeleton';
 import { WeeklyAnalysisOfferComponent } from '../../../components/shared/weekly-analysis-offer/weekly-analysis-offer';
+import { DASHBOARD_LAYOUT_CONFIG } from '../../../config/runtime-ui.tokens';
 import { NavigationService } from '../../../services/navigation.service';
 import { type UnsavedChangesHandler, UnsavedChangesService } from '../../../services/unsaved-changes.service';
 import { PasskeyOfferService } from '../../../shared/auth/passkey-offer.service';
@@ -139,6 +140,7 @@ export class DashboardComponent {
     private readonly passkeyCandidate = inject(PasskeyOfferService).candidate;
     protected readonly facade = inject(DashboardFacade);
     protected readonly layout = inject(DashboardLayoutService);
+    private readonly layoutConfig = inject(DASHBOARD_LAYOUT_CONFIG);
     protected readonly setup = inject(DashboardSetupFacade);
     protected readonly motionActive = signal(false);
 
@@ -275,7 +277,7 @@ export class DashboardComponent {
                 block => isDashboardAsideBlock(block) && (block !== 'cycle' || !this.cycleHidden()),
             ),
     );
-    protected readonly compactEditor = computed(() => this.layout.layoutKey() === 'mobile');
+    protected readonly compactEditor = signal(false);
     protected readonly editSaveActionLabel = computed(() => {
         this.languageChange();
         return this.translateService.instant(this.layout.hasLayoutChanges() ? 'DASHBOARD.SETTINGS.SAVE' : 'DASHBOARD.SETTINGS.DONE');
@@ -567,7 +569,7 @@ export class DashboardComponent {
 
         const updateWidth = (width: number): void => {
             if (width > 0) {
-                this.layout.updateViewportWidth(width);
+                this.compactEditor.set(width <= this.layoutConfig.mobileBreakpointPx);
             }
         };
 

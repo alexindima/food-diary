@@ -2812,6 +2812,7 @@
             "TITLE": "Edit home screen",
             "HINT": "Click a card to hide or show it on your computer.",
             "MOBILE_HINT": "Choose which cards appear on your phone.",
+            "COMPACT_HINT": "Choose cards for the compact view.",
             "SAVE": "Save changes",
             "DONE": "Done",
             "SAVING": "Saving changes…",

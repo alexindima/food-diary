@@ -236,18 +236,52 @@ export default {
             ),
         },
         {
+            files: ['src/app/features/dashboard/pages/dashboard.scss'],
+            rules: cardSpacing(['--fd-space-dashboard-column-gap', '--fd-space-dashboard-aside-gap', '--fd-space-page-card-gap'], true),
+        },
+        {
+            files: ['src/app/features/dashboard/pages/_dashboard-shell.scss'],
+            rules: cardSpacing(
+                [
+                    '--fd-space-dashboard-grid-gap',
+                    '--fd-space-dashboard-column-gap',
+                    '--fd-space-dashboard-card-inset',
+                    '--fd-space-phone-card-inset',
+                    '--fd-space-page-card-gap',
+                ],
+                true,
+            ),
+        },
+        {
+            files: ['src/app/features/dashboard/components/dashboard-passkey-promotion/*.scss'],
+            rules: cardSpacing(['--fd-space-dashboard-column-gap'], true),
+        },
+        {
             files: [
                 'src/app/components/shared/dashboard-widget-frame/**/*.scss',
                 'src/app/components/shared/dashboard-widget-header/**/*.scss',
+                'src/app/components/shared/meal-card/meal-thumbnail/*.scss',
+                'src/app/components/shared/weekly-analysis-offer/*.scss',
                 'src/app/features/dashboard/components/cycle-summary-card/**/*.scss',
                 'src/app/features/dashboard/components/daily-advice-card/**/*.scss',
                 'src/app/features/dashboard/components/tdee-insight-card/**/*.scss',
                 'src/app/features/dashboard/components/weight-trend-card/**/*.scss',
                 'src/app/features/dashboard/pages/dashboard-sections/dashboard-advice-block/*.scss',
+                'src/app/features/dashboard/pages/dashboard-sections/dashboard-block/*.scss',
+                'src/app/features/dashboard/pages/dashboard-sections/dashboard-edit-hint/*.scss',
                 'src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/*.scss',
                 'src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/*.scss',
             ],
             rules: cardSpacing([], true),
+        },
+        {
+            files: ['src/app/components/shared/weekly-analysis-offer/weekly-analysis-offer-dialog.scss'],
+            rules: cardSpacing([], true, ['--fd-space-dialog-']),
+        },
+        {
+            // Only the editor switch needs to center its thumb inside the track.
+            files: ['src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block.scss'],
+            rules: cardSpacing(['--switch-inset'], true),
         },
         {
             // The transparent edges of the calendar illustration overlap the setup row gaps.

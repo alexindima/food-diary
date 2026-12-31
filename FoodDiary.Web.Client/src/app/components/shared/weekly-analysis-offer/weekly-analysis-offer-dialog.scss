@@ -1,0 +1,7 @@
+p {
+    margin: 0;
+}
+
+details[open] summary {
+    margin-block-end: var(--fd-space-card-item-gap);
+}

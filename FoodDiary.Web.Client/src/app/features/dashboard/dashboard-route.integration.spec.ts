@@ -1857,36 +1857,47 @@ describe('Dashboard cycle setup and aside visibility', () => {
     });
 });
 
-describe('Dashboard native layout by measured content width', () => {
-    it('changes the visible mode on resize and saves the chosen card only in the narrow layout', async () => {
-        const observers: DashboardResizeObserver[] = [];
-        class DashboardResizeObserver implements ResizeObserver {
-            public readonly observe = vi.fn<ResizeObserver['observe']>();
-            public readonly unobserve = vi.fn<ResizeObserver['unobserve']>();
-            public readonly disconnect = vi.fn<ResizeObserver['disconnect']>();
+function mockDashboardResizeObservers(): Array<{
+    observe: Mock<ResizeObserver['observe']>;
+    disconnect: Mock<ResizeObserver['disconnect']>;
+    resize: (target: Element, width: number) => void;
+}> {
+    const observers: DashboardResizeObserver[] = [];
+    class DashboardResizeObserver implements ResizeObserver {
+        public readonly observe = vi.fn<ResizeObserver['observe']>();
+        public readonly unobserve = vi.fn<ResizeObserver['unobserve']>();
+        public readonly disconnect = vi.fn<ResizeObserver['disconnect']>();
 
-            public constructor(private readonly callback: ResizeObserverCallback) {
-                observers.push(this);
-            }
-
-            public resize(target: Element, width: number): void {
-                this.callback(
-                    [
-                        {
-                            target,
-                            contentRect: new DOMRect(0, 0, width),
-                            borderBoxSize: [],
-                            contentBoxSize: [],
-                            devicePixelContentBoxSize: [],
-                        },
-                    ],
-                    this,
-                );
-            }
+        public constructor(private readonly callback: ResizeObserverCallback) {
+            observers.push(this);
         }
+
+        public resize(target: Element, width: number): void {
+            this.callback(
+                [
+                    {
+                        target,
+                        contentRect: new DOMRect(0, 0, width),
+                        borderBoxSize: [],
+                        contentBoxSize: [],
+                        devicePixelContentBoxSize: [],
+                    },
+                ],
+                this,
+            );
+        }
+    }
+    vi.stubGlobal('ResizeObserver', DashboardResizeObserver);
+    return observers;
+}
+
+describe('Dashboard native layout by viewport width', () => {
+    it('keeps web cards in the compact tablet editor and changes the saved set only on viewport resize', async () => {
+        const observers = mockDashboardResizeObservers();
         const wideWidth = 1200;
         const narrowWidth = 500;
-        vi.stubGlobal('ResizeObserver', DashboardResizeObserver);
+        const tabletWidth = 820;
+        vi.stubGlobal('innerWidth', tabletWidth);
         const originalLayout: DashboardLayoutSettings = {
             web: ['summary', 'hydration'],
             mobile: ['summary', 'nutrition-hidden'],
@@ -1912,11 +1923,15 @@ describe('Dashboard native layout by measured content width', () => {
 
         resize.resize(dashboard, narrowWidth);
         redraw(harness);
-        expect(dashboard.querySelector(HYDRATION_TILE)).toBeNull();
-        expect(dashboard.querySelector('fd-nutrition-weekly-trend-card')).toBeNull();
-        expect(dashboard.querySelector('.dashboard__grid--single')).not.toBeNull();
+        expect(dashboard.querySelector(HYDRATION_TILE)).toBeInstanceOf(HTMLElement);
         button(dashboard, EDIT_ACTION).click();
         redraw(harness);
+        expect(element(harness, 'fd-dashboard-edit-hint').textContent).toContain('DASHBOARD.SETTINGS.COMPACT_HINT');
+        expect(element(harness, HYDRATION_TILE).getAttribute('aria-pressed')).toBe('true');
+        vi.stubGlobal('innerWidth', narrowWidth);
+        window.dispatchEvent(new Event('resize'));
+        redraw(harness);
+        expect(element(harness, 'fd-dashboard-edit-hint').textContent).toContain('DASHBOARD.SETTINGS.MOBILE_HINT');
         const hydration = element(harness, HYDRATION_TILE);
         expect(hydration.getAttribute('aria-pressed')).toBe('false');
         hydration.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true, bubbles: true }));
@@ -1931,7 +1946,8 @@ describe('Dashboard native layout by measured content width', () => {
         expect(dashboard.querySelector(HYDRATION_TILE)).not.toBeNull();
         expect(dashboard.querySelector('fd-nutrition-weekly-trend-card')).toBeNull();
 
-        resize.resize(dashboard, wideWidth);
+        vi.stubGlobal('innerWidth', tabletWidth);
+        window.dispatchEvent(new Event('resize'));
         redraw(harness);
         expect(dashboard.querySelector('fd-nutrition-weekly-trend-card')).not.toBeNull();
         expect(readSnapshot).toHaveBeenCalledOnce();

@@ -1,0 +1,7 @@
+:host(:not([hidden])) {
+    display: block;
+}
+
+p {
+    margin: 0;
+}

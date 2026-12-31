@@ -10,12 +10,12 @@
         [subtle]="true"
         [accent]="success ? 'success' : 'primary'"
     >
-        <div class="fd-row fd-gap-sm" [class.fd-wrap]="!success">
-            <div class="promotion__intro fd-row fd-gap-sm">
+        <div class="fd-row fd-gap-card-item" [class.fd-wrap]="!success">
+            <div class="promotion__intro fd-row fd-gap-card-item">
                 <span class="promotion__icon fd-center" [class.promotion__icon--success]="success">
                     <fd-ui-icon [name]="success ? 'check_circle' : 'key'" />
                 </span>
-                <div class="fd-stack fd-gap-xxs" role="status" aria-atomic="true">
+                <div class="fd-stack fd-gap-card-inline" role="status" aria-atomic="true">
                     <h2 id="passkey-promotion-title" class="fd-ui-card-title">
                         {{ (success ? 'DASHBOARD.PASSKEY_PROMOTION.SUCCESS' : 'DASHBOARD.PASSKEY_PROMOTION.TITLE') | translate }}
                     </h2>
@@ -39,7 +39,7 @@
                     (click)="promotion.closeSuccess()"
                 />
             } @else {
-                <div class="promotion__actions fd-row fd-wrap fd-gap-xs">
+                <div class="promotion__actions fd-row fd-wrap fd-gap-card-item">
                     <fd-ui-button
                         data-testid="passkey-promotion-create"
                         class="promotion__create"
@@ -50,7 +50,7 @@
                     >
                         {{ (feedbackKey() ? 'ERRORS.RETRY' : 'DASHBOARD.PASSKEY_PROMOTION.CREATE') | translate }}
                     </fd-ui-button>
-                    <div class="fd-row fd-wrap fd-justify-center fd-gap-xxs">
+                    <div class="fd-row fd-wrap fd-justify-center fd-gap-card-inline">
                         <fd-ui-button
                             data-testid="passkey-promotion-snooze"
                             type="button"
