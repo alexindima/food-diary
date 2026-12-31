@@ -23,7 +23,9 @@ $expected = @{
     # green SSR's matching API dependency; no coverage or shard was removed.
     # Keep all 338 Core checks and compare the complete indexed set of
     # recurring jobs with the IDs declared by JobManager.
-    Core = @{ count = 339; hash = '408923ee194aed41e1ab28609282079b4044d80a4bcc20e723297317db988f12' }
+    # The two annotationsToggled checks now verify the inferred output and
+    # its template binding on AiPhotoResultHeaderComponent. All 339 remain.
+    Core = @{ count = 339; hash = '5474ed6122727fefbdcf6e40454c2db72bbe2899a96db74cb66d5c5a5bb2b49d' }
     # The lease assertion requires fresh-orphan recovery with unchanged stable
     # lock identity; its old unlink requirement is replaced. Counts remain frozen.
     # CI repair retains tamper rejection and adds separate stale-metadata and

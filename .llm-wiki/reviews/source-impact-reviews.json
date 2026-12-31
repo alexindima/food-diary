@@ -1269,15 +1269,20 @@
           "reviewReason": "Reviewed the generator diff and the updated photo header assertion in the tool checks. The contract artifact paths, index production order and refresh commands remain current."
         },
         {
+          "path": ".llm-wiki/tools/Test-LlmWikiFullAuditShards.ps1",
+          "sha256": "fa06bb2448727688f62dee816d211ada9b540f760ee65940a8039c6ce1aa52e8",
+          "reviewReason": "Reviewed the two Core assertions for annotationsToggled against ai-photo-result.html and its result header. The updated inventory verifies all 339 Core checks and all 721 checks across shards, with the same isolation and failure gate."
+        },
+        {
           "path": ".llm-wiki/tools/Test-LlmWikiTools.ps1",
           "sha256": "3b50993cf9ef8f5b39a4fa8c2a1e3a93cbf4cb66a37f6fcd53403c815e0ea11b",
           "reviewReason": "Reviewed the generator diff and the updated photo header assertion in the tool checks. The contract artifact paths, index production order and refresh commands remain current."
         }
       ],
-      "reason": "Reviewed the generator diff and the updated photo header assertion in the tool checks. The contract artifact paths, index production order and refresh commands remain current.",
+      "reason": "Reviewed the two Core assertions for annotationsToggled against ai-photo-result.html and its result header. The updated inventory verifies all 339 Core checks and all 721 checks across shards, with the same isolation and failure gate.",
       "baseRef": "origin/master",
-      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
-      "reviewedAtUtc": "2026-12-31T23:42:54.7973168Z"
+      "gitHead": "e522c23eb46fd6656aa7ee164474139522bd953c",
+      "reviewedAtUtc": "2026-12-31T23:48:43.6397496Z"
     },
     {
       "pageId": "workflow-instruction-effectiveness",
