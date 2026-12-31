@@ -1,60 +1,98 @@
-<section class="recommendation-thread fd-stack fd-gap-sm" aria-live="polite">
-    <h3 class="fd-ui-body">{{ 'RECOMMENDATIONS.DISCUSSION.TITLE' | translate }}</h3>
+<div #timeline class="timeline fd-stack fd-gap-md" [attr.aria-busy]="loading()">
+    @if (recommendation(); as item) {
+        <header class="fd-row fd-gap-xs">
+            <span class="avatar fd-ui-body-sm" aria-hidden="true">{{
+                author().initials || ('RECOMMENDATIONS.DISCUSSION.DIETITIAN' | translate).slice(0, 1)
+            }}</span>
+            <div class="author fd-stack fd-gap-xxs">
+                <strong class="fd-ui-body">{{ author().name || ('RECOMMENDATIONS.DISCUSSION.DIETITIAN' | translate) }}</strong>
+                <span class="fd-ui-caption" [hidden]="!author().name">{{ 'RECOMMENDATIONS.DISCUSSION.DIETITIAN' | translate }}</span>
+            </div>
+            <time class="fd-ui-caption" [attr.datetime]="item.createdAtUtc">{{
+                item.createdAtUtc | userDateTime: 'd MMM · HH:mm' : locale()
+            }}</time>
+        </header>
+        <h3 class="fd-ui-card-title" [hidden]="!introduction().heading">{{ introduction().heading }}</h3>
+        <p class="bubble fd-ui-body">{{ introduction().body }}</p>
+        <ng-content />
+    } @else {
+        <h3 class="fd-ui-body">{{ 'RECOMMENDATIONS.DISCUSSION.TITLE' | translate }}</h3>
+    }
 
     @if (loading()) {
-        <p class="fd-ui-body-sm" role="status">{{ 'RECOMMENDATIONS.DISCUSSION.LOADING' | translate }}</p>
+        <div class="fd-stack fd-gap-sm" role="status" [attr.aria-label]="'RECOMMENDATIONS.DISCUSSION.LOADING' | translate">
+            <fd-skeleton class="outgoing" width="72%" variant="rect" height="var(--fd-size-control-lg)" />
+            <fd-skeleton width="56%" variant="rect" height="var(--fd-size-control-lg)" />
+        </div>
     } @else if (loadFailed()) {
-        <fd-ui-button type="button" variant="secondary" fill="outline" (click)="retryLoad()">
-            {{ 'ERRORS.RETRY' | translate }}
-        </fd-ui-button>
+        <div class="fd-row fd-gap-sm fd-wrap">
+            <span class="error fd-ui-body-sm" role="alert">{{ 'RECOMMENDATIONS.DISCUSSION.LOAD_ERROR' | translate }}</span>
+            <fd-ui-button size="sm" variant="secondary" fill="outline" (click)="retryLoad()">
+                {{ 'ERRORS.RETRY' | translate }}
+            </fd-ui-button>
+        </div>
     } @else {
-        @if (comments().length === 0) {
-            <p class="recommendation-thread__empty fd-ui-body-sm">{{ 'RECOMMENDATIONS.DISCUSSION.EMPTY' | translate }}</p>
-        } @else {
-            <div class="recommendation-thread__messages fd-stack fd-gap-sm">
-                @for (comment of commentRows(); track comment.id) {
-                    <article class="recommendation-thread__message fd-stack fd-gap-xxs">
-                        <div class="fd-row fd-justify-between fd-gap-sm">
-                            <strong class="fd-ui-body-sm">{{
-                                comment.authorName ?? ('RECOMMENDATIONS.DISCUSSION.UNNAMED_AUTHOR' | translate)
-                            }}</strong>
-                            <span class="fd-ui-caption">{{ comment.createdAtUtc | userDateTime: 'short' : locale() }}</span>
-                        </div>
-                        <p class="fd-ui-body-sm">{{ comment.text }}</p>
-                    </article>
-                }
+        @if (earlier().next !== null) {
+            <div class="older fd-stack fd-gap-xxs">
+                <span class="error fd-ui-body-sm" role="alert" [hidden]="!earlier().failed">{{
+                    'RECOMMENDATIONS.DISCUSSION.OLDER_ERROR' | translate
+                }}</span>
+                <fd-ui-button size="sm" fill="text" [loading]="earlier().loading" (click)="messages.loadEarlier()">
+                    {{ (earlier().failed ? 'ERRORS.RETRY' : 'RECOMMENDATIONS.DISCUSSION.OLDER') | translate }}
+                </fd-ui-button>
             </div>
         }
+        <div class="messages fd-stack fd-gap-md" role="log" [attr.aria-label]="'RECOMMENDATIONS.DISCUSSION.TITLE' | translate">
+            @for (comment of rows(); track comment.id) {
+                <article
+                    class="bubble fd-stack fd-gap-xxs"
+                    [class.own]="comment.own"
+                    [attr.title]="comment.createdAtUtc | userDateTime: 'short' : locale()"
+                >
+                    <div class="fd-row fd-justify-between fd-gap-xs fd-wrap" [class.fd-visually-hidden-focusable]="client()">
+                        <strong class="fd-ui-caption">{{
+                            comment.own
+                                ? ('RECOMMENDATIONS.DISCUSSION.YOU' | translate)
+                                : comment.name || ('RECOMMENDATIONS.DISCUSSION.UNNAMED_AUTHOR' | translate)
+                        }}</strong>
+                        <time class="fd-ui-caption" [attr.datetime]="comment.createdAtUtc">{{
+                            comment.createdAtUtc | userDateTime: 'short' : locale()
+                        }}</time>
+                    </div>
+                    <p class="fd-ui-body">{{ comment.text }}</p>
+                </article>
+            } @empty {
+                <p class="muted fd-ui-body-sm" [hidden]="client()">{{ 'RECOMMENDATIONS.DISCUSSION.EMPTY' | translate }}</p>
+            }
+        </div>
     }
-
-    <div class="recommendation-thread__composer fd-stack fd-gap-xs">
-        <label for="recommendation-comment" class="fd-ui-caption">
-            {{ 'RECOMMENDATIONS.DISCUSSION.MESSAGE_LABEL' | translate }}
-        </label>
-        <textarea
-            #commentInput
-            id="recommendation-comment"
-            rows="3"
-            maxlength="2000"
-            [disabled]="loading() || loadFailed() || saving()"
-            [value]="draft()"
-            [placeholder]="'RECOMMENDATIONS.DISCUSSION.MESSAGE_PLACEHOLDER' | translate"
-            (input)="updateDraft(commentInput.value)"
-        ></textarea>
+</div>
+@if (canComment()) {
+    <div class="composer fd-stack fd-gap-xs">
+        <div class="fd-row fd-gap-xs">
+            <fd-ui-textarea
+                [formField]="messageField"
+                [rows]="1"
+                [autosize]="true"
+                [maximumLength]="limit"
+                [label]="
+                    (client() ? 'RECOMMENDATIONS.DISCUSSION.MESSAGE_PLACEHOLDER' : 'RECOMMENDATIONS.DISCUSSION.MESSAGE_LABEL') | translate
+                "
+            />
+            <fd-ui-button
+                icon="send"
+                [ariaLabel]="(saving() ? 'RECOMMENDATIONS.DISCUSSION.SENDING' : 'RECOMMENDATIONS.DISCUSSION.SEND') | translate"
+                [disabled]="!canSend()"
+                [disabledReason]="'DISABLED_HINTS.FORM_INVALID' | translate"
+                [loading]="saving()"
+                (click)="submit()"
+            />
+        </div>
+        <span class="counter fd-ui-caption" [hidden]="draft().length < limit * 0.9">{{ draft().length }}/{{ limit }}</span>
+        <p class="error fd-ui-body-sm" role="alert" [hidden]="!errorKey() || loadFailed()">
+            {{ errorKey() && !loadFailed() ? ('RECOMMENDATIONS.DISCUSSION.SAVE_ERROR' | translate) : '' }}
+        </p>
     </div>
-    <div class="fd-row fd-justify-between fd-gap-sm">
-        <span class="fd-ui-caption">{{ draft().length }}/2000</span>
-        <fd-ui-button
-            type="button"
-            [disabled]="draft().trim().length === 0 || loading() || loadFailed()"
-            [disabledReason]="'DISABLED_HINTS.FORM_INVALID' | translate"
-            [loading]="saving()"
-            (click)="submit()"
-        >
-            {{ (saving() ? 'RECOMMENDATIONS.DISCUSSION.SENDING' : 'RECOMMENDATIONS.DISCUSSION.SEND') | translate }}
-        </fd-ui-button>
-    </div>
-    @if (errorKey(); as error) {
-        <p class="recommendation-thread__error fd-ui-body-sm" role="alert">{{ error | translate }}</p>
-    }
-</section>
+} @else {
+    <p class="archive fd-ui-body-sm">{{ 'RECOMMENDATIONS.DISCUSSION.READ_ONLY' | translate }}</p>
+}

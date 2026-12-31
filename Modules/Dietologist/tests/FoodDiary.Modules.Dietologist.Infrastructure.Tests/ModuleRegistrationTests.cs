@@ -35,7 +35,7 @@ public sealed class ModuleRegistrationTests {
         Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IClientTaskWriteRepository));
         Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IClientTaskReminderRepository)
             && descriptor.Lifetime == ServiceLifetime.Scoped && descriptor.ImplementationFactory is not null);
-        Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IClientTaskReadModelRepository));
+        Assert.DoesNotContain(services, descriptor => descriptor.ServiceType == typeof(IClientTaskReadModelRepository));
         Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IRecommendationTemplateWriteRepository));
         Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IRecommendationTemplateReadModelRepository));
         Assert.Contains(services, descriptor => descriptor.ServiceType == typeof(IRecommendationBulkDispatchLookupRepository));

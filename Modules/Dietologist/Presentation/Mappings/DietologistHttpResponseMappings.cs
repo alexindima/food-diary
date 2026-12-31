@@ -108,7 +108,9 @@ public static class DietologistHttpResponseMappings {
         public RecommendationHttpResponse ToHttpResponse() =>
                 new(model.Id, model.DietologistUserId, model.DietologistFirstName,
                     model.DietologistLastName, model.Text, model.IsRead,
-                    model.CreatedAtUtc, model.ReadAtUtc);
+                    model.CreatedAtUtc, model.ReadAtUtc, model.CanComment, model.HasUnreadReplies,
+                    model.CommentCount, model.LastCommentText, model.LastCommentAtUtc,
+                    model.LastCommentAuthorUserId, model.LastCommentId);
     }
 
     extension(RecommendationCommentModel model) {
@@ -130,7 +132,11 @@ public static class DietologistHttpResponseMappings {
                     model.Status.ToString(),
                     model.IsOverdue,
                     model.CreatedAtUtc,
-                    model.StatusChangedAtUtc);
+                    model.StatusChangedAtUtc,
+                    model.RecommendationId,
+                    model.CanChangeStatus,
+                    model.DietologistFirstName,
+                    model.DietologistLastName);
     }
 
     extension(RecommendationTemplateModel model) {

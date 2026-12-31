@@ -80,7 +80,7 @@ public sealed class SecurityAccessRegressionIntegrationTests(ApiWebApplicationFa
         Assert.Equal(HttpStatusCode.NoContent, disconnected.StatusCode);
         using HttpResponseMessage newComment = await client.Client.PostAsJsonAsync(commentsUrl,
             new CreateRecommendationCommentHttpRequest("Private comment after disconnect"));
-        newComment.EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.Forbidden, newComment.StatusCode);
         using HttpResponseMessage formerProvider = await provider.Client.GetAsync(commentsUrl);
         ApiErrorHttpResponse? error = await formerProvider.Content.ReadFromJsonAsync<ApiErrorHttpResponse>();
         Assert.NotNull(error);
@@ -90,8 +90,8 @@ public sealed class SecurityAccessRegressionIntegrationTests(ApiWebApplicationFa
         Assert.Multiple(
             () => Assert.Equal(HttpStatusCode.NotFound, formerProvider.StatusCode),
             () => Assert.Equal("Dietologist.InvitationNotFound", error.Error),
-            () => Assert.Contains(history.GetProperty("data").EnumerateArray(),
-                item => string.Equals(item.GetProperty("text").GetString(), "Private comment after disconnect", StringComparison.Ordinal)));
+            () => Assert.Equal("Before disconnect",
+                Assert.Single(history.GetProperty("data").EnumerateArray()).GetProperty("text").GetString()));
         await PresentationBoundaryIntegrationTests.AssertSnapshotAsync("recommendation-comment-revocation-contract.json",
             JsonSerializer.Serialize(new {
                 connectedReadStatus = (int)connected.StatusCode,

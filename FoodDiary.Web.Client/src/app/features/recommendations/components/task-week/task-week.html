@@ -1,0 +1,69 @@
+<div class="heading">
+    <h2 class="fd-ui-card-title">{{ 'RECOMMENDATIONS.PLAN.TASKS' | translate }}</h2>
+    <div class="progress fd-ui-caption" [hidden]="plan.archived() || !plan.dates().length">
+        <progress [value]="done()" [max]="plan.dates().length" [attr.aria-label]="'RECOMMENDATIONS.PLAN.COMPLETE' | translate"></progress>
+        {{ 'RECOMMENDATIONS.PLAN.PROGRESS' | translate: { done: done(), total: plan.dates().length } }}
+    </div>
+</div>
+@if (!plan.archived()) {
+    <div class="days">
+        @for (cell of days(); track cell.day.getTime()) {
+            <button
+                type="button"
+                [attr.aria-pressed]="cell.selected"
+                [attr.aria-current]="cell.current ? 'date' : null"
+                [attr.aria-label]="`${(cell.day | userDateTime: 'fullDate' : locale())} · ${('RECOMMENDATIONS.PLAN.COUNT' | translate: { count: cell.count })}`"
+                (click)="plan.day.set(cell.day)"
+            >
+                <span class="fd-ui-caption">{{ cell.day | userDateTime: 'EEE' : locale() }}</span><strong>{{
+                    cell.day | userDateTime: 'd' : locale()
+                }}</strong>
+                <span class="dots">
+                    @for (task of cell.dots; track task.id) {
+                        <i [class.done]="task.status === 'Completed'"></i>
+                    }
+                </span>
+            </button>
+        }
+    </div>
+    <div class="nav">
+        <fd-ui-button
+            size="sm"
+            fill="ghost"
+            icon="chevron_left"
+            [ariaLabel]="'RECOMMENDATIONS.PLAN.PREV' | translate"
+            (click)="plan.selectWeek(-1)"
+        />
+        <strong class="fd-ui-body-sm">
+            @if (plan.day(); as day) {
+                <span [hidden]="!todaySelected()"> {{ 'RECOMMENDATIONS.PLAN.TODAY' | translate }},&nbsp;</span
+                >{{ day | userDateTime: 'd MMMM' : locale() }}
+            } @else {
+                {{ plan.week().start | userDateTime: 'd MMM' : locale() }} – {{ end() | userDateTime: 'd MMM y' : locale() }}
+            }
+        </strong>
+        <fd-ui-button
+            fill="ghost"
+            icon="chevron_right"
+            size="sm"
+            [ariaLabel]="'RECOMMENDATIONS.PLAN.NEXT' | translate"
+            (click)="plan.selectWeek(1)"
+        />
+        <fd-ui-button size="sm" fill="ghost" (click)="toggleScope()">{{
+            (plan.day() ? 'RECOMMENDATIONS.PLAN.WEEK' : 'RECOMMENDATIONS.PLAN.TODAY') | translate
+        }}</fd-ui-button>
+    </div>
+    @if (plan.scheduled.error()) {
+        <p class="fd-ui-body-sm">{{ 'CLIENT_TASKS.LOAD_ERROR' | translate }}</p>
+        <fd-ui-button fill="ghost" (click)="plan.scheduled.reload()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
+    } @else if (plan.scheduled.status() === 'loading') {
+        <fd-skeleton width="68%" />
+    } @else {
+        <fd-task-rows [scheduled]="visible()" />
+        <p class="fd-ui-body-sm" [hidden]="visible().length">
+            {{ (plan.day() ? 'RECOMMENDATIONS.PLAN.FREE_DAY' : 'RECOMMENDATIONS.PLAN.FREE_WEEK') | translate }}
+        </p>
+    }
+    <h3 class="fd-ui-body-sm" [hidden]="!plan.tasks.rows().length">{{ 'RECOMMENDATIONS.PLAN.UNDATED' | translate }}</h3>
+}
+<fd-task-rows />

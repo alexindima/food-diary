@@ -1,0 +1,48 @@
+<div class="heading">
+    <h2 class="fd-ui-card-title">{{ 'RECOMMENDATIONS.PLAN.ADVICE' | translate }}</h2>
+    <span class="pill fd-ui-caption" [hidden]="!unread()">{{
+        (plan.advice.more() ? 'RECOMMENDATIONS.PLAN.HAS_UNREAD' : 'RECOMMENDATIONS.PLAN.UNREAD') | translate: { count: unread() }
+    }}</span>
+</div>
+@for (row of rows(); track row.item.id) {
+    <button
+        type="button"
+        class="advice"
+        [attr.aria-current]="row.item.id === plan.adviceId() ? 'true' : null"
+        (click)="plan.open(row.item.id)"
+    >
+        <span class="symbol"><fd-ui-icon [name]="row.icon" /></span>
+        <span class="text">
+            <strong
+                >{{ row.title }}
+                <span class="dot" role="img" [hidden]="!row.unread" [attr.aria-label]="'RECOMMENDATIONS.STATUS_UNREAD' | translate"></span>
+            </strong>
+            @if (row.preview) {
+                <span class="preview fd-ui-body-sm">
+                    <span [hidden]="!row.own"> {{ 'RECOMMENDATIONS.DISCUSSION.YOU' | translate }} ·&nbsp;</span>{{ row.preview }}</span
+                >
+            }
+            <span class="meta fd-ui-caption">
+                <span [hidden]="!plan.archived() || !row.doctor">{{ row.doctor }}</span>
+                <span>{{ row.date | userDateTime: 'd MMM · HH:mm' : locale() }}</span>
+                <span [hidden]="!row.item.commentCount"
+                    ><fd-ui-icon name="chat_bubble_outline" size="sm" /> {{ row.item.commentCount }}</span
+                >
+                <span class="draft" [hidden]="!row.draft">{{ 'RECOMMENDATIONS.PLAN.DRAFT' | translate }}</span>
+            </span>
+        </span>
+        <fd-ui-icon name="chevron_right" size="sm" [hidden]="!!plan.adviceId()" />
+    </button>
+}
+@if (plan.advice.failed()) {
+    <p class="muted fd-ui-body-sm">{{ 'RECOMMENDATIONS.LOAD_ERROR' | translate }}</p>
+    <fd-ui-button fill="ghost" (click)="plan.advice.next()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
+} @else if (plan.advice.more()) {
+    <fd-ui-button fill="ghost" [loading]="plan.advice.busy()" (click)="plan.advice.next()">{{
+        'RECOMMENDATIONS.PLAN.MORE' | translate
+    }}</fd-ui-button>
+} @else if (!rows().length && !plan.advice.busy()) {
+    <p class="muted fd-ui-body-sm">
+        {{ (plan.archived() ? 'RECOMMENDATIONS.PLAN.NO_ARCHIVE_ADVICE' : 'RECOMMENDATIONS.EMPTY_TEXT') | translate }}
+    </p>
+}

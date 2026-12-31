@@ -148,6 +148,63 @@ public sealed class DietologistPersistenceIntegrationTests(PostgresDatabaseFixtu
     }
 
     [RequiresDockerFact]
+    public async Task ClientTasks_ApplyOwnershipRelationshipAndDeadlineBeforePaging() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var author = User.Create($"author-{Guid.NewGuid():N}@example.com", "hash");
+        author.UpdatePersonalInfo(firstName: "Alex", lastName: "Fox");
+        var client = User.Create($"client-{Guid.NewGuid():N}@example.com", "hash");
+        context.Users.AddRange(author, client);
+        var previous = DietologistInvitation.Create(client.Id, author.Email!, Guid.NewGuid().ToString("N"),
+            DateTime.UtcNow.AddDays(1), DietologistPermissions.AllEnabled);
+        previous.Accept(author.Id);
+        var historical = ClientTask.Create(author.Id, client.Id, "Previous", details: null, UtcNow.AddDays(-1), previous.Id);
+        previous.Revoke();
+        var current = DietologistInvitation.Create(client.Id, author.Email!, Guid.NewGuid().ToString("N"),
+            DateTime.UtcNow.AddDays(1), DietologistPermissions.AllEnabled);
+        current.Accept(author.Id);
+        var advice = Recommendation.Create(author.Id, client.Id, "Plan ahead", current.Id);
+        var first = ClientTask.Create(author.Id, client.Id, "First", details: null, UtcNow, current.Id, advice.Id);
+        var next = ClientTask.Create(author.Id, client.Id, "Next", details: null, UtcNow.AddDays(1), current.Id);
+        var undated = ClientTask.Create(author.Id, client.Id, "No deadline", details: null, dueAtUtc: null, current.Id);
+        var cancelled = ClientTask.Create(author.Id, client.Id, "Cancelled", details: null, UtcNow.AddHours(-1), current.Id);
+        cancelled.Cancel();
+        var done = ClientTask.Create(author.Id, client.Id, "Done", details: null, UtcNow.AddHours(-2), current.Id);
+        done.Complete();
+        context.DietologistInvitations.AddRange(previous, current);
+        context.Recommendations.Add(advice);
+        context.ClientTasks.AddRange(historical, first, next, undated, cancelled, done);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        var reader = new ClientTaskReadService(context);
+        Task<IReadOnlyList<ClientTaskReadModel>> ReadAsync(ClientTaskFilter filter, int limit = 20) =>
+            reader.GetByClientAsync(client.Id, 1, limit, filter, CancellationToken.None);
+        ClientTaskReadModel hero = Assert.Single(await ReadAsync(new ClientTaskFilter(OpenOnly: true), limit: 1));
+        Assert.Equal(first.Id.Value, hero.Id);
+        Assert.Equal(advice.Id.Value, hero.RecommendationId);
+        Assert.Equal("Alex", hero.DietologistFirstName);
+        Assert.Equal("Fox", hero.DietologistLastName);
+        Assert.True(hero.CanChangeStatus);
+        Assert.Equal([first.Id.Value, next.Id.Value, undated.Id.Value],
+            (await ReadAsync(new ClientTaskFilter(OpenOnly: true))).Select(task => task.Id));
+        Assert.Equal(first.Id.Value, Assert.Single(await ReadAsync(new ClientTaskFilter(
+            FromUtc: UtcNow, ToUtc: UtcNow.AddDays(1)))).Id);
+        Assert.Equal(first.Id.Value, Assert.Single(await ReadAsync(new ClientTaskFilter(RecommendationId: advice.Id.Value))).Id);
+        Assert.Equal(undated.Id.Value, Assert.Single(await ReadAsync(new ClientTaskFilter(UndatedOnly: true))).Id);
+        IReadOnlyList<ClientTaskReadModel> archived = await ReadAsync(new ClientTaskFilter(Archived: true));
+        Assert.Equal(2, archived.Count);
+        Assert.All(archived, row => Assert.False(row.CanChangeStatus));
+        Assert.Contains(archived, row => row.Id == historical.Id.Value);
+        Assert.Contains(archived, row => row.Id == cancelled.Id.Value);
+        Assert.Empty(await ReadAsync(new ClientTaskFilter(TaskId: historical.Id.Value, Archived: false)));
+        Assert.Equal(historical.Id.Value, Assert.Single(await ReadAsync(new ClientTaskFilter(TaskId: historical.Id.Value))).Id);
+        Assert.Empty(await reader.GetByClientAsync(author.Id, 1, 1, new ClientTaskFilter(TaskId: first.Id.Value), CancellationToken.None));
+        Assert.DoesNotContain(await reader.GetByDietologistAndClientAsync(author.Id, client.Id, 1, 20),
+            row => row.Id == historical.Id.Value);
+        Assert.Empty(context.ChangeTracker.Entries());
+    }
+
+    [RequiresDockerFact]
     public async Task RecommendationRepositories_AddAndQueryEveryShape() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var dietologist = User.Create($"diet-{Guid.NewGuid():N}@example.com", "hash");
@@ -183,8 +240,9 @@ public sealed class DietologistPersistenceIntegrationTests(PostgresDatabaseFixtu
 
         Assert.NotNull(await taskRepository.GetByIdAsync(task.Id));
         Assert.NotNull(await taskRepository.GetByIdAsync(task.Id, asTracking: true));
-        Assert.Single(await taskRepository.GetByClientAsync(client.Id, page: 1, limit: 100));
-        Assert.Single(await taskRepository.GetByDietologistAndClientAsync(dietologist.Id, client.Id, page: 1, limit: 100));
+        var taskReader = new ClientTaskReadService(context);
+        Assert.Single(await taskReader.GetByClientAsync(client.Id, page: 1, limit: 100));
+        Assert.Single(await taskReader.GetByDietologistAndClientAsync(dietologist.Id, client.Id, page: 1, limit: 100));
         Assert.Single(await taskRepository.GetDueForReminderAsync(UtcNow, UtcNow.AddHours(2), 10));
         Assert.Single(await new RecommendationCommentReadService(context).GetByRecommendationAsync(recommendation.Id));
         Assert.NotNull(await templateRepository.GetByIdAsync(template.Id));

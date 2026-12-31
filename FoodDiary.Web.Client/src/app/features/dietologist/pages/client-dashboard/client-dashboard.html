@@ -158,6 +158,13 @@
                             <fd-ui-input [label]="'CLIENT_TASKS.FORM.TITLE' | translate" [formField]="taskForm.title" />
                             <fd-ui-textarea [label]="'CLIENT_TASKS.FORM.DETAILS' | translate" [rows]="3" [formField]="taskForm.details" />
                             <fd-ui-date-input [label]="'CLIENT_TASKS.FORM.DUE_DATE' | translate" [formField]="taskForm.dueDate" />
+                            <div [hidden]="linkOptions().length <= 1">
+                                <fd-ui-select
+                                    [label]="'RECOMMENDATIONS.PLAN.LINK' | translate"
+                                    [options]="linkOptions()"
+                                    [formField]="taskLink"
+                                />
+                            </div>
                             <fd-ui-button type="submit">
                                 {{ 'CLIENT_TASKS.FORM.CREATE' | translate }}
                             </fd-ui-button>

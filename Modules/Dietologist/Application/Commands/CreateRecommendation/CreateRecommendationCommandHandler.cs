@@ -6,6 +6,7 @@ using FoodDiary.Modules.Dietologist.Application.Common;
 using FoodDiary.Modules.Dietologist.Application.Mappings;
 using FoodDiary.Modules.Dietologist.Application.Models;
 using FoodDiary.Modules.Dietologist.Domain.Entities;
+using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
@@ -14,7 +15,8 @@ using FoodDiary.Modules.Users.Contracts.Models;
 namespace FoodDiary.Modules.Dietologist.Application.Commands.CreateRecommendation;
 
 public sealed class CreateRecommendationCommandHandler(
-    IDietologistInvitationReadRepository invitationRepository,
+    IDietologistInvitationReadModelRepository invitationRepository,
+    IDietologistInvitationCreationRepository invitationLocks,
     IRecommendationWriteRepository recommendationRepository,
     IDietologistUserContextService dietologistUserContextService)
     : ICommandHandler<CreateRecommendationCommand, Result<RecommendationModel>> {
@@ -43,19 +45,14 @@ public sealed class CreateRecommendationCommandHandler(
 
         UserId clientUserId = clientUserIdResult.Value;
 
-        Result<DietologistPermissionsModel> accessResult = await DietologistAccessPolicy.EnsureCanAccessClientAsync(
-            invitationRepository, dietologistUserId, clientUserId, cancellationToken);
+        Result<DietologistInvitationId> accessResult = await DietologistAccessPolicy.LockRecommendationRelationshipAsync(
+            invitationLocks, invitationRepository, dietologistUserId, clientUserId, existing: null, cancellationToken);
 
         if (accessResult.IsFailure) {
             return Result.Failure<RecommendationModel>(accessResult.Error);
         }
 
-        Error? permissionError = DietologistAccessPolicy.EnsureRecommendationPermission(accessResult.Value);
-        if (permissionError is not null) {
-            return Result.Failure<RecommendationModel>(permissionError);
-        }
-
-        var recommendation = Recommendation.Create(dietologistUserId, clientUserId, command.Text);
+        var recommendation = Recommendation.Create(dietologistUserId, clientUserId, command.Text, accessResult.Value);
         await recommendationRepository.AddAsync(recommendation, cancellationToken);
 
         return Result.Success(recommendation.ToModel());

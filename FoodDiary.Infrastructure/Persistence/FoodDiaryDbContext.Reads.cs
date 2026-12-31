@@ -73,6 +73,7 @@ public sealed partial class FoodDiaryDbContext : ICompositionReadContext {
     IQueryable<ShoppingList> ICompositionReadContext.ShoppingLists => ShoppingLists.AsNoTracking();
     IQueryable<RecommendationComment> ICompositionReadContext.RecommendationComments => RecommendationComments.AsNoTracking();
     IQueryable<Recommendation> ICompositionReadContext.Recommendations => Recommendations.AsNoTracking();
+    IQueryable<ClientTask> ICompositionReadContext.ClientTasks => ClientTasks.AsNoTracking();
     IQueryable<UserLessonProgress> ICompositionReadContext.UserLessonProgress => UserLessonProgress.AsNoTracking();
     IQueryable<UserLoginEvent> ICompositionReadContext.UserLoginEvents => UserLoginEvents.AsNoTracking();
     IQueryable<UserRoleAuditEvent> ICompositionReadContext.UserRoleAuditEvents => UserRoleAuditEvents.AsNoTracking();

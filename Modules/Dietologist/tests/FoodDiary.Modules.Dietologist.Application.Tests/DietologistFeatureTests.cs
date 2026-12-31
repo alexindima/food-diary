@@ -266,11 +266,12 @@ public partial class DietologistFeatureTests {
     }
 
     private static CreateRecommendationCommandHandler CreateRecommendationHandler(
-        IDietologistInvitationReadRepository? invitationRepository = null,
+        InMemoryInvitationRepository? invitationRepository = null,
         IRecommendationWriteRepository? recommendationRepository = null,
         IDietologistUserContextService? userRepository = null) {
+        invitationRepository ??= new InMemoryInvitationRepository();
         return new(
-            invitationRepository ?? new InMemoryInvitationRepository(),
+            invitationRepository, invitationRepository,
             recommendationRepository ?? new InMemoryRecommendationRepository(),
             userRepository ?? new InMemoryUserRepository());
     }
@@ -393,6 +394,7 @@ public partial class DietologistFeatureTests {
                 .ToList());
 
         public Task LockClientAsync(UserId clientUserId, CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task LockClientsAsync(IReadOnlyCollection<UserId> clientUserIds, CancellationToken cancellationToken) => Task.CompletedTask;
 
         private readonly List<DietologistInvitation> _invitations = [];
         public List<DietologistInvitation> Added { get; } = [];
@@ -458,12 +460,12 @@ public partial class DietologistFeatureTests {
                 i => i.ClientUserId == clientUserId && i.DietologistUserId == dietologistUserId
                      && i.Status == DietologistInvitationStatus.Accepted));
 
-        public Task<IReadOnlyDictionary<UserId, DietologistPermissionsReadModel>> GetActivePermissionsAsync(
+        public Task<IReadOnlyDictionary<UserId, RecommendationRecipientReadModel>> GetActiveRecipientsAsync(
             UserId dietologistUserId, IReadOnlyCollection<UserId> clientIds, CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyDictionary<UserId, DietologistPermissionsReadModel>>(
+            Task.FromResult<IReadOnlyDictionary<UserId, RecommendationRecipientReadModel>>(
                 _invitations.Where(i => i.DietologistUserId == dietologistUserId && clientIds.Contains(i.ClientUserId)
                                         && i.Status == DietologistInvitationStatus.Accepted)
-                    .ToDictionary(i => i.ClientUserId, i => ToReadModel(i)!.Permissions));
+                    .ToDictionary(i => i.ClientUserId, i => new RecommendationRecipientReadModel(i.Id, ToReadModel(i)!.Permissions)));
 
         public Task<IReadOnlyList<DietologistInvitationReadModel>> GetActiveByDietologistReadModelsAsync(
             UserId dietologistUserId, CancellationToken cancellationToken = default) =>
@@ -793,9 +795,12 @@ public partial class DietologistFeatureTests {
         public void Seed(Recommendation recommendation) => _recommendations.Add(recommendation);
 
         public Task<IReadOnlyList<RecommendationReadModel>> GetByClientReadModelsAsync(
-            UserId clientUserId, int limit = 50, int page = 1, CancellationToken cancellationToken = default) =>
+            UserId clientUserId, int limit = 50, int page = 1, RecommendationId? recommendationId = null,
+            bool? archived = null, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<RecommendationReadModel>>(
                 _recommendations.Where(r => r.ClientUserId == clientUserId)
+                    .Where(r => !recommendationId.HasValue || r.Id == recommendationId)
+                    .Where(r => !archived.HasValue || archived != r.InvitationId.HasValue)
                     .Skip((page - 1) * limit)
                     .Take(limit)
                     .Select(ToReadModel)

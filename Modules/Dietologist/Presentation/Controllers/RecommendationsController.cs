@@ -18,14 +18,17 @@ public sealed class RecommendationsController(ISender mediator) : AuthorizedCont
     [ProducesResponseType<List<RecommendationHttpResponse>>(StatusCodes.Status200OK)]
     public Task<IActionResult> GetMyRecommendations(
         [FromCurrentUser] Guid userId,
-        [FromQuery] GetRecommendationsHttpQuery? query = null) =>
-        HandleOk(userId.ToMyRecommendationsQuery(query?.Page ?? 1, query?.Limit ?? 50), static value => value.Select(x => x.ToHttpResponse()).ToList());
+        [FromQuery] GetRecommendationsHttpQuery? query = null,
+        [FromQuery] Guid? recommendationId = null,
+        [FromQuery] bool? archived = null) =>
+        HandleOk(userId.ToMyRecommendationsQuery(query?.Page ?? 1, query?.Limit ?? 50, recommendationId, archived),
+            static value => value.Select(x => x.ToHttpResponse()).ToList());
 
     [HttpPut("{recommendationId:guid}/read")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
-    public Task<IActionResult> MarkAsRead(Guid recommendationId, [FromCurrentUser] Guid userId) =>
-        HandleNoContent(recommendationId.ToMarkReadCommand(userId));
+    public Task<IActionResult> MarkAsRead(Guid recommendationId, [FromCurrentUser] Guid userId, [FromQuery] Guid? lastCommentId = null) =>
+        HandleNoContent(recommendationId.ToMarkReadCommand(userId, lastCommentId));
 
     [HttpGet("{recommendationId:guid}/comments")]
     [ProducesResponseType<PagedHttpResponse<RecommendationCommentHttpResponse>>(StatusCodes.Status200OK)]
@@ -33,9 +36,10 @@ public sealed class RecommendationsController(ISender mediator) : AuthorizedCont
     public Task<IActionResult> GetComments(
         Guid recommendationId,
         [FromCurrentUser] Guid userId,
-        [FromQuery] OffsetPaginationHttpQuery pagination) =>
+        [FromQuery] OffsetPaginationHttpQuery pagination,
+        [FromQuery] bool newestFirst = false) =>
         HandleOk(
-            recommendationId.ToRecommendationCommentsQuery(userId, pagination.Page, pagination.Limit),
+            recommendationId.ToRecommendationCommentsQuery(userId, pagination.Page, pagination.Limit, newestFirst),
             static value => new PagedHttpResponse<RecommendationCommentHttpResponse>(
                 value.Data.Select(comment => comment.ToHttpResponse()).ToArray(), value.Page, value.Limit, value.TotalPages, value.TotalItems));
 
@@ -43,6 +47,7 @@ public sealed class RecommendationsController(ISender mediator) : AuthorizedCont
     [EnableIdempotency(ReplayCommitted = true)]
     [ProducesResponseType<RecommendationCommentHttpResponse>(StatusCodes.Status201Created)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status403Forbidden)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
     public Task<IActionResult> CreateComment(
         Guid recommendationId,

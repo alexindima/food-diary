@@ -19,4 +19,7 @@ public interface IDietologistInvitationCreationRepository : IDietologistInvitati
 
     [RequiresTransaction]
     Task LockClientAsync(UserId clientUserId, CancellationToken cancellationToken);
+
+    [RequiresTransaction]
+    Task LockClientsAsync(IReadOnlyCollection<UserId> clientUserIds, CancellationToken cancellationToken);
 }

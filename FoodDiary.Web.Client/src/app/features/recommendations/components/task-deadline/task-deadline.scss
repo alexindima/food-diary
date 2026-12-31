@@ -1,0 +1,11 @@
+:host {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--fd-space-xs);
+}
+:host(.today) {
+    color: var(--fd-color-amber-700);
+}
+:host(.late) {
+    color: var(--fd-color-danger);
+}

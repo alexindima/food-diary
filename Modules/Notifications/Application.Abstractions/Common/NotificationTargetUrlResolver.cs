@@ -20,9 +20,13 @@ public static class NotificationTargetUrlResolver {
             NotificationTypes.NewRecommendationComment => "/recommendations",
             NotificationTypes.NewRecommendationCommentForDietologist when !string.IsNullOrWhiteSpace(referenceId) =>
                 ResolveDietologistRecommendationCommentUrl(referenceId),
-            NotificationTypes.NewClientTask => "/recommendations",
-            NotificationTypes.ClientTaskCancelled => "/recommendations",
-            NotificationTypes.ClientTaskDueSoon => "/recommendations",
+            NotificationTypes.ClientTaskDueSoon when ClientTaskReminderTarget.Parse(referenceId) is { } task =>
+                $"/recommendations?taskId={task.TaskId:D}",
+            NotificationTypes.NewClientTask or NotificationTypes.ClientTaskCancelled when
+                Guid.TryParseExact(referenceId, "D", out Guid taskId) && taskId != Guid.Empty =>
+                $"/recommendations?taskId={taskId:D}",
+            NotificationTypes.NewClientTask or NotificationTypes.ClientTaskCancelled or NotificationTypes.ClientTaskDueSoon =>
+                "/recommendations",
             NotificationTypes.MealReminder => "/dashboard?intent=log-meal",
             NotificationTypes.WeightReminder => "/weight-history",
             NotificationTypes.WeeklyNutritionAnalysisReady when

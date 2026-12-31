@@ -8,4 +8,11 @@ public sealed record RecommendationHttpResponse(
     string Text,
     bool IsRead,
     DateTime CreatedAtUtc,
-    DateTime? ReadAtUtc);
+    DateTime? ReadAtUtc,
+    bool CanComment = false,
+    bool HasUnreadReplies = false,
+    int CommentCount = 0,
+    string? LastCommentText = null,
+    DateTime? LastCommentAtUtc = null,
+    Guid? LastCommentAuthorUserId = null,
+    Guid? LastCommentId = null);

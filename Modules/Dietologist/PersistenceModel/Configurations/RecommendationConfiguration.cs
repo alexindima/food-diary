@@ -24,6 +24,15 @@ internal sealed class RecommendationConfiguration : IEntityTypeConfiguration<Rec
             id => id.Value,
             value => new UserId(value));
 
+        builder.Property(e => e.InvitationId)
+            .HasConversion(id => id.HasValue ? id.Value.Value : (Guid?)null,
+                value => value.HasValue ? new DietologistInvitationId(value.Value) : null);
+        builder.HasOne<DietologistInvitation>().WithMany()
+            .HasForeignKey(e => e.InvitationId).OnDelete(DeleteBehavior.SetNull);
+        builder.Property(e => e.LastReadReplyId)
+            .HasConversion(id => id.HasValue ? id.Value.Value : (Guid?)null,
+                value => value.HasValue ? new RecommendationCommentId(value.Value) : null);
+
         builder.Property(e => e.Text)
             .IsRequired()
             .HasMaxLength(2000);

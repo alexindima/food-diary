@@ -30,6 +30,8 @@ export interface GetRecommendationsRequestParams {
     version: string;
     page?: number;
     limit?: number;
+    recommendationId?: string;
+    archived?: boolean;
 }
 
 export interface GetRecommendationsByRecommendationIdCommentsRequestParams {
@@ -37,6 +39,7 @@ export interface GetRecommendationsByRecommendationIdCommentsRequestParams {
     version: string;
     page?: number;
     limit?: number;
+    newestFirst?: boolean;
 }
 
 export interface PostRecommendationsByRecommendationIdCommentsRequestParams {
@@ -50,6 +53,7 @@ export interface PostRecommendationsByRecommendationIdCommentsRequestParams {
 export interface PutRecommendationsByRecommendationIdReadRequestParams {
     recommendationId: string;
     version: string;
+    lastCommentId?: string;
 }
 
 @Injectable()
@@ -99,12 +103,24 @@ export class RecommendationsSdk extends BaseService {
         }
         const page = requestParameters?.page;
         const limit = requestParameters?.limit;
+        const recommendationId = requestParameters?.recommendationId;
+        const archived = requestParameters?.archived;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Page', <any>page, QueryParamStyle.Form, true);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Limit', <any>limit, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'recommendationId',
+            <any>recommendationId,
+            QueryParamStyle.Form,
+            true,
+        );
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'archived', <any>archived, QueryParamStyle.Form, true);
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -191,12 +207,21 @@ export class RecommendationsSdk extends BaseService {
         }
         const page = requestParameters?.page;
         const limit = requestParameters?.limit;
+        const newestFirst = requestParameters?.newestFirst;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Page', <any>page, QueryParamStyle.Form, true);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Limit', <any>limit, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'newestFirst',
+            <any>newestFirst,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -377,6 +402,17 @@ export class RecommendationsSdk extends BaseService {
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling putRecommendationsByRecommendationIdRead.');
         }
+        const lastCommentId = requestParameters?.lastCommentId;
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'lastCommentId',
+            <any>lastCommentId,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -410,6 +446,7 @@ export class RecommendationsSdk extends BaseService {
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<any>('put', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,

@@ -50,7 +50,8 @@ public static class DietologistMappings {
             recommendation.Text,
             recommendation.IsRead,
             recommendation.CreatedOnUtc,
-            recommendation.ReadAtUtc);
+            recommendation.ReadAtUtc,
+            CanComment: recommendation.InvitationId.HasValue);
     public static DietologistRelationshipModel ToRelationshipModel(this DietologistInvitationReadModel invitation) =>
         new(
             invitation.InvitationId,

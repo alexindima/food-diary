@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261230013500_AddMealRecipeServingWeight";
+        public override string LastMigrationId => "20261231150555_LinkDietitianAdviceAndTasks";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -323,54 +323,6 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.ToTable("DiaryFeedbackReceipts");
                 });
 
-            modelBuilder.Entity("FoodDiary.Modules.AiPromptTemplates.Domain.Entities.AiPromptTemplate", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedOnUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("Key")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("character varying(64)");
-
-                    b.Property<string>("Locale")
-                        .IsRequired()
-                        .HasMaxLength(8)
-                        .HasColumnType("character varying(8)");
-
-                    b.Property<DateTime?>("ModifiedOnUtc")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("PromptText")
-                        .IsRequired()
-                        .HasMaxLength(4096)
-                        .HasColumnType("character varying(4096)");
-
-                    b.Property<int>("Version")
-                        .HasColumnType("integer");
-
-                    b.Property<uint>("xmin")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("xid")
-                        .HasColumnName("xmin");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Key", "IsActive");
-
-                    b.HasIndex("Key", "Locale")
-                        .IsUnique();
-
-                    b.ToTable("AiPromptTemplates");
-                });
-
             modelBuilder.Entity("FoodDiary.Modules.Ai.Domain.Entities.AiUsage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -602,6 +554,54 @@ namespace FoodDiary.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("FoodRecognitionJobImages");
+                });
+
+            modelBuilder.Entity("FoodDiary.Modules.AiPromptTemplates.Domain.Entities.AiPromptTemplate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedOnUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Locale")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<DateTime?>("ModifiedOnUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PromptText")
+                        .IsRequired()
+                        .HasMaxLength(4096)
+                        .HasColumnType("character varying(4096)");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key", "IsActive");
+
+                    b.HasIndex("Key", "Locale")
+                        .IsUnique();
+
+                    b.ToTable("AiPromptTemplates");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Billing.Domain.Entities.BillingCancellation", b =>
@@ -1618,6 +1618,9 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.Property<DateTime?>("ModifiedOnUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("RecommendationId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Status")
                         .IsConcurrencyToken()
                         .IsRequired()
@@ -1637,7 +1640,11 @@ namespace FoodDiary.Infrastructure.Migrations
 
                     b.HasIndex("InvitationId");
 
+                    b.HasIndex("RecommendationId");
+
                     b.HasIndex("ClientUserId", "CreatedOnUtc");
+
+                    b.HasIndex("ClientUserId", "DueAtUtc");
 
                     b.HasIndex("DietologistUserId", "ClientUserId");
 
@@ -1751,8 +1758,14 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.Property<Guid>("DietologistUserId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("InvitationId")
+                        .HasColumnType("uuid");
+
                     b.Property<bool>("IsRead")
                         .HasColumnType("boolean");
+
+                    b.Property<Guid?>("LastReadReplyId")
+                        .HasColumnType("uuid");
 
                     b.Property<DateTime?>("ModifiedOnUtc")
                         .HasColumnType("timestamp with time zone");
@@ -1774,6 +1787,8 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ClientUserId");
+
+                    b.HasIndex("InvitationId");
 
                     b.HasIndex("DietologistUserId", "ClientUserId");
 
@@ -6514,46 +6529,6 @@ namespace FoodDiary.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("FoodDiary.Modules.AiPromptTemplates.Domain.Entities.AiPromptTemplate", b =>
-                {
-                    b.OwnsMany("FoodDiary.Modules.AiPromptTemplates.Domain.Entities.AiPromptRevision", "Revisions", b1 =>
-                        {
-                            b1.Property<Guid>("Id")
-                                .HasColumnType("uuid");
-
-                            b1.Property<DateTime>("ArchivedOnUtc")
-                                .HasColumnType("timestamp with time zone");
-
-                            b1.Property<bool>("IsActive")
-                                .HasColumnType("boolean");
-
-                            b1.Property<string>("PromptText")
-                                .IsRequired()
-                                .HasMaxLength(4096)
-                                .HasColumnType("character varying(4096)");
-
-                            b1.Property<DateTime>("SavedOnUtc")
-                                .HasColumnType("timestamp with time zone");
-
-                            b1.Property<Guid>("TemplateId")
-                                .HasColumnType("uuid");
-
-                            b1.Property<int>("Version")
-                                .HasColumnType("integer");
-
-                            b1.HasKey("Id");
-
-                            b1.HasIndex("TemplateId", "ArchivedOnUtc");
-
-                            b1.ToTable("AiPromptRevisions");
-
-                            b1.WithOwner()
-                                .HasForeignKey("TemplateId");
-                        });
-
-                    b.Navigation("Revisions");
-                });
-
             modelBuilder.Entity("FoodDiary.Modules.Ai.Domain.Entities.AiUsage", b =>
                 {
                     b.HasOne("FoodDiary.Modules.Users.Domain.Entities.User", null)
@@ -6609,6 +6584,46 @@ namespace FoodDiary.Infrastructure.Migrations
                         .HasForeignKey("JobId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("FoodDiary.Modules.AiPromptTemplates.Domain.Entities.AiPromptTemplate", b =>
+                {
+                    b.OwnsMany("FoodDiary.Modules.AiPromptTemplates.Domain.Entities.AiPromptRevision", "Revisions", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uuid");
+
+                            b1.Property<DateTime>("ArchivedOnUtc")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<bool>("IsActive")
+                                .HasColumnType("boolean");
+
+                            b1.Property<string>("PromptText")
+                                .IsRequired()
+                                .HasMaxLength(4096)
+                                .HasColumnType("character varying(4096)");
+
+                            b1.Property<DateTime>("SavedOnUtc")
+                                .HasColumnType("timestamp with time zone");
+
+                            b1.Property<Guid>("TemplateId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<int>("Version")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("TemplateId", "ArchivedOnUtc");
+
+                            b1.ToTable("AiPromptRevisions");
+
+                            b1.WithOwner()
+                                .HasForeignKey("TemplateId");
+                        });
+
+                    b.Navigation("Revisions");
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Billing.Domain.Entities.BillingCancellation", b =>
@@ -6785,6 +6800,11 @@ namespace FoodDiary.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("InvitationId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("FoodDiary.Modules.Dietologist.Domain.Entities.Recommendation", null)
+                        .WithMany()
+                        .HasForeignKey("RecommendationId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Dietologist.Domain.Entities.DietologistInvitation", b =>
@@ -6814,6 +6834,11 @@ namespace FoodDiary.Infrastructure.Migrations
                         .HasForeignKey("DietologistUserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("FoodDiary.Modules.Dietologist.Domain.Entities.DietologistInvitation", null)
+                        .WithMany()
+                        .HasForeignKey("InvitationId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("FoodDiary.Modules.Dietologist.Domain.Entities.RecommendationBulkDispatch", b =>

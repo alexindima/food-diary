@@ -136,6 +136,7 @@ public sealed class DietologistResidualCoverageTests {
             dispatches,
             dispatches,
             Substitute.For<IDietologistInvitationReadModelRepository>(),
+            Substitute.For<IDietologistInvitationCreationRepository>(),
             users, new RecommendationAuthorLabels(Substitute.For<IUserDietologistProfileReadService>()));
 
         Result<BulkRecommendationResultModel> result = await handler.Handle(
@@ -157,7 +158,7 @@ public sealed class DietologistResidualCoverageTests {
         var handler = new GetRecommendationCommentsQueryHandler(
             Substitute.For<IRecommendationCommentReadModelRepository>(),
             Substitute.For<IDietologistInvitationReadModelRepository>(),
-            users);
+            users, new CommentReadSnapshot());
 
         Result<PagedResponse<RecommendationCommentModel>> result = await handler.Handle(
             new GetRecommendationCommentsQuery(Guid.NewGuid(), Guid.NewGuid()),
@@ -171,7 +172,7 @@ public sealed class DietologistResidualCoverageTests {
         var service = new GetRecommendationCommentsQueryHandler(
             Substitute.For<IRecommendationCommentReadModelRepository>(),
             Substitute.For<IDietologistInvitationReadModelRepository>(),
-            Substitute.For<ICurrentUserAccessService>());
+            Substitute.For<ICurrentUserAccessService>(), new CommentReadSnapshot());
 
         Result<PagedResponse<RecommendationCommentModel>> result = await service.Handle(new GetRecommendationCommentsQuery(UserId.New().Value, Guid.Empty), CancellationToken.None);
 

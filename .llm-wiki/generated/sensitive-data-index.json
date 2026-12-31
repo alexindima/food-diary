@@ -6,13 +6,13 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2145,
+    "candidateFields": 2158,
     "credential": 203,
     "identity": 241,
     "health": 1041,
     "financial": 222,
-    "privateContent": 438,
-    "boundaryFiles": 285,
+    "privateContent": 451,
+    "boundaryFiles": 286,
     "potentialLoggingLeads": 8,
     "externalTransferLeads": 4
   },
@@ -22,7 +22,7 @@
       "name": "PrivacyExportUserRefreshTokenSession",
       "type": "IQueryable<UserRefreshTokenSession>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 99
+      "line": 100
     },
     {
       "category": "credential",
@@ -1478,28 +1478,28 @@
       "name": "PrivacyExportBillingCancellation",
       "type": "IQueryable<BillingCancellation>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 81
+      "line": 82
     },
     {
       "category": "financial",
       "name": "PrivacyExportBillingPayment",
       "type": "IQueryable<BillingPayment>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 82
+      "line": 83
     },
     {
       "category": "financial",
       "name": "PrivacyExportBillingSubscription",
       "type": "IQueryable<BillingSubscription>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 83
+      "line": 84
     },
     {
       "category": "financial",
       "name": "PrivacyExportWebPushSubscription",
       "type": "IQueryable<WebPushSubscription>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 105
+      "line": 106
     },
     {
       "category": "financial",
@@ -3011,133 +3011,133 @@
       "name": "WaistEntries",
       "type": "IQueryable<WaistEntry>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 77
+      "line": 78
     },
     {
       "category": "health",
       "name": "WeightEntries",
       "type": "IQueryable<WeightEntry>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 78
+      "line": 79
     },
     {
       "category": "health",
       "name": "PrivacyExportWaistEntry",
       "type": "IQueryable<WaistEntry>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 84
+      "line": 85
     },
     {
       "category": "health",
       "name": "PrivacyExportWeightEntry",
       "type": "IQueryable<WeightEntry>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 85
+      "line": 86
     },
     {
       "category": "health",
       "name": "PrivacyExportCycleProfile",
       "type": "IQueryable<CycleProfile>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 87
+      "line": 88
     },
     {
       "category": "health",
       "name": "PrivacyExportExerciseEntry",
       "type": "IQueryable<ExerciseEntry>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 88
+      "line": 89
     },
     {
       "category": "health",
       "name": "PrivacyExportFastingCheckIn",
       "type": "IQueryable<FastingCheckIn>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 89
+      "line": 90
     },
     {
       "category": "health",
       "name": "PrivacyExportFastingOccurrence",
       "type": "IQueryable<FastingOccurrence>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 90
+      "line": 91
     },
     {
       "category": "health",
       "name": "PrivacyExportFastingPlan",
       "type": "IQueryable<FastingPlan>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 91
+      "line": 92
     },
     {
       "category": "health",
       "name": "PrivacyExportFastingSession",
       "type": "IQueryable<FastingSession>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 92
+      "line": 93
     },
     {
       "category": "health",
       "name": "PrivacyExportHydrationEntry",
       "type": "IQueryable<HydrationEntry>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 97
+      "line": 98
     },
     {
       "category": "health",
       "name": "PrivacyExportWaistGoal",
       "type": "IQueryable<WaistGoal>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 114
+      "line": 115
     },
     {
       "category": "health",
       "name": "PrivacyExportWeightGoal",
       "type": "IQueryable<WeightGoal>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 115
+      "line": 116
     },
     {
       "category": "health",
       "name": "PrivacyExportUserNutritionProfile",
       "type": "IQueryable<UserNutritionProfile>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 121
+      "line": 122
     },
     {
       "category": "health",
       "name": "PrivacyExportCycleSymptomEntry",
       "type": "IQueryable<CycleSymptomEntry>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 129
+      "line": 130
     },
     {
       "category": "health",
       "name": "PrivacyExportCyclePredictionRevision",
       "type": "IQueryable<CyclePredictionRevision>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 130
+      "line": 131
     },
     {
       "category": "health",
       "name": "PrivacyExportCycleFactor",
       "type": "IQueryable<CycleFactor>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 131
+      "line": 132
     },
     {
       "category": "health",
       "name": "PrivacyExportCycleDayNote",
       "type": "IQueryable<CycleDayNote>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 132
+      "line": 133
     },
     {
       "category": "health",
       "name": "PrivacyExportCycleConsent",
       "type": "IQueryable<CycleConsent>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 133
+      "line": 134
     },
     {
       "category": "health",
@@ -11999,14 +11999,14 @@
       "name": "PrivacyExportImageAsset",
       "type": "IQueryable<ImageAsset>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 100
+      "line": 101
     },
     {
       "category": "privateContent",
       "name": "PrivacyExportRecipeComment",
       "type": "IQueryable<RecipeComment>",
       "path": "FoodDiary.Infrastructure/Persistence/ICompositionReadContext.cs",
-      "line": 108
+      "line": 109
     },
     {
       "category": "privateContent",
@@ -12973,6 +12973,97 @@
       "type": "Guid?",
       "path": "Modules/Dashboard/Application.Abstractions/Models/DashboardMealReadModel.cs",
       "line": 9
+    },
+    {
+      "category": "privateContent",
+      "name": "LastCommentText",
+      "type": "string?",
+      "path": "Modules/Dietologist/Application.Abstractions/Models/RecommendationReadModel.cs",
+      "line": 15
+    },
+    {
+      "category": "privateContent",
+      "name": "LastCommentAtUtc",
+      "type": "DateTime?",
+      "path": "Modules/Dietologist/Application.Abstractions/Models/RecommendationReadModel.cs",
+      "line": 16
+    },
+    {
+      "category": "privateContent",
+      "name": "LastCommentAuthorUserId",
+      "type": "Guid?",
+      "path": "Modules/Dietologist/Application.Abstractions/Models/RecommendationReadModel.cs",
+      "line": 17
+    },
+    {
+      "category": "privateContent",
+      "name": "LastCommentId",
+      "type": "Guid?",
+      "path": "Modules/Dietologist/Application.Abstractions/Models/RecommendationReadModel.cs",
+      "line": 18
+    },
+    {
+      "category": "privateContent",
+      "name": "LastCommentId",
+      "type": "Guid?",
+      "path": "Modules/Dietologist/Application/Commands/MarkRecommendationRead/MarkRecommendationReadCommand.cs",
+      "line": 9
+    },
+    {
+      "category": "privateContent",
+      "name": "LastCommentText",
+      "type": "string?",
+      "path": "Modules/Dietologist/Application/Models/RecommendationModel.cs",
+      "line": 15
+    },
+    {
+      "category": "privateContent",
+      "name": "LastCommentAtUtc",
+      "type": "DateTime?",
+      "path": "Modules/Dietologist/Application/Models/RecommendationModel.cs",
+      "line": 16
+    },
+    {
+      "category": "privateContent",
+      "name": "LastCommentAuthorUserId",
+      "type": "Guid?",
+      "path": "Modules/Dietologist/Application/Models/RecommendationModel.cs",
+      "line": 17
+    },
+    {
+      "category": "privateContent",
+      "name": "LastCommentId",
+      "type": "Guid?",
+      "path": "Modules/Dietologist/Application/Models/RecommendationModel.cs",
+      "line": 18
+    },
+    {
+      "category": "privateContent",
+      "name": "LastCommentText",
+      "type": "string?",
+      "path": "Modules/Dietologist/Presentation/Responses/RecommendationHttpResponse.cs",
+      "line": 15
+    },
+    {
+      "category": "privateContent",
+      "name": "LastCommentAtUtc",
+      "type": "DateTime?",
+      "path": "Modules/Dietologist/Presentation/Responses/RecommendationHttpResponse.cs",
+      "line": 16
+    },
+    {
+      "category": "privateContent",
+      "name": "LastCommentAuthorUserId",
+      "type": "Guid?",
+      "path": "Modules/Dietologist/Presentation/Responses/RecommendationHttpResponse.cs",
+      "line": 17
+    },
+    {
+      "category": "privateContent",
+      "name": "LastCommentId",
+      "type": "Guid?",
+      "path": "Modules/Dietologist/Presentation/Responses/RecommendationHttpResponse.cs",
+      "line": 18
     },
     {
       "category": "privateContent",
@@ -15880,6 +15971,13 @@
         "identity"
       ],
       "fieldCount": 1
+    },
+    {
+      "path": "Modules/Dietologist/Presentation/Responses/RecommendationHttpResponse.cs",
+      "categories": [
+        "privateContent"
+      ],
+      "fieldCount": 4
     },
     {
       "path": "Modules/Exercises/Presentation/Requests/CreateExerciseEntryHttpRequest.cs",

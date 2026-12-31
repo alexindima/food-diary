@@ -23,7 +23,7 @@ describe('RecommendationsFacade', () => {
 
         await firstValueFrom(facade.markAsRead(entityId<'recommendation'>('recommendation-1')));
 
-        expect(service.markAsRead).toHaveBeenCalledExactlyOnceWith('recommendation-1');
+        expect(service.markAsRead).toHaveBeenCalledExactlyOnceWith('recommendation-1', undefined);
     });
 });
 

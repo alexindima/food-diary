@@ -1,4 +1,3 @@
-using FoodDiary.Modules.Dietologist.Contracts.Models;
 using FoodDiary.Modules.Dietologist.Application.EventHandlers;
 using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
@@ -18,6 +17,7 @@ public sealed class BulkCreateRecommendationsCommandHandler(
     IRecommendationBulkDispatchLookupRepository dispatchLookupRepository,
     IRecommendationBulkDispatchWriteRepository dispatchWriteRepository,
     IDietologistInvitationReadModelRepository invitationRepository,
+    IDietologistInvitationCreationRepository invitationLocks,
     ICurrentUserAccessService userContextService,
     RecommendationAuthorLabels authors)
     : ICommandHandler<BulkCreateRecommendationsCommand, Result<BulkRecommendationResultModel>> {
@@ -47,9 +47,11 @@ public sealed class BulkCreateRecommendationsCommandHandler(
             dispatch => dispatch.RecommendationId);
 
         UserId[] pending = [.. clientIds.Where(id => !existingByClient.ContainsKey(id.Value))];
-        IReadOnlyDictionary<UserId, DietologistPermissionsReadModel> permissions = pending.Length == 0
-            ? new Dictionary<UserId, DietologistPermissionsReadModel>()
-            : await invitationRepository.GetActivePermissionsAsync(dietologistId, pending, cancellationToken);
+        IReadOnlyDictionary<UserId, RecommendationRecipientReadModel> recipients = new Dictionary<UserId, RecommendationRecipientReadModel>();
+        if (pending.Length > 0) {
+            await invitationLocks.LockClientsAsync(pending, cancellationToken);
+            recipients = await invitationRepository.GetActiveRecipientsAsync(dietologistId, pending, cancellationToken);
+        }
         List<RecommendationId> created = [];
         List<BulkRecommendationRecipientResultModel> results = [with(capacity: clientIds.Length)];
         foreach (UserId clientId in clientIds) {
@@ -59,7 +61,7 @@ public sealed class BulkCreateRecommendationsCommandHandler(
                 command.Text,
                 idempotencyKey,
                 existingByClient,
-                permissions,
+                recipients,
                 cancellationToken);
             results.Add(result);
             if (result is BulkRecommendationRecipientResultModel.Created added) {
@@ -77,22 +79,22 @@ public sealed class BulkCreateRecommendationsCommandHandler(
         string text,
         string idempotencyKey,
         IReadOnlyDictionary<Guid, Guid> existingByClient,
-        IReadOnlyDictionary<UserId, DietologistPermissionsReadModel> permissions,
+        IReadOnlyDictionary<UserId, RecommendationRecipientReadModel> recipients,
         CancellationToken cancellationToken) {
         if (existingByClient.TryGetValue(clientId.Value, out Guid recommendationId)) {
             return new BulkRecommendationRecipientResultModel.AlreadyProcessed(clientId.Value, recommendationId);
         }
 
-        if (!permissions.TryGetValue(clientId, out DietologistPermissionsReadModel? access)) {
+        if (!recipients.TryGetValue(clientId, out RecommendationRecipientReadModel? access)) {
             return new BulkRecommendationRecipientResultModel.Rejected(clientId.Value, DietologistErrors.AccessDenied.Code);
         }
 
-        Error? permissionError = DietologistAccessPolicy.EnsureRecommendationPermission(access.ToApplicationModel());
+        Error? permissionError = DietologistAccessPolicy.EnsureRecommendationPermission(access.Permissions.ToApplicationModel());
         if (permissionError is not null) {
             return new BulkRecommendationRecipientResultModel.Rejected(clientId.Value, permissionError.Code);
         }
 
-        var recommendation = Recommendation.Create(dietologistId, clientId, text);
+        var recommendation = Recommendation.Create(dietologistId, clientId, text, access.InvitationId);
         await recommendationRepository.AddAsync(recommendation, cancellationToken);
         await dispatchWriteRepository.AddAsync(
             RecommendationBulkDispatch.Create(dietologistId, clientId, recommendation.Id, idempotencyKey),

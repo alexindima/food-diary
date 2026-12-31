@@ -5,6 +5,12 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 
 public interface IRecommendationCommentReadModelRepository {
+    Task<RecommendationCommentId?> GetVisibleReplyAsync(
+        RecommendationId recommendationId,
+        UserId dietologistId,
+        RecommendationCommentId lastCommentId,
+        CancellationToken cancellationToken);
+
     Task<RecommendationParticipantsReadModel?> GetParticipantsAsync(
         RecommendationId recommendationId,
         CancellationToken cancellationToken = default);
@@ -19,8 +25,8 @@ public interface IRecommendationCommentReadModelRepository {
         CancellationToken cancellationToken = default);
 
     async Task<(IReadOnlyList<RecommendationCommentReadModel> Items, int Total)> GetPageByRecommendationAsync(
-        RecommendationId recommendationId, int page, int limit, CancellationToken cancellationToken = default) {
+        RecommendationId recommendationId, int page, int limit, bool newestFirst = false, CancellationToken cancellationToken = default) {
         IReadOnlyList<RecommendationCommentReadModel> all = await GetByRecommendationAsync(recommendationId, cancellationToken);
-        return (all.Skip((page - 1) * limit).Take(limit).ToArray(), all.Count);
+        return ((newestFirst ? all.Reverse() : all).Skip((page - 1) * limit).Take(limit).ToArray(), all.Count);
     }
 }

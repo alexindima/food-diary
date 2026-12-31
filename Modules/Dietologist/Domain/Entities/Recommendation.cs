@@ -10,6 +10,8 @@ public sealed class Recommendation : AggregateRoot<RecommendationId> {
 
     public UserId DietologistUserId { get; private set; }
     public UserId ClientUserId { get; private set; }
+    public DietologistInvitationId? InvitationId { get; private set; }
+    public RecommendationCommentId? LastReadReplyId { get; private set; }
     public string Text { get; private set; } = string.Empty;
     public bool IsRead { get; private set; }
     public DateTime? ReadAtUtc { get; private set; }
@@ -20,7 +22,8 @@ public sealed class Recommendation : AggregateRoot<RecommendationId> {
     public static Recommendation Create(
         UserId dietologistUserId,
         UserId clientUserId,
-        string text) {
+        string text,
+        DietologistInvitationId? invitationId = null) {
         EnsureUserId(dietologistUserId, nameof(dietologistUserId));
         EnsureUserId(clientUserId, nameof(clientUserId));
 
@@ -29,6 +32,7 @@ public sealed class Recommendation : AggregateRoot<RecommendationId> {
             Id = RecommendationId.New(),
             DietologistUserId = dietologistUserId,
             ClientUserId = clientUserId,
+            InvitationId = invitationId,
             Text = normalizedText,
             IsRead = false,
         };
@@ -40,13 +44,14 @@ public sealed class Recommendation : AggregateRoot<RecommendationId> {
         return recommendation;
     }
 
-    public void MarkAsRead() {
-        if (IsRead) {
+    public void MarkAsRead(RecommendationCommentId? lastReadReplyId = null) {
+        if (IsRead && (lastReadReplyId is null || lastReadReplyId == LastReadReplyId)) {
             return;
         }
 
         IsRead = true;
-        ReadAtUtc = DomainTime.UtcNow;
+        ReadAtUtc ??= DomainTime.UtcNow;
+        LastReadReplyId = lastReadReplyId ?? LastReadReplyId;
         SetModified();
     }
 

@@ -10,15 +10,12 @@ internal static class DietologistNotificationFactory {
         new(userId, NotificationIntent.RecommendationComment(forDietologist
             ? RecommendationCommentTarget.ForDietologist(recommendationId, clientUserId)
             : RecommendationCommentTarget.ForRecipient(recommendationId)));
-    public static NotificationRequest CreateClientTaskChanged(UserId userId, string clientUserId, bool forDietologist, bool cancelled = false) {
-        NotificationIntent intent;
-        if (cancelled) {
-            intent = NotificationIntent.ClientTaskCancelled(forDietologist ? clientUserId : null);
-        } else {
-            intent = forDietologist ? NotificationIntent.ClientTaskChangedForDietologist(clientUserId) : NotificationIntent.NewClientTask();
-        }
-        return new NotificationRequest(userId, intent);
-    }
+    public static NotificationRequest CreateNewClientTask(UserId clientUserId, Guid taskId) =>
+        new(clientUserId, NotificationIntent.NewClientTask(taskId.ToString("D")));
+    public static NotificationRequest CreateClientTaskCancelled(UserId clientUserId, Guid taskId) =>
+        new(clientUserId, NotificationIntent.ClientTaskCancelled(taskId.ToString("D")));
+    public static NotificationRequest CreateClientTaskChanged(UserId dietologistId, UserId clientUserId) =>
+        new(dietologistId, NotificationIntent.ClientTaskChangedForDietologist(clientUserId.Value.ToString("D")));
     public static NotificationRequest CreateClientTaskDueSoon(UserId userId, string referenceId) =>
         new(userId, NotificationIntent.ClientTaskDueSoon(referenceId));
     public static NotificationRequest CreateInvitationReceived(UserId userId, string clientName, string referenceId) =>

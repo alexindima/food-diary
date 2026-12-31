@@ -10,6 +10,7 @@ public sealed record CreateClientTaskCommand(
     Guid ClientUserId,
     string Title,
     string? Details,
-    DateTime? DueAtUtc) : ICommand<Result<ClientTaskModel>>, IUserRequest, IIdempotentAtomicCommand {
+    DateTime? DueAtUtc,
+    Guid? RecommendationId = null) : ICommand<Result<ClientTaskModel>>, IUserRequest, IIdempotentAtomicCommand {
     public AtomicOperation? Operation { get; init; }
 }

@@ -538,7 +538,7 @@ public sealed class DependencyInjectionTests {
             () => Assert.IsType<RecommendationReadService>(scoped.GetRequiredService<IRecommendationReadModelRepository>()),
             () => Assert.IsType<DietologistInvitationReadService>(scoped.GetRequiredService<IDietologistInvitationReadModelRepository>()),
             () => Assert.Same(scoped.GetRequiredService<IClientTaskRepository>(), scoped.GetRequiredService<IClientTaskWriteRepository>()),
-            () => Assert.Same(scoped.GetRequiredService<IClientTaskRepository>(), scoped.GetRequiredService<IClientTaskReadModelRepository>()),
+            () => Assert.IsType<ClientTaskReadService>(scoped.GetRequiredService<IClientTaskReadModelRepository>()),
             () => Assert.Same(scoped.GetRequiredService<IRecommendationTemplateRepository>(), scoped.GetRequiredService<IRecommendationTemplateWriteRepository>()),
             () => Assert.Same(scoped.GetRequiredService<IRecommendationTemplateRepository>(), scoped.GetRequiredService<IRecommendationTemplateReadModelRepository>()),
             () => Assert.Same(scoped.GetRequiredService<IRecommendationBulkDispatchRepository>(), scoped.GetRequiredService<IRecommendationBulkDispatchLookupRepository>()),

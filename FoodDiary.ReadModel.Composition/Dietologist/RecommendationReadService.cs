@@ -1,51 +1,92 @@
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
+using FoodDiary.Modules.Dietologist.Domain.Entities;
+using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using Microsoft.EntityFrameworkCore;
 
 namespace FoodDiary.ReadModel.Composition.Dietologist;
 
 internal sealed class RecommendationReadService(ICompositionReadContext context) : IRecommendationReadModelRepository {
-    public async Task<IReadOnlyList<RecommendationReadModel>> GetByClientReadModelsAsync(
-        UserId clientUserId, int limit = 50, int page = 1, CancellationToken cancellationToken = default) {
-        return await context.Recommendations
-            .AsNoTracking()
-            .Where(r => r.ClientUserId == clientUserId)
-            .OrderByDescending(r => r.CreatedOnUtc)
-            .ThenByDescending(r => r.Id)
-            .Skip((page - 1) * limit)
-            .Take(limit)
-            .Join(context.Users.AsNoTracking(), r => r.DietologistUserId, user => user.Id, (r, user) => new RecommendationReadModel(
-                r.Id.Value,
-                r.DietologistUserId.Value,
-                user.FirstName,
-                user.LastName,
-                r.Text,
-                r.IsRead,
-                r.CreatedOnUtc,
-                r.ReadAtUtc))
-            .ToListAsync(cancellationToken);
-    }
+    public Task<IReadOnlyList<RecommendationReadModel>> GetByClientReadModelsAsync(
+        UserId clientUserId, int limit = 50, int page = 1, RecommendationId? recommendationId = null,
+        bool? archived = null, CancellationToken cancellationToken = default) =>
+        ReadAsync(clientUserId, dietologistId: null, limit, page, recommendationId, archived, cancellationToken);
 
-    public async Task<IReadOnlyList<RecommendationReadModel>> GetByDietologistAndClientReadModelsAsync(
-        UserId dietologistUserId, UserId clientUserId, int limit = 50, int page = 1, CancellationToken cancellationToken = default) {
-        return await context.Recommendations
-            .AsNoTracking()
-            .Where(r => r.DietologistUserId == dietologistUserId && r.ClientUserId == clientUserId)
-            .OrderByDescending(r => r.CreatedOnUtc)
-            .ThenByDescending(r => r.Id)
+    public Task<IReadOnlyList<RecommendationReadModel>> GetByDietologistAndClientReadModelsAsync(
+        UserId dietologistUserId, UserId clientUserId, int limit = 50, int page = 1, CancellationToken cancellationToken = default) =>
+        ReadAsync(clientUserId, dietologistUserId, limit, page, recommendationId: null, archived: false, cancellationToken);
+
+    private async Task<IReadOnlyList<RecommendationReadModel>> ReadAsync(
+        UserId clientId, UserId? dietologistId, int limit, int page, RecommendationId? recommendationId,
+        bool? archived, CancellationToken cancellationToken) {
+        IQueryable<Recommendation> recommendations = context.Recommendations.AsNoTracking().Where(r => r.ClientUserId == clientId);
+        if (dietologistId is { } author) {
+            recommendations = recommendations.Where(r => r.DietologistUserId == author);
+        }
+        if (recommendationId is { } id) {
+            recommendations = recommendations.Where(r => r.Id == id);
+        }
+
+        IQueryable<DietologistInvitation> eligible = context.DietologistInvitations.AsNoTracking()
+            .Where(DietologistInvitationReadService.EligibleDelegatedClient(context));
+        var rows = from r in recommendations
+                   join user in context.Users.AsNoTracking() on r.DietologistUserId equals user.Id
+                   join active in eligible on r.InvitationId equals active.Id into matches
+                   from invitation in matches.DefaultIfEmpty()
+                   select new {
+                       Advice = r,
+                       user.FirstName,
+                       user.LastName,
+                       Current = user.IsActive && user.DeletedAt == null && invitation != null &&
+                           invitation.ClientUserId == r.ClientUserId && invitation.DietologistUserId == r.DietologistUserId,
+                   };
+        if (archived is { } history) {
+            rows = rows.Where(row => row.Current != history);
+        }
+
+        // Page before reading discussion summaries. Provider reads are restricted to the original active invitation.
+        IQueryable<RecommendationComment> comments = context.RecommendationComments.AsNoTracking();
+        var summaries = rows.OrderByDescending(row => row.Advice.CreatedOnUtc)
+            .ThenByDescending(row => row.Advice.Id)
             .Skip((page - 1) * limit)
-            .Take(limit)
-            .Join(context.Users.AsNoTracking(), r => r.DietologistUserId, user => user.Id, (r, user) => new RecommendationReadModel(
-                r.Id.Value,
-                r.DietologistUserId.Value,
-                user.FirstName,
-                user.LastName,
-                r.Text,
-                r.IsRead,
-                r.CreatedOnUtc,
-                r.ReadAtUtc))
-            .ToListAsync(cancellationToken);
+            .Take(limit);
+
+        // Join on the selected identity to avoid ranking every comment in the database.
+        var items = from row in summaries
+                    let lastId = comments.Where(c => c.RecommendationId == row.Advice.Id)
+                        .OrderByDescending(c => c.CreatedOnUtc).ThenByDescending(c => c.Id)
+                        .Select(c => (RecommendationCommentId?)c.Id).FirstOrDefault()
+                    join comment in comments on lastId equals comment.Id into matches
+                    from latest in matches.DefaultIfEmpty()
+                    orderby row.Advice.CreatedOnUtc descending, row.Advice.Id descending
+                    select new {
+                        row.Advice.Id,
+                        row.Advice.DietologistUserId,
+                        row.FirstName,
+                        row.LastName,
+                        row.Advice.Text,
+                        row.Advice.IsRead,
+                        row.Advice.CreatedOnUtc,
+                        row.Advice.ReadAtUtc,
+                        row.Current,
+                        row.Advice.LastReadReplyId,
+                        LatestReply = comments.Where(c => c.RecommendationId == row.Advice.Id && c.AuthorUserId == row.Advice.DietologistUserId)
+                            .OrderByDescending(c => c.CreatedOnUtc).ThenByDescending(c => c.Id)
+                            .Select(c => (RecommendationCommentId?)c.Id).FirstOrDefault(),
+                        Count = comments.Count(c => c.RecommendationId == row.Advice.Id),
+                        LastId = latest == null ? null : (RecommendationCommentId?)latest.Id,
+                        LastText = latest == null ? null : latest.Text,
+                        LastDate = latest == null ? null : (DateTime?)latest.CreatedOnUtc,
+                        LastAuthor = latest == null ? null : (UserId?)latest.AuthorUserId,
+                    };
+
+        var results = await items.ToListAsync(cancellationToken);
+        return results.ConvertAll(r => new RecommendationReadModel(
+            r.Id.Value, r.DietologistUserId.Value, r.FirstName, r.LastName,
+            r.Text, r.IsRead, r.CreatedOnUtc, r.ReadAtUtc, r.Current,
+            dietologistId is null && r.LatestReply.HasValue && r.LatestReply != r.LastReadReplyId,
+            r.Count, r.LastText, r.LastDate, r.LastAuthor?.Value, r.LastId?.Value));
     }
 }

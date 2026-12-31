@@ -8,7 +8,19 @@ import { ClientTasksSdk } from '../../../shared/api/sdk/generated/api/client-tas
 import { clientTaskFromSdk } from '../../../shared/api/sdk/recommendation-sdk.mapper';
 import { createSdkConnection } from '../../../shared/api/sdk/sdk-connection';
 import type { ClientTask, ClientTaskStatus } from '../../../shared/models/dietologist.data';
-import type { ClientTaskId } from '../../../shared/models/semantics/entity-id';
+import type { UtcInstant } from '../../../shared/models/semantics/date-value';
+import type { ClientTaskId, RecommendationId } from '../../../shared/models/semantics/entity-id';
+import { PLAN_PAGE_SIZE } from '../lib/recommendation-page-size';
+
+export type TaskFilter = {
+    archived?: boolean;
+    taskId?: ClientTaskId;
+    recommendationId?: RecommendationId;
+    openOnly?: boolean;
+    undatedOnly?: boolean;
+    fromUtc?: UtcInstant;
+    toUtc?: UtcInstant;
+};
 
 @Service()
 export class ClientTasksService {
@@ -17,10 +29,14 @@ export class ClientTasksService {
     protected readonly baseUrl = environment.apiUrls.clientTasks;
     private readonly sdk = createSdkConnection(ClientTasksSdk, this.baseUrl, this.http);
 
-    public getMyTasks(): Observable<ClientTask[]> {
-        return loadPagedCollection((page, limit) =>
-            this.sdk.client.getClientTasks({ version: this.sdk.version, page, limit }).pipe(map(values => values.map(clientTaskFromSdk))),
-        );
+    public getPage(page: number, filter: TaskFilter, limit = PLAN_PAGE_SIZE): Observable<ClientTask[]> {
+        return this.sdk.client
+            .getClientTasks({ version: this.sdk.version, page, limit, ...filter })
+            .pipe(map(values => values.map(clientTaskFromSdk)));
+    }
+
+    public getMyTasks(filter: TaskFilter = {}): Observable<ClientTask[]> {
+        return loadPagedCollection((page, limit) => this.getPage(page, filter, limit));
     }
 
     public changeStatus(taskId: ClientTaskId, status: Extract<ClientTaskStatus, 'Open' | 'Completed'>): Observable<ClientTask> {

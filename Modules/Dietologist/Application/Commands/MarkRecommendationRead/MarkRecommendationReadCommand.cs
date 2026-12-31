@@ -5,4 +5,5 @@ namespace FoodDiary.Modules.Dietologist.Application.Commands.MarkRecommendationR
 
 public record MarkRecommendationReadCommand(
     Guid? UserId,
-    Guid RecommendationId) : ICommand<Result>, IUserRequest;
+    Guid RecommendationId,
+    Guid? LastCommentId = null) : ICommand<Result>, IAtomicCommand, IUserRequest;

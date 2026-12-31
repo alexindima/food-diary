@@ -4,10 +4,10 @@
     "domainTypes": 341,
     "entities": 121,
     "valueObjects": 147,
-    "invariants": 918,
+    "invariants": 919,
     "persistenceMappings": 117,
-    "indexes": 220,
-    "relationships": 49
+    "indexes": 221,
+    "relationships": 51
   },
   "domainTypes": [
     {
@@ -3769,56 +3769,63 @@
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Dietologist id is required.\", nameof(dietologistUserId))",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 34
+      "line": 36
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Client id is required.\", nameof(clientUserId))",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 38
+      "line": 40
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"An invitation id cannot be empty.\", nameof(invitationId))",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 41
+      "line": 43
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentException",
+      "message": "throw new ArgumentException(\"A linked recommendation requires a valid id and invitation.\", nameof(recommendationId))",
+      "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
+      "line": 46
     },
     {
       "area": "FoodDiary",
       "type": "InvalidOperationException",
       "message": "throw new InvalidOperationException(\"A cancelled task cannot be changed by the client.\")",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 83
+      "line": 89
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Task title is required.\", paramName)",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 109
+      "line": 115
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, maxLength, \"Value is too long.\")",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 114
+      "line": 120
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, maxLength, \"Value is too long.\")",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 125
+      "line": 131
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(paramName, \"UTC timestamp kind must be specified.\")",
       "path": "Modules/Dietologist/Domain/Entities/ClientTask.cs",
-      "line": 131
+      "line": 137
     },
     {
       "area": "FoodDiary",
@@ -3888,21 +3895,21 @@
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"Recommendation text is required.\", nameof(value))",
       "path": "Modules/Dietologist/Domain/Entities/Recommendation.cs",
-      "line": 55
+      "line": 60
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(value), $\"Recommendation text must be at most {TextMaxLength} characters.\")",
       "path": "Modules/Dietologist/Domain/Entities/Recommendation.cs",
-      "line": 60
+      "line": 65
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"UserId is required.\", paramName)",
       "path": "Modules/Dietologist/Domain/Entities/Recommendation.cs",
-      "line": 66
+      "line": 71
     },
     {
       "area": "FoodDiary",
@@ -9053,6 +9060,7 @@
       "table": null,
       "indexes": [
         "task => new { task.ClientUserId, task.CreatedOnUtc })",
+        "task => new { task.ClientUserId, task.DueAtUtc })",
         "task => new { task.DietologistUserId, task.ClientUserId })",
         "task => new { task.Status, task.DueAtUtc, task.DueReminderSentAtUtc })"
       ],
@@ -9060,6 +9068,11 @@
         {
           "kind": "HasOne",
           "target": "DietologistInvitation",
+          "expression": ").WithMany()"
+        },
+        {
+          "kind": "HasOne",
+          "target": "Recommendation",
           "expression": ").WithMany()"
         }
       ],
@@ -9841,7 +9854,13 @@
         "e => e.ClientUserId)",
         "e => new { e.DietologistUserId, e.ClientUserId })"
       ],
-      "relationships": [],
+      "relationships": [
+        {
+          "kind": "HasOne",
+          "target": "DietologistInvitation",
+          "expression": ").WithMany()"
+        }
+      ],
       "path": "Modules/Dietologist/PersistenceModel/Configurations/RecommendationConfiguration.cs"
     },
     {

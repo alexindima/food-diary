@@ -9,13 +9,17 @@
  */
 
 export interface ClientTaskHttpResponse {
+    canChangeStatus?: boolean;
     clientUserId?: string;
     createdAtUtc?: string;
     details?: string | null;
+    dietologistFirstName?: string | null;
+    dietologistLastName?: string | null;
     dietologistUserId?: string;
     dueAtUtc?: string | null;
     id?: string;
     isOverdue?: boolean;
+    recommendationId?: string | null;
     status?: string;
     statusChangedAtUtc?: string | null;
     title?: string;

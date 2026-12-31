@@ -12,4 +12,8 @@ public sealed record ClientTaskModel(
     ClientTaskStatus Status,
     bool IsOverdue,
     DateTime CreatedAtUtc,
-    DateTime? StatusChangedAtUtc);
+    DateTime? StatusChangedAtUtc,
+    Guid? RecommendationId = null,
+    bool CanChangeStatus = false,
+    string? DietologistFirstName = null,
+    string? DietologistLastName = null);

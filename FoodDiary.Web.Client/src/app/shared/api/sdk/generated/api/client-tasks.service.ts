@@ -26,6 +26,13 @@ export interface GetClientTasksRequestParams {
     version: string;
     page?: number;
     limit?: number;
+    taskId?: string;
+    recommendationId?: string;
+    archived?: boolean;
+    fromUtc?: string;
+    toUtc?: string;
+    undatedOnly?: boolean;
+    openOnly?: boolean;
 }
 
 export interface PutClientTasksByTaskIdStatusRequestParams {
@@ -81,12 +88,45 @@ export class ClientTasksSdk extends BaseService {
         }
         const page = requestParameters?.page;
         const limit = requestParameters?.limit;
+        const taskId = requestParameters?.taskId;
+        const recommendationId = requestParameters?.recommendationId;
+        const archived = requestParameters?.archived;
+        const fromUtc = requestParameters?.fromUtc;
+        const toUtc = requestParameters?.toUtc;
+        const undatedOnly = requestParameters?.undatedOnly;
+        const openOnly = requestParameters?.openOnly;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Page', <any>page, QueryParamStyle.Form, true);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Limit', <any>limit, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'TaskId', <any>taskId, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'RecommendationId',
+            <any>recommendationId,
+            QueryParamStyle.Form,
+            true,
+        );
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Archived', <any>archived, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'FromUtc', <any>fromUtc, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'ToUtc', <any>toUtc, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'UndatedOnly',
+            <any>undatedOnly,
+            QueryParamStyle.Form,
+            true,
+        );
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'OpenOnly', <any>openOnly, QueryParamStyle.Form, true);
 
         let localVarHeaders = this.defaultHeaders;
 

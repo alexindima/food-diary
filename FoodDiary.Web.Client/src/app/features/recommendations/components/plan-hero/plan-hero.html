@@ -1,0 +1,58 @@
+<fd-ui-card density="profile" class="flush">
+    <div class="hero">
+        <div class="art">
+            <img ngSrc="assets/images/recommendations-plan.svg" priority fill sizes="(max-width:767px) 34vw, 32vw" alt="" />
+        </div>
+        @if (task(); as item) {
+            <div class="meta fd-ui-body-sm">
+                <fd-task-deadline class="badge" [task]="item" />
+                <span [hidden]="!doctor()">{{ doctor() }} · {{ 'RECOMMENDATIONS.EYEBROW' | translate }}</span>
+            </div>
+            <h2>{{ item.title }}</h2>
+            <p [hidden]="!item.details" [class.truncate]="!plan.taskId()">{{ item.details }}</p>
+            <div class="actions">
+                @if (!plan.archived() && item.canChangeStatus && item.status !== 'Cancelled') {
+                    <fd-ui-button
+                        size="sm"
+                        [icon]="item.status === 'Completed' ? 'undo' : 'check'"
+                        [ariaLabel]="
+                            (item.status === 'Completed' ? 'RECOMMENDATIONS.PLAN.REOPEN' : 'RECOMMENDATIONS.PLAN.DONE') | translate
+                        "
+                        [loading]="plan.pending().has(item.id)"
+                        (click)="plan.toggle(item)"
+                    >
+                        <span class="desktop">{{
+                            (item.status === 'Completed' ? 'RECOMMENDATIONS.PLAN.REOPEN' : 'RECOMMENDATIONS.PLAN.DONE') | translate
+                        }}</span>
+                        <span class="mobile">{{
+                            (item.status === 'Completed' ? 'RECOMMENDATIONS.PLAN.REOPEN' : 'RECOMMENDATIONS.PLAN.SHORT_DONE') | translate
+                        }}</span>
+                    </fd-ui-button>
+                } @else {
+                    <span class="fd-ui-body-sm">{{
+                        (item.status === 'Cancelled' ? 'RECOMMENDATIONS.PLAN.CANCELLED' : 'RECOMMENDATIONS.PLAN.ARCHIVE') | translate
+                    }}</span>
+                }
+                @if (item.recommendationId) {
+                    <fd-ui-button size="sm" fill="ghost" icon="chat_bubble_outline" (click)="plan.open(item.recommendationId)">{{
+                        (!plan.archived() && item.canChangeStatus ? 'RECOMMENDATIONS.PLAN.DISCUSS' : 'RECOMMENDATIONS.PLAN.SEE') | translate
+                    }}</fd-ui-button>
+                }
+                @if (!plan.taskId() && item.details && item.details.length > 100) {
+                    <fd-ui-button fill="ghost" size="sm" (click)="plan.open(null, item.id)">{{
+                        'RECOMMENDATIONS.PLAN.DETAILS' | translate
+                    }}</fd-ui-button>
+                }
+            </div>
+        } @else if (plan.error()) {
+            <p>{{ 'RECOMMENDATIONS.LOAD_ERROR' | translate }}</p>
+            <fd-ui-button fill="ghost" (click)="plan.retry()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
+        } @else {
+            <h2>{{ welcome().heading | translate }}</h2>
+            <p>{{ welcome().body | translate }}</p>
+            <fd-ui-button routerLink="/profile" size="sm" icon="person" [hidden]="status() === 'Accepted'">{{
+                'RECOMMENDATIONS.PLAN.PROFILE' | translate
+            }}</fd-ui-button>
+        }
+    </div>
+</fd-ui-card>

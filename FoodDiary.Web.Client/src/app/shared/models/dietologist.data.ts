@@ -74,6 +74,13 @@ export type DietologistClientGoals = {
 };
 
 export type DietologistRecommendation = {
+    canComment?: boolean;
+    hasUnreadReplies?: boolean;
+    commentCount?: number;
+    lastCommentText?: string | null;
+    lastCommentAtUtc?: UtcInstant | null;
+    lastCommentAuthorUserId?: UserId | null;
+    lastCommentId?: RecommendationCommentId | null;
     id: RecommendationId;
     dietologistUserId: UserId;
     dietologistFirstName: string | null;
@@ -106,6 +113,10 @@ export type CreateRecommendationCommentRequest = {
 export type ClientTaskStatus = 'Open' | 'Completed' | 'Cancelled';
 
 export type ClientTask = {
+    recommendationId?: RecommendationId | null;
+    canChangeStatus?: boolean;
+    dietologistFirstName?: string | null;
+    dietologistLastName?: string | null;
     id: ClientTaskId;
     dietologistUserId: UserId;
     clientUserId: UserId;
@@ -119,6 +130,7 @@ export type ClientTask = {
 };
 
 export type CreateClientTaskRequest = {
+    recommendationId?: RecommendationId | null;
     title: string;
     details?: string | null;
     dueAtUtc?: string | null;

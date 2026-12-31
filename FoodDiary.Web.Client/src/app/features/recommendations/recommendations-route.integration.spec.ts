@@ -3,16 +3,18 @@ import { HttpTestingController, provideHttpClientTesting, type TestRequest } fro
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { afterEach, describe, expect, it } from 'vitest';
+import { of } from 'rxjs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
 import { waitForAsyncTasksAsync } from '../../../testing/async-testing';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
-import { COLLECTION_PAGE_SIZE } from '../../shared/api/load-paged-collection';
+import { AuthService } from '../../services/auth.service';
 import type { ClientTaskHttpResponse } from '../../shared/api/sdk/generated/model/client-task-http-response';
 import type { RecommendationCommentHttpResponse } from '../../shared/api/sdk/generated/model/recommendation-comment-http-response';
 import type { RecommendationCommentHttpResponsePagedHttpResponse } from '../../shared/api/sdk/generated/model/recommendation-comment-http-response-paged-http-response';
 import type { RecommendationHttpResponse } from '../../shared/api/sdk/generated/model/recommendation-http-response';
+import { DIETOLOGIST_RELATIONSHIP_ACTIONS } from '../dietologist/contracts/relationship-actions';
 import recommendationsRoutes from './recommendations.routes';
 
 const RECOMMENDATIONS_PATH = '/recommendations';
@@ -30,9 +32,7 @@ const FIRST_RECOMMENDATION_TEXT = 'Include fruit in breakfast.';
 const SECOND_RECOMMENDATION_TEXT = 'Plan something easy for dinner.';
 const FIRST_TASK_TITLE = 'Log breakfast today';
 const SECOND_TASK_TITLE = 'Plan an afternoon snack';
-const COMPLETE_LABEL = 'CLIENT_TASKS.COMPLETE';
-const REOPEN_LABEL = 'CLIENT_TASKS.REOPEN';
-const COMMENT_PAGE_SIZE = 50;
+const COMMENT_PAGE_SIZE = 20;
 
 afterEach(() => {
     TestBed.inject(HttpTestingController).verify();
@@ -41,6 +41,8 @@ afterEach(() => {
 async function renderRecommendationsAsync(url = RECOMMENDATIONS_PATH): Promise<RouterTestingHarness> {
     TestBed.configureTestingModule({
         providers: [
+            { provide: AuthService, useValue: { getUserId: (): string => CLIENT_ID } },
+            { provide: DIETOLOGIST_RELATIONSHIP_ACTIONS, useValue: { getRelationship: vi.fn(() => of({ status: 'Accepted' })) } },
             provideRouter([{ path: 'recommendations', children: recommendationsRoutes }], withComponentInputBinding()),
             provideTranslateTesting(),
             provideHttpClient(),
@@ -59,40 +61,6 @@ function view(harness: RouterTestingHarness): HTMLElement {
         throw new Error('Expected the recommendations route to be rendered');
     }
     return root;
-}
-
-function button(root: ParentNode, text: string): HTMLButtonElement {
-    const action = Array.from(root.querySelectorAll('button')).find(candidate => candidate.textContent.includes(text));
-    if (action === undefined) {
-        throw new Error(`Expected an action containing ${text}`);
-    }
-    return action;
-}
-
-function taskRow(root: HTMLElement, title: string): HTMLElement {
-    const task = Array.from(root.querySelectorAll<HTMLElement>('fd-client-task-list article')).find(candidate =>
-        candidate.textContent.includes(title),
-    );
-    if (task === undefined) {
-        throw new Error(`Expected a task with title ${title}`);
-    }
-    return task;
-}
-
-function expectList(http: HttpTestingController, url: string): TestRequest {
-    const request = http.expectOne(
-        candidate => candidate.method === 'GET' && candidate.url === url && candidate.params.get('page') === '1',
-    );
-    expect(request.request.params.get('limit')).toBe(String(COLLECTION_PAGE_SIZE));
-    return request;
-}
-
-function loadRecommendations(http: HttpTestingController): void {
-    const author = { dietologistUserId: DIETOLOGIST_ID, createdAtUtc: TIMESTAMP, isRead: false };
-    expectList(http, RECOMMENDATIONS_URL).flush([
-        { ...author, id: FIRST_RECOMMENDATION_ID, text: FIRST_RECOMMENDATION_TEXT },
-        { ...author, id: SECOND_RECOMMENDATION_ID, text: SECOND_RECOMMENDATION_TEXT },
-    ] satisfies RecommendationHttpResponse[]);
 }
 
 function expectComments(http: HttpTestingController, recommendationId: string): TestRequest {
@@ -118,6 +86,7 @@ const firstTask = {
     createdAtUtc: TIMESTAMP,
     dueAtUtc: TIMESTAMP,
     status: 'Open',
+    canChangeStatus: true,
     isOverdue: true,
 } satisfies ClientTaskHttpResponse;
 
@@ -130,111 +99,89 @@ const secondTask = {
     isOverdue: false,
 } satisfies ClientTaskHttpResponse;
 
-describe('Recommendation discussions on the lazy route', () => {
-    it('switches from a deep-linked unread discussion without leaving its old request active', async () => {
-        const harness = await renderRecommendationsAsync(
-            `${RECOMMENDATIONS_PATH}?recommendationId=${FIRST_RECOMMENDATION_ID}&recommendationId=${SECOND_RECOMMENDATION_ID}`,
-        );
+const author = { dietologistUserId: DIETOLOGIST_ID, createdAtUtc: TIMESTAMP, isRead: false, canComment: true };
+const list = [
+    { ...author, id: FIRST_RECOMMENDATION_ID, text: FIRST_RECOMMENDATION_TEXT },
+    { ...author, id: SECOND_RECOMMENDATION_ID, text: SECOND_RECOMMENDATION_TEXT, isRead: true, hasUnreadReplies: true },
+] satisfies RecommendationHttpResponse[];
+function loadBase(http: HttpTestingController): void {
+    http.expectOne(r => r.url === RECOMMENDATIONS_URL && r.params.get('archived') === 'false').flush(list);
+    http.expectOne(r => r.url === TASKS_URL && r.params.get('openOnly') === 'true').flush([firstTask]);
+    http.expectOne(r => r.url === TASKS_URL && r.params.get('undatedOnly') === 'true').flush([secondTask]);
+    http.expectOne(r => r.url === TASKS_URL && r.params.has('fromUtc') && r.params.has('toUtc')).flush([]);
+}
+function loadSelected(http: HttpTestingController, id: string): void {
+    http.expectOne(r => r.url === RECOMMENDATIONS_URL && r.params.get('recommendationId') === id).flush(
+        list.filter(item => item.id === id),
+    );
+    http.expectOne(r => r.url === TASKS_URL && r.params.get('recommendationId') === id).flush([]);
+}
+describe('Recommendations route', () => {
+    it('cancels the previous discussion and only acknowledges replies after rendering their page', async () => {
+        const path = `${RECOMMENDATIONS_PATH}?recommendationId=`;
+        const harness = await renderRecommendationsAsync(path + FIRST_RECOMMENDATION_ID);
         const http = TestBed.inject(HttpTestingController);
-        expectList(http, TASKS_URL).flush([]);
-        loadRecommendations(http);
-        await waitForAsyncTasksAsync();
-        const root = view(harness);
-
-        const firstCard = button(root, FIRST_RECOMMENDATION_TEXT);
-        const secondCard = button(root, SECOND_RECOMMENDATION_TEXT);
-        expect(firstCard.getAttribute('aria-expanded')).toBe('true');
-        expect(firstCard.textContent).toContain('RECOMMENDATIONS.STATUS_MARKING');
-        expect(secondCard.getAttribute('aria-expanded')).toBe('false');
-        const firstComments = expectComments(http, FIRST_RECOMMENDATION_ID);
-        const firstRead = http.expectOne({ method: 'PUT', url: `${RECOMMENDATIONS_URL}/${FIRST_RECOMMENDATION_ID}/read` });
-
-        secondCard.click();
-        view(harness);
-
-        expect(firstComments.cancelled).toBe(true);
-        expect(firstCard.getAttribute('aria-expanded')).toBe('false');
-        expect(secondCard.getAttribute('aria-expanded')).toBe('true');
-        expect(root.querySelectorAll('fd-recommendation-thread')).toHaveLength(1);
-        firstRead.flush(null);
-        view(harness);
-        expect(firstCard.textContent).toContain('RECOMMENDATIONS.STATUS_READ');
-        expect(secondCard.textContent).toContain('RECOMMENDATIONS.STATUS_MARKING');
-
-        http.expectOne({ method: 'PUT', url: `${RECOMMENDATIONS_URL}/${SECOND_RECOMMENDATION_ID}/read` }).flush(null);
-        deliverComments(expectComments(http, SECOND_RECOMMENDATION_ID), []);
+        loadBase(http);
+        loadSelected(http, FIRST_RECOMMENDATION_ID);
         await waitForAsyncTasksAsync();
         view(harness);
-        expect(secondCard.textContent).toContain('RECOMMENDATIONS.STATUS_READ');
-        expect(root.querySelector('fd-recommendation-thread')?.textContent).toContain('RECOMMENDATIONS.DISCUSSION.EMPTY');
-
-        const composer = root.querySelector('textarea');
-        if (composer === null) {
-            throw new Error('Expected the active discussion composer');
-        }
-        composer.value = '  Thank you for the dinner suggestion.  ';
-        composer.dispatchEvent(new Event('input', { bubbles: true }));
+        const first = expectComments(http, FIRST_RECOMMENDATION_ID);
+        expect(first.request.params.get('newestFirst')).toBe('true');
+        http.expectNone(r => r.method === 'PUT');
+        await harness.navigateByUrl(path + SECOND_RECOMMENDATION_ID);
+        loadSelected(http, SECOND_RECOMMENDATION_ID);
+        await waitForAsyncTasksAsync();
         view(harness);
-        button(root, 'RECOMMENDATIONS.DISCUSSION.SEND').click();
-        const post = http.expectOne({ method: 'POST', url: `${RECOMMENDATIONS_URL}/${SECOND_RECOMMENDATION_ID}/comments` });
-        expect(post.request.body).toEqual({ text: 'Thank you for the dinner suggestion.' });
-        post.flush({
-            id: COMMENT_ID,
-            recommendationId: SECOND_RECOMMENDATION_ID,
-            authorUserId: CLIENT_ID,
-            authorEmail: 'client@example.test',
-            createdAtUtc: TIMESTAMP,
-            text: 'Thank you for the dinner suggestion.',
-        } satisfies RecommendationCommentHttpResponse);
-        view(harness);
-
-        expect(root.querySelector('fd-recommendation-thread')?.textContent).toContain('client@example.test');
-        expect(root.querySelector('fd-recommendation-thread')?.textContent).toContain('Thank you for the dinner suggestion.');
-        expect(composer.value).toBe('');
-
+        expect(first.cancelled).toBe(true);
+        deliverComments(expectComments(http, SECOND_RECOMMENDATION_ID), [
+            {
+                id: COMMENT_ID,
+                authorUserId: DIETOLOGIST_ID,
+                recommendationId: SECOND_RECOMMENDATION_ID,
+                text: 'Dinner reply',
+                createdAtUtc: TIMESTAMP,
+            },
+        ]);
+        await waitForAsyncTasksAsync();
+        expect(view(harness).textContent).toContain('Dinner reply');
+        http.expectOne(
+            r =>
+                r.method === 'PUT' &&
+                r.url === `${RECOMMENDATIONS_URL}/${SECOND_RECOMMENDATION_ID}/read` &&
+                r.params.get('lastCommentId') === COMMENT_ID,
+        ).flush(null);
         await harness.navigateByUrl(RECOMMENDATIONS_PATH);
         expect(view(harness).querySelector('fd-recommendation-thread')).toBeNull();
     });
-});
-
-describe('Recommendation tasks on the lazy route', () => {
-    it('submits a repeated task action once and keeps the response attached to its row', async () => {
-        const harness = await renderRecommendationsAsync();
+    it('opens the precise notification task even outside this week and serializes a double click', async () => {
+        const harness = await renderRecommendationsAsync(`${RECOMMENDATIONS_PATH}?taskId=${FIRST_TASK_ID}`);
         const http = TestBed.inject(HttpTestingController);
-        expectList(http, RECOMMENDATIONS_URL).flush([]);
-        expectList(http, TASKS_URL).flush([firstTask, secondTask]);
+        loadBase(http);
+        http.expectOne(r => r.url === TASKS_URL && r.params.get('taskId') === FIRST_TASK_ID).flush([firstTask]);
         await waitForAsyncTasksAsync();
-        const root = view(harness);
-        const firstRow = taskRow(root, FIRST_TASK_TITLE);
-        const secondRow = taskRow(root, SECOND_TASK_TITLE);
-        expect(firstRow.textContent).toContain('CLIENT_TASKS.OVERDUE');
-        expect(root.textContent).toContain('RECOMMENDATIONS.EMPTY_TITLE');
-
-        const completeButton = button(firstRow, COMPLETE_LABEL);
-        completeButton.click();
-        completeButton.click();
+        const page = view(harness);
+        expect(page.textContent).toContain(FIRST_TASK_TITLE);
+        expect(page.textContent).toContain('RECOMMENDATIONS.PLAN.LATE');
+        const action = page.querySelector<HTMLButtonElement>('.actions button');
+        expect(action).toBeTruthy();
+        action?.click();
+        action?.click();
         view(harness);
-        expect(button(firstRow, COMPLETE_LABEL).disabled).toBe(true);
-        expect(button(secondRow, REOPEN_LABEL).disabled).toBe(false);
-        const complete = http.expectOne({ method: 'PUT', url: `${TASKS_URL}/${FIRST_TASK_ID}/status` });
+        const complete = http.expectOne(r => r.method === 'PUT' && r.url === `${TASKS_URL}/${FIRST_TASK_ID}/status`);
         expect(complete.request.body).toEqual({ status: 'Completed' });
-
-        button(secondRow, REOPEN_LABEL).click();
-        view(harness);
-        const reopen = http.expectOne({ method: 'PUT', url: `${TASKS_URL}/${SECOND_TASK_ID}/status` });
-        expect(reopen.request.body).toEqual({ status: 'Open' });
-        reopen.flush({ ...secondTask, status: 'Open', details: 'Pack a snack before leaving.' } satisfies ClientTaskHttpResponse);
-        view(harness);
-
-        expect(secondRow.textContent).toContain('Pack a snack before leaving.');
-        expect(button(secondRow, COMPLETE_LABEL).disabled).toBe(false);
-        expect(button(firstRow, COMPLETE_LABEL).disabled).toBe(true);
-        expect(firstRow.textContent).toContain('CLIENT_TASKS.OVERDUE');
-
-        complete.flush({ ...firstTask, status: 'Completed', isOverdue: false } satisfies ClientTaskHttpResponse);
-        view(harness);
-        expect(firstRow.textContent).not.toContain('CLIENT_TASKS.OVERDUE');
-        expect(button(firstRow, REOPEN_LABEL).disabled).toBe(false);
-        expect(button(secondRow, COMPLETE_LABEL).disabled).toBe(false);
+        complete.flush({ ...firstTask, status: 'Completed', isOverdue: false });
+        await waitForAsyncTasksAsync();
+        expect(view(harness).textContent).toContain('RECOMMENDATIONS.PLAN.REOPEN');
+        http.expectOne(r => r.url === TASKS_URL && r.params.get('openOnly') === 'true').flush([]);
+    });
+    it('shows archived items without active task controls or a week request', async () => {
+        const harness = await renderRecommendationsAsync(`${RECOMMENDATIONS_PATH}?archive=1`);
+        const http = TestBed.inject(HttpTestingController);
+        http.expectOne(r => r.url === TASKS_URL && r.params.get('archived') === 'true').flush([{ ...firstTask, canChangeStatus: false }]);
+        http.expectOne(r => r.url === RECOMMENDATIONS_URL && r.params.get('archived') === 'true').flush([]);
+        await waitForAsyncTasksAsync();
+        const page = view(harness);
+        expect(page.textContent).toContain(FIRST_TASK_TITLE);
+        expect(page.querySelector('fd-task-rows [aria-pressed]')).toBeNull();
     });
 });

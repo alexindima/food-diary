@@ -9,4 +9,5 @@ public sealed record GetRecommendationCommentsQuery(
     Guid? UserId,
     Guid RecommendationId,
     int Page = 1,
-    int Limit = 50) : IQuery<Result<PagedResponse<RecommendationCommentModel>>>, IUserRequest;
+    int Limit = 50,
+    bool NewestFirst = false) : IQuery<Result<PagedResponse<RecommendationCommentModel>>>, IUserRequest;

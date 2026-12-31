@@ -97,7 +97,10 @@ public static class DietologistHttpMappings {
 
         public GetMyClientsQuery ToMyClientsQuery(int page = 1, int limit = 50) => new(userId, page, limit);
 
-        public GetMyClientTasksQuery ToMyClientTasksQuery(int page = 1, int limit = 50) => new(userId, page, limit);
+        public GetMyClientTasksQuery ToMyClientTasksQuery(GetMyClientTasksHttpQuery? query = null) =>
+            new(userId, query?.Page ?? 1, query?.Limit ?? 20, query is null ? null : new(
+                query.TaskId, query.RecommendationId, query.Archived, query.FromUtc?.UtcDateTime,
+                query.ToUtc?.UtcDateTime, query.UndatedOnly, query.OpenOnly));
 
         public SearchRecommendationTemplatesQuery ToSearchTemplatesQuery(
                 string? search,
@@ -106,7 +109,9 @@ public static class DietologistHttpMappings {
                 int limit = 50) =>
                 new(userId, search, includeArchived, page, limit);
 
-        public GetMyRecommendationsQuery ToMyRecommendationsQuery(int page = 1, int limit = 50) => new(userId, page, limit);
+        public GetMyRecommendationsQuery ToMyRecommendationsQuery(
+                int page = 1, int limit = 50, Guid? recommendationId = null, bool? archived = null) =>
+                new(userId, page, limit, recommendationId, archived);
     }
 
     extension(DisconnectClientHttpRequest request) {
@@ -146,7 +151,7 @@ public static class DietologistHttpMappings {
         public CreateClientTaskCommand ToCommand(
                 Guid userId,
                 Guid clientUserId) =>
-                new(userId, clientUserId, request.Title, request.Details, request.DueAtUtc);
+                new(userId, clientUserId, request.Title, request.Details, request.DueAtUtc, request.RecommendationId);
     }
 
     extension(ChangeClientTaskStatusHttpRequest request) {
@@ -192,11 +197,11 @@ public static class DietologistHttpMappings {
 
     extension(Guid recommendationId) {
         public GetRecommendationCommentsQuery ToRecommendationCommentsQuery(
-                Guid userId, int page, int limit) =>
-                new(userId, recommendationId, page, limit);
+                Guid userId, int page, int limit, bool newestFirst = false) =>
+                new(userId, recommendationId, page, limit, newestFirst);
 
-        public MarkRecommendationReadCommand ToMarkReadCommand(Guid userId) =>
-                new(userId, recommendationId);
+        public MarkRecommendationReadCommand ToMarkReadCommand(Guid userId, Guid? lastCommentId = null) =>
+                new(userId, recommendationId, lastCommentId);
     }
 
     extension(DietologistPermissionsHttpRequest request) {

@@ -1,4 +1,3 @@
-using System.Globalization;
 using FoodDiary.Email.Contracts.Email.Common;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Modules.Dietologist.Domain.Entities;
@@ -14,33 +13,18 @@ internal sealed class DietologistDeliveryEligibility(IDietologistDeliveryReader 
         if (task.InvitationId is not { } invitation || task.DueAtUtc is not { } due) {
             throw new InvalidOperationException("A task reminder requires the original invitation and deadline.");
         }
-        // PostgreSQL stores microseconds. Include the status version so a reopen cannot revive an older push.
-        return string.Create(CultureInfo.InvariantCulture,
-            $"v1:{task.Id.Value:N}:{invitation.Value:N}:{due.Ticks / TimeSpan.TicksPerMicrosecond}:{task.StatusChangedAtUtc?.Ticks / TimeSpan.TicksPerMicrosecond}");
+        return new ClientTaskReminderTarget(task.Id.Value, invitation.Value, due, task.StatusChangedAtUtc).ToReference();
     }
 
     public Task<bool> CanDeliverAsync(UserId userId, string referenceId, DateTime nowUtc, CancellationToken cancellationToken) {
-        string[] tokens = referenceId.Split(':');
-        if (tokens.Length != 5 || tokens[0] is not "v1" ||
-            !Guid.TryParseExact(tokens[1], "N", out Guid taskId) || taskId == Guid.Empty ||
-            !Guid.TryParseExact(tokens[2], "N", out Guid invitationId) || invitationId == Guid.Empty ||
-            ReadTimestamp(tokens[3]) is not { } due || due <= nowUtc) {
+        var target = ClientTaskReminderTarget.Parse(referenceId);
+        if (target is null || target.DueAtUtc <= nowUtc) {
             return Task.FromResult(false);
         }
-        DateTime? changed = ReadTimestamp(tokens[4]);
-        if (changed is null && tokens[4].Length > 0) {
-            return Task.FromResult(false);
-        }
-        return reader.IsCurrentTaskAsync(new ClientTaskId(taskId), userId, new DietologistInvitationId(invitationId),
-            due, changed, cancellationToken);
+        return reader.IsCurrentTaskAsync(new ClientTaskId(target.TaskId), userId, new DietologistInvitationId(target.InvitationId),
+            target.DueAtUtc, target.StatusChangedAtUtc, cancellationToken);
     }
 
     public Task<bool> CanDeliverAsync(Guid invitationId, string recipient, DateTime nowUtc, CancellationToken cancellationToken) =>
         reader.IsPendingInvitationAsync(new DietologistInvitationId(invitationId), recipient.Trim().ToLowerInvariant(), nowUtc, cancellationToken);
-
-    private static DateTime? ReadTimestamp(string value) =>
-        long.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out long microseconds) &&
-        microseconds <= DateTime.MaxValue.Ticks / TimeSpan.TicksPerMicrosecond
-            ? new DateTime(microseconds * TimeSpan.TicksPerMicrosecond, DateTimeKind.Utc)
-            : null;
 }

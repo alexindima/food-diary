@@ -13,12 +13,14 @@ using System.Linq.Expressions;
 namespace FoodDiary.ReadModel.Composition.Dietologist;
 
 internal sealed class DietologistInvitationReadService(ICompositionReadContext context) : IDietologistInvitationReadModelRepository {
-    private Expression<Func<DietologistInvitation, bool>> EligibleDelegatedClient() =>
+    internal static Expression<Func<DietologistInvitation, bool>> EligibleDelegatedClient(ICompositionReadContext context) =>
         invitation => invitation.Status == DietologistInvitationStatus.Accepted &&
             context.Users.AsNoTracking().Any(client => client.Id == invitation.ClientUserId &&
                 client.IsActive && client.DeletedAt == null &&
                 client.HealthConsentAcceptedAtUtc != null &&
                 client.HealthConsentNoticeVersion == PrivacyNoticeVersions.Current);
+
+    private Expression<Func<DietologistInvitation, bool>> EligibleDelegatedClient() => EligibleDelegatedClient(context);
 
     private IQueryable<DietologistInvitationReadModel> Project(IQueryable<DietologistInvitation> query) =>
         from invitation in query
@@ -114,7 +116,7 @@ internal sealed class DietologistInvitationReadService(ICompositionReadContext c
             .FirstOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyDictionary<UserId, DietologistPermissionsReadModel>> GetActivePermissionsAsync(
+    public async Task<IReadOnlyDictionary<UserId, RecommendationRecipientReadModel>> GetActiveRecipientsAsync(
         UserId dietologistUserId,
         IReadOnlyCollection<UserId> clientIds,
         CancellationToken cancellationToken = default) {
@@ -122,13 +124,16 @@ internal sealed class DietologistInvitationReadService(ICompositionReadContext c
         return await context.DietologistInvitations.AsNoTracking()
             .Where(EligibleDelegatedClient())
             .Where(i => i.DietologistUserId == dietologistUserId && Enumerable.Contains(ids, i.ClientUserId))
+            .Where(i => context.Users.AsNoTracking().Any(actor =>
+                actor.Id == i.DietologistUserId && actor.IsActive && actor.DeletedAt == null))
             .Select(i => new {
                 i.ClientUserId,
+                i.Id,
                 Permissions = new DietologistPermissionsReadModel(
                     i.ShareMeals, i.ShareStatistics, i.ShareWeight, i.ShareWaist,
                     i.ShareGoals, i.ShareHydration, i.ShareProfile, i.ShareFasting),
             })
-            .ToDictionaryAsync(i => i.ClientUserId, i => i.Permissions, cancellationToken);
+            .ToDictionaryAsync(i => i.ClientUserId, i => new RecommendationRecipientReadModel(i.Id, i.Permissions), cancellationToken);
     }
 
     public async Task<IReadOnlyList<DietologistInvitationReadModel>> GetActiveByDietologistReadModelsAsync(

@@ -27,7 +27,7 @@ public sealed class GetMyClientTasksQueryHandler(
         int page = PaginationPolicy.NormalizePage(query.Page);
         int limit = PaginationPolicy.NormalizePageSize(query.Limit);
         IReadOnlyList<ClientTaskReadModel> tasks = await taskRepository.GetByClientAsync(
-            userIdResult.Value, page, limit, cancellationToken);
+            userIdResult.Value, page, limit, query.Filter, cancellationToken);
         DateTime utcNow = timeProvider.GetUtcNow().UtcDateTime;
         return Result.Success<IReadOnlyList<ClientTaskModel>>(
             tasks.Select(task => task.ToModel(utcNow)).ToList());

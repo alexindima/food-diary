@@ -7,6 +7,7 @@ using FoodDiary.Results;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Dietologist.Application.Common;
 using FoodDiary.Modules.Dietologist.Application.Models;
+using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Dietologist.Application.Queries.GetMyRecommendations;
@@ -28,6 +29,8 @@ public sealed class GetMyRecommendationsQueryHandler(
         UserId userId = userIdResult.Value;
         IReadOnlyList<RecommendationReadModel> recommendations = await recommendationRepository.GetByClientReadModelsAsync(userId, limit: PaginationPolicy.NormalizePageSize(query.Limit, 50),
             page: PaginationPolicy.NormalizePage(query.Page),
+            recommendationId: query.RecommendationId is Guid id ? new RecommendationId(id) : null,
+            archived: query.Archived,
             cancellationToken: cancellationToken);
         var models = recommendations.Select(recommendation => recommendation.ToModel()).ToList();
         return Result.Success<IReadOnlyList<RecommendationModel>>(models);

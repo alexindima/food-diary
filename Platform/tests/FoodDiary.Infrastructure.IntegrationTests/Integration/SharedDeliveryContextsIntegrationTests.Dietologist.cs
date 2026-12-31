@@ -133,7 +133,8 @@ public sealed partial class SharedDeliveryContextsIntegrationTests {
             await using IDbContextTransaction tx = await context.Database.BeginTransactionAsync();
             var invitations = new DietologistInvitationRepository(context);
             var tasks = new ClientTaskRepository(context.ClientTasks);
-            var create = new CreateClientTaskCommandHandler(tasks, invitations, access, writer, TimeProvider.System);
+            var create = new CreateClientTaskCommandHandler(
+                tasks, invitations, new RecommendationRepository(context.Recommendations), access, writer, TimeProvider.System);
             Result<ClientTaskModel> created = await create.Handle(
                 new CreateClientTaskCommand(specialist.Id.Value, client.Id.Value, "Measure", Details: null, DueAtUtc: null), CancellationToken.None);
             Assert.True(created.IsSuccess);

@@ -11,4 +11,8 @@ public sealed record ClientTaskReadModel(
     DateTime? DueAtUtc,
     ClientTaskStatus Status,
     DateTime CreatedAtUtc,
-    DateTime? StatusChangedAtUtc);
+    DateTime? StatusChangedAtUtc,
+    Guid? RecommendationId = null,
+    bool CanChangeStatus = false,
+    string? DietologistFirstName = null,
+    string? DietologistLastName = null);

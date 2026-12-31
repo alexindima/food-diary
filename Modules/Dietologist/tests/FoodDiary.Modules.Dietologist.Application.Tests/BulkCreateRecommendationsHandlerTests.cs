@@ -41,6 +41,7 @@ public sealed class BulkCreateRecommendationsHandlerTests {
             dispatches,
             dispatches,
             invitations,
+            Substitute.For<IDietologistInvitationCreationRepository>(),
             CreateUserContext(dietologist), new RecommendationAuthorLabels(Substitute.For<IUserDietologistProfileReadService>()));
 
         Result<BulkRecommendationResultModel> result = await handler.Handle(
@@ -94,6 +95,7 @@ public sealed class BulkCreateRecommendationsHandlerTests {
             dispatches,
             dispatches,
             Substitute.For<IDietologistInvitationReadModelRepository>(),
+            Substitute.For<IDietologistInvitationCreationRepository>(),
             CreateUserContext(dietologist), new RecommendationAuthorLabels(Substitute.For<IUserDietologistProfileReadService>()));
 
         Result<BulkRecommendationResultModel> result = await handler.Handle(
@@ -129,7 +131,7 @@ public sealed class BulkCreateRecommendationsHandlerTests {
             .Returns([]);
         IDietologistInvitationReadModelRepository invitations = CreateInvitationRepository(dietologist.Id, activeClientId: null, clientId);
         var handler = new BulkCreateRecommendationsCommandHandler(
-            recommendations, dispatches, dispatches, invitations, CreateUserContext(dietologist), new RecommendationAuthorLabels(Substitute.For<IUserDietologistProfileReadService>()));
+            recommendations, dispatches, dispatches, invitations, Substitute.For<IDietologistInvitationCreationRepository>(), CreateUserContext(dietologist), new RecommendationAuthorLabels(Substitute.For<IUserDietologistProfileReadService>()));
 
         Result<BulkRecommendationResultModel> result = await handler.Handle(
             new BulkCreateRecommendationsCommand(dietologist.Id.Value, [clientId.Value], "Recommendation", "no-permission"),
@@ -158,7 +160,7 @@ public sealed class BulkCreateRecommendationsHandlerTests {
             .Returns([]);
         IDietologistInvitationReadModelRepository invitations = CreateInvitationRepository(dietologist.Id, permittedClientId, deniedClientId);
         var handler = new BulkCreateRecommendationsCommandHandler(
-            recommendations, dispatches, dispatches, invitations, CreateUserContext(dietologist), new RecommendationAuthorLabels(Substitute.For<IUserDietologistProfileReadService>()));
+            recommendations, dispatches, dispatches, invitations, Substitute.For<IDietologistInvitationCreationRepository>(), CreateUserContext(dietologist), new RecommendationAuthorLabels(Substitute.For<IUserDietologistProfileReadService>()));
 
         Result<BulkRecommendationResultModel> result = await handler.Handle(
             new BulkCreateRecommendationsCommand(
@@ -191,7 +193,7 @@ public sealed class BulkCreateRecommendationsHandlerTests {
         var author = User.Create("dietologist@example.com", "hash");
         UserId[] clients = [.. Enumerable.Range(0, count).Select(_ => UserId.New())];
         IDietologistInvitationReadModelRepository invitations = Substitute.For<IDietologistInvitationReadModelRepository>();
-        invitations.GetActivePermissionsAsync(author.Id, Arg.Any<IReadOnlyCollection<UserId>>(), Arg.Any<CancellationToken>())
+        invitations.GetActiveRecipientsAsync(author.Id, Arg.Any<IReadOnlyCollection<UserId>>(), Arg.Any<CancellationToken>())
             .Returns(clients.ToDictionary(id => id, _ => Permissions(allowed: true)));
         IRecommendationBulkDispatchRepository dispatches = Substitute.For<IRecommendationBulkDispatchRepository>();
         dispatches.GetExistingAsync(author.Id, "key", Arg.Any<IReadOnlyCollection<UserId>>(), Arg.Any<CancellationToken>())
@@ -199,7 +201,7 @@ public sealed class BulkCreateRecommendationsHandlerTests {
         IUserDietologistProfileReadService profiles = Substitute.For<IUserDietologistProfileReadService>();
         var labels = new RecommendationAuthorLabels(profiles);
         var handler = new BulkCreateRecommendationsCommandHandler(
-            Substitute.For<IRecommendationWriteRepository>(), dispatches, dispatches, invitations, CreateUserContext(author), labels);
+            Substitute.For<IRecommendationWriteRepository>(), dispatches, dispatches, invitations, Substitute.For<IDietologistInvitationCreationRepository>(), CreateUserContext(author), labels);
         var events = new RecommendationCreatedEventHandler(
             Substitute.For<INotificationClientRefreshService>(), Substitute.For<INotificationWriter>(),
             labels, Substitute.For<IPostCommitActionQueue>());
@@ -215,7 +217,7 @@ public sealed class BulkCreateRecommendationsHandlerTests {
             await events.Handle(new NotificationEnvelope<RecommendationCreatedDomainEvent>(created), CancellationToken.None);
         }
 
-        await invitations.Received(1).GetActivePermissionsAsync(author.Id,
+        await invitations.Received(1).GetActiveRecipientsAsync(author.Id,
             Arg.Is<IReadOnlyCollection<UserId>>(ids => ids.SequenceEqual(clients)), Arg.Any<CancellationToken>());
         await profiles.Received(1).FindByIdAsync(author.Id, Arg.Any<CancellationToken>());
         var unrelated = new RecommendationCreatedDomainEvent(RecommendationId.New(), author.Id, UserId.New());
@@ -223,21 +225,21 @@ public sealed class BulkCreateRecommendationsHandlerTests {
         await profiles.Received(2).FindByIdAsync(author.Id, Arg.Any<CancellationToken>());
     }
 
-    private static DietologistPermissionsReadModel Permissions(bool allowed) =>
-        new(ShareMeals: allowed, ShareStatistics: false, ShareWeight: false, ShareWaist: false,
-            ShareGoals: false, ShareHydration: false, ShareProfile: false, ShareFasting: false);
+    private static RecommendationRecipientReadModel Permissions(bool allowed) =>
+        new(DietologistInvitationId.New(), new DietologistPermissionsReadModel(ShareMeals: allowed, ShareStatistics: false, ShareWeight: false, ShareWaist: false,
+            ShareGoals: false, ShareHydration: false, ShareProfile: false, ShareFasting: false));
 
     private static IDietologistInvitationReadModelRepository CreateInvitationRepository(
         UserId dietologistId, UserId? activeClientId, UserId? deniedClientId = null) {
         IDietologistInvitationReadModelRepository repository = Substitute.For<IDietologistInvitationReadModelRepository>();
-        var permissions = new Dictionary<UserId, DietologistPermissionsReadModel>();
+        var permissions = new Dictionary<UserId, RecommendationRecipientReadModel>();
         if (activeClientId is { } allowed) {
             permissions.Add(allowed, Permissions(allowed: true));
         }
         if (deniedClientId is { } denied) {
             permissions.Add(denied, Permissions(allowed: false));
         }
-        repository.GetActivePermissionsAsync(dietologistId, Arg.Any<IReadOnlyCollection<UserId>>(), Arg.Any<CancellationToken>())
+        repository.GetActiveRecipientsAsync(dietologistId, Arg.Any<IReadOnlyCollection<UserId>>(), Arg.Any<CancellationToken>())
             .Returns(permissions);
         return repository;
     }

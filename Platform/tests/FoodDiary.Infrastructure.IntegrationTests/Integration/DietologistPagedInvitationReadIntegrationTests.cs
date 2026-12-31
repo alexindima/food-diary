@@ -1,6 +1,5 @@
 using System.Data.Common;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
-using FoodDiary.Modules.Dietologist.Contracts.Models;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
@@ -81,16 +80,16 @@ public sealed class DietologistPagedInvitationReadIntegrationTests(PostgresDatab
         await using var reader = new FoodDiaryDbContext(new DbContextOptionsBuilder<FoodDiaryDbContext>()
             .UseNpgsql(writer.Database.GetConnectionString()).AddInterceptors(capture).Options);
         var repository = new DietologistInvitationReadService(reader);
-        IReadOnlyDictionary<UserId, DietologistPermissionsReadModel> permissions = await repository.GetActivePermissionsAsync(
+        IReadOnlyDictionary<UserId, RecommendationRecipientReadModel> permissions = await repository.GetActiveRecipientsAsync(
             coach.Id, [.. clients.Take(100).Select(client => client.Id)], CancellationToken.None);
 
-        Assert.Equal(9, Assert.Single(capture.FieldCounts));
+        Assert.Equal(10, Assert.Single(capture.FieldCounts));
         Assert.Equal(98, permissions.Count);
         Assert.False(permissions.ContainsKey(clients[0].Id));
         Assert.False(permissions.ContainsKey(clients[1].Id));
         Assert.False(permissions.ContainsKey(clients[^1].Id));
-        Assert.False(permissions[clients[2].Id].ShareMeals);
-        Assert.True(permissions[clients[2].Id].ShareWeight);
+        Assert.False(permissions[clients[2].Id].Permissions.ShareMeals);
+        Assert.True(permissions[clients[2].Id].Permissions.ShareWeight);
         Assert.Empty(reader.ChangeTracker.Entries());
     }
 

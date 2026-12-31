@@ -54,11 +54,7 @@ public sealed class CancelClientTaskCommandHandler(
         task.Cancel();
         if (!wasCancelled) {
             await notificationWriter.AddAsync(
-                DietologistNotificationFactory.CreateClientTaskChanged(
-                    task.ClientUserId,
-                    task.ClientUserId.Value.ToString(),
-                    forDietologist: false,
-                    cancelled: true),
+                DietologistNotificationFactory.CreateClientTaskCancelled(task.ClientUserId, task.Id.Value),
                 cancellationToken: cancellationToken);
         }
         return Result.Success(task.ToModel(timeProvider.GetUtcNow().UtcDateTime));

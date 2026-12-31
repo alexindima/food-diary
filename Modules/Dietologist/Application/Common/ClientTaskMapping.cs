@@ -17,7 +17,9 @@ internal static class ClientTaskMapping {
             task.Status,
             IsOverdue(task.DueAtUtc, task.Status, utcNow),
             task.CreatedOnUtc,
-            task.StatusChangedAtUtc);
+            task.StatusChangedAtUtc,
+            task.RecommendationId?.Value,
+            task.InvitationId.HasValue && task.Status != ClientTaskStatus.Cancelled);
 
     public static ClientTaskModel ToModel(this ClientTaskReadModel task, DateTime utcNow) =>
         new(
@@ -28,9 +30,13 @@ internal static class ClientTaskMapping {
             task.Details,
             task.DueAtUtc,
             task.Status,
-            IsOverdue(task.DueAtUtc, task.Status, utcNow),
+            task.CanChangeStatus && IsOverdue(task.DueAtUtc, task.Status, utcNow),
             task.CreatedAtUtc,
-            task.StatusChangedAtUtc);
+            task.StatusChangedAtUtc,
+            task.RecommendationId,
+            task.CanChangeStatus,
+            task.DietologistFirstName,
+            task.DietologistLastName);
 
     private static bool IsOverdue(DateTime? dueAtUtc, ClientTaskStatus status, DateTime utcNow) =>
         dueAtUtc < utcNow && status == ClientTaskStatus.Open;

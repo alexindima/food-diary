@@ -1,0 +1,114 @@
+.flush {
+    --fd-space-card-profile-padding: 0;
+    --fd-space-card-profile-padding-mobile: 0;
+}
+.hero {
+    border-radius: calc(var(--fd-radius-card) - var(--fd-border-width));
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--fd-space-md);
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+    overflow-wrap: anywhere;
+    position: relative;
+    isolation: isolate;
+    justify-content: center;
+    min-height: 13.5rem;
+    background: linear-gradient(108deg, var(--fd-bg-surface-raised) 26%, var(--fd-bg-brand-tint));
+    padding-inline-end: 31%;
+}
+.hero h2 {
+    font-size: var(--fd-text-title-md-size);
+    font-weight: var(--fd-font-weight-semibold);
+    line-height: 1.25;
+    margin: 0;
+}
+.hero p,
+.meta {
+    color: var(--fd-color-text-muted);
+    margin: 0;
+}
+.hero p {
+    white-space: pre-line;
+}
+.truncate {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.actions,
+.meta,
+.badge {
+    display: flex;
+    align-items: center;
+    gap: var(--fd-space-sm);
+    flex-wrap: wrap;
+}
+.badge {
+    border-radius: var(--fd-radius-pill);
+    background: var(--fd-bg-category-orange);
+    color: var(--fd-color-amber-700);
+    padding: var(--fd-space-xxs) var(--fd-space-sm);
+    font-size: var(--fd-text-caption-size);
+    gap: var(--fd-space-xs);
+}
+.late {
+    color: var(--fd-color-danger);
+    background: var(--fd-bg-danger-soft);
+}
+.art {
+    position: absolute;
+    inset: auto 0 0 auto;
+    width: min(38%, 27rem);
+    aspect-ratio: 350/178;
+    z-index: -1;
+}
+.hero > :is(h2, p, .actions, .meta) {
+    max-width: 100%;
+}
+.mobile {
+    display: none;
+}
+@media (max-width: 767px) {
+    .desktop {
+        display: none;
+    }
+    .mobile {
+        display: inline;
+    }
+
+    .hero {
+        padding: var(--fd-space-md);
+        min-height: 11.5rem;
+        gap: var(--fd-space-sm);
+    }
+    .hero .actions {
+        max-width: 78%;
+        gap: var(--fd-space-xs);
+    }
+    .hero p {
+        font-size: var(--fd-text-body-sm-size);
+        max-width: 92%;
+    }
+    .art {
+        width: 33%;
+    }
+    .meta {
+        gap: var(--fd-space-xs);
+        font-size: var(--fd-text-caption-size);
+    }
+}
+@media (max-width: 380px) {
+    .hero .actions {
+        max-width: 100%;
+    }
+    .art {
+        width: 23%;
+    }
+}
+
+[hidden] {
+    display: none;
+}

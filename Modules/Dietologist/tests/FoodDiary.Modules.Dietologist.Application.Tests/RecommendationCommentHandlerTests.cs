@@ -1,3 +1,5 @@
+using FoodDiary.Modules.Dietologist.Contracts.Models;
+using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Application.Contracts.Common.Models;
 using FoodDiary.Modules.Dietologist.Application.Models;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
@@ -29,6 +31,7 @@ public sealed class RecommendationCommentHandlerTests {
             Substitute.For<IRecommendationReadRepository>(),
             Substitute.For<IRecommendationCommentWriteRepository>(),
             Substitute.For<IDietologistInvitationReadModelRepository>(),
+            Substitute.For<IDietologistInvitationCreationRepository>(),
             Substitute.For<INotificationWriter>(),
             Substitute.For<IAuditEntryWriter>(),
             users,
@@ -48,6 +51,7 @@ public sealed class RecommendationCommentHandlerTests {
             Substitute.For<IRecommendationReadRepository>(),
             Substitute.For<IRecommendationCommentWriteRepository>(),
             Substitute.For<IDietologistInvitationReadModelRepository>(),
+            Substitute.For<IDietologistInvitationCreationRepository>(),
             Substitute.For<INotificationWriter>(),
             Substitute.For<IAuditEntryWriter>(),
             CreateAccessibleUserContext(user),
@@ -63,7 +67,7 @@ public sealed class RecommendationCommentHandlerTests {
     [Fact]
     public async Task CreateRecommendationComment_WhenAuthorLookupFails_ReturnsFailure() {
         var clientId = UserId.New();
-        var recommendation = Recommendation.Create(UserId.New(), clientId, "Recommendation");
+        var recommendation = Recommendation.Create(UserId.New(), clientId, "Recommendation", DietologistInvitationId.New());
         IUserContextService users = Substitute.For<IUserContextService>();
         users.EnsureCanAccessAsync(clientId, Arg.Any<CancellationToken>())
             .Returns((Error?)null);
@@ -75,7 +79,8 @@ public sealed class RecommendationCommentHandlerTests {
         var handler = new CreateRecommendationCommentCommandHandler(
             CreateRecommendationRepository(recommendation),
             Substitute.For<IRecommendationCommentWriteRepository>(),
-            Substitute.For<IDietologistInvitationReadModelRepository>(),
+            ActiveInvitations(recommendation),
+            Substitute.For<IDietologistInvitationCreationRepository>(),
             Substitute.For<INotificationWriter>(),
             Substitute.For<IAuditEntryWriter>(),
             users,
@@ -92,7 +97,7 @@ public sealed class RecommendationCommentHandlerTests {
     public async Task CreateRecommendationComment_WhenClientOwnsRecommendation_AddsCommentAndNotification() {
         var clientId = UserId.New();
         var dietologistId = UserId.New();
-        var recommendation = Recommendation.Create(dietologistId, clientId, "Recommendation");
+        var recommendation = Recommendation.Create(dietologistId, clientId, "Recommendation", DietologistInvitationId.New());
         var client = User.Create("client@example.com", "hash");
         typeof(User).GetProperty(nameof(User.Id))!.SetValue(client, clientId);
         IRecommendationCommentWriteRepository comments = Substitute.For<IRecommendationCommentWriteRepository>();
@@ -101,7 +106,8 @@ public sealed class RecommendationCommentHandlerTests {
         var handler = new CreateRecommendationCommentCommandHandler(
             CreateRecommendationRepository(recommendation),
             comments,
-            Substitute.For<IDietologistInvitationReadModelRepository>(),
+            ActiveInvitations(recommendation),
+            Substitute.For<IDietologistInvitationCreationRepository>(),
             notifications,
             Substitute.For<IAuditEntryWriter>(),
             users,
@@ -143,6 +149,7 @@ public sealed class RecommendationCommentHandlerTests {
             CreateRecommendationRepository(recommendation),
             comments,
             Substitute.For<IDietologistInvitationReadModelRepository>(),
+            Substitute.For<IDietologistInvitationCreationRepository>(),
             Substitute.For<INotificationWriter>(),
             Substitute.For<IAuditEntryWriter>(),
             CreateAccessibleUserContext(dietologist),
@@ -168,6 +175,7 @@ public sealed class RecommendationCommentHandlerTests {
             CreateRecommendationRepository(recommendation),
             Substitute.For<IRecommendationCommentWriteRepository>(),
             Substitute.For<IDietologistInvitationReadModelRepository>(),
+            Substitute.For<IDietologistInvitationCreationRepository>(),
             Substitute.For<INotificationWriter>(),
             Substitute.For<IAuditEntryWriter>(),
             CreateAccessibleUserContext(outsider),
@@ -191,12 +199,12 @@ public sealed class RecommendationCommentHandlerTests {
         IRecommendationCommentReadModelRepository comments = Substitute.For<IRecommendationCommentReadModelRepository>();
         comments.GetParticipantsAsync(recommendation.Id, Arg.Any<CancellationToken>())
             .Returns(new RecommendationParticipantsReadModel(recommendation.ClientUserId, recommendation.DietologistUserId));
-        comments.GetPageByRecommendationAsync(recommendation.Id, Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
+        comments.GetPageByRecommendationAsync(recommendation.Id, Arg.Any<int>(), Arg.Any<int>(), Arg.Any<bool>(), Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<(IReadOnlyList<RecommendationCommentReadModel> Items, int Total)>((expected, expected.Count)));
         var handler = new GetRecommendationCommentsQueryHandler(
             comments,
             Substitute.For<IDietologistInvitationReadModelRepository>(),
-            CreateCurrentUserAccess());
+            CreateCurrentUserAccess(), new CommentReadSnapshot());
 
         Result<PagedResponse<RecommendationCommentModel>> result =
             await handler.Handle(
@@ -219,7 +227,7 @@ public sealed class RecommendationCommentHandlerTests {
         var handler = new GetRecommendationCommentsQueryHandler(
             comments,
             Substitute.For<IDietologistInvitationReadModelRepository>(),
-            CreateCurrentUserAccess());
+            CreateCurrentUserAccess(), new CommentReadSnapshot());
 
         Result<PagedResponse<RecommendationCommentModel>> result =
             await handler.Handle(
@@ -227,6 +235,49 @@ public sealed class RecommendationCommentHandlerTests {
                 CancellationToken.None);
 
         ResultAssert.Failure(result, "Dietologist.InvitationNotFound");
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    [InlineData(false, true)]
+    public async Task CreateRecommendationComment_OriginalInvitationIsCheckedForBothAuthorsUnderLock(bool asClient, bool reconnected) {
+        var client = User.Create("client@example.com", "hash");
+        var provider = User.Create("provider@example.com", "hash");
+        User author = asClient ? client : provider;
+        var advice = Recommendation.Create(provider.Id, client.Id, "Advice", DietologistInvitationId.New());
+        IDietologistInvitationCreationRepository locks = Substitute.For<IDietologistInvitationCreationRepository>();
+        IRecommendationCommentWriteRepository comments = Substitute.For<IRecommendationCommentWriteRepository>();
+        INotificationWriter notifications = Substitute.For<INotificationWriter>();
+        IDietologistInvitationReadModelRepository invitations = reconnected
+            ? ActiveInvitations(advice, DietologistInvitationId.New())
+            : Substitute.For<IDietologistInvitationReadModelRepository>();
+        var handler = new CreateRecommendationCommentCommandHandler(CreateRecommendationRepository(advice), comments, invitations,
+            locks, notifications, Substitute.For<IAuditEntryWriter>(), CreateAccessibleUserContext(author), CreateProfileReadService(author));
+
+        Result<RecommendationCommentModel> result = await handler.Handle(
+            new CreateRecommendationCommentCommand(author.Id.Value, advice.Id.Value, "Reply"), CancellationToken.None);
+
+        ResultAssert.Failure(result, "Dietologist.AccessDenied");
+        Received.InOrder(() => {
+            _ = locks.LockClientAsync(client.Id, Arg.Any<CancellationToken>());
+            _ = invitations.GetActiveRecipientsAsync(provider.Id, Arg.Any<IReadOnlyCollection<UserId>>(), Arg.Any<CancellationToken>());
+        });
+        await comments.DidNotReceiveWithAnyArgs().AddAsync(default!, default);
+        Assert.Empty(notifications.ReceivedCalls());
+    }
+
+    private static IDietologistInvitationReadModelRepository ActiveInvitations(
+        Recommendation recommendation, DietologistInvitationId? replacement = null) {
+        IDietologistInvitationReadModelRepository invitations = Substitute.For<IDietologistInvitationReadModelRepository>();
+        invitations.GetActiveRecipientsAsync(recommendation.DietologistUserId, Arg.Any<IReadOnlyCollection<UserId>>(), Arg.Any<CancellationToken>())
+            .Returns(new Dictionary<UserId, RecommendationRecipientReadModel> {
+                [recommendation.ClientUserId] = new(replacement ?? recommendation.InvitationId!.Value,
+                    new DietologistPermissionsReadModel(ShareMeals: true, ShareStatistics: true, ShareWeight: true,
+                        ShareWaist: true, ShareGoals: true, ShareHydration: true, ShareProfile: true, ShareFasting: true)),
+            });
+        return invitations;
     }
 
     private static IRecommendationReadRepository CreateRecommendationRepository(Recommendation recommendation) {

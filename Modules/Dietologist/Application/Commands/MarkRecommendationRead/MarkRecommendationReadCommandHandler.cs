@@ -12,7 +12,8 @@ namespace FoodDiary.Modules.Dietologist.Application.Commands.MarkRecommendationR
 
 public sealed class MarkRecommendationReadCommandHandler(
     IRecommendationWriteRepository recommendationRepository,
-    ICurrentUserAccessService currentUserAccessService)
+    ICurrentUserAccessService currentUserAccessService,
+    IRecommendationCommentReadModelRepository comments)
     : ICommandHandler<MarkRecommendationReadCommand, Result> {
     public async Task<Result> Handle(MarkRecommendationReadCommand command, CancellationToken cancellationToken) {
         Result<UserId> userIdResult = await CurrentUserAccessResolver
@@ -40,7 +41,14 @@ public sealed class MarkRecommendationReadCommandHandler(
             return Result.Failure(DietologistErrors.InvitationNotFound);
         }
 
-        recommendation.MarkAsRead();
+        RecommendationCommentId? reply = command.LastCommentId is Guid visibleId
+            ? await comments.GetVisibleReplyAsync(recommendation.Id, recommendation.DietologistUserId,
+                new RecommendationCommentId(visibleId), cancellationToken)
+            : null;
+        if (recommendation.IsRead && (reply is null || reply == recommendation.LastReadReplyId)) {
+            return Result.Success();
+        }
+        recommendation.MarkAsRead(reply);
         await recommendationRepository.UpdateAsync(recommendation, cancellationToken);
         return Result.Success();
     }

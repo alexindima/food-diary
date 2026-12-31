@@ -70,6 +70,7 @@ public interface ICompositionReadContext {
     IQueryable<ShoppingList> ShoppingLists { get; }
     IQueryable<RecommendationComment> RecommendationComments { get; }
     IQueryable<Recommendation> Recommendations { get; }
+    IQueryable<ClientTask> ClientTasks { get; }
     IQueryable<UserLessonProgress> UserLessonProgress { get; }
     IQueryable<UserLoginEvent> UserLoginEvents { get; }
     IQueryable<UserRoleAuditEvent> UserRoleAuditEvents { get; }

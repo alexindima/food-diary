@@ -117,6 +117,7 @@ public sealed class DietologistInvitationNotificationIntegrationTests(ApiWebAppl
     public async Task CreateRecommendation_CreatesClientNotification_WithTargetUrl_AndCanBeMarkedRead() {
         AuthenticatedUser clientUser = await CreateAuthenticatedClientAsync("client");
         AuthenticatedUser dietologistUser = await CreateAuthenticatedClientAsync("dietologist");
+        await clientUser.Client.GrantHealthTrackingConsentAsync();
 
         await InviteDietologistAsync(clientUser.Client, dietologistUser.Email);
         DietologistRelationshipPayload relationship = await GetRelationshipAsync(clientUser.Client);

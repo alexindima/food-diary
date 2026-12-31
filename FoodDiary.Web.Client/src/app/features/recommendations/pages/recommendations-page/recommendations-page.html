@@ -1,111 +1,63 @@
-<div class="recommendations-page fd-stack fd-gap-xl" fdPageContainer>
-    <fd-page-header [title]="'RECOMMENDATIONS.TITLE' | translate" [subtitle]="'RECOMMENDATIONS.SUBTITLE' | translate">
-        <fd-ui-button
-            data-tour-id="recommendations-tour-help"
-            appearance="toolbar"
-            variant="secondary"
-            fill="outline"
-            icon="help_outline"
-            [fdUiHint]="'RECOMMENDATIONS.TOUR.START_TOUR' | translate"
-            [ariaLabel]="'RECOMMENDATIONS.TOUR.START_TOUR' | translate"
-            (click)="startRecommendationsTour()"
-        />
+<div fdPageContainer class="recommendations-page fd-stack fd-gap-xl">
+    <fd-page-header
+        [title]="title() | translate"
+        [backVisible]="inDetail() || plan.archived()"
+        [backAriaLabel]="'RECOMMENDATIONS.PLAN.BACK' | translate"
+        (back)="back()"
+    >
+        @if (!inDetail() && !plan.archived()) {
+            <fd-ui-button
+                fdPageHeaderPinned
+                variant="secondary"
+                fill="outline"
+                icon="inventory_2"
+                size="sm"
+                [ariaLabel]="'RECOMMENDATIONS.PLAN.ARCHIVE' | translate"
+                (click)="plan.open(null, null, true)"
+                ><span class="archive-label">{{ 'RECOMMENDATIONS.PLAN.ARCHIVE' | translate }}</span></fd-ui-button
+            >
+        }
+        @if (!inDetail() && !plan.archived()) {
+            <fd-ui-button
+                data-tour-id="recommendations-tour-help"
+                appearance="toolbar"
+                variant="secondary"
+                fill="outline"
+                icon="help_outline"
+                [fdUiHint]="'RECOMMENDATIONS.TOUR.START_TOUR' | translate"
+                [ariaLabel]="'RECOMMENDATIONS.TOUR.START_TOUR' | translate"
+                (click)="startTour()"
+            />
+        }
     </fd-page-header>
-
     <fd-page-body>
-        <section class="fd-stack fd-gap-md" aria-labelledby="client-tasks-title">
-            <h2 id="client-tasks-title" class="fd-ui-card-title">{{ 'CLIENT_TASKS.TITLE' | translate }}</h2>
-            <p class="recommendations-page__state--error fd-ui-body-sm" role="alert" [hidden]="taskActionErrorKey() === null">
-                {{ taskActionErrorKey() | translate }}
-            </p>
-            @if (tasksLoading()) {
-                <p class="fd-ui-body-sm" role="status">{{ 'CLIENT_TASKS.LOADING' | translate }}</p>
-            } @else if (taskErrorKey(); as taskError) {
-                <div class="recommendations-page__state--error fd-stack fd-gap-sm fd-ui-body-sm" role="alert">
-                    <p>{{ taskError | translate }}</p>
-                    <fd-ui-button type="button" variant="secondary" fill="outline" (click)="retryTasks()">
-                        {{ 'ERRORS.RETRY' | translate }}
-                    </fd-ui-button>
+        @if (inDetail()) {
+            <section #focusTarget tabindex="-1" class="detail" [attr.aria-label]="title() | translate"><fd-plan-detail /></section>
+        } @else if (plan.loading()) {
+            <fd-page-skeleton>
+                <div class="layout">
+                    @for (card of cards(); track card) {
+                        <fd-ui-card [class.wide]="card === 'hero'"
+                            ><div class="placeholder">
+                                <fd-skeleton width="32%" /><fd-skeleton width="65%" height="var(--fd-text-display-sm-size)" /><fd-skeleton
+                                    width="48%"
+                                /><fd-skeleton
+                                    variant="rect"
+                                    width="100%"
+                                    [height]="card === 'hero' ? 'var(--fd-size-control-md)' : '12rem'"
+                                /></div
+                        ></fd-ui-card>
+                    }
                 </div>
-            } @else {
-                <fd-client-task-list
-                    mode="client"
-                    [tasks]="tasks()"
-                    [pendingIds]="changingTaskIds()"
-                    (actionRequested)="changeTaskStatus($event, $event.status === 'Open' ? 'Completed' : 'Open')"
-                />
-            }
-        </section>
-
-        <p class="recommendations-page__state--error fd-ui-body-sm" role="alert" [hidden]="readErrorKey() === null">
-            {{ readErrorKey() | translate }}
-        </p>
-        @if (isLoading()) {
-            <section class="recommendations-page__state fd-place-center fd-ui-body-sm" role="status" aria-live="polite">
-                {{ 'RECOMMENDATIONS.LOADING' | translate }}
-            </section>
-        } @else if (errorKey(); as error) {
-            <section
-                class="recommendations-page__state recommendations-page__state--error fd-place-center fd-stack fd-gap-sm fd-ui-body-sm"
-                role="alert"
-            >
-                <p>{{ error | translate }}</p>
-                <fd-ui-button type="button" variant="secondary" fill="outline" (click)="retryRecommendations()">
-                    {{ 'ERRORS.RETRY' | translate }}
-                </fd-ui-button>
-            </section>
-        } @else if (recommendationItems().length === 0) {
-            <section
-                class="recommendations-page__empty fd-place-center fd-stack fd-gap-sm"
-                data-tour-id="recommendations-list"
-                role="status"
-            >
-                <fd-ui-icon name="medical_information" />
-                <h2 class="fd-ui-card-title">{{ 'RECOMMENDATIONS.EMPTY_TITLE' | translate }}</h2>
-                <p class="fd-ui-body-sm">{{ 'RECOMMENDATIONS.EMPTY_TEXT' | translate }}</p>
-            </section>
+            </fd-page-skeleton>
         } @else {
-            <section class="recommendations-page__list fd-grid fd-gap-md" data-tour-id="recommendations-list" aria-live="polite">
-                @for (recommendation of recommendationItems(); track recommendation.id) {
-                    <fd-ui-card class="recommendations-page__card">
-                        <button
-                            type="button"
-                            class="recommendations-page__item"
-                            [class.recommendations-page__item--selected]="recommendation.isSelected"
-                            [class.is-read]="recommendation.isRead"
-                            [attr.aria-expanded]="recommendation.isSelected"
-                            (click)="openRecommendation(recommendation)"
-                        >
-                            <div class="recommendations-page__card-head fd-row fd-justify-between fd-gap-md">
-                                <div class="recommendations-page__card-title fd-stack fd-gap-xxs">
-                                    <span class="fd-ui-caption">
-                                        {{
-                                            (recommendation.dietologistName ? 'RECOMMENDATIONS.FROM_NAMED' : 'RECOMMENDATIONS.FROM_GENERIC')
-                                                | translate: { name: recommendation.dietologistName }
-                                        }}
-                                    </span>
-                                    <span class="recommendations-page__date fd-ui-caption">
-                                        {{ recommendation.createdAtUtc | userDateTime: 'mediumDate' : locale() }}
-                                    </span>
-                                </div>
-                                <span class="recommendations-page__status fd-ui-pill fd-ui-pill--compact fd-ui-caption">
-                                    @if (recommendation.isMarkingRead) {
-                                        {{ 'RECOMMENDATIONS.STATUS_MARKING' | translate }}
-                                    } @else if (recommendation.isRead) {
-                                        {{ 'RECOMMENDATIONS.STATUS_READ' | translate }}
-                                    } @else {
-                                        {{ 'RECOMMENDATIONS.STATUS_UNREAD' | translate }}
-                                    }
-                                </span>
-                            </div>
-                            <p class="recommendations-page__text fd-ui-body">{{ recommendation.text }}</p>
-                        </button>
-                        @if (recommendation.isSelected) {
-                            <fd-recommendation-thread [recommendationId]="recommendation.id" />
-                        }
-                    </fd-ui-card>
+            <div class="layout">
+                <fd-plan-hero class="wide" [hidden]="plan.archived()" />
+                @if (showLists()) {
+                    <fd-ui-card density="profile" data-tour-id="recommendations-list"><fd-advice-list /></fd-ui-card>
+                    <fd-ui-card density="profile"><fd-task-week /></fd-ui-card>
                 }
-            </section>
+            </div>
         }
     </fd-page-body>
 </div>

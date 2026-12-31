@@ -31,7 +31,6 @@ public static class ModuleRegistration {
         services.AddScoped<IClientTaskRepository>(static provider => new ClientTaskRepository(provider.GetRequiredService<DietologistDbContext>().ClientTasks));
         services.AddScoped<IClientTaskWriteRepository>(static provider => provider.GetRequiredService<IClientTaskRepository>());
         services.AddScoped<IClientTaskReminderRepository>(static provider => provider.GetRequiredService<IClientTaskRepository>());
-        services.AddScoped<IClientTaskReadModelRepository>(static provider => provider.GetRequiredService<IClientTaskRepository>());
         services.AddScoped<IRecommendationTemplateRepository>(static provider => new RecommendationTemplateRepository(provider.GetRequiredService<DietologistDbContext>().RecommendationTemplates));
         services.AddScoped<IRecommendationTemplateWriteRepository>(static provider => provider.GetRequiredService<IRecommendationTemplateRepository>());
         services.AddScoped<IRecommendationTemplateReadModelRepository>(static provider => provider.GetRequiredService<IRecommendationTemplateRepository>());

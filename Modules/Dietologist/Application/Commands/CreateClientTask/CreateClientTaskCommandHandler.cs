@@ -15,6 +15,7 @@ namespace FoodDiary.Modules.Dietologist.Application.Commands.CreateClientTask;
 public sealed class CreateClientTaskCommandHandler(
     IClientTaskWriteRepository taskRepository,
     IDietologistInvitationCreationRepository invitationRepository,
+    IRecommendationReadRepository recommendations,
     ICurrentUserAccessService userContextService,
     INotificationWriter notificationWriter,
     TimeProvider timeProvider)
@@ -43,19 +44,28 @@ public sealed class CreateClientTaskCommandHandler(
             return Result.Failure<ClientTaskModel>(accessResult.Error);
         }
 
+        Recommendation? recommendation = null;
+        if (command.RecommendationId is { } recommendationId) {
+            recommendation = await recommendations.GetByIdAsync(
+                new RecommendationId(recommendationId), asTracking: false, cancellationToken);
+            if (recommendation is null || recommendation.ClientUserId != clientIdResult.Value ||
+                recommendation.DietologistUserId != dietologistIdResult.Value ||
+                recommendation.InvitationId != accessResult.Value) {
+                return Result.Failure<ClientTaskModel>(DietologistErrors.AccessDenied);
+            }
+        }
+
         var task = ClientTask.Create(
             dietologistIdResult.Value,
             clientIdResult.Value,
             command.Title,
             command.Details,
             command.DueAtUtc,
-            accessResult.Value);
+            accessResult.Value,
+            recommendation?.Id);
         await taskRepository.AddAsync(task, cancellationToken);
         await notificationWriter.AddAsync(
-            DietologistNotificationFactory.CreateClientTaskChanged(
-                task.ClientUserId,
-                task.ClientUserId.Value.ToString(),
-                forDietologist: false),
+            DietologistNotificationFactory.CreateNewClientTask(task.ClientUserId, task.Id.Value),
             cancellationToken: cancellationToken);
         return Result.Success(task.ToModel(timeProvider.GetUtcNow().UtcDateTime));
     }

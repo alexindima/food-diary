@@ -9,12 +9,19 @@
  */
 
 export interface RecommendationHttpResponse {
+    canComment?: boolean;
+    commentCount?: number;
     createdAtUtc?: string;
     dietologistFirstName?: string | null;
     dietologistLastName?: string | null;
     dietologistUserId?: string;
+    hasUnreadReplies?: boolean;
     id?: string;
     isRead?: boolean;
+    lastCommentAtUtc?: string | null;
+    lastCommentAuthorUserId?: string | null;
+    lastCommentId?: string | null;
+    lastCommentText?: string | null;
     readAtUtc?: string | null;
     text?: string;
 }

@@ -1,0 +1,13 @@
+<fd-ui-icon name="schedule" size="sm" />
+@if (late()) {
+    {{ 'RECOMMENDATIONS.PLAN.LATE' | translate }} ·
+}
+@if (task().dueAtUtc; as deadline) {
+    @if (today()) {
+        {{ 'RECOMMENDATIONS.PLAN.TODAY_BY' | translate }} {{ deadline | userDateTime: 'HH:mm' : locale() }}
+    } @else {
+        {{ deadline | userDateTime: 'd MMM y · HH:mm' : locale() }}
+    }
+} @else {
+    {{ 'RECOMMENDATIONS.PLAN.UNDATED' | translate }}
+}

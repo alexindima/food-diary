@@ -15,7 +15,8 @@ import type {
     RecommendationComment,
 } from '../../../shared/models/dietologist.data';
 import type { PageOf } from '../../../shared/models/page-of.data';
-import type { RecommendationId } from '../../../shared/models/semantics/entity-id';
+import type { RecommendationCommentId, RecommendationId } from '../../../shared/models/semantics/entity-id';
+import { PLAN_PAGE_SIZE } from '../lib/recommendation-page-size';
 
 @Service()
 export class RecommendationsService {
@@ -32,13 +33,22 @@ export class RecommendationsService {
         );
     }
 
-    public markAsRead(recommendationId: RecommendationId): Observable<void> {
-        return this.sdk.client.putRecommendationsByRecommendationIdRead({ version: this.sdk.version, recommendationId });
+    public getPage(
+        page: number,
+        filter: { archived?: boolean; recommendationId?: RecommendationId },
+    ): Observable<DietologistRecommendation[]> {
+        return this.sdk.client
+            .getRecommendations({ version: this.sdk.version, page, limit: PLAN_PAGE_SIZE, ...filter })
+            .pipe(map(values => values.map(recommendationFromSdk)));
+    }
+
+    public markAsRead(recommendationId: RecommendationId, lastCommentId?: RecommendationCommentId): Observable<void> {
+        return this.sdk.client.putRecommendationsByRecommendationIdRead({ version: this.sdk.version, recommendationId, lastCommentId });
     }
 
     public getComments(recommendationId: RecommendationId): Observable<RecommendationComment[]> {
-        return this.getCommentPage(recommendationId, 1).pipe(
-            expand(response => (response.page < response.totalPages ? this.getCommentPage(recommendationId, response.page + 1) : EMPTY)),
+        return this.readCommentPage(recommendationId, 1).pipe(
+            expand(response => (response.page < response.totalPages ? this.readCommentPage(recommendationId, response.page + 1) : EMPTY)),
             reduce((comments, response) => [...comments, ...response.data], [] as RecommendationComment[]),
         );
     }
@@ -57,7 +67,19 @@ export class RecommendationsService {
         ).pipe(map(recommendationCommentFromSdk));
     }
 
-    private getCommentPage(recommendationId: RecommendationId, page: number): Observable<PageOf<RecommendationComment>> {
+    public getCommentPage(recommendationId: RecommendationId, page: number): Observable<PageOf<RecommendationComment>> {
+        return this.sdk.client
+            .getRecommendationsByRecommendationIdComments({
+                version: this.sdk.version,
+                recommendationId,
+                page,
+                limit: 20,
+                newestFirst: true,
+            })
+            .pipe(map(value => sdkPage(value, recommendationCommentFromSdk)));
+    }
+
+    private readCommentPage(recommendationId: RecommendationId, page: number): Observable<PageOf<RecommendationComment>> {
         return this.sdk.client
             .getRecommendationsByRecommendationIdComments({ version: this.sdk.version, recommendationId, page, limit: 50 })
             .pipe(map(value => sdkPage(value, recommendationCommentFromSdk)));

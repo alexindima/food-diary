@@ -1,4 +1,5 @@
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
+using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
@@ -8,6 +9,8 @@ public interface IRecommendationReadModelRepository {
         UserId clientUserId,
         int limit = 50,
         int page = 1,
+        RecommendationId? recommendationId = null,
+        bool? archived = null,
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<RecommendationReadModel>> GetByDietologistAndClientReadModelsAsync(

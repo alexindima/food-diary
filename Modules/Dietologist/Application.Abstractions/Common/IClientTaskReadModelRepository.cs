@@ -6,6 +6,14 @@ namespace FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 public interface IClientTaskReadModelRepository {
     Task<IReadOnlyList<ClientTaskReadModel>> GetByClientAsync(
         UserId clientUserId,
+        int page,
+        int limit,
+        ClientTaskFilter? filter,
+        CancellationToken cancellationToken) =>
+        filter is null ? GetByClientAsync(clientUserId, page, limit, cancellationToken) : throw new NotSupportedException();
+
+    Task<IReadOnlyList<ClientTaskReadModel>> GetByClientAsync(
+        UserId clientUserId,
         CancellationToken cancellationToken = default) =>
         throw new NotSupportedException();
 

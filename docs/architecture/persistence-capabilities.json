@@ -695,8 +695,8 @@
         "tracked:DietologistInvitation",
         "write:DietologistInvitation"
       ],
-      "reason": "A transaction-scoped PostgreSQL advisory lock serializes invitation responses, revocations and permission updates per client. Creation expires stale offers before replacing them in the same transaction.",
-      "technicalSourceSha256": "80b18f7fa5d7c7700d50d407c36298302f1fb3b480f050f821a2007092c16638"
+      "reason": "A transaction-scoped PostgreSQL advisory lock serializes invitation changes and recommendation writes per client. Bulk writes acquire the same locks in sorted order from parameterized client keys. Creation expires stale offers before replacing them in the same transaction.",
+      "technicalSourceSha256": "b9c855cee42b8b250d263d0868e46e348083897f621643317d31705a4cadd11d"
     },
     "Modules/Dietologist/Infrastructure/Persistence/DietologistUserDataPurgeParticipant.cs": {
       "module": "Dietologist",
@@ -1973,13 +1973,24 @@
       ],
       "reason": "Read-only joined Dietologist DTOs project Users-owned nutrition state after ADR 0052. Existing predicates, ordering and limits remain; application owns authorization."
     },
+    "FoodDiary.ReadModel.Composition/Dietologist/ClientTaskReadService.cs": {
+      "module": "ReadModelComposition",
+      "capabilities": [
+        "entity:ClientTask",
+        "entity:DietologistInvitation",
+        "entity:User"
+      ],
+      "reason": "Read-only paginated tasks with author names and the original invitation status in a single statement."
+    },
     "FoodDiary.ReadModel.Composition/Dietologist/RecommendationReadService.cs": {
       "module": "ReadModelComposition",
       "capabilities": [
+        "entity:DietologistInvitation",
         "entity:Recommendation",
+        "entity:RecommendationComment",
         "entity:User"
       ],
-      "reason": "Read-only joined Dietologist DTOs; preserves SQL predicates, joins, ordering and limits. Application owns authorization."
+      "reason": "Read-only recommendation pages with original invitation status and bounded discussion summaries."
     },
     "FoodDiary.ReadModel.Composition/Dietologist/RecommendationCommentReadService.cs": {
       "module": "ReadModelComposition",

@@ -11,5 +11,6 @@
 export interface CreateClientTaskHttpRequest {
     details?: string | null;
     dueAtUtc?: string | null;
+    recommendationId?: string | null;
     title?: string;
 }

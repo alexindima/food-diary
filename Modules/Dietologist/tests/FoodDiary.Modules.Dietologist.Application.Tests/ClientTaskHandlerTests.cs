@@ -28,6 +28,44 @@ namespace FoodDiary.Modules.Dietologist.Application.Tests;
 public sealed class ClientTaskHandlerTests {
     private static readonly DateTime UtcNow = new(2026, 7, 25, 12, 0, 0, DateTimeKind.Utc);
 
+    [Theory]
+    [InlineData("current")]
+    [InlineData("reconnected")]
+    [InlineData("foreign-client")]
+    [InlineData("foreign-author")]
+    [InlineData("missing")]
+    public async Task CreateClientTask_LinksOnlyAdviceFromTheCurrentInvitation(string link) {
+        var dietologist = User.Create("dietologist@example.com", "hash");
+        var clientId = UserId.New();
+        DietologistInvitation invitation = Accepted(dietologist.Id, clientId);
+        var advice = Recommendation.Create(
+            link is "foreign-author" ? UserId.New() : dietologist.Id,
+            link is "foreign-client" ? UserId.New() : clientId,
+            "Review your meal plan",
+            link is "reconnected" ? DietologistInvitationId.New() : invitation.Id);
+        IRecommendationReadRepository recommendations = Substitute.For<IRecommendationReadRepository>();
+        recommendations.GetByIdAsync(advice.Id, false, Arg.Any<CancellationToken>())
+            .Returns(link is "missing" ? null : advice);
+        IClientTaskWriteRepository tasks = Substitute.For<IClientTaskWriteRepository>();
+        INotificationWriter notifications = Substitute.For<INotificationWriter>();
+        var handler = new CreateClientTaskCommandHandler(tasks, ForTask(invitation), recommendations,
+            CreateUserContext(dietologist), notifications, new FixedTimeProvider(UtcNow));
+
+        Result<ClientTaskModel> result = await handler.Handle(new CreateClientTaskCommand(
+            dietologist.Id.Value, clientId.Value, "Share feedback", null, null, advice.Id.Value), CancellationToken.None);
+
+        if (link is "current") {
+            ResultAssert.Success(result);
+            Assert.Equal(advice.Id.Value, result.Value.RecommendationId);
+            Assert.True(result.Value.CanChangeStatus);
+            await tasks.Received(1).AddAsync(Arg.Is<ClientTask>(task => task.RecommendationId == advice.Id), Arg.Any<CancellationToken>());
+        } else {
+            ResultAssert.Failure(result, DietologistErrors.AccessDenied.Code);
+            await tasks.DidNotReceiveWithAnyArgs().AddAsync(default!, default);
+            await notifications.DidNotReceiveWithAnyArgs().AddAsync(default!, default, default);
+        }
+    }
+
     [Fact]
     public async Task CreateClientTask_CreatesTaskAndNotifiesClient() {
         var dietologist = User.Create("dietologist@example.com", "hash");
@@ -38,6 +76,7 @@ public sealed class ClientTaskHandlerTests {
         var handler = new CreateClientTaskCommandHandler(
             tasks,
             ForTask(invitation),
+            Substitute.For<IRecommendationReadRepository>(),
             CreateUserContext(dietologist),
             notifications,
             new FixedTimeProvider(UtcNow));
@@ -62,7 +101,8 @@ public sealed class ClientTaskHandlerTests {
             Arg.Is<ClientTask>(task => task != null && task.ClientUserId == clientId && task.InvitationId == invitation.Id),
             Arg.Any<CancellationToken>());
         await notifications.Received(1).AddAsync(
-            Arg.Is<NotificationRequest>(notification => notification != null && notification.UserId == clientId),
+            Arg.Is<NotificationRequest>(notification => notification != null && notification.UserId == clientId &&
+                notification.Type == NotificationTypes.NewClientTask && notification.ReferenceId == result.Value.Id.ToString("D")),
             false,
             Arg.Any<CancellationToken>());
     }
@@ -80,6 +120,7 @@ public sealed class ClientTaskHandlerTests {
         var handler = new CreateClientTaskCommandHandler(
             Substitute.For<IClientTaskRepository>(),
             Substitute.For<IDietologistInvitationCreationRepository>(),
+            Substitute.For<IRecommendationReadRepository>(),
             userContext,
             Substitute.For<INotificationWriter>(),
             new FixedTimeProvider(UtcNow));
@@ -102,6 +143,7 @@ public sealed class ClientTaskHandlerTests {
         var handler = new CreateClientTaskCommandHandler(
             Substitute.For<IClientTaskRepository>(),
             Substitute.For<IDietologistInvitationCreationRepository>(),
+            Substitute.For<IRecommendationReadRepository>(),
             CreateUserContext(dietologist),
             Substitute.For<INotificationWriter>(),
             new FixedTimeProvider(UtcNow));
@@ -159,7 +201,8 @@ public sealed class ClientTaskHandlerTests {
             () => Assert.Equal(ClientTaskStatus.Cancelled, first.Value.Status),
             () => Assert.False(first.Value.IsOverdue));
         await notifications.Received(1).AddAsync(
-            Arg.Is<NotificationRequest>(notification => notification != null && notification.UserId == clientId),
+            Arg.Is<NotificationRequest>(notification => notification != null && notification.UserId == clientId &&
+                notification.Type == NotificationTypes.ClientTaskCancelled && notification.ReferenceId == task.Id.Value.ToString("D")),
             false,
             Arg.Any<CancellationToken>());
     }
@@ -367,11 +410,12 @@ public sealed class ClientTaskHandlerTests {
     [Fact]
     public async Task GetMyClientTasks_MapsOverdueState() {
         var client = User.Create("client@example.com", "hash");
-        IClientTaskRepository tasks = Substitute.For<IClientTaskRepository>();
-        tasks.GetByClientAsync(client.Id, 1, 50, Arg.Any<CancellationToken>())
+        IClientTaskReadModelRepository tasks = Substitute.For<IClientTaskReadModelRepository>();
+        tasks.GetByClientAsync(client.Id, 1, 50, null, Arg.Any<CancellationToken>())
             .Returns([
                 CreateReadModel(UserId.New(), client.Id, ClientTaskStatus.Open, UtcNow.AddMinutes(-1)),
                 CreateReadModel(UserId.New(), client.Id, ClientTaskStatus.Completed, UtcNow.AddMinutes(-1)),
+                CreateReadModel(UserId.New(), client.Id, ClientTaskStatus.Open, UtcNow.AddMinutes(-1)) with { CanChangeStatus = false },
             ]);
         var handler = new GetMyClientTasksQueryHandler(
             tasks,
@@ -386,13 +430,17 @@ public sealed class ClientTaskHandlerTests {
         Assert.Collection(
             result.Value,
             task => Assert.True(task.IsOverdue),
-            task => Assert.False(task.IsOverdue));
+            task => Assert.False(task.IsOverdue),
+            task => {
+                Assert.False(task.CanChangeStatus);
+                Assert.False(task.IsOverdue);
+            });
     }
 
     [Fact]
     public async Task GetMyClientTasks_WhenAccessFails_ReturnsFailure() {
         var handler = new GetMyClientTasksQueryHandler(
-            Substitute.For<IClientTaskRepository>(),
+            Substitute.For<IClientTaskReadModelRepository>(),
             CreateFailingUserContext(),
             new FixedTimeProvider(UtcNow));
 
@@ -407,7 +455,7 @@ public sealed class ClientTaskHandlerTests {
     public async Task GetClientTasksForDietologist_ReturnsMappedTasks() {
         var dietologist = User.Create("dietologist@example.com", "hash");
         var clientId = UserId.New();
-        IClientTaskRepository tasks = Substitute.For<IClientTaskRepository>();
+        IClientTaskReadModelRepository tasks = Substitute.For<IClientTaskReadModelRepository>();
         tasks.GetByDietologistAndClientAsync(dietologist.Id, clientId, 1, 50, Arg.Any<CancellationToken>())
             .Returns([CreateReadModel(dietologist.Id, clientId, ClientTaskStatus.Open, null)]);
         var handler = new GetClientTasksForDietologistQueryHandler(
@@ -435,7 +483,7 @@ public sealed class ClientTaskHandlerTests {
         bool emptyClient) {
         var dietologist = User.Create("dietologist@example.com", "hash");
         var handler = new GetClientTasksForDietologistQueryHandler(
-            Substitute.For<IClientTaskRepository>(),
+            Substitute.For<IClientTaskReadModelRepository>(),
             Substitute.For<IDietologistInvitationReadModelRepository>(),
             failUser ? CreateFailingUserContext() : CreateUserContext(dietologist),
             new FixedTimeProvider(UtcNow));
@@ -561,7 +609,8 @@ public sealed class ClientTaskHandlerTests {
             dueAtUtc,
             status,
             UtcNow.AddDays(-2),
-            status == ClientTaskStatus.Open ? null : UtcNow.AddDays(-1));
+            status == ClientTaskStatus.Open ? null : UtcNow.AddDays(-1),
+            CanChangeStatus: true);
 
     [ExcludeFromCodeCoverage]
     private sealed class FixedTimeProvider(DateTime utcNow) : TimeProvider {

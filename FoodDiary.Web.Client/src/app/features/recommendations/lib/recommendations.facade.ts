@@ -8,9 +8,11 @@ import type {
     DietologistRecommendation,
     RecommendationComment,
 } from '../../../shared/models/dietologist.data';
-import type { ClientTaskId, RecommendationId } from '../../../shared/models/semantics/entity-id';
-import { ClientTasksService } from '../api/client-tasks.service';
+import type { PageOf } from '../../../shared/models/page-of.data';
+import type { ClientTaskId, RecommendationCommentId, RecommendationId } from '../../../shared/models/semantics/entity-id';
+import { ClientTasksService, type TaskFilter } from '../api/client-tasks.service';
 import { RecommendationsService } from '../api/recommendations.service';
+import { PLAN_PAGE_SIZE } from './recommendation-page-size';
 
 @Service()
 export class RecommendationsFacade {
@@ -21,8 +23,23 @@ export class RecommendationsFacade {
         return this.recommendationsService.getMyRecommendations();
     }
 
-    public markAsRead(recommendationId: RecommendationId): Observable<void> {
-        return this.recommendationsService.markAsRead(recommendationId);
+    public advicePage(
+        page: number,
+        filter: { archived?: boolean; recommendationId?: RecommendationId },
+    ): Observable<DietologistRecommendation[]> {
+        return this.recommendationsService.getPage(page, filter);
+    }
+
+    public taskPage(page: number, filter: TaskFilter, limit = PLAN_PAGE_SIZE): Observable<ClientTask[]> {
+        return this.clientTasksService.getPage(page, filter, limit);
+    }
+
+    public getCommentPage(id: RecommendationId, page: number): Observable<PageOf<RecommendationComment>> {
+        return this.recommendationsService.getCommentPage(id, page);
+    }
+
+    public markAsRead(recommendationId: RecommendationId, lastCommentId?: RecommendationCommentId): Observable<void> {
+        return this.recommendationsService.markAsRead(recommendationId, lastCommentId);
     }
 
     public getComments(recommendationId: RecommendationId): Observable<RecommendationComment[]> {
@@ -36,8 +53,8 @@ export class RecommendationsFacade {
         return this.recommendationsService.createComment(recommendationId, request);
     }
 
-    public getMyTasks(): Observable<ClientTask[]> {
-        return this.clientTasksService.getMyTasks();
+    public getMyTasks(filter: TaskFilter = {}): Observable<ClientTask[]> {
+        return this.clientTasksService.getMyTasks(filter);
     }
 
     public changeTaskStatus(taskId: ClientTaskId, status: Extract<ClientTaskStatus, 'Open' | 'Completed'>): Observable<ClientTask> {

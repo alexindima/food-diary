@@ -4,4 +4,6 @@ using FoodDiary.Modules.Dietologist.Application.Models;
 
 namespace FoodDiary.Modules.Dietologist.Application.Queries.GetMyRecommendations;
 
-public record GetMyRecommendationsQuery(Guid? UserId, int Page = 1, int Limit = 50) : IQuery<Result<IReadOnlyList<RecommendationModel>>>, IUserRequest;
+public record GetMyRecommendationsQuery(
+    Guid? UserId, int Page = 1, int Limit = 50, Guid? RecommendationId = null, bool? Archived = null)
+    : IQuery<Result<IReadOnlyList<RecommendationModel>>>, IUserRequest;

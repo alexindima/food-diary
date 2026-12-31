@@ -1,3 +1,3 @@
 namespace FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 
-public interface IClientTaskRepository : IClientTaskWriteRepository, IClientTaskReadModelRepository, IClientTaskReminderRepository;
+public interface IClientTaskRepository : IClientTaskWriteRepository, IClientTaskReminderRepository;

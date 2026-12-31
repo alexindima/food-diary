@@ -55,6 +55,18 @@ public sealed class DietologistInvitationRepository(DietologistDbContext context
         await context.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(hashtextextended({key}, 0))", cancellationToken);
     }
 
+    public async Task LockClientsAsync(IReadOnlyCollection<UserId> clientUserIds, CancellationToken cancellationToken) {
+        if (context.Database.CurrentTransaction is null) {
+            throw new InvalidOperationException("Invitation changes require an active transaction.");
+        }
+        // Match LockClientAsync, acquiring overlapping batches in a stable order in one round trip.
+        string[] keys = [.. clientUserIds.Distinct().Select(id => $"dietologist:invitation:{id.Value:N}")];
+        await context.Database.ExecuteSqlAsync($"""
+            SELECT pg_advisory_xact_lock(hashtextextended(k, 0))
+            FROM unnest({keys}) AS clients(k) ORDER BY k
+            """, cancellationToken);
+    }
+
     public async Task<DietologistInvitation?> GetByIdAsync(
         DietologistInvitationId id,
         bool asTracking = false,

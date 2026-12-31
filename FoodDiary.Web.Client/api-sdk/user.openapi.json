@@ -1092,6 +1092,9 @@
             "ClientTaskHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
+                    "canChangeStatus": {
+                        "type": "boolean"
+                    },
                     "clientUserId": {
                         "format": "uuid",
                         "type": "string"
@@ -1101,6 +1104,14 @@
                         "type": "string"
                     },
                     "details": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "dietologistFirstName": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "dietologistLastName": {
                         "nullable": true,
                         "type": "string"
                     },
@@ -1119,6 +1130,11 @@
                     },
                     "isOverdue": {
                         "type": "boolean"
+                    },
+                    "recommendationId": {
+                        "format": "uuid",
+                        "nullable": true,
+                        "type": "string"
                     },
                     "status": {
                         "type": "string"
@@ -1355,6 +1371,11 @@
                     },
                     "dueAtUtc": {
                         "format": "date-time",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "recommendationId": {
+                        "format": "uuid",
                         "nullable": true,
                         "type": "string"
                     },
@@ -8202,6 +8223,13 @@
             "RecommendationHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
+                    "canComment": {
+                        "type": "boolean"
+                    },
+                    "commentCount": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
                     "createdAtUtc": {
                         "format": "date-time",
                         "type": "string"
@@ -8218,12 +8246,34 @@
                         "format": "uuid",
                         "type": "string"
                     },
+                    "hasUnreadReplies": {
+                        "type": "boolean"
+                    },
                     "id": {
                         "format": "uuid",
                         "type": "string"
                     },
                     "isRead": {
                         "type": "boolean"
+                    },
+                    "lastCommentAtUtc": {
+                        "format": "date-time",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "lastCommentAuthorUserId": {
+                        "format": "uuid",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "lastCommentId": {
+                        "format": "uuid",
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "lastCommentText": {
+                        "nullable": true,
+                        "type": "string"
                     },
                     "readAtUtc": {
                         "format": "date-time",
@@ -24257,6 +24307,61 @@
                             "maximum": 100,
                             "minimum": 1,
                             "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "TaskId",
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "RecommendationId",
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "Archived",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "FromUtc",
+                        "schema": {
+                            "format": "date-time",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "ToUtc",
+                        "schema": {
+                            "format": "date-time",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "UndatedOnly",
+                        "schema": {
+                            "default": false,
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "OpenOnly",
+                        "schema": {
+                            "default": false,
+                            "type": "boolean"
                         }
                     },
                     {
@@ -48655,6 +48760,21 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "recommendationId",
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "archived",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -48758,6 +48878,14 @@
                             "maximum": 100,
                             "minimum": 1,
                             "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "newestFirst",
+                        "schema": {
+                            "default": false,
+                            "type": "boolean"
                         }
                     },
                     {
@@ -48961,6 +49089,16 @@
                                 "schema": {
                                     "$ref": "#/components/schemas/ApiErrorHttpResponse"
                                 }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
                             }
                         },
                         "description": "Forbidden"
@@ -49045,6 +49183,14 @@
                         "in": "path",
                         "name": "recommendationId",
                         "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "lastCommentId",
                         "schema": {
                             "format": "uuid",
                             "type": "string"

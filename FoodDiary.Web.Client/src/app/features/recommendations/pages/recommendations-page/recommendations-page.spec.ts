@@ -1,316 +1,157 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { FdTourService } from 'fd-tour';
-import { type Observable, of, Subject, throwError } from 'rxjs';
+import { provideRouter, Router } from '@angular/router';
+import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
-import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
-import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
+import { AuthService } from '../../../../services/auth.service';
 import type { ClientTask, DietologistRecommendation } from '../../../../shared/models/dietologist.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
-import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
+import { DIETOLOGIST_RELATIONSHIP_ACTIONS } from '../../../dietologist/contracts/relationship-actions';
+import { RecommendationPages } from '../../lib/recommendation-pages';
+import { adviceTitle, dueOn, isOverdue, shiftDay, weekWindow } from '../../lib/recommendation-view';
 import { RecommendationsFacade } from '../../lib/recommendations.facade';
+import { RecommendationsPlanFacade } from '../../lib/recommendations-plan.facade';
 import { RecommendationsPageComponent } from './recommendations-page';
 
-describe('RecommendationsPageComponent loading', () => {
-    it('loads recommendations and maps names, selected state and unread state', () => {
-        const selectedRecommendation = createRecommendation({ id: entityId<'recommendation'>('selected-1'), isRead: true });
-        const genericRecommendation = createRecommendation({
-            id: entityId<'recommendation'>('generic-1'),
-            dietologistFirstName: null,
-            dietologistLastName: null,
-        });
-        const { component, facade } = createComponent({
-            recommendations: [selectedRecommendation, genericRecommendation],
-            recommendationId: selectedRecommendation.id,
-        });
-
-        const items = component['recommendationItems']();
-
-        expect(facade.getMyRecommendations).toHaveBeenCalledTimes(1);
-        expect(component['isLoading']()).toBe(false);
-        expect(component['errorKey']()).toBeNull();
-        expect(items).toHaveLength(2);
-        expect(items[0]).toMatchObject({
-            id: selectedRecommendation.id,
-            dietologistName: 'Ada Lovelace',
-            isSelected: true,
-            isMarkingRead: false,
-        });
-        expect(items[1]).toMatchObject({
-            id: genericRecommendation.id,
-            dietologistName: null,
-            isSelected: false,
-        });
-    });
-
-    it('shows load error and clears recommendations when loading fails', () => {
-        const { component } = createComponent({ loadError: true });
-
-        expect(component['isLoading']()).toBe(false);
-        expect(component['recommendations']()).toEqual([]);
-        expect(component['errorKey']()).toBe('RECOMMENDATIONS.LOAD_ERROR');
-    });
-
-    it('keeps loading state until the recommendations request resolves', async () => {
-        const recommendations$ = new Subject<DietologistRecommendation[]>();
-        const { component } = createComponent({ recommendations$ });
-
-        expect(component['isLoading']()).toBe(true);
-
-        recommendations$.next([createRecommendation()]);
-        recommendations$.complete();
-        await waitForAsyncTasksAsync();
-
-        expect(component['isLoading']()).toBe(false);
-        expect(component['recommendationItems']()).toHaveLength(1);
-    });
-});
-
-describe('RecommendationsPageComponent mark read', () => {
-    it('marks the selected recommendation as read after recommendations load', () => {
-        const recommendation = createRecommendation({ id: entityId<'recommendation'>('recommendation-1'), isRead: false });
-        const { component, facade } = createComponent({
-            recommendations: [recommendation],
-            recommendationId: recommendation.id,
-        });
-
-        expect(facade.markAsRead).toHaveBeenCalledWith(recommendation.id);
-        expect(component['recommendationItems']()[0]).toMatchObject({
-            id: recommendation.id,
-            isRead: true,
-            isMarkingRead: false,
-        });
-    });
-
-    it('marks a recommendation as read when it is clicked', () => {
-        const recommendation = createRecommendation({ id: entityId<'recommendation'>('recommendation-1'), isRead: false });
-        const { component, facade } = createComponent({ recommendations: [recommendation] });
-
-        component['markRecommendationAsRead'](recommendation);
-
-        expect(facade.markAsRead).toHaveBeenCalledWith(recommendation.id);
-        expect(requiredItem(component['recommendationItems'](), 0).isRead).toBe(true);
-    });
-
-    it('does not mark already read recommendations again', () => {
-        const recommendation = createRecommendation({ isRead: true });
-        const { component, facade } = createComponent({ recommendations: [recommendation] });
-
-        component['markRecommendationAsRead'](recommendation);
-
-        expect(facade.markAsRead).not.toHaveBeenCalled();
-    });
-
-    it('keeps only one in-flight mark-read request per recommendation', () => {
-        const recommendation = createRecommendation({ isRead: false });
-        const markRead$ = new Subject<void>();
-        const { component, facade } = createComponent({ recommendations: [recommendation], markRead$ });
-
-        component['markRecommendationAsRead'](recommendation);
-        component['markRecommendationAsRead'](recommendation);
-
-        expect(facade.markAsRead).toHaveBeenCalledTimes(1);
-        expect(requiredItem(component['recommendationItems'](), 0).isMarkingRead).toBe(true);
-
-        markRead$.next();
-        markRead$.complete();
-
-        expect(component['recommendationItems']()[0]).toMatchObject({
-            isRead: true,
-            isMarkingRead: false,
-        });
-    });
-
-    it('shows mark-read error and clears in-flight state when the request fails', () => {
-        const recommendation = createRecommendation({ isRead: false });
-        const { component } = createComponent({ recommendations: [recommendation], markReadError: true });
-
-        component['markRecommendationAsRead'](recommendation);
-
-        expect(component['readErrorKey']()).toBe('RECOMMENDATIONS.MARK_READ_ERROR');
-        expect(component['errorKey']()).toBeNull();
-        expect(component['recommendationItems']()).toHaveLength(1);
-        expect(component['recommendationItems']()[0]).toMatchObject({
-            isRead: false,
-            isMarkingRead: false,
-        });
-    });
-});
-
-describe('RecommendationsPageComponent route and tour', () => {
-    it('does not mark a different recommendation read when a deep link points to a missing item', () => {
-        const recommendation = createRecommendation({ isRead: false });
-        const { component, facade } = createComponent({ recommendations: [recommendation], recommendationId: 'missing' });
-
-        expect(facade.markAsRead).not.toHaveBeenCalled();
-        expect(component['recommendationItems']()).toMatchObject([{ id: recommendation.id, isSelected: false, isRead: false }]);
-        expect(component['readErrorKey']()).toBeNull();
-    });
-
-    it('marks a recommendation when query params select it after initial load', () => {
-        const recommendation = createRecommendation({ id: entityId<'recommendation'>('recommendation-1'), isRead: false });
-        const { facade, fixture } = createComponent({ recommendations: [recommendation] });
-
-        fixture.componentRef.setInput('recommendationId', recommendation.id);
-        fixture.detectChanges();
-
-        expect(facade.markAsRead).toHaveBeenCalledWith(recommendation.id);
-    });
-
-    it('starts the localized recommendations tour', () => {
-        const tourDefinition = { steps: [] };
-        const tourService = { start: vi.fn() };
-        const localizedTour = { build: vi.fn(() => tourDefinition) };
-        const { component } = createComponent({ tourService, localizedTour });
-
-        component['startRecommendationsTour']();
-
-        expect(localizedTour.build).toHaveBeenCalledTimes(1);
-        expect(tourService.start).toHaveBeenCalledWith(tourDefinition, { force: true });
-    });
-});
-
-describe('RecommendationsPageComponent retry recovery', () => {
-    it('clears a previous recommendation load error after retry', async () => {
-        const { component, facade } = createComponent({ loadError: true });
-        facade.getMyRecommendations.mockReturnValueOnce(of([createRecommendation()]));
-        component['retryRecommendations']();
-        TestBed.tick();
-        await waitForAsyncTasksAsync();
-
-        expect(component['errorKey']()).toBeNull();
-        expect(component['recommendationItems']()).toHaveLength(1);
-    });
-
-    it('clears a previous task load error after retry', async () => {
-        const { component, facade } = createComponent();
-        facade.getMyTasks.mockReturnValueOnce(throwError(() => new Error('unavailable')));
-        component['retryTasks']();
-        TestBed.tick();
-        await waitForAsyncTasksAsync();
-        expect(component['tasks']()).toEqual([]);
-        expect(component['taskErrorKey']()).toBe('CLIENT_TASKS.LOAD_ERROR');
-
-        component['retryTasks']();
-        TestBed.tick();
-        await waitForAsyncTasksAsync();
-        expect(component['taskErrorKey']()).toBeNull();
-        expect(component['tasksLoading']()).toBe(false);
-    });
-});
-
-describe('RecommendationsPageComponent task action recovery', () => {
-    it('preserves a task after failure and updates it after retry', () => {
-        const { component, facade } = createComponent();
-        const task: ClientTask = {
-            id: entityId<'client-task'>('task-1'),
-            dietologistUserId: entityId<'user'>('diet-1'),
-            clientUserId: entityId<'user'>('client-1'),
-            title: 'Review breakfast',
-            details: null,
-            dueAtUtc: null,
-            status: 'Open',
-            isOverdue: false,
-            createdAtUtc: utcInstant('2026-05-01T10:00:00Z'),
-            statusChangedAtUtc: null,
-        };
-        component['tasks'].set([task]);
-        facade.changeTaskStatus.mockReturnValueOnce(throwError(() => new Error('unavailable')));
-        component['changeTaskStatus'](task, 'Completed');
-
-        expect(component['tasks']()).toEqual([task]);
-        expect(component['taskActionErrorKey']()).toBe('CLIENT_TASKS.CHANGE_ERROR');
-        expect(component['taskErrorKey']()).toBeNull();
-        expect(component['changingTaskIds']().size).toBe(0);
-
-        facade.changeTaskStatus.mockReturnValueOnce(of({ ...task, status: 'Completed' }));
-        component['changeTaskStatus'](task, 'Completed');
-        expect(component['taskActionErrorKey']()).toBeNull();
-        expect(requiredItem(component['tasks'](), 0).status).toBe('Completed');
-    });
-});
-
-type CreateComponentOptions = {
-    recommendations?: DietologistRecommendation[];
-    recommendations$?: Subject<DietologistRecommendation[]>;
-    loadError?: boolean;
-    markRead$?: Subject<void>;
-    markReadError?: boolean;
-    recommendationId?: string;
-    tourService?: { start: ReturnType<typeof vi.fn> };
-    localizedTour?: { build: ReturnType<typeof vi.fn> };
+const task: ClientTask = {
+    id: entityId<'client-task'>('task-1'),
+    clientUserId: entityId<'user'>('client'),
+    dietologistUserId: entityId<'user'>('doctor'),
+    title: 'Go for a walk',
+    details: null,
+    createdAtUtc: utcInstant('2026-05-01T09:00:00Z'),
+    dueAtUtc: utcInstant('2026-05-01T10:00:00Z'),
+    status: 'Open',
+    statusChangedAtUtc: null,
+    canChangeStatus: true,
+    isOverdue: false,
+};
+const advice: DietologistRecommendation = {
+    id: entityId<'recommendation'>('a'),
+    dietologistUserId: task.dietologistUserId,
+    dietologistFirstName: 'Olga',
+    dietologistLastName: null,
+    createdAtUtc: task.createdAtUtc,
+    readAtUtc: null,
+    text: 'Lunch. Add fruit.',
+    isRead: false,
+    canComment: true,
 };
 
-function createComponent(options: CreateComponentOptions = {}): {
-    component: RecommendationsPageComponent;
+class PlanApiStub {
+    public readonly advicePage = vi.fn(() => of([advice]));
+    public readonly taskPage = vi.fn(() => of([task]));
+    public readonly getMyTasks = vi.fn(() => of([task]));
+    public readonly markAsRead = vi.fn(() => of(undefined));
+    public readonly changeTaskStatus = vi.fn(() => of(task));
+}
+function setup(status: string | null = 'Accepted'): {
+    api: PlanApiStub;
     fixture: ComponentFixture<RecommendationsPageComponent>;
-    facade: {
-        getMyRecommendations: ReturnType<typeof vi.fn>;
-        markAsRead: ReturnType<typeof vi.fn>;
-        getMyTasks: ReturnType<typeof vi.fn>;
-        changeTaskStatus: ReturnType<typeof vi.fn>;
-    };
+    plan: RecommendationsPlanFacade;
 } {
-    const recommendations$ = createRecommendationsStream(options);
-    const markRead$ = createMarkReadStream(options);
-    const facade = {
-        getMyRecommendations: vi.fn(() => recommendations$),
-        markAsRead: vi.fn(() => markRead$),
-        getMyTasks: vi.fn(() => of([])),
-        changeTaskStatus: vi.fn(),
-    };
-    const tourService = options.tourService ?? { start: vi.fn() };
-    const localizedTour = options.localizedTour ?? { build: vi.fn(() => ({ steps: [] })) };
-
-    TestBed.resetTestingModule();
+    const api = new PlanApiStub();
     TestBed.configureTestingModule({
+        imports: [RecommendationsPageComponent],
         providers: [
+            provideRouter([]),
             provideTranslateTesting(),
-            { provide: RecommendationsFacade, useValue: facade },
-            { provide: FdTourService, useValue: tourService },
-            { provide: LocalizedTourDefinitionService, useValue: localizedTour },
+            { provide: AuthService, useValue: { getUserId: vi.fn(() => task.clientUserId) } },
+            { provide: RecommendationsFacade, useValue: api },
+            {
+                provide: DIETOLOGIST_RELATIONSHIP_ACTIONS,
+                useValue: { getRelationship: vi.fn(() => of(status !== null ? { status } : null)) },
+            },
         ],
     });
-
     const fixture = TestBed.createComponent(RecommendationsPageComponent);
-    fixture.componentRef.setInput('recommendationId', options.recommendationId);
-    fixture.detectChanges();
-
-    return {
-        component: fixture.componentInstance,
-        fixture,
-        facade,
-    };
+    const plan = fixture.debugElement.injector.get(RecommendationsPlanFacade);
+    return { api, fixture, plan };
 }
+describe('Client plan', () => {
+    it('does not acknowledge a list item merely because it is present', async () => {
+        const { api, fixture, plan } = setup();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(plan.advice.rows()).toEqual([advice]);
+        expect(api.markAsRead).not.toHaveBeenCalled();
+        plan.acknowledge({ recommendationId: advice.id, lastCommentId: null });
+        expect(api.markAsRead).not.toHaveBeenCalled();
+        expect(adviceTitle(advice)).toBe('Lunch.');
+    });
+    it('recovers from an unsuccessful page without dropping prior rows or duplicating moved records', () => {
+        const first = Array.from({ length: 12 }, (_, id) => ({ id: String(id) }));
+        const load = vi
+            .fn()
+            .mockReturnValueOnce(of(first))
+            .mockReturnValueOnce(throwError(() => new Error('offline')))
+            .mockReturnValueOnce(of([{ id: '11' }, { id: '12' }]));
+        const pages = TestBed.runInInjectionContext(() => new RecommendationPages(() => false, load));
+        TestBed.tick();
+        pages.next();
+        expect(pages.failed()).toBe(true);
+        expect(pages.rows()).toHaveLength(first.length);
+        pages.next();
+        expect(pages.rows()).toHaveLength(first.length + 1);
+        expect(load).toHaveBeenLastCalledWith(false, 2);
+    });
+    it('keeps archive tasks read-only even when the detail response allows a status change', async () => {
+        const { api, fixture, plan } = setup();
+        await TestBed.inject(Router).navigate([], { queryParams: { archive: '1', taskId: task.id } });
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(plan.archived()).toBe(true);
+        expect((fixture.nativeElement as HTMLElement).textContent).toContain('RECOMMENDATIONS.PLAN.ARCHIVE');
+        plan.toggle(task);
+        expect(api.changeTaskStatus).not.toHaveBeenCalled();
+    });
+    it('locks only the in-flight task and ignores archived or cancelled rows', () => {
+        const { api, plan } = setup();
+        const result = new Subject<ClientTask>();
+        api.changeTaskStatus.mockReturnValue(result);
+        plan.toggle({ ...task, canChangeStatus: false });
+        plan.toggle({ ...task, status: 'Cancelled' });
+        expect(api.changeTaskStatus).not.toHaveBeenCalled();
+        plan.toggle(task);
+        plan.toggle(task);
+        expect(api.changeTaskStatus).toHaveBeenCalledTimes(1);
+        expect(plan.pending().has(task.id)).toBe(true);
+        result.error(new Error('conflict'));
+        expect(plan.pending().size).toBe(0);
+    });
+    it.each([
+        [null, 'CONNECT'],
+        ['Pending', 'PENDING'],
+        ['Accepted', 'READY'],
+    ])('distinguishes connection status %s in an empty plan', async (status, key) => {
+        const { api, fixture } = setup(status);
+        api.taskPage.mockReturnValue(of([]));
+        api.getMyTasks.mockReturnValue(of([]));
+        api.advicePage.mockReturnValue(of([]));
+        fixture.detectChanges();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect((fixture.nativeElement as HTMLElement).textContent).toContain(`RECOMMENDATIONS.PLAN.${key}`);
+    });
+});
 
-function createRecommendationsStream(options: CreateComponentOptions): Observable<DietologistRecommendation[]> {
-    if (options.recommendations$ !== undefined) {
-        return options.recommendations$;
-    }
-
-    return options.loadError === true ? throwError(() => new Error('load failed')) : of(options.recommendations ?? []);
-}
-
-function createMarkReadStream(options: CreateComponentOptions): Observable<void> {
-    if (options.markRead$ !== undefined) {
-        return options.markRead$;
-    }
-
-    return options.markReadError === true ? throwError(() => new Error('mark read failed')) : of(void 0);
-}
-
-function createRecommendation(overrides: Partial<DietologistRecommendation> = {}): DietologistRecommendation {
-    return {
-        id: entityId<'recommendation'>('recommendation-1'),
-        dietologistUserId: entityId<'user'>('dietologist-1'),
-        dietologistFirstName: 'Ada',
-        dietologistLastName: 'Lovelace',
-        text: 'Add a protein source to breakfast.',
-        isRead: false,
-        createdAtUtc: utcInstant('2026-05-01T10:00:00.000Z'),
-        readAtUtc: null,
-        ...overrides,
-    };
-}
+describe('Plan calendar', () => {
+    it('loads a local Monday-to-Monday half-open window even across a change of year', () => {
+        const sunday = new Date('2027-01-03T23:45:00');
+        const week = weekWindow(sunday);
+        expect(new Date(week.fromUtc)).toEqual(new Date('2026-12-28T00:00:00'));
+        expect(new Date(week.toUtc)).toEqual(new Date('2027-01-04T00:00:00'));
+        expect(dueOn({ ...task, dueAtUtc: utcInstant(sunday.toISOString()) }, shiftDay(sunday, 0))).toBe(true);
+    });
+    it('updates deadlines and never flags undated, archived or completed tasks', () => {
+        const after = Date.parse('2026-05-01T10:00:01Z');
+        expect(isOverdue(task, after)).toBe(true);
+        expect(isOverdue(task, Date.parse('2026-05-01T09:59:59Z'))).toBe(false);
+        expect(isOverdue({ ...task, dueAtUtc: null }, after)).toBe(false);
+        expect(isOverdue({ ...task, canChangeStatus: false }, after)).toBe(false);
+        expect(isOverdue({ ...task, status: 'Completed' }, after)).toBe(false);
+    });
+});

@@ -20,28 +20,33 @@ public partial class DietologistFeatureTests {
     [InlineData("declined", false)]
     [InlineData("missing", false)]
     [InlineData("other-provider", false)]
+    [InlineData("reconnected", false)]
     [InlineData("accepted", true)]
     [InlineData("pending", true)]
     [InlineData("revoked", true)]
     [InlineData("declined", true)]
     [InlineData("missing", true)]
     [InlineData("other-provider", true)]
+    [InlineData("reconnected", true)]
     public async Task GetRecommendationComments_RequiresCurrentProviderRelationshipButPreservesClientHistory(
         string state, bool asClient) {
         var client = User.Create("discussion-client@example.com", "hash");
         var dietologist = User.Create("discussion-provider@example.com", "hash");
-        var recommendation = Recommendation.Create(dietologist.Id, client.Id, "Recommendation");
         var invitations = new InMemoryInvitationRepository();
         var invitation = DietologistInvitation.Create(client.Id, dietologist.Email!, "token-hash",
             DateTime.UtcNow.AddDays(1), DietologistPermissions.AllEnabled);
-        if (state is "accepted" or "profile-revoked" or "revoked" or "other-provider") {
+        var recommendation = Recommendation.Create(dietologist.Id, client.Id, "Recommendation", invitation.Id);
+        if (state is "accepted" or "profile-revoked" or "revoked" or "other-provider" or "reconnected") {
             invitation.Accept(state is "other-provider" ? UserId.New() : dietologist.Id);
         }
         if (state is "profile-revoked") {
             invitation.UpdatePermissions(new DietologistPermissions(ShareProfile: false));
         }
-        if (state is "revoked") {
+        if (state is "revoked" or "reconnected") {
             invitation.Revoke();
+            if (state is "reconnected") {
+                invitations.Seed(CreateAcceptedInvitation(client.Id, dietologist.Id, DietologistPermissions.AllEnabled));
+            }
         } else if (state is "declined") {
             invitation.Decline();
         }
@@ -53,13 +58,13 @@ public partial class DietologistFeatureTests {
         users.Seed(dietologist);
         IRecommendationCommentReadModelRepository comments = Substitute.For<IRecommendationCommentReadModelRepository>();
         comments.GetParticipantsAsync(recommendation.Id, Arg.Any<CancellationToken>())
-            .Returns(new RecommendationParticipantsReadModel(recommendation.ClientUserId, recommendation.DietologistUserId));
-        comments.GetPageByRecommendationAsync(recommendation.Id, Arg.Any<int>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
+            .Returns(new RecommendationParticipantsReadModel(recommendation.ClientUserId, recommendation.DietologistUserId, invitation.Id));
+        comments.GetPageByRecommendationAsync(recommendation.Id, Arg.Any<int>(), Arg.Any<int>(), Arg.Any<bool>(), Arg.Any<CancellationToken>())
             .Returns((new List<RecommendationCommentReadModel> {
                 new(Guid.NewGuid(), recommendation.Id.Value, client.Id.Value, "Current client", AuthorLastName: null,
                     client.Email, "New private comment after relationship change", DateTime.UtcNow),
             }, 1));
-        var handler = new GetRecommendationCommentsQueryHandler(comments, invitations, users);
+        var handler = new GetRecommendationCommentsQueryHandler(comments, invitations, users, new CommentReadSnapshot());
 
         Result<PagedResponse<RecommendationCommentModel>> result = await handler.Handle(new GetRecommendationCommentsQuery(
             asClient ? client.Id.Value : dietologist.Id.Value, recommendation.Id.Value), CancellationToken.None);
@@ -71,7 +76,7 @@ public partial class DietologistFeatureTests {
             Assert.Equal(state is "profile-revoked" ? null : client.Email, comment.AuthorEmail);
         } else {
             ResultAssert.Failure(result, "Dietologist.InvitationNotFound");
-            await comments.DidNotReceiveWithAnyArgs().GetPageByRecommendationAsync(default, default, default, default);
+            await comments.DidNotReceiveWithAnyArgs().GetPageByRecommendationAsync(default, default, default, default, default);
         }
     }
 }

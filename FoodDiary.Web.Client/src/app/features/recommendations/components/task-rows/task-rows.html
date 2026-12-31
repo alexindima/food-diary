@@ -1,0 +1,39 @@
+@for (row of rows(); track row.task.id) {
+    <div class="row" [class.done]="row.done">
+        @if (row.task.canChangeStatus && !plan.archived()) {
+            <button
+                type="button"
+                [attr.aria-pressed]="row.done"
+                [disabled]="plan.pending().has(row.task.id)"
+                [attr.aria-label]="`${((row.done ? 'RECOMMENDATIONS.PLAN.REOPEN' : 'RECOMMENDATIONS.PLAN.DONE') | translate)} · ${row.task.title}`"
+                (click)="plan.toggle(row.task)"
+            >
+                <span class="check"><fd-ui-icon name="check" size="sm" [hidden]="!row.done" /></span>
+            </button>
+        } @else {
+            <fd-ui-icon size="sm" [name]="row.done ? 'check_circle' : 'event'" />
+        }
+        <button class="label" type="button" (click)="plan.open(null, row.task.id)">
+            <strong>{{ row.task.title }}</strong>
+            <span class="meta fd-ui-caption">
+                @if (row.task.status === 'Open') {
+                    <fd-task-deadline [task]="row.task" />
+                } @else {
+                    <fd-ui-icon size="sm" [name]="row.done ? 'check' : 'cancel'" />{{
+                        (row.done ? 'RECOMMENDATIONS.PLAN.COMPLETE' : 'RECOMMENDATIONS.PLAN.CANCELLED') | translate
+                    }}
+                }
+                <span [hidden]="!plan.archived() || !row.doctor"> · {{ row.doctor }}</span>
+            </span>
+        </button>
+    </div>
+}
+@if (!scheduled()) {
+    @if (pages().initial()) {
+        <fd-skeleton width="70%" />
+    }
+    <fd-ui-button fill="ghost" [hidden]="!pages().failed() && !pages().more()" [loading]="pages().busy()" (click)="pages().next()">{{
+        (pages().failed() ? 'ERRORS.RETRY' : 'RECOMMENDATIONS.PLAN.MORE') | translate
+    }}</fd-ui-button>
+    <p class="fd-ui-body-sm" [hidden]="!emptyArchive()">{{ 'RECOMMENDATIONS.PLAN.NO_ARCHIVE_TASKS' | translate }}</p>
+}

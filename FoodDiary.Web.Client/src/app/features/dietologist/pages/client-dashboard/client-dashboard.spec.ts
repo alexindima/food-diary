@@ -1197,6 +1197,55 @@ describe('ClientDashboardComponent period refresh cancellation', () => {
     });
 });
 
+describe('ClientDashboardComponent recommendation links', () => {
+    const advice: DietologistRecommendation = {
+        id: entityId<'recommendation'>('lunch'),
+        dietologistUserId: entityId<'user'>('diet-1'),
+        dietologistFirstName: 'Alex',
+        dietologistLastName: null,
+        text: 'Try a different lunch',
+        isRead: false,
+        createdAtUtc: utcInstant('2026-05-23T08:00:00Z'),
+        readAtUtc: null,
+        canComment: true,
+    };
+
+    it('links a task only to an active recommendation and clears the selection after creation', async () => {
+        const archived = { ...advice, id: entityId<'recommendation'>('archived'), canComment: false };
+        dietologistService.getRecommendationsForClient.mockReturnValueOnce(of([advice, archived]));
+        dietologistService.createTask.mockReturnValueOnce(of({ id: 'linked-task' }));
+        createComponent('client-1', true);
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('form fd-ui-select')?.textContent).toContain('RECOMMENDATIONS.PLAN.NO_LINK');
+        expect(component['linkOptions']().map(item => item.value)).toEqual([null, advice.id]);
+        component['taskModel'].set({ title: 'Log lunch', details: '', dueDate: '' });
+        component['taskLink']().value.set(advice.id);
+        fixture.detectChanges();
+        expect(host.querySelector('form fd-ui-select')?.textContent).toContain(advice.text);
+        await component['submitTaskAsync']();
+        expect(dietologistService.createTask).toHaveBeenCalledWith('client-1', {
+            title: 'Log lunch',
+            details: null,
+            dueAtUtc: null,
+            recommendationId: advice.id,
+        });
+        expect(component['taskLink']().value()).toBeNull();
+    });
+
+    it('preserves the link after a failed request and blocks a stale selection', async () => {
+        dietologistService.getRecommendationsForClient.mockReturnValueOnce(of([advice]));
+        dietologistService.createTask.mockReturnValueOnce(throwError(() => new Error('unavailable')));
+        createComponent('client-1', true);
+        component['taskModel'].set({ title: 'Log lunch', details: '', dueDate: '' });
+        component['taskLink']().value.set(advice.id);
+        await component['submitTaskAsync']();
+        expect(component['taskLink']().value()).toBe(advice.id);
+        component['recommendations'].set([]);
+        await component['submitTaskAsync']();
+        expect(dietologistService.createTask).toHaveBeenCalledOnce();
+    });
+});
+
 describe('ClientDashboardComponent task deadlines', () => {
     it.each(['   ', '\t\n', '\u00A0'])('rejects a whitespace-only task title %j without a request', async title => {
         createComponent('client-1');

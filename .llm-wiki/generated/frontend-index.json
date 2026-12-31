@@ -8,18 +8,18 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3721,
-    "symbols": 1205,
+    "typescriptFiles": 3735,
+    "symbols": 1216,
     "routes": 124,
     "features": 48,
-    "specs": 1155,
+    "specs": 1156,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 753,
+      "Component": 759,
       "Directive": 25,
-      "Facade": 115,
-      "Other": 55,
+      "Facade": 117,
+      "Other": 58,
       "Pipe": 8,
       "Service": 248
     }
@@ -1854,11 +1854,22 @@
       "name": "recommendations",
       "root": "FoodDiary.Web.Client/src/app/features/recommendations",
       "symbols": [
+        "AdviceListComponent",
         "ClientTasksService",
+        "PlanDetailComponent",
+        "PlanHeroComponent",
+        "RecommendationDraftsFacade",
+        "RecommendationMessages",
+        "RecommendationPages",
+        "RecommendationReplies",
         "RecommendationThreadComponent",
         "RecommendationsFacade",
         "RecommendationsPageComponent",
-        "RecommendationsService"
+        "RecommendationsPlanFacade",
+        "RecommendationsService",
+        "TaskDeadlineComponent",
+        "TaskRowsComponent",
+        "TaskWeekComponent"
       ],
       "routes": [
         ""
@@ -5703,7 +5714,7 @@
       "role": "Component",
       "selector": "fd-client-dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.ts",
-      "line": 154
+      "line": 159
     },
     {
       "name": "ClientDashboardFastingCardComponent",
@@ -8832,35 +8843,112 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/api/client-tasks.service.ts",
-      "line": 14
+      "line": 26
     },
     {
       "name": "RecommendationsService",
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/api/recommendations.service.ts",
-      "line": 21
+      "line": 22
+    },
+    {
+      "name": "AdviceListComponent",
+      "role": "Component",
+      "selector": "fd-advice-list",
+      "path": "FoodDiary.Web.Client/src/app/features/recommendations/components/advice-list/advice-list.ts",
+      "line": 20
+    },
+    {
+      "name": "PlanDetailComponent",
+      "role": "Component",
+      "selector": "fd-plan-detail",
+      "path": "FoodDiary.Web.Client/src/app/features/recommendations/components/plan-detail/plan-detail.ts",
+      "line": 29
+    },
+    {
+      "name": "PlanHeroComponent",
+      "role": "Component",
+      "selector": "fd-plan-hero",
+      "path": "FoodDiary.Web.Client/src/app/features/recommendations/components/plan-hero/plan-hero.ts",
+      "line": 19
     },
     {
       "name": "RecommendationThreadComponent",
       "role": "Component",
       "selector": "fd-recommendation-thread",
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/components/recommendation-thread/recommendation-thread.ts",
+      "line": 45
+    },
+    {
+      "name": "TaskDeadlineComponent",
+      "role": "Component",
+      "selector": "fd-task-deadline",
+      "path": "FoodDiary.Web.Client/src/app/features/recommendations/components/task-deadline/task-deadline.ts",
+      "line": 19
+    },
+    {
+      "name": "TaskRowsComponent",
+      "role": "Component",
+      "selector": "fd-task-rows",
+      "path": "FoodDiary.Web.Client/src/app/features/recommendations/components/task-rows/task-rows.ts",
+      "line": 20
+    },
+    {
+      "name": "TaskWeekComponent",
+      "role": "Component",
+      "selector": "fd-task-week",
+      "path": "FoodDiary.Web.Client/src/app/features/recommendations/components/task-week/task-week.ts",
       "line": 21
+    },
+    {
+      "name": "RecommendationDraftsFacade",
+      "role": "Facade",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/recommendations/lib/recommendation-drafts.facade.ts",
+      "line": 7
+    },
+    {
+      "name": "RecommendationMessages",
+      "role": "Other",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/recommendations/lib/recommendation-messages.ts",
+      "line": 21
+    },
+    {
+      "name": "RecommendationPages",
+      "role": "Other",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/recommendations/lib/recommendation-pages.ts",
+      "line": 7
+    },
+    {
+      "name": "RecommendationReplies",
+      "role": "Other",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/recommendations/lib/recommendation-replies.ts",
+      "line": 17
+    },
+    {
+      "name": "RecommendationsPlanFacade",
+      "role": "Facade",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/recommendations/lib/recommendations-plan.facade.ts",
+      "line": 19
     },
     {
       "name": "RecommendationsFacade",
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/lib/recommendations.facade.ts",
-      "line": 16
+      "line": 18
     },
     {
       "name": "RecommendationsPageComponent",
       "role": "Component",
       "selector": "fd-recommendations-page",
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/pages/recommendations-page/recommendations-page.ts",
-      "line": 60
+      "line": 45
     },
     {
       "name": "ShoppingListService",
@@ -9609,7 +9697,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/client-tasks.service.ts",
-      "line": 38
+      "line": 45
     },
     {
       "name": "CyclesSdk",
@@ -9784,7 +9872,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/recommendations.service.ts",
-      "line": 56
+      "line": 60
     },
     {
       "name": "ReportsSdk",
@@ -11184,8 +11272,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 6125,
-      "russianProperties": 6125,
+      "englishProperties": 6172,
+      "russianProperties": 6172,
       "countsMatch": true
     },
     {

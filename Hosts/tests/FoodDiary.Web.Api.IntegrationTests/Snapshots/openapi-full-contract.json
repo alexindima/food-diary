@@ -10916,6 +10916,19 @@
           ],
           "QueryParameters": [
             {
+              "Name": "Archived",
+              "Location": "query",
+              "Required": false,
+              "Type": "boolean"
+            },
+            {
+              "Name": "FromUtc",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "Format": "date-time"
+            },
+            {
               "Name": "Limit",
               "Location": "query",
               "Required": false,
@@ -10926,6 +10939,13 @@
               "Maximum": 100
             },
             {
+              "Name": "OpenOnly",
+              "Location": "query",
+              "Required": false,
+              "Type": "boolean",
+              "Default": "false"
+            },
+            {
               "Name": "Page",
               "Location": "query",
               "Required": false,
@@ -10934,6 +10954,34 @@
               "Default": "1",
               "Minimum": 1,
               "Maximum": 10000
+            },
+            {
+              "Name": "RecommendationId",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "Format": "uuid"
+            },
+            {
+              "Name": "TaskId",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "Format": "uuid"
+            },
+            {
+              "Name": "ToUtc",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "Format": "date-time"
+            },
+            {
+              "Name": "UndatedOnly",
+              "Location": "query",
+              "Required": false,
+              "Type": "boolean",
+              "Default": "false"
             }
           ],
           "PathParameters": [
@@ -22109,6 +22157,19 @@
               "Default": "1",
               "Minimum": 1,
               "Maximum": 10000
+            },
+            {
+              "Name": "archived",
+              "Location": "query",
+              "Required": false,
+              "Type": "boolean"
+            },
+            {
+              "Name": "recommendationId",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "Format": "uuid"
             }
           ],
           "PathParameters": [
@@ -22174,6 +22235,13 @@
               "Default": "1",
               "Minimum": 1,
               "Maximum": 10000
+            },
+            {
+              "Name": "newestFirst",
+              "Location": "query",
+              "Required": false,
+              "Type": "boolean",
+              "Default": "false"
             }
           ],
           "PathParameters": [
@@ -22287,6 +22355,15 @@
             "403",
             "404",
             "500"
+          ],
+          "QueryParameters": [
+            {
+              "Name": "lastCommentId",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "Format": "uuid"
+            }
           ],
           "PathParameters": [
             {
@@ -33011,6 +33088,12 @@
       "Name": "ClientTaskHttpResponse",
       "Properties": [
         {
+          "Name": "canChangeStatus",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
           "Name": "clientUserId",
           "Required": false,
           "Type": "string",
@@ -33026,6 +33109,18 @@
         },
         {
           "Name": "details",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "dietologistFirstName",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "dietologistLastName",
           "Required": false,
           "Type": "string",
           "Nullable": true
@@ -33056,6 +33151,13 @@
           "Required": false,
           "Type": "boolean",
           "Nullable": false
+        },
+        {
+          "Name": "recommendationId",
+          "Required": false,
+          "Type": "string",
+          "Format": "uuid",
+          "Nullable": true
         },
         {
           "Name": "status",
@@ -33361,6 +33463,13 @@
           "Required": false,
           "Type": "string",
           "Format": "date-time",
+          "Nullable": true
+        },
+        {
+          "Name": "recommendationId",
+          "Required": false,
+          "Type": "string",
+          "Format": "uuid",
           "Nullable": true
         },
         {
@@ -43754,6 +43863,19 @@
       "Name": "RecommendationHttpResponse",
       "Properties": [
         {
+          "Name": "canComment",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
+          "Name": "commentCount",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
           "Name": "createdAtUtc",
           "Required": false,
           "Type": "string",
@@ -43780,6 +43902,12 @@
           "Nullable": false
         },
         {
+          "Name": "hasUnreadReplies",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
           "Name": "id",
           "Required": false,
           "Type": "string",
@@ -43791,6 +43919,33 @@
           "Required": false,
           "Type": "boolean",
           "Nullable": false
+        },
+        {
+          "Name": "lastCommentAtUtc",
+          "Required": false,
+          "Type": "string",
+          "Format": "date-time",
+          "Nullable": true
+        },
+        {
+          "Name": "lastCommentAuthorUserId",
+          "Required": false,
+          "Type": "string",
+          "Format": "uuid",
+          "Nullable": true
+        },
+        {
+          "Name": "lastCommentId",
+          "Required": false,
+          "Type": "string",
+          "Format": "uuid",
+          "Nullable": true
+        },
+        {
+          "Name": "lastCommentText",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
         },
         {
           "Name": "readAtUtc",

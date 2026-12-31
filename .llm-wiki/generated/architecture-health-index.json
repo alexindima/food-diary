@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 139,
     "routedStandaloneComponents": 80,
-    "componentsWithoutDirectSpecs": 305,
+    "componentsWithoutDirectSpecs": 311,
     "criticalSymbolsWithoutTestReferences": 67,
     "explicitDebtMarkers": 14
   },
@@ -10199,6 +10199,101 @@
           "required": true
         }
       ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "AdviceListComponent",
+      "selector": "fd-advice-list",
+      "feature": "recommendations",
+      "path": "FoodDiary.Web.Client/src/app/features/recommendations/components/advice-list/advice-list.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/recommendations/components/advice-list/advice-list.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/recommendations/components/advice-list/advice-list.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "PlanDetailComponent",
+      "selector": "fd-plan-detail",
+      "feature": "recommendations",
+      "path": "FoodDiary.Web.Client/src/app/features/recommendations/components/plan-detail/plan-detail.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/recommendations/components/plan-detail/plan-detail.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/recommendations/components/plan-detail/plan-detail.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "PlanHeroComponent",
+      "selector": "fd-plan-hero",
+      "feature": "recommendations",
+      "path": "FoodDiary.Web.Client/src/app/features/recommendations/components/plan-hero/plan-hero.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/recommendations/components/plan-hero/plan-hero.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/recommendations/components/plan-hero/plan-hero.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "TaskDeadlineComponent",
+      "selector": "fd-task-deadline",
+      "feature": "recommendations",
+      "path": "FoodDiary.Web.Client/src/app/features/recommendations/components/task-deadline/task-deadline.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/recommendations/components/task-deadline/task-deadline.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/recommendations/components/task-deadline/task-deadline.scss"
+      ],
+      "inputs": [
+        {
+          "name": "task",
+          "type": "ClientTask",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "TaskRowsComponent",
+      "selector": "fd-task-rows",
+      "feature": "recommendations",
+      "path": "FoodDiary.Web.Client/src/app/features/recommendations/components/task-rows/task-rows.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/recommendations/components/task-rows/task-rows.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/recommendations/components/task-rows/task-rows.scss"
+      ],
+      "inputs": [
+        {
+          "name": "scheduled",
+          "type": "readonly ClientTask[]",
+          "required": false
+        },
+        {
+          "name": "linked",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "TaskWeekComponent",
+      "selector": "fd-task-week",
+      "feature": "recommendations",
+      "path": "FoodDiary.Web.Client/src/app/features/recommendations/components/task-week/task-week.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/recommendations/components/task-week/task-week.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/recommendations/components/task-week/task-week.scss"
+      ],
+      "inputs": [],
       "outputs": [],
       "specPath": null
     },

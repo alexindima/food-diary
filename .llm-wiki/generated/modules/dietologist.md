@@ -127,15 +127,15 @@ Source: `Modules/Dietologist/Presentation/Controllers/RecommendationsController.
 - Physical isolation: project
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: ClientTask, DietologistInvitation, Recommendation, RecommendationBulkDispatch, RecommendationComment, RecommendationTemplate
-- Public contract files: 35
+- Public contract files: 37
 - Observed external consumer groups: 4
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 35
+- Public contract types: 37
 - Interfaces: 22
-- DTO/read-model/projection types: 11
+- DTO/read-model/projection types: 12
 - Enums: 0
 - Exported repository-shaped contracts: 19
 - Contracts referencing domain entities: 10
@@ -175,11 +175,11 @@ Source: `Modules/Dietologist/Presentation/Controllers/RecommendationsController.
 - `record AttentionSignalDailyCaloriesReadModel`
 - `record AttentionSignalMetricsReadModel`
 - `record AttentionSignalWeightPointReadModel`
+- `record ClientTaskFilter`
 - `record ClientTaskReadModel`
 - `record DietologistDashboardInvitationReadModel`
 - `record DietologistInvitationMessage`
-- `record DietologistInvitationReadModel`
-- ... 5 more type(s)
+- ... 7 more type(s)
 
 ## Focused Tests
 

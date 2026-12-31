@@ -89,8 +89,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "e4c422fcfa2860105f91d3b400f54066c4223c9f870c4f451ea94906bdc1bf0e",
-          "reviewReason": "The user OpenAPI export and Angular billing model reflect access and checkout state. SDK generation, ownership and consumption remain unchanged."
+          "sha256": "39914758f231d5c1454bd842ec551eaa3f43ac145877940aec78f4e9b3bf445d",
+          "reviewReason": "Reviewed FoodDiary.Web.Client/api-sdk/user.openapi.json, the generated recommendations and client task services and the Angular mapper. The same SDK and HttpClient boundary handles optional archive, date and item filters and the reply cursor. No change to generation instructions or the admin and bot exports."
         },
         {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
@@ -98,10 +98,10 @@
           "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
         }
       ],
-      "reason": "The user OpenAPI export and Angular billing model reflect access and checkout state. SDK generation, ownership and consumption remain unchanged.",
+      "reason": "Reviewed FoodDiary.Web.Client/api-sdk/user.openapi.json, the generated recommendations and client task services and the Angular mapper. The same SDK and HttpClient boundary handles optional archive, date and item filters and the reply cursor. No change to generation instructions or the admin and bot exports.",
       "baseRef": "HEAD",
-      "gitHead": "ff8ae12adde82f08504303825f29bb621d65d47d",
-      "reviewedAtUtc": "2026-12-31T12:22:43.3210049Z"
+      "gitHead": "16040e680aa85d7a94b933d4ac42b1f0e29883e4",
+      "reviewedAtUtc": "2026-12-31T15:50:21.9378449Z"
     },
     {
       "pageId": "module.mail-services",
@@ -617,14 +617,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "810b7866c176dc7c80af7d5c70b9e5de8c4f8c0eb1abd0d6aa4dfef294a381e8",
-          "reviewReason": "Reviewed the four additive billing overview fields against the user SDK and full contract snapshots. No route, request or existing property is removed."
+          "sha256": "5e00e1797f4402f52fdfefc5259af6b3c9d396048b3a5cf93a6e42fc90b7cb44",
+          "reviewReason": "Reviewed the full endpoint snapshot and corresponding Dietologist controllers. Extra filters and reply cursor are optional and there are no new required headers. The existing client task limit defaults to 20, still bounded to 100, and the new page requests explicit sizes. The comparison workflow and SDK export tests remain applicable."
         }
       ],
-      "reason": "Reviewed the four additive billing overview fields against the user SDK and full contract snapshots. No route, request or existing property is removed.",
+      "reason": "Reviewed the full endpoint snapshot and corresponding Dietologist controllers. Extra filters and reply cursor are optional and there are no new required headers. The existing client task limit defaults to 20, still bounded to 100, and the new page requests explicit sizes. The comparison workflow and SDK export tests remain applicable.",
       "baseRef": "HEAD",
-      "gitHead": "ff8ae12adde82f08504303825f29bb621d65d47d",
-      "reviewedAtUtc": "2026-12-31T12:22:44.0747755Z"
+      "gitHead": "16040e680aa85d7a94b933d4ac42b1f0e29883e4",
+      "reviewedAtUtc": "2026-12-31T15:50:22.8547736Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

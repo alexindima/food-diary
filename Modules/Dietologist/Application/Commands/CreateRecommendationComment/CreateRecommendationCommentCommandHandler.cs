@@ -19,6 +19,7 @@ public sealed class CreateRecommendationCommentCommandHandler(
     IRecommendationReadRepository recommendationRepository,
     IRecommendationCommentWriteRepository commentRepository,
     IDietologistInvitationReadModelRepository invitationRepository,
+    IDietologistInvitationCreationRepository invitationLocks,
     INotificationWriter notificationWriter,
     IAuditEntryWriter auditWriter,
     ICurrentUserAccessService userContextService,
@@ -51,8 +52,9 @@ public sealed class CreateRecommendationCommentCommandHandler(
             return Result.Failure<RecommendationCommentModel>(DietologistErrors.InvitationNotFound);
         }
 
-        Result accessResult = await EnsureCanPostAsync(
-            recommendation, authorUserId, cancellationToken);
+        Result<DietologistInvitationId> accessResult = await DietologistAccessPolicy.LockRecommendationRelationshipAsync(
+            invitationLocks, invitationRepository, recommendation.DietologistUserId,
+            recommendation.ClientUserId, recommendation, cancellationToken);
         if (accessResult.IsFailure) {
             return Result.Failure<RecommendationCommentModel>(accessResult.Error);
         }
@@ -95,25 +97,6 @@ public sealed class CreateRecommendationCommentCommandHandler(
             recommendation.Id.Value.ToString(),
             metadata: null,
             cancellationToken);
-
-    private async Task<Result> EnsureCanPostAsync(
-        Recommendation recommendation,
-        UserId authorUserId,
-        CancellationToken cancellationToken) {
-        if (recommendation.DietologistUserId != authorUserId) {
-            return Result.Success();
-        }
-
-        Result<DietologistPermissionsModel> accessResult =
-            await DietologistAccessPolicy.EnsureCanAccessClientReadModelAsync(
-                invitationRepository,
-                recommendation.DietologistUserId,
-                recommendation.ClientUserId,
-                cancellationToken);
-        return accessResult.IsFailure
-            ? Result.Failure(accessResult.Error)
-            : Result.Success();
-    }
 
     private static RecommendationCommentModel ToModel(RecommendationComment comment, UserDietologistProfileModel author) =>
         new(

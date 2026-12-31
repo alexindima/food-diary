@@ -2,9 +2,9 @@ using FoodDiary.Modules.Dietologist.Domain.ValueObjects.Ids;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Common;
 using FoodDiary.Modules.Dietologist.Application.Abstractions.Models;
 using FoodDiary.Modules.Dietologist.Application.Common.Validation;
-using FoodDiary.Modules.Dietologist.Application.Common;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Dietologist.Application.Models;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Results;
@@ -16,7 +16,8 @@ namespace FoodDiary.Modules.Dietologist.Application.Queries.GetRecommendationCom
 public sealed class GetRecommendationCommentsQueryHandler(
     IRecommendationCommentReadModelRepository commentRepository,
     IDietologistInvitationReadModelRepository invitationRepository,
-    ICurrentUserAccessService currentUserAccessService)
+    ICurrentUserAccessService currentUserAccessService,
+    IReadSnapshotExecutor snapshots)
     : IQueryHandler<GetRecommendationCommentsQuery, Result<PagedResponse<RecommendationCommentModel>>> {
     public async Task<Result<PagedResponse<RecommendationCommentModel>>> Handle(
         GetRecommendationCommentsQuery query,
@@ -38,8 +39,14 @@ public sealed class GetRecommendationCommentsQueryHandler(
             return Result.Failure<PagedResponse<RecommendationCommentModel>>(recommendationIdResult.Error);
         }
 
+        return await snapshots.ExecuteAsync(new ReadSnapshotBudget(TimeSpan.FromSeconds(5), 4),
+            token => ReadAsync(recommendationIdResult.Value, userId, query, token), cancellationToken);
+    }
+
+    private async Task<Result<PagedResponse<RecommendationCommentModel>>> ReadAsync(
+        RecommendationId recommendationId, UserId userId, GetRecommendationCommentsQuery query, CancellationToken cancellationToken) {
         RecommendationParticipantsReadModel? recommendation = await commentRepository.GetParticipantsAsync(
-            recommendationIdResult.Value, cancellationToken);
+            recommendationId, cancellationToken);
         if (recommendation is null ||
             (recommendation.ClientUserId != userId && recommendation.DietologistUserId != userId)) {
             return Result.Failure<PagedResponse<RecommendationCommentModel>>(DietologistErrors.InvitationNotFound);
@@ -47,18 +54,18 @@ public sealed class GetRecommendationCommentsQueryHandler(
 
         bool hideClientAuthorProfile = false;
         if (recommendation.ClientUserId != userId) {
-            Result<DietologistPermissionsModel> access = await DietologistAccessPolicy.EnsureCanAccessClientReadModelAsync(
-                invitationRepository, userId, recommendation.ClientUserId, cancellationToken);
-            if (access.IsFailure) {
+            DietologistInvitationReadModel? active = await invitationRepository.GetActiveByClientAndDietologistReadModelAsync(
+                recommendation.ClientUserId, userId, cancellationToken);
+            if (active is null || recommendation.InvitationId?.Value != active.InvitationId) {
                 return Result.Failure<PagedResponse<RecommendationCommentModel>>(DietologistErrors.InvitationNotFound);
             }
-            hideClientAuthorProfile = !access.Value.ShareProfile;
+            hideClientAuthorProfile = !active.Permissions.ShareProfile;
         }
 
         int page = PaginationPolicy.NormalizePage(query.Page);
         int limit = PaginationPolicy.NormalizePageSize(query.Limit);
         (IReadOnlyList<RecommendationCommentReadModel> comments, int total) =
-            await commentRepository.GetPageByRecommendationAsync(recommendationIdResult.Value, page, limit, cancellationToken);
+            await commentRepository.GetPageByRecommendationAsync(recommendationId, page, limit, query.NewestFirst, cancellationToken);
         int totalPages = total == 0 ? 0 : (int)Math.Ceiling(total / (double)limit);
         return Result.Success(new PagedResponse<RecommendationCommentModel>(
             comments.Select(comment => ToModel(

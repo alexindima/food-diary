@@ -22,7 +22,11 @@ public sealed partial class PersistenceRepositoryCoverageIntegrationTests {
 
         var repository = new RecommendationRepository(context.Recommendations);
         var readModels = new RecommendationReadService(context);
-        Recommendation recommendation = await repository.AddAsync(Recommendation.Create(dietologistUserId, clientUserId, "More protein"));
+        var invitation = DietologistInvitation.Create(clientUserId, "dietologist@example.com", "token_hash",
+            DateTime.UtcNow.AddDays(7), DietologistPermissions.AllEnabled);
+        invitation.Accept(dietologistUserId);
+        context.DietologistInvitations.Add(invitation);
+        Recommendation recommendation = await repository.AddAsync(Recommendation.Create(dietologistUserId, clientUserId, "More protein", invitation.Id));
         await context.SaveChangesAsync();
         Recommendation? tracked = await repository.GetByIdAsync(recommendation.Id, asTracking: true);
         Assert.NotNull(tracked);
@@ -36,6 +40,67 @@ public sealed partial class PersistenceRepositoryCoverageIntegrationTests {
         Assert.Single(await readModels.GetByDietologistAndClientReadModelsAsync(dietologistUserId, clientUserId, limit: 5));
         Assert.Single(await repository.GetByDietologistAndClientAsync(dietologistUserId, clientUserId, limit: 5));
         Assert.Equal(0, await repository.GetUnreadCountAsync(clientUserId));
+    }
+
+    [RequiresDockerFact]
+    public async Task Recommendations_KeepClientHistoryAndUnreadProviderRepliesWithoutReopeningAnOldRelationship() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        (UserId provider, UserId client) = await AddCollaborationUsersAsync(context);
+        var invitation = DietologistInvitation.Create(client, "provider@example.com", "first",
+            DateTime.UtcNow.AddDays(7), DietologistPermissions.AllEnabled);
+        invitation.Accept(provider);
+        var advice = Recommendation.Create(provider, client, "Advice", invitation.Id);
+        var legacy = Recommendation.Create(provider, client, "Earlier advice");
+        var question = RecommendationComment.Create(advice.Id, client, "Question");
+        var reply = RecommendationComment.Create(advice.Id, provider, "Answer");
+        var followUp = RecommendationComment.Create(advice.Id, client, "Another question");
+        context.AddRange(invitation, advice, legacy, question, reply, followUp);
+        DateTime initial = DateTime.UtcNow.AddMinutes(-5);
+        context.Entry(question).Property(c => c.CreatedOnUtc).CurrentValue = initial;
+        context.Entry(reply).Property(c => c.CreatedOnUtc).CurrentValue = initial.AddMinutes(1);
+        context.Entry(followUp).Property(c => c.CreatedOnUtc).CurrentValue = initial.AddMinutes(2);
+        await context.SaveChangesAsync();
+        var summaries = new RecommendationReadService(context);
+        var comments = new RecommendationCommentReadService(context);
+        RecommendationReadModel active = Assert.Single(await summaries.GetByClientReadModelsAsync(client, archived: false));
+        Assert.True(active.CanComment);
+        Assert.True(active.HasUnreadReplies);
+        Assert.Equal(3, active.CommentCount);
+        Assert.Equal(followUp.Id.Value, active.LastCommentId);
+        Assert.Equal(followUp.Text, active.LastCommentText);
+        Assert.Equal(legacy.Id.Value, Assert.Single(await summaries.GetByClientReadModelsAsync(client, archived: true)).RecommendationId);
+        Assert.Empty(await summaries.GetByClientReadModelsAsync(provider, recommendationId: advice.Id));
+
+        (IReadOnlyList<RecommendationCommentReadModel> newest, int total) =
+            await comments.GetPageByRecommendationAsync(advice.Id, page: 1, limit: 2, newestFirst: true);
+        Assert.Equal(3, total);
+        Assert.Equal([followUp.Id.Value, reply.Id.Value], newest.Select(c => c.Id));
+        (IReadOnlyList<RecommendationCommentReadModel> older, _) =
+            await comments.GetPageByRecommendationAsync(advice.Id, page: 2, limit: 2, newestFirst: true);
+        Assert.Equal(question.Id.Value, Assert.Single(older).Id);
+        Assert.Null(await comments.GetVisibleReplyAsync(advice.Id, provider, reply.Id, CancellationToken.None));
+        advice.MarkAsRead(await comments.GetVisibleReplyAsync(advice.Id, provider, followUp.Id, CancellationToken.None));
+        await context.SaveChangesAsync();
+        Assert.False(Assert.Single(await summaries.GetByClientReadModelsAsync(client, recommendationId: advice.Id)).HasUnreadReplies);
+
+        var newReply = RecommendationComment.Create(advice.Id, provider, "New answer");
+        context.Add(newReply);
+        invitation.Revoke();
+        await context.SaveChangesAsync();
+        var newInvitation = DietologistInvitation.Create(client, "provider@example.com", "replacement",
+            DateTime.UtcNow.AddDays(7), DietologistPermissions.AllEnabled);
+        newInvitation.Accept(provider);
+        context.Add(newInvitation);
+        await context.SaveChangesAsync();
+
+        Assert.Null(await comments.GetVisibleReplyAsync(advice.Id, provider, followUp.Id, CancellationToken.None));
+        Assert.Empty(await summaries.GetByDietologistAndClientReadModelsAsync(provider, client));
+        Assert.Empty(await summaries.GetByClientReadModelsAsync(client, archived: false));
+        RecommendationReadModel history = Assert.Single(await summaries.GetByClientReadModelsAsync(client, recommendationId: advice.Id, archived: true));
+        Assert.False(history.CanComment);
+        Assert.True(history.HasUnreadReplies);
+        Assert.Equal(newReply.Id.Value, history.LastCommentId);
+        Assert.Equal(4, history.CommentCount);
     }
 
     [RequiresDockerFact]

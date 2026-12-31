@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
@@ -5,19 +6,24 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
-import type { RecommendationComment } from '../../../../shared/models/dietologist.data';
+import { AuthService } from '../../../../services/auth.service';
+import type { DietologistRecommendation, RecommendationComment } from '../../../../shared/models/dietologist.data';
+import type { PageOf } from '../../../../shared/models/page-of.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
+import { RecommendationDraftsFacade } from '../../lib/recommendation-drafts.facade';
 import { RecommendationsFacade } from '../../lib/recommendations.facade';
 import { RecommendationThreadComponent } from './recommendation-thread';
 
 let facade: {
+    getCommentPage: ReturnType<typeof vi.fn>;
     getComments: ReturnType<typeof vi.fn>;
     createComment: ReturnType<typeof vi.fn>;
 };
 
 beforeEach(() => {
     facade = {
+        getCommentPage: vi.fn(() => of(commentPage([]))),
         getComments: vi.fn(() => of([createComment()])),
         createComment: vi.fn(() => of(createComment({ id: entityId<'recommendation-comment'>('new-comment'), text: 'Thanks' }))),
     };
@@ -37,7 +43,7 @@ describe('RecommendationThreadComponent', () => {
         const host = fixture.nativeElement as HTMLElement;
         const textarea = host.querySelector('textarea');
         const send = Array.from(host.querySelectorAll('button')).find(
-            button => button.textContent.trim() === 'RECOMMENDATIONS.DISCUSSION.SEND',
+            button => button.getAttribute('aria-label') === 'RECOMMENDATIONS.DISCUSSION.SEND',
         );
         if (textarea === null || send === undefined) {
             throw new Error('Expected the recommendation comment form.');
@@ -88,7 +94,9 @@ describe('RecommendationThreadComponent thread ownership', () => {
         const fixture = createComponent();
         const host = fixture.nativeElement as HTMLElement;
         const textarea = host.querySelector('textarea');
-        const send = [...host.querySelectorAll('button')].find(button => button.textContent.trim() === 'RECOMMENDATIONS.DISCUSSION.SEND');
+        const send = [...host.querySelectorAll('button')].find(
+            button => button.getAttribute('aria-label') === 'RECOMMENDATIONS.DISCUSSION.SEND',
+        );
         if (textarea === null || send === undefined) {
             throw new Error('Expected the recommendation comment form.');
         }
@@ -183,6 +191,202 @@ describe('RecommendationThreadComponent composer lifecycle', () => {
         expect(fixture.componentInstance['draft']()).toBe('Keep this message');
     });
 });
+
+describe('RecommendationThreadComponent client discussions', () => {
+    it('only lifts a full leading sentence into a heading without repeating or truncating the advice', () => {
+        const { fixture, host } = createClientView();
+        const item = { ...recommendation('recommendation-1'), text: 'Lunch at work.\nPack the leftovers.' };
+        fixture.componentRef.setInput('recommendation', item);
+        fixture.componentRef.setInput('titleText', 'Lunch at work.');
+        fixture.detectChanges();
+        expect(host.querySelector('h3')?.textContent).toBe('Lunch at work.');
+        expect(host.querySelector('p.bubble')?.textContent).toBe('Pack the leftovers.');
+        fixture.componentRef.setInput('titleText', 'Lunch at…');
+        fixture.detectChanges();
+        expect(host.querySelector('p.bubble')?.textContent).toBe(item.text);
+        expect(facade.getCommentPage).toHaveBeenCalledOnce();
+    });
+
+    it('opens only after the newest page has rendered and keeps earlier replies in order across overlaps', async () => {
+        const latest = createComment({ id: entityId<'recommendation-comment'>('latest'), text: 'Newest' });
+        const earlier = createComment({ id: entityId<'recommendation-comment'>('earlier'), text: 'Earlier' });
+        const oldest = createComment({ id: entityId<'recommendation-comment'>('oldest'), text: 'Oldest' });
+        const pending = new Subject<PageOf<RecommendationComment>>();
+        facade.getCommentPage.mockReturnValueOnce(pending).mockReturnValueOnce(of(commentPage([earlier, oldest], 2, 2)));
+        const { fixture, opened, host } = createClientView();
+        expect(facade.getCommentPage).toHaveBeenCalledWith('recommendation-1', 1);
+        expect(opened).not.toHaveBeenCalled();
+        expect(host.querySelector('fd-skeleton')).not.toBeNull();
+        pending.next(commentPage([latest, earlier], 1, 2));
+        pending.complete();
+        await waitForAsyncTasksAsync();
+        fixture.detectChanges();
+        expect(opened).toHaveBeenCalledExactlyOnceWith({ recommendationId: 'recommendation-1', lastCommentId: latest.id });
+        host.querySelector<HTMLButtonElement>('.older button')?.click();
+        fixture.detectChanges();
+        expect(facade.getCommentPage).toHaveBeenLastCalledWith('recommendation-1', 2);
+        expect([...host.querySelectorAll('article p')].map(node => node.textContent.trim())).toEqual(['Oldest', 'Earlier', 'Newest']);
+        expect(host.querySelector('.older')).toBeNull();
+        expect(opened).toHaveBeenCalledOnce();
+    });
+
+    it('does not signal an open on an error and hides the composer for archived conversations', () => {
+        facade.getCommentPage.mockReturnValueOnce(throwError(() => new Error('offline')));
+        const { fixture, opened, host } = createClientView(false);
+        expect(opened).not.toHaveBeenCalled();
+        expect(host.querySelector('textarea')).toBeNull();
+        expect(host.textContent).toContain('RECOMMENDATIONS.DISCUSSION.READ_ONLY');
+        fixture.componentInstance['retryLoad']();
+        fixture.detectChanges();
+        expect(opened).toHaveBeenCalledExactlyOnceWith({ recommendationId: 'recommendation-1', lastCommentId: null });
+        fixture.componentInstance['draft'].set('Unavailable');
+        fixture.componentInstance['submit']();
+        expect(facade.createComment).not.toHaveBeenCalled();
+    });
+});
+
+describe('RecommendationThreadComponent client drafts', () => {
+    it('restores each local draft when returning to the discussion and forgets every draft on account change', () => {
+        const { fixture, owner, host, drafts } = createClientView();
+        const input = host.querySelector('textarea');
+        if (input === null) {
+            throw new Error('Expected a reply composer');
+        }
+        input.value = 'Lunch question';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        fixture.detectChanges();
+        fixture.componentRef.setInput('recommendation', recommendation('second'));
+        fixture.detectChanges();
+        expect(input.value).toBe('');
+        fixture.componentInstance['draft'].set('Breakfast');
+        fixture.detectChanges();
+        expect([...drafts.draftIds()]).toEqual(['recommendation-1', 'second']);
+        fixture.componentRef.setInput('recommendation', recommendation('recommendation-1'));
+        fixture.detectChanges();
+        expect(input.value).toBe('Lunch question');
+        owner.set('other');
+        fixture.detectChanges();
+        expect(input.value).toBe('');
+        expect(drafts.draftIds().size).toBe(0);
+    });
+
+    it('preserves a pending reply when the mobile detail closes and prevents duplicate submission on return', async () => {
+        const pending = new Subject<RecommendationComment>();
+        facade.createComment.mockReturnValueOnce(pending);
+        const { fixture, drafts } = createClientView();
+        const onDetached = vi.fn();
+        drafts.detachedReplies.subscribe(onDetached);
+        fixture.componentInstance['draft'].set('Lunch question');
+        fixture.componentInstance['submit']();
+        fixture.destroy();
+        const next = TestBed.createComponent(RecommendationThreadComponent);
+        next.componentRef.setInput('recommendation', recommendation('recommendation-1'));
+        next.detectChanges();
+        next.componentInstance['submit']();
+        expect(facade.createComment).toHaveBeenCalledOnce();
+        pending.next(createComment({ text: 'Lunch question' }));
+        pending.complete();
+        await waitForAsyncTasksAsync();
+        next.detectChanges();
+        expect(next.componentInstance['draft']()).toBe('');
+        expect(next.componentInstance['comments']()).toHaveLength(1);
+        expect(drafts.draftIds().size).toBe(0);
+        expect(onDetached).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ text: 'Lunch question' }));
+    });
+
+    it('does not transfer stale page responses or posts into another discussion', () => {
+        const send = new Subject<RecommendationComment>();
+        const previous = new Subject<PageOf<RecommendationComment>>();
+        facade.getCommentPage.mockReturnValueOnce(of(commentPage([createComment()], 1, 2))).mockReturnValueOnce(previous);
+        facade.createComment.mockReturnValueOnce(send);
+        const { fixture, host, replied } = createClientView();
+        host.querySelector<HTMLButtonElement>('.older button')?.click();
+        fixture.componentInstance['draft'].set('Late reply');
+        fixture.componentInstance['submit']();
+        fixture.componentRef.setInput('recommendation', recommendation('second'));
+        fixture.detectChanges();
+        previous.next(commentPage([createComment({ text: 'Older reply' })], 2, 2));
+        send.next(createComment({ text: 'Late reply' }));
+        fixture.detectChanges();
+        expect(host.textContent).not.toContain('Older reply');
+        expect(host.textContent).not.toContain('Late reply');
+        expect(replied).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ recommendationId: 'recommendation-1' }));
+    });
+});
+
+describe('RecommendationThreadComponent account isolation', () => {
+    it('discards a previous account’s response even on a conversation with the same ID', () => {
+        const pending = new Subject<RecommendationComment>();
+        facade.createComment.mockReturnValueOnce(pending);
+        const { fixture, owner, drafts, replied } = createClientView();
+        fixture.componentInstance['draft'].set('Private message');
+        fixture.componentInstance['submit']();
+        owner.set('other');
+        fixture.detectChanges();
+        const detached = vi.fn();
+        drafts.detachedReplies.subscribe(detached);
+        pending.next(createComment({ text: 'Private message' }));
+        pending.complete();
+        fixture.detectChanges();
+        expect(fixture.componentInstance['draft']()).toBe('');
+        expect(fixture.componentInstance['comments']()).toEqual([]);
+        expect(replied).not.toHaveBeenCalled();
+        expect(detached).not.toHaveBeenCalled();
+    });
+});
+
+function recommendation(id: string): DietologistRecommendation {
+    return {
+        id: entityId<'recommendation'>(id),
+        dietologistUserId: entityId<'user'>('dietitian'),
+        dietologistFirstName: 'Anna',
+        dietologistLastName: 'Smith',
+        text: 'Lunch at work',
+        isRead: false,
+        createdAtUtc: utcInstant('2026-07-24T07:00:00Z'),
+        readAtUtc: null,
+    };
+}
+
+function commentPage(data: RecommendationComment[], page = 1, totalPages = 1): PageOf<RecommendationComment> {
+    return { data, limit: 20, totalItems: data.length, page, totalPages };
+}
+
+function createClientView(canComment = true): {
+    fixture: ComponentFixture<RecommendationThreadComponent>;
+    owner: ReturnType<typeof signal<string>>;
+    drafts: RecommendationDraftsFacade;
+    host: HTMLElement;
+    opened: ReturnType<typeof vi.fn>;
+    replied: ReturnType<typeof vi.fn>;
+} {
+    const owner = signal('client');
+    TestBed.configureTestingModule({
+        imports: [RecommendationThreadComponent],
+        providers: [
+            provideTranslateTesting(),
+            RecommendationDraftsFacade,
+            { provide: AuthService, useValue: { getUserId: owner } },
+            { provide: RecommendationsFacade, useValue: facade },
+        ],
+    });
+    const fixture = TestBed.createComponent(RecommendationThreadComponent);
+    const opened = vi.fn();
+    const replied = vi.fn();
+    fixture.componentRef.setInput('recommendation', recommendation('recommendation-1'));
+    fixture.componentRef.setInput('canComment', canComment);
+    fixture.componentInstance.opened.subscribe(opened);
+    fixture.componentInstance.replied.subscribe(replied);
+    fixture.detectChanges();
+    return {
+        fixture,
+        opened,
+        replied,
+        owner,
+        host: fixture.nativeElement as HTMLElement,
+        drafts: TestBed.inject(RecommendationDraftsFacade),
+    };
+}
 
 function createComponent(): ComponentFixture<RecommendationThreadComponent> {
     TestBed.configureTestingModule({

@@ -13,5 +13,12 @@ internal static class RecommendationReadModelMappings {
             recommendation.Text,
             recommendation.IsRead,
             recommendation.CreatedAtUtc,
-            recommendation.ReadAtUtc);
+            recommendation.ReadAtUtc,
+            recommendation.CanComment,
+            recommendation.HasUnreadReplies,
+            recommendation.CommentCount,
+            recommendation.LastCommentText,
+            recommendation.LastCommentAtUtc,
+            recommendation.LastCommentAuthorUserId,
+            recommendation.LastCommentId);
 }

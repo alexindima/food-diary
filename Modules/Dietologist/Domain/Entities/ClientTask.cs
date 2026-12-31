@@ -13,6 +13,7 @@ public sealed class ClientTask : Entity<ClientTaskId> {
     public UserId ClientUserId { get; private set; }
     // A legacy task with no unambiguous invitation remains visible in history only.
     public DietologistInvitationId? InvitationId { get; private set; }
+    public RecommendationId? RecommendationId { get; private set; }
     public string Title { get; private set; } = string.Empty;
     public string? Details { get; private set; }
     public DateTime? DueAtUtc { get; private set; }
@@ -29,7 +30,8 @@ public sealed class ClientTask : Entity<ClientTaskId> {
         string title,
         string? details,
         DateTime? dueAtUtc,
-        DietologistInvitationId? invitationId = null) {
+        DietologistInvitationId? invitationId = null,
+        RecommendationId? recommendationId = null) {
         if (dietologistUserId == UserId.Empty) {
             throw new ArgumentException("Dietologist id is required.", nameof(dietologistUserId));
         }
@@ -40,6 +42,9 @@ public sealed class ClientTask : Entity<ClientTaskId> {
         if (invitationId == DietologistInvitationId.Empty) {
             throw new ArgumentException("An invitation id cannot be empty.", nameof(invitationId));
         }
+        if (recommendationId is { } recommendation && (recommendation.Value == Guid.Empty || invitationId is null)) {
+            throw new ArgumentException("A linked recommendation requires a valid id and invitation.", nameof(recommendationId));
+        }
 
         string normalizedTitle = NormalizeRequired(title, TitleMaxLength, nameof(title));
         string? normalizedDetails = NormalizeOptional(details, DetailsMaxLength, nameof(details));
@@ -48,6 +53,7 @@ public sealed class ClientTask : Entity<ClientTaskId> {
             DietologistUserId = dietologistUserId,
             ClientUserId = clientUserId,
             InvitationId = invitationId,
+            RecommendationId = recommendationId,
             Title = normalizedTitle,
             Details = normalizedDetails,
             DueAtUtc = NormalizeOptionalUtc(dueAtUtc, nameof(dueAtUtc)),

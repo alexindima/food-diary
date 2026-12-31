@@ -1,0 +1,39 @@
+@if (record().isLoading()) {
+    <fd-ui-card
+        ><div class="state">
+            <fd-skeleton width="32%" /><fd-skeleton width="65%" height="var(--fd-text-display-sm-size)" /><fd-skeleton
+                width="48%"
+            /><fd-skeleton variant="rect" height="var(--fd-size-control-md)" width="42%" /></div
+    ></fd-ui-card>
+} @else if (!loaded()) {
+    <fd-ui-card>
+        <div class="state">
+            @if (record().error()) {
+                <p>{{ 'RECOMMENDATIONS.LOAD_ERROR' | translate }}</p>
+                <fd-ui-button fill="ghost" (click)="record().reload()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
+            } @else {
+                <p>{{ 'RECOMMENDATIONS.PLAN.MISSING' | translate }}</p>
+                <fd-ui-button fill="ghost" (click)="plan.open()">{{ 'RECOMMENDATIONS.PLAN.BACK' | translate }}</fd-ui-button>
+            }
+        </div>
+    </fd-ui-card>
+} @else if (plan.taskId()) {
+    <fd-plan-hero />
+} @else {
+    <fd-ui-card density="profile" class="flush">
+        <div class="discussion">
+            <aside><fd-advice-list /></aside>
+            @if (plan.selected.value(); as item) {
+                <fd-recommendation-thread
+                    [recommendation]="item"
+                    [titleText]="plan.selectedTitle()"
+                    [canComment]="!plan.archived() && item.canComment === true"
+                    (opened)="plan.acknowledge($event)"
+                    (replied)="plan.replied($event)"
+                >
+                    <fd-task-rows [linked]="true" />
+                </fd-recommendation-thread>
+            }
+        </div>
+    </fd-ui-card>
+}

@@ -21,6 +21,11 @@ internal sealed class ClientTaskConfiguration : IEntityTypeConfiguration<ClientT
                 value => value.HasValue ? new DietologistInvitationId(value.Value) : null);
         builder.HasOne<DietologistInvitation>().WithMany()
             .HasForeignKey(task => task.InvitationId).OnDelete(DeleteBehavior.Restrict);
+        builder.Property(task => task.RecommendationId)
+            .HasConversion(id => id.HasValue ? id.Value.Value : (Guid?)null,
+                value => value.HasValue ? new RecommendationId(value.Value) : null);
+        builder.HasOne<Recommendation>().WithMany()
+            .HasForeignKey(task => task.RecommendationId).OnDelete(DeleteBehavior.SetNull);
         builder.Property(task => task.Title).IsRequired().HasMaxLength(200);
         builder.Property(task => task.Details).HasMaxLength(2000);
         // The status alone can repeat after a completion and reopen. A reminder must not
@@ -29,6 +34,7 @@ internal sealed class ClientTaskConfiguration : IEntityTypeConfiguration<ClientT
         builder.Property(task => task.StatusChangedAtUtc).IsConcurrencyToken();
 
         builder.HasIndex(task => new { task.ClientUserId, task.CreatedOnUtc });
+        builder.HasIndex(task => new { task.ClientUserId, task.DueAtUtc });
         builder.HasIndex(task => new { task.DietologistUserId, task.ClientUserId });
         builder.HasIndex(task => new { task.Status, task.DueAtUtc, task.DueReminderSentAtUtc });
     }

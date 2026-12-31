@@ -21,7 +21,7 @@ public sealed class DefaultCommentPaginationTests {
         using var cancellation = new CancellationTokenSource();
 
         (IReadOnlyList<RecommendationCommentReadModel> items, int total) =
-            await repository.GetPageByRecommendationAsync(recommendation, page, limit, cancellation.Token);
+            await repository.GetPageByRecommendationAsync(recommendation, page, limit, cancellationToken: cancellation.Token);
         (RecommendationId, CancellationToken) read = Assert.Single(reader.Reads);
 
         Assert.Multiple(
@@ -33,6 +33,8 @@ public sealed class DefaultCommentPaginationTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class LegacyCommentReader(IReadOnlyList<RecommendationCommentReadModel> rows) : IRecommendationCommentReadModelRepository {
+        public Task<RecommendationCommentId?> GetVisibleReplyAsync(RecommendationId recommendationId, UserId dietologistId,
+            RecommendationCommentId lastCommentId, CancellationToken cancellationToken) => throw new InvalidOperationException();
         public List<(RecommendationId, CancellationToken)> Reads { get; } = [];
         public Task<IReadOnlyList<RecommendationCommentReadModel>> GetByRecommendationAsync(RecommendationId recommendationId, CancellationToken cancellationToken = default) {
             Reads.Add((recommendationId, cancellationToken));

@@ -13,6 +13,7 @@ import { FdUiConfirmDialogComponent, type FdUiConfirmDialogData } from 'fd-ui-ki
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiFormDirective, focusFirstInvalidField } from 'fd-ui-kit/form/fd-ui-form.directive';
 import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
+import { FdUiSelectComponent } from 'fd-ui-kit/select/fd-ui-select';
 import { FdUiTextareaComponent } from 'fd-ui-kit/textarea/fd-ui-textarea';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import {
@@ -36,7 +37,7 @@ import { ClientTaskListComponent } from '../../../../components/shared/client-ta
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { resolveTranslateLanguage } from '../../../../shared/i18n/translate-language.utils';
 import { UserDateTimePipe } from '../../../../shared/i18n/user-date-time.pipe';
-import { formatDateInputValue, normalizeEndOfLocalDay, parseLocalDateInputValue } from '../../../../shared/lib/local-date.utils';
+import { formatDateInputValue, parseLocalDateInputValue } from '../../../../shared/lib/local-date.utils';
 import { withoutSetItem } from '../../../../shared/lib/without-set-item';
 import { MeasurementSystemService } from '../../../../shared/measurements/measurement-system.service';
 import type {
@@ -46,6 +47,7 @@ import type {
     DietologistRecommendation,
     RecommendationTemplate,
 } from '../../../../shared/models/dietologist.data';
+import type { RecommendationId } from '../../../../shared/models/semantics/entity-id';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { RecommendationThreadComponent } from '../../../recommendations/contracts/recommendation-thread';
 import { getClientTitle } from '../../lib/client-title';
@@ -76,8 +78,10 @@ import {
 } from './client-dashboard-lib/client-dashboard.mapper';
 import { connectClientDashboardScreen } from './client-dashboard-lib/client-dashboard-development';
 import {
+    clientTaskRequest,
     RECOMMENDATION_MAX_LENGTH,
     type RecommendationFormModel,
+    recommendationLinkOptions,
     TASK_DETAILS_MAX_LENGTH,
     TASK_TITLE_MAX_LENGTH,
     type TaskFormModel,
@@ -137,6 +141,7 @@ type DashboardRequest = { clientId: ClientSummary['userId']; period: DashboardPe
         FdUiCardComponent,
         FdUiDateInputComponent,
         FdUiInputComponent,
+        FdUiSelectComponent,
         FdUiTextareaComponent,
         ClientDashboardHeaderComponent,
         ClientDashboardNoticesComponent,
@@ -278,6 +283,13 @@ export class ClientDashboardComponent {
         },
     );
     protected readonly taskModel = signal<TaskFormModel>({ title: '', details: '', dueDate: '' });
+    protected readonly linkOptions = computed(() =>
+        recommendationLinkOptions(this.recommendations(), this.locale(), this.translateService.instant('RECOMMENDATIONS.PLAN.NO_LINK')),
+    );
+    private readonly taskRecommendation = signal<RecommendationId | null>(null);
+    protected readonly taskLink = form(this.taskRecommendation, path => {
+        disabled(path, { when: () => this.savingTask() });
+    });
     protected readonly templateNameTooLong = computed(
         () => this.recommendationModel().templateName.trim().length > TEMPLATE_NAME_MAX_LENGTH,
     );
@@ -489,6 +501,7 @@ export class ClientDashboardComponent {
         this.openDiscussionId.set(this.recommendationId());
         this.recommendationForm().reset({ text: '', templateName: '' });
         this.taskForm().reset({ title: '', details: '', dueDate: '' });
+        this.taskLink().reset(null);
     }
 
     private isCurrentClient(revision: number): boolean {
@@ -757,18 +770,18 @@ export class ClientDashboardComponent {
             return;
         }
 
-        const value = this.taskModel();
-        const dueDate = parseLocalDateInputValue(value.dueDate);
+        const recommendationId = this.taskRecommendation();
+        if (recommendationId !== null && !this.linkOptions().some(option => option.value === recommendationId)) {
+            this.taskLink().reset(null);
+            this.toastService.error(this.translateService.instant('CLIENT_TASKS.CREATE_ERROR'));
+            return;
+        }
         this.savingTask.set(true);
         const revision = this.clientRevision;
         try {
             const task = await firstValueFrom(
                 this.dietologistFacade
-                    .createTask(client.userId, {
-                        title: value.title.trim(),
-                        details: value.details.trim() === '' ? null : value.details.trim(),
-                        dueAtUtc: dueDate === null ? null : normalizeEndOfLocalDay(dueDate).toISOString(),
-                    })
+                    .createTask(client.userId, clientTaskRequest(this.taskModel(), recommendationId))
                     .pipe(takeUntil(this.clientChanged), takeUntilDestroyed(this.destroyRef)),
                 { defaultValue: null },
             );
@@ -777,6 +790,7 @@ export class ClientDashboardComponent {
             }
             this.tasks.update(tasks => [task, ...tasks.filter(item => item.id !== task.id)]);
             this.taskForm().reset({ title: '', details: '', dueDate: '' });
+            this.taskLink().reset(null);
             this.toastService.success(this.translateService.instant('CLIENT_TASKS.CREATED'));
         } catch {
             if (this.isCurrentClient(revision)) {
