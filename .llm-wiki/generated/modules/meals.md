@@ -64,6 +64,13 @@ sources:
 
 ## HTTP Surface
 
+### MealDayRepeatController
+
+Source: `Modules/Meals/Presentation/Controllers/MealDayRepeatController.cs`
+
+- `POST /api/v{version:apiVersion}/meals/repeat-day`
+- `POST /api/v{version:apiVersion}/meals/repeat-day/undo`
+
 ### MealRecognitionsController
 
 Source: `Modules/Meals/Presentation/Controllers/MealRecognitionsController.cs`
@@ -81,8 +88,6 @@ Source: `Modules/Meals/Presentation/Controllers/MealsController.cs`
 - `POST /api/v{version:apiVersion}/meals`
 - `PATCH /api/v{version:apiVersion}/meals/{id:guid}`
 - `POST /api/v{version:apiVersion}/meals/{id:guid}/repeat`
-- `POST /api/v{version:apiVersion}/meals/repeat-day`
-- `POST /api/v{version:apiVersion}/meals/repeat-day/undo`
 - `DELETE /api/v{version:apiVersion}/meals/{id:guid}`
 
 ### PlannedMealsController

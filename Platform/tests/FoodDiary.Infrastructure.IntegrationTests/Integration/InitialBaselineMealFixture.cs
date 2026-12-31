@@ -19,4 +19,20 @@ internal static class InitialBaselineMealFixture {
                 """);
         }
     }
+
+    // Product measurements predate the separate recipe weight snapshot.
+    public static async Task InsertProductItemsAsync(FoodDiaryDbContext context, params MealItem[] items) {
+        foreach (MealItem item in items) {
+            await context.Database.ExecuteSqlAsync($"""
+                INSERT INTO "MealItems" ("Id", "MealId", "ProductId", "Amount", "CreatedOnUtc",
+                    "SnapshotName", "SnapshotUnit", "SnapshotBaseAmount", "SnapshotCaloriesPerBase",
+                    "SnapshotProteinsPerBase", "SnapshotFatsPerBase", "SnapshotCarbsPerBase",
+                    "SnapshotFiberPerBase", "SnapshotAlcoholPerBase")
+                VALUES ({item.Id.Value}, {item.MealId.Value}, {item.ProductId?.Value}, {item.Amount}, {item.CreatedOnUtc},
+                    {item.SnapshotName}, {item.SnapshotUnit}, {item.SnapshotBaseAmount}, {item.SnapshotCaloriesPerBase},
+                    {item.SnapshotProteinsPerBase}, {item.SnapshotFatsPerBase}, {item.SnapshotCarbsPerBase},
+                    {item.SnapshotFiberPerBase}, {item.SnapshotAlcoholPerBase})
+                """);
+        }
+    }
 }

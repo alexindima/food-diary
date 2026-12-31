@@ -135,6 +135,8 @@ export async function installClientAuthApiAsync(
             '/api/v1/notifications/unread-count': () => ({ count: 0 }),
             '/api/v1/notifications': () => [],
             '/api/v1/dashboard': dashboardFixture,
+            '/api/v1/products/recent': () => [],
+            '/api/v1/statistics/summary': () => ({ nutrition: [], weight: [], waist: [], days: [] }),
         };
         const response = responses[pathname];
         if (method !== 'GET' || response === undefined) {

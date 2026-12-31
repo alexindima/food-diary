@@ -2896,6 +2896,14 @@ function searchContext(database, query, limit, filters = {}, batchState) {
   }
   const lexicalPathRanks = new Map();
   const directTermVariants = new Map(directTerms.map(term => [term, englishMorphologicalVariants(term)]));
+  // Keep literal terms independent. Alternative stems of one word broaden FTS
+  // recall, but matching several of them is only one piece of ranking evidence.
+  const variantSources = new Map();
+  for (const [source, variants] of directTermVariants) {
+    for (const variant of variants) {
+      if (!directTermVariants.has(variant) && !variantSources.has(variant)) variantSources.set(variant, source);
+    }
+  }
   const normalizedDirectTerms = directTerms.map(term => term.replaceAll(/[^\p{L}\p{N}]/gu, ''));
   const genericAffinity = contextSearchRanking.genericAffinities ?? {};
   const domainIntent = (genericAffinity.domainIntentTerms ?? [])
@@ -3152,24 +3160,30 @@ function searchContext(database, query, limit, filters = {}, batchState) {
       score += Number(contextSearchRanking.moduleIdentityScore ?? 0);
       reasons.push(`exact module identity ${topLevelModuleIdentity}`);
     }
-    const adminIdentityEvidence = terms.filter((term) =>
+    const identityMatches = terms.filter(term =>
       term.length >= Number(affinity.minimumTermLength ?? 3) && searchableIdentity.includes(term));
+    const matchedSources = new Set();
+    const pathMatches = identityMatches.filter(term => {
+      const source = variantSources.get(term);
+      if (!source) return true;
+      if (matchedSources.has(source)) return false;
+      matchedSources.add(source);
+      return true;
+    });
     const adminPenaltyExemptionMatches = Number(
       contextSearchRanking.unrequestedAdminPenaltyExemptionMatches ?? Number.MAX_SAFE_INTEGER);
     if (normalizedPath.includes('admin') && !hasAdminIntent
-      && adminIdentityEvidence.length < adminPenaltyExemptionMatches) {
+      && identityMatches.length < adminPenaltyExemptionMatches) {
       score -= Number(contextSearchRanking.unrequestedAdminPenalty ?? 0);
       reasons.push('admin candidate penalty without admin intent');
     }
     let matchedRankingPolicy = false;
-    const identityMatches = terms.filter((term) =>
-      term.length >= Number(affinity.minimumTermLength ?? 3) && searchableIdentity.includes(term));
     const identityScore = Math.min(
-      identityMatches.length * Number(affinity.scorePerMatch ?? 0),
+      pathMatches.length * Number(affinity.scorePerMatch ?? 0),
       Number(affinity.maximumScore ?? 0));
     if (identityScore > 0) {
       score += identityScore;
-      reasons.push(`path/title affinity ${identityMatches.join(', ')}`);
+      reasons.push(`path/title affinity ${pathMatches.join(', ')}`);
     }
     const directFileNameAffinity = contextSearchRanking.directFileNameAffinity ?? {};
     if (conversational) {

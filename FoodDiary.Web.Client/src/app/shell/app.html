@@ -22,8 +22,8 @@
         @defer (when showInstallPromotion()) {
             <fd-pwa-install-banner [visible]="showInstallPromotion()" />
         }
-        @if (usesPublicSiteChrome()) {
-            @defer (on immediate; hydrate on immediate) {
+        @defer (when usesPublicSiteChrome(); hydrate on immediate) {
+            @if (usesPublicSiteChrome()) {
                 <fd-public-site-header [path]="currentPath()" />
             }
         }

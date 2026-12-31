@@ -29,6 +29,5 @@
     <fd-product-screen [topic]="page.baseKey" />
     <fd-seo-landing-content-sections [steps]="page.steps" [faq]="page.faq" />
 }
-@defer (on immediate; hydrate on viewport; hydrate on interaction) {
-    <fd-seo-landing-footer-sections [relatedPages]="page.relatedPages" [cta]="page.cta" />
-}
+<!-- Hydrate links with the page so the first Enter after scrolling follows the selected article. -->
+<fd-seo-landing-footer-sections [relatedPages]="page.relatedPages" [cta]="page.cta" />

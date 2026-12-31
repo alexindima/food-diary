@@ -8,15 +8,21 @@ for (const path of ['/', '/ru']) {
         await page.goto(path);
         await page.locator('html[data-app-ready] main h1').waitFor();
         await expect(page.locator('fd-tour-host, fd-app-update-notice')).toHaveCount(0);
-        const placeholder = page.locator('.landing-main__preview-placeholder');
-        const rect = await placeholder.boundingBox();
+        const disclosure = page.locator('fd-landing-day details');
+        const toggle = disclosure.locator('summary');
+        const preview = disclosure.locator('fd-landing-preview-tour');
+        const rect = await toggle.boundingBox();
         expect(rect?.y).toBeGreaterThan(VIEWPORT_HEIGHT);
         // This observation window deliberately includes the former five-second
         // activation timer; it is part of the loading behavior being measured.
         await page.waitForTimeout(INITIAL_LOAD_OBSERVATION_MS);
-        expect(await page.locator('fd-landing-preview-tour').count(), 'Offscreen preview must not instantiate during initial load').toBe(0);
-        await placeholder.scrollIntoViewIfNeeded();
-        await expect(page.locator('fd-landing-preview-tour')).toBeVisible();
+        expect(await preview.count(), 'Offscreen preview must not instantiate during initial load').toBe(0);
+        await toggle.scrollIntoViewIfNeeded();
+        await expect(disclosure).toHaveJSProperty('open', false);
+        await expect(preview).toHaveCount(0);
+        await toggle.press('Enter');
+        await expect(disclosure).toHaveJSProperty('open', true);
+        await expect(preview).toBeVisible();
     });
 }
 
@@ -26,14 +32,16 @@ for (const path of ['/calorie-counter', '/ru/calorie-counter']) {
         page.on('pageerror', error => errors.push(error.message));
         await page.setViewportSize({ width: 390, height: VIEWPORT_HEIGHT });
         await page.goto(path);
-        const title = page.locator('html[data-app-ready] .seo-landing__title');
+        const title = page.locator('html[data-app-ready] main h1');
         await expect(title).toBeVisible();
         const originalTitle = await title.textContent();
 
-        const question = page.locator('.seo-landing__faq-question').first();
+        const faq = page.locator('fd-seo-landing-content-sections details');
+        const question = faq.first().locator('summary');
         await question.scrollIntoViewIfNeeded();
         await question.press('Enter');
-        await expect(page.locator('.seo-landing__faq-item[open]')).toHaveCount(1);
+        await expect(faq.first().locator('p')).toBeVisible();
+        await expect(page.locator('fd-seo-landing-content-sections details[open]')).toHaveCount(1);
 
         const related = page.locator('.seo-landing__related-card').first();
         await related.scrollIntoViewIfNeeded();

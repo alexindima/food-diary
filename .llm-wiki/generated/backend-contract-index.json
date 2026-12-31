@@ -3,8 +3,8 @@
   "summary": {
     "contracts": 2073,
     "ambiguousContracts": 36,
-    "consumerEdges": 21452,
-    "productionConsumerEdges": 12040,
+    "consumerEdges": 21454,
+    "productionConsumerEdges": 12042,
     "testConsumerEdges": 9412,
     "consumedContracts": 2073,
     "unconsumedContracts": 0
@@ -183580,6 +183580,19 @@
         "Shared/FoodDiary.Mediator/ISender.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlanShoppingListsController.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ISender",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/ISender.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/MealPlanning/Presentation/ShoppingLists/Controllers/ShoppingListsController.cs",
       "isTest": false,
       "referenceCount": 1
@@ -183698,6 +183711,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Meals/Application/Queries/GetMealsOverview/GetMealsOverviewQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ISender",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/ISender.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Meals/Presentation/Controllers/MealDayRepeatController.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -233656,7 +233682,7 @@
         "Modules/MealPlanning/Presentation/MealPlans/Responses/PlannedIngredientHttpResponse.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlansController.Shopping.cs",
+      "consumerPath": "Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlanShoppingListsController.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -257215,7 +257241,7 @@
         "Modules/Meals/Presentation/Responses/RepeatedMealDayHttpResponse.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Meals/Presentation/Controllers/MealsController.cs",
+      "consumerPath": "Modules/Meals/Presentation/Controllers/MealDayRepeatController.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -257436,7 +257462,7 @@
         "Modules/Meals/Presentation/Requests/RepeatMealDayHttpRequest.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Meals/Presentation/Controllers/MealsController.cs",
+      "consumerPath": "Modules/Meals/Presentation/Controllers/MealDayRepeatController.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -264652,7 +264678,7 @@
         "Modules/MealPlanning/Presentation/ShoppingLists/Responses/ShoppingListHttpResponse.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlansController.cs",
+      "consumerPath": "Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlanShoppingListsController.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -269404,7 +269430,7 @@
         "Modules/Meals/Presentation/Responses/UndoneMealDayHttpResponse.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Meals/Presentation/Controllers/MealsController.cs",
+      "consumerPath": "Modules/Meals/Presentation/Controllers/MealDayRepeatController.cs",
       "isTest": false,
       "referenceCount": 2
     },
@@ -269534,7 +269560,7 @@
         "Modules/Meals/Presentation/Requests/UndoRepeatedMealDayHttpRequest.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Meals/Presentation/Controllers/MealsController.cs",
+      "consumerPath": "Modules/Meals/Presentation/Controllers/MealDayRepeatController.cs",
       "isTest": false,
       "referenceCount": 1
     },

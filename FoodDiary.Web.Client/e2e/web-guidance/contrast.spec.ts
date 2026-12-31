@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test';
 
 import { inspectPage } from '../../quality/modern-web-guidance/browser.mjs';
 
+const EXAMPLE_ELEMENTS = ['section[aria-labelledby="example-title"]', '#example-title', 'p.hint'];
+
 for (const path of ['/calorie-counter', '/ru/calorie-counter']) {
     test(`SEO contrast respects forced system colors at ${path}`, async ({ page }, testInfo) => {
         await page.setViewportSize({ width: 390, height: 844 });
@@ -10,7 +12,8 @@ for (const path of ['/calorie-counter', '/ru/calorie-counter']) {
         await page.locator('html[data-app-ready] main h1').waitFor();
         const result = await inspectPage(page, 'browser:axe', {});
         const colors = await page
-            .locator('.seo-landing__hero-panel, .seo-landing__panel-title, .seo-landing__panel-text')
+            .locator('fd-topic-example')
+            .locator(EXAMPLE_ELEMENTS.join(', '))
             .evaluateAll(elements =>
                 elements.map(element => {
                     const style = getComputedStyle(element);
@@ -28,6 +31,7 @@ for (const path of ['/calorie-counter', '/ru/calorie-counter']) {
         });
         expect(result.findings).toEqual([]);
         expect(await page.evaluate(() => matchMedia('(forced-colors: active)').matches)).toBe(true);
+        expect(colors).toHaveLength(EXAMPLE_ELEMENTS.length);
         expect(colors.every(item => item.color === 'rgb(0, 0, 0)')).toBe(true);
         expect(colors[0].image).toBe('none');
     });

@@ -483,28 +483,32 @@ it('waits for a step photo before recognizing a replacement recipe from a link',
     });
 });
 
-it('keeps a new recipe draft when departure is cancelled and leaves only after discard', async () => {
-    const harness = await RouterTestingHarness.create(ADD_RECIPE);
-    const router = TestBed.inject(Router);
-    const draftName = 'Unsaved soup';
-    typeText(recipeName(harness), draftName);
-    harness.detectChanges();
+it(
+    'keeps a new recipe draft when departure is cancelled and leaves only after discard',
+    async () => {
+        const harness = await RouterTestingHarness.create(ADD_RECIPE);
+        const router = TestBed.inject(Router);
+        const draftName = 'Unsaved soup';
+        typeText(recipeName(harness), draftName);
+        harness.detectChanges();
 
-    const stay = router.navigateByUrl(RECIPES);
-    await chooseRecipeConfirmationAsync(harness, 'UNSAVED_CHANGES.STAY');
-    await expect(stay).resolves.toBe(false);
-    expect(router.url).toBe(ADD_RECIPE);
-    expect(recipeName(harness).value).toBe(draftName);
-    expect(createRecipe).not.toHaveBeenCalled();
+        const stay = router.navigateByUrl(RECIPES);
+        await chooseRecipeConfirmationAsync(harness, 'UNSAVED_CHANGES.STAY');
+        await expect(stay).resolves.toBe(false);
+        expect(router.url).toBe(ADD_RECIPE);
+        expect(recipeName(harness).value).toBe(draftName);
+        expect(createRecipe).not.toHaveBeenCalled();
 
-    const discard = router.navigateByUrl(RECIPES);
-    await chooseRecipeConfirmationAsync(harness, 'UNSAVED_CHANGES.DISCARD');
-    await expect(discard).resolves.toBe(true);
-    harness.detectChanges();
-    expect(router.url).toBe(RECIPES);
-    expect(harness.routeNativeElement?.querySelector('fd-recipe-basic-info')).toBeNull();
-    expect(createRecipe).not.toHaveBeenCalled();
-});
+        const discard = router.navigateByUrl(RECIPES);
+        await chooseRecipeConfirmationAsync(harness, 'UNSAVED_CHANGES.DISCARD');
+        await expect(discard).resolves.toBe(true);
+        harness.detectChanges();
+        expect(router.url).toBe(RECIPES);
+        expect(harness.routeNativeElement?.querySelector('fd-recipe-basic-info')).toBeNull();
+        expect(createRecipe).not.toHaveBeenCalled();
+    },
+    LAZY_ROUTE_TEST_TIMEOUT_MS,
+);
 
 it('keeps a newer typed search usable when the previous catalogue request fails during debounce', async () => {
     const previous = new Subject<RecipeOverview>();
@@ -2703,10 +2707,14 @@ function getButton(host: ParentNode | null, selector: string): HTMLButtonElement
 }
 
 async function chooseRecipeConfirmationAsync(harness: RouterTestingHarness, label: string): Promise<void> {
-    const action = await vi.waitFor(() => {
-        harness.detectChanges();
-        return recipeTextButton(document.querySelector('fd-confirm-delete-dialog'), label);
-    });
+    const action = await vi.waitFor(
+        () => {
+            TestBed.tick();
+            harness.detectChanges();
+            return recipeTextButton(document.querySelector('fd-confirm-delete-dialog'), label);
+        },
+        { timeout: LAZY_DIALOG_READY_TIMEOUT_MS },
+    );
     action.click();
 }
 

@@ -159,7 +159,7 @@ describe('Application router public pages', () => {
     it.each([
         { language: 'en', diary: '/food-diary', counter: '/calorie-counter' },
         { language: 'ru', diary: '/ru/food-diary', counter: '/ru/calorie-counter' },
-    ])('keeps $language locale through deferred related links and signup', async ({ language, diary, counter }) => {
+    ])('keeps $language locale through the deferred FAQ, related links and signup', async ({ language, diary, counter }) => {
         const { authDialog } = setupRouting(DeferBlockBehavior.Playthrough);
         const router = TestBed.inject(Router);
         const harness = await RouterTestingHarness.create(diary);

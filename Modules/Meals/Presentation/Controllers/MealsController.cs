@@ -78,29 +78,6 @@ public sealed class MealsController(ISender mediator) : AuthorizedController(med
             static value => new { id = value.Id },
             static value => value.ToHttpResponse());
 
-    [HttpPost("repeat-day")]
-    [EnableIdempotency(ReplayCommitted = true)]
-    [RequestSizeLimit(PresentationRequestLimits.RichWritePayloadBytes)]
-    [RejectOversizedRequest(PresentationRequestLimits.RichWritePayloadBytes)]
-    [ProducesResponseType<RepeatedMealDayHttpResponse>(StatusCodes.Status200OK)]
-    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
-    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
-    [ProducesApiErrorResponse(StatusCodes.Status413PayloadTooLarge)]
-    public Task<IActionResult> RepeatDay([FromCurrentUser] Guid userId, [FromBody] RepeatMealDayHttpRequest request) =>
-        HandleOk(
-            request.ToCommand(userId) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId) },
-            static value => value.ToHttpResponse());
-
-    [HttpPost("repeat-day/undo")]
-    [RequestSizeLimit(PresentationRequestLimits.RichWritePayloadBytes)]
-    [RejectOversizedRequest(PresentationRequestLimits.RichWritePayloadBytes)]
-    [ProducesResponseType<UndoneMealDayHttpResponse>(StatusCodes.Status200OK)]
-    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
-    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
-    [ProducesApiErrorResponse(StatusCodes.Status413PayloadTooLarge)]
-    public Task<IActionResult> UndoRepeatedDay([FromCurrentUser] Guid userId, [FromBody] UndoRepeatedMealDayHttpRequest request) =>
-        HandleOk(request.ToCommand(userId), static count => new UndoneMealDayHttpResponse(count));
-
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
@@ -108,5 +85,4 @@ public sealed class MealsController(ISender mediator) : AuthorizedController(med
     [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     public Task<IActionResult> Delete(Guid id, [FromCurrentUser] Guid userId, [FromQuery, BindRequired] string expectedRevision) =>
         HandleNoContent(id.ToDeleteCommand(userId, expectedRevision));
-
 }

@@ -190,6 +190,8 @@ public sealed class CollectionEndpointPaginationTests {
             // UserPasskey.MaxPerUser bounds the SQL read and unique per-user slots to ten credentials.
             "Modules/Identity/Presentation/Features/Auth/Controllers/AuthPasskeysController.cs#GetPasskeys",
             "Modules/Identity/Presentation/Features/Auth/Controllers/TelegramOperationsController.cs#ListReady",
+            // ShoppingListIngredientAggregation rejects more than ShoppingList.MaximumItemCount (500) distinct preview items.
+            "Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlanShoppingListsController.cs#PreviewShoppingList",
             "Modules/Notifications/Presentation/Controllers/NotificationPushController.cs#GetWebPushSubscriptions",
             "Modules/Notifications/Presentation/Controllers/NotificationsController.cs#GetNotifications",
             // Catalog exports reject totals above 5000 and read public projections in pages of 100.
