@@ -39,7 +39,6 @@ export class MealListContentComponent {
     public readonly onlyDateFilter = input(false);
     public readonly filtersReset = output();
     public readonly plannedGroups = input.required<readonly MealDateGroupView[]>();
-    public readonly isPlannedOpen = input.required<boolean>();
     public readonly groups = input.required<readonly MealDateGroupView[]>();
     public readonly totalPages = input.required<number>();
     public readonly totalItems = input.required<number>();
@@ -48,7 +47,6 @@ export class MealListContentComponent {
 
     public readonly retry = output();
     public readonly mealAdd = output();
-    public readonly plannedToggle = output();
     public readonly mealOpened = output<Meal>();
     public readonly mealFavoriteToggle = output<Meal>();
     public readonly pageIndexChange = output<number>();

@@ -108,13 +108,11 @@ test('admin spacing rules preserve the billing overlay and global viewport excep
 });
 
 test('active meal diary templates and Angular hosts use shared spacing utilities', async () => {
-    // The old planned-meals section is disconnected. The active plan lives in meal-plans/components/diary-plan.
-    const legacyPlan = join(app, 'features/meals/pages/list/meal-list-sections/meal-list-planned/meal-list-planned.html');
     for (const directory of ['features/meals', 'features/meal-plans/components/diary-plan', 'components/shared/meal-card']) {
         const root = join(app, directory);
         for (const file of await readdir(root, { recursive: true })) {
             const filename = join(root, file);
-            if (filename !== legacyPlan && /\.(?:html|ts)$/.test(file) && !/\.(?:spec|stories)\./.test(file)) {
+            if (/\.(?:html|ts)$/.test(file) && !/\.(?:spec|stories)\./.test(file)) {
                 await checkTemplateSpacing(filename);
             }
         }

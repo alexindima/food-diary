@@ -1119,11 +1119,9 @@ function registerFavoritesPickerWiringTests(context: TestContext): void {
 
         expect(context.mockFdDialogService.open).not.toHaveBeenCalled();
     });
-    it('refreshes the current page after creating a meal and toggles the planned section', () => {
+    it('refreshes the current page after creating a meal', () => {
         const component = context.component();
         context.fixture().detectChanges();
-        component['togglePlanned']();
-        expect(component['isPlannedOpen']()).toBe(false);
         component['container']().nativeElement.scrollIntoView = vi.fn();
         component['onMealCreated']();
         TestBed.tick();

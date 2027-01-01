@@ -209,7 +209,6 @@ export class MealListComponent {
         this.languageChange();
         return this.groupByDate(this.currentMeals(), 'desc');
     });
-    protected readonly isPlannedOpen = signal(true);
     protected readonly isMobileView = this.viewportService.isMobile;
     protected readonly hasDateFilter = computed(() => {
         const dateRange = this.searchModel().dateRange;
@@ -459,10 +458,6 @@ export class MealListComponent {
                     this.scrollToTop();
                 }
             });
-    }
-
-    protected togglePlanned(): void {
-        this.isPlannedOpen.update(v => !v);
     }
 
     protected onMealFavoriteToggle(meal: Meal): void {

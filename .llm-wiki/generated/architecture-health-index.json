@@ -10,9 +10,9 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 36,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 142,
+    "selectorUnreferencedComponents": 133,
     "routedStandaloneComponents": 79,
-    "componentsWithoutDirectSpecs": 329,
+    "componentsWithoutDirectSpecs": 328,
     "criticalSymbolsWithoutTestReferences": 68,
     "explicitDebtMarkers": 14
   },
@@ -1513,28 +1513,12 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-favorites-picker/meal-favorites-picker.spec.ts"
     },
     {
-      "class": "MealListFavoritesComponent",
-      "selector": "fd-meal-list-favorites",
-      "feature": "meals",
-      "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-favorites/meal-list-favorites.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-favorites/meal-list-favorites.html",
-      "specPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-favorites/meal-list-favorites.spec.ts"
-    },
-    {
       "class": "MealListFiltersDialogComponent",
       "selector": "fd-meal-list-filters-dialog",
       "feature": "meals",
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-filters-dialog/meal-list-filters-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-filters-dialog/meal-list-filters-dialog.html",
       "specPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-filters-dialog/meal-list-filters-dialog.spec.ts"
-    },
-    {
-      "class": "MealListPlannedComponent",
-      "selector": "fd-meal-list-planned",
-      "feature": "meals",
-      "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-planned/meal-list-planned.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-planned/meal-list-planned.html",
-      "specPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-planned/meal-list-planned.spec.ts"
     },
     {
       "class": "MealManualItemDialogComponent",
@@ -1647,14 +1631,6 @@
       "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-favorites-picker/product-favorites-picker.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-favorites-picker/product-favorites-picker.html",
       "specPath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-favorites-picker/product-favorites-picker.spec.ts"
-    },
-    {
-      "class": "ProductListFavoritesComponent",
-      "selector": "fd-product-list-favorites",
-      "feature": "products",
-      "path": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-sections/product-list-favorites/product-list-favorites.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-sections/product-list-favorites/product-list-favorites.html",
-      "specPath": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-sections/product-list-favorites/product-list-favorites.spec.ts"
     },
     {
       "class": "ProductListFiltersDialogComponent",
@@ -1791,14 +1767,6 @@
       "path": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-language-dialog/recipe-language-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-language-dialog/recipe-language-dialog.html",
       "specPath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-language-dialog/recipe-language-dialog.spec.ts"
-    },
-    {
-      "class": "RecipeListFavoritesComponent",
-      "selector": "fd-recipe-list-favorites",
-      "feature": "recipes",
-      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-favorites/recipe-list-favorites.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-favorites/recipe-list-favorites.html",
-      "specPath": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-favorites/recipe-list-favorites.spec.ts"
     },
     {
       "class": "RecipeListFiltersDialogComponent",
@@ -1977,30 +1945,6 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/dialogs/shopping-merge-preview/shopping-merge-preview.spec.ts"
     },
     {
-      "class": "DailyMicronutrientCardComponent",
-      "selector": "fd-daily-micronutrient-card",
-      "feature": "usda",
-      "path": "FoodDiary.Web.Client/src/app/features/usda/components/daily-micronutrient-card/daily-micronutrient-card.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/usda/components/daily-micronutrient-card/daily-micronutrient-card.html",
-      "specPath": "FoodDiary.Web.Client/src/app/features/usda/components/daily-micronutrient-card/daily-micronutrient-card.spec.ts"
-    },
-    {
-      "class": "HealthAreaScoresComponent",
-      "selector": "fd-health-area-scores",
-      "feature": "usda",
-      "path": "FoodDiary.Web.Client/src/app/features/usda/components/health-area-scores/health-area-scores.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/usda/components/health-area-scores/health-area-scores.html",
-      "specPath": "FoodDiary.Web.Client/src/app/features/usda/components/health-area-scores/health-area-scores.spec.ts"
-    },
-    {
-      "class": "MicronutrientPanelComponent",
-      "selector": "fd-micronutrient-panel",
-      "feature": "usda",
-      "path": "FoodDiary.Web.Client/src/app/features/usda/components/micronutrient-panel/micronutrient-panel.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/usda/components/micronutrient-panel/micronutrient-panel.html",
-      "specPath": "FoodDiary.Web.Client/src/app/features/usda/components/micronutrient-panel/micronutrient-panel.spec.ts"
-    },
-    {
       "class": "WaistGoalHistoryDialogComponent",
       "selector": "fd-waist-goal-history-dialog",
       "feature": "waist-history",
@@ -2031,22 +1975,6 @@
       "path": "FoodDiary.Web.Client/src/app/features/waist-history/dialogs/waist-history-goal-dialog/waist-history-goal-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/waist-history/dialogs/waist-history-goal-dialog/waist-history-goal-dialog.html",
       "specPath": "FoodDiary.Web.Client/src/app/features/waist-history/dialogs/waist-history-goal-dialog/waist-history-goal-dialog.spec.ts"
-    },
-    {
-      "class": "WearableConnectionsComponent",
-      "selector": "fd-wearable-connections",
-      "feature": "wearables",
-      "path": "FoodDiary.Web.Client/src/app/features/wearables/components/wearable-connections/wearable-connections.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/wearables/components/wearable-connections/wearable-connections.html",
-      "specPath": "FoodDiary.Web.Client/src/app/features/wearables/components/wearable-connections/wearable-connections.spec.ts"
-    },
-    {
-      "class": "WearableDailyCardComponent",
-      "selector": "fd-wearable-daily-card",
-      "feature": "wearables",
-      "path": "FoodDiary.Web.Client/src/app/features/wearables/components/wearable-daily-card/wearable-daily-card.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/wearables/components/wearable-daily-card/wearable-daily-card.html",
-      "specPath": "FoodDiary.Web.Client/src/app/features/wearables/components/wearable-daily-card/wearable-daily-card.spec.ts"
     },
     {
       "class": "AnalysisDialogComponent",
@@ -12055,30 +11983,6 @@
           "type": "number"
         }
       ],
-      "specPath": null
-    },
-    {
-      "class": "MicronutrientSectionComponent",
-      "selector": "fd-micronutrient-section",
-      "feature": "usda",
-      "path": "FoodDiary.Web.Client/src/app/features/usda/components/micronutrient-panel/micronutrient-section/micronutrient-section.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/usda/components/micronutrient-panel/micronutrient-section/micronutrient-section.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/usda/components/micronutrient-panel/micronutrient-panel.scss"
-      ],
-      "inputs": [
-        {
-          "name": "titleKey",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "nutrients",
-          "type": "MicronutrientView[]",
-          "required": true
-        }
-      ],
-      "outputs": [],
       "specPath": null
     },
     {

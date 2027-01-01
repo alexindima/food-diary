@@ -203,10 +203,10 @@ describe('MealListContentComponent', () => {
         expect(reset).toHaveBeenCalledOnce();
     });
 
-    it('should pass meal loading state and emit card events with selected meal', async () => {
+    it.each(['groups', 'plannedGroups'] as const)('passes loading state and opens a meal from %s in history', async source => {
         const meal = createMeal();
         const { component, fixture } = await setupComponentAsync({
-            groups: [createGroup([meal])],
+            [source]: [createGroup([meal])],
             favoriteLoadingIds: new Set([meal.id]),
         });
         const openedSpy = vi.fn();
@@ -266,7 +266,6 @@ async function setupComponentAsync(
         errorKey: string | null;
         favoriteLoadingIds: ReadonlySet<string>;
         groups: readonly MealDateGroupView[];
-        isPlannedOpen: boolean;
         isLoading: boolean;
         plannedGroups: readonly MealDateGroupView[];
         totalItems: number;
@@ -304,7 +303,6 @@ function setComponentInputs(
         errorKey: string | null;
         favoriteLoadingIds: ReadonlySet<string>;
         groups: readonly MealDateGroupView[];
-        isPlannedOpen: boolean;
         isLoading: boolean;
         plannedGroups: readonly MealDateGroupView[];
         totalItems: number;
@@ -318,7 +316,6 @@ function setComponentInputs(
         favoriteLoadingIds: new Set<string>(),
         groups: [],
         isLoading: false,
-        isPlannedOpen: false,
         plannedGroups: [],
         totalItems: 0,
         totalPages: 1,
@@ -329,7 +326,6 @@ function setComponentInputs(
     fixture.componentRef.setInput('isLoading', inputs.isLoading);
     fixture.componentRef.setInput('emptyState', inputs.emptyState);
     fixture.componentRef.setInput('plannedGroups', inputs.plannedGroups);
-    fixture.componentRef.setInput('isPlannedOpen', inputs.isPlannedOpen);
     fixture.componentRef.setInput('groups', inputs.groups);
     fixture.componentRef.setInput('totalPages', inputs.totalPages);
     fixture.componentRef.setInput('totalItems', inputs.totalItems);

@@ -8,17 +8,17 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3772,
-    "symbols": 1236,
+    "typescriptFiles": 3741,
+    "symbols": 1224,
     "routes": 123,
     "features": 48,
-    "specs": 1159,
+    "specs": 1146,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 775,
+      "Component": 764,
       "Directive": 25,
-      "Facade": 116,
+      "Facade": 115,
       "Other": 60,
       "Pipe": 8,
       "Service": 251
@@ -1223,11 +1223,9 @@
         "MealListContentComponent",
         "MealListDayComponent",
         "MealListFacade",
-        "MealListFavoritesComponent",
         "MealListFiltersDialogComponent",
         "MealListHistoryComponent",
         "MealListHistoryDayComponent",
-        "MealListPlannedComponent",
         "MealListRouteStateFacade",
         "MealListRowsComponent",
         "MealManageFacade",
@@ -1330,8 +1328,6 @@
         "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-tasks/diary-tasks.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-filters-dialog/meal-list-filters-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-content.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-favorites/meal-list-favorites.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-planned/meal-list-planned.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/pages/manage/meal-add/meal-add.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/pages/manage/meal-edit/meal-edit.spec.ts",
@@ -1454,7 +1450,6 @@
         "ProductListDialogContentComponent",
         "ProductListEmptyStateComponent",
         "ProductListFacade",
-        "ProductListFavoritesComponent",
         "ProductListFiltersDialogComponent",
         "ProductListGroupsComponent",
         "ProductListOffSectionComponent",
@@ -1496,7 +1491,6 @@
         "FoodDiary.Web.Client/src/app/features/products/components/list/product-catalog/product-catalog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-filters-dialog/product-list-filters-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-sections/product-list-empty-state/product-list-empty-state.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-sections/product-list-favorites/product-list-favorites.spec.ts",
         "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-sections/product-list-groups/product-list-groups.spec.ts",
         "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-sections/product-list-off-section/product-list-off-section.spec.ts",
         "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-sections/product-list-pagination/product-list-pagination.spec.ts",
@@ -1753,7 +1747,6 @@
         "RecipeLibraryCardSkeletonComponent",
         "RecipeListComponent",
         "RecipeListFacade",
-        "RecipeListFavoritesComponent",
         "RecipeListFiltersDialogComponent",
         "RecipeListRecentComponent",
         "RecipeListRecentSkeletonComponent",
@@ -1806,7 +1799,6 @@
         "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-publication-notice/recipe-publication-notice.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/components/favorite-recipe-row/favorite-recipe-row.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-filters-dialog/recipe-list-filters-dialog.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-favorites/recipe-list-favorites.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-list-results.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-basic-info/recipe-basic-info.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-basic-info/recipe-notes.spec.ts",
@@ -2011,20 +2003,11 @@
       "name": "usda",
       "root": "FoodDiary.Web.Client/src/app/features/usda",
       "symbols": [
-        "DailyMicronutrientCardComponent",
-        "HealthAreaScoresComponent",
-        "MicronutrientPanelComponent",
-        "MicronutrientSectionComponent",
         "UsdaService"
       ],
       "routes": [],
       "tests": [
-        "FoodDiary.Web.Client/src/app/features/usda/api/usda.service.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/usda/components/daily-micronutrient-card/daily-micronutrient-card.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/usda/components/health-area-scores/health-area-scores.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/usda/components/micronutrient-panel/micronutrient-panel.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/usda/lib/usda-health-score.mapper.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/usda/lib/usda-micronutrient.mapper.spec.ts"
+        "FoodDiary.Web.Client/src/app/features/usda/api/usda.service.spec.ts"
       ]
     },
     {
@@ -2069,17 +2052,11 @@
       "name": "wearables",
       "root": "FoodDiary.Web.Client/src/app/features/wearables",
       "symbols": [
-        "WearableConnectionsComponent",
-        "WearableConnectionsFacade",
-        "WearableDailyCardComponent",
         "WearableService"
       ],
       "routes": [],
       "tests": [
-        "FoodDiary.Web.Client/src/app/features/wearables/api/wearable.service.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/wearables/components/wearable-connections/wearable-connections.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/wearables/components/wearable-daily-card/wearable-daily-card.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/wearables/lib/wearable.mapper.spec.ts"
+        "FoodDiary.Web.Client/src/app/features/wearables/api/wearable.service.spec.ts"
       ]
     },
     {
@@ -4321,13 +4298,6 @@
       "selector": "fd-fasting-panorama",
       "path": "FoodDiary.Web.Client/src/app/components/shared/fasting-panorama/fasting-panorama.ts",
       "line": 74
-    },
-    {
-      "name": "FavoritesSectionComponent",
-      "role": "Component",
-      "selector": "fd-favorites-section",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/favorites-section/favorites-section.ts",
-      "line": 12
     },
     {
       "name": "FoodRecognitionHistoryDialogComponent",
@@ -7200,20 +7170,6 @@
       "line": 16
     },
     {
-      "name": "MealListFavoritesComponent",
-      "role": "Component",
-      "selector": "fd-meal-list-favorites",
-      "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-favorites/meal-list-favorites.ts",
-      "line": 18
-    },
-    {
-      "name": "MealListPlannedComponent",
-      "role": "Component",
-      "selector": "fd-meal-list-planned",
-      "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-planned/meal-list-planned.ts",
-      "line": 17
-    },
-    {
       "name": "MealListComponent",
       "role": "Component",
       "selector": "fd-meal-list",
@@ -7589,13 +7545,6 @@
       "role": "Component",
       "selector": "fd-product-list-empty-state",
       "path": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-sections/product-list-empty-state/product-list-empty-state.ts",
-      "line": 18
-    },
-    {
-      "name": "ProductListFavoritesComponent",
-      "role": "Component",
-      "selector": "fd-product-list-favorites",
-      "path": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-sections/product-list-favorites/product-list-favorites.ts",
       "line": 18
     },
     {
@@ -8551,13 +8500,6 @@
       "line": 37
     },
     {
-      "name": "RecipeListFavoritesComponent",
-      "role": "Component",
-      "selector": "fd-recipe-list-favorites",
-      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-favorites/recipe-list-favorites.ts",
-      "line": 16
-    },
-    {
       "name": "RecipeLibraryCardSkeletonComponent",
       "role": "Component",
       "selector": "fd-recipe-library-card-skeleton",
@@ -9314,34 +9256,6 @@
       "line": 16
     },
     {
-      "name": "DailyMicronutrientCardComponent",
-      "role": "Component",
-      "selector": "fd-daily-micronutrient-card",
-      "path": "FoodDiary.Web.Client/src/app/features/usda/components/daily-micronutrient-card/daily-micronutrient-card.ts",
-      "line": 16
-    },
-    {
-      "name": "HealthAreaScoresComponent",
-      "role": "Component",
-      "selector": "fd-health-area-scores",
-      "path": "FoodDiary.Web.Client/src/app/features/usda/components/health-area-scores/health-area-scores.ts",
-      "line": 14
-    },
-    {
-      "name": "MicronutrientPanelComponent",
-      "role": "Component",
-      "selector": "fd-micronutrient-panel",
-      "path": "FoodDiary.Web.Client/src/app/features/usda/components/micronutrient-panel/micronutrient-panel.ts",
-      "line": 15
-    },
-    {
-      "name": "MicronutrientSectionComponent",
-      "role": "Component",
-      "selector": "fd-micronutrient-section",
-      "path": "FoodDiary.Web.Client/src/app/features/usda/components/micronutrient-panel/micronutrient-section/micronutrient-section.ts",
-      "line": 15
-    },
-    {
       "name": "WaistEntriesService",
       "role": "Service",
       "selector": null,
@@ -9410,27 +9324,6 @@
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/wearables/api/wearable.service.ts",
       "line": 15
-    },
-    {
-      "name": "WearableConnectionsComponent",
-      "role": "Component",
-      "selector": "fd-wearable-connections",
-      "path": "FoodDiary.Web.Client/src/app/features/wearables/components/wearable-connections/wearable-connections.ts",
-      "line": 19
-    },
-    {
-      "name": "WearableDailyCardComponent",
-      "role": "Component",
-      "selector": "fd-wearable-daily-card",
-      "path": "FoodDiary.Web.Client/src/app/features/wearables/components/wearable-daily-card/wearable-daily-card.ts",
-      "line": 16
-    },
-    {
-      "name": "WearableConnectionsFacade",
-      "role": "Facade",
-      "selector": null,
-      "path": "FoodDiary.Web.Client/src/app/features/wearables/lib/wearable-connections.facade.ts",
-      "line": 11
     },
     {
       "name": "WeeklyAnalysisService",
@@ -11441,16 +11334,16 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 6441,
-      "russianProperties": 6441,
+      "englishProperties": 6401,
+      "russianProperties": 6401,
       "countsMatch": true
     },
     {
       "name": "core.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 2318,
-      "russianProperties": 2318,
+      "englishProperties": 2317,
+      "russianProperties": 2317,
       "countsMatch": true
     },
     {
