@@ -214,7 +214,7 @@ foreach ($case in $ownerCases) {
         if (@($readerResult.records | Where-Object { $_.path -ceq $path -and $_.rank -le $case.maxRank }).Count -ne 1) {
             throw "Query did not retrieve '$path' in its first $($case.maxRank) results: $($case.query)"
         }
-        if ($case.recordType) {
+        if ($case.ContainsKey('recordType')) {
             foreach ($result in @($nodeResult, $readerResult)) {
                 if (@($result.records | Where-Object { $_.path -ceq $path -and $_.recordType -ceq $case.recordType }).Count -ne 1) {
                     throw "Expected a $($case.recordType) record for '$path': $($case.query)"

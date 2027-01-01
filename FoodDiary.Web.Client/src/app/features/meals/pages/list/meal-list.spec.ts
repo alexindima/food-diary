@@ -9,6 +9,7 @@ import { By } from '@angular/platform-browser';
 import { ActivatedRoute, provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
+import { FD_UI_DIALOG_HISTORY } from 'fd-ui-kit/dialog/fd-ui-dialog-history';
 import { FdUiSelectComponent } from 'fd-ui-kit/select/fd-ui-select';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { firstValueFrom, type Observable, of, Subject, throwError } from 'rxjs';
@@ -936,6 +937,8 @@ async function renderMealDiaryAsync(
         deferBlockBehavior: DeferBlockBehavior.Manual,
         providers: [
             provideTranslateTesting(),
+            // Keep native history.back() from delivering the previous dialog's popstate to this fixture.
+            { provide: FD_UI_DIALOG_HISTORY, useValue: { connect: vi.fn(), track: vi.fn() } },
             provideRouter(
                 [
                     { path: 'meals', component: MealListComponent },
@@ -966,10 +969,11 @@ async function openRenderedMealDetailsAsync(overrides: Partial<Meal> = {}, url?:
     }
     const opened = firstValueFrom(TestBed.inject(Dialog).afterOpened);
     requireButton(route, 'fd-meal-card .diary-open').click();
-    await opened;
-    await harness.fixture.whenStable();
-    harness.detectChanges();
-    expect(document.querySelector('fd-meal-detail .meal-detail__title')?.textContent).toBe('MEAL_DETAIL.TITLE');
+    const dialog = await opened;
+    await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(dialog.overlayRef.overlayElement.querySelector('fd-meal-detail .meal-detail__title')?.textContent).toBe('MEAL_DETAIL.TITLE');
+    });
     return diary;
 }
 

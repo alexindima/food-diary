@@ -89,8 +89,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "293b66d25f044f519fe0ca56f031d7109740cf93279374231bdacb349a8153f6",
-          "reviewReason": "Regenerated the user SDK from the host export. Client summaries now expose the latest reply, task preview and overdue flag. An optional list of invitation IDs binds reviewed group recipients to their current relationship. The adapter handles absent previews, and the prior daily nutrition completeness fields remain available. Application DI, SDK ownership and generation paths stay the same."
+          "sha256": "ffd978bcbce9d2e92753e406b9ff61fe3ac471542a90265b12e997d602fb3784",
+          "reviewReason": "Compared the regenerated user OpenAPI document against the host export. Five forbidden responses now list the JSON representation without redundant text formats. Routes, DTOs, client groups and generation instructions remain current."
         },
         {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
@@ -98,10 +98,10 @@
           "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
         }
       ],
-      "reason": "Reviewed the regenerated bot OpenAPI selection and BillingOverviewHttpResponse. Four nullable billing fields changed. The client endpoints, bot operation selection and generation commands remain as documented.",
+      "reason": "Compared the regenerated user OpenAPI document against the host export. Five forbidden responses now list the JSON representation without redundant text formats. Routes, DTOs, client groups and generation instructions remain current.",
       "baseRef": "origin/master",
-      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
-      "reviewedAtUtc": "2026-12-31T23:42:49.0529748Z"
+      "gitHead": "791db45d0613d591d743b2ce23fcacaf9c59e303",
+      "reviewedAtUtc": "2027-01-01T01:21:23.0419947Z"
     },
     {
       "pageId": "module.mail-services",
@@ -732,8 +732,8 @@
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
-          "sha256": "cba114d297abc2c0e7ac681f93bf9d809ad984c3819ca54cbbd551abefd63cc5",
-          "reviewReason": "Reviewed the graph and SQLite changes against the new catalog metadata and the dashboard filename checks. Both readers limit Angular filename candidates. Edge semantics, repository path ownership and query commands still match the guide."
+          "sha256": "e5120b9247cdc8339c6da11d3ded5bf566effa59492284d91ecc8df1ec7485bf",
+          "reviewReason": "Reviewed the strict-mode owner case check. Optional record type is read only when present, with all rank bounds and both Node and SQLite type comparisons preserved. The graph and reader interface are unchanged."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
@@ -741,10 +741,10 @@
           "reviewReason": "Reviewed the graph and SQLite changes against the new catalog metadata and the dashboard filename checks. Both readers limit Angular filename candidates. Edge semantics, repository path ownership and query commands still match the guide."
         }
       ],
-      "reason": "Reviewed the graph and SQLite changes against the new catalog metadata and the dashboard filename checks. Both readers limit Angular filename candidates. Edge semantics, repository path ownership and query commands still match the guide.",
+      "reason": "Reviewed the strict-mode owner case check. Optional record type is read only when present, with all rank bounds and both Node and SQLite type comparisons preserved. The graph and reader interface are unchanged.",
       "baseRef": "origin/master",
-      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
-      "reviewedAtUtc": "2026-12-31T23:42:51.7048313Z"
+      "gitHead": "791db45d0613d591d743b2ce23fcacaf9c59e303",
+      "reviewedAtUtc": "2027-01-01T01:21:24.1144371Z"
     },
     {
       "pageId": "workflow-confidence-ledger",
@@ -2134,8 +2134,8 @@
         },
         {
           "path": ".llm-wiki/tools/Test-LlmWikiContextRanking.ps1",
-          "sha256": "cba114d297abc2c0e7ac681f93bf9d809ad984c3819ca54cbbd551abefd63cc5",
-          "reviewReason": "Compared the two search implementations and the Russian dashboard template regression check. The query still uses the same context interface and limits, with the template now included in the candidates."
+          "sha256": "e5120b9247cdc8339c6da11d3ded5bf566effa59492284d91ecc8df1ec7485bf",
+          "reviewReason": "Verified the template cases still require code records for the dashboard and statistics pages. The presence check for recordType allows the existing rank-only cases to run under PowerShell strict mode. No retrieval contract changed."
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
@@ -2143,10 +2143,10 @@
           "reviewReason": "Compared the two search implementations and the Russian dashboard template regression check. The query still uses the same context interface and limits, with the template now included in the candidates."
         }
       ],
-      "reason": "Compared the two search implementations and the Russian dashboard template regression check. The query still uses the same context interface and limits, with the template now included in the candidates.",
+      "reason": "Verified the template cases still require code records for the dashboard and statistics pages. The presence check for recordType allows the existing rank-only cases to run under PowerShell strict mode. No retrieval contract changed.",
       "baseRef": "origin/master",
-      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
-      "reviewedAtUtc": "2026-12-31T23:42:56.2204791Z"
+      "gitHead": "791db45d0613d591d743b2ce23fcacaf9c59e303",
+      "reviewedAtUtc": "2027-01-01T01:21:25.1968891Z"
     },
     {
       "pageId": "workflow.review-diff",

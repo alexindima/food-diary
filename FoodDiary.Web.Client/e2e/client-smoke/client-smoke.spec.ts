@@ -2773,6 +2773,14 @@ test.describe('dashboard regression active phases', () => {
     }
 });
 
+async function collapseMealWithKeyboardAsync(favorite: Locator, toggle: Locator): Promise<void> {
+    await favorite.press('Shift+Tab');
+    await expect(toggle).toBeFocused();
+    await toggle.page().keyboard.press('Space');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(toggle).toBeFocused();
+}
+
 for (const width of [MINIMUM_MOBILE_WIDTH, DASHBOARD_MOBILE_WIDTH, DASHBOARD_DESKTOP_WIDTH]) {
     test.describe(`dashboard meal timeline at ${width}px`, () => {
         const mobile = width !== DASHBOARD_DESKTOP_WIDTH;
@@ -2834,7 +2842,9 @@ for (const width of [MINIMUM_MOBILE_WIDTH, DASHBOARD_MOBILE_WIDTH, DASHBOARD_DES
                 await help.click();
                 await expect(toggle).toHaveAttribute('aria-expanded', 'false');
                 await soup.getByRole('button', { name: /^Убрать из избранного/u }).press('Enter');
-                await expect(soup.getByRole('button', { name: /^Добавить в избранное/u })).toBeVisible();
+                const favorite = soup.getByRole('button', { name: /^Добавить в избранное/u });
+                await expect(favorite).toBeVisible();
+                await expect(favorite).toBeEnabled();
                 await expect(toggle).toHaveAttribute('aria-expanded', 'false');
                 if (mobile) {
                     await toggle.tap();
@@ -2846,8 +2856,7 @@ for (const width of [MINIMUM_MOBILE_WIDTH, DASHBOARD_MOBILE_WIDTH, DASHBOARD_DES
                 await expect(page.locator('fd-meal-detail')).toHaveCount(0);
                 await expect(page).toHaveURL('/dashboard');
                 await expectNoHorizontalOverflowAsync(page);
-                await toggle.press('Space');
-                await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+                await collapseMealWithKeyboardAsync(favorite, toggle);
                 await expect(soup.locator('.meal-entry__details')).toBeHidden();
                 expect(runtimeErrors).toEqual([]);
             });

@@ -9,11 +9,13 @@ public sealed class BillingOverviewContractTests {
     public void BillingOverview_PreservesTheCompleteWireContractDuringRoundTrip() {
         const string json = """
             {
+              "accessState": "paid",
               "agreementVersion": "agreement-v2",
               "availableProviders": ["paddle"],
               "canStartPremiumTrial": false,
               "cancelAtPeriodEnd": false,
               "cancellationAvailable": true,
+              "checkoutBlockReason": "active",
               "currentPeriodEndUtc": "2026-12-01T00:00:00Z",
               "currentPeriodStartUtc": "2026-11-01T00:00:00Z",
               "isPremium": true,
@@ -21,7 +23,9 @@ public sealed class BillingOverviewContractTests {
               "nextBillingAttemptUtc": null,
               "paddleClientToken": "synthetic-client-token",
               "paddleMonthlyPriceId": "pri_monthly",
+              "paddleTransactionId": null,
               "paddleYearlyPriceId": "pri_yearly",
+              "pendingCheckoutUntilUtc": null,
               "plan": "monthly",
               "premiumTrialActive": false,
               "premiumTrialEndUtc": "2026-10-08T00:00:00Z",

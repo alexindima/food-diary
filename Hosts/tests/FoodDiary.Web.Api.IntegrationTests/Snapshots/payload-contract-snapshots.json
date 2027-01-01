@@ -315,6 +315,7 @@
     ],
     "mealsKeys": [
       "items",
+      "revision",
       "total"
     ],
     "weightKeys": [
