@@ -1,12 +1,12 @@
 <fd-ui-card>
     @if (editing()) {
-        <form method="post" class="fd-grid fd-gap-md" [formRoot]="form">
+        <form method="post" class="fd-grid fd-gap-card-group" [formRoot]="form">
             <fd-ui-textarea [formField]="form.ru" [label]="'ADMIN_DAILY_ADVICES.RU' | translate" />
             <fd-ui-textarea [formField]="form.en" [label]="'ADMIN_DAILY_ADVICES.EN' | translate" />
             <fd-ui-input [formField]="form.tag" [label]="'ADMIN_DAILY_ADVICES.TAG' | translate" />
             <fd-ui-input type="number" [formField]="form.weight" [label]="'ADMIN_DAILY_ADVICES.WEIGHT' | translate" />
             <p class="fd-ui-meta-text">{{ 'ADMIN_DAILY_ADVICES.EDIT_HELP' | translate }}</p>
-            <div class="fd-row fd-gap-sm">
+            <div class="fd-row fd-gap-card-section">
                 <fd-ui-button
                     type="submit"
                     [loading]="busy()"
@@ -20,7 +20,7 @@
             </div>
         </form>
     } @else {
-        <div class="fd-grid fd-gap-md">
+        <div class="fd-grid fd-gap-card-group">
             <div>
                 <strong>{{ 'ADMIN_DAILY_ADVICES.RU' | translate }}</strong>
                 <p lang="ru">{{ advice().ru ?? ('ADMIN_DAILY_ADVICES.MISSING' | translate) }}</p>
@@ -37,7 +37,7 @@
             </p>
             @if (confirmingDelete()) {
                 <p role="alert">{{ 'ADMIN_DAILY_ADVICES.DELETE_CONFIRM' | translate }}</p>
-                <div class="fd-row fd-gap-sm">
+                <div class="fd-row fd-gap-card-section">
                     <fd-ui-button type="button" [loading]="busy()" (click)="delete()">{{
                         'ADMIN_DAILY_ADVICES.DELETE_BOTH' | translate
                     }}</fd-ui-button>
@@ -46,7 +46,7 @@
                     }}</fd-ui-button>
                 </div>
             } @else {
-                <div class="fd-row fd-gap-sm">
+                <div class="fd-row fd-gap-card-section">
                     <fd-ui-button type="button" variant="secondary" (click)="edit()">{{
                         'ADMIN_DAILY_ADVICES.EDIT' | translate
                     }}</fd-ui-button>

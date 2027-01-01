@@ -10,15 +10,15 @@
     display: grid;
     grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto;
     align-items: start;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
 }
 
 .admin-users__filters {
-    --fd-space-card-content-gap: var(--fd-space-sm);
+    --fd-space-card-content-gap: var(--fd-space-card-section-gap);
 }
 
 .admin-users__chips {
-    padding-top: var(--fd-space-sm);
+    padding-top: var(--fd-space-card-section-gap);
     border-top: var(--fd-border-default);
 }
 
@@ -26,17 +26,17 @@
 .admin-users__filter-button {
     display: inline-flex;
     align-items: center;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
 }
 
 @media #{variables.$media-tablet} {
     .admin-users__filters {
-        --fd-space-card-padding-x: var(--fd-space-sm);
+        --fd-space-card-padding-x: var(--fd-space-card-section-gap);
     }
 
     .admin-users__toolbar {
         grid-template-columns: minmax(0, 1fr) auto;
-        column-gap: var(--fd-space-xs);
+        column-gap: var(--fd-space-card-item-gap);
     }
 
     .admin-users__toolbar > fd-ui-input {
@@ -61,7 +61,7 @@
 }
 
 .admin-users__section {
-    padding-top: var(--fd-space-md);
+    padding-top: var(--fd-space-card-group-gap);
     border-top: var(--fd-border-default);
 }
 
@@ -70,7 +70,7 @@
 }
 
 .admin-users__section-header p {
-    margin: var(--fd-space-xxs) 0 0;
+    margin: var(--fd-space-card-inline-gap) 0 0;
     color: var(--fd-color-text-muted);
 }
 
@@ -88,7 +88,7 @@
 
 :host(fd-admin-users-table) > fd-ui-pagination:not(:empty) {
     display: block;
-    padding: var(--fd-space-md);
+    padding: var(--fd-space-card-group-gap);
 }
 
 :host(fd-admin-users-table) {
@@ -98,13 +98,13 @@
 }
 
 .users-table__summary {
-    padding: var(--fd-space-md);
+    padding: var(--fd-space-card-group-gap);
     border-bottom: var(--fd-border-default);
 }
 
 :host(fd-admin-users-table) .users-table th,
 :host(fd-admin-users-table) .users-table td {
-    padding: var(--fd-space-sm);
+    padding: var(--fd-space-card-section-gap);
     vertical-align: middle;
 }
 
@@ -120,7 +120,7 @@
 
 .users-table th,
 .users-table td {
-    padding: var(--fd-space-sm);
+    padding: var(--fd-space-card-section-gap);
     border-bottom: var(--fd-border-default);
     text-align: left;
     vertical-align: top;

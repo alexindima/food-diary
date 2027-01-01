@@ -1,4 +1,4 @@
-<div class="fd-row fd-wrap fd-gap-md fd-align-end fd-justify-between">
+<div class="fd-row fd-wrap fd-gap-card-group fd-align-end fd-justify-between">
     <div class="admin-dashboard__muted">
         {{ 'ADMIN_OVERVIEW.SELECTED' | translate }}: {{ data().fromUtc | adminUtcDateTime: 'yyyy-MM-dd' }} —
         {{ periodEnd() }}
@@ -18,10 +18,10 @@
         />
     }
 </div>
-<div class="admin-dashboard__metrics fd-grid fd-gap-md">
+<div class="admin-dashboard__metrics fd-grid fd-gap-card-group">
     @for (card of cards(); track card.key) {
         <fd-ui-card>
-            <div class="fd-grid fd-gap-xs">
+            <div class="fd-grid fd-gap-card-item">
                 <span class="admin-dashboard__muted">{{ `ADMIN_OVERVIEW.${card.key}` | translate }}</span>
                 <strong class="fd-ui-metric-md">{{ card.value | number: card.digits : locale() }} {{ card.currency }}</strong>
                 <small class="admin-dashboard__muted">{{ card.hint | translate }}</small>
@@ -35,7 +35,7 @@
         </fd-ui-card>
     }
 </div>
-<div class="admin-dashboard__charts fd-grid fd-gap-md">
+<div class="admin-dashboard__charts fd-grid fd-gap-card-group">
     <fd-ui-card>
         <h2 class="fd-ui-title-sm">{{ 'ADMIN_OVERVIEW.REVENUE_TREND' | translate }} {{ selectedCurrency() }}</h2>
         <fd-ui-line-chart
@@ -67,7 +67,7 @@
         <a routerLink="/users" [queryParams]="periodParams()">{{ 'ADMIN_OVERVIEW.OPEN_USERS' | translate }}</a>
     </fd-ui-card>
 </div>
-<div class="admin-dashboard__charts fd-grid fd-gap-md">
+<div class="admin-dashboard__charts fd-grid fd-gap-card-group">
     <fd-ui-card>
         <h2 class="fd-ui-title-sm">{{ 'ADMIN_OVERVIEW.AI_TOKENS' | translate }}</h2>
         <fd-ui-line-chart
@@ -84,19 +84,19 @@
         <a routerLink="/ai-usage" [queryParams]="periodParams()">{{ 'ADMIN_OVERVIEW.OPEN_AI' | translate }}</a>
     </fd-ui-card>
     <fd-ui-card>
-        <div class="fd-grid fd-gap-md">
+        <div class="fd-grid fd-gap-card-group">
             <h2 class="fd-ui-title-sm">{{ 'ADMIN_OVERVIEW.NOW' | translate }}</h2>
-            <div class="fd-row fd-justify-between fd-gap-sm">
+            <div class="fd-row fd-justify-between fd-gap-card-section">
                 <span>{{ 'ADMIN_OVERVIEW.TOTAL_USERS' | translate }}</span><strong>{{
                     data().totalUsersNow | number: undefined : locale()
                 }}</strong>
             </div>
-            <div class="fd-row fd-justify-between fd-gap-sm">
+            <div class="fd-row fd-justify-between fd-gap-card-section">
                 <span>{{ 'ADMIN_OVERVIEW.PREMIUM' | translate }}</span><strong>{{
                     data().premiumUsersNow | number: undefined : locale()
                 }}</strong>
             </div>
-            <div class="fd-row fd-justify-between fd-gap-sm">
+            <div class="fd-row fd-justify-between fd-gap-card-section">
                 <a routerLink="/moderation">{{ 'ADMIN_OVERVIEW.PENDING' | translate }}</a><strong>{{
                     data().pendingReportsNow | number: undefined : locale()
                 }}</strong>

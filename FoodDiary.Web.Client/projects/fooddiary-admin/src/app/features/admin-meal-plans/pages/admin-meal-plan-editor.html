@@ -1,5 +1,5 @@
 <p role="alert" class="fd-ui-error-text">{{ error() | translate }}</p>
-<form method="post" class="fd-grid fd-gap-md" [formRoot]="form" (submit)="save()">
+<form method="post" class="fd-grid fd-gap-card-group" [formRoot]="form" (submit)="save()">
     <fd-ui-input [formField]="form.name" [label]="'ADMIN_MEAL_PLANS.NAME' | translate" />
     <fd-ui-textarea [formField]="form.description" [label]="'ADMIN_MEAL_PLANS.DESCRIPTION' | translate" />
     <div class="plan-fields">
@@ -9,7 +9,7 @@
     </div>
     <p class="fd-ui-helper-text">{{ 'ADMIN_MEAL_PLANS.DURATION_HELP' | translate }}</p>
     <fd-ui-checkbox [formField]="form.isPublished">{{ 'ADMIN_MEAL_PLANS.PUBLISH' | translate }}</fd-ui-checkbox>
-    <div class="fd-row fd-wrap fd-gap-sm">
+    <div class="fd-row fd-wrap fd-gap-card-section">
         <fd-ui-input
             [value]="recipeSearch()"
             [disabled]="saving()"
@@ -26,11 +26,11 @@
         >
     </div>
     <p class="fd-ui-helper-text">{{ 'ADMIN_MEAL_PLANS.RECIPE_HELP' | translate }}</p>
-    <div class="fd-grid fd-gap-md">
+    <div class="fd-grid fd-gap-card-group">
         @for (day of form.days; track day; let dayIndex = $index) {
-            <section class="plan-day fd-grid fd-gap-md">
+            <section class="plan-day fd-grid fd-gap-card-group">
                 <h2 class="fd-ui-section-title">{{ 'ADMIN_MEAL_PLANS.DAY' | translate: { number: dayIndex + 1 } }}</h2>
-                <div class="fd-grid fd-gap-md">
+                <div class="fd-grid fd-gap-card-group">
                     @for (meal of day.meals; track meal; let mealIndex = $index) {
                         <div class="meal-fields">
                             <fd-ui-select
@@ -66,7 +66,7 @@
             </section>
         }
     </div>
-    <div class="fd-row fd-wrap fd-gap-sm">
+    <div class="fd-row fd-wrap fd-gap-card-section">
         <fd-ui-button
             type="button"
             variant="secondary"

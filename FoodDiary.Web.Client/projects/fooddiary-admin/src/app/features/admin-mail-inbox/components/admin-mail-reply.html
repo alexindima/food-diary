@@ -1,5 +1,5 @@
-<div class="fd-grid fd-gap-sm">
-    <div class="fd-row fd-align-center fd-gap-sm fd-wrap">
+<div class="fd-grid fd-gap-card-section">
+    <div class="fd-row fd-align-center fd-gap-card-section fd-wrap">
         @if (message().replyAddress && !replyOpen()) {
             <fd-ui-button #replyButton type="button" (click)="openReply()">{{ 'ADMIN_MAIL_INBOX.REPLY' | translate }}</fd-ui-button>
         }
@@ -11,8 +11,8 @@
         <p class="fd-ui-body-sm" role="status">{{ 'ADMIN_MAIL_INBOX.REPLY_QUEUED' | translate }}</p>
     }
     @if (replyOpen() && message().replyAddress; as address) {
-        <form method="post" class="mail-reply fd-grid fd-gap-sm" [formRoot]="replyForm">
-            <div class="fd-grid fd-gap-xxs">
+        <form method="post" class="mail-reply fd-grid fd-gap-card-section" [formRoot]="replyForm">
+            <div class="fd-grid fd-gap-card-inline">
                 <div class="mail-reply__address fd-ui-body-sm">
                     {{ 'ADMIN_MAIL_INBOX.REPLY_FROM' | translate }} {{ address.fromAddress }}
                 </div>
@@ -22,7 +22,7 @@
             @if (replyStatus() === 'failed') {
                 <p class="fd-ui-error-text" role="alert">{{ 'ADMIN_MAIL_INBOX.REPLY_FAILED' | translate }}</p>
             }
-            <div class="fd-row fd-gap-sm fd-wrap">
+            <div class="fd-row fd-gap-card-section fd-wrap">
                 <fd-ui-button
                     type="submit"
                     [disabled]="replyEmpty() || replyForm().invalid()"

@@ -1,7 +1,7 @@
 .filter-pair {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-card-group-gap);
 }
 
 .filter-error {

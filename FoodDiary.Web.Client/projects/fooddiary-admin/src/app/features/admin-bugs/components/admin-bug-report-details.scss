@@ -3,7 +3,7 @@
 }
 .report-card__details {
     border-top: var(--fd-border-muted);
-    padding-top: var(--fd-space-sm);
+    padding-top: var(--fd-space-card-section-gap);
     overflow-wrap: anywhere;
 }
 summary {
@@ -12,8 +12,8 @@ summary {
 }
 .report-card__detail-body {
     display: grid;
-    gap: var(--fd-space-sm);
-    margin-top: var(--fd-space-md);
+    gap: var(--fd-space-card-section-gap);
+    margin-top: var(--fd-space-card-group-gap);
 }
 p {
     margin: 0;

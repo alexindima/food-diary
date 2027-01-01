@@ -3,7 +3,7 @@
         <h1 class="fd-page-title">{{ 'ADMIN_NAV.ACCOUNTS' | translate }}</h1>
         <p class="fd-page-subtitle">{{ 'ADMIN_SUBTITLE.ACCOUNTS' | translate }}</p>
     </div>
-    <div class="fd-row fd-wrap fd-gap-sm fd-align-center">
+    <div class="fd-row fd-wrap fd-gap-card-section fd-align-center">
         <fd-ui-button type="button" (click)="openCreate()">{{ 'ADMIN_USER.LIST.CREATE' | translate }}</fd-ui-button>
         <fd-ui-button
             type="button"
@@ -16,7 +16,7 @@
         />
     </div>
 </header>
-<div class="admin-users fd-grid fd-gap-md">
+<div class="admin-users fd-grid fd-gap-card-group">
     <fd-ui-card class="admin-users__filters" density="compact">
         <div class="admin-users__toolbar">
             <fd-ui-input
@@ -42,7 +42,7 @@
                 </span>
             </fd-ui-button>
         </div>
-        <div class="admin-users__chips fd-row fd-wrap fd-gap-xs fd-align-center">
+        <div class="admin-users__chips fd-row fd-wrap fd-gap-card-item fd-align-center">
             @if (defaultStatusLabel(); as label) {
                 <fd-ui-button
                     type="button"

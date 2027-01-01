@@ -1,6 +1,6 @@
 :host {
     display: grid;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
 }
 
 h3,
@@ -20,7 +20,7 @@ summary {
 
 .image-preview {
     display: grid;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
     justify-items: start;
 }
 
@@ -33,5 +33,5 @@ summary {
 .image-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
 }

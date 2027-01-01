@@ -5,7 +5,7 @@
 }
 
 .plan-day {
-    padding: var(--fd-space-md);
+    padding: var(--fd-space-card-group-gap);
     border: var(--fd-border-muted);
     border-radius: var(--fd-radius-md);
     background: var(--fd-bg-surface);
@@ -15,7 +15,7 @@
 .plan-fields,
 .meal-fields {
     display: grid;
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-card-group-gap);
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: end;
 }

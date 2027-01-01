@@ -7,7 +7,7 @@
         display: flex;
         align-items: flex-end;
         justify-content: space-between;
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
     }
 
     &__toolbar-actions {
@@ -21,7 +21,7 @@
     &__kpis {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: var(--fd-space-md);
+        gap: var(--fd-space-card-group-gap);
     }
 
     &__value {
@@ -29,7 +29,7 @@
     }
 
     &__notice {
-        padding: var(--fd-space-sm) var(--fd-space-md);
+        padding: var(--fd-space-card-section-gap) var(--fd-space-card-group-gap);
         border: var(--fd-border-width) solid var(--fd-color-warning-300);
         border-radius: var(--fd-radius-md);
         background: var(--fd-color-warning-50);
@@ -57,7 +57,7 @@
 
         th,
         td {
-            padding: var(--fd-space-sm);
+            padding: var(--fd-space-card-section-gap);
             border-bottom: var(--fd-border-width) solid var(--fd-color-border-subtle);
             text-align: right;
             vertical-align: top;
@@ -98,7 +98,7 @@
 
     &__event-badge {
         display: inline-flex;
-        padding: var(--fd-space-xxs) var(--fd-space-xs);
+        padding: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
         border-radius: var(--fd-radius-pill);
         background: var(--fd-color-primary-50);
         color: var(--fd-color-primary-700);
@@ -112,13 +112,13 @@
         background: var(--fd-color-surface);
 
         summary {
-            padding: var(--fd-space-md);
+            padding: var(--fd-space-card-group-gap);
             cursor: pointer;
 
             span {
                 display: inline-grid;
-                gap: var(--fd-space-xxs);
-                margin-inline-start: var(--fd-space-xs);
+                gap: var(--fd-space-card-inline-gap);
+                margin-inline-start: var(--fd-space-card-item-gap);
             }
 
             small {
@@ -129,18 +129,18 @@
     }
 
     &__builder-content {
-        padding: 0 var(--fd-space-md) var(--fd-space-md);
+        padding: 0 var(--fd-space-card-group-gap) var(--fd-space-card-group-gap);
     }
 
     &__builder {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
     }
 
     &__field {
         display: grid;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
 
         &--compact {
             min-width: 160px;
@@ -151,7 +151,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
         min-height: 160px;
     }
 

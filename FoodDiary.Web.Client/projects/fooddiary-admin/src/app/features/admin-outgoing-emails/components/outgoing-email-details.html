@@ -1,4 +1,4 @@
-<section class="mail-details fd-grid fd-gap-sm" aria-live="polite">
+<section class="mail-details fd-grid fd-gap-card-section" aria-live="polite">
     <h2>{{ 'ADMIN_OUTGOING.DETAILS' | translate }}</h2>
     <a routerLink="/mail-inbox" [hidden]="!sourceMessageId()" [queryParams]="{ id: sourceMessageId() }">{{
         'ADMIN_BUGS.SOURCE' | translate

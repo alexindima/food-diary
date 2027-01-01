@@ -22,7 +22,7 @@
     @if (failureMessage(); as failure) {
         <p class="fd-ui-error-text" role="alert">{{ failure | translate }}</p>
     }
-    <div fdUiDialogFooter class="fd-row fd-wrap fd-justify-end fd-gap-sm">
+    <div fdUiDialogFooter class="fd-row fd-wrap fd-justify-end fd-gap-card-section">
         <fd-ui-button
             variant="secondary"
             [disabled]="submitting()"

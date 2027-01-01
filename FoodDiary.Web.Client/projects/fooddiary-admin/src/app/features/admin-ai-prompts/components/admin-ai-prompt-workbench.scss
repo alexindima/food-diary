@@ -5,19 +5,19 @@
 .sample-amount {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
 }
 .workbench-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
 }
 pre {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     max-height: 28rem;
     overflow: auto;
-    padding: var(--fd-space-md);
+    padding: var(--fd-space-card-group-gap);
     background: var(--fd-bg-surface);
     border-radius: var(--fd-radius-md);
 }

@@ -1,6 +1,6 @@
 :host {
     display: grid;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
 }
 
 h2,
@@ -11,7 +11,7 @@ p {
 .detail-metadata {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-card-group-gap);
     margin: 0;
 }
 
@@ -27,5 +27,5 @@ dd {
 .decision-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
 }

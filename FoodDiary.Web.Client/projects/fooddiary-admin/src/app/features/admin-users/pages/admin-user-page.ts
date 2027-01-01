@@ -40,7 +40,7 @@ const ACTIVITY_PREVIEW_LIMIT = 3;
     templateUrl: './admin-user-page.html',
     styleUrl: './admin-user-page.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { class: 'fd-grid fd-gap-md' },
+    host: { class: 'fd-grid fd-gap-card-group' },
 })
 export class AdminUserPageComponent {
     private readonly route = inject(ActivatedRoute);

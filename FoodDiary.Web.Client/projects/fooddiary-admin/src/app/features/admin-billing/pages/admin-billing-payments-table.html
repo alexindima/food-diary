@@ -59,7 +59,7 @@
                         <span>{{ 'ADMIN_BILLING.TABLE.PAYMENT_ID' | translate: { id: payment.externalPaymentIdText } }}</span>
                         <span>{{ 'ADMIN_BILLING.TABLE.CUSTOMER_ID' | translate: { id: payment.externalCustomerIdText } }}</span>
                         <span>{{ 'ADMIN_BILLING.TABLE.WEBHOOK_ID' | translate: { id: payment.webhookEventIdText } }}</span>
-                        <div class="fd-grid fd-gap-xxs">
+                        <div class="fd-grid fd-gap-card-inline">
                             <a routerLink="/billing" [queryParams]="{ tab: 'payments', search: payment.id }">{{
                                 'ADMIN_BILLING.RECORD_LINK' | translate
                             }}</a>

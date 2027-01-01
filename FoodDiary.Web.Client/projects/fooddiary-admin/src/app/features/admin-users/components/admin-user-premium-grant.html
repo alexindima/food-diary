@@ -1,5 +1,5 @@
 <fd-ui-card>
-    <section class="fd-grid fd-gap-sm" aria-labelledby="manual-premium-title">
+    <section class="fd-grid fd-gap-card-section" aria-labelledby="manual-premium-title">
         <h2 id="manual-premium-title">{{ 'ADMIN_USER_PREMIUM.TITLE' | translate }}</h2>
         <p>{{ 'ADMIN_USER_PREMIUM.DESCRIPTION' | translate }}</p>
         @if (loadFailed()) {
@@ -18,7 +18,7 @@
             }
 
             @if (editing()) {
-                <form class="fd-grid fd-gap-sm" method="post" [formRoot]="form">
+                <form class="fd-grid fd-gap-card-section" method="post" [formRoot]="form">
                     <fd-ui-input
                         type="datetime-local"
                         floatLabel="always"
@@ -26,7 +26,7 @@
                         [formField]="form.endsAt"
                     />
                     <fd-ui-textarea [label]="'ADMIN_USER_PREMIUM.REASON' | translate" [rows]="2" [formField]="form.reason" />
-                    <div class="fd-row fd-wrap fd-gap-sm">
+                    <div class="fd-row fd-wrap fd-gap-card-section">
                         <fd-ui-button
                             type="submit"
                             [loading]="saving()"
@@ -45,7 +45,7 @@
                 </form>
             } @else if (confirmingRevoke()) {
                 <p>{{ 'ADMIN_USER_PREMIUM.REVOKE_CONFIRM' | translate }}</p>
-                <div class="fd-row fd-wrap fd-gap-sm">
+                <div class="fd-row fd-wrap fd-gap-card-section">
                     <fd-ui-button variant="danger" [loading]="saving()" (click)="revokeAsync()">{{
                         'ADMIN_USER_PREMIUM.REVOKE' | translate
                     }}</fd-ui-button>
@@ -58,7 +58,7 @@
                     >
                 </div>
             } @else {
-                <div class="fd-row fd-wrap fd-gap-sm">
+                <div class="fd-row fd-wrap fd-gap-card-section">
                     <fd-ui-button variant="secondary" (click)="edit()">
                         {{ (grant() ? 'ADMIN_USER_PREMIUM.EDIT' : 'ADMIN_USER_PREMIUM.GRANT') | translate }}
                     </fd-ui-button>

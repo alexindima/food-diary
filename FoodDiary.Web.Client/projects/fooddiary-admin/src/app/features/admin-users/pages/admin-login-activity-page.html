@@ -22,7 +22,7 @@
 @if (loadFailed()) {
     <fd-admin-load-error (retry)="loadLoginEvents()" />
 } @else {
-    <div class="admin-users fd-grid fd-gap-md">
+    <div class="admin-users fd-grid fd-gap-card-group">
         <fd-admin-login-activity-section
             [isLoading]="isLoginEventsLoading()"
             [totalItems]="loginEventsTotalItems()"

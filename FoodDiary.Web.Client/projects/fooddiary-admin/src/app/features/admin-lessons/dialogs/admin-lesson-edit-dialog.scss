@@ -21,7 +21,7 @@
 }
 
 .content-counter {
-    margin-top: var(--fd-space-xxs);
+    margin-top: var(--fd-space-card-inline-gap);
     font-size: var(--fd-text-helper-size);
     line-height: var(--fd-text-helper-line-height);
     font-weight: var(--fd-text-helper-weight);
@@ -40,7 +40,7 @@
 
 .preview {
     min-height: 12rem;
-    padding: var(--fd-space-md);
+    padding: var(--fd-space-card-group-gap);
     border: var(--fd-border-subtle);
     border-radius: var(--fd-radius-card);
     background: var(--fd-color-surface-raised);

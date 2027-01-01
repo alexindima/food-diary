@@ -1,8 +1,8 @@
 .feedback-fields {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
-    gap: var(--fd-space-xs) var(--fd-space-md);
-    margin-block: 0 var(--fd-space-md);
+    gap: var(--fd-space-card-item-gap) var(--fd-space-card-group-gap);
+    margin-block: 0 var(--fd-space-card-group-gap);
 
     dd {
         margin: 0;
@@ -11,7 +11,7 @@
 }
 
 .feedback-body {
-    margin-block: var(--fd-space-md);
+    margin-block: var(--fd-space-card-group-gap);
     overflow-wrap: anywhere;
 }
 

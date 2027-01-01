@@ -1,6 +1,6 @@
 <fd-ui-card>
-    <section class="fd-stack fd-gap-sm" aria-labelledby="tester-title">
-        <div class="fd-row fd-wrap fd-justify-between fd-gap-sm">
+    <section class="fd-stack fd-gap-card-section" aria-labelledby="tester-title">
+        <div class="fd-row fd-wrap fd-justify-between fd-gap-card-section">
             <h2 class="fd-ui-section-title" id="tester-title">{{ 'ADMIN_TESTER.TITLE' | translate }}</h2>
             @if (membership.error()) {
                 <fd-admin-load-error (retry)="membership.reload()" />

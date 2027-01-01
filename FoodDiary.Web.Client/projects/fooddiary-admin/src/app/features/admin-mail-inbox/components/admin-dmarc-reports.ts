@@ -22,7 +22,7 @@ import type { AdminMailInboxMessageSummary } from '../models/admin-mail-inbox.da
     templateUrl: './admin-dmarc-reports.html',
     styleUrl: './admin-dmarc-reports.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { class: 'fd-grid fd-gap-sm' },
+    host: { class: 'fd-grid fd-gap-card-section' },
 })
 export class AdminDmarcReportsComponent {
     private readonly dialog = inject(FdUiDialogService);

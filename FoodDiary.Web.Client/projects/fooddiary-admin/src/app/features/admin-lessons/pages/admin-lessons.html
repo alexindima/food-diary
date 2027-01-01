@@ -3,7 +3,7 @@
         <h1 class="fd-page-title">{{ 'ADMIN_NAV.LESSONS' | translate }}</h1>
         <p class="fd-page-subtitle">{{ 'ADMIN_SUBTITLE.LESSONS' | translate }}</p>
     </div>
-    <div class="fd-row fd-wrap fd-gap-sm">
+    <div class="fd-row fd-wrap fd-gap-card-section">
         <input
             #lessonImportInput
             class="import-input"
@@ -47,7 +47,7 @@
     [categories]="categories()"
     [showState]="true"
 />
-<div class="admin-lessons fd-grid fd-gap-md">
+<div class="admin-lessons fd-grid fd-gap-card-group">
     @if (deleteError(); as error) {
         <fd-ui-form-error [error]="error" />
     }
@@ -109,7 +109,7 @@
                             </ng-template>
                             <ng-template #actionsCell>
                                 <td>
-                                    <div class="actions fd-row fd-gap-xs">
+                                    <div class="actions fd-row fd-gap-card-item">
                                         <fd-ui-button type="button" variant="secondary" (click)="openEdit(lesson)">{{
                                             'ADMIN_LESSONS.EDIT' | translate
                                         }}</fd-ui-button>

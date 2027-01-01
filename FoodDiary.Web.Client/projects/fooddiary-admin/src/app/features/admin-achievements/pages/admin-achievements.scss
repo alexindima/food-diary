@@ -2,11 +2,11 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
     align-items: start;
-    gap: var(--fd-space-lg);
+    gap: var(--fd-space-card-wide-gap);
 }
 .definition-list,
 .editor {
-    padding: var(--fd-space-lg);
+    padding: var(--fd-space-card-wide-gap);
     border: var(--fd-border-default);
     border-radius: var(--fd-radius-lg);
     background: var(--fd-color-surface);
@@ -22,9 +22,9 @@ p {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-card-group-gap);
     width: 100%;
-    padding: var(--fd-space-md);
+    padding: var(--fd-space-card-group-gap);
     border: var(--fd-border-default);
     border-radius: var(--fd-radius-md);
     background: transparent;
@@ -45,7 +45,7 @@ p {
 }
 .definition-card small {
     display: block;
-    margin-top: var(--fd-space-xs);
+    margin-top: var(--fd-space-card-item-gap);
     color: var(--fd-color-text-muted);
 }
 .definition-icon {
@@ -61,7 +61,7 @@ p {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: center;
-    gap: var(--fd-space-sm) var(--fd-space-md);
+    gap: var(--fd-space-card-section-gap) var(--fd-space-card-group-gap);
 }
 .form-grid > fd-ui-input,
 .form-grid > fd-ui-select,
@@ -73,7 +73,7 @@ input,
 select,
 textarea {
     width: 100%;
-    padding: var(--fd-space-sm);
+    padding: var(--fd-space-card-section-gap);
     border: var(--fd-border-default);
     border-radius: var(--fd-radius-sm);
     background: var(--fd-color-surface-raised);

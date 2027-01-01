@@ -3,7 +3,7 @@
 }
 .report-card {
     display: grid;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
     overflow-wrap: anywhere;
     h2 {
         margin: 0;
@@ -17,7 +17,7 @@
         flex-wrap: wrap;
         align-items: start;
         justify-content: space-between;
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
     }
     &__date,
     &__id {
@@ -32,11 +32,11 @@
     &__actions {
         display: flex;
         flex-wrap: wrap;
-        gap: var(--fd-space-md);
+        gap: var(--fd-space-card-group-gap);
     }
     &__details {
         border-top: var(--fd-border-muted);
-        padding-top: var(--fd-space-sm);
+        padding-top: var(--fd-space-card-section-gap);
     }
     summary {
         cursor: pointer;
@@ -44,8 +44,8 @@
     }
     &__detail-body {
         display: grid;
-        gap: var(--fd-space-sm);
-        margin-top: var(--fd-space-md);
+        gap: var(--fd-space-card-section-gap);
+        margin-top: var(--fd-space-card-group-gap);
     }
     &__full-summary {
         white-space: pre-wrap;

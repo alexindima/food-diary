@@ -23,25 +23,25 @@
 .admin-billing__revenue-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
 }
 
 .admin-billing__revenue-card {
-    padding: var(--fd-space-md);
+    padding: var(--fd-space-card-group-gap);
     border: var(--fd-border-default);
     border-radius: var(--fd-radius-lg);
     background: var(--fd-color-white);
 
     dl {
         display: grid;
-        gap: var(--fd-space-xs);
-        margin: var(--fd-space-sm) 0 0;
+        gap: var(--fd-space-card-item-gap);
+        margin: var(--fd-space-card-section-gap) 0 0;
     }
 
     dl div {
         display: flex;
         justify-content: space-between;
-        gap: var(--fd-space-md);
+        gap: var(--fd-space-card-group-gap);
     }
 
     dt {
@@ -55,7 +55,7 @@
 }
 
 .admin-billing__revenue-net {
-    padding-top: var(--fd-space-xs);
+    padding-top: var(--fd-space-card-item-gap);
     border-top: var(--fd-border-default);
     font-weight: var(--fd-text-section-title-weight);
 }
@@ -76,7 +76,7 @@
 
 .admin-billing__table th,
 .admin-billing__table td {
-    padding: var(--fd-space-sm);
+    padding: var(--fd-space-card-section-gap);
     border-bottom: var(--fd-border-default);
     text-align: left;
     vertical-align: top;
@@ -103,7 +103,7 @@
     display: inline-block;
     width: fit-content;
     border-radius: var(--fd-radius-pill);
-    padding: calc(var(--fd-space-xxs) / 2) var(--fd-space-xs);
+    padding: calc(var(--fd-space-card-inline-gap) / 2) var(--fd-space-card-item-gap);
     background: var(--fd-bg-status-info);
     color: var(--fd-color-primary-700);
     font-weight: var(--fd-text-section-title-weight);
@@ -131,7 +131,7 @@
 }
 
 .admin-billing__metadata-header {
-    padding: var(--fd-space-md);
+    padding: var(--fd-space-card-group-gap);
     border-bottom: var(--fd-border-default);
 
     button {
@@ -145,7 +145,7 @@
 
 .admin-billing__metadata pre {
     margin: 0;
-    padding: var(--fd-space-md);
+    padding: var(--fd-space-card-group-gap);
     overflow: auto;
     font-size: var(--fd-text-label-floating-size);
     white-space: pre-wrap;

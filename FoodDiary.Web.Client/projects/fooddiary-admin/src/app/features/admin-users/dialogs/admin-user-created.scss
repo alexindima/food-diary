@@ -1,7 +1,7 @@
 .admin-user-create-dialog__credentials {
     display: grid;
-    gap: var(--fd-space-xxs);
-    padding: var(--fd-space-sm);
+    gap: var(--fd-space-card-inline-gap);
+    padding: var(--fd-space-card-section-gap);
     background: var(--fd-color-surface-muted);
     border-radius: var(--fd-radius-sm);
 

@@ -3,7 +3,7 @@
 .mail-details {
     grid-template-columns: minmax(0, 1fr);
     min-width: 0;
-    padding: var(--fd-space-xs);
+    padding: var(--fd-space-card-item-gap);
 }
 
 .body-switcher {
@@ -32,7 +32,7 @@
 }
 
 .mail-technical {
-    padding: var(--fd-space-sm) var(--fd-space-md);
+    padding: var(--fd-space-card-section-gap) var(--fd-space-card-group-gap);
     border: var(--fd-border-default);
     border-radius: var(--fd-radius-md);
     background: var(--fd-bg-surface-muted);
@@ -49,7 +49,7 @@
     }
 
     &[open] summary {
-        margin-bottom: var(--fd-space-md);
+        margin-bottom: var(--fd-space-card-group-gap);
     }
 }
 
@@ -61,7 +61,7 @@
     display: inline-flex;
     align-items: center;
     min-height: 1.5rem;
-    padding: calc(var(--fd-space-xxs) / 2) var(--fd-space-xs);
+    padding: calc(var(--fd-space-card-inline-gap) / 2) var(--fd-space-card-item-gap);
     border-radius: var(--fd-radius-pill);
     background: var(--fd-bg-status-success);
     color: var(--fd-color-emerald-700);
@@ -72,7 +72,7 @@
 }
 
 .mail-fields {
-    margin: 0 0 var(--fd-space-md);
+    margin: 0 0 var(--fd-space-card-group-gap);
 }
 
 .mail-fields dt {
@@ -89,21 +89,21 @@
     color: var(--fd-color-text-strong);
     font-weight: var(--fd-font-weight-bold);
     margin: 0;
-    padding: var(--fd-space-sm);
+    padding: var(--fd-space-card-section-gap);
     border: var(--fd-border-width) solid var(--fd-color-amber-500);
     border-radius: var(--fd-radius-md);
     background: var(--fd-bg-status-warning);
 }
 
 .dmarc-report {
-    padding: var(--fd-space-md);
+    padding: var(--fd-space-card-group-gap);
     border: var(--fd-border-width) solid var(--fd-color-border-status-success);
     border-radius: var(--fd-radius-md);
     background: var(--fd-bg-status-success);
 }
 
 .dmarc-report__header h3 {
-    margin: 0 0 var(--fd-space-xxs);
+    margin: 0 0 var(--fd-space-card-inline-gap);
 }
 
 .dmarc-report__header p {
@@ -128,7 +128,7 @@
 
 .dmarc-report__table th,
 .dmarc-report__table td {
-    padding: var(--fd-space-xs);
+    padding: var(--fd-space-card-item-gap);
     border-bottom: var(--fd-border-width) solid var(--fd-color-border-status-success);
     text-align: left;
     white-space: nowrap;
@@ -144,7 +144,7 @@
     min-width: 0;
     min-height: var(--fd-section-state-min-height);
     margin: 0;
-    padding: var(--fd-space-lg);
+    padding: var(--fd-space-card-wide-gap);
     overflow: auto;
     border: var(--fd-border-default);
     border-radius: var(--fd-radius-md);
@@ -178,7 +178,7 @@
     }
 
     .mail-body {
-        padding: var(--fd-space-md);
+        padding: var(--fd-space-card-group-gap);
     }
 
     .mail-technical summary {

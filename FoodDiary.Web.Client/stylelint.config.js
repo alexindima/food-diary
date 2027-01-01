@@ -33,6 +33,7 @@ const viewportValueRules = {
 };
 
 const componentValueRules = { ...restrictedValueRules, ...viewportValueRules };
+const fixedPositionValueRules = { ...restrictedValueRules, height: viewportValueRules.height, width: viewportValueRules.width };
 const stylesheetValueRules = { ...baseValueRules, ...viewportValueRules };
 
 const withoutPrimitiveSpacing = (valueRules, properties = '/^.*$/') => ({
@@ -711,15 +712,8 @@ export default {
                 'src/app/components/shared/image-upload-field/image-upload-field.scss',
                 'src/app/features/dashboard/pages/_dashboard-shell.scss',
                 'src/app/features/meals/components/quick-meal-drawer/quick-meal-drawer.scss',
-                'projects/fooddiary-admin/src/app/features/admin-billing/pages/admin-billing.scss',
             ],
-            rules: {
-                'declaration-property-value-disallowed-list': {
-                    ...restrictedValueRules,
-                    height: [/100vh/],
-                    width: [/100vw/],
-                },
-            },
+            rules: { 'declaration-property-value-disallowed-list': fixedPositionValueRules },
         },
         {
             files: [
@@ -747,8 +741,21 @@ export default {
         },
         // Apply after the general stylesheet and public-page overrides to preserve their geometry rules.
         {
+            files: ['projects/fooddiary-admin/src/**/*.{css,scss}'],
+            rules: withoutPrimitiveSpacing(componentValueRules, spacingProperties),
+        },
+        {
+            files: ['projects/fooddiary-admin/src/app/features/admin-billing/pages/admin-billing.scss'],
+            rules: withoutPrimitiveSpacing(fixedPositionValueRules, spacingProperties),
+        },
+        {
             // Shared controls may use the base scale for geometry. colors.scss defines the token aliases.
-            files: ['src/styles.scss', 'projects/fd-tour/src/lib/fd-tour-host.scss', 'projects/fd-ui-kit/src/lib/**/!(colors).scss'],
+            files: [
+                'src/styles.scss',
+                'projects/fooddiary-admin/src/styles.scss',
+                'projects/fd-tour/src/lib/fd-tour-host.scss',
+                'projects/fd-ui-kit/src/lib/**/!(colors).scss',
+            ],
             rules: withoutPrimitiveSpacing(restrictedValueRules, spacingProperties),
         },
         {

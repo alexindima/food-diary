@@ -1,8 +1,8 @@
 .prompt-layout {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-    gap: var(--fd-space-md);
-    margin-top: var(--fd-space-md);
+    gap: var(--fd-space-card-group-gap);
+    margin-top: var(--fd-space-card-group-gap);
     align-items: start;
 }
 
@@ -12,26 +12,26 @@
 .prompt-scenarios {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--fd-space-sm);
-    margin-bottom: var(--fd-space-lg);
+    gap: var(--fd-space-card-section-gap);
+    margin-bottom: var(--fd-space-card-wide-gap);
 }
 .prompt-heading {
     display: flex;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-card-group-gap);
     align-items: center;
 }
 .prompt-heading > fd-ui-select {
     min-width: min(100%, 13rem);
 }
 .prompt-current {
-    margin-top: var(--fd-space-sm);
+    margin-top: var(--fd-space-card-section-gap);
 }
 pre {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    padding: var(--fd-space-md);
+    padding: var(--fd-space-card-group-gap);
     background: var(--fd-bg-surface);
     border-radius: var(--fd-radius-md);
 }

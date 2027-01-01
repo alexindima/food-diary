@@ -1,11 +1,11 @@
 <fd-ui-card>
-    <section class="fd-stack fd-gap-sm" [attr.aria-label]="name()">
-        <header class="fd-row fd-wrap fd-gap-sm fd-justify-between">
+    <section class="fd-stack fd-gap-card-section" [attr.aria-label]="name()">
+        <header class="fd-row fd-wrap fd-gap-card-section fd-justify-between">
             <h2 class="fd-ui-section-title">{{ name() }}</h2>
             <code class="fd-ui-text-muted">{{ feature().key }}</code>
         </header>
         <span>{{ description() }}</span>
-        <div class="fd-row fd-wrap fd-gap-sm">
+        <div class="fd-row fd-wrap fd-gap-card-section">
             <fd-ui-status-badge [tone]="feature().mode === 'Off' ? 'muted' : 'success'">
                 <span class="fd-ui-text-muted">{{ `ADMIN_FEATURES.ACCESS.${feature().mode}` | translate }}</span>
             </fd-ui-status-badge>
@@ -16,7 +16,7 @@
                 <small class="fd-ui-text-muted">{{ 'ADMIN_FEATURES.REMOVAL_HINT' | translate }}</small>
             }
         </div>
-        <form class="fd-row fd-wrap fd-gap-sm" method="post" [formRoot]="form">
+        <form class="fd-row fd-wrap fd-gap-card-section" method="post" [formRoot]="form">
             <fd-ui-select
                 [label]="'ADMIN_FEATURES.MODE' | translate"
                 [formField]="form.mode"

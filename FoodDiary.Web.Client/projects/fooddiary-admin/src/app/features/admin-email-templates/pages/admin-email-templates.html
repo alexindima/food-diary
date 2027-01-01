@@ -3,12 +3,12 @@
         <h1 class="fd-page-title">{{ 'ADMIN_NAV.TEMPLATES' | translate }}</h1>
         <p class="fd-page-subtitle">{{ 'ADMIN_SUBTITLE.TEMPLATES' | translate }}</p>
     </div>
-    <div class="fd-row fd-wrap fd-gap-sm">
+    <div class="fd-row fd-wrap fd-gap-card-section">
         <fd-ui-button type="button" (click)="openCreate()">{{ 'ADMIN_EMAIL_TEMPLATE.CREATE' | translate }}</fd-ui-button>
     </div>
 </header>
 <fd-admin-catalog-filter [appliedFilters]="appliedFilters()" [categories]="categories()" [showState]="true" />
-<div class="admin-email-templates fd-grid fd-gap-md">
+<div class="admin-email-templates fd-grid fd-gap-card-group">
     @if (isLoading()) {
         <p>{{ 'ADMIN_EMAIL_TEMPLATE.LOADING' | translate }}</p>
     } @else if (loadFailed()) {

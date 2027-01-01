@@ -3,14 +3,14 @@
     [title]="(isNew ? 'ADMIN_LESSONS.CREATE_DIALOG_TITLE' : 'ADMIN_LESSONS.EDIT_DIALOG_TITLE') | translate"
     [disableClose]="isSaving()"
 >
-    <div class="lesson-edit-dialog fd-grid fd-gap-md">
+    <div class="lesson-edit-dialog fd-grid fd-gap-card-group">
         <fd-ui-checkbox [formField]="form.isPublished">{{ 'ADMIN_LESSONS.PUBLISHED' | translate }}</fd-ui-checkbox>
         <p>{{ 'ADMIN_LESSONS.PUBLICATION_HELP' | translate }}</p>
         <div class="form-row">
             <fd-ui-input [label]="'ADMIN_LESSONS.TITLE' | translate" [formField]="form.title" />
         </div>
 
-        <div class="form-row form-row--inline fd-row fd-gap-md">
+        <div class="form-row form-row--inline fd-row fd-gap-card-group">
             <fd-ui-select
                 [label]="'ADMIN_LESSONS.LOCALE' | translate"
                 [formField]="form.locale"
@@ -37,7 +37,7 @@
                 "
             />
         }
-        <div class="form-row form-row--inline fd-row fd-gap-md">
+        <div class="form-row form-row--inline fd-row fd-gap-card-group">
             <fd-ui-input [label]="'ADMIN_LESSONS.CATEGORY_LABEL' | translate" [formField]="form.categoryLabel" />
             <fd-ui-select [label]="'ADMIN_LESSONS.CATEGORY_ICON' | translate" [formField]="form.categoryIcon" [options]="iconOptions()" />
             <fd-ui-select
@@ -48,7 +48,7 @@
         </div>
         <p class="fd-ui-body-xs">{{ 'ADMIN_LESSONS.CATEGORY_HELP' | translate }}</p>
 
-        <div class="form-row form-row--inline fd-row fd-gap-md">
+        <div class="form-row form-row--inline fd-row fd-gap-card-group">
             <fd-ui-input
                 type="number"
                 [label]="'ADMIN_LESSONS.READ_MINUTES' | translate"
@@ -92,7 +92,7 @@
             </div>
         </div>
 
-        <div class="preview-toggle fd-row fd-gap-sm">
+        <div class="preview-toggle fd-row fd-gap-card-section">
             <fd-ui-button type="button" variant="secondary" (click)="togglePreview()">
                 {{ (showPreview() ? 'ADMIN_LESSONS.HIDE_PREVIEW' : 'ADMIN_LESSONS.SHOW_PREVIEW') | translate }}
             </fd-ui-button>
@@ -102,9 +102,9 @@
             <div class="preview" [innerHTML]="previewHtml()"></div>
         }
     </div>
-    <div fdUiDialogFooter class="dialog-footer fd-stack fd-gap-sm">
+    <div fdUiDialogFooter class="dialog-footer fd-stack fd-gap-card-section">
         <fd-ui-form-error [error]="saveError()" />
-        <div class="dialog-actions fd-row fd-justify-end fd-gap-sm">
+        <div class="dialog-actions fd-row fd-justify-end fd-gap-card-section">
             <fd-ui-button
                 type="button"
                 variant="secondary"

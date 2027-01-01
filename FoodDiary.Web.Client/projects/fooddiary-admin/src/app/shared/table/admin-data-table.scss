@@ -1,10 +1,10 @@
 caption {
-    padding-block: var(--fd-space-xs);
+    padding-block: var(--fd-space-card-item-gap);
     text-align: end;
 }
 
 th {
-    padding: var(--fd-space-sm);
+    padding: var(--fd-space-card-section-gap);
     border-bottom: var(--fd-border-muted);
     background: var(--admin-table-header-background, transparent);
     text-align: start;

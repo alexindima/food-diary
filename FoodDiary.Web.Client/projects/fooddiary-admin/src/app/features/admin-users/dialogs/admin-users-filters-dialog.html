@@ -1,6 +1,6 @@
 <fd-ui-dialog [title]="'ADMIN_USER.FILTERS.TITLE' | translate">
     @let values = draft();
-    <div class="fd-grid fd-gap-md">
+    <div class="fd-grid fd-gap-card-group">
         <div class="filter-pair">
             <fd-ui-select
                 [label]="'ADMIN_USER.LIST.STATUS' | translate"
@@ -54,11 +54,11 @@
             (checkedChange)="update({ expiredTrialWithoutSubscriptionOnly: $event })"
         />
     </div>
-    <div fdUiDialogFooter class="fd-row fd-wrap fd-gap-sm fd-justify-between">
+    <div fdUiDialogFooter class="fd-row fd-wrap fd-gap-card-section fd-justify-between">
         <fd-ui-button type="button" variant="secondary" fill="text" (click)="reset()">
             {{ 'ADMIN_USER.FILTERS.RESET' | translate }}
         </fd-ui-button>
-        <div class="fd-row fd-wrap fd-gap-sm">
+        <div class="fd-row fd-wrap fd-gap-card-section">
             <fd-ui-button type="button" variant="secondary" (click)="cancel()">{{ 'COMMON.CANCEL' | translate }}</fd-ui-button>
             <fd-ui-button
                 type="button"

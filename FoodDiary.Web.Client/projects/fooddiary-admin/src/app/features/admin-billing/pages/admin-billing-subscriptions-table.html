@@ -56,7 +56,7 @@
                         <span>{{
                             'ADMIN_BILLING.TABLE.SUBSCRIPTION_ID' | translate: { id: subscription.externalSubscriptionIdText }
                         }}</span>
-                        <div class="fd-grid fd-gap-xxs">
+                        <div class="fd-grid fd-gap-card-inline">
                             <a routerLink="/billing" [queryParams]="{ tab: 'subscriptions', search: subscription.id }">{{
                                 'ADMIN_BILLING.RECORD_LINK' | translate
                             }}</a>

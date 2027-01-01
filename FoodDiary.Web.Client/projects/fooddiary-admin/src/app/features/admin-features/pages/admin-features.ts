@@ -12,7 +12,7 @@ import { AdminFeaturesFacade } from '../lib/admin-features.facade';
     templateUrl: './admin-features.html',
     providers: [AdminFeaturesFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { class: 'fd-grid fd-gap-md' },
+    host: { class: 'fd-grid fd-gap-card-group' },
 })
 export class AdminFeaturesComponent {
     protected readonly features = inject(AdminFeaturesFacade);

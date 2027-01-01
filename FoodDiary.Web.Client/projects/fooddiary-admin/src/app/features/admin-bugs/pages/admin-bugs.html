@@ -27,7 +27,7 @@
         @if (!data.isConfigured) {
             <p role="status">{{ 'ADMIN_BUGS.NOT_CONFIGURED' | translate }}</p>
         } @else {
-            <div class="fd-grid fd-gap-md">
+            <div class="fd-grid fd-gap-card-group">
                 <fd-admin-bug-report-list [data]="data" [source]="activeSource()" />
                 <fd-ui-pagination
                     [length]="detailId() === null ? data.totalItems : 0"

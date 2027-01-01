@@ -1,16 +1,16 @@
 <!-- eslint-disable @angular-eslint/template/prefer-static-string-properties -- Bind control IDs to avoid duplicate host IDs and preserve label associations. -->
 <fd-ui-dialog size="sm" [title]="'ADMIN_USER.LIST.CREATE' | translate" [dismissible]="false" [disableClose]="isSubmitting()">
     @if (created(); as result) {
-        <fd-admin-user-created class="admin-user-create-dialog fd-grid fd-gap-md" [creation]="result" />
+        <fd-admin-user-created class="admin-user-create-dialog fd-grid fd-gap-card-group" [creation]="result" />
     } @else {
-        <form method="post" class="admin-user-create-dialog fd-grid fd-gap-md" [formRoot]="form" (submit)="submit()">
+        <form method="post" class="admin-user-create-dialog fd-grid fd-gap-card-group" [formRoot]="form" (submit)="submit()">
             <fd-ui-input type="email" floatLabel="always" [label]="'AUTH.LOGIN.EMAIL' | translate" [formField]="form.email" />
-            <div class="fd-row fd-gap-sm">
+            <div class="fd-row fd-gap-card-section">
                 <fd-ui-input floatLabel="always" [label]="'ADMIN_USER.FORM.FIRST_NAME' | translate" [formField]="form.firstName" />
                 <fd-ui-input floatLabel="always" [label]="'ADMIN_USER.FORM.LAST_NAME' | translate" [formField]="form.lastName" />
             </div>
 
-            <div class="fd-grid fd-gap-xxs">
+            <div class="fd-grid fd-gap-card-inline">
                 <fd-ui-select
                     [label]="'ADMIN_USER.FORM.LANGUAGE' | translate"
                     [id]="'admin-user-create-language'"
@@ -22,7 +22,7 @@
                 />
             </div>
 
-            <fieldset class="admin-user-create-dialog__roles fd-grid fd-gap-xs">
+            <fieldset class="admin-user-create-dialog__roles fd-grid fd-gap-card-item">
                 <legend>{{ 'ADMIN_USER.LIST.ROLES' | translate }}</legend>
                 @for (role of availableRoles; track role) {
                     <div>

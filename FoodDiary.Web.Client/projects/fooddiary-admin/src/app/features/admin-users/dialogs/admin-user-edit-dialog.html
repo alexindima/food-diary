@@ -1,6 +1,6 @@
 <!-- eslint-disable @angular-eslint/template/prefer-static-string-properties -- Bind control IDs to avoid duplicate host IDs and preserve label associations. -->
 <fd-ui-dialog [title]="'ADMIN_USER.FORM.EDIT_TITLE' | translate" [disableClose]="isSaving()">
-    <div class="admin-user-edit-dialog fd-grid fd-gap-md">
+    <div class="admin-user-edit-dialog fd-grid fd-gap-card-group">
         <div>
             <fd-ui-checkbox [label]="'ADMIN_USER.FORM.ACTIVE' | translate" [id]="'admin-user-edit-is-active'" [formField]="form.isActive" />
         </div>
@@ -13,7 +13,7 @@
             />
         </div>
 
-        <div class="roles fd-grid fd-gap-xs">
+        <div class="roles fd-grid fd-gap-card-item">
             <div class="roles__title">{{ 'ADMIN_USER.LIST.ROLES' | translate }}</div>
             @for (role of roles; track role) {
                 <div>
@@ -28,7 +28,7 @@
             }
         </div>
 
-        <div class="fd-grid fd-gap-xxs">
+        <div class="fd-grid fd-gap-card-inline">
             <fd-ui-select
                 [label]="'ADMIN_USER.FORM.LANGUAGE' | translate"
                 [id]="'admin-user-edit-language'"

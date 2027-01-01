@@ -4,13 +4,13 @@
 form:not(.admin-filter-bar) {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-card-group-gap);
     align-items: end;
-    margin-block: var(--fd-space-md);
+    margin-block: var(--fd-space-card-group-gap);
 }
 article {
-    padding: var(--fd-space-lg);
-    margin-block: var(--fd-space-md);
+    padding: var(--fd-space-card-wide-gap);
+    margin-block: var(--fd-space-card-group-gap);
     background: var(--fd-color-surface);
     border: 1px solid var(--fd-color-border);
     border-radius: var(--fd-radius-lg);

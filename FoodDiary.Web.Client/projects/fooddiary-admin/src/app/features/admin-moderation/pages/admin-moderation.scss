@@ -1,9 +1,9 @@
 .admin-moderation {
-    padding: var(--fd-space-lg);
+    padding: var(--fd-space-card-wide-gap);
 }
 
 .summary {
-    margin-bottom: var(--fd-space-sm);
+    margin-bottom: var(--fd-space-card-section-gap);
     font-size: var(--fd-text-body-xs-size);
     color: var(--fd-color-text-muted);
 }
@@ -14,11 +14,11 @@
     max-width: 100%;
     overflow-x: auto;
     border-collapse: collapse;
-    margin-bottom: var(--fd-space-md);
+    margin-bottom: var(--fd-space-card-group-gap);
 
     th,
     td {
-        padding: var(--fd-space-xs) var(--fd-space-sm);
+        padding: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
         text-align: left;
         border-bottom: var(--fd-border-default);
     }
@@ -44,7 +44,7 @@
 
 .status-badge {
     display: inline-block;
-    padding: calc(var(--fd-space-xxs) / 2) var(--fd-space-xs);
+    padding: calc(var(--fd-space-card-inline-gap) / 2) var(--fd-space-card-item-gap);
     border-radius: var(--fd-radius-pill);
     font-size: var(--fd-text-helper-size);
     font-weight: var(--fd-font-weight-medium);
@@ -66,5 +66,5 @@
 }
 
 .pagination {
-    margin-top: var(--fd-space-md);
+    margin-top: var(--fd-space-card-group-gap);
 }

@@ -1,7 +1,7 @@
-<div class="fd-grid fd-gap-md">
+<div class="fd-grid fd-gap-card-group">
     <p>{{ 'ADMIN_CATALOG_TRANSFER.HELP' | translate }}</p>
     <p>{{ 'ADMIN_CATALOG_TRANSFER.MEDIA' | translate }}</p>
-    <div class="fd-row fd-gap-sm fd-flex-wrap">
+    <div class="fd-row fd-gap-card-section fd-flex-wrap">
         <fd-ui-button
             type="button"
             variant="secondary"
@@ -41,7 +41,7 @@
     @if (report().length > 0) {
         <p role="status">{{ 'ADMIN_CATALOG_TRANSFER.SUMMARY' | translate: counts() }}</p>
         <p>{{ 'ADMIN_CATALOG_TRANSFER.CONFIRM_HELP' | translate }}</p>
-        <div class="fd-row fd-gap-sm fd-flex-wrap">
+        <div class="fd-row fd-gap-card-section fd-flex-wrap">
             <fd-ui-button
                 type="button"
                 [disabled]="!canImport()"

@@ -39,8 +39,8 @@ body {
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: var(--fd-space-md);
-    margin-bottom: var(--fd-space-lg);
+    gap: var(--fd-space-card-group-gap);
+    margin-bottom: var(--fd-space-card-wide-gap);
 
     h1,
     p {
@@ -48,7 +48,7 @@ body {
     }
 
     p {
-        margin-top: var(--fd-space-xxs);
+        margin-top: var(--fd-space-card-inline-gap);
         color: var(--fd-color-text-muted);
     }
 }
@@ -66,8 +66,8 @@ fd-ui-pagination:empty {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
     align-items: end;
-    gap: var(--fd-space-md);
-    margin-bottom: var(--fd-space-md);
+    gap: var(--fd-space-card-group-gap);
+    margin-bottom: var(--fd-space-card-group-gap);
 
     > fd-ui-input,
     > fd-ui-select,

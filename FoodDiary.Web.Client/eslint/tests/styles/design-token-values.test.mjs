@@ -9,6 +9,7 @@ import stylelint from 'stylelint';
 import { ruleName } from '../../../stylelint-rules/design-token-values.js';
 
 const app = resolve(import.meta.dirname, '../../../src/app');
+const admin = join(app, '../../projects/fooddiary-admin/src');
 const kit = join(app, '../../projects/fd-ui-kit/src/lib');
 const inputBar = join(app, 'components/shared/ai-input-bar');
 const mealResultDirectories = [
@@ -68,6 +69,43 @@ async function checkSpacingCases(filename, allowed, rejected, rule = ruleName) {
         filename,
     );
 }
+
+test('admin templates and Angular hosts use shared spacing utilities', async () => {
+    for (const file of await readdir(admin, { recursive: true })) {
+        if (!/\.(?:html|ts)$/.test(file) || /\.(?:spec|test|stories|mock|d)\./.test(file)) {
+            continue;
+        }
+        if (!/(?:^|[\\/])(?:sdk|generated|testing|tests|fixtures|eslint)[\\/]/.test(file)) {
+            await checkTemplateSpacing(join(admin, file));
+        }
+    }
+});
+
+test('admin spacing rules preserve the billing overlay and global viewport exceptions', async () => {
+    const rule = 'declaration-property-value-disallowed-list';
+    const allowed = [
+        '--fd-space-card-content-gap: var(--fd-space-card-section-gap);',
+        'padding: var(--fd-space-card-inline-gap) var(--fd-space-card-group-gap);',
+        'width: min(520px, calc(100dvw - 2 * var(--fd-space-md)));',
+        'inset-block-start: var(--fd-space-xs);',
+    ];
+    const rejected = [
+        'padding-block: calc(2 * var(--fd-space-sm));',
+        'column-gap: var(--fd-space-xxs);',
+        'margin-inline-start: calc(-1 * var(--fd-space-xs));',
+        '--fd-space-card-content-gap: var(--fd-space-sm);',
+        '--fd-space-card-padding-x: var(--fd-space-sm);',
+        'color: #fff;',
+        'padding: var(--fd-space-card-item-gap, 4px);',
+    ];
+    const fixed = 'position: fixed;';
+    const viewport = ['width: 100vw;', 'height: 100vh;'];
+    const users = join(admin, 'app/features/admin-users/pages/admin-users.scss');
+    const billing = join(admin, 'app/features/admin-billing/pages/admin-billing.scss');
+    await checkSpacingCases(users, allowed, [...rejected, fixed, ...viewport], rule);
+    await checkSpacingCases(billing, [...allowed, fixed], [...rejected, ...viewport], rule);
+    await checkSpacingCases(join(admin, 'styles.scss'), [...allowed, fixed, ...viewport], rejected, rule);
+});
 
 test('UI kit templates and Angular hosts use defined, non-primitive spacing utilities', async () => {
     for (const file of await readdir(kit, { recursive: true })) {

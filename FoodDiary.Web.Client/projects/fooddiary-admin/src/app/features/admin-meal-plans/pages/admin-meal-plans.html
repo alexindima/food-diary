@@ -16,9 +16,9 @@
 } @else if (loadFailed()) {
     <fd-admin-load-error (retry)="load()" />
 } @else {
-    <div class="fd-grid fd-gap-md">
+    <div class="fd-grid fd-gap-card-group">
         @for (plan of plans(); track plan.id) {
-            <article class="plan-day fd-grid fd-gap-sm">
+            <article class="plan-day fd-grid fd-gap-card-section">
                 <h2 class="fd-ui-card-title">{{ plan.name }}</h2>
                 <p>{{ plan.description }}</p>
                 <p>

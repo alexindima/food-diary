@@ -1,11 +1,11 @@
 :host {
     display: grid;
-    gap: var(--fd-space-lg);
+    gap: var(--fd-space-card-wide-gap);
 }
 
 .admin-user-details__section {
     display: grid;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
 }
 
 .admin-user-details__section h3 {
@@ -16,7 +16,7 @@
 .admin-user-details__audit,
 .admin-user-details__login > div {
     display: grid;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
 }
 
 .admin-user-details__login span,
@@ -27,7 +27,7 @@
 .admin-user-details__login,
 .admin-user-details__audit {
     min-width: 0;
-    padding: var(--fd-space-sm);
+    padding: var(--fd-space-card-section-gap);
     border: var(--fd-border-default);
     border-radius: var(--fd-radius-sm);
 }
@@ -35,5 +35,5 @@
 .admin-user-details__login-list,
 .admin-user-details__audit-list {
     display: grid;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
 }

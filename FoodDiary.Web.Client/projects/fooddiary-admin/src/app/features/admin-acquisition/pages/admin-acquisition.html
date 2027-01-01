@@ -1,5 +1,5 @@
 <!-- eslint-disable @angular-eslint/template/prefer-static-string-properties -- Bind control IDs to avoid duplicate host IDs and preserve label associations. -->
-<div class="admin-acquisition fd-grid fd-gap-md">
+<div class="admin-acquisition fd-grid fd-gap-card-group">
     <div class="admin-acquisition__toolbar">
         <div>
             <div class="fd-ui-title-sm">{{ 'ADMIN_ACQUISITION.OVERVIEW.TITLE' | translate }}</div>
@@ -40,7 +40,7 @@
         <fd-admin-acquisition-comparison [report]="report()" />
         <div class="admin-acquisition__kpis">
             <fd-ui-card>
-                <div class="admin-acquisition__stat fd-grid fd-gap-xxs">
+                <div class="admin-acquisition__stat fd-grid fd-gap-card-inline">
                     <div class="fd-ui-body-xs fd-ui-text-muted">{{ 'ADMIN_ACQUISITION.visits' | translate }}</div>
                     <div class="admin-acquisition__value fd-ui-metric-md">{{ data.visits }}</div>
                     <div class="fd-ui-body-xs fd-ui-text-muted">
@@ -53,7 +53,7 @@
             </fd-ui-card>
 
             <fd-ui-card>
-                <div class="admin-acquisition__stat fd-grid fd-gap-xxs">
+                <div class="admin-acquisition__stat fd-grid fd-gap-card-inline">
                     <div class="fd-ui-body-xs fd-ui-text-muted">{{ 'ADMIN_ACQUISITION.OVERVIEW.TRACKED_VISITS' | translate }}</div>
                     <div class="admin-acquisition__value fd-ui-metric-md">{{ attributionRate() }}%</div>
                     <div class="fd-ui-body-xs fd-ui-text-muted">
@@ -66,7 +66,7 @@
             </fd-ui-card>
 
             <fd-ui-card>
-                <div class="admin-acquisition__stat fd-grid fd-gap-xxs">
+                <div class="admin-acquisition__stat fd-grid fd-gap-card-inline">
                     <div class="fd-ui-body-xs fd-ui-text-muted">{{ 'ADMIN_ACQUISITION.signups' | translate }}</div>
                     <div class="admin-acquisition__value fd-ui-metric-md">{{ data.signups }}</div>
                     <div class="fd-ui-body-xs fd-ui-text-muted">
@@ -76,7 +76,7 @@
             </fd-ui-card>
 
             <fd-ui-card>
-                <div class="admin-acquisition__stat fd-grid fd-gap-xxs">
+                <div class="admin-acquisition__stat fd-grid fd-gap-card-inline">
                     <div class="fd-ui-body-xs fd-ui-text-muted">{{ 'ADMIN_ACQUISITION.premiumStarts' | translate }}</div>
                     <div class="admin-acquisition__value fd-ui-metric-md">{{ data.premiumStarts }}</div>
                     <div class="fd-ui-body-xs fd-ui-text-muted">
@@ -99,7 +99,7 @@
         }
 
         <fd-ui-card>
-            <div class="admin-acquisition__section fd-grid fd-gap-sm">
+            <div class="admin-acquisition__section fd-grid fd-gap-card-section">
                 <div>
                     <div id="acquisition-campaigns-title" class="fd-ui-title-sm">{{ 'ADMIN_ACQUISITION.CAMPAIGNS.TITLE' | translate }}</div>
                     <div class="fd-ui-body-xs fd-ui-text-muted">{{ 'ADMIN_ACQUISITION.CAMPAIGNS.HINT' | translate }}</div>
@@ -159,7 +159,7 @@
         </fd-ui-card>
 
         <fd-ui-card>
-            <div class="admin-acquisition__section fd-grid fd-gap-sm">
+            <div class="admin-acquisition__section fd-grid fd-gap-card-section">
                 <div>
                     <div id="acquisition-channels-title" class="fd-ui-title-sm">{{ 'ADMIN_ACQUISITION.CHANNELS.TITLE' | translate }}</div>
                     <div class="fd-ui-body-xs fd-ui-text-muted">{{ 'ADMIN_ACQUISITION.CHANNELS.HINT' | translate }}</div>
@@ -227,7 +227,7 @@
         </fd-ui-card>
 
         <fd-ui-card>
-            <div class="admin-acquisition__section fd-grid fd-gap-md">
+            <div class="admin-acquisition__section fd-grid fd-gap-card-group">
                 <div class="admin-acquisition__events-heading">
                     <div>
                         <div id="acquisition-events-title" class="fd-ui-title-sm">{{ 'ADMIN_ACQUISITION.EVENTS.TITLE' | translate }}</div>
@@ -238,7 +238,7 @@
                     <ng-container [ngTemplateOutlet]="eventFilters" />
                 </div>
 
-                <div class="fd-row fd-gap-sm">
+                <div class="fd-row fd-gap-card-section">
                     <fd-ui-button
                         [disabled]="currentPage() <= 1"
                         [disabledReason]="'ADMIN_COMMON.FIRST_PAGE' | translate"
@@ -313,7 +313,7 @@
                 </span>
             </summary>
 
-            <div class="admin-acquisition__builder-content fd-grid fd-gap-sm">
+            <div class="admin-acquisition__builder-content fd-grid fd-gap-card-section">
                 <div class="fd-ui-body-xs fd-ui-text-muted">
                     {{ 'ADMIN_ACQUISITION.BUILDER.HINT' | translate }}
                 </div>

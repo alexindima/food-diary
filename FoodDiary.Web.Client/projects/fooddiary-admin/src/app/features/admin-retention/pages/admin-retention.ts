@@ -32,7 +32,7 @@ const PERCENT_SCALE = 100;
     templateUrl: './admin-retention.html',
     styleUrl: './admin-retention.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { class: 'fd-grid fd-gap-md' },
+    host: { class: 'fd-grid fd-gap-card-group' },
 })
 export class AdminRetentionComponent {
     private readonly api = inject(AdminRetentionFacade);

@@ -19,7 +19,7 @@ const DATE_MONTH_START = 5;
     templateUrl: './admin-dashboard-content.html',
     styleUrl: '../pages/admin-dashboard.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { class: 'fd-grid fd-gap-md' },
+    host: { class: 'fd-grid fd-gap-card-group' },
 })
 export class AdminDashboardContentComponent {
     protected readonly locale = inject(AdminLocalizationService).language;

@@ -11,7 +11,7 @@
     <p role="alert">{{ 'ADMIN_COMMON.LOAD_ERROR' | translate }}</p>
     <fd-ui-button (click)="loadUsage()">{{ 'ADMIN_COMMON.RETRY' | translate }}</fd-ui-button>
 } @else if (report(); as data) {
-    <div class="admin-ai-usage fd-grid fd-gap-md">
+    <div class="admin-ai-usage fd-grid fd-gap-card-group">
         <fd-ui-card
             ><span>{{ 'ADMIN_AI.TOTAL' | translate }}</span
             ><strong class="fd-ui-metric-md">{{ data.totalTokens | number: undefined : locale() }}</strong></fd-ui-card
@@ -36,7 +36,7 @@
             [title]="'ADMIN_AI.TOTAL' | translate"
         />
     </fd-ui-card>
-    <div class="fd-grid fd-gap-md">
+    <div class="fd-grid fd-gap-card-group">
         @for (group of data.breakdowns; track group.title) {
             <fd-ui-card
                 ><h2>{{ group.title | translate }}</h2>

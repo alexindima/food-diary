@@ -1,5 +1,5 @@
 <fd-ui-dialog size="sm" [title]="'ADMIN_NOTIFICATION.TITLE' | translate" [disableClose]="isSubmitting()">
-    <form method="post" class="fd-grid fd-gap-md" [formRoot]="form">
+    <form method="post" class="fd-grid fd-gap-card-group" [formRoot]="form">
         <p>{{ 'ADMIN_NOTIFICATION.RECIPIENT' | translate: { recipient: recipient } }}</p>
         <p>{{ 'ADMIN_NOTIFICATION.DESCRIPTION' | translate }}</p>
         <fd-ui-select [label]="'ADMIN_NOTIFICATION.TYPE' | translate" [options]="types()" [formField]="form.type" />
@@ -10,7 +10,7 @@
         @if (scheduled()) {
             <p role="status">{{ 'ADMIN_NOTIFICATION.SUCCESS' | translate }}</p>
         }
-        <div fdUiDialogFooter class="fd-row fd-justify-end fd-gap-sm">
+        <div fdUiDialogFooter class="fd-row fd-justify-end fd-gap-card-section">
             <fd-ui-button
                 type="button"
                 variant="secondary"

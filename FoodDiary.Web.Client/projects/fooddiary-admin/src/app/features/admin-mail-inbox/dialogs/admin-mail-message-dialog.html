@@ -1,14 +1,14 @@
 <fd-ui-dialog size="xl" [disableClose]="replySending()" [title]="data.subject || ('ADMIN_MAIL_INBOX.NO_SUBJECT' | translate)">
-    <section class="mail-details fd-grid fd-gap-md" [attr.aria-label]="'ADMIN_MAIL_INBOX.MESSAGE_DETAILS' | translate">
+    <section class="mail-details fd-grid fd-gap-card-group" [attr.aria-label]="'ADMIN_MAIL_INBOX.MESSAGE_DETAILS' | translate">
         @if (isDetailsLoading()) {
             <p role="status">{{ 'ADMIN_MAIL_INBOX.LOADING_MESSAGE' | translate }}</p>
         } @else if (selectedMessageDetails(); as message) {
-            <div class="mail-details__header fd-row fd-align-start fd-justify-between fd-gap-md">
-                <div class="mail-details__sender fd-row fd-align-start fd-gap-sm">
+            <div class="mail-details__header fd-row fd-align-start fd-justify-between fd-gap-card-group">
+                <div class="mail-details__sender fd-row fd-align-start fd-gap-card-section">
                     <span class="mail-details__avatar fd-ui-title-sm" aria-hidden="true">{{
                         (message.fromAddress || '?').slice(0, 1) | uppercase
                     }}</span>
-                    <div class="mail-details__identity fd-grid fd-gap-xxs">
+                    <div class="mail-details__identity fd-grid fd-gap-card-inline">
                         <div class="mail-details__from fd-ui-body">
                             {{ message.fromAddress || ('ADMIN_MAIL_INBOX.UNKNOWN_SENDER' | translate) }}
                         </div>
@@ -32,16 +32,16 @@
 
             <details class="mail-technical">
                 <summary class="fd-ui-body-sm">{{ 'ADMIN_MAIL_INBOX.TECHNICAL_DETAILS' | translate }}</summary>
-                <dl class="mail-fields fd-grid fd-gap-sm">
-                    <div class="fd-grid fd-gap-xxs">
+                <dl class="mail-fields fd-grid fd-gap-card-section">
+                    <div class="fd-grid fd-gap-card-inline">
                         <dt class="fd-ui-helper-strong">{{ 'ADMIN_MAIL_INBOX.HEADER_FROM' | translate }}</dt>
                         <dd>{{ message.fromAddress || '-' }}</dd>
                     </div>
-                    <div class="fd-grid fd-gap-xxs">
+                    <div class="fd-grid fd-gap-card-inline">
                         <dt class="fd-ui-helper-strong">{{ 'ADMIN_MAIL_INBOX.ENVELOPE_FROM' | translate }}</dt>
                         <dd>{{ message.envelopeFromAddress || '-' }}</dd>
                     </div>
-                    <div class="fd-grid fd-gap-xxs">
+                    <div class="fd-grid fd-gap-card-inline">
                         <dt class="fd-ui-helper-strong">{{ 'ADMIN_MAIL_INBOX.PROVENANCE' | translate }}</dt>
                         <dd>
                             {{
@@ -49,15 +49,15 @@
                             }}
                         </dd>
                     </div>
-                    <div class="fd-grid fd-gap-xxs">
+                    <div class="fd-grid fd-gap-card-inline">
                         <dt class="fd-ui-helper-strong">{{ 'ADMIN_MAIL_INBOX.SENDER_AUTHENTICATION' | translate }}</dt>
                         <dd>{{ 'ADMIN_MAIL_INBOX.HEADER_FROM_UNVERIFIED' | translate }}</dd>
                     </div>
-                    <div class="fd-grid fd-gap-xxs">
+                    <div class="fd-grid fd-gap-card-inline">
                         <dt class="fd-ui-helper-strong">{{ 'ADMIN_MAIL_INBOX.TO' | translate }}</dt>
                         <dd>{{ message.toRecipientsLabel }}</dd>
                     </div>
-                    <div class="fd-grid fd-gap-xxs">
+                    <div class="fd-grid fd-gap-card-inline">
                         <dt class="fd-ui-helper-strong">{{ 'ADMIN_MAIL_INBOX.MESSAGE_ID' | translate }}</dt>
                         <dd>{{ message.messageId || '-' }}</dd>
                     </div>
@@ -65,11 +65,11 @@
             </details>
 
             @if (message.dmarcReport; as report) {
-                <section class="dmarc-report fd-grid fd-gap-sm" [attr.aria-label]="'ADMIN_MAIL_INBOX.DMARC_SUMMARY' | translate">
+                <section class="dmarc-report fd-grid fd-gap-card-section" [attr.aria-label]="'ADMIN_MAIL_INBOX.DMARC_SUMMARY' | translate">
                     <p class="dmarc-report__warning" role="alert" [hidden]="report.isSourceVerified === true">
                         {{ 'ADMIN_MAIL_INBOX.DMARC_UNVERIFIED_WARNING' | translate }}
                     </p>
-                    <div class="dmarc-report__header fd-row fd-align-start fd-justify-between fd-gap-md">
+                    <div class="dmarc-report__header fd-row fd-align-start fd-justify-between fd-gap-card-group">
                         <div>
                             <h3 id="mail-dmarc-title" class="fd-ui-body">{{ 'ADMIN_MAIL_INBOX.DMARC_REPORT' | translate }}</h3>
                             <p class="fd-ui-body-xs">

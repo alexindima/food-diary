@@ -2,8 +2,8 @@
     display: grid;
     grid-template-columns: auto 1fr;
     align-items: center;
-    gap: var(--fd-space-md);
-    padding-bottom: var(--fd-space-md);
+    gap: var(--fd-space-card-group-gap);
+    padding-bottom: var(--fd-space-card-group-gap);
     border-bottom: var(--fd-border-default);
 }
 
@@ -33,7 +33,7 @@
 
 .admin-user-details__meta {
     display: grid;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
     color: var(--fd-color-text-muted);
 }
 
@@ -48,7 +48,7 @@
 
 .admin-user-details__grid div {
     min-width: 0;
-    padding: var(--fd-space-sm);
+    padding: var(--fd-space-card-section-gap);
     border: var(--fd-border-default);
     border-radius: var(--fd-radius-sm);
 }
@@ -59,7 +59,7 @@
 }
 
 .admin-user-details__grid dd {
-    margin: var(--fd-space-xxs) 0 0;
+    margin: var(--fd-space-card-inline-gap) 0 0;
     overflow-wrap: anywhere;
 }
 

@@ -5,8 +5,8 @@ section {
 .retention-summary {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-    gap: var(--fd-space-md);
-    margin-bottom: var(--fd-space-lg);
+    gap: var(--fd-space-card-group-gap);
+    margin-bottom: var(--fd-space-card-wide-gap);
 }
 
 .retention-table-wrap {
@@ -24,7 +24,7 @@ section {
 
     th,
     td {
-        padding: var(--fd-space-sm);
+        padding: var(--fd-space-card-section-gap);
         text-align: start;
         white-space: nowrap;
         border-bottom: var(--fd-border-default);

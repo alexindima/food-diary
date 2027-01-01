@@ -8,7 +8,7 @@ p {
 }
 
 .history-row details {
-    margin-block-start: var(--fd-space-xs);
+    margin-block-start: var(--fd-space-card-item-gap);
 }
 
 .history-row dd {
@@ -20,7 +20,7 @@ p {
     align-items: center;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: var(--fd-space-sm);
-    padding-block: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
+    padding-block: var(--fd-space-card-section-gap);
     border-block-end: var(--fd-border-default);
 }

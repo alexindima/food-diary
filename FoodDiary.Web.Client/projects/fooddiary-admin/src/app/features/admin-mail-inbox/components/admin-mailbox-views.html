@@ -1,6 +1,6 @@
-<div class="fd-grid fd-gap-sm">
-    <div class="fd-row fd-wrap fd-align-center fd-gap-sm">
-        <div class="fd-row fd-wrap fd-gap-xs" role="group" [attr.aria-label]="'ADMIN_MAIL_INBOX.RECIPIENT_VIEWS' | translate">
+<div class="fd-grid fd-gap-card-section">
+    <div class="fd-row fd-wrap fd-align-center fd-gap-card-section">
+        <div class="fd-row fd-wrap fd-gap-card-item" role="group" [attr.aria-label]="'ADMIN_MAIL_INBOX.RECIPIENT_VIEWS' | translate">
             @let mainInbox = 'ADMIN_MAIL_INBOX.MAIN_INBOX' | translate;
             @let commonUnread = unreadSummary()?.commonUnread ?? 0;
             @let commonUnreadLabel = 'ADMIN_MAIL_INBOX.UNREAD_COUNT' | translate: { count: commonUnread };
@@ -11,7 +11,7 @@
                 [ariaLabel]="commonUnread > 0 ? `${mainInbox}, ${commonUnreadLabel}` : undefined"
                 (click)="recipientSelected.emit('')"
             >
-                <span class="fd-row fd-align-center fd-gap-xs">
+                <span class="fd-row fd-align-center fd-gap-card-item">
                     {{ mainInbox }}
                     @if (commonUnread > 0) {
                         <fd-ui-status-badge aria-hidden="true">{{ commonUnread }}</fd-ui-status-badge>
@@ -28,7 +28,7 @@
                     [ariaLabel]="unread > 0 ? `${mailbox}, ${unreadLabel}` : undefined"
                     (click)="recipientSelected.emit(mailbox)"
                 >
-                    <span class="fd-row fd-align-center fd-gap-xs">
+                    <span class="fd-row fd-align-center fd-gap-card-item">
                         {{ mailbox }}
                         @if (unread > 0) {
                             <fd-ui-status-badge aria-hidden="true">{{ unread }}</fd-ui-status-badge>
@@ -42,9 +42,9 @@
         }}</fd-ui-button>
     </div>
     @if (showPreferences()) {
-        <div class="fd-grid fd-gap-xs" role="group" [attr.aria-label]="'ADMIN_MAIL_INBOX.MAILBOX_PREFERENCES' | translate">
+        <div class="fd-grid fd-gap-card-item" role="group" [attr.aria-label]="'ADMIN_MAIL_INBOX.MAILBOX_PREFERENCES' | translate">
             <p class="fd-ui-body-xs">{{ 'ADMIN_MAIL_INBOX.MAILBOX_PREFERENCES_HINT' | translate }}</p>
-            <div class="fd-row fd-wrap fd-gap-sm">
+            <div class="fd-row fd-wrap fd-gap-card-section">
                 @for (mailbox of incomingMailboxes; track mailbox) {
                     <fd-ui-checkbox
                         [label]="mailbox"

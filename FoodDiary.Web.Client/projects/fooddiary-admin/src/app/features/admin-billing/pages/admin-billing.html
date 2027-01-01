@@ -1,4 +1,4 @@
-<div class="admin-billing fd-grid fd-gap-md">
+<div class="admin-billing fd-grid fd-gap-card-group">
     <div class="admin-billing__header fd-row fd-justify-end">
         <fd-ui-button type="button" variant="secondary" (click)="loadPeriod()"> {{ 'ADMIN_OVERVIEW.REFRESH' | translate }} </fd-ui-button>
     </div>
@@ -34,7 +34,7 @@
     </fd-admin-billing-filters>
 
     @if (billing.revenueSummary(); as summary) {
-        <section class="admin-billing__revenue fd-grid fd-gap-sm" aria-labelledby="billing-revenue-title">
+        <section class="admin-billing__revenue fd-grid fd-gap-card-section" aria-labelledby="billing-revenue-title">
             <h2 id="billing-revenue-title">{{ 'ADMIN_BILLING.REVENUE.TITLE' | translate }}</h2>
             <p>{{ 'ADMIN_BILLING.RENEWAL_RECORDS' | translate }}: {{ summary.renewalPaymentRecords ?? 0 }}</p>
             <p>{{ 'ADMIN_BILLING.SCHEDULED_CANCELLATIONS' | translate }}: {{ summary.scheduledCancellations ?? 0 }}</p>
@@ -94,7 +94,7 @@
             }
         </section>
     } @else if (billing.revenueFailed()) {
-        <section class="admin-billing__revenue fd-grid fd-gap-sm" aria-labelledby="billing-revenue-error-title">
+        <section class="admin-billing__revenue fd-grid fd-gap-card-section" aria-labelledby="billing-revenue-error-title">
             <h2 id="billing-revenue-error-title">{{ 'ADMIN_BILLING.REVENUE.TITLE' | translate }}</h2>
             <fd-admin-load-error (retry)="billing.retryRevenue()" />
         </section>

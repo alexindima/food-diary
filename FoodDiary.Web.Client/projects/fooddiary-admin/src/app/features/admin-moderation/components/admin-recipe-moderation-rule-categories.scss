@@ -1,16 +1,16 @@
 fieldset {
     display: grid;
     align-content: start;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
     min-width: 0;
     height: 100%;
     margin: 0;
-    padding: var(--fd-space-md);
+    padding: var(--fd-space-card-group-gap);
     border: var(--fd-border-default);
     border-radius: var(--fd-radius-lg);
 }
 
 legend {
-    padding-inline: var(--fd-space-xs);
+    padding-inline: var(--fd-space-card-item-gap);
     font-weight: var(--fd-font-weight-medium);
 }

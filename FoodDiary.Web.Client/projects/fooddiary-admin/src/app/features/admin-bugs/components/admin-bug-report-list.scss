@@ -13,7 +13,7 @@
 }
 .audit-group__heading {
     display: grid;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
 }
 .audit-group h2,
 .audit-group p {

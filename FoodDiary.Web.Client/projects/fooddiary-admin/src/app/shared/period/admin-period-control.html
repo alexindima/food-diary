@@ -1,4 +1,4 @@
-<div class="admin-period-fields fd-row fd-wrap fd-gap-sm fd-align-end">
+<div class="admin-period-fields fd-row fd-wrap fd-gap-card-section fd-align-end">
     <fd-ui-select [label]="label() | translate" [value]="preset()" [options]="presets()" (valueChange)="select($event)" />
     @if (preset() === 'custom') {
         <fd-ui-date-input

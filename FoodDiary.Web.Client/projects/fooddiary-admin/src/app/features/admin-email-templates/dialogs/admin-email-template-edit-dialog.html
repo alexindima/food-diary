@@ -5,32 +5,35 @@
     [disableClose]="isSaving()"
     [title]="(isNew ? 'ADMIN_EMAIL_TEMPLATE.CREATE_TITLE' : 'ADMIN_EMAIL_TEMPLATE.EDIT_TITLE') | translate"
 >
-    <form method="post" class="email-template-edit-dialog fd-grid fd-gap-md" [formRoot]="form">
-        <section class="template-meta fd-grid fd-gap-md fd-align-center" [attr.aria-label]="'ADMIN_EMAIL_TEMPLATE.METADATA' | translate">
+    <form method="post" class="email-template-edit-dialog fd-grid fd-gap-card-group" [formRoot]="form">
+        <section
+            class="template-meta fd-grid fd-gap-card-group fd-align-center"
+            [attr.aria-label]="'ADMIN_EMAIL_TEMPLATE.METADATA' | translate"
+        >
             <fd-ui-input [label]="'ADMIN_EMAIL_TEMPLATE.KEY' | translate" [formField]="form.key" />
             <fd-ui-input [label]="'ADMIN_EMAIL_TEMPLATE.LOCALE' | translate" [formField]="form.locale" />
             <fd-ui-checkbox [formField]="form.isActive">{{ 'ADMIN_EMAIL_TEMPLATE.ACTIVE' | translate }}</fd-ui-checkbox>
         </section>
 
-        <div class="template-workspace fd-grid fd-gap-md">
-            <section class="template-editor fd-grid fd-gap-md" [attr.aria-label]="'ADMIN_EMAIL_TEMPLATE.EDITOR' | translate">
+        <div class="template-workspace fd-grid fd-gap-card-group">
+            <section class="template-editor fd-grid fd-gap-card-group" [attr.aria-label]="'ADMIN_EMAIL_TEMPLATE.EDITOR' | translate">
                 <fd-ui-input [label]="'ADMIN_EMAIL_TEMPLATE.SUBJECT' | translate" [formField]="form.subject" />
 
-                <div class="editor-grid fd-grid fd-gap-md">
+                <div class="editor-grid fd-grid fd-gap-card-group">
                     <fd-ui-textarea [label]="'ADMIN_EMAIL_TEMPLATE.HTML_BODY' | translate" [rows]="18" [formField]="form.htmlBody" />
                     <fd-ui-textarea [label]="'ADMIN_EMAIL_TEMPLATE.TEXT_BODY' | translate" [rows]="18" [formField]="form.textBody" />
                 </div>
             </section>
 
             <aside class="template-preview fd-grid" [attr.aria-label]="'ADMIN_EMAIL_TEMPLATE.PREVIEW_FRAME' | translate">
-                <div class="preview-header fd-row fd-justify-between fd-gap-md">
+                <div class="preview-header fd-row fd-justify-between fd-gap-card-group">
                     <div>
                         <h3 class="preview-title">{{ 'ADMIN_EMAIL_TEMPLATE.PREVIEW' | translate }}</h3>
                         <p class="preview-subtitle">{{ 'ADMIN_EMAIL_TEMPLATE.SAMPLE_TOKENS' | translate }}</p>
                     </div>
 
                     <div
-                        class="preview-mode fd-row fd-gap-sm"
+                        class="preview-mode fd-row fd-gap-card-section"
                         role="group"
                         [attr.aria-label]="'ADMIN_EMAIL_TEMPLATE.PREVIEW_MODE' | translate"
                     >
@@ -52,13 +55,13 @@
                 </div>
 
                 <p>{{ 'ADMIN_TEMPLATES.VARIABLES_HELP' | translate }}</p>
-                <div class="token-list fd-row fd-wrap fd-gap-sm">
+                <div class="token-list fd-row fd-wrap fd-gap-card-section">
                     @for (name of supportedVariables(); track name) {
                         <code>{{ `{{${name}}}` }}</code>
                     }
                 </div>
 
-                <div class="test-send fd-grid fd-gap-sm fd-align-center">
+                <div class="test-send fd-grid fd-gap-card-section fd-align-center">
                     <fd-ui-input [label]="'ADMIN_EMAIL_TEMPLATE.TEST_RECIPIENT' | translate" [formField]="testEmailForm.email" />
                     <fd-ui-button
                         type="button"
@@ -100,7 +103,7 @@
         @if (saveFailed()) {
             <p class="fd-ui-error-text" role="alert">{{ 'ADMIN_TEMPLATES.SAVE_ERROR' | translate }}</p>
         }
-        <div fdUiDialogFooter class="actions fd-row fd-gap-sm fd-justify-end">
+        <div fdUiDialogFooter class="actions fd-row fd-gap-card-section fd-justify-end">
             <fd-ui-button type="button" variant="secondary" [loading]="isSaving()" (click)="onCancel()">{{
                 'COMMON.CANCEL' | translate
             }}</fd-ui-button>

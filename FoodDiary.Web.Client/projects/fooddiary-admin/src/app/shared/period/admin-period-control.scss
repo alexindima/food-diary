@@ -1,6 +1,6 @@
 :host {
     display: block;
-    margin-block: var(--fd-space-md);
+    margin-block: var(--fd-space-card-group-gap);
 }
 
 fd-ui-select {
@@ -30,13 +30,13 @@ fd-ui-select {
 
 :host(.admin-period-auto-apply) {
     display: grid;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
     margin: 0;
 
     .admin-period-fields {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
-        gap: var(--fd-space-md);
+        gap: var(--fd-space-card-group-gap);
     }
 
     fd-ui-select {

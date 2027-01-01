@@ -1,5 +1,5 @@
-<section class="fd-grid fd-gap-md" aria-labelledby="admin-dmarc-heading">
-    <div class="dmarc-toolbar fd-row fd-align-center fd-justify-between fd-gap-sm">
+<section class="fd-grid fd-gap-card-group" aria-labelledby="admin-dmarc-heading">
+    <div class="dmarc-toolbar fd-row fd-align-center fd-justify-between fd-gap-card-section">
         <h2 class="fd-ui-title-sm" id="admin-dmarc-heading">{{ 'ADMIN_DMARC.HEADING' | translate }}</h2>
         <fd-ui-segmented-toggle
             size="sm"
@@ -19,7 +19,7 @@
             <p role="status">{{ 'ADMIN_DMARC.PARTIAL' | translate }}</p>
         }
 
-        <div class="dmarc-metrics fd-grid fd-gap-sm">
+        <div class="dmarc-metrics fd-grid fd-gap-card-section">
             <fd-ui-card>
                 <p>{{ 'ADMIN_DMARC.COUNTED_REPORTS' | translate }}</p>
                 <strong class="fd-ui-title-md">{{ summary.countedReports | number: undefined : locale() }}</strong>

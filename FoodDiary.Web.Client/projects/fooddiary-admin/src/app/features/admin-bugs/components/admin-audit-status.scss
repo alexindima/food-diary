@@ -5,14 +5,14 @@
 
 .audit-details {
     display: grid;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
     fd-ui-status-badge {
         justify-self: start;
     }
     &__expanded {
         display: grid;
-        gap: var(--fd-space-sm);
-        margin-top: var(--fd-space-md);
+        gap: var(--fd-space-card-section-gap);
+        margin-top: var(--fd-space-card-group-gap);
     }
     &__summary {
         max-width: 90ch;

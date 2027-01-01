@@ -1,7 +1,7 @@
-<section class="fd-stack fd-gap-md" [attr.aria-label]="'ADMIN_BILLING.CANCELLATIONS.TITLE' | translate">
+<section class="fd-stack fd-gap-card-group" [attr.aria-label]="'ADMIN_BILLING.CANCELLATIONS.TITLE' | translate">
     <p>{{ 'ADMIN_BILLING.CANCELLATIONS.RESPONSES' | translate: { count: feedbackCount(), total: totalItems() } }}</p>
     <p class="fd-ui-body-sm fd-ui-text-muted">{{ 'ADMIN_BILLING.CANCELLATIONS.SUMMARY_HINT' | translate }}</p>
-    <dl class="fd-row fd-wrap fd-gap-md">
+    <dl class="fd-row fd-wrap fd-gap-card-group">
         @for (reason of reasons(); track reason.reasonCode) {
             <div>
                 <dt>{{ `ADMIN_BILLING.CANCELLATIONS.REASONS.${reason.reasonCode || 'not_provided'}` | translate }}</dt>

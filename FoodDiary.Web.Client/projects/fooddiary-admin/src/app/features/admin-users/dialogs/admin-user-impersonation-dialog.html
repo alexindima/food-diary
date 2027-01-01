@@ -1,5 +1,5 @@
 <fd-ui-dialog size="sm" [title]="'ADMIN_USER.IMPERSONATION.START' | translate" [disableClose]="isSubmitting()">
-    <form method="post" class="admin-user-impersonation-dialog fd-grid fd-gap-md" [formRoot]="form">
+    <form method="post" class="admin-user-impersonation-dialog fd-grid fd-gap-card-group" [formRoot]="form">
         <p>{{ 'ADMIN_USER.IMPERSONATION.TARGET_EMAIL' | translate: { email: targetEmail } }}</p>
 
         <fd-ui-textarea

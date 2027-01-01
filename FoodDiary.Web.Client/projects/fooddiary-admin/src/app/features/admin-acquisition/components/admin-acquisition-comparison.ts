@@ -13,7 +13,7 @@ import type { MarketingAttributionRange } from '../models/admin-acquisition-rang
     imports: [AdminUtcDateTimePipe, DecimalPipe, TranslatePipe, FdUiCardComponent, FdUiLineChartComponent],
     templateUrl: './admin-acquisition-comparison.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { class: 'fd-grid fd-gap-md' },
+    host: { class: 'fd-grid fd-gap-card-group' },
 })
 export class AdminAcquisitionComparisonComponent {
     protected readonly locale = inject(AdminLocalizationService).language;
