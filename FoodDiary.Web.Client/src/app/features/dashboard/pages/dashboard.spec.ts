@@ -650,7 +650,7 @@ class DashboardTestState {
         cycle: signal(null),
         cycleHidden: signal(false),
         isCycleLoading: signal(false),
-        tdeeInsight: signal(null),
+        displayedTdeeInsight: signal(null),
         isApplyingTdeeGoal: signal(false),
         weightTrend: { weightTrendCurrent: signal(null), weightTrendChange: signal(null), weightTrendSeries: signal([]) },
         waistTrend: { waistTrendCurrent: signal(null), waistTrendChange: signal(null), waistTrendSeries: signal([]) },

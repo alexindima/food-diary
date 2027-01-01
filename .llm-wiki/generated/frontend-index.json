@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3753,
+    "typescriptFiles": 3754,
     "symbols": 1228,
     "routes": 123,
     "features": 48,
-    "specs": 1152,
+    "specs": 1153,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
@@ -726,7 +726,6 @@
         "DashboardSummaryBlockComponent",
         "DashboardSummarySkeletonComponent",
         "DashboardTdeeBlockComponent",
-        "DashboardTdeeSkeletonComponent",
         "DashboardTrendBlockComponent",
         "FastingPlanComponent",
         "FastingQuickCheckComponent",
@@ -747,6 +746,7 @@
         "TdeeInsightCardComponent",
         "TdeeInsightCardContentComponent",
         "TdeeInsightCardDetailsComponent",
+        "TdeeSetupComponent",
         "TdeeTrackingComponent",
         "TdeeTrackingNoteComponent",
         "WeightTrendCardComponent"
@@ -2444,7 +2444,7 @@
       "role": "Component",
       "selector": "fd-ui-empty-state",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/empty-state/fd-ui-empty-state.ts",
-      "line": 18
+      "line": 20
     },
     {
       "name": "FdUiEntityCardHeaderDirective",
@@ -5202,7 +5202,7 @@
       "role": "Component",
       "selector": "fd-cycle-summary-card",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-summary-card.ts",
-      "line": 47
+      "line": 49
     },
     {
       "name": "DailyAdviceCardComponent",
@@ -5335,7 +5335,14 @@
       "role": "Component",
       "selector": "fd-tdee-insight-card",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card.ts",
-      "line": 47
+      "line": 51
+    },
+    {
+      "name": "TdeeSetupComponent",
+      "role": "Component",
+      "selector": "fd-tdee-setup",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-setup.ts",
+      "line": 15
     },
     {
       "name": "TdeeTrackingNoteComponent",
@@ -5377,7 +5384,7 @@
       "role": "Component",
       "selector": "fd-weight-trend-card",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/weight-trend-card.ts",
-      "line": 55
+      "line": 57
     },
     {
       "name": "DashboardSetupDialogComponent",
@@ -5594,14 +5601,7 @@
       "role": "Component",
       "selector": "fd-dashboard-tdee-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/dashboard-tdee-block.ts",
-      "line": 23
-    },
-    {
-      "name": "DashboardTdeeSkeletonComponent",
-      "role": "Component",
-      "selector": "fd-dashboard-tdee-skeleton",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/dashboard-tdee-skeleton.ts",
-      "line": 14
+      "line": 16
     },
     {
       "name": "DashboardMeasurementSkeletonComponent",

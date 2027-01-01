@@ -14,6 +14,7 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent, FdUiCardHeaderDirective, FdUiCardTitleDirective, FdUiIconComponent } from 'fd-ui-kit';
 
+import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import type { TdeeInsight } from '../../../../shared/models/tdee-insight.data';
 import { getEffectiveTdee, getMeaningfulTdeeSuggestion } from '../../lib/tdee-insight-view.mapper';
@@ -21,6 +22,7 @@ import { tdeePeriod } from '../../lib/tdee-tracking';
 import { TdeeBalanceComponent } from './tdee-balance';
 import { TdeeEmblemComponent } from './tdee-emblem';
 import { TdeeInsightCardContentComponent } from './tdee-insight-card-content/tdee-insight-card-content';
+import { TdeeSetupComponent } from './tdee-setup';
 import { TdeeTrackingComponent } from './tdee-tracking';
 
 type Panel = 'overview' | 'details' | 'goal';
@@ -31,12 +33,14 @@ type Panel = 'overview' | 'details' | 'goal';
         FdUiCardHeaderDirective,
         FdUiCardTitleDirective,
         DecimalPipe,
+        SkeletonComponent,
         FdUiButtonComponent,
         FdUiIconComponent,
         TranslatePipe,
         TdeeBalanceComponent,
         TdeeEmblemComponent,
         TdeeInsightCardContentComponent,
+        TdeeSetupComponent,
         TdeeTrackingComponent,
     ],
     templateUrl: './tdee-insight-card.html',
@@ -50,7 +54,9 @@ export class TdeeInsightCardComponent {
     private readonly balance = viewChild(TdeeBalanceComponent);
     protected readonly locale = injectCurrentLanguage();
 
-    public readonly insight = input.required<TdeeInsight | null>();
+    // Undefined means the selected day is pending. A resolved null offers profile setup.
+    public readonly insight = input<TdeeInsight | null>();
+    public readonly expectSetup = input(false);
     public readonly dailyGoal = input<number | null>(null);
     public readonly isHistorical = input(false);
     public readonly isLoading = input.required<boolean>();
@@ -66,7 +72,9 @@ export class TdeeInsightCardComponent {
     protected readonly adaptive = computed(() => (this.insight()?.adaptiveTdee ?? 0) > 0);
     protected readonly period = computed(() => tdeePeriod(this.insight()?.tracking, this.locale()));
     protected readonly panel = linkedSignal({
-        source: computed(() => [this.insight()?.tracking?.endDate, this.insight()?.currentCalorieTarget, this.isLoading()].join('/')),
+        source: computed(() =>
+            [this.insight()?.tracking?.endDate, this.insight()?.currentCalorieTarget, this.insight() === undefined].join('/'),
+        ),
         computation: (): Panel => 'overview',
     });
     protected readonly titleKey = computed(() => {
@@ -130,8 +138,8 @@ export class TdeeInsightCardComponent {
 
     protected onApplyGoal(event?: Event): void {
         event?.stopPropagation();
-        const target = getMeaningfulTdeeSuggestion(this.insight());
-        if (target === null || this.isApplyingGoal()) {
+        const target = getMeaningfulTdeeSuggestion(this.insight() ?? null);
+        if (target === null || this.isLoading() || this.isApplyingGoal()) {
             return;
         }
         this.applyGoal.emit(target);

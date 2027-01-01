@@ -11,6 +11,7 @@ import fdUiButtonAccessibleName from '../../rules/templates/fd-ui-button-accessi
 import fdUiCardActions from '../../rules/templates/fd-ui-card-actions.js';
 import fdUiCardHeader from '../../rules/templates/fd-ui-card-header.js';
 import fdUiDisabledReason from '../../rules/templates/fd-ui-disabled-reason.js';
+import fdUiEmptyState from '../../rules/templates/fd-ui-empty-state.js';
 import formRequiresFormRoot from '../../rules/templates/form-requires-form-root.js';
 import noLabelWrappedControl from '../../rules/templates/no-label-wrapped-control.js';
 
@@ -195,15 +196,67 @@ test('card footers own their layout and divider while nested controls retain ind
     );
 });
 
-test('enforces card header and action ownership in application and UI kit templates', async () => {
+test('empty-state slots have a single direct owner and preserve regular icon and placeholder use', () => {
+    for (const name of ['fdUiEmptyAction', 'fdUiEmptyIllustration', 'fdUiEmptyPlaceholder']) {
+        const slot = `<span ${name}></span>`;
+        assert.deepEqual(lint(fdUiEmptyState, slot), ['misplaced']);
+        assert.deepEqual(lint(fdUiEmptyState, `<fd-ui-empty-state><div>${slot}</div></fd-ui-empty-state>`), ['misplaced']);
+        const messages = diagnostics(fdUiEmptyState, `<fd-ui-empty-state>${slot}\n${slot}</fd-ui-empty-state>`);
+        assert.deepEqual(
+            messages.map(m => [m.messageId, m.line, m.column]),
+            [['duplicate', 2, 7]],
+            name,
+        );
+    }
+    assert.deepEqual(lint(fdUiEmptyState, '<fd-ui-empty-state><img fdUiEmptyAction fdUiEmptyIllustration /></fd-ui-empty-state>'), [
+        'ambiguous',
+    ]);
+    const state = icon => `<fd-ui-empty-state ${icon}><img fdUiEmptyIllustration /></fd-ui-empty-state>`;
+    assert.deepEqual(lint(fdUiEmptyState, state('icon="calendar_today"')), ['icon']);
+    assert.deepEqual(lint(fdUiEmptyState, state('[icon]="icon()"')), ['icon']);
+    assert.deepEqual(lint(fdUiEmptyState, state('[icon]="null"')), []);
+    assert.deepEqual(lint(fdUiEmptyState, '<fd-ui-empty-state icon="flag" message="No items" />'), []);
+    assert.deepEqual(lint(fdUiEmptyState, `${state('')}${state('appearance="compact"')}`), []);
+});
+
+test('card empty states own host layout but permit local placement and actions with nested content', () => {
+    for (const layout of [
+        'class="fd-stack"',
+        '[class.fd-row]="horizontal()"',
+        "[class]=\"wide() ? 'fd-gap-card-item' : ''\"",
+        'class="fd-justify-between"',
+        '[style.display]="mode()"',
+    ]) {
+        assert.deepEqual(lint(fdUiEmptyState, `<fd-ui-empty-state [appearance]="'card'" ${layout} />`), ['layout']);
+    }
+    assert.deepEqual(lint(fdUiEmptyState, '<fd-ui-empty-state inlineAction />'), ['cardOnly']);
+    assert.deepEqual(lint(fdUiEmptyState, '<fd-ui-empty-state appearance="compact" caption />'), ['cardOnly']);
+    assert.deepEqual(lint(fdUiEmptyState, '<fd-ui-empty-state [appearance]="mode()" [inlineAction]="wide()" />'), []);
+    assert.deepEqual(
+        lint(
+            fdUiEmptyState,
+            `
+        <fd-ui-empty-state appearance="card" caption inlineAction class="widget" [style.grid-row]="row()">
+            <fd-emblem fdUiEmptyIllustration />
+            <fd-skeleton fdUiEmptyPlaceholder />
+            <fd-ui-button fdUiEmptyAction cardAction="outline"><span class="fd-row">Save</span></fd-ui-button>
+        </fd-ui-empty-state>`,
+        ),
+        [],
+    );
+});
+
+test('enforces card header, action and empty-state ownership in application and UI kit templates', async () => {
     const eslint = new ESLint();
     for (const file of [
         'src/app/features/dashboard/components/hydration-card/hydration-card.html',
+        'projects/fooddiary-admin/src/app/features/admin-features/pages/admin-features.html',
         'projects/fd-ui-kit/src/lib/card/fd-ui-card.html',
     ]) {
         const config = await eslint.calculateConfigForFile(file);
         assert.equal(config.rules['local/fd-ui-card-header'][0], 2, file);
         assert.equal(config.rules['local/fd-ui-card-actions'][0], 2, file);
+        assert.equal(config.rules['local/fd-ui-empty-state'][0], 2, file);
     }
 });
 

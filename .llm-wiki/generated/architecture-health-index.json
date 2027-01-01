@@ -4132,7 +4132,7 @@
         },
         {
           "name": "insight",
-          "type": "DashboardTdeeInsight",
+          "type": "DashboardTdeeInsight | undefined",
           "required": true
         },
         {
@@ -4187,25 +4187,6 @@
           "type": "number"
         }
       ],
-      "specPath": null
-    },
-    {
-      "class": "DashboardTdeeSkeletonComponent",
-      "selector": "fd-dashboard-tdee-skeleton",
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/dashboard-tdee-skeleton.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/dashboard-tdee-skeleton.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/dashboard-tdee-skeleton.scss"
-      ],
-      "inputs": [
-        {
-          "name": "setup",
-          "type": "boolean",
-          "required": true
-        }
-      ],
-      "outputs": [],
       "specPath": null
     },
     {
@@ -4549,6 +4530,30 @@
         }
       ],
       "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "TdeeSetupComponent",
+      "selector": "fd-tdee-setup",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-setup.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-setup.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-setup.scss"
+      ],
+      "inputs": [
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "profileAction",
+          "type": ""
+        }
+      ],
       "specPath": null
     },
     {

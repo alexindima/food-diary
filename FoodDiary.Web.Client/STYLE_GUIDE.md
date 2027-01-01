@@ -234,7 +234,9 @@ When a chart or a multi-panel widget needs its own root, apply `@include mixins.
 
 For a quieter secondary action, use `appearance="compact-action"` on a solid secondary `fd-ui-button`. Its visible surface starts at 28px and the default target is 44px high. In the two-row phone layout of dashboard meal entry, the manual and history actions use 40px targets with 0.8rem labels. The camera and microphone retain 44px touch targets. Keep the whole button in normal flow, including its focus outline. Avoid overlapping hit areas and invisible extensions over adjacent rows.
 
-For empty dashboard cards, place the setup action at the end of the content without a footer divider. Use a small outline `fd-ui-button` with `appearance="compact-action"`. On phones the 36px surface sits inside a 44px touch target. Keep a configured goal visible even before the first measurement. In populated cards a divider may separate chart details from actions.
+For dashboard cards with no records or an incomplete profile, use `fd-ui-empty-state appearance="card"` inside the existing card. Supply the translated message, an optional title and artwork via `fdUiEmptyIllustration`. Put the setup button in `fdUiEmptyAction` with `cardAction="outline"`. Use `inlineAction` to place the action beside the hint in wide containers. Keep any action shared with the populated view in the same footer without a divider in the empty view. Preserve configured goals before the first measurement. On phones the 36px surface sits inside a 44px touch target.
+
+A resolved empty result may offer setup or a first entry. During initial loading, reserve the real layout without an interactive action. Use `fdUiEmptyPlaceholder` over the translated copy so wrapping determines its height. When refreshing the same day, keep the last result and show the dashboard's existing progress indicator once. Hide stale values on a different day.
 
 Use a link for History when it opens a dedicated page. Keep the selected day in the URL and restore the dashboard position on Back. Keep drafts out of URLs and browser history.
 
@@ -265,7 +267,7 @@ Use `--fd-space-card-item-gap` between each icon and its label, `--fd-line-heigh
 
 ### Dashboard energy expenditure
 
-Share the card and loading layout through `_tdee-layout.scss`. Match the populated height across the estimate, details and calorie goal panels. Check the narrow desktop column as well as the phone breakpoint. Keep tick and marker coordinates local to the energy ruler. Use card spacing for its labels, controls and footer. On phones reserve 44px targets for actions and keep the calorie difference badge compact.
+Render placeholders inside the energy card. An undefined insight is pending, a resolved null offers setup. Use the profile only to predict the initial layout. The setup view follows its content and moves its action inline at 38rem of available card width from the tablet breakpoint. Match the populated height across the estimate, details and calorie goal panels. Check the narrow desktop column as well as the phone breakpoint. Keep tick and marker coordinates local to the energy ruler. Use card spacing for its labels, controls and footer. On phones reserve 44px targets for actions and keep the calorie difference badge compact.
 
 ### Dashboard weight and waist
 

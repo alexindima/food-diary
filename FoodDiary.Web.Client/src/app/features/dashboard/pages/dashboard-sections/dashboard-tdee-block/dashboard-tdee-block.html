@@ -1,6 +1,6 @@
 @if (shouldRender()) {
     <ng-template #loading>
-        <fd-dashboard-tdee-skeleton data-skeleton="tdee" [setup]="expectSetup()" />
+        <fd-tdee-insight-card data-skeleton="tdee" [isLoading]="true" [expectSetup]="expectSetup()" />
     </ng-template>
     <fd-dashboard-block class="dashboard__block" [loadingTemplate]="loading" [state]="state()" (blockActivated)="activate()">
         <ng-template>
@@ -8,6 +8,7 @@
                 <fd-tdee-insight-card
                     class="dashboard__card dashboard__card--tdee"
                     [insight]="insight()"
+                    [expectSetup]="expectSetup()"
                     [dailyGoal]="dailyGoal()"
                     [isHistorical]="isHistorical()"
                     [isLoading]="isLoading()"

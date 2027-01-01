@@ -1,7 +1,7 @@
 @use 'mixins' as mixins;
 @use 'variables' as variables;
 
-// One grid for the preview, both inline panels and the loading placeholder.
+// Keep the estimate, details and goal at one height. Setup follows the content.
 @mixin card {
     display: grid;
     grid-template-rows: auto auto minmax(0, 1fr);
@@ -27,26 +27,16 @@
 }
 
 @mixin setup-card {
+    block-size: auto;
+
     @media #{variables.$media-phone} {
-        block-size: auto;
         padding-block-start: var(--fd-space-card-padding-y);
         padding-block-end: var(--fd-space-card-action-bottom);
     }
 }
 
-@mixin setup-body {
-    justify-content: space-between;
-    gap: var(--fd-space-card-section-gap);
-
-    @media #{variables.$media-phone} {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
-        align-items: center;
-        gap: var(--fd-space-card-content-gap);
-    }
-}
-
-@mixin setup-action {
-    grid-column: 1 / -1;
-    justify-self: end;
+@mixin emblem-placeholder {
+    width: clamp(4rem, 25cqi, 6.25rem);
+    aspect-ratio: 104 / 82;
+    flex: none;
 }

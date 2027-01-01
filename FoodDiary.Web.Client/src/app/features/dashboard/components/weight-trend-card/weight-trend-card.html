@@ -104,13 +104,14 @@
                 </div>
             }
         } @else {
-            <div class="weight-trend-card__empty fd-row fd-align-center">
-                <div class="weight-trend-card__illustration" aria-hidden="true"></div>
-                <div class="weight-trend-card__copy fd-stack">
-                    <strong>{{ 'WEIGHT_TREND_CARD.EMPTY_TITLE' | translate }}</strong>
-                    <span class="fd-ui-body-sm fd-ui-text-muted">{{ emptyStateKey() | translate }}</span>
-                </div>
-            </div>
+            <fd-ui-empty-state
+                class="weight-trend-card__empty"
+                appearance="card"
+                [title]="'WEIGHT_TREND_CARD.EMPTY_TITLE' | translate"
+                [message]="emptyStateKey() | translate"
+            >
+                <div fdUiEmptyIllustration class="weight-trend-card__illustration" aria-hidden="true"></div>
+            </fd-ui-empty-state>
         }
         <div class="weight-trend-card__footer" fdUiCardFooter [fdUiCardDivider]="!empty">
             @if (goal !== null) {

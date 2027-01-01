@@ -7,7 +7,3 @@
     flex: none;
     width: min(26%, 5rem);
 }
-
-@mixin setup-copy {
-    gap: var(--fd-space-card-inline-gap);
-}

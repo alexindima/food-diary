@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/angular-vite';
+import { moduleMetadata } from '@storybook/angular-vite';
 
+import { FdUiButtonComponent } from '../button/fd-ui-button';
+import { FdUiCardComponent } from '../card/fd-ui-card';
 import { FdUiEmptyStateComponent } from './fd-ui-empty-state';
 
 const meta: Meta<FdUiEmptyStateComponent> = {
@@ -9,11 +12,13 @@ const meta: Meta<FdUiEmptyStateComponent> = {
     argTypes: {
         appearance: {
             control: 'select',
-            options: ['default', 'compact'],
+            options: ['default', 'compact', 'card'],
         },
         title: { control: 'text' },
         message: { control: 'text' },
         icon: { control: 'text' },
+        inlineAction: { control: 'boolean' },
+        caption: { control: 'boolean' },
     },
 };
 
@@ -44,4 +49,26 @@ export const WithoutIcon: Story = {
         message: 'Choose another period to see your measurements.',
         icon: null,
     },
+};
+
+export const FirstMeasurement: Story = {
+    decorators: [moduleMetadata({ imports: [FdUiCardComponent, FdUiButtonComponent] })],
+    parameters: { controls: { exclude: ['appearance', 'icon'] } },
+    args: {
+        title: 'First measurement',
+        message: 'Record your weight to follow changes over time.',
+        inlineAction: true,
+        caption: false,
+    },
+    render: args => ({
+        props: args,
+        template: `
+            <fd-ui-card title="Weight trend" style="container-type: inline-size">
+                <fd-ui-empty-state appearance="card" [title]="title" [message]="message" [inlineAction]="inlineAction" [caption]="caption">
+                    <img fdUiEmptyIllustration alt="" src="images/weight-history/scale.svg" style="width: var(--fd-size-icon-empty)" />
+                    <fd-ui-button fdUiEmptyAction cardAction="outline" icon="add" iconSize="sm">Add measurement</fd-ui-button>
+                </fd-ui-empty-state>
+            </fd-ui-card>
+        `,
+    }),
 };

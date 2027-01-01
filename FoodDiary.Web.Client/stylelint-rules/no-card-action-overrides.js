@@ -1,6 +1,7 @@
 import stylelint from 'stylelint';
 
 import { hasDeclarations } from './has-declarations.js';
+import { targetsSelector } from './targets-selector.js';
 
 const ruleName = 'food-diary/no-card-action-overrides';
 const messages = stylelint.utils.ruleMessages(ruleName, {
@@ -17,23 +18,6 @@ const footerSelector = /\.fd-ui-card-footer(?:--|(?![\w-]))|\[fdUiCardFooter[=\]
 const layout =
     /^(?:display|gap|column-gap|row-gap|align-items|justify-content|flex-direction|flex-wrap|grid-template-columns|(?:border|padding|margin)-(?:top|block-start))$/;
 
-// Skip media wrappers, but do not treat the footer's descendants as the footer itself.
-function targetsFooter(declaration) {
-    for (let parent = declaration.parent; parent; parent = parent.parent) {
-        if (parent.type !== 'rule') {
-            continue;
-        }
-        const targets = parent.selectors.map(selector => selector.split(/[\s>+~]/).at(-1));
-        if (targets.some(target => footerSelector.test(target))) {
-            return true;
-        }
-        if (!targets.some(target => target.startsWith('&'))) {
-            return false;
-        }
-    }
-    return false;
-}
-
 const ruleFunction = enabled => (root, result) => {
     if (!enabled) {
         return;
@@ -44,7 +28,7 @@ const ruleFunction = enabled => (root, result) => {
         }
     });
     root.walkDecls(layout, node => {
-        if (targetsFooter(node)) {
+        if (targetsSelector(node, footerSelector)) {
             stylelint.utils.report({ ruleName, result, node, message: messages.footer });
         }
     });

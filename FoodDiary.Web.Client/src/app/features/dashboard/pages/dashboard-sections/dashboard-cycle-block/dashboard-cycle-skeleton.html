@@ -2,16 +2,16 @@
     <div fdUiCardTitle class="fd-row">
         <fd-skeleton width="5rem" height="var(--fd-text-card-title-size)" />
     </div>
-    <div class="fd-row fd-align-center fd-gap-card-content">
-        <fd-skeleton class="cycle-illustration fd-place-center" variant="circle" height="var(--fd-size-icon-empty)" />
-        <!-- Size the placeholder with the actual setup copy so line wrapping follows the locale and column. -->
-        <div class="cycle-copy fd-stack">
-            <strong class="fd-ui-action-text">{{ 'CYCLE_CARD.NO_DATA_TITLE' | translate }}</strong>
-            <span class="fd-ui-caption">{{ 'CYCLE_CARD.NO_DATA_BODY' | translate }}</span>
-            <fd-skeleton variant="rect" height="100%" />
+    <fd-ui-empty-state
+        appearance="card"
+        caption
+        [title]="'CYCLE_CARD.NO_DATA_TITLE' | translate"
+        [message]="'CYCLE_CARD.NO_DATA_BODY' | translate"
+    >
+        <fd-skeleton fdUiEmptyIllustration class="cycle-illustration fd-place-center" variant="circle" height="var(--fd-size-icon-empty)" />
+        <fd-skeleton fdUiEmptyPlaceholder variant="rect" height="100%" />
+        <div fdUiEmptyAction class="cycle-action fd-row fd-align-center">
+            <fd-skeleton variant="rect" width="9rem" height="100%" />
         </div>
-    </div>
-    <div class="cycle-action fd-row fd-align-center">
-        <fd-skeleton variant="rect" width="9rem" height="100%" />
-    </div>
+    </fd-ui-empty-state>
 </div>

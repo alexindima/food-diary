@@ -100,19 +100,20 @@
                 <fd-ui-icon name="spa" />
                 {{ title }}
             </h3>
-            <div class="fd-row fd-align-center fd-gap-card-content">
-                <span class="cycle-summary-card__illustration" aria-hidden="true"></span>
-                <div class="cycle-summary-card__copy fd-stack">
-                    <strong class="fd-ui-action-text">{{ 'CYCLE_CARD.NO_DATA_TITLE' | translate }}</strong>
-                    <span class="fd-ui-caption fd-ui-text-muted">{{ 'CYCLE_CARD.NO_DATA_BODY' | translate }}</span>
-                </div>
-            </div>
-            <fd-ui-button cardAction="outline" [loading]="isLoading()" (click)="setupAction.emit()">
-                <span class="cycle-summary-card__action fd-row fd-align-center">
-                    {{ 'CYCLE_CARD.NO_DATA_ACTION' | translate }}
-                    <fd-ui-icon name="chevron_right" size="sm" />
-                </span>
-            </fd-ui-button>
+            <fd-ui-empty-state
+                appearance="card"
+                caption
+                [title]="'CYCLE_CARD.NO_DATA_TITLE' | translate"
+                [message]="'CYCLE_CARD.NO_DATA_BODY' | translate"
+            >
+                <span fdUiEmptyIllustration class="cycle-summary-card__illustration" aria-hidden="true"></span>
+                <fd-ui-button fdUiEmptyAction cardAction="outline" [loading]="isLoading()" (click)="setupAction.emit()">
+                    <span class="cycle-summary-card__action fd-row fd-align-center">
+                        {{ 'CYCLE_CARD.NO_DATA_ACTION' | translate }}
+                        <fd-ui-icon name="chevron_right" size="sm" />
+                    </span>
+                </fd-ui-button>
+            </fd-ui-empty-state>
         </div>
     }
 </section>

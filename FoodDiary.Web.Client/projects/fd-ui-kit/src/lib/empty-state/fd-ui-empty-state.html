@@ -1,13 +1,28 @@
-@if (icon(); as iconName) {
-    <div class="fd-ui-empty-state__icon-wrap">
-        <fd-ui-icon class="fd-ui-empty-state__icon" [name]="iconName" />
-    </div>
-}
-
-<div class="fd-ui-empty-state__content">
-    @if (title()) {
-        <div class="fd-ui-empty-state__title fd-ui-card-title">{{ title() }}</div>
+<div class="fd-ui-empty-state__body">
+    <ng-content select="[fdUiEmptyIllustration]">
+        @if (icon(); as iconName) {
+            <div class="fd-ui-empty-state__icon-wrap">
+                <fd-ui-icon class="fd-ui-empty-state__icon" [name]="iconName" />
+            </div>
+        }
+    </ng-content>
+    @if (title() || message()) {
+        <div class="fd-ui-empty-state__content">
+            @if (title()) {
+                <strong
+                    class="fd-ui-empty-state__title"
+                    [class.fd-ui-card-title]="appearance() !== 'card'"
+                    [class.fd-ui-action-text]="caption()"
+                    >{{ title() }}</strong
+                >
+            }
+            @if (message()) {
+                <div class="fd-ui-empty-state__message" [class.fd-ui-body-sm]="!caption()" [class.fd-ui-caption]="caption()">
+                    {{ message() }}
+                </div>
+            }
+            <div class="fd-ui-empty-state__placeholder" aria-hidden="true"><ng-content select="[fdUiEmptyPlaceholder]" /></div>
+        </div>
     }
-
-    <div class="fd-ui-empty-state__message fd-ui-body-sm">{{ message() }}</div>
 </div>
+<div class="fd-ui-empty-state__action"><ng-content select="[fdUiEmptyAction]" /></div>

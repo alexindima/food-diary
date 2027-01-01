@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 :host {
     display: flex;
     flex-direction: column;
@@ -41,6 +43,7 @@
 }
 
 .fd-ui-empty-state__content {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--fd-space-empty-state-content-gap);
@@ -62,4 +65,70 @@
 :host(:where(.fd-ui-empty-state--compact)) .fd-ui-empty-state__message {
     font-size: var(--fd-text-caption-size);
     line-height: var(--fd-text-caption-line-height);
+}
+
+.fd-ui-empty-state__body {
+    display: contents;
+}
+
+.fd-ui-empty-state__action:empty,
+.fd-ui-empty-state__placeholder:empty {
+    display: none;
+}
+
+// The translated copy continues to determine the line breaks under the placeholder.
+.fd-ui-empty-state__content:has(.fd-ui-empty-state__placeholder:not(:empty)) {
+    visibility: hidden;
+}
+
+.fd-ui-empty-state__placeholder {
+    position: absolute;
+    inset: 0;
+    visibility: visible;
+    display: grid;
+}
+
+:host(.fd-ui-empty-state--card) {
+    align-items: stretch;
+    justify-content: flex-start;
+    text-align: start;
+    padding: 0;
+    min-inline-size: 0;
+    gap: var(--fd-space-card-content-gap);
+
+    .fd-ui-empty-state__body {
+        display: flex;
+        flex: auto;
+        align-items: center;
+        gap: inherit;
+        min-inline-size: 0;
+    }
+
+    .fd-ui-empty-state__content {
+        gap: var(--fd-space-card-inline-gap);
+        min-inline-size: 0;
+        max-width: none;
+        overflow-wrap: anywhere;
+    }
+
+    .fd-ui-empty-state__action {
+        align-self: flex-end;
+        max-inline-size: 100%;
+    }
+}
+
+// A desktop sidebar can be narrower than a tablet's single-column dashboard.
+@media #{variables.$media-phone-up} {
+    @container (min-width: 38rem) {
+        :host(.fd-ui-empty-state--card:where(.fd-ui-empty-state--inline-action)) {
+            flex-direction: row;
+            align-items: center;
+            gap: var(--fd-space-card-section-gap);
+
+            .fd-ui-empty-state__action {
+                flex: none;
+                align-self: center;
+            }
+        }
+    }
 }

@@ -1116,14 +1116,28 @@ Compact neutral status badge for short async-state labels such as saved, syncing
 
 #### `fd-ui-empty-state`
 
-Reusable empty/no-data placeholder for pages, cards, and compact sections.
+Use an empty state when a section has no data or a card needs initial setup. Keep the card heading and any footer shared with the populated state in the parent.
 
 **Inputs**
 
-- `title?: string | null`
-- `message: string`
-- `icon?: string | null` â€” pass `null` to hide the icon and its container.
-- `appearance?: 'default' | 'compact'`
+- `appearance?: 'default' | 'compact' | 'card'` selects a centered state, compact inset or illustrated card body.
+- `title?: string | null` and `message?: string` are optional. Omit either to remove its line.
+- `icon?: string | null` defaults to `inventory_2`. Pass `null` to omit the icon.
+- `caption?: boolean` uses the caption text style for the message.
+- `inlineAction?: boolean` opts a card into side-by-side placement at viewport widths of at least 768px when its nearest inline-size container is at least 38rem wide. Otherwise the action sits below the content at the end of the row.
+
+**Projected content**
+
+Place each marker on a direct child. Use `fdUiEmptyIllustration` for custom artwork in place of the default icon. Give decorative images an empty `alt` attribute. Use `fdUiEmptyAction` for an existing button or its loading placeholder. The caller owns the button's label, click handler and disabled state.
+
+For a loading card, keep the translated title and message in the same layout and project the text skeleton with `fdUiEmptyPlaceholder`. This lets the copy determine the reserved height as the available width and language change. Hide the loading card from assistive technology and use a non-interactive action placeholder.
+
+```html
+<fd-ui-empty-state appearance="card" inlineAction title="First measurement" message="Record your weight to follow changes over time.">
+    <img fdUiEmptyIllustration src="/assets/images/weight-history/scale.svg" alt="" style="width: var(--fd-size-icon-empty)" />
+    <fd-ui-button fdUiEmptyAction cardAction="outline" icon="add" iconSize="sm" (click)="openEntry()">Add measurement</fd-ui-button>
+</fd-ui-empty-state>
+```
 
 #### `fd-ui-section-state`
 

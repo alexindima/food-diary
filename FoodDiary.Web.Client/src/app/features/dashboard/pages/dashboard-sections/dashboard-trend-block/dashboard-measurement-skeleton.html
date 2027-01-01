@@ -4,16 +4,15 @@
             <fd-skeleton width="8rem" height="var(--fd-text-card-title-size)" />
             <fd-skeleton width="4rem" height="var(--fd-text-caption-size)" />
         </div>
-        <div class="first-measurement fd-row fd-align-center">
-            <fd-skeleton class="illustration" height="100%" variant="rect" />
-            <!-- Let the translated first-measurement hint reserve its actual wrapped height. -->
-            <div class="copy fd-stack">
-                <strong>{{ 'WEIGHT_TREND_CARD.EMPTY_TITLE' | translate }}</strong>
-                <span class="fd-ui-body-sm">{{ emptyStateKey() | translate }}</span>
-                <fd-skeleton class="title" width="62%" />
-                <fd-skeleton class="hint" height="100%" />
-            </div>
-        </div>
+        <fd-ui-empty-state
+            class="first-measurement"
+            appearance="card"
+            [title]="'WEIGHT_TREND_CARD.EMPTY_TITLE' | translate"
+            [message]="emptyStateKey() | translate"
+        >
+            <fd-skeleton fdUiEmptyIllustration class="illustration" height="100%" variant="rect" />
+            <fd-skeleton fdUiEmptyPlaceholder variant="rect" height="100%" />
+        </fd-ui-empty-state>
         <div class="action fd-row fd-align-center">
             <fd-skeleton variant="rect" width="9.5rem" height="100%" />
         </div>

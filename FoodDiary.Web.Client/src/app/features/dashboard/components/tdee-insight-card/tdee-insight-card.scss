@@ -23,7 +23,6 @@
     font-variant-numeric: tabular-nums;
     &__heading,
     &__heading h3,
-    &__loading,
     &__settings > .fd-row,
     &__summary,
     &__summary .fd-align-baseline {
@@ -67,25 +66,23 @@
         --fd-icon-size: var(--fd-size-icon-xs);
     }
     &__settings,
-    &__loading,
     &__empty {
         grid-row: 2 / -1;
         overflow-y: auto;
     }
-    &__loading {
-        justify-content: center;
+    &__emblem-placeholder {
+        @include layout.emblem-placeholder;
+    }
+    &__balance-placeholder {
+        gap: var(--fd-space-card-item-gap);
+    }
+    &__scale-placeholder {
+        flex: 1;
     }
     &:has(.tdee-card__empty) {
         @include layout.setup-card;
     }
 
-    &__empty {
-        @include layout.setup-body;
-
-        fd-ui-button {
-            @include layout.setup-action;
-        }
-    }
     &__settings {
         --settings-offset: calc(-1 * var(--fd-space-card-item-gap));
         gap: var(--fd-space-card-compact-gap);
@@ -139,6 +136,7 @@
         &__summary {
             min-block-size: 4rem;
 
+            .tdee-card__emblem-placeholder,
             fd-tdee-emblem {
                 // Keep both tracking rows clear of the footer on wider phones.
                 max-inline-size: 6rem;
@@ -150,12 +148,8 @@
             padding-inline: var(--fd-space-card-padding-x);
         }
 
-        &__heading:has(:where(.tdee-card__details[hidden])) {
+        &__heading:not(:has(.tdee-card__details)) {
             min-height: var(--fd-size-control-xs);
-        }
-
-        &__empty p {
-            margin: 0;
         }
     }
 }

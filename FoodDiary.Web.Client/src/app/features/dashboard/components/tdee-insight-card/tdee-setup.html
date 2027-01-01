@@ -1,0 +1,28 @@
+<fd-ui-empty-state appearance="card" inlineAction [message]="'TDEE_CARD.EMPTY' | translate">
+    <ng-container fdUiEmptyIllustration>
+        @if (loading()) {
+            <fd-skeleton class="setup__emblem-placeholder" variant="rect" height="100%" />
+        } @else {
+            <fd-tdee-emblem [adaptive]="false" />
+        }
+    </ng-container>
+    <ng-container fdUiEmptyPlaceholder>
+        @if (loading()) {
+            <fd-skeleton variant="rect" height="100%" />
+        }
+    </ng-container>
+    <ng-container fdUiEmptyAction>
+        @if (loading()) {
+            <div class="setup__action-placeholder fd-row fd-align-center">
+                <fd-skeleton width="10rem" variant="rect" height="100%" />
+            </div>
+        } @else {
+            <fd-ui-button cardAction="outline" (click)="profileAction.emit()">
+                <span class="fd-row fd-align-center">
+                    {{ 'TDEE_CARD.SETUP' | translate }}
+                    <fd-ui-icon name="chevron_right" size="sm" />
+                </span>
+            </fd-ui-button>
+        }
+    </ng-container>
+</fd-ui-empty-state>

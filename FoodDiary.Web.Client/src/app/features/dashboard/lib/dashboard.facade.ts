@@ -222,7 +222,7 @@ export class DashboardFacade {
     });
     private readonly trendDays = DASHBOARD_TREND_DAYS;
     private readonly snapshotRequest = new RequestStateController<DashboardSnapshot, 'DASHBOARD.LOAD_ERROR'>();
-    private readonly loadedCycleDay = signal<number | null>(null);
+    private readonly loadedSnapshotDay = signal<number | null>(null);
     private readonly requestedSnapshot = signal<DashboardSnapshotLoad | undefined>(undefined);
     private readonly snapshotResource = rxResource({
         params: this.requestedSnapshot,
@@ -245,13 +245,15 @@ export class DashboardFacade {
     public readonly isLoading = this.snapshotRequest.isLoading;
     public readonly hasSnapshot = this.snapshotRequest.hasData;
     public readonly loadError = this.snapshotRequest.error;
+    private readonly isSnapshotForOtherDay = computed(
+        () => this.hasSnapshot() && this.loadedSnapshotDay() !== getDashboardDateUtc(this.selectedDate()).getTime(),
+    );
     public readonly cycleHidden = computed(() => this.snapshot()?.cycleHidden ?? false);
     public readonly cycle = computed<CycleResponse | null>(() => this.snapshot()?.currentCycle ?? null);
     // A retained snapshot only contains quick-edit notes for its own calendar week.
-    public readonly isCycleLoading = computed(
-        () => this.isLoading() || (this.hasSnapshot() && this.loadedCycleDay() !== getDashboardDateUtc(this.selectedDate()).getTime()),
-    );
+    public readonly isCycleLoading = computed(() => this.isLoading() || this.isSnapshotForOtherDay());
     public readonly tdeeInsight = computed(() => this.snapshot()?.tdeeInsight ?? null);
+    public readonly displayedTdeeInsight = computed(() => (this.isSnapshotForOtherDay() ? undefined : this.tdeeInsight()));
 
     public readonly dailyGoal = computed(() => this.snapshot()?.dailyGoal ?? 0);
     public readonly todayCalories = computed(() => this.snapshot()?.statistics.totalCalories ?? 0);
@@ -768,7 +770,7 @@ export class DashboardFacade {
                         return;
                     }
                     if (this.snapshotRequest.succeed(request.requestId, snapshot)) {
-                        this.loadedCycleDay.set(request.query.date.getTime());
+                        this.loadedSnapshotDay.set(request.query.date.getTime());
                         this.layout.initializeLayout(snapshot.dashboardLayout ?? null);
                     }
                 }),

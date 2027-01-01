@@ -236,14 +236,6 @@
         }
     }
 
-    &__copy {
-        @include layout.setup-copy;
-    }
-
-    &__setup fd-ui-button {
-        align-self: end;
-    }
-
     &__illustration {
         @include layout.illustration;
         align-self: stretch;

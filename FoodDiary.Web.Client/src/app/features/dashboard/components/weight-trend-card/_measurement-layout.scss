@@ -9,7 +9,6 @@ $first-entry-height: calc(3 * var(--fd-size-control-touch) + var(--fd-size-contr
 
 @mixin first-measurement {
     flex: 1;
-    gap: var(--fd-space-card-content-gap);
 }
 
 @mixin illustration {

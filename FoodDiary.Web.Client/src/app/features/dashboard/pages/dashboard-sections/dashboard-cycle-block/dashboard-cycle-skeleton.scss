@@ -21,24 +21,17 @@
     @include cycle.illustration;
 }
 
-.cycle-copy {
-    @include cycle.setup-copy;
-    position: relative;
-    visibility: hidden;
-
-    fd-skeleton {
-        position: absolute;
-        inset: 0;
-        visibility: visible;
-    }
-}
-
 .cycle-action {
-    align-self: end;
     height: var(--fd-size-control-sm);
 
     fd-skeleton {
         height: 100%;
+    }
+}
+
+@media (any-pointer: coarse) {
+    .cycle-action {
+        min-height: var(--fd-size-control-touch);
     }
 }
 

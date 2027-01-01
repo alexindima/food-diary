@@ -30,28 +30,6 @@
     @include layout.illustration;
 }
 
-.copy {
-    display: grid;
-    gap: var(--fd-space-card-inline-gap);
-    min-width: 0;
-    visibility: hidden;
-
-    fd-skeleton {
-        visibility: visible;
-    }
-
-    strong,
-    .title {
-        grid-area: 1 / 1;
-        align-self: center;
-    }
-
-    span,
-    .hint {
-        grid-area: 2 / 1;
-    }
-}
-
 .action {
     align-self: end;
     margin-top: var(--fd-space-card-content-gap);

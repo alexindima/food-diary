@@ -44,6 +44,7 @@ import fdUiButtonAccessibleName from './rules/templates/fd-ui-button-accessible-
 import fdUiCardActions from './rules/templates/fd-ui-card-actions.js';
 import fdUiCardHeader from './rules/templates/fd-ui-card-header.js';
 import fdUiDisabledReason from './rules/templates/fd-ui-disabled-reason.js';
+import fdUiEmptyState from './rules/templates/fd-ui-empty-state.js';
 import formRequiresFormRoot from './rules/templates/form-requires-form-root.js';
 import nativeControlAccessibleName from './rules/templates/native-control-accessible-name.js';
 import noIndexTrackForEditableRows from './rules/templates/no-index-track-for-editable-rows.js';
@@ -106,6 +107,7 @@ const localTemplatePlugin = {
         'fd-ui-card-header': fdUiCardHeader,
         'form-requires-form-root': formRequiresFormRoot,
         'fd-ui-disabled-reason': fdUiDisabledReason,
+        'fd-ui-empty-state': fdUiEmptyState,
         'no-label-wrapped-control': noLabelWrappedControl,
         'native-control-accessible-name': nativeControlAccessibleName,
         'fd-ui-button-accessible-name': fdUiButtonAccessibleName,

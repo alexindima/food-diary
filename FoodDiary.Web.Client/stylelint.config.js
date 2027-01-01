@@ -3,6 +3,7 @@ import designTokenValues, { primitiveSpacing } from './stylelint-rules/design-to
 import disableCommentReason from './stylelint-rules/disable-comment-reason.js';
 import noCardActionOverrides from './stylelint-rules/no-card-action-overrides.js';
 import noComponentFileSuffix from './stylelint-rules/no-component-file-suffix.js';
+import noEmptyStateOverrides from './stylelint-rules/no-empty-state-overrides.js';
 import noSassUseAsWildcard from './stylelint-rules/no-sass-use-as-wildcard.js';
 import noWidgetSurfaceCopy from './stylelint-rules/no-widget-surface-copy.js';
 import reducedMotion from './stylelint-rules/reduced-motion.js';
@@ -87,6 +88,7 @@ export default {
         disableCommentReason,
         noCardActionOverrides,
         noComponentFileSuffix,
+        noEmptyStateOverrides,
         noSassUseAsWildcard,
         noWidgetSurfaceCopy,
         reducedMotion,
@@ -190,6 +192,10 @@ export default {
         {
             files: ['src/app/**/*.scss'],
             rules: { 'food-diary/no-widget-surface-copy': true, 'food-diary/no-card-action-overrides': true },
+        },
+        {
+            files: ['src/app/**/*.scss', 'projects/fooddiary-admin/src/app/**/*.scss'],
+            rules: { 'food-diary/no-empty-state-overrides': true },
         },
         {
             files: ['projects/fd-ui-kit/src/**/*.stories.{ts,html}'],

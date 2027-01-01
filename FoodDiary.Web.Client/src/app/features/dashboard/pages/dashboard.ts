@@ -243,7 +243,7 @@ export class DashboardComponent {
     protected readonly isAdviceLoading = this.facade.isAdviceLoading;
     protected readonly cycle = this.facade.cycle;
     protected readonly isCycleLoading = this.facade.isCycleLoading;
-    protected readonly tdeeInsight = this.facade.tdeeInsight;
+    protected readonly tdeeInsight = this.facade.displayedTdeeInsight;
     protected readonly weightTrend = this.facade.weightTrend;
     protected readonly latestWeightDate = this.facade.latestWeightDate;
     protected readonly desiredWeightKg = this.facade.desiredWeightKg;

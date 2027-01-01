@@ -7,6 +7,7 @@ import { parse } from 'postcss-scss';
 import stylelint from 'stylelint';
 
 import { ruleName as actionsRule } from '../../../stylelint-rules/no-card-action-overrides.js';
+import { ruleName as emptyRule } from '../../../stylelint-rules/no-empty-state-overrides.js';
 import { ruleName } from '../../../stylelint-rules/no-widget-surface-copy.js';
 
 const app = resolve(import.meta.dirname, '../../../src/app');
@@ -16,6 +17,35 @@ const widgets = [
     ),
     ...['day-nutrition-summary', 'nutrition-weekly-trend-card'].map(name => `components/shared/${name}/${name}.scss`),
 ];
+
+test('empty-state geometry belongs to the UI kit and projected children retain their own styles', async () => {
+    const code = [
+        '.panel fd-ui-empty-state { display: flex; }',
+        '.fd-ui-empty-state__content { gap: 0; }',
+        'fd-ui-empty-state { @media (width < 400px) { block-size: 0; } }',
+        '.fd-ui-empty-state--card { padding: 0; }',
+        'fd-ui-empty-state[appearance="card"] { padding-top: 0; }',
+        'fd-ui-empty-state { &.small { justify-content: start; } }',
+        'fd-ui-empty-state { grid-row: 2; flex: 1; padding: 0; color: inherit; }',
+        'fd-ui-empty-state { [fdUiEmptyIllustration] { height: auto; } }',
+        '.panel:has(fd-ui-empty-state) { display: grid; }',
+        '.fd-ui-empty-state-help { gap: 0; }',
+        'fd-ui-empty-state > fd-ui-button { display: flex; }',
+    ].join('\n');
+    for (const [file, expected] of [
+        ['src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card.scss', [1, 2, 3, 4, 5, 6]],
+        ['projects/fooddiary-admin/src/app/features/admin-features/pages/admin-features.scss', [1, 2, 3, 4, 5, 6]],
+        ['projects/fd-ui-kit/src/lib/empty-state/fd-ui-empty-state.scss', []],
+    ]) {
+        const result = await stylelint.lint({ code, codeFilename: resolve(app, '../..', file) });
+        const warnings = result.results[0].warnings.filter(item => item.rule === emptyRule);
+        assert.deepEqual(
+            warnings.map(item => item.line),
+            expected,
+            file,
+        );
+    }
+});
 
 test('dashboard and shared widgets include the common surface once', async () => {
     for (const file of widgets) {

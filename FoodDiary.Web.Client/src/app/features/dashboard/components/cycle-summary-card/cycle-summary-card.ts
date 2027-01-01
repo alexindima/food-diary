@@ -17,6 +17,7 @@ import {
     FdUiCardFooterDirective,
     FdUiCardHeaderDirective,
     FdUiCardTitleDirective,
+    FdUiEmptyStateComponent,
     FdUiIconComponent,
 } from 'fd-ui-kit';
 
@@ -31,6 +32,7 @@ import { buildCycleWeek } from './cycle-week';
 @Component({
     selector: 'fd-cycle-summary-card',
     imports: [
+        FdUiEmptyStateComponent,
         FdUiCardFooterDirective,
         FdUiCardHeaderDirective,
         FdUiCardTitleDirective,

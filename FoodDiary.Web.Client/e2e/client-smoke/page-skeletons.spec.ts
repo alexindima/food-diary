@@ -223,7 +223,7 @@ const scenarios: Scenario[] = [
                 tolerance: 48,
                 heightTolerance: 1,
             },
-            { selector: '.tdee-card', placeholderSelector: '[data-skeleton="tdee"] .energy', tolerance: 48, heightTolerance: 1 },
+            { selector: '.tdee-card', placeholderSelector: '[data-skeleton="tdee"] .tdee-card', tolerance: 48, heightTolerance: 1 },
             {
                 selector: '.daily-advice-card',
                 placeholderSelector: '[data-skeleton="advice"] .daily-advice-card',

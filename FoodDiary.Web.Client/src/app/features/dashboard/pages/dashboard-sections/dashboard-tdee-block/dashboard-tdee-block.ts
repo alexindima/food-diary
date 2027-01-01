@@ -5,17 +5,10 @@ import { TdeeInsightCardComponent } from '../../../components/tdee-insight-card/
 import { DashboardBlockContentDirective } from '../../dashboard-lib/dashboard-block-host.directive';
 import type { DashboardBlockState, DashboardTdeeInsight } from '../../dashboard-lib/dashboard-view.types';
 import { DashboardBlockComponent } from '../dashboard-block/dashboard-block';
-import { DashboardTdeeSkeletonComponent } from './dashboard-tdee-skeleton';
 
 @Component({
     selector: 'fd-dashboard-tdee-block',
-    imports: [
-        DashboardBlockContentDirective,
-        DashboardBlockComponent,
-        DashboardCardShellComponent,
-        TdeeInsightCardComponent,
-        DashboardTdeeSkeletonComponent,
-    ],
+    imports: [DashboardBlockContentDirective, DashboardBlockComponent, DashboardCardShellComponent, TdeeInsightCardComponent],
     templateUrl: './dashboard-tdee-block.html',
     styleUrl: '../../dashboard.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,7 +16,7 @@ import { DashboardTdeeSkeletonComponent } from './dashboard-tdee-skeleton';
 export class DashboardTdeeBlockComponent {
     public readonly shouldRender = input.required<boolean>();
     public readonly state = input.required<DashboardBlockState>();
-    public readonly insight = input.required<DashboardTdeeInsight>();
+    public readonly insight = input.required<DashboardTdeeInsight | undefined>();
     public readonly expectSetup = input(false);
     public readonly dailyGoal = input<number | null>(null);
     public readonly isHistorical = input(false);

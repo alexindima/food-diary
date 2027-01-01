@@ -152,7 +152,7 @@ describe('TdeeInsightCardComponent goal actions', () => {
         expect(host.querySelector(APPLY)).toBeNull();
     });
 
-    it('provides setup actions without a goal or estimate, and hides stale actions during loading', async () => {
+    it('provides setup actions without a goal or estimate, and blocks stale actions during a refresh', async () => {
         const { component, host, fixture, click } = await setupComponentAsync(null);
         const setup = vi.fn();
         component.profileAction.subscribe(setup);
@@ -164,8 +164,44 @@ describe('TdeeInsightCardComponent goal actions', () => {
         expect(setup).toHaveBeenCalledTimes(2);
         fixture.componentRef.setInput('isLoading', true);
         fixture.detectChanges();
-        expect(host.querySelector('.tdee-card__loading')).toBeInstanceOf(HTMLElement);
-        expect(host.querySelector('fd-tdee-balance')).toBeNull();
+        expect(host.querySelector('.tdee-card[aria-busy="true"]')?.hasAttribute('inert')).toBe(true);
+        expect(host.querySelector('fd-tdee-balance')).not.toBeNull();
+        expect(host.querySelector('fd-skeleton')).toBeNull();
+    });
+});
+
+describe('TDEE loading states', () => {
+    it('renders the setup placeholder only while waiting for the selected day', async () => {
+        const { host, fixture } = await setupComponentAsync();
+        fixture.componentRef.setInput('insight', undefined);
+        fixture.componentRef.setInput('isLoading', true);
+        fixture.detectChanges();
+        expect(host.querySelector('.tdee-card__summary fd-skeleton')).not.toBeNull();
+        expect(host.querySelector('.tdee-card__number')).toBeNull();
+        fixture.componentRef.setInput('expectSetup', true);
+        fixture.detectChanges();
+        const setup = host.querySelector('.tdee-card__empty');
+        expect(setup?.querySelector('fd-skeleton')).toBeInstanceOf(HTMLElement);
+        expect(setup?.querySelector('button')).toBeNull();
+        fixture.componentRef.setInput('insight', null);
+        fixture.componentRef.setInput('isLoading', false);
+        fixture.detectChanges();
+        expect(host.querySelector('.tdee-card__empty')).toBe(setup);
+        expect(setup?.querySelector('fd-skeleton')).toBeNull();
+        expect(setup?.querySelector('button')).toBeInstanceOf(HTMLButtonElement);
+    });
+
+    it('keeps the active panel during a same-day refresh and resumes it afterwards', async () => {
+        const { click, host, fixture } = await setupComponentAsync();
+        click(DETAILS);
+        const tracking = host.querySelector('fd-tdee-tracking');
+        expect(tracking).not.toBeNull();
+        for (const busy of [true, false]) {
+            fixture.componentRef.setInput('isLoading', busy);
+            fixture.detectChanges();
+            expect(host.querySelector('fd-tdee-tracking')).toBe(tracking);
+            expect(host.querySelector('.tdee-card')?.hasAttribute('inert')).toBe(busy);
+        }
     });
 });
 

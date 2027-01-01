@@ -1,0 +1,32 @@
+@use 'variables' as variables;
+@use './tdee-layout' as layout;
+
+:host {
+    display: block;
+}
+
+fd-ui-button .fd-row {
+    gap: var(--fd-space-card-inline-gap);
+}
+
+fd-ui-icon {
+    color: var(--energy-accent);
+}
+
+.setup__emblem-placeholder {
+    @include layout.emblem-placeholder;
+}
+.setup__action-placeholder {
+    height: var(--fd-size-control-sm);
+    fd-skeleton {
+        height: 100%;
+    }
+    @media (any-pointer: coarse), #{variables.$media-phone} {
+        min-height: var(--fd-size-control-touch);
+    }
+    @media #{variables.$media-phone} {
+        fd-skeleton {
+            height: var(--fd-size-control-compact);
+        }
+    }
+}

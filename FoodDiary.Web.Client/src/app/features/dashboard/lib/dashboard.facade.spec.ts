@@ -55,6 +55,17 @@ const CREATED_WATER_ENTRY: HydrationEntry = {
 };
 const SECOND_HYDRATION_AMOUNT_ML = 150;
 const TDEE_TARGET = 2300;
+const ENERGY_ESTIMATE: DashboardSnapshot['tdeeInsight'] = {
+    estimatedTdee: TDEE_TARGET,
+    adaptiveTdee: null,
+    bmr: null,
+    suggestedCalorieTarget: null,
+    currentCalorieTarget: DAILY_CALORIE_GOAL,
+    weightTrendPerWeek: null,
+    confidence: 'none',
+    dataDaysUsed: 0,
+    goalAdjustmentHint: null,
+};
 const DEFAULT_SNAPSHOT_CALORIES = 1200;
 const UPDATED_SNAPSHOT_CALORIES = 1800;
 const MIDNIGHT_DELAY_MS = 1000;
@@ -343,20 +354,7 @@ describe('Dashboard live updates', () => {
             expect(dashboardService.getSnapshotSilentlyStrict).not.toHaveBeenCalled();
             expect(facade.tdeeInsight()).toBeNull();
 
-            const updated: DashboardSnapshot = {
-                ...snapshot,
-                tdeeInsight: {
-                    estimatedTdee: TDEE_TARGET,
-                    adaptiveTdee: null,
-                    bmr: null,
-                    suggestedCalorieTarget: null,
-                    currentCalorieTarget: DAILY_CALORIE_GOAL,
-                    weightTrendPerWeek: null,
-                    confidence: 'none',
-                    dataDaysUsed: 0,
-                    goalAdjustmentHint: null,
-                },
-            };
+            const updated: DashboardSnapshot = { ...snapshot, tdeeInsight: ENERGY_ESTIMATE };
             dashboardService.getSnapshotSilentlyStrict.mockReturnValueOnce(of(updated));
             TestBed.inject(NutritionDataInvalidationService)[report]();
             TestBed.tick();
@@ -656,6 +654,46 @@ describe('DashboardFacade loading (1)', () => {
         TestBed.tick();
 
         expect(dashboardService.getSnapshot.mock.calls).toHaveLength(initialCallCount + 1);
+    });
+});
+
+describe('Dashboard energy estimate during loading', () => {
+    it('hides the retained estimate until the selected day has loaded', () => {
+        const { facade, dashboardService, snapshot } = setupFacade();
+        snapshot.tdeeInsight = ENERGY_ESTIMATE;
+        facade.initialize(new Date(TEST_YEAR, 2, SELECTED_DAY));
+        TestBed.tick();
+        expect(facade.displayedTdeeInsight()).toBe(ENERGY_ESTIMATE);
+
+        const nextDay = new Subject<DashboardSnapshot>();
+        dashboardService.getSnapshot.mockReturnValueOnce(nextDay);
+        facade.setSelectedDate(new Date(TEST_YEAR, 2, NEXT_DAY));
+        TestBed.tick();
+        expect(facade.tdeeInsight()).toBe(ENERGY_ESTIMATE);
+        expect(facade.displayedTdeeInsight()).toBeUndefined();
+
+        nextDay.next({ ...snapshot, tdeeInsight: null });
+        nextDay.complete();
+        expect(facade.displayedTdeeInsight()).toBeNull();
+    });
+
+    it('keeps the estimate during a same-day refresh and clears it on a confirmed empty result', () => {
+        const { facade, dashboardService, snapshot } = setupFacade();
+        snapshot.tdeeInsight = ENERGY_ESTIMATE;
+        facade.initialize(new Date(TEST_YEAR, 2, SELECTED_DAY));
+        TestBed.tick();
+
+        const refresh = new Subject<DashboardSnapshot>();
+        dashboardService.getSnapshot.mockReturnValueOnce(refresh);
+        facade.reload();
+        TestBed.tick();
+        expect(facade.isLoading()).toBe(true);
+        expect(facade.displayedTdeeInsight()).toBe(ENERGY_ESTIMATE);
+
+        refresh.next({ ...snapshot, tdeeInsight: null });
+        refresh.complete();
+        expect(facade.isLoading()).toBe(false);
+        expect(facade.displayedTdeeInsight()).toBeNull();
     });
 });
 

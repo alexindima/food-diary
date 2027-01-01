@@ -16,6 +16,7 @@ import {
     FdUiCardFooterDirective,
     FdUiCardHeaderDirective,
     FdUiCardTitleDirective,
+    FdUiEmptyStateComponent,
     FdUiHintDirective,
     FdUiIconComponent,
 } from 'fd-ui-kit';
@@ -36,6 +37,7 @@ export type { WeightTrendPoint } from './weight-trend-card.config';
 @Component({
     selector: 'fd-weight-trend-card',
     imports: [
+        FdUiEmptyStateComponent,
         FdUiCardFooterDirective,
         FdUiCardHeaderDirective,
         FdUiCardTitleDirective,

@@ -1,34 +1,53 @@
 @let overview = panel() === 'overview';
 @let details = panel() === 'details';
 @let estimate = effectiveTdee();
-<section class="tdee-card fd-min-w-0" [attr.aria-label]="'TDEE_CARD.TITLE' | translate" [attr.aria-busy]="isLoading()">
+@let pending = insight() === undefined;
+<section
+    class="tdee-card fd-min-w-0"
+    [attr.aria-label]="(pending ? 'TDEE_CARD.LOADING' : 'TDEE_CARD.TITLE') | translate"
+    [attr.aria-busy]="isLoading() || pending"
+    [attr.aria-hidden]="pending || null"
+    [attr.inert]="isLoading() || pending ? '' : null"
+>
     <div fdUiCardHeader="actions" class="tdee-card__heading">
         <h3 fdUiCardTitle="icon">
             <fd-ui-icon [name]="headerIcon()" [class.tdee-card__fire]="overview" />
             {{ titleKey() | translate }}
         </h3>
-        <fd-ui-button
-            #toggle
-            class="tdee-card__details"
-            fill="text"
-            size="xs"
-            iconSize="sm"
-            [hidden]="!estimate || isLoading()"
-            [appearance]="overview ? 'default' : 'muted-icon'"
-            [icon]="overview ? undefined : 'close'"
-            [ariaExpanded]="details"
-            [ariaLabel]="(overview ? 'TDEE_CARD.DETAILS' : 'TDEE_CARD.CLOSE') | translate"
-            (click)="togglePanel()"
-        >
-            @if (overview) {
-                <span class="tdee-card__details-text">{{ 'TDEE_CARD.DETAILS' | translate }}</span>
-                <fd-ui-icon class="tdee-card__info" name="info_outline" />
-            }
-        </fd-ui-button>
+        @if (estimate) {
+            <fd-ui-button
+                #toggle
+                class="tdee-card__details"
+                fill="text"
+                size="xs"
+                iconSize="sm"
+                [appearance]="overview ? 'default' : 'muted-icon'"
+                [icon]="overview ? undefined : 'close'"
+                [ariaExpanded]="details"
+                [ariaLabel]="(overview ? 'TDEE_CARD.DETAILS' : 'TDEE_CARD.CLOSE') | translate"
+                (click)="togglePanel()"
+            >
+                @if (overview) {
+                    <span class="tdee-card__details-text">{{ 'TDEE_CARD.DETAILS' | translate }}</span>
+                    <fd-ui-icon class="tdee-card__info" name="info_outline" />
+                }
+            </fd-ui-button>
+        }
     </div>
-    @if (isLoading() && estimate) {
-        <div class="tdee-card__loading fd-row fd-align-center fd-ui-text-muted">
-            <fd-ui-icon name="hourglass_empty" /> {{ 'TDEE_CARD.LOADING' | translate }}
+    @if (pending && !expectSetup()) {
+        <div class="tdee-card__summary fd-row fd-align-center fd-justify-between">
+            <div class="fd-stack">
+                <fd-skeleton width="7rem" height="2rem" />
+                <fd-skeleton width="8rem" />
+            </div>
+            <fd-skeleton class="tdee-card__emblem-placeholder" variant="rect" height="100%" />
+        </div>
+        <div class="tdee-card__balance-placeholder fd-stack">
+            <fd-skeleton class="tdee-card__scale-placeholder" variant="rect" height="100%" />
+            <div class="fd-row fd-align-center fd-justify-between">
+                <fd-skeleton width="7rem" />
+                <fd-skeleton variant="rect" width="5rem" height="var(--fd-size-control-sm)" />
+            </div>
         </div>
     } @else if (estimate) {
         @if (panel() === 'goal') {
@@ -37,7 +56,7 @@
                     {{ 'TDEE_CARD.CURRENT_ESTIMATE_NOTICE' | translate }}
                 </p>
                 <fd-tdee-insight-card-content
-                    [insight]="insight()"
+                    [insight]="insight() ?? null"
                     [effectiveTdee]="estimate"
                     [isApplyingGoal]="isApplyingGoal()"
                     (applyGoal)="onApplyGoal($event)"
@@ -70,7 +89,7 @@
             @if (details) {
                 <fd-tdee-tracking
                     class="tdee-card__tracking"
-                    [insight]="insight()"
+                    [insight]="insight() ?? null"
                     (mealAction)="mealAction.emit()"
                     (weightAction)="weightAction.emit()"
                     (profileAction)="profileAction.emit()"
@@ -80,15 +99,6 @@
             }
         }
     } @else {
-        <div class="tdee-card__empty fd-stack fd-align-start">
-            <fd-tdee-emblem [adaptive]="false" />
-            <p class="fd-ui-body-sm fd-ui-text-muted">{{ 'TDEE_CARD.EMPTY' | translate }}</p>
-            <fd-ui-button cardAction="outline" [loading]="isLoading()" (click)="profileAction.emit()">
-                <span class="fd-row fd-align-center">
-                    {{ 'TDEE_CARD.SETUP' | translate }}
-                    <fd-ui-icon name="chevron_right" size="sm" />
-                </span>
-            </fd-ui-button>
-        </div>
+        <fd-tdee-setup class="tdee-card__empty" [loading]="pending" (profileAction)="profileAction.emit()" />
     }
 </section>

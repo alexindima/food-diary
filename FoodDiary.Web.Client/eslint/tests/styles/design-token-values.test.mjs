@@ -1811,14 +1811,14 @@ test('the cycle week and quick editor use shared spacing for markers and control
 
 test('only the energy ruler accepts local track coordinates and still checks control spacing', async () => {
     const energy = join(app, 'features/dashboard/components/tdee-insight-card');
-    const skeleton = join(app, 'features/dashboard/pages/dashboard-sections/dashboard-tdee-block/dashboard-tdee-skeleton.scss');
+    const layout = join(energy, '_tdee-layout.scss');
     const track = 'inset: 2.7rem 0.15rem auto;';
     const offset = 'margin-inline: var(--settings-offset);';
     const button = '--fd-button-text-padding-x: var(--fd-space-card-inline-gap);';
     const primitive = '--fd-button-text-padding-x: var(--fd-space-xxs);';
     await checkSpacingCases(join(energy, 'tdee-insight-card.scss'), [offset, button], [track, primitive]);
     await checkSpacingCases(join(energy, 'tdee-balance.scss'), [track, button], [offset, primitive, 'padding-top: 8px;']);
-    for (const filename of [join(energy, 'tdee-tracking.scss'), skeleton]) {
+    for (const filename of [join(energy, 'tdee-tracking.scss'), layout]) {
         await checkSpacingCases(filename, ['inset: 0;', button], [track, offset, primitive]);
     }
 });
