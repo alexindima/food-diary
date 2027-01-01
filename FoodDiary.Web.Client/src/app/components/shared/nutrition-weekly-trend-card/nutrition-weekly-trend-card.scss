@@ -301,6 +301,14 @@ fd-ui-trend-chart {
     }
 }
 
+:host-context(.dashboard__body) .nutrition-trend--interactive {
+    @include mixins.widget-heading-inset(var(--fd-size-control-sm));
+
+    :where(.nutrition-trend__header) {
+        @include mixins.widget-heading-row;
+    }
+}
+
 @media #{variables.$media-phone} {
     .nutrition-trend--interactive {
         @include layout.phone-card;

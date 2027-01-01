@@ -1,3 +1,4 @@
+@use 'mixins' as mixins;
 :host {
     display: block;
 }
@@ -6,6 +7,7 @@
     --fd-color-accent: var(--fd-color-amber-500);
     border-radius: var(--fd-radius-card);
     padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+    @include mixins.widget-heading-inset(null);
     border: var(--fd-border-strong);
     background:
         radial-gradient(circle at top left, color-mix(in srgb, var(--fd-color-accent) 9%, transparent), transparent 7rem),

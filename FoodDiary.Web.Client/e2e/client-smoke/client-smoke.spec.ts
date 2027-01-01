@@ -2439,7 +2439,7 @@ test.describe('phone card density', () => {
                 }
                 await expect(page.locator('.day-summary')).toHaveCSS(
                     'padding-top',
-                    width === DASHBOARD_DESKTOP_START ? '12px' : style === 'modern' ? '2px' : '4px',
+                    width === DASHBOARD_DESKTOP_START ? '0px' : style === 'modern' ? '2px' : '4px',
                 );
                 await expectNoHorizontalOverflowAsync(page);
             }
@@ -5799,7 +5799,8 @@ async function expectAdviceGeometryAsync(card: Locator, value: string, inset: st
     const category = card.locator('.daily-advice-card__category');
     await expect(text).toHaveText(value);
     await expect(category.locator(':scope > span')).toHaveText('Meal planning');
-    await expect(card).toHaveCSS('padding', inset);
+    const padding = inset === '12px' ? '10px 12px 12px' : inset;
+    await expect(card).toHaveCSS('padding', padding);
     await expect(category).toHaveCSS('margin-top', inset);
     await expect(category).toHaveCSS('padding-top', inset);
     await expect(text).toHaveCSS('line-height', '24px');

@@ -1,3 +1,4 @@
+@use 'mixins' as mixins;
 @use 'variables' as variables;
 @use '../../../components/tdee-insight-card/tdee-layout' as layout;
 @use '../dashboard-block/skeleton-panel' as skeleton;
@@ -17,6 +18,7 @@
 }
 
 .heading {
+    @include mixins.widget-heading-row;
     min-height: var(--fd-size-control-compact);
 }
 

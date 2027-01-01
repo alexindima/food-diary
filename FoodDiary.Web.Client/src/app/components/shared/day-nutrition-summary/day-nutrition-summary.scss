@@ -291,6 +291,14 @@
     }
 }
 
+:host-context(.dashboard__body) .day-summary {
+    @include mixins.widget-heading-inset(var(--fd-size-control-chip));
+
+    @media #{variables.$media-phone-up} and (any-pointer: coarse) {
+        --heading-height: var(--fd-size-control-touch);
+    }
+}
+
 @container compact-day (width > 0) {
     .day-summary {
         padding: var(--fd-space-card-action-top) var(--fd-space-card-padding-x) var(--fd-space-card-padding-y);

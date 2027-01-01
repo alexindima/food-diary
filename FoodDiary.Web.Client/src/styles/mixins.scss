@@ -1,3 +1,5 @@
+@use 'variables' as variables;
+
 @mixin host-style($background-image-path, $opacity: 0.05) {
     flex: 1;
     display: block;
@@ -13,4 +15,27 @@
     border-radius: var(--fd-radius-card);
     background: var(--fd-bg-card-surface);
     box-shadow: var(--fd-shadow-lg);
+}
+
+// Center a single heading row in the first touch-height band, accounting for the card border.
+// Move the inset on the surface so scrollable editors keep their full hit targets.
+@mixin widget-heading-inset($row-height: var(--fd-size-control-compact)) {
+    @media #{variables.$media-phone-up} {
+        @if not $row-height {
+            padding-block-start: calc(var(--fd-space-card-padding-y) - var(--fd-space-card-tight-gap));
+        } @else {
+            padding-block-start: calc((var(--fd-size-control-touch) - #{$row-height}) / 2 - var(--fd-border-width));
+
+            @media (any-pointer: coarse) {
+                padding-block-start: 0;
+            }
+        }
+    }
+}
+
+// Reserve the action height even while a control is hidden or its placeholder is loading.
+@mixin widget-heading-row {
+    @media #{variables.$media-phone-up} and (any-pointer: coarse) {
+        min-block-size: var(--fd-size-control-touch);
+    }
 }

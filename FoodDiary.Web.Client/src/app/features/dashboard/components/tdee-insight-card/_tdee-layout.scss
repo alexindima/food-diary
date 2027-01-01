@@ -1,3 +1,4 @@
+@use 'mixins' as mixins;
 @use 'variables' as variables;
 
 // One grid for the preview, both inline panels and the loading placeholder.
@@ -8,6 +9,7 @@
     gap: var(--fd-space-card-item-gap);
     block-size: 19.75rem;
     padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+    @include mixins.widget-heading-inset;
 
     @container (max-width: 328px) {
         block-size: 20.5rem;

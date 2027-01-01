@@ -1,3 +1,4 @@
+@use 'mixins' as mixins;
 @use 'variables' as variables;
 
 // The three views and the loading placeholder share the same control and glass slots.
@@ -11,6 +12,7 @@ $panel-height: calc(2 * var(--fd-size-control-touch) + $phone-overview-height);
     --hydration-vessel-width: 76px;
     --hydration-vessel-height: 120px;
     padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+    @include mixins.widget-heading-inset(var(--fd-size-control-chip));
 
     @media #{variables.$media-phone} {
         --hydration-vessel-height: #{$phone-glass-height};

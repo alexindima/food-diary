@@ -1,3 +1,4 @@
+@use 'mixins' as mixins;
 @use 'variables' as variables;
 @use '../../../components/weight-trend-card/measurement-layout' as layout;
 @use '../dashboard-block/skeleton-panel' as skeleton;
@@ -9,6 +10,7 @@
 
 .measurement {
     @include skeleton.panel;
+    @include mixins.widget-heading-inset;
 }
 
 .overview {
@@ -16,6 +18,7 @@
 }
 
 .heading {
+    @include mixins.widget-heading-row;
     min-height: var(--fd-size-control-compact);
 }
 

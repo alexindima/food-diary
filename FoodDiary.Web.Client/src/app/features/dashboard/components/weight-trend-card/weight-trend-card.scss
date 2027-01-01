@@ -14,6 +14,7 @@
     grid-template-columns: minmax(0, 1fr);
     width: 100%;
     padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+    @include mixins.widget-heading-inset;
     @include mixins.widget-surface;
     color: var(--fd-color-text);
     font-variant-numeric: tabular-nums;

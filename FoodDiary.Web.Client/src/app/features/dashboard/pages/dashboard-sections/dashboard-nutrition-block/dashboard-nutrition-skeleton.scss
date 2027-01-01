@@ -1,3 +1,4 @@
+@use 'mixins' as mixins;
 @use 'variables' as variables;
 @use '../dashboard-block/skeleton-panel' as skeleton;
 @use '../../../../../components/shared/nutrition-weekly-trend-card/nutrition-trend-layout' as trend;
@@ -10,9 +11,11 @@
 
 .nutrition {
     @include skeleton.panel;
+    @include mixins.widget-heading-inset(var(--fd-size-control-sm));
 }
 
 .nutrition-heading {
+    @include mixins.widget-heading-row;
     --range-width: #{trend.$range-width};
     margin-bottom: var(--fd-space-card-content-gap);
 }

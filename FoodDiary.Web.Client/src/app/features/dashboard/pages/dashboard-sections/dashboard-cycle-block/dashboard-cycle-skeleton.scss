@@ -1,3 +1,4 @@
+@use 'mixins' as mixins;
 @use 'variables' as variables;
 @use '../../../components/cycle-summary-card/cycle-layout' as cycle;
 @use '../dashboard-block/skeleton-panel' as skeleton;
@@ -9,6 +10,7 @@
 
 .cycle {
     @include skeleton.panel;
+    @include mixins.widget-heading-inset(null);
 }
 
 .cycle .fd-ui-card-title {

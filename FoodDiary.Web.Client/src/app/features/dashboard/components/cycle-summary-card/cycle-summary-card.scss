@@ -17,6 +17,11 @@
     grid-template-columns: minmax(0, 1fr);
     padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     @include mixins.widget-surface;
+    @include mixins.widget-heading-inset(null);
+
+    &:has(.cycle-summary-card__overview) {
+        @include mixins.widget-heading-inset;
+    }
     font-variant-numeric: tabular-nums;
 
     [hidden] {

@@ -1,3 +1,4 @@
+@use 'mixins' as mixins;
 @use 'variables' as variables;
 @use './fasting-layout' as layout;
 
@@ -8,6 +9,7 @@
     height: 100%;
     grid-template-rows: auto auto minmax(0, 1fr) auto;
     padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+    @include mixins.widget-heading-inset(var(--fd-size-control-toolbar));
     font-size: var(--fd-text-body-sm-size);
 }
 h3,

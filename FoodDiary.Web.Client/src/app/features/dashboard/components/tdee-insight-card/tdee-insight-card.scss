@@ -37,6 +37,7 @@
 
     &__heading {
         min-height: var(--fd-size-control-compact);
+        @include mixins.widget-heading-row;
     }
     &__heading h3 {
         margin: 0;

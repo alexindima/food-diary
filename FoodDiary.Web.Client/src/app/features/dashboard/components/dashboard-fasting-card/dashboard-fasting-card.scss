@@ -63,6 +63,7 @@ button {
         align-items: flex-start;
         justify-content: space-between;
         padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+        @include mixins.widget-heading-inset(var(--fd-size-control-toolbar));
         color: var(--fd-color-white);
         background: var(--fd-color-slate-900);
         text-shadow: 0 1px 5px color-mix(in srgb, var(--fd-color-slate-900) 32%, transparent);
