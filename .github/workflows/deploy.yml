@@ -45,7 +45,7 @@ jobs:
           filter: blob:none
           persist-credentials: false
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
       - name: Authorize deployment source
@@ -90,7 +90,7 @@ jobs:
         with:
           ref: ${{ env.SOURCE_COMMIT_SHA }}
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
       - name: Login to GitHub Container Registry
@@ -231,7 +231,7 @@ jobs:
           ref: ${{ env.SOURCE_COMMIT_SHA }}
           fetch-depth: 0
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
       - name: Capture commit metadata
