@@ -343,6 +343,7 @@
         "name": "ClientTasks",
         "operations": {
             "GET /api/v{version}/client-tasks": "getClientTasks",
+            "GET /api/v{version}/client-tasks/plan": "getClientTasksPlan",
             "PUT /api/v{version}/client-tasks/{taskId}/status": "putClientTasksByTaskIdStatus"
         }
     },

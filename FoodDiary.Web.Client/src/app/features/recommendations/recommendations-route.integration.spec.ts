@@ -11,6 +11,7 @@ import { waitForAsyncTasksAsync } from '../../../testing/async-testing';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import { AuthService } from '../../services/auth.service';
 import type { ClientTaskHttpResponse } from '../../shared/api/sdk/generated/model/client-task-http-response';
+import type { ClientTaskPlanHttpResponse } from '../../shared/api/sdk/generated/model/client-task-plan-http-response';
 import type { RecommendationCommentHttpResponse } from '../../shared/api/sdk/generated/model/recommendation-comment-http-response';
 import type { RecommendationCommentHttpResponsePagedHttpResponse } from '../../shared/api/sdk/generated/model/recommendation-comment-http-response-paged-http-response';
 import type { RecommendationHttpResponse } from '../../shared/api/sdk/generated/model/recommendation-http-response';
@@ -21,6 +22,7 @@ import recommendationsRoutes from './recommendations.routes';
 const RECOMMENDATIONS_PATH = '/recommendations';
 const RECOMMENDATIONS_URL = environment.apiUrls.recommendations;
 const TASKS_URL = environment.apiUrls.clientTasks;
+const PLAN_URL = `${TASKS_URL}/plan`;
 const DIETOLOGIST_ID = 'fb6fc74b-9645-42a9-a3bc-48d30e21c38d';
 const CLIENT_ID = '72ba5e43-e29e-4b21-82e8-72956044a11e';
 const FIRST_RECOMMENDATION_ID = '090324f0-eec0-4e5d-901a-8bda90381c46';
@@ -120,10 +122,9 @@ function loadBase(
     scheduled: ClientTaskHttpResponse[] = [],
 ): TestRequest {
     http.expectOne(r => r.url === RECOMMENDATIONS_URL && r.params.get('archived') === 'false').flush(items);
-    http.expectOne(r => r.url === TASKS_URL && r.params.get('openOnly') === 'true').flush([firstTask]);
-    http.expectOne(r => r.url === TASKS_URL && r.params.get('undatedOnly') === 'true').flush([secondTask]);
-    const week = http.expectOne(r => r.url === TASKS_URL && r.params.has('fromUtc') && r.params.has('toUtc'));
-    week.flush(scheduled);
+    const week = http.expectOne(r => r.method === 'GET' && r.url === PLAN_URL && r.params.has('fromUtc') && r.params.has('toUtc'));
+    expect(week.request.params.get('limit')).toBe('12');
+    week.flush({ nearest: firstTask, hasTasks: true, undated: [secondTask], scheduled } satisfies ClientTaskPlanHttpResponse);
     return week;
 }
 function loadSelected(http: HttpTestingController, id: string): void {
@@ -222,7 +223,7 @@ describe('Recommendation task calendar', () => {
         const url = await changeSelectionAsync(root.querySelector('.days button:first-child'));
         expect(url).toBe(`${RECOMMENDATIONS_PATH}?day=2026-03-02`);
         expect(view(harness).querySelector('fd-task-week fd-task-deadline')).toBeNull();
-        http.expectNone(request => request.url === TASKS_URL);
+        http.expectNone(request => request.url === TASKS_URL || request.url === PLAN_URL);
     });
     it('can restore the full week without selecting a day and return to today', async () => {
         const harness = await renderRecommendationsAsync(`${RECOMMENDATIONS_PATH}?week=2026-11-01`);
@@ -286,5 +287,6 @@ describe('Recommendation task routes', () => {
         const page = view(harness);
         expect(page.textContent).toContain(FIRST_TASK_TITLE);
         expect(page.querySelector('fd-task-rows [aria-pressed]')).toBeNull();
+        http.expectNone(request => request.url === PLAN_URL);
     });
 });

@@ -89,8 +89,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "764870239b1c9e471470315108325d218b46c84559c370b7bd89cd360cbf9c43",
-          "reviewReason": "Checked the regenerated API snapshot and scoped user SDK. The optional badgeOnly and pinnedCommentId parameters and task unread lookup preserve existing feed requests, and both workflow pages still describe the same export and compatibility process."
+          "sha256": "9ebbb9ca1e1b0b704da3558baff9ddb26b63abd7ff475a625e5e7c2b441a67ec",
+          "reviewReason": "The user SDK adds getClientTasksPlan to ClientTasksSdk. The feature adapter maps the nearest task and first pages through clientTaskFromSdk and retains the existing continuation endpoint. sdk:check:api passed, so the generated transport guidance remains current."
         },
         {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
@@ -98,10 +98,10 @@
           "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
         }
       ],
-      "reason": "Checked the regenerated API snapshot and scoped user SDK. The optional badgeOnly and pinnedCommentId parameters and task unread lookup preserve existing feed requests, and both workflow pages still describe the same export and compatibility process.",
+      "reason": "The user SDK adds getClientTasksPlan to ClientTasksSdk. The feature adapter maps the nearest task and first pages through clientTaskFromSdk and retains the existing continuation endpoint. sdk:check:api passed, so the generated transport guidance remains current.",
       "baseRef": "HEAD",
-      "gitHead": "8d8bf0a6c8086a56f1532edf9d09b8e8385e0beb",
-      "reviewedAtUtc": "2027-01-01T04:38:47.0488198Z"
+      "gitHead": "797013b15a54da41aa50962be7b0917831c287b9",
+      "reviewedAtUtc": "2027-01-01T17:06:58.7632247Z"
     },
     {
       "pageId": "module.mail-services",
@@ -617,14 +617,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "0713180cfc125b081d95651aadc587f6e337c73eb65ebf30467efa11900aba31",
-          "reviewReason": "Checked the regenerated API snapshot and scoped user SDK. The optional badgeOnly and pinnedCommentId parameters and task unread lookup preserve existing feed requests, and both workflow pages still describe the same export and compatibility process."
+          "sha256": "5fb3b72e4b154459d9e6b6c8da669ce9efe91f0f28cd013ce0c9fe6bb3295d18",
+          "reviewReason": "The full OpenAPI snapshot adds GET /client-tasks/plan and ClientTaskPlanHttpResponse. The compatibility check reports three additive changes and no restrictions. The PostgreSQL integration test verified parity with existing task filters and removal of access after revocation, preserving the documented contract workflow."
         }
       ],
-      "reason": "Checked the regenerated API snapshot and scoped user SDK. The optional badgeOnly and pinnedCommentId parameters and task unread lookup preserve existing feed requests, and both workflow pages still describe the same export and compatibility process.",
+      "reason": "The full OpenAPI snapshot adds GET /client-tasks/plan and ClientTaskPlanHttpResponse. The compatibility check reports three additive changes and no restrictions. The PostgreSQL integration test verified parity with existing task filters and removal of access after revocation, preserving the documented contract workflow.",
       "baseRef": "HEAD",
-      "gitHead": "8d8bf0a6c8086a56f1532edf9d09b8e8385e0beb",
-      "reviewedAtUtc": "2027-01-01T04:38:47.2820699Z"
+      "gitHead": "797013b15a54da41aa50962be7b0917831c287b9",
+      "reviewedAtUtc": "2027-01-01T17:06:59.1343066Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

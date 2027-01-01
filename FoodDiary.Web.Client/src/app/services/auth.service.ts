@@ -82,7 +82,7 @@ export class AuthService {
     private readonly emailConfirmedSignal = signal<boolean | null>(null);
     private readonly mustChangePasswordSignal = signal(false);
     private refreshInFlight$: Observable<boolean> | null = null;
-    private sessionRestorePromise: Promise<void> | null = null;
+    private sessionRestorePromise: Promise<boolean> | null = null;
     private sessionVersion = 0;
     private lastRenewalAttemptAt = Date.now();
 
@@ -180,7 +180,7 @@ export class AuthService {
         });
     }
 
-    public async restoreSessionAsync(): Promise<void> {
+    public async restoreSessionAsync(): Promise<User | undefined> {
         if (!this.isBrowser) {
             this.authReadySignal.set(true);
             return;
@@ -188,11 +188,14 @@ export class AuthService {
         if (this.authReadySignal()) {
             return;
         }
+        const version = this.sessionVersion;
         this.sessionRestorePromise ??= this.restoreSessionInternalAsync().finally(() => {
             this.authReadySignal.set(this.recovery.issue() === null);
             this.sessionRestorePromise = null;
         });
-        return this.sessionRestorePromise;
+        const restored = await this.sessionRestorePromise;
+        // Return only a newly restored snapshot. A ready session may predate profile edits.
+        return restored && version === this.sessionVersion ? this.session()?.user : undefined;
     }
 
     public async ensureSessionReadyAsync(): Promise<void> {
@@ -808,13 +811,13 @@ export class AuthService {
         }
     }
 
-    private async restoreSessionInternalAsync(): Promise<void> {
+    private async restoreSessionInternalAsync(): Promise<boolean> {
         if (this.recovery.pendingLogout() !== null) {
             if (this.browserSession.telegram) {
                 await this.telegramWebApp.suppressAutomaticSignInAsync();
             }
             await this.retryPendingLogoutAsync();
-            return;
+            return false;
         }
         const href = this.browserWindow.getHref();
         if (href !== null) {
@@ -837,12 +840,12 @@ export class AuthService {
                 );
                 const context = response?.contextId ?? '';
                 if (version !== this.sessionVersion || context.length === 0) {
-                    return;
+                    return false;
                 }
                 this.browserSession.setContext(context);
             }
         }
-        await firstValueFrom(this.refreshSession());
+        return firstValueFrom(this.refreshSession());
     }
 
     private clearSession(): void {

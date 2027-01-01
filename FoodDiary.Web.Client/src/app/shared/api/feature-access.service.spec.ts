@@ -26,7 +26,7 @@ function configureAccess(platform: 'browser' | 'server'): void {
             provideHttpClient(),
             provideHttpClientTesting(),
             { provide: PLATFORM_ID, useValue: platform },
-            { provide: Router, useValue: { events: navigation } },
+            { provide: Router, useValue: { events: navigation, currentNavigation: signal(null) } },
             { provide: AuthService, useValue: { getUserId: user, getSessionKey: session } },
         ],
     });

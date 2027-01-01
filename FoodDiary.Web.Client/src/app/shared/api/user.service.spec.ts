@@ -158,6 +158,24 @@ describe('UserService info', () => {
 describe('UserService session ownership', () => {
     const reads = ['getInfo', 'getInfoSilently', 'getOverview'] as const;
 
+    it('does not apply a startup profile over a pending or completed fresh read', async () => {
+        const read = firstValueFrom(service.getInfoSilently({ fresh: true }));
+        service.seedRestoredProfile(MOCK_USER);
+        expect(service.user()).toBeNull();
+        httpMock.expectOne(`${BASE_URL}/info`).flush({ ...MOCK_USER, firstName: 'updated' });
+        await read;
+        service.seedRestoredProfile(MOCK_USER);
+        expect(service.user()?.firstName).toBe('updated');
+    });
+
+    it('clears a seeded profile on sign-out and rejects a late seed', () => {
+        service.seedRestoredProfile(MOCK_USER);
+        expect(service.user()).toEqual(MOCK_USER);
+        sessionEvents.notifySessionEnded();
+        service.seedRestoredProfile(MOCK_USER);
+        expect(service.user()).toBeNull();
+    });
+
     it('does not let a deferred silent read from an old session join or replace the current session cache', () => {
         const oldRead = service.getInfoSilently();
         sessionEvents.notifyAuthenticated();

@@ -96,6 +96,7 @@ export const CLIENT_API_MOCKS: readonly ClientApiMock[] = [
         createResponse: createDietologistInvitation,
     },
     { path: '/client-tasks', createResponse: () => [] },
+    { path: '/client-tasks/plan', createResponse: () => ({ nearest: null, hasTasks: false, undated: [], scheduled: [] }) },
     {
         path: '/dietologist/relationship',
         createResponse: () => ({

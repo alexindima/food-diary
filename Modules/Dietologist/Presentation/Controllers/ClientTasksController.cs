@@ -3,9 +3,11 @@ using FoodDiary.Presentation.Api.Controllers;
 using FoodDiary.Modules.Dietologist.Presentation.Mappings;
 using FoodDiary.Modules.Dietologist.Presentation.Requests;
 using FoodDiary.Modules.Dietologist.Presentation.Responses;
+using FoodDiary.Presentation.Api.Policies;
 using FoodDiary.Presentation.Api.Responses;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace FoodDiary.Modules.Dietologist.Presentation.Controllers;
 
@@ -18,6 +20,16 @@ public sealed class ClientTasksController(ISender mediator) : AuthorizedControll
         [FromCurrentUser] Guid userId,
         [FromQuery] GetMyClientTasksHttpQuery? query = null) =>
         HandleOk(userId.ToMyClientTasksQuery(query), static value => value.Select(task => task.ToHttpResponse()).ToList());
+
+    [HttpGet("plan")]
+    [ProducesResponseType<ClientTaskPlanHttpResponse>(StatusCodes.Status200OK)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    public Task<IActionResult> GetMyTaskPlan(
+        [FromCurrentUser] Guid userId,
+        [FromQuery, BindRequired] DateTimeOffset fromUtc,
+        [FromQuery, BindRequired] DateTimeOffset toUtc,
+        [FromQuery, OpenApiNumericRange(PresentationQueryLimits.MinimumPageSize, PresentationQueryLimits.MaximumPageSize)] int limit = 12) =>
+        HandleOk(userId.ToMyClientTaskPlanQuery(fromUtc, toUtc, limit), static value => value.ToHttpResponse());
 
     [HttpPut("{taskId:guid}/status")]
     [ProducesResponseType<ClientTaskHttpResponse>(StatusCodes.Status200OK)]

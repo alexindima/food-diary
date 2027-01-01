@@ -14,6 +14,7 @@ import { AuthService } from '../../services/auth.service';
 import { FrontendObservabilityService } from '../../services/frontend-observability.service';
 import { NavigationService } from '../../services/navigation.service';
 import type { AuthenticationHttpResponse } from '../api/sdk/generated/model/authentication-http-response';
+import { UserService } from '../api/user.service';
 import { AuthRecoveryStateService } from '../auth/auth-recovery-state.service';
 import { BrowserSessionStateService } from '../auth/browser-session-state.service';
 import { TelegramWebAppService } from '../auth/telegram-web-app.service';
@@ -147,12 +148,28 @@ describe('Telegram launch with the real session restoration boundary', () => {
             `/auth/telegram?returnUrl=%2Fprofile#tgWebAppData=${encodeURIComponent(proof)}&tgWebAppVersion=8.0`,
         );
     });
+});
 
-    it('keeps the restored account and its confirmed appearance when the optional profile read is unavailable', async () => {
+describe('Telegram profile initialization', () => {
+    it('populates the shared profile from the refresh response without an extra profile request', async () => {
         const startup = TestBed.inject(AppBootstrapService).initializeSessionAsync();
         const refresh = await vi.waitFor(() => requests.expectOne({ method: 'POST', url: `${base}/refresh` }));
         refresh.flush(restoredSession);
+        await startup;
 
+        requests.expectNone(`${environment.apiUrls.users}/info`);
+        expect(TestBed.inject(UserService).user()).toMatchObject(restoredSession.user);
+        expect(document.documentElement.getAttribute('lang')).toBe('ru');
+        expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    });
+
+    it('keeps an already active account and its appearance when the fallback profile read is unavailable', async () => {
+        const restored = auth.restoreSessionAsync();
+        const refresh = await vi.waitFor(() => requests.expectOne({ method: 'POST', url: `${base}/refresh` }));
+        refresh.flush(restoredSession);
+        await restored;
+
+        const startup = TestBed.inject(AppBootstrapService).initializeSessionAsync();
         const profile = await vi.waitFor(() => requests.expectOne({ method: 'GET', url: `${environment.apiUrls.users}/info` }));
         expect(profile.request.context.get(SKIP_GLOBAL_LOADING)).toBe(true);
         expect(profile.request.headers.get('Authorization')).toBe(`Bearer ${restoredSession.accessToken}`);
@@ -174,7 +191,9 @@ describe('Telegram launch with the real session restoration boundary', () => {
             'matte',
         ]);
     });
+});
 
+describe('Telegram restoration failures', () => {
     it.each([
         [HttpStatusCode.BadRequest, 'Validation.Invalid'],
         [HttpStatusCode.TooManyRequests, 'RateLimit.Exceeded'],

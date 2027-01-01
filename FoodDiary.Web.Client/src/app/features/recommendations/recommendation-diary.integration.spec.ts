@@ -81,6 +81,7 @@ async function openDiscussionAsync(inFirstPage = false): Promise<{
                     advicePage,
                     createComment,
                     taskPage: vi.fn(() => of([])),
+                    taskPlan: vi.fn(() => of({ nearest: null, hasTasks: false, undated: [], scheduled: [] })),
                     getMyTasks: vi.fn(() => of([])),
                     getCommentPage: vi.fn(() => of({ data: [], page: 1, totalPages: 1 })),
                 },

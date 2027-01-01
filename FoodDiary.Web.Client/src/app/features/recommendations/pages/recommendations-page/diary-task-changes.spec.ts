@@ -10,6 +10,7 @@ import type { ClientTask, DietologistRecommendation } from '../../../../shared/m
 import { calendarDate, utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { DIETOLOGIST_RELATIONSHIP_ACTIONS } from '../../../dietologist/contracts/relationship-actions';
+import type { ClientTaskPlan } from '../../api/client-tasks.service';
 import { DIARY_TASKS } from '../../contracts/diary-tasks';
 import { RecommendationDraftsFacade } from '../../lib/recommendation-drafts.facade';
 import { RecommendationsFacade } from '../../lib/recommendations.facade';
@@ -54,14 +55,16 @@ const reopened: ClientTask = {
     linkedMealDate: null,
     dietologistFirstName: null,
 };
+const initialPlan: ClientTaskPlan = { nearest: null, hasTasks: true, undated: [], scheduled: [completed] };
 
 class PlanReads {
     public current = completed;
     public readonly advicePage = vi.fn(() => of([advice]));
+    public readonly taskPlan = vi.fn<RecommendationsFacade['taskPlan']>(() => of(initialPlan));
     public readonly taskPage = vi.fn<RecommendationsFacade['taskPage']>((_page, filter) =>
         of(filter.undatedOnly === true || (filter.openOnly === true && this.current.status !== 'Open') ? [] : [this.current]),
     );
-    public readonly getMyTasks = vi.fn<RecommendationsFacade['getMyTasks']>(() => of([this.current]));
+    public readonly getMyTasks = vi.fn<RecommendationsFacade['getMyTasks']>((_filter, firstPage) => of(firstPage ?? [this.current]));
     public readonly getCommentPage = vi.fn(() => of({ data: [], page: 1, totalPages: 1, totalItems: 0, limit: 20 }));
     public readonly changeTaskStatus = vi.fn(() => of(reopened));
 }
@@ -137,7 +140,7 @@ describe('Diary undo while reading recommendations', () => {
         await TestBed.inject(Router).navigate([], { queryParams: { week: completed.mealDate } });
         fixture.detectChanges();
         await fixture.whenStable();
-        const reads = api.getMyTasks.mock.calls.length;
+        expect(api.getMyTasks).toHaveBeenCalledWith(expect.anything(), [completed]);
         const week = plan.week();
         api.current = reopened;
         changed.next(reopened);
@@ -147,25 +150,28 @@ describe('Diary undo while reading recommendations', () => {
         expect(plan.dates()[0]?.status).toBe('Open');
         expect(plan.nearest.value()?.id).toBe(completed.id);
         expect(root.querySelector('fd-task-week .diary fd-ui-button')?.textContent).toContain('CLIENT_TASKS.OPEN_DIARY');
-        expect(api.getMyTasks).toHaveBeenCalledTimes(reads);
-        expect(api.taskPage.mock.calls.filter(([, filter]) => filter.openOnly === true)).toHaveLength(2);
+        expect(api.taskPlan).toHaveBeenCalledOnce();
+        expect(api.getMyTasks).toHaveBeenCalledOnce();
+        expect(api.taskPage.mock.calls.filter(([, filter]) => filter.openOnly === true)).toHaveLength(1);
     });
 
     it('keeps detail and plan on the returned version when undo arrives during the initial read', async () => {
         const { api, changed, fixture, plan } = setup();
-        const old = new Subject<ClientTask[]>();
-        api.getMyTasks.mockReturnValueOnce(old);
+        const old = new Subject<ClientTaskPlan>();
+        api.taskPlan.mockReturnValueOnce(old);
         await TestBed.inject(Router).navigate([], { queryParams: { taskId: completed.id } });
         fixture.detectChanges();
         await vi.waitFor(() => {
-            expect(api.getMyTasks).toHaveBeenCalledTimes(1);
+            expect(old.observed).toBe(true);
+            expect(plan.detail.value()?.status).toBe('Completed');
         });
         api.current = reopened;
         changed.next(reopened);
-        old.next([completed]);
+        old.next(initialPlan);
         old.complete();
         await fixture.whenStable();
         expect(plan.dates()[0]?.status).toBe('Open');
+        expect(plan.nearest.value()?.id).toBe(reopened.id);
         expect(plan.detail.value()).toMatchObject({ status: 'Open', linkedMealId: null, linkedMealDate: null });
     });
 });
@@ -183,7 +189,7 @@ describe('Diary notifications and task list ownership', () => {
     it('patches the linked task without affecting its siblings', async () => {
         const { changed, fixture, plan, api } = setup();
         const sibling = { ...completed, id: entityId<'client-task'>('sibling') };
-        api.getMyTasks.mockReturnValue(of([completed, sibling]));
+        api.taskPlan.mockReturnValue(of({ ...initialPlan, scheduled: [completed, sibling] }));
         fixture.detectChanges();
         await fixture.whenStable();
         changed.next(reopened);

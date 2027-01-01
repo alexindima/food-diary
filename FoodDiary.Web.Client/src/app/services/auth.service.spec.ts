@@ -638,7 +638,8 @@ describe('server-backed browser sessions', () => {
         const request = requests.expectOne(`${base}/session`);
         expect(request.request.method).toBe('POST');
         request.flush({ ...response, user: { ...response.user, measurementSystem: 'imperial' } });
-        await restored;
+        await expect(restored).resolves.toMatchObject({ id: response.user.id, measurementSystem: 'imperial' });
+        await expect(service.restoreSessionAsync()).resolves.toBeUndefined();
         expect(service.isAuthenticated()).toBe(true);
         expect(service.isAuthReady()).toBe(true);
         expect(TestBed.inject(MeasurementSystemService).system()).toBe('imperial');
@@ -674,7 +675,7 @@ describe('anonymous browser session restoration', () => {
         const request = requests.expectOne(`${base}/session`);
         service.acceptExternalAuthentication(authResponseFromSdk({ ...response, sessionId: 'new-session' }));
         request.flush(null, { status: HttpStatusCode.NoContent, statusText: 'No Content' });
-        await restored;
+        await expect(restored).resolves.toBeUndefined();
         expect(service.isAuthenticated()).toBe(true);
         expect(service.getSessionKey()).toBe('new-session');
     });
@@ -692,7 +693,7 @@ describe('anonymous browser session restoration', () => {
         const unbound = { user: response.user, roles: response.roles } satisfies AuthenticationHttpResponse;
         const restored = service.restoreSessionAsync();
         requests.expectOne({ method: 'POST', url: `${base}/session` }).flush(unbound);
-        await restored;
+        await expect(restored).resolves.toBeUndefined();
 
         expect(recovery.issue()).toBe('restore');
         expect(service.isAuthReady()).toBe(false);

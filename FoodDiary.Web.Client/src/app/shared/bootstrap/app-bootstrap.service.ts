@@ -48,7 +48,11 @@ export class AppBootstrapService {
         await this.browserWindow.yieldToBrowserAsync();
         await this.localizationService.initializeLocalizationAsync();
         await this.browserWindow.yieldToBrowserAsync();
-        await this.authService.restoreSessionAsync();
+        const restored = await this.authService.restoreSessionAsync();
+        // Password-change sessions receive a restricted profile from the server.
+        if (restored?.id === this.authService.getUserId() && restored.mustChangePassword !== true) {
+            this.userService.seedRestoredProfile(restored);
+        }
         await this.browserWindow.yieldToBrowserAsync();
 
         if (!this.authService.isAuthenticated()) {
@@ -57,7 +61,7 @@ export class AppBootstrapService {
         }
 
         await this.localizationService.loadApplicationTranslationsAsync();
-        const user = await firstValueFrom(this.userService.getInfoSilently());
+        const user = this.userService.user() ?? (await firstValueFrom(this.userService.getInfoSilently()));
         await this.privacy.flushPendingWithdrawalAsync();
         if (user?.id !== this.authService.getUserId()) {
             return;

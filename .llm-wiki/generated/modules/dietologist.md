@@ -55,6 +55,7 @@ Source: `Modules/Dietologist/Presentation/Controllers/BulkRecommendationsControl
 Source: `Modules/Dietologist/Presentation/Controllers/ClientTasksController.cs`
 
 - `GET /api/v{version:apiVersion}/client-tasks`
+- `GET /api/v{version:apiVersion}/client-tasks/plan`
 - `PUT /api/v{version:apiVersion}/client-tasks/{taskId:guid}/status`
 
 ### DietologistAttentionController
@@ -187,7 +188,7 @@ Source: `Modules/Dietologist/Presentation/Controllers/RecommendationsController.
 
 Test paths below are discovery evidence, not proof that a boundary assertion executed or passed.
 
-Showing 30 of 67 matching test files across 6 layers.
+Showing 30 of 68 matching test files across 6 layers.
 - [integration] `Hosts/tests/FoodDiary.Web.Api.IntegrationTests/DietologistInvitationCurrentUserFlowTests.cs`
 - [application] `Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/AttentionSignalTests.cs`
 - [domain] `Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Domain.Tests/ClientTaskIdTests.cs`

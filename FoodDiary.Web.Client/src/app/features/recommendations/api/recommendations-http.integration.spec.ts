@@ -14,6 +14,7 @@ import type { RecommendationHttpResponse } from '../../../shared/api/sdk/generat
 import type { RecommendationComment } from '../../../shared/models/dietologist.data';
 import { utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
+import { PLAN_PAGE_SIZE } from '../lib/recommendation-page-size';
 import { ClientTasksService } from './client-tasks.service';
 import { RecommendationsService } from './recommendations.service';
 
@@ -205,6 +206,33 @@ describe('Recommendation history HTTP contract', () => {
 });
 
 describe('Client task HTTP contract', () => {
+    it('maps all plan sections and continues a full calendar from page two', async () => {
+        const week = { fromUtc: utcInstant(CREATED_AT), toUtc: utcInstant(DUE_AT) };
+        const pending = firstValueFrom(tasks.getPlan(week));
+        const request = http.expectOne(candidate => candidate.method === 'GET' && candidate.url === `${TASKS_URL}/plan`);
+        expect(request.request.params.get('fromUtc')).toBe(week.fromUtc);
+        expect(request.request.params.get('toUtc')).toBe(week.toUtc);
+        expect(request.request.params.get('limit')).toBe(String(PLAN_PAGE_SIZE));
+        request.flush({
+            nearest: OPEN_TASK,
+            hasTasks: true,
+            undated: [{ ...OPEN_TASK, dueAtUtc: null }],
+            scheduled: Array.from({ length: COLLECTION_PAGE_SIZE }, () => OPEN_TASK),
+        });
+        const plan = await pending;
+        expect(plan.hasTasks).toBe(true);
+        expect(plan.nearest?.id).toBe(TASK_ID);
+        expect(plan.undated[0]?.dueAtUtc).toBeNull();
+        const complete = firstValueFrom(tasks.getMyTasks({ archived: false, ...week }, plan.scheduled));
+        const continuation = http.expectOne(candidate => candidate.url === TASKS_URL);
+        expect(continuation.request.params.get('page')).toBe('2');
+        expect(continuation.request.params.get('fromUtc')).toBe(week.fromUtc);
+        expect(continuation.request.params.get('toUtc')).toBe(week.toUtc);
+        expect(continuation.request.params.get('archived')).toBe('false');
+        continuation.flush([OPEN_TASK]);
+        await expect(complete).resolves.toHaveLength(COLLECTION_PAGE_SIZE + 1);
+    });
+
     it('loads assigned tasks with nullable status metadata and an unchanged due instant', async () => {
         const requestPending = firstValueFrom(tasks.getMyTasks());
         const request = http.expectOne(candidate => candidate.method === 'GET' && candidate.url === TASKS_URL);

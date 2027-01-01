@@ -18,6 +18,7 @@ using FoodDiary.Modules.Dietologist.Application.RecommendationTemplates.Commands
 using FoodDiary.Modules.Dietologist.Application.Models;
 using FoodDiary.Modules.Dietologist.Application.AttentionSignals.Queries.GetAttentionSignals;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetClientTasksForDietologist;
+using FoodDiary.Modules.Dietologist.Application.Queries.GetMyClientTaskPlan;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetMyClientTasks;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetRecommendationComments;
 using FoodDiary.Modules.Dietologist.Application.RecommendationTemplates.Queries.SearchRecommendationTemplates;
@@ -182,6 +183,32 @@ public sealed class DietologistNewEndpointsCoverageTests {
             .ToCommand(userId, Guid.NewGuid());
         Assert.Equal(deadline, dated.DueDate);
         Assert.Null(dated.DueAtUtc);
+    }
+
+    [Fact]
+    public async Task ClientTaskPlan_ConvertsEachBoundaryToUtcAndMapsTheInitialPages() {
+        var userId = Guid.NewGuid();
+        var start = new DateTimeOffset(2025, 10, 20, 0, 0, 0, TimeSpan.FromHours(2));
+        var end = new DateTimeOffset(2025, 10, 27, 0, 0, 0, TimeSpan.FromHours(1));
+        ClientTaskModel scheduled = CreateTaskModel() with { ClientUserId = userId, DueAtUtc = start.UtcDateTime };
+        ClientTaskModel undated = CreateTaskModel() with { ClientUserId = userId, DueAtUtc = null };
+        var plan = new ClientTaskPlanModel(scheduled, true, [undated], [scheduled]);
+        IRequest<Result<ClientTaskPlanModel>>? sent = null;
+        ClientTasksController controller = CreateController(new ClientTasksController(
+            SubstituteSender.Create(Result.Success(plan), request => sent = request)));
+
+        IActionResult result = await controller.GetMyTaskPlan(userId, start, end);
+
+        GetMyClientTaskPlanQuery query = Assert.IsType<GetMyClientTaskPlanQuery>(sent);
+        Assert.Equal(userId, query.UserId);
+        Assert.Equal(start.UtcDateTime, query.FromUtc);
+        Assert.Equal(end.UtcDateTime, query.ToUtc);
+        Assert.Equal(12, query.Limit);
+        ClientTaskPlanHttpResponse response = Assert.IsType<ClientTaskPlanHttpResponse>(Assert.IsType<OkObjectResult>(result).Value);
+        Assert.True(response.HasTasks);
+        Assert.Equal(scheduled.ToHttpResponse(), response.Nearest);
+        Assert.Equal(scheduled.ToHttpResponse(), Assert.Single(response.Scheduled));
+        Assert.Equal(undated.ToHttpResponse(), Assert.Single(response.Undated));
     }
 
     [Fact]

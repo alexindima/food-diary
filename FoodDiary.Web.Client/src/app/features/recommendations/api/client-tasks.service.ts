@@ -1,6 +1,6 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { map, type Observable } from 'rxjs';
+import { map, type Observable, of } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
 import { SKIP_GLOBAL_LOADING } from '../../../constants/global-loading-context.tokens';
@@ -8,6 +8,7 @@ import { loadPagedCollection } from '../../../shared/api/load-paged-collection';
 import { ClientTasksSdk } from '../../../shared/api/sdk/generated/api/client-tasks.service';
 import { clientTaskFromSdk } from '../../../shared/api/sdk/recommendation-sdk.mapper';
 import { createSdkConnection, sdkRequestOptions } from '../../../shared/api/sdk/sdk-connection';
+import { requireSdkFields } from '../../../shared/api/sdk/sdk-response';
 import type { ClientTask, ClientTaskStatus } from '../../../shared/models/dietologist.data';
 import type { UtcInstant } from '../../../shared/models/semantics/date-value';
 import type { ClientTaskId, MealId, RecommendationId } from '../../../shared/models/semantics/entity-id';
@@ -22,6 +23,14 @@ export type TaskFilter = {
     undatedOnly?: boolean;
     fromUtc?: UtcInstant;
     toUtc?: UtcInstant;
+};
+
+export type TaskWeek = { fromUtc: UtcInstant; toUtc: UtcInstant };
+export type ClientTaskPlan = {
+    nearest: ClientTask | null;
+    hasTasks: boolean;
+    undated: ClientTask[];
+    scheduled: ClientTask[];
 };
 
 @Service()
@@ -42,8 +51,22 @@ export class ClientTasksService {
             .pipe(map(values => values.map(clientTaskFromSdk)));
     }
 
-    public getMyTasks(filter: TaskFilter = {}): Observable<ClientTask[]> {
-        return loadPagedCollection((page, limit) => this.getPage(page, filter, limit));
+    public getPlan({ fromUtc, toUtc }: TaskWeek): Observable<ClientTaskPlan> {
+        return this.sdk.client.getClientTasksPlan({ version: this.sdk.version, fromUtc, toUtc, limit: PLAN_PAGE_SIZE }).pipe(
+            map(value => requireSdkFields(value, ['hasTasks', 'undated', 'scheduled'])),
+            map(plan => ({
+                nearest: plan.nearest === null || plan.nearest === undefined ? null : clientTaskFromSdk(plan.nearest),
+                hasTasks: plan.hasTasks,
+                undated: plan.undated.map(clientTaskFromSdk),
+                scheduled: plan.scheduled.map(clientTaskFromSdk),
+            })),
+        );
+    }
+
+    public getMyTasks(filter: TaskFilter = {}, firstPage?: ClientTask[]): Observable<ClientTask[]> {
+        return loadPagedCollection((page, limit) =>
+            page === 1 && firstPage !== undefined ? of(firstPage) : this.getPage(page, filter, limit),
+        );
     }
 
     public changeStatus(

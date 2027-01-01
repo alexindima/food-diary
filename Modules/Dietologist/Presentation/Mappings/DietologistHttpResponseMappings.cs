@@ -132,6 +132,13 @@ public static class DietologistHttpResponseMappings {
                     model.Text, model.CreatedAtUtc);
     }
 
+    extension(ClientTaskPlanModel model) {
+        public ClientTaskPlanHttpResponse ToHttpResponse() =>
+            new(model.Nearest?.ToHttpResponse(), model.HasTasks,
+                model.Undated.Select(task => task.ToHttpResponse()).ToArray(),
+                model.Scheduled.Select(task => task.ToHttpResponse()).ToArray());
+    }
+
     extension(ClientTaskModel model) {
         public ClientTaskHttpResponse ToHttpResponse() =>
                 new(

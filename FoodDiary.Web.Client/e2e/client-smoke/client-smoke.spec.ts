@@ -561,8 +561,8 @@ test.describe('authenticated dashboard smoke', () => {
         test(`persists Dynamics visibility during dashboard customization at ${viewport.width}px`, async ({ page }) => {
             await page.setViewportSize(viewport);
             await authenticateUserAsync(page);
-            await mockAuthenticatedClientApiAsync(page);
             let user = createUser();
+            await mockAuthenticatedClientApiAsync(page, () => user);
             await page.route('**/api/v1/users/info', async route => {
                 if (route.request().method() === 'PATCH') {
                     const request = route.request().postDataJSON() as { dashboardLayout: UserHttpResponse['dashboardLayout'] };
@@ -916,6 +916,13 @@ test.describe('authenticated network audit', () => {
                 .poll(counterRequests, { message: `Notification count on ${routePath}` })
                 .toContain(`${counterPath}?badgeOnly=true`);
             await expect.poll(isSettled).toBe(true);
+            const reads = requests.filter(request => request.method === 'GET').map(request => request.resource.split('?')[0]);
+            if (routePath === '/goals' || routePath === '/meals' || routePath === '/recommendations' || routePath.startsWith('/meals/')) {
+                expect.soft(reads, `Reuse restored profile on ${routePath}`).not.toContain('/api/v1/users/info');
+            }
+            if (routePath === '/recommendations') {
+                expect.soft(reads.filter(path => path?.startsWith('/api/v1/client-tasks') === true)).toEqual(['/api/v1/client-tasks/plan']);
+            }
             expect.soft(counterRequests(), `Only the initial badge on ${routePath}`).toEqual([`${counterPath}?badgeOnly=true`]);
             expect.soft(notifications.handshakes, `Notification handshakes on ${routePath}`).toBe(1);
             expect
@@ -3764,9 +3771,9 @@ const UPDATED_PROFILE_GOALS = { desiredWeightKg: 61.5, desiredWaistCm: 71, daily
 
 async function mockProfileGoalsAsync(page: Page): Promise<unknown[]> {
     await authenticateUserAsync(page);
-    await mockAuthenticatedClientApiAsync(page);
     const writes: unknown[] = [];
     let user = { ...createUser(), ...PROFILE_GOALS, heightCm: 168, goalsRevision: 'goals-v1' };
+    await mockAuthenticatedClientApiAsync(page, () => user);
     await page.route('**/api/v1/users/info', async route => {
         expect(route.request().method()).toBe('GET');
         await route.fulfill(jsonFixture(fixtureContract, 'GET', route.request().url(), user));
@@ -3951,11 +3958,11 @@ async function mockMetricHeightProfileAsync(page: Page, baseURL: string | undefi
         }
     });
     await authenticateUserAsync(page);
-    await mockAuthenticatedClientApiAsync(page);
+    let user: UserHttpResponse = { ...createUser(), language: 'en', heightCm: PROFILE_HEIGHT_ORIGINAL_CM };
+    await mockAuthenticatedClientApiAsync(page, () => user);
     await page.route('**/api/v1/logs', async route => {
         await route.fulfill({ status: HTTP_NO_CONTENT_STATUS });
     });
-    let user: UserHttpResponse = { ...createUser(), language: 'en', heightCm: PROFILE_HEIGHT_ORIGINAL_CM };
     const writes: MetricHeightPatch[] = [];
     await page.route('**/api/v1/users/info', async route => {
         const request = route.request();
@@ -4330,6 +4337,7 @@ async function mockProfileAvatarUploadAsync(
     const profileUpdates: unknown[] = [];
     const uploadRequests = { presigns: 0 };
     let user = initialUser;
+    await mockSessionProfileAsync(page, () => user);
 
     await page.route('**/api/v1/users/info', async route => {
         if (route.request().method() === 'PATCH') {
@@ -5638,12 +5646,17 @@ function testIncompleteGoalNumber({ field, target, corrected }: IncompleteGoalNu
     });
 }
 
-async function mockAuthenticatedClientApiAsync(page: Page): ReturnType<typeof installNotificationHubAsync> {
+async function mockAuthenticatedClientApiAsync(page: Page, profile = createUser): ReturnType<typeof installNotificationHubAsync> {
     const notifications = await installNotificationHubAsync(page);
     await page.route('**/api/v1/**', async route => {
         const request = route.request();
         await route.fulfill(createClientApiResponse(fixtureContract, request.method(), new URL(request.url()).pathname));
     });
+    await mockSessionProfileAsync(page, profile);
+    return notifications;
+}
+
+async function mockSessionProfileAsync(page: Page, profile: () => UserHttpResponse): Promise<void> {
     await page.route('**/api/v1/auth/session', async route => {
         const fixture = await page.evaluate(() => ({
             role: sessionStorage.getItem('fooddiary.fixture.role'),
@@ -5657,11 +5670,10 @@ async function mockAuthenticatedClientApiAsync(page: Page): ReturnType<typeof in
             jsonFixture(fixtureContract, 'POST', route.request().url(), {
                 sessionId: '00000000-0000-4000-8000-000000000002',
                 roles: [fixture.role],
-                user: { ...createUser(), isEmailConfirmed: fixture.confirmed },
+                user: { ...profile(), isEmailConfirmed: fixture.confirmed },
             }),
         );
     });
-    return notifications;
 }
 
 async function toggleDashboardSettingsAsync(page: Page): Promise<void> {
@@ -6920,11 +6932,10 @@ test.describe('product recognition regression', () => {
 });
 async function verifyRecognitionHistoryAsync(page: Page): Promise<void> {
     await authenticateUserAsync(page, 'Premium');
-    await mockAuthenticatedClientApiAsync(page);
+    const user = { ...createUser(), aiConsentAcceptedAt: '2026-09-25T00:00:00Z' };
+    await mockAuthenticatedClientApiAsync(page, () => user);
     await page.route('**/api/v1/billing/overview', async route => route.fulfill({ json: { ...createBillingOverview(), isPremium: true } }));
-    await page.route('**/api/v1/users/info', async route =>
-        route.fulfill({ json: { ...createUser(), aiConsentAcceptedAt: '2026-09-25T00:00:00Z' } }),
-    );
+    await page.route('**/api/v1/users/info', async route => route.fulfill({ json: user }));
     let jobs = Array.from({ length: 21 }, (_, index) => recognitionJob('Succeeded', fixtureUuid(`job-${index}`)));
     await page.route('**/api/v1/ai/food/recognitions**', async route => {
         const url = new URL(route.request().url());
@@ -6971,11 +6982,10 @@ async function mockProductRecognitionAsync(
     terminalStatus: string,
 ): Promise<{ state: { finish: boolean }; writes: Array<Record<string, unknown>> }> {
     await authenticateUserAsync(page, 'Premium');
-    await mockAuthenticatedClientApiAsync(page);
+    const user = { ...createUser(), aiConsentAcceptedAt: '2026-09-25T00:00:00Z' };
+    await mockAuthenticatedClientApiAsync(page, () => user);
     await page.route('**/api/v1/billing/overview', async route => route.fulfill({ json: { ...createBillingOverview(), isPremium: true } }));
-    await page.route('**/api/v1/users/info', async route =>
-        route.fulfill({ json: { ...createUser(), aiConsentAcceptedAt: '2026-09-25T00:00:00Z' } }),
-    );
+    await page.route('**/api/v1/users/info', async route => route.fulfill({ json: user }));
     let product: Record<string, unknown> = { ...createOwnedProduct(), imageUrl: null, imageAssetId: null, images: [] };
     let uploaded = 0;
     const state = { finish: false };

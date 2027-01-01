@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, signal, untracked } from '@angular/core';
 import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
@@ -14,6 +14,7 @@ import { entityId, type RecommendationCommentId, type RecommendationId } from '.
 import { injectProfileCalendarDay } from '../../../shared/platform/profile-calendar-day';
 import { DIETOLOGIST_RELATIONSHIP_ACTIONS } from '../../dietologist/contracts/relationship-actions';
 import { DIARY_TASKS } from '../contracts/diary-tasks';
+import { InitialTaskPlan } from './initial-task-plan';
 import { RecommendationInbox } from './recommendation-inbox';
 import { RecommendationPages } from './recommendation-pages';
 import { adviceTitle, calendarDate, shiftDay, WEEK_LENGTH, weekWindow } from './recommendation-view';
@@ -60,9 +61,24 @@ export class RecommendationsPlanFacade {
         stream: () => this.connection.getRelationship(),
     });
     public readonly advice = new RecommendationInbox(this.archived, this.api);
+    private readonly planAttempt = signal(0);
+    private readonly initialPlan = computed(() => {
+        if (this.archived()) {
+            return undefined;
+        }
+        this.planAttempt();
+        const week = untracked(this.week);
+        return new InitialTaskPlan(week, this.api.taskPlan(week).pipe(takeUntilDestroyed(this.destroyRef)));
+    });
     public readonly tasks = new RecommendationPages(
-        () => this.archived(),
-        (archived, page) => this.api.taskPage(page, archived ? { archived } : { archived, undatedOnly: true }),
+        () => this.initialPlan() ?? null,
+        (plan, page) => {
+            if (plan === null) {
+                return this.api.taskPage(page, { archived: true });
+            }
+            const first = page === 1 ? plan.take('undated') : undefined;
+            return first ?? this.api.taskPage(page, { archived: false, undatedOnly: true });
+        },
     );
     public readonly selected = rxResource({
         params: () => this.adviceId() ?? undefined,
@@ -85,13 +101,32 @@ export class RecommendationsPlanFacade {
             ),
     });
     public readonly nearest = rxResource({
-        params: () => (this.archived() ? undefined : true),
-        stream: () =>
-            this.latestTaskRead(() => this.api.taskPage(1, { archived: false, openOnly: true }, 1)).pipe(map(items => items[0] ?? null)),
+        params: this.initialPlan,
+        stream: ({ params }) =>
+            this.latestTaskRead(
+                () =>
+                    params.take('nearest') ??
+                    this.api.taskPage(1, { archived: false, openOnly: true }, 1).pipe(map(items => items[0] ?? null)),
+            ),
     });
     public readonly scheduled = rxResource({
-        params: () => (this.archived() ? undefined : this.week()),
-        stream: ({ params: { fromUtc, toUtc } }) => this.latestTaskRead(() => this.api.getMyTasks({ archived: false, fromUtc, toUtc })),
+        params: () => {
+            const plan = this.initialPlan();
+            return plan === undefined ? undefined : { plan, week: this.week() };
+        },
+        stream: ({
+            params: {
+                plan,
+                week: { fromUtc, toUtc },
+            },
+        }) =>
+            this.latestTaskRead(() => {
+                const filter = { archived: false, fromUtc, toUtc };
+                const first = plan.take('scheduled', filter);
+                return first !== undefined
+                    ? first.pipe(switchMap(items => this.api.getMyTasks(filter, items)))
+                    : this.api.getMyTasks(filter);
+            }),
     });
     public readonly dates = computed(() =>
         (this.scheduled.hasValue() ? this.scheduled.value() : []).filter(task => task.status !== 'Cancelled'),
@@ -110,7 +145,8 @@ export class RecommendationsPlanFacade {
     );
     private readonly history = rxResource({
         params: () => (this.checkHistory() ? true : undefined),
-        stream: () => this.api.taskPage(1, { archived: false }, 1).pipe(map(items => items.length > 0)),
+        stream: () =>
+            this.initialPlan()?.take('hasTasks') ?? this.api.taskPage(1, { archived: false }, 1).pipe(map(items => items.length > 0)),
     });
     private readonly hasTaskHistory = computed(
         () =>
@@ -205,7 +241,17 @@ export class RecommendationsPlanFacade {
     }
     public retry(): void {
         this.relationship.reload();
+        if (this.nearest.error() !== undefined && this.scheduled.error() !== undefined && this.tasks.failed()) {
+            this.planAttempt.update(attempt => attempt + 1);
+            return;
+        }
         this.nearest.reload();
+        if (this.scheduled.error() !== undefined) {
+            this.scheduled.reload();
+        }
+        if (this.tasks.failed()) {
+            this.tasks.reload();
+        }
     }
     public toggle(task: ClientTask): void {
         if (this.archived() || task.canChangeStatus !== true || task.status === 'Cancelled' || this.pending().has(task.id)) {

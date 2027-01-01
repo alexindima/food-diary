@@ -1287,6 +1287,35 @@
                 },
                 "type": "object"
             },
+            "ClientTaskPlanHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "hasTasks": {
+                        "type": "boolean"
+                    },
+                    "nearest": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ClientTaskHttpResponse"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "scheduled": {
+                        "items": {
+                            "$ref": "#/components/schemas/ClientTaskHttpResponse"
+                        },
+                        "type": "array"
+                    },
+                    "undated": {
+                        "items": {
+                            "$ref": "#/components/schemas/ClientTaskHttpResponse"
+                        },
+                        "type": "array"
+                    }
+                },
+                "type": "object"
+            },
             "ClientTelemetryLogHttpRequest": {
                 "additionalProperties": false,
                 "properties": {
@@ -24775,6 +24804,121 @@
                             }
                         },
                         "description": "OK"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "Bearer": []
+                    },
+                    {
+                        "BrowserSession": []
+                    }
+                ],
+                "tags": ["ClientTasks"]
+            }
+        },
+        "/api/v{version}/client-tasks/plan": {
+            "get": {
+                "operationId": "getClientTasksPlan",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "fromUtc",
+                        "required": true,
+                        "schema": {
+                            "format": "date-time",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "toUtc",
+                        "required": true,
+                        "schema": {
+                            "format": "date-time",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "default": 12,
+                            "format": "int32",
+                            "maximum": 100,
+                            "minimum": 1,
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "version",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ClientTaskPlanHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ClientTaskPlanHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ClientTaskPlanHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
                     },
                     "401": {
                         "content": {

@@ -8,8 +8,8 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3742,
-    "symbols": 1224,
+    "typescriptFiles": 3745,
+    "symbols": 1225,
     "routes": 123,
     "features": 48,
     "specs": 1147,
@@ -19,7 +19,7 @@
       "Component": 764,
       "Directive": 25,
       "Facade": 115,
-      "Other": 60,
+      "Other": 61,
       "Pipe": 8,
       "Service": 251
     }
@@ -1880,6 +1880,7 @@
       "symbols": [
         "AdviceListComponent",
         "ClientTasksService",
+        "InitialTaskPlan",
         "PlanDetailComponent",
         "PlanHeroComponent",
         "RecommendationDraftsFacade",
@@ -8946,7 +8947,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/api/client-tasks.service.ts",
-      "line": 28
+      "line": 37
     },
     {
       "name": "RecommendationsService",
@@ -9005,6 +9006,13 @@
       "line": 23
     },
     {
+      "name": "InitialTaskPlan",
+      "role": "Other",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/recommendations/lib/initial-task-plan.ts",
+      "line": 7
+    },
+    {
       "name": "RecommendationDraftsFacade",
       "role": "Facade",
       "selector": null,
@@ -9044,7 +9052,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/lib/recommendations-plan.facade.ts",
-      "line": 24
+      "line": 25
     },
     {
       "name": "RecommendationsFacade",
@@ -9653,7 +9661,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/feature-access.service.ts",
-      "line": 18
+      "line": 19
     },
     {
       "name": "FoodRecognitionService",
@@ -9758,7 +9766,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/client-tasks.service.ts",
-      "line": 46
+      "line": 55
     },
     {
       "name": "CyclesSdk",

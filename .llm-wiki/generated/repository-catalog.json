@@ -20,7 +20,7 @@
     "extractedApplicationModules": 37,
     "backendBusinessModules": 37,
     "controllers": 129,
-    "endpoints": 448,
+    "endpoints": 449,
     "agentGuides": 304,
     "documentationPages": 268
   },
@@ -17405,12 +17405,17 @@
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/client-tasks",
-            "line": 15
+            "line": 17
+          },
+          {
+            "verb": "GET",
+            "route": "/api/v{version:apiVersion}/client-tasks/plan",
+            "line": 24
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/client-tasks/{taskId:guid}/status",
-            "line": 22
+            "line": 34
           }
         ]
       },

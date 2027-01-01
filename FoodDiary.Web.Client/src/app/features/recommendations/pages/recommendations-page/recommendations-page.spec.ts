@@ -18,7 +18,7 @@ import { PlanHeroComponent } from '../../components/plan-hero/plan-hero';
 import { RecommendationDraftsFacade } from '../../lib/recommendation-drafts.facade';
 import { PLAN_PAGE_SIZE } from '../../lib/recommendation-page-size';
 import { RecommendationPages } from '../../lib/recommendation-pages';
-import { adviceTitle, isOverdue, taskDay, weekWindow } from '../../lib/recommendation-view';
+import { adviceTitle, isOverdue, taskDay, WEEK_LENGTH, weekWindow } from '../../lib/recommendation-view';
 import { RecommendationsFacade } from '../../lib/recommendations.facade';
 import { RecommendationsPlanFacade } from '../../lib/recommendations-plan.facade';
 import { RecommendationsPageComponent } from './recommendations-page';
@@ -48,10 +48,15 @@ const advice: DietologistRecommendation = {
     canComment: true,
 };
 
+const emptyPlan = { nearest: null, undated: [], scheduled: [], hasTasks: false };
+
 class PlanApiStub {
     public readonly advicePage = vi.fn(() => of([advice]));
+    public readonly taskPlan = vi.fn<RecommendationsFacade['taskPlan']>(() =>
+        of({ nearest: task, undated: [], scheduled: [task], hasTasks: true }),
+    );
     public readonly taskPage = vi.fn<RecommendationsFacade['taskPage']>(() => of([task]));
-    public readonly getMyTasks = vi.fn(() => of([task]));
+    public readonly getMyTasks = vi.fn<RecommendationsFacade['getMyTasks']>((_, firstPage) => of(firstPage ?? [task]));
     public readonly markAsRead = vi.fn(() => of(undefined));
     public readonly changeTaskStatus = vi.fn(() => of(task));
 }
@@ -83,6 +88,52 @@ function setup(
     const plan = fixture.debugElement.injector.get(RecommendationsPlanFacade);
     return { api, fixture, plan };
 }
+describe('Initial task plan', () => {
+    it('retries a failed entry as one request and clears all section errors', async () => {
+        const { api, fixture, plan } = setup();
+        api.taskPlan.mockReturnValueOnce(throwError(() => new Error('offline')));
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(plan.tasks.failed()).toBe(true);
+        expect(plan.scheduled.error()).toBeDefined();
+        expect(plan.nearest.error()).toBeDefined();
+        plan.retry();
+        await fixture.whenStable();
+        expect(api.taskPlan).toHaveBeenCalledTimes(2);
+        expect(api.taskPage).not.toHaveBeenCalled();
+        expect(plan.tasks.failed()).toBe(false);
+        expect(plan.dates()).toEqual([task]);
+        expect(plan.nearest.value()).toEqual(task);
+    });
+
+    it('shares the initial snapshot, then requests only the changed week and refreshes on return from the archive', async () => {
+        const { api, fixture, plan } = setup();
+        const router = TestBed.inject(Router);
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(api.taskPlan).toHaveBeenCalledTimes(1);
+        expect(api.taskPage).not.toHaveBeenCalled();
+        expect(plan.dates()).toEqual([task]);
+        expect(plan.nearest.value()).toEqual(task);
+        const next = new Date(plan.week().start);
+        next.setDate(next.getDate() + WEEK_LENGTH);
+        plan.selectWeek(1);
+        await fixture.whenStable();
+        const { fromUtc, toUtc } = weekWindow(next, plan.zone());
+        expect(api.getMyTasks).toHaveBeenLastCalledWith({ archived: false, fromUtc, toUtc });
+        expect(api.taskPlan).toHaveBeenCalledTimes(1);
+        await router.navigate([], { queryParams: { archive: '1' } });
+        await fixture.whenStable();
+        expect(api.taskPage).toHaveBeenCalledWith(1, { archived: true });
+        api.taskPlan.mockReturnValue(of(emptyPlan));
+        await router.navigate([], { queryParams: {} });
+        await fixture.whenStable();
+        expect(api.taskPlan).toHaveBeenCalledTimes(2);
+        expect(plan.dates()).toEqual([]);
+        expect(plan.nearest.value()).toBeNull();
+    });
+});
+
 describe('Client plan', () => {
     it('routes dated meal tasks to the assigned diary day and keeps reopen bound to the last completion', () => {
         const { api, plan } = setup();
@@ -168,23 +219,18 @@ describe('Task controls', () => {
 describe('Recommendation list states', () => {
     it('keeps week navigation available when the only task was completed in an earlier week', async () => {
         const { api, fixture } = setup();
-        api.taskPage.mockImplementation((_page, filter) =>
-            of(
-                filter.archived === false && filter.openOnly !== true && filter.undatedOnly !== true
-                    ? [{ ...task, status: 'Completed' as const }]
-                    : [],
-            ),
-        );
-        api.getMyTasks.mockReturnValue(of([]));
+        api.taskPlan.mockReturnValue(of({ ...emptyPlan, hasTasks: true }));
         api.advicePage.mockReturnValue(of([]));
         fixture.detectChanges();
         await fixture.whenStable();
         fixture.detectChanges();
         expect((fixture.nativeElement as HTMLElement).querySelector('fd-task-week')).not.toBeNull();
+        expect(api.taskPage).not.toHaveBeenCalled();
     });
     it('refreshes both affected lists if a linked undated task changed elsewhere', async () => {
         const { api, fixture, plan } = setup();
         const linked = { ...task, dueAtUtc: null, recommendationId: advice.id };
+        api.taskPlan.mockReturnValue(of({ ...emptyPlan, hasTasks: true, nearest: linked, undated: [linked] }));
         api.taskPage.mockReturnValue(of([linked]));
         api.advicePage.mockReturnValue(of([]));
         await TestBed.inject(Router).navigate([], { queryParams: { recommendationId: advice.id } });
@@ -218,8 +264,7 @@ describe('Recommendation list states', () => {
         ['Accepted', 'READY'],
     ])('distinguishes connection status %s in an empty plan', async (status, key) => {
         const { api, fixture } = setup(status);
-        api.taskPage.mockReturnValue(of([]));
-        api.getMyTasks.mockReturnValue(of([]));
+        api.taskPlan.mockReturnValue(of(emptyPlan));
         api.advicePage.mockReturnValue(of([]));
         fixture.detectChanges();
         await fixture.whenStable();
@@ -444,7 +489,7 @@ describe('Task description sizing', () => {
         try {
             const { fixture, api, plan } = setup();
             const long = { ...task, details: 'A long description of the meal.' };
-            api.taskPage.mockReturnValue(of([long]));
+            api.taskPlan.mockReturnValue(of({ ...emptyPlan, hasTasks: true, nearest: long }));
             fixture.detectChanges();
             await fixture.whenStable();
             fixture.detectChanges();

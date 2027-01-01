@@ -138,6 +138,13 @@ export class UserService {
         this.userSignal.set(null);
     }
 
+    public seedRestoredProfile(user: User): void {
+        // Only seed the first, untouched session. Never undo a clear or race a newer profile read.
+        if (this.sessionVersion === 0 && this.nextUserRevision === 0 && this.userSignal() === null) {
+            this.userSignal.set(user);
+        }
+    }
+
     public getUserCalories(): Observable<number | null> {
         return this.getInfo().pipe(map(user => user?.calories ?? null));
     }

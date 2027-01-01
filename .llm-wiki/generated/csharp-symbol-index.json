@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5880,
-    "symbols": 5869,
+    "sourceFiles": 5884,
+    "symbols": 5873,
     "interfaceImplementationLinks": 272,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2949,
+      "class": 2950,
       "enum": 91,
       "interface": 538,
-      "record": 2115,
+      "record": 2118,
       "record class": 5,
       "record struct": 161,
       "struct": 1,
@@ -35,14 +35,14 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 86,
-      "Other": 2648,
-      "Query": 367,
-      "QueryHandler": 274,
+      "Other": 2649,
+      "Query": 368,
+      "QueryHandler": 275,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
       "Repository": 111,
       "Request": 232,
-      "Response": 343,
+      "Response": 344,
       "Service": 208,
       "Validator": 248,
       "ValueObject": 188,
@@ -13918,6 +13918,13 @@
       "line": 5
     },
     {
+      "name": "ClientTaskPlanModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Dietologist/Application/Models/ClientTaskPlanModel.cs",
+      "line": 3
+    },
+    {
       "name": "DietologistInfoModel",
       "kind": "record",
       "role": "Other",
@@ -14063,6 +14070,20 @@
       "role": "QueryHandler",
       "path": "Modules/Dietologist/Application/Queries/GetMyClients/GetMyClientsQueryHandler.cs",
       "line": 11
+    },
+    {
+      "name": "GetMyClientTaskPlanQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Dietologist/Application/Queries/GetMyClientTaskPlan/GetMyClientTaskPlanQuery.cs",
+      "line": 7
+    },
+    {
+      "name": "GetMyClientTaskPlanQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Dietologist/Application/Queries/GetMyClientTaskPlan/GetMyClientTaskPlanQueryHandler.cs",
+      "line": 15
     },
     {
       "name": "GetMyClientTasksQuery",
@@ -14573,7 +14594,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/Dietologist/Presentation/Controllers/ClientTasksController.cs",
-      "line": 14
+      "line": 16
     },
     {
       "name": "DietologistAttentionController",
@@ -14643,7 +14664,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Dietologist/Presentation/Mappings/DietologistHttpMappings.cs",
-      "line": 40
+      "line": 41
     },
     {
       "name": "DietologistHttpResponseMappings",
@@ -14825,6 +14846,13 @@
       "kind": "record",
       "role": "Response",
       "path": "Modules/Dietologist/Presentation/Responses/ClientTaskHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "ClientTaskPlanHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Dietologist/Presentation/Responses/ClientTaskPlanHttpResponse.cs",
       "line": 3
     },
     {

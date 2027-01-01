@@ -8,6 +8,7 @@ import { catchError, filter, fromEvent, map, merge, type Observable, of, take, t
 import { environment } from '../../../environments/environment';
 import { SKIP_GLOBAL_LOADING } from '../../constants/global-loading-context.tokens';
 import { AuthService } from '../../services/auth.service';
+import { isRouteQueryNormalization } from '../navigation/query-normalization';
 import { FeaturesSdk } from './sdk/generated/api/features.service';
 import { createSdkConnection, sdkRequestOptions } from './sdk/sdk-connection';
 import { requireSdkFields } from './sdk/sdk-response';
@@ -60,7 +61,9 @@ export class FeatureAccessService {
     public constructor() {
         if (this.browser) {
             merge(
-                this.router.events.pipe(filter(event => event instanceof NavigationStart)),
+                this.router.events.pipe(
+                    filter(event => event instanceof NavigationStart && !isRouteQueryNormalization(this.router.currentNavigation())),
+                ),
                 fromEvent(this.document, 'visibilitychange').pipe(filter(() => this.document.visibilityState === 'visible')),
             )
                 .pipe(takeUntilDestroyed())

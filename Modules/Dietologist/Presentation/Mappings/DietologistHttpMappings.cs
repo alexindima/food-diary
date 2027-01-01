@@ -28,6 +28,7 @@ using FoodDiary.Modules.Dietologist.Application.Queries.GetClientProfile;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetInvitationByToken;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetInvitationForCurrentUser;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetMyClients;
+using FoodDiary.Modules.Dietologist.Application.Queries.GetMyClientTaskPlan;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetMyClientTasks;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetClientTasksForDietologist;
 using FoodDiary.Modules.Dietologist.Application.Queries.GetMyDietologist;
@@ -97,6 +98,9 @@ public static class DietologistHttpMappings {
         public GetMyDietologistRelationshipQuery ToMyDietologistRelationshipQuery() => new(userId);
 
         public GetMyClientsQuery ToMyClientsQuery(int page = 1, int limit = 50) => new(userId, page, limit);
+
+        public GetMyClientTaskPlanQuery ToMyClientTaskPlanQuery(DateTimeOffset fromUtc, DateTimeOffset toUtc, int limit) =>
+            new(userId, fromUtc.UtcDateTime, toUtc.UtcDateTime, limit);
 
         public GetMyClientTasksQuery ToMyClientTasksQuery(GetMyClientTasksHttpQuery? query = null) =>
             new(userId, query?.Page ?? 1, query?.Limit ?? 20, query is null ? null : new(

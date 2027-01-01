@@ -37,6 +37,7 @@ export * from './client-goals-http-response';
 export * from './client-profile-http-response';
 export * from './client-summary-http-response';
 export * from './client-task-http-response';
+export * from './client-task-plan-http-response';
 export * from './client-telemetry-log-http-request';
 export * from './complete-telegram-authentication-http-request';
 export * from './complete-telegram-link-http-request';

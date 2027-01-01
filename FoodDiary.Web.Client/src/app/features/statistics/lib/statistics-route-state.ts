@@ -1,6 +1,7 @@
 import { effect, inject, untracked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
+import { NORMALIZE_ROUTE_QUERY } from '../../../shared/navigation/query-normalization';
 import type { StatisticsFacade } from './statistics.facade';
 import type { CustomPeriod } from './statistics-custom-period';
 import {
@@ -51,7 +52,14 @@ export function connectStatisticsRouteState(facade: StatisticsRouteOwner, readPa
         }
         pendingKey = key;
         void router
-            .navigate([], { relativeTo: route, queryParams: serialized, queryParamsHandling: 'merge', replaceUrl, scroll: 'manual' })
+            .navigate([], {
+                relativeTo: route,
+                queryParams: serialized,
+                queryParamsHandling: 'merge',
+                replaceUrl,
+                info: replaceUrl ? NORMALIZE_ROUTE_QUERY : undefined,
+                scroll: 'manual',
+            })
             .finally(() => {
                 if (pendingKey === key) {
                     pendingKey = null;

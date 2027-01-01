@@ -32,6 +32,8 @@ let themeService: {
 };
 let userService: {
     getInfoSilently: ReturnType<typeof vi.fn>;
+    seedRestoredProfile: ReturnType<typeof vi.fn>;
+    user: ReturnType<typeof vi.fn>;
 };
 let observabilityService: {
     initialize: ReturnType<typeof vi.fn>;
@@ -64,6 +66,10 @@ beforeEach(() => {
         syncWithUserPreferences: vi.fn(),
     };
     userService = {
+        user: vi.fn().mockReturnValue(null),
+        seedRestoredProfile: vi.fn((user: unknown) => {
+            userService.user.mockReturnValue(user);
+        }),
         getInfoSilently: vi
             .fn()
             .mockReturnValue(of({ id: 'user-1', language: 'ru', theme: 'leaf', uiStyle: 'modern', measurementSystem: 'imperial' })),
@@ -247,8 +253,33 @@ describe('AppBootstrapService', () => {
         expect(themeService.initializeTheme).toHaveBeenCalled();
         expect(observabilityService.initialize).toHaveBeenCalled();
     });
+});
 
-    it('initializes authenticated session preferences', async () => {
+describe('AppBootstrapService profile initialization', () => {
+    it('uses the restored profile for preferences without reading the same user again', async () => {
+        const user = { id: 'user-1', language: 'ru', theme: 'leaf', uiStyle: 'modern', measurementSystem: 'imperial' };
+        authService.restoreSessionAsync.mockResolvedValueOnce(user);
+        await service.initializeSessionAsync();
+
+        expect(userService.seedRestoredProfile).toHaveBeenCalledExactlyOnceWith(user);
+        expect(userService.getInfoSilently).not.toHaveBeenCalled();
+        expect(localizationService.applyLanguagePreferenceAsync).toHaveBeenCalledWith('ru');
+        expect(themeService.syncWithUserPreferences).toHaveBeenCalledWith('leaf', 'modern', undefined);
+        expect(TestBed.inject(MeasurementSystemService).system()).toBe('imperial');
+    });
+
+    it.each([{ id: 'other-user' }, { id: 'user-1', mustChangePassword: true }])(
+        'does not seed a restricted or stale restored profile %o',
+        async profile => {
+            authService.restoreSessionAsync.mockResolvedValueOnce(profile);
+            await service.initializeSessionAsync();
+
+            expect(userService.seedRestoredProfile).not.toHaveBeenCalled();
+            expect(userService.getInfoSilently).toHaveBeenCalledOnce();
+        },
+    );
+
+    it('loads authenticated session preferences when no restored profile is available', async () => {
         await service.initializeSessionAsync();
 
         expect(localizationService.initializeLocalizationAsync).toHaveBeenCalled();

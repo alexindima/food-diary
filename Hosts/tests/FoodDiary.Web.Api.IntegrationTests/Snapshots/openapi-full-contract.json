@@ -11003,6 +11003,75 @@
       ]
     },
     {
+      "Path": "/api/v{version}/client-tasks/plan",
+      "Operations": [
+        {
+          "Method": "get",
+          "HasRequestBody": false,
+          "ResponseCodes": [
+            "200",
+            "400",
+            "401",
+            "500"
+          ],
+          "SuccessResponses": [
+            {
+              "StatusCode": "200",
+              "MediaType": "application/json",
+              "Reference": "#/components/schemas/ClientTaskPlanHttpResponse",
+              "Nullable": false
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/json",
+              "Reference": "#/components/schemas/ClientTaskPlanHttpResponse",
+              "Nullable": false
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/plain",
+              "Reference": "#/components/schemas/ClientTaskPlanHttpResponse",
+              "Nullable": false
+            }
+          ],
+          "QueryParameters": [
+            {
+              "Name": "fromUtc",
+              "Location": "query",
+              "Required": true,
+              "Type": "string",
+              "Format": "date-time"
+            },
+            {
+              "Name": "limit",
+              "Location": "query",
+              "Required": false,
+              "Type": "integer",
+              "Format": "int32",
+              "Default": "12",
+              "Minimum": 1,
+              "Maximum": 100
+            },
+            {
+              "Name": "toUtc",
+              "Location": "query",
+              "Required": true,
+              "Type": "string",
+              "Format": "date-time"
+            }
+          ],
+          "PathParameters": [
+            {
+              "Name": "version",
+              "Location": "path",
+              "Required": true,
+              "Type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "Path": "/api/v{version}/client-tasks/{taskid}/status",
       "Operations": [
         {
@@ -33585,6 +33654,37 @@
           "Required": false,
           "Type": "string",
           "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "ClientTaskPlanHttpResponse",
+      "Properties": [
+        {
+          "Name": "hasTasks",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
+          "Name": "nearest",
+          "Required": false,
+          "Reference": "#/components/schemas/ClientTaskHttpResponse",
+          "Nullable": false
+        },
+        {
+          "Name": "scheduled",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemReference": "#/components/schemas/ClientTaskHttpResponse"
+        },
+        {
+          "Name": "undated",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemReference": "#/components/schemas/ClientTaskHttpResponse"
         }
       ]
     },

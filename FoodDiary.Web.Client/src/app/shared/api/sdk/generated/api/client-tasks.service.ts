@@ -18,6 +18,8 @@ import { ChangeClientTaskStatusHttpRequest } from '../model/change-client-task-s
 
 import { ClientTaskHttpResponse } from '../model/client-task-http-response';
 
+import { ClientTaskPlanHttpResponse } from '../model/client-task-plan-http-response';
+
 import { BaseService } from '../api.base.service';
 import { Configuration } from '../configuration';
 import { BASE_PATH } from '../variables';
@@ -34,6 +36,13 @@ export interface GetClientTasksRequestParams {
     undatedOnly?: boolean;
     openOnly?: boolean;
     diaryDate?: string;
+}
+
+export interface GetClientTasksPlanRequestParams {
+    fromUtc: string;
+    toUtc: string;
+    version: string;
+    limit?: number;
 }
 
 export interface PutClientTasksByTaskIdStatusRequestParams {
@@ -163,6 +172,101 @@ export class ClientTasksSdk extends BaseService {
         let localVarPath = `/api/v${this.configuration.encodeParam({ name: 'version', value: version, in: 'path', style: 'simple', explode: false, dataType: 'string', dataFormat: undefined })}/client-tasks`;
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<Array<ClientTaskHttpResponse>>('get', `${basePath}${localVarPath}`, {
+            context: localVarHttpContext,
+            params: localVarQueryParameters.toHttpParams(),
+            responseType: <any>responseType_,
+            ...(withCredentials ? { withCredentials } : {}),
+            headers: localVarHeaders,
+            observe: observe,
+            ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+            reportProgress: reportProgress,
+        });
+    }
+
+    /**
+     * @endpoint get /api/v{version}/client-tasks/plan
+     * @param requestParameters
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public getClientTasksPlan(
+        requestParameters: GetClientTasksPlanRequestParams,
+        observe?: 'body',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<ClientTaskPlanHttpResponse>;
+    public getClientTasksPlan(
+        requestParameters: GetClientTasksPlanRequestParams,
+        observe?: 'response',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<HttpResponse<ClientTaskPlanHttpResponse>>;
+    public getClientTasksPlan(
+        requestParameters: GetClientTasksPlanRequestParams,
+        observe?: 'events',
+        reportProgress?: boolean,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<HttpEvent<ClientTaskPlanHttpResponse>>;
+    public getClientTasksPlan(
+        requestParameters: GetClientTasksPlanRequestParams,
+        observe: any = 'body',
+        reportProgress: boolean = false,
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
+    ): Observable<any> {
+        const fromUtc = requestParameters?.fromUtc;
+        if (fromUtc === null || fromUtc === undefined) {
+            throw new Error('Required parameter fromUtc was null or undefined when calling getClientTasksPlan.');
+        }
+        const toUtc = requestParameters?.toUtc;
+        if (toUtc === null || toUtc === undefined) {
+            throw new Error('Required parameter toUtc was null or undefined when calling getClientTasksPlan.');
+        }
+        const version = requestParameters?.version;
+        if (version === null || version === undefined) {
+            throw new Error('Required parameter version was null or undefined when calling getClientTasksPlan.');
+        }
+        const limit = requestParameters?.limit;
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'fromUtc', <any>fromUtc, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'toUtc', <any>toUtc, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'limit', <any>limit, QueryParamStyle.Form, true);
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (Bearer) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('Bearer', 'Authorization', localVarHeaders, 'Bearer ');
+
+        // authentication (BrowserSession) required
+
+        const localVarHttpHeaderAcceptSelected: string | undefined =
+            options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept(['application/json', 'text/json', 'text/plain']);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v${this.configuration.encodeParam({ name: 'version', value: version, in: 'path', style: 'simple', explode: false, dataType: 'string', dataFormat: undefined })}/client-tasks/plan`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<ClientTaskPlanHttpResponse>('get', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
             params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,

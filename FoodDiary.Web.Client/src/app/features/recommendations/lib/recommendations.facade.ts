@@ -11,7 +11,7 @@ import type {
 import type { PageOf } from '../../../shared/models/page-of.data';
 import type { UtcInstant } from '../../../shared/models/semantics/date-value';
 import type { ClientTaskId, RecommendationCommentId, RecommendationId } from '../../../shared/models/semantics/entity-id';
-import { ClientTasksService, type TaskFilter } from '../api/client-tasks.service';
+import { type ClientTaskPlan, ClientTasksService, type TaskFilter, type TaskWeek } from '../api/client-tasks.service';
 import { RecommendationsService } from '../api/recommendations.service';
 import { PLAN_PAGE_SIZE } from './recommendation-page-size';
 
@@ -55,8 +55,12 @@ export class RecommendationsFacade {
         return this.recommendationsService.createComment(recommendationId, request);
     }
 
-    public getMyTasks(filter: TaskFilter = {}): Observable<ClientTask[]> {
-        return this.clientTasksService.getMyTasks(filter);
+    public taskPlan(week: TaskWeek): Observable<ClientTaskPlan> {
+        return this.clientTasksService.getPlan(week);
+    }
+
+    public getMyTasks(filter: TaskFilter = {}, firstPage?: ClientTask[]): Observable<ClientTask[]> {
+        return this.clientTasksService.getMyTasks(filter, firstPage);
     }
 
     public changeTaskStatus(

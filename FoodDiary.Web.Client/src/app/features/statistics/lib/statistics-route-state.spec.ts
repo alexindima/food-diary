@@ -1,9 +1,14 @@
+import { type HttpInterceptorFn, HttpResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { NavigationStart, provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { of } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
+import { AuthService } from '../../../services/auth.service';
+import { FeatureAccessService } from '../../../shared/api/feature-access.service';
+import { NORMALIZE_ROUTE_QUERY } from '../../../shared/navigation/query-normalization';
 import type { NutritionChartTab, StatisticsRange } from './statistics-data-mapper';
 import { firstStatisticsQueryValue } from './statistics-route-query';
 import { connectStatisticsRouteState } from './statistics-route-state';
@@ -29,6 +34,43 @@ class StatisticsRoute {
         }));
     }
 }
+
+it('shares the access check with initial URL normalization and refreshes on actual navigation', async () => {
+    const requests = vi.fn<HttpInterceptorFn>(() => of(new HttpResponse({ body: { enabledFeatures: ['sample'] } })));
+    TestBed.configureTestingModule({
+        providers: [
+            provideRouter(
+                [
+                    { path: 'statistics', component: StatisticsRoute },
+                    { path: 'other', component: StatisticsRoute },
+                ],
+                withComponentInputBinding(),
+            ),
+            provideHttpClient(withInterceptors([requests])),
+            { provide: AuthService, useValue: { getUserId: signal('user'), getSessionKey: signal('session') } },
+        ],
+    });
+    const access = TestBed.inject(FeatureAccessService);
+    const harness = await RouterTestingHarness.create();
+    await harness.fixture.whenStable();
+    requests.mockClear();
+    const router = TestBed.inject(Router);
+    await harness.navigateByUrl('/statistics?campaign=qa', StatisticsRoute);
+    await harness.fixture.whenStable();
+    expect(router.parseUrl(router.url).queryParams).toEqual({ campaign: 'qa', range: 'month' });
+    expect(access.enabled('sample')()).toBe(true);
+    expect(requests).toHaveBeenCalledOnce();
+
+    requests.mockClear();
+    await router.navigateByUrl('/statistics?range=week', { replaceUrl: true });
+    await harness.fixture.whenStable();
+    expect(requests).toHaveBeenCalledOnce();
+
+    requests.mockClear();
+    await router.navigateByUrl('/other?range=week', { replaceUrl: true, info: NORMALIZE_ROUTE_QUERY });
+    await harness.fixture.whenStable();
+    expect(requests).toHaveBeenCalledOnce();
+});
 
 describe('Statistics route state ownership', () => {
     it('preserves scrolling when report metrics change through the URL', async () => {
