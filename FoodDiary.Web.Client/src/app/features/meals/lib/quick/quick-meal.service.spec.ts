@@ -218,6 +218,22 @@ describe('QuickMealService preview translations', () => {
 });
 
 describe('QuickMealService inline undo', () => {
+    it('applies the whole picker result with a single undo and rejects an overflowing batch as a whole', () => {
+        service.addProduct(product, CUSTOM_PRODUCT_AMOUNT);
+        const before = service.items();
+        const first = before[0];
+        if (first === undefined) {
+            throw new Error('Missing initial product');
+        }
+        const newDish = { type: 'recipe' as const, recipe, amount: 1, key: `recipe-${recipe.id}` };
+        expect(service.addItems([newDish, { ...first, amount: MAXIMUM_CONSUMED_QUANTITY }])).toBe(false);
+        expect(service.items()).toBe(before);
+        expect(service.addItems([newDish, first])).toBe(true);
+        expect(service.items().map(item => item.amount)).toEqual([CUSTOM_PRODUCT_AMOUNT * 2, 1]);
+        service.undoLast();
+        expect(service.items()).toEqual(before);
+    });
+
     it('undoes just the latest merged portion without an extra notification', () => {
         service.addProductWithUndo(product, CUSTOM_PRODUCT_AMOUNT);
         service.addProductWithUndo(product, DEFAULT_PORTION_AMOUNT);

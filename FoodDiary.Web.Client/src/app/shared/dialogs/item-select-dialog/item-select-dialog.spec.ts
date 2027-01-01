@@ -8,7 +8,7 @@ import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { of, Subject } from 'rxjs';
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { describe, expect, it, type Mock, onTestFinished, vi } from 'vitest';
 
 import { APP_SEARCH_DEBOUNCE_MS } from '../../../config/runtime-ui.tokens';
 import { QuickMealService } from '../../../features/meals/contracts/quick-meal';
@@ -94,12 +94,12 @@ describe('ItemSelectDialogComponent', () => {
         const component = configureComponent({ dialogData: { allowText: true } }).componentInstance;
         expect(component['titleKey']).toBe('RECIPE_MANAGE.INGREDIENT_PICKER_TITLE');
         expect(component['canUseText']()).toBe(false);
-        component['textQuery'].set('   ');
+        component['queries'].Product.set('   ');
         expect(component['canUseText']()).toBe(false);
-        component['textQuery'].set('Salt');
+        component['queries'].Product.set('Salt');
         expect(component['canUseText']()).toBe(true);
         const overlongNameLength = 257;
-        component['textQuery'].set('x'.repeat(overlongNameLength));
+        component['queries'].Product.set('x'.repeat(overlongNameLength));
         expect(component['canUseText']()).toBe(false);
         expect(configureComponent().componentInstance['titleKey']).toBe('MEAL_MANAGE.ITEM_SELECT_DIALOG.TITLE');
     });
@@ -107,12 +107,12 @@ describe('ItemSelectDialogComponent', () => {
     it('uses trimmed search text only when the caller enables text ingredients', () => {
         const dialogRef = { close: vi.fn() };
         const component = configureComponent({ dialogRef, dialogData: { allowText: true } }).componentInstance;
-        component['textQuery'].set('  Tomatoes  ');
+        component['queries'].Product.set('  Tomatoes  ');
         component['useText']();
         expect(dialogRef.close).toHaveBeenCalledWith({ type: 'Text', name: 'Tomatoes' });
         dialogRef.close.mockClear();
         const mealPicker = configureComponent({ dialogRef }).componentInstance;
-        mealPicker['textQuery'].set('Tomatoes');
+        mealPicker['queries'].Product.set('Tomatoes');
         mealPicker['useText']();
         expect(dialogRef.close).not.toHaveBeenCalled();
     });
@@ -188,26 +188,66 @@ describe('ItemSelectDialogComponent', () => {
 });
 
 describe('Rendered ingredient picker', () => {
-    it('resets the text choice when changing tabs and returns trimmed text from the visible search', () => {
-        configureRenderedPicker();
+    it('loads a tab on first use and preserves the selected recipe page when returning to it', () => {
+        const { recipes, query, queryOverview } = configureRenderedPicker();
+        recipes.mockImplementation((page, limit) => of({ data: [recipe], page, totalPages: 2, totalItems: limit + 1, limit }));
+        openRenderedPicker({ initialTab: 'Recipe' });
+        const host = requiredPickerElement(document, 'fd-item-select-dialog', HTMLElement);
+        expect(query).not.toHaveBeenCalled();
+        expect(queryOverview).not.toHaveBeenCalled();
+        pickerButton(host, 'PAGINATION.NEXT').click();
+        TestBed.tick();
+        expect(recipes).toHaveBeenCalledTimes(2);
+
+        pickerButton(host, 'MEAL_MANAGE.ITEM_SELECT_DIALOG.PRODUCTS_TAB').click();
+        TestBed.tick();
+        expect(requiredPickerElement(host, 'fd-recipe-select-dialog', HTMLElement).hidden).toBe(true);
+        pickerButton(host, 'MEAL_MANAGE.ITEM_SELECT_DIALOG.RECIPES_TAB').click();
+        TestBed.tick();
+        expect(requiredPickerElement(host, 'fd-recipe-select-dialog', HTMLElement).hidden).toBe(false);
+        const current = requiredPickerElement(host, 'fd-recipe-select-dialog button[aria-current="page"]', HTMLButtonElement);
+        expect(current.textContent.trim()).toBe('2');
+        expect(recipes).toHaveBeenCalledTimes(2);
+    });
+
+    it('retains independent search and scroll positions and uses text from the visible search', () => {
+        const { recipes } = configureRenderedPicker();
         TestBed.inject(TranslateService).setTranslation('en', { RECIPE_MANAGE: { USE_AS_TEXT: 'Use {{name}} as text' } });
         const ref = openRenderedPicker({ allowText: true });
         const picked = vi.fn<(selection: ItemSelection | null | undefined) => void>();
         ref.afterClosed().subscribe(picked);
         const host = requiredPickerElement(document, 'fd-item-select-dialog', HTMLElement);
+        const body = requiredPickerElement(host, '.fd-ui-dialog__body', HTMLElement);
+        expect(recipes).not.toHaveBeenCalled();
 
         changeSearch(host, 'fd-product-list-dialog input', '  Smoked paprika  ');
+        const productScroll = 80;
+        body.scrollTop = productScroll;
         expect(pickerButton(host, 'Use Smoked paprika as text').closest('[hidden]')).toBeNull();
         pickerButton(host, 'MEAL_MANAGE.ITEM_SELECT_DIALOG.RECIPES_TAB').click();
         TestBed.tick();
-        expect(host.querySelector('fd-product-list-dialog')).toBeNull();
+        expect(requiredPickerElement(host, 'fd-product-list-dialog', HTMLElement).hidden).toBe(true);
+        expect(body.scrollTop).toBe(0);
         expect(pickerButton(host, 'Use as text').closest('[hidden]')).not.toBeNull();
 
         changeSearch(host, 'fd-recipe-select-dialog input', '  Dill  ');
+        const recipeScroll = 45;
+        body.scrollTop = recipeScroll;
+        pickerButton(host, 'MEAL_MANAGE.ITEM_SELECT_DIALOG.PRODUCTS_TAB').click();
+        TestBed.tick();
+        expect(body.scrollTop).toBe(productScroll);
+        expect(requiredPickerElement(host, 'fd-product-list-dialog input', HTMLInputElement).value.trim()).toBe('Smoked paprika');
+        expect(pickerButton(host, 'Use Smoked paprika as text').closest('[hidden]')).toBeNull();
+        pickerButton(host, 'MEAL_MANAGE.ITEM_SELECT_DIALOG.RECIPES_TAB').click();
+        TestBed.tick();
+        expect(body.scrollTop).toBe(recipeScroll);
+        expect(requiredPickerElement(host, 'fd-recipe-select-dialog input', HTMLInputElement).value.trim()).toBe('Dill');
         pickerButton(host, 'Use Dill as text').click();
         expect(picked).toHaveBeenCalledExactlyOnceWith({ type: 'Text', name: 'Dill' });
     });
+});
 
+describe('Embedded ingredient picker', () => {
     it('selects products and existing recipes without closing the parent meal dialog', async () => {
         const parent = { close: vi.fn() };
         configureRenderedPicker(parent);
@@ -339,7 +379,16 @@ describe('Rendered item picker recipe actions', () => {
     });
 });
 
-function configureRenderedPicker(parent?: { close: ReturnType<typeof vi.fn> }): void {
+function configureRenderedPicker(parent?: { close: ReturnType<typeof vi.fn> }): {
+    query: Mock<ProductService['query']>;
+    queryOverview: Mock<ProductService['queryOverview']>;
+    recipes: Mock<RecipeService['queryForPicker']>;
+} {
+    const query = vi.fn<ProductService['query']>().mockReturnValue(of(pickerPage([product])));
+    const queryOverview = vi
+        .fn<ProductService['queryOverview']>()
+        .mockReturnValue(of({ allProducts: pickerPage([product]), recentItems: [], favoriteItems: [], favoriteTotalCount: 0 }));
+    const recipes = vi.fn<RecipeService['queryForPicker']>().mockReturnValue(of(pickerPage([recipe])));
     vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }));
     TestBed.configureTestingModule({
         imports: [ItemSelectDialogComponent],
@@ -357,21 +406,8 @@ function configureRenderedPicker(parent?: { close: ReturnType<typeof vi.fn> }): 
                 useValue: { getLookupPage: vi.fn<FavoriteProductService['getLookupPage']>().mockReturnValue(of([])) },
             },
             { provide: OpenFoodFactsService, useValue: { search: vi.fn<OpenFoodFactsService['search']>().mockReturnValue(of([])) } },
-            {
-                provide: ProductService,
-                useValue: {
-                    query: vi.fn<ProductService['query']>().mockReturnValue(of(pickerPage([product]))),
-                    queryOverview: vi
-                        .fn<ProductService['queryOverview']>()
-                        .mockReturnValue(
-                            of({ allProducts: pickerPage([product]), recentItems: [], favoriteItems: [], favoriteTotalCount: 0 }),
-                        ),
-                },
-            },
-            {
-                provide: RecipeService,
-                useValue: { queryForPicker: vi.fn<RecipeService['queryForPicker']>().mockReturnValue(of(pickerPage([recipe]))) },
-            },
+            { provide: ProductService, useValue: { query, queryOverview } },
+            { provide: RecipeService, useValue: { queryForPicker: recipes } },
         ],
     });
     const dialogs = TestBed.inject(FdUiDialogService);
@@ -379,6 +415,7 @@ function configureRenderedPicker(parent?: { close: ReturnType<typeof vi.fn> }): 
         dialogs.closeAll();
         vi.unstubAllGlobals();
     });
+    return { query, queryOverview, recipes };
 }
 
 function pickerPage<T>(data: T[]): { data: T[]; page: number; totalPages: number; totalItems: number; limit: number } {

@@ -10,4 +10,6 @@ public sealed record ProductQueryFilters(
     bool? HasImage = null) {
     public ProductCatalogLanguage Language { get; init; }
     public bool FavoritesOnly { get; init; }
+    public string? Barcode { get; init; }
+    public DateTime? PortionsAsOfUtc { get; init; }
 }

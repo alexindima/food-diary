@@ -1,0 +1,116 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+.item,
+.details,
+.quantity,
+.toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--fd-space-card-inline-gap);
+    min-width: 0;
+}
+.item {
+    padding-block: var(--fd-space-card-item-gap);
+    font-size: var(--fd-text-body-sm-size);
+    border-bottom: 1px solid var(--fd-color-border);
+}
+button {
+    color: inherit;
+    font-size: inherit;
+    cursor: pointer;
+    text-align: start;
+    border: none;
+    border-radius: var(--fd-radius-md);
+    background: transparent;
+    padding: 0;
+}
+.details {
+    flex: 1;
+    gap: var(--fd-space-card-item-gap);
+}
+.details:hover strong,
+.details:hover .quantity {
+    color: var(--fd-color-primary-600);
+}
+img {
+    width: var(--fd-size-control-md);
+    height: var(--fd-size-control-md);
+    border-radius: var(--fd-radius-md);
+    background: var(--fd-bg-surface-muted);
+    object-fit: cover;
+}
+.description {
+    flex: 1;
+    display: grid;
+    gap: var(--fd-space-card-inline-gap);
+    min-width: 0;
+}
+strong {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+small {
+    color: var(--fd-color-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.quantity,
+.toggle {
+    border: 1px solid var(--fd-color-border);
+    background: var(--fd-bg-surface-raised);
+    min-height: var(--fd-size-control-compact);
+    justify-content: center;
+}
+.quantity {
+    padding-inline: var(--fd-space-card-inline-gap);
+    font-size: var(--fd-text-caption-size);
+    gap: 0;
+}
+.quantity fd-ui-icon {
+    font-size: var(--fd-text-body-size);
+}
+.toggle {
+    border-radius: 50%;
+    width: var(--fd-size-control-compact);
+    color: var(--fd-color-primary-600);
+}
+.added:not(.review) .quantity,
+.toggle:hover {
+    background: color-mix(in srgb, var(--fd-color-primary) 10%, var(--fd-bg-surface-raised));
+    color: var(--fd-color-primary-600);
+}
+.added:not(.review) .toggle {
+    background: var(--fd-color-primary);
+    color: var(--fd-color-on-primary);
+    border-color: transparent;
+}
+.review .toggle {
+    background: transparent;
+    border: none;
+    color: var(--fd-color-text-muted);
+}
+.review .toggle:hover {
+    color: var(--fd-color-danger);
+}
+fd-meal-picker-portion {
+    padding-block: var(--fd-space-card-item-gap);
+}
+@media (min-width: 48rem) {
+    .review img {
+        display: none;
+    }
+    .review {
+        gap: 0;
+    }
+}
+@media (max-width: 22rem) {
+    img {
+        display: none;
+    }
+}

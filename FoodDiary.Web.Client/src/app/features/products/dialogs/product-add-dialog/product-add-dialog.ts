@@ -7,7 +7,9 @@ import type { Product } from '../../../../shared/models/product.data';
 import { ProductManageFormComponent } from '../../components/manage/product-manage-form/product-manage-form';
 import type { ProductManagePrefill } from '../../components/manage/product-manage-lib/product-manage-form.types';
 
-export type ProductAddDialogData = { initialName?: string; initialBarcode?: string };
+export type ProductAddDialogData = Pick<ProductManagePrefill, 'initialName' | 'offProduct' | 'skipBarcodeLookup'> & {
+    initialBarcode?: string;
+};
 
 export function productAddDialogClosePredicate(_result: unknown, _config: unknown, instance: unknown): boolean {
     return !(instance instanceof ProductAddDialogComponent) || instance.canDismiss();
@@ -30,7 +32,14 @@ export class ProductAddDialogComponent {
     private checkingDismissal = false;
     private readonly initialProduct = this.data !== null && 'id' in this.data ? this.data : null;
     protected readonly prefill: ProductManagePrefill | null =
-        this.data !== null && !('id' in this.data) ? { initialName: this.data.initialName, barcode: this.data.initialBarcode } : null;
+        this.data !== null && !('id' in this.data)
+            ? {
+                  initialName: this.data.initialName,
+                  barcode: this.data.initialBarcode,
+                  offProduct: this.data.offProduct,
+                  skipBarcodeLookup: this.data.skipBarcodeLookup,
+              }
+            : null;
 
     // eslint-disable-next-line local/prefer-protected-template-members -- Synchronous CDK closePredicate delegates to this editor.
     public canDismiss(): boolean {

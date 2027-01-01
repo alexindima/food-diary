@@ -51,17 +51,19 @@ export class ProductService {
     ): Observable<PageOf<Product>> {
         const includePublic = typeof options === 'boolean' ? options : options.includePublic;
         const context = typeof options === 'boolean' ? undefined : options.context;
-        return this.sdk.client
-            .queryProducts(
-                { version: this.sdk.version, page, limit, includePublic, ...this.toProductFilters(filters) },
-                'body',
-                false,
-                productLanguageRequestOptions(this.translate, context),
-            )
-            .pipe(
-                map(productPageFromSdk),
-                catchError((error: unknown) => rethrowApiError('Query products error', error)),
-            );
+        return this.readPage({ version: this.sdk.version, page, limit, includePublic, ...this.toProductFilters(filters) }, context);
+    }
+
+    public queryByBarcode(barcode: string, page: number, limit: number): Observable<PageOf<Product>> {
+        const params = { version: this.sdk.version, page, limit, includePublic: true, barcode };
+        return this.readPage(params);
+    }
+
+    private readPage(params: QueryProductsRequestParams, context?: HttpContext): Observable<PageOf<Product>> {
+        return this.sdk.client.queryProducts(params, 'body', false, productLanguageRequestOptions(this.translate, context)).pipe(
+            map(productPageFromSdk),
+            catchError((error: unknown) => rethrowApiError('Query products error', error)),
+        );
     }
 
     public getById(id: ProductId): Observable<Product | null> {

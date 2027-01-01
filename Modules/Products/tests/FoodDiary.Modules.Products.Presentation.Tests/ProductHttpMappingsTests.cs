@@ -118,6 +118,14 @@ public sealed class ProductHttpMappingsTests {
     }
 
     [Fact]
+    public void GetProductsHttpQuery_PreservesBarcodeLeadingZerosAndOmitsBlankCodes() {
+        var userId = Guid.NewGuid();
+        Assert.Multiple(
+            () => Assert.Equal("00123456", new GetProductsHttpQuery(Barcode: " 00123456 ").ToQuery(userId).Barcode),
+            () => Assert.Null(new GetProductsHttpQuery(Barcode: " ").ToQuery(userId).Barcode));
+    }
+
+    [Fact]
     public void GetProductsHttpQuery_ToQuery_NormalizesPagingSearchAndProductTypes() {
         var userId = Guid.NewGuid();
         var request = new GetProductsHttpQuery(

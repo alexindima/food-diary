@@ -435,31 +435,39 @@ export class QuickMealService {
     }
 
     private upsertItem(item: QuickMealItem): boolean {
-        const items = this.itemsSignal();
-        const index = items.findIndex(current => current.key === item.key);
-        const existing = items[index];
-        if (!this.validAmount(item.amount, existing?.amount)) {
+        return this.addItems([item]);
+    }
+
+    public addItems(additions: readonly QuickMealItem[]): boolean {
+        if (additions.length === 0) {
             return false;
         }
+        const items = this.itemsSignal();
+        const next = new Map(items.map(item => [item.key, item]));
+        for (const item of additions) {
+            const existing = next.get(item.key);
+            if (!this.validAmount(item.amount, existing?.amount)) {
+                return false;
+            }
+            next.set(item.key, this.mergePortion(item, existing));
+        }
+        // One confirmed selection is one draft change, including undo and persistence.
         this.offerUndo('add');
         if (items.length === 0) {
             this.detailsSignal.set(this.createDefaultDetails());
         }
-        const flashId = ++this.nextFlashId;
-        if (existing === undefined) {
-            this.itemsSignal.set([...items, { ...item, flashId }]);
-        } else {
-            const merged = { ...existing, amount: existing.amount + item.amount, flashId };
-            const submitted = this.submittedAmounts.get(existing);
-            if (submitted !== undefined) {
-                this.submittedAmounts.set(merged, submitted);
-            }
-            const updated = [...items];
-            updated[index] = merged;
-            this.itemsSignal.set(updated);
-        }
+        this.itemsSignal.set([...next.values()]);
         this.persistDraft();
         return true;
+    }
+
+    private mergePortion(item: QuickMealItem, existing: QuickMealItem | undefined): QuickMealItem {
+        const merged = { ...(existing ?? item), amount: (existing?.amount ?? 0) + item.amount, flashId: ++this.nextFlashId };
+        const submitted = existing === undefined ? undefined : this.submittedAmounts.get(existing);
+        if (submitted !== undefined) {
+            this.submittedAmounts.set(merged, submitted);
+        }
+        return merged;
     }
 
     private removeSubmittedAmounts(): void {

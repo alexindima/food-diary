@@ -32,5 +32,6 @@ export type ProductManagePrefill = {
     initialName?: string;
     copyFrom?: Product;
     barcode?: string | null;
+    skipBarcodeLookup?: boolean;
     offProduct?: OpenFoodFactsProduct | null;
 };

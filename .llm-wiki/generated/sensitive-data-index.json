@@ -6,12 +6,12 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2174,
+    "candidateFields": 2173,
     "credential": 203,
     "identity": 241,
     "health": 1053,
     "financial": 225,
-    "privateContent": 452,
+    "privateContent": 451,
     "boundaryFiles": 288,
     "potentialLoggingLeads": 8,
     "externalTransferLeads": 4
@@ -3242,7 +3242,7 @@
       "name": "CaloriesPerBase",
       "type": "double",
       "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
-      "line": 277
+      "line": 305
     },
     {
       "category": "health",
@@ -6994,14 +6994,14 @@
       "name": "CaloriesFrom",
       "type": "double?",
       "path": "Modules/Products/Application/Queries/GetProductsOverview/GetProductsOverviewQueryHandler.cs",
-      "line": 38
+      "line": 37
     },
     {
       "category": "health",
       "name": "CaloriesTo",
       "type": "double?",
       "path": "Modules/Products/Application/Queries/GetProductsOverview/GetProductsOverviewQueryHandler.cs",
-      "line": 39
+      "line": 38
     },
     {
       "category": "health",
@@ -7092,14 +7092,14 @@
       "name": "CaloriesFrom",
       "type": "double?",
       "path": "Modules/Products/Presentation/Requests/GetProductsHttpQuery.cs",
-      "line": 12
+      "line": 13
     },
     {
       "category": "health",
       "name": "CaloriesTo",
       "type": "double?",
       "path": "Modules/Products/Presentation/Requests/GetProductsHttpQuery.cs",
-      "line": 13
+      "line": 14
     },
     {
       "category": "health",
@@ -12181,21 +12181,21 @@
       "name": "Comment",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
-      "line": 271
+      "line": 299
     },
     {
       "category": "privateContent",
       "name": "ImageUrl",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
-      "line": 272
+      "line": 300
     },
     {
       "category": "privateContent",
       "name": "ImageAssetId",
       "type": "ImageAssetId?",
       "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
-      "line": 273
+      "line": 301
     },
     {
       "category": "privateContent",
@@ -14064,14 +14064,7 @@
       "name": "ImageUrl",
       "type": "string?",
       "path": "Modules/OpenFoodFacts/Infrastructure/Providers/Services/OpenFoodFactsService.cs",
-      "line": 421
-    },
-    {
-      "category": "privateContent",
-      "name": "ImageUrl",
-      "type": "string?",
-      "path": "Modules/OpenFoodFacts/Infrastructure/Providers/Services/OpenFoodFactsService.cs",
-      "line": 438
+      "line": 427
     },
     {
       "category": "privateContent",

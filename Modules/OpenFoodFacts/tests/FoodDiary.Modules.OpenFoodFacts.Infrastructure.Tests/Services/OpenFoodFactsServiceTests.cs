@@ -58,7 +58,9 @@ public sealed class OpenFoodFactsServiceTests {
         const string json = """
             {
               "status": 1,
+              "code": "4600000000001",
               "product": {
+                "code": "4600000000001",
                 "product_name": "Молоко 3.2%",
                 "brands": "Простоквашино",
                 "categories": "Dairy",
@@ -208,6 +210,9 @@ public sealed class OpenFoodFactsServiceTests {
     [InlineData("null")]
     [InlineData("{}")]
     [InlineData("""{"status":1,"product":null}""")]
+    [InlineData("""{"status":1,"code":"4600000000002","product":{"code":"4600000000001","product_name":"Other"}}""")]
+    [InlineData("""{"status":1,"code":"4600000000001","product":{"code":"04600000000001","product_name":"Other"}}""")]
+    [InlineData("""{"status":1,"product":{"code":" ","product_name":"Other"}}""")]
     [InlineData("""{"status":-1}""")]
     public async Task GetByBarcodeAsync_WhenResponseInvalid_ReturnsUnavailable(string json) {
         OpenFoodFactsService service = CreateService(new SuccessHttpMessageHandler(json));

@@ -22,19 +22,24 @@ import type { Recipe } from '../../../../../shared/models/recipe.data';
 import { MAXIMUM_CONSUMED_QUANTITY, type RecipeServings, recipeServings } from '../../../../../shared/models/semantics/meal-quantity';
 import { acceptCurrentResourceResult } from '../../../../../shared/state/resource-result';
 import { MEAL_MANAGE_MIN_ITEM_AMOUNT } from '../../../lib/manage/meal-manage.config';
+import type { MealPickerContext } from '../../../lib/meal-picker/meal-picker-selection.facade';
 import { resolveQuickProductAmount } from '../../../lib/quick/quick-meal.config';
+import { scaledMealItemNutrition } from '../../../lib/quick/quick-meal-nutrition';
 import {
     displayRecipeServings,
+    recipeServingsFromInput,
     type ServingMassResult,
     servingUnitKey,
     UNKNOWN_SERVING_MASS,
 } from '../../../lib/recipe-serving/recipe-display-amount';
 import { RecipeServingWeightService } from '../../../lib/recipe-serving/recipe-serving-weight.service';
 import type { MealItemFormValues } from '../meal-manage-lib/meal-manage.types';
+import { MealPickerComponent } from '../meal-picker/meal-picker';
 
 export type MealManualItemDialogData = {
     item: MealItemFormValues;
     edit?: boolean;
+    picker?: MealPickerContext;
 };
 
 type SelectedMealSource =
@@ -42,6 +47,7 @@ type SelectedMealSource =
     | { sourceType: MealSourceType.Recipe; product: null; recipe: Recipe };
 
 export type MealManualItemDialogResult = SelectedMealSource & {
+    additional?: MealManualItemDialogResult[];
     amount: number;
     recipeMass: ServingMassResult;
     originalRecipeServings?: RecipeServings;
@@ -59,6 +65,7 @@ export type MealManualItemDialogResult = SelectedMealSource & {
         FdUiIconComponent,
         FdUiInputComponent,
         ItemSelectDialogComponent,
+        MealPickerComponent,
     ],
     templateUrl: './meal-manual-item-dialog.html',
     styleUrl: './meal-manual-item-dialog.scss',
@@ -75,6 +82,27 @@ export class MealManualItemDialogComponent {
     };
 
     protected readonly language = injectCurrentLanguage();
+    protected readonly picker = this.data.picker;
+    protected readonly portionCalories = computed(() => {
+        const amount = this.amountModel();
+        const product = this.product();
+        const recipe = this.recipe();
+        if (amount === null || this.amount().invalid() || this.isLoadingRecipeAmount()) {
+            return null;
+        }
+        if (product !== null) {
+            return scaledMealItemNutrition({ type: 'product', product, amount }).calories;
+        }
+        if (recipe === null) {
+            return null;
+        }
+        const servings = recipeServingsFromInput(
+            amount,
+            this.recipeMass(),
+            recipe === this.data.item.recipe ? this.data.item.originalRecipeServings : undefined,
+        );
+        return scaledMealItemNutrition({ type: 'recipe', recipe, amount: servings }).calories;
+    });
     protected readonly titleKey =
         this.data.edit === true ? 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_TITLE' : 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_TITLE';
     protected readonly saveKey =

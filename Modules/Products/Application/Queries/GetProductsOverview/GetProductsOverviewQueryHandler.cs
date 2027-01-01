@@ -1,6 +1,5 @@
 using FoodDiary.Modules.Products.Application.Mappings;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
-using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Products.Contracts.Common;
 using FoodDiary.Modules.Products.Contracts.Models;
 using FoodDiary.Modules.Products.Application.Common;
@@ -66,7 +65,9 @@ public sealed class GetProductsOverviewQueryHandler(
 
     private async Task<Result<ProductOverviewModel>> ReadAsync(
         ProductOverviewOptions options, GetProductsOverviewQuery query, CancellationToken cancellationToken) {
-        ProductQueryFilters filters = options.ToFilters(query);
+        ProductQueryFilters filters = options.ToFilters(query) with {
+            PortionsAsOfUtc = query.FavoritesOnly || query.RepeatPortionsOnly ? clock.GetUtcNow().UtcDateTime : null,
+        };
         (IReadOnlyList<ProductOverviewReadItem> items, int totalItems) = await productOverviewReadService.GetPagedAsync(
             options.UserId,
             query.IncludePublic,
@@ -139,14 +140,9 @@ public sealed class GetProductsOverviewQueryHandler(
         ProductOverviewReadItem product,
         IReadOnlyDictionary<ProductId, FavoriteProductModel> favoritesByProductId) {
         FavoriteProductModel? favorite = favoritesByProductId.GetValueOrDefault(product.Id);
-        // Older favorites do not record the measurement revision. Never interpret an old
-        // quantity in a potentially different unit after a product edit.
-        bool canUsePreference = favorite is { PreferredPortionAmount: > 0 and <= ProductUnitQuantity.MaxValue } &&
-            (product.MeasurementRevision == 0 || favorite.CreatedAtUtc > product.ModifiedOnUtc);
-        return product.ToModel(favorite is not null, favorite?.Id) with {
-            LastPortionAmount = product.LastPortionAmount,
-            PreferredPortionAmount = canUsePreference ? favorite?.PreferredPortionAmount : null,
-        };
+        return favorite is null
+            ? product.ToModel()
+            : product.ToFavoriteModel(favorite.Id, favorite.CreatedAtUtc, favorite.PreferredPortionAmount);
     }
 
     private async Task<IReadOnlyList<ProductOverviewReadItem>> GetRecentOverviewItemsAsync(
@@ -159,14 +155,14 @@ public sealed class GetProductsOverviewQueryHandler(
             return [];
         }
 
-        if (query.RepeatPortionsOnly) {
+        if (query.RepeatPortionsOnly && filters.PortionsAsOfUtc is { } asOfUtc) {
             if (!query.IncludePublic || filters.ProductTypes is { Count: > 0 } ||
                 filters.CaloriesFrom.HasValue || filters.CaloriesTo.HasValue || filters.HasImage.HasValue) {
                 return [];
             }
 
             return await productOverviewReadService.GetRecentPortionsAsync(
-                userId, clock.GetUtcNow().UtcDateTime, limit, cancellationToken);
+                userId, asOfUtc, limit, cancellationToken);
         }
 
         IReadOnlyList<ProductOverviewReadItem> items = await recentProductLoader.LoadAsync(

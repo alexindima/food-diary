@@ -97,6 +97,18 @@ afterEach(() => {
 });
 
 describe('ProductService query', () => {
+    it('looks up an exact barcode across own and public products with the original digits and portions', async () => {
+        const barcode = '0012345678905';
+        const pending = firstValueFrom(service.queryByBarcode(barcode, 1, DEFAULT_PAGE_LIMIT));
+        const req = httpMock.expectOne(r => r.url === BASE_URL && r.method === 'GET');
+        expect(req.request.params.get('barcode')).toBe(barcode);
+        expect(req.request.params.get('includePublic')).toBe('true');
+        expect(req.request.params.has('search')).toBe(false);
+        const product = { ...MOCK_PRODUCT, barcode, preferredPortionAmount: 80, lastPortionAmount: 65 };
+        req.flush({ ...MOCK_PAGE, data: [product] });
+        await expect(pending).resolves.toMatchObject({ data: [product] });
+    });
+
     it('should query products with pagination params', async () => {
         const pending = firstValueFrom(service.query(1, DEFAULT_PAGE_LIMIT));
 

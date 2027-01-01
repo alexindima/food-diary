@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using FoodDiary.Modules.Products.Domain.Entities;
 using FoodDiary.Presentation.Api.Policies;
 
 namespace FoodDiary.Modules.Products.Presentation.Requests;
@@ -11,4 +12,5 @@ public sealed record GetProductsHttpQuery(
     [MaxLength(PresentationQueryLimits.MaximumCsvFilterLength)] string? ProductTypes = null,
     [OpenApiNumericRange(0)] double? CaloriesFrom = null,
     [OpenApiNumericRange(0)] double? CaloriesTo = null,
-    bool? HasImage = null);
+    bool? HasImage = null,
+    [MaxLength(Product.BarcodeMaxLength)] string? Barcode = null);

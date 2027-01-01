@@ -6,7 +6,8 @@ using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Favorites.Application.FavoriteProducts.Queries.ReadFavoriteProductIds;
 
 public sealed class ReadFavoriteProductIdsQueryHandler(IFavoriteProductQuery queries)
-    : IQueryHandler<ReadFavoriteProductIdsQuery, IReadOnlyDictionary<ProductId, Guid>> {
-    public Task<IReadOnlyDictionary<ProductId, Guid>> Handle(ReadFavoriteProductIdsQuery request, CancellationToken cancellationToken) =>
+    : IQueryHandler<ReadFavoriteProductIdsQuery, IReadOnlyDictionary<ProductId, (Guid Id, DateTime CreatedAtUtc, double? PreferredPortionAmount)>> {
+    public Task<IReadOnlyDictionary<ProductId, (Guid Id, DateTime CreatedAtUtc, double? PreferredPortionAmount)>> Handle(
+        ReadFavoriteProductIdsQuery request, CancellationToken cancellationToken) =>
         queries.GetIdsByProductAsync(request.UserId, request.ProductIds, cancellationToken);
 }

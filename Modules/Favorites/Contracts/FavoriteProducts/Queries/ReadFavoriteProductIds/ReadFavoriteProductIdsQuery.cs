@@ -6,4 +6,4 @@ namespace FoodDiary.Modules.Favorites.Contracts.FavoriteProducts.Queries.ReadFav
 
 // The caller authorizes the user and supplies one bounded product page.
 public sealed record ReadFavoriteProductIdsQuery(UserId UserId, IReadOnlyCollection<ProductId> ProductIds)
-    : IQuery<IReadOnlyDictionary<ProductId, Guid>>;
+    : IQuery<IReadOnlyDictionary<ProductId, (Guid Id, DateTime CreatedAtUtc, double? PreferredPortionAmount)>>;

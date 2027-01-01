@@ -302,8 +302,11 @@ public partial class ProductsFeatureTests {
     private sealed class StubFavoriteProductRepository(IReadOnlyList<FavoriteProduct> favorites, Product? source = null) : IFavoriteProductRepository, IFavoriteProductQuery {
         public Task<(IReadOnlyList<FavoriteProductReadModel> Items, int Total)> GetPageReadModelsAsync(UserId userId, int page, int limit, string? search, CancellationToken cancellationToken = default) =>
             Task.FromResult<(IReadOnlyList<FavoriteProductReadModel>, int)>((favorites.Skip((page - 1) * limit).Take(limit).Select(ToReadModel).ToArray(), favorites.Count));
-        public Task<IReadOnlyDictionary<ProductId, Guid>> GetIdsByProductAsync(UserId userId, IReadOnlyCollection<ProductId> productIds, CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyDictionary<ProductId, Guid>>(favorites.Where(f => f.UserId == userId && productIds.Contains(f.ProductId)).ToDictionary(f => f.ProductId, f => f.Id.Value));
+        public Task<IReadOnlyDictionary<ProductId, (Guid Id, DateTime CreatedAtUtc, double? PreferredPortionAmount)>> GetIdsByProductAsync(
+            UserId userId, IReadOnlyCollection<ProductId> productIds, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyDictionary<ProductId, (Guid, DateTime, double?)>>(favorites
+                .Where(f => f.UserId == userId && productIds.Contains(f.ProductId))
+                .ToDictionary(f => f.ProductId, f => (f.Id.Value, f.CreatedAtUtc, f.PreferredPortionAmount)));
         public Task<IReadOnlyList<FavoriteProductReadModel>> GetByProductIdsReadModelsAsync(UserId userId, IReadOnlyCollection<ProductId> productIds, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<FavoriteProductReadModel>>(favorites.Where(f => productIds.Contains(f.ProductId)).Select(ToReadModel).ToArray());
         public Task<IReadOnlyList<FavoriteProductId>> GetAccessibleIdsAsync(UserId userId, FavoriteProductId? favoriteId = null, IReadOnlyCollection<ProductId>? sourceIds = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();

@@ -73,6 +73,7 @@ import { RECENT_PRODUCTS } from '../../../products/contracts/product-lookup';
 import { MEAL_MANAGE_COMMENT_LIMIT, MEAL_MANAGE_MIN_ITEM_AMOUNT } from '../../lib/manage/meal-manage.config';
 import { MealManageFacade } from '../../lib/manage/meal-manage.facade';
 import { getDateInputValue, injectMealProfileZone, isExistingMealLocalDateTime, mealTypeForClock } from '../../lib/meal-date-input.utils';
+import type { MealPickerContext } from '../../lib/meal-picker/meal-picker-selection.facade';
 import { canLinkMealTask } from '../../lib/meal-task';
 import { MealTaskConfirmationService } from '../../lib/meal-task-confirmation.service';
 import { resolveQuickProductAmount } from '../../lib/quick/quick-meal.config';
@@ -551,17 +552,32 @@ export class MealManageFormComponent implements UnsavedEditor {
         this.openManualItemDialog(index);
     }
 
+    private pickerContext(): MealPickerContext {
+        const { date, time, mealType, isNutritionAutoCalculated } = this.mealFormModel();
+        const saved = this.meal();
+        const sameDay = saved !== null && profileInputFields(new Date(saved.date), this.zone()).date === date;
+        const current = this.hasSelectedItems() ? this.nutritionSummary().summaryTotals.calories : 0;
+        // The selected day's statistics already include the saved version of an edited meal.
+        const calorieOffset = isNutritionAutoCalculated && current !== null ? current - (sameDay ? saved.totalCalories : 0) : null;
+        return { date, time, mealType, calorieOffset, profileClock: true };
+    }
+
     protected openManualItemDialog(index: number): void {
         const meal = this.meal();
         const item = this.items[index];
         if (item === undefined) {
             return;
         }
+        const edit = item.product !== null || item.recipe !== null;
         const dialog = this.fdDialogService.open<
             MealManualItemDialogComponent,
             MealManualItemDialogData,
             MealManualItemDialogResult | null
-        >(MealManualItemDialogComponent, { preset: 'form', data: { item, edit: item.product !== null || item.recipe !== null } });
+        >(MealManualItemDialogComponent, {
+            preset: 'form',
+            size: edit ? 'md' : 'xl',
+            data: { item, edit, ...(!edit ? { picker: this.pickerContext() } : {}) },
+        });
         const closeDialog = (): void => {
             dialog.close(null);
         };
@@ -578,14 +594,23 @@ export class MealManageFormComponent implements UnsavedEditor {
                 return;
             }
 
-            const currentIndex = this.items.indexOf(item);
-            if (currentIndex === -1) {
-                return;
-            }
-            this.replaceMealItem(currentIndex, this.mealManageFacade.configureItemType(selectedItem, selectedItem.sourceType));
-            this.itemsTouchedState.markTouched();
-            this.mealSignalForm.items().markAsDirty();
+            this.applyManualSelection(item, selectedItem, edit);
         });
+    }
+
+    private applyManualSelection(item: CommittedMealItemFormValues, selectedItem: MealManualItemDialogResult, edit: boolean): void {
+        const currentIndex = this.items.indexOf(item);
+        if (currentIndex === -1) {
+            return;
+        }
+        const { additional, ...first } = selectedItem;
+        const chosen = additional === undefined ? [selectedItem] : edit ? [first] : [first, ...additional];
+        const rows = chosen.map(row => this.mealManageFacade.configureItemType(row, row.sourceType));
+        const items = [...this.items];
+        items.splice(currentIndex, 1, ...rows);
+        this.patchMealFormModel({ items });
+        this.itemsTouchedState.markTouched();
+        this.mealSignalForm.items().markAsDirty();
     }
 
     // --- AI session management ---

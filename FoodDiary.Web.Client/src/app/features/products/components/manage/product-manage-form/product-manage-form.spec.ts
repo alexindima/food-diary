@@ -314,6 +314,82 @@ describe('ProductManageFormComponent product inputs', () => {
 });
 
 describe('Product editor Open Food Facts imports', () => {
+    it.each(['missing', 'offline'])('removes an earlier scan before a %s lookup and preserves manual edits', async outcome => {
+        const { component, fixture, externalFoodFacade, productManageFacade } = await setupComponentAsync();
+        const lookup = new Subject<null>();
+        externalFoodFacade.searchByBarcode
+            .mockReturnValueOnce(of({ ...OFF_PRODUCT, imageUrl: '/previous.jpg' }))
+            .mockReturnValueOnce(lookup);
+        component['lookupBarcode'](OFF_PRODUCT.barcode);
+        fixture.detectChanges();
+        expect(productValues(component).name).toBe(OFF_PRODUCT.name);
+        patchProductForm(component, { defaultPortionAmount: PORTION_AMOUNT, brand: 'My brand', proteinsPerBase: 0 });
+        component['onNutritionModeChange']('portion');
+
+        const barcode = '12345678';
+        component['lookupBarcode'](barcode);
+        const expected = {
+            barcode,
+            name: '',
+            brand: 'My brand',
+            imageUrl: null,
+            defaultPortionAmount: PORTION_AMOUNT,
+            caloriesPerBase: null,
+            proteinsPerBase: 0,
+            fatsPerBase: null,
+            carbsPerBase: null,
+            fiberPerBase: null,
+        };
+        expect(productValues(component)).toMatchObject(expected);
+        fixture.detectChanges();
+        if (outcome === 'missing') {
+            lookup.next(null);
+            lookup.complete();
+        } else {
+            lookup.error(new Error('offline'));
+        }
+        await fixture.whenStable();
+        expect(productValues(component)).toMatchObject(expected);
+        expect(component['barcodeNotFound']()).toBe(outcome === 'missing');
+        expect(component['barcodeLookupFailed']()).toBe(outcome === 'offline');
+        await component['onSubmitAsync']();
+        expect(productManageFacade.submitProductAsync).not.toHaveBeenCalled();
+    });
+
+    it('cannot submit an imported product under a manually changed code before the next render', async () => {
+        const { component, fixture, productManageFacade } = await setupComponentAsync();
+        fixture.componentRef.setInput('prefill', { offProduct: OFF_PRODUCT });
+        fixture.detectChanges();
+        component['productForm'].barcode().value.set('12345678');
+        await component['onSubmitAsync']();
+        expect(productManageFacade.submitProductAsync).not.toHaveBeenCalled();
+        expect(productValues(component)).toMatchObject({ barcode: '12345678', name: '', brand: null, caloriesPerBase: null });
+    });
+
+    it('ignores a delayed result after two rescans even if the pending code returns', async () => {
+        const { component, fixture, externalFoodFacade } = await setupComponentAsync();
+        const old = new Subject<typeof OFF_PRODUCT>();
+        const latest = new Subject<typeof OFF_PRODUCT>();
+        const barcode = '12345678';
+        externalFoodFacade.searchByBarcode.mockReturnValueOnce(old).mockReturnValueOnce(of(OFF_PRODUCT)).mockReturnValueOnce(latest);
+        component['lookupBarcode'](barcode);
+        fixture.detectChanges();
+        component['lookupBarcode'](OFF_PRODUCT.barcode);
+        fixture.detectChanges();
+        expect(productValues(component).name).toBe(OFF_PRODUCT.name);
+        component['lookupBarcode'](barcode);
+        fixture.detectChanges();
+        old.next({ ...OFF_PRODUCT, barcode, name: 'Late response' });
+        expect(productValues(component)).toMatchObject({ name: '', barcode, caloriesPerBase: null });
+        patchProductForm(component, { brand: 'Typed during lookup' });
+        latest.next({ ...OFF_PRODUCT, barcode, name: 'Latest response' });
+        latest.complete();
+        await fixture.whenStable();
+        expect(productValues(component)).toMatchObject({ name: 'Latest response', barcode, brand: 'Typed during lookup' });
+    });
+});
+
+describe('Product editor imported portion and ingredient updates', () => {
     it.each(['scan', 'suggestion'])('scales Open Food Facts per 100 g to a 50 g portion for a %s', async source => {
         const { component, fixture, externalFoodFacade, dialogService, productManageFacade } = await setupComponentAsync();
         const label = { ...OFF_PRODUCT, caloriesPer100G: BASE_CALORIES, proteinsPer100G: PRODUCT.proteinsPerBase };
@@ -422,6 +498,19 @@ describe('ProductManageFormComponent prefill behavior', () => {
 
         expect(productValues(component).barcode).toBe(OFF_PRODUCT.barcode);
         expect(component['productForm']().dirty()).toBe(false);
+    });
+
+    it('opens an already checked unknown barcode without a repeated request and permits an explicit retry', async () => {
+        const { component, fixture, externalFoodFacade } = await setupComponentAsync();
+        const barcode = '0012345678905';
+        fixture.componentRef.setInput('prefill', { barcode, skipBarcodeLookup: true });
+        fixture.detectChanges();
+        expect(productValues(component)).toMatchObject({ barcode, name: '', caloriesPerBase: null });
+        expect(component['productForm']().dirty()).toBe(false);
+        expect(externalFoodFacade.searchByBarcode).not.toHaveBeenCalled();
+        component['lookupBarcode'](barcode);
+        fixture.detectChanges();
+        expect(externalFoodFacade.searchByBarcode).toHaveBeenCalledExactlyOnceWith(barcode);
     });
 
     it('should apply barcode scanner result and look up Open Food Facts', async () => {

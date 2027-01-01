@@ -1,0 +1,129 @@
+:host {
+    display: block;
+}
+.heading,
+.when,
+.search,
+.notice {
+    display: flex;
+    align-items: center;
+    gap: var(--fd-space-card-item-gap);
+}
+.heading {
+    width: 100%;
+}
+.mark {
+    display: grid;
+    place-items: center;
+    background: color-mix(in srgb, var(--fd-color-primary) 10%, transparent);
+    color: var(--fd-color-primary-600);
+    width: var(--fd-size-control-compact);
+    height: var(--fd-size-control-compact);
+    border-radius: var(--fd-radius-md);
+}
+h2 {
+    font-size: var(--fd-text-section-title-size);
+    margin: 0 auto 0 0;
+}
+.when,
+.mobile-time {
+    font-size: var(--fd-text-body-sm-size);
+    color: var(--fd-color-text-muted);
+}
+.mobile-time,
+[hidden] {
+    display: none;
+}
+.picker {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(19.5rem, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    height: min(36rem, calc(var(--fd-dialog-max-height) - 10rem));
+    min-height: 19rem;
+    gap: var(--fd-space-card-content-gap);
+}
+.catalog {
+    display: flex;
+    flex-direction: column;
+    gap: var(--fd-space-card-item-gap);
+    min-width: 0;
+    min-height: 0;
+}
+.search fd-ui-input {
+    flex: 1;
+    min-width: 0;
+}
+.search fd-ui-button {
+    background: var(--fd-bg-brand-soft);
+    border-radius: var(--fd-radius-button);
+}
+fd-ui-tabs {
+    font-size: var(--fd-text-body-sm-size);
+}
+.list,
+.scan {
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding-inline: var(--fd-space-card-inline-gap);
+    min-height: 0;
+}
+.scan {
+    display: grid;
+    gap: var(--fd-space-card-item-gap);
+}
+.back {
+    justify-self: start;
+}
+fd-barcode-camera {
+    --fd-barcode-preview-height: min(24dvh, 12rem);
+}
+.notice {
+    font-size: var(--fd-text-body-sm-size);
+    color: var(--fd-color-nutrition-proteins-text);
+}
+.notice span {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 47.999rem) {
+    :host {
+        --fd-dialog-max-height: 96dvh;
+    }
+    .when,
+    .search fd-ui-button span,
+    .picker.review .catalog {
+        display: none;
+    }
+    .mobile-time {
+        display: block;
+        font-size: var(--fd-text-caption-size);
+    }
+    .picker {
+        display: flex;
+        flex-direction: column;
+        height: calc(var(--fd-dialog-max-height) - 9rem);
+        gap: var(--fd-space-card-item-gap);
+    }
+    .catalog {
+        flex: 1;
+    }
+    fd-ui-tabs {
+        font-size: var(--fd-text-caption-size);
+    }
+    .scan {
+        gap: var(--fd-space-card-inline-gap);
+    }
+    fd-barcode-camera {
+        --fd-barcode-preview-height: min(21dvh, 11rem);
+    }
+}
+@media (max-width: 22rem) {
+    fd-ui-tabs {
+        --fd-space-tabs-item-padding-inline: var(--fd-space-card-inline-gap);
+    }
+    .mark {
+        display: none;
+    }
+}

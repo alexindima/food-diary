@@ -73,7 +73,7 @@
                             [isProcessing]="isAiMealSaving()"
                             [clearToken]="aiMealClearToken()"
                             (mealCreateRequested)="onAiMealCreateRequested($event)"
-                            (manualAction)="goToMealAddAsync()"
+                            (manualAction)="goToMealAddAsync(undefined, selectedDay(), true)"
                         >
                             <fd-ui-button
                                 data-tour-id="meal-list-favorites"

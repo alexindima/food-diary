@@ -1,0 +1,174 @@
+:host {
+    background: color-mix(in srgb, var(--fd-color-primary) 5%, var(--fd-bg-surface-raised));
+    border-radius: var(--fd-radius-lg);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--fd-text-body-sm-size);
+}
+[hidden],
+.preview,
+.macros b {
+    display: none;
+}
+header {
+    display: grid;
+    gap: var(--fd-space-card-inline-gap);
+    padding: var(--fd-space-card-content-gap);
+    background:
+        linear-gradient(
+            162deg,
+            transparent 73%,
+            var(--fd-color-primary-200) 73% 79%,
+            var(--fd-color-primary-400) 79% 86%,
+            var(--fd-color-primary-600) 86% 91%,
+            var(--fd-color-nutrition-proteins-text) 91%
+        ),
+        radial-gradient(
+            circle at 81% 58%,
+            var(--fd-color-warning-400) 0 6%,
+            var(--fd-color-warning-200) 6.2% 8%,
+            color-mix(in srgb, var(--fd-color-warning-300) 25%, transparent) 8.3% 11%,
+            transparent 11.2%
+        ),
+        color-mix(in srgb, var(--fd-color-primary) 4%, transparent);
+}
+header strong {
+    font-size: var(--fd-text-section-title-size);
+}
+header span,
+.hint,
+.balance > span {
+    color: var(--fd-color-text-muted);
+}
+.contents,
+.bottom {
+    padding-inline: var(--fd-space-card-content-gap);
+}
+.contents {
+    overflow: auto;
+    scrollbar-width: thin;
+    flex: 1;
+}
+.hint:not([hidden]) {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--fd-space-card-item-gap);
+    height: 100%;
+    text-align: center;
+}
+.hint fd-ui-icon {
+    font-size: var(--fd-text-page-title-size);
+}
+.bottom {
+    display: grid;
+    gap: var(--fd-space-card-content-gap);
+    padding-block: var(--fd-space-card-content-gap);
+}
+.total,
+.macros,
+.balance {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--fd-space-card-inline-gap);
+}
+.total > span strong {
+    font-size: var(--fd-text-section-title-size);
+}
+.macros > div {
+    display: grid;
+    gap: var(--fd-space-card-inline-gap);
+}
+.proteins {
+    color: var(--fd-color-nutrition-proteins-text);
+}
+.fats {
+    color: var(--fd-color-nutrition-fats-text);
+}
+.carbs {
+    color: var(--fd-color-nutrition-carbs-text);
+}
+.balance {
+    border-top: 1px solid var(--fd-color-border);
+    padding-top: var(--fd-space-card-item-gap);
+    flex-wrap: wrap;
+}
+.track {
+    width: 100%;
+    background: var(--fd-color-border);
+    border-radius: var(--fd-radius-pill);
+    overflow: hidden;
+}
+.track div {
+    height: 0.375rem;
+    background: var(--fd-color-primary);
+}
+@media (max-width: 47.999rem) {
+    :host {
+        border-top: 1px solid var(--fd-color-border);
+        border-radius: 0;
+        background: var(--fd-bg-surface-raised);
+        overflow: visible;
+        padding-top: var(--fd-space-card-item-gap);
+        flex-shrink: 0;
+    }
+    :host(.empty),
+    header,
+    :host(:where(:not(.review))) :is(.contents, .total, .long, .track) {
+        display: none;
+    }
+    :host(.review) {
+        flex: 1;
+        min-height: 0;
+        border: none;
+    }
+    .bottom,
+    .contents {
+        padding: 0;
+    }
+    .preview,
+    :host(:where(:not(.review))) .macros > div {
+        display: flex;
+        align-items: center;
+        gap: var(--fd-space-card-inline-gap);
+    }
+    .preview {
+        padding: 0;
+        background: transparent;
+        color: inherit;
+        border: none;
+        font-size: inherit;
+        font-weight: var(--fd-font-weight-semibold);
+        text-align: start;
+        min-height: 2rem;
+    }
+    .preview fd-ui-icon {
+        margin-inline-start: auto;
+    }
+    .images img {
+        width: 1.625rem;
+        height: 1.625rem;
+        border-radius: 50%;
+    }
+    .images img + img {
+        margin-inline-start: -0.5rem;
+    }
+    :host(:where(:not(.review))) .bottom {
+        gap: var(--fd-space-card-inline-gap);
+    }
+    :host(:where(:not(.review))) .balance {
+        border: none;
+        padding: 0;
+    }
+    :host(:where(:not(.review))) .macros {
+        justify-content: flex-start;
+        gap: var(--fd-space-card-content-gap);
+    }
+    :host(:where(:not(.review))) .macros b {
+        display: inline;
+    }
+}

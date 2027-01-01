@@ -20308,6 +20308,13 @@
           ],
           "QueryParameters": [
             {
+              "Name": "Barcode",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "MaxLength": 128
+            },
+            {
               "Name": "CaloriesFrom",
               "Location": "query",
               "Required": false,

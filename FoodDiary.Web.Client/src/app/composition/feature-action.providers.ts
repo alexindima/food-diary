@@ -20,8 +20,17 @@ import {
     type ReadAssistantConsent,
 } from '../features/nutrition-assistant/contracts/assistant-availability';
 import type { PremiumBillingService } from '../features/premium/api/premium-billing.service';
-import { RECENT_PRODUCTS, type RecentProducts } from '../features/products/contracts/product-lookup';
-import { RECIPE_LOOKUP, type RecipeLookup } from '../features/recipes/contracts/recipe-lookup';
+import type { ProductService } from '../features/products/api/product.service';
+import {
+    EXTERNAL_BARCODE_LOOKUP,
+    type ExternalBarcodeLookup,
+    PRODUCT_PICKER,
+    type ProductPicker,
+    RECENT_PRODUCTS,
+    type RecentProducts,
+} from '../features/products/contracts/product-lookup';
+import type { RecipeService } from '../features/recipes/api/recipe.service';
+import { RECIPE_LOOKUP, RECIPE_PICKER, type RecipeLookup, type RecipePicker } from '../features/recipes/contracts/recipe-lookup';
 import type { ClientTasksService } from '../features/recommendations/api/client-tasks.service';
 import { DIARY_TASKS, type DiaryTasks } from '../features/recommendations/contracts/diary-tasks';
 import { DAILY_NUTRITION, type DailyNutrition } from '../features/statistics/contracts/daily-nutrition';
@@ -46,6 +55,16 @@ async function loadGoalsAsync(): Promise<Type<GoalsService>> {
 async function loadBillingAsync(): Promise<Type<PremiumBillingService>> {
     const { PremiumBillingService } = await import('../features/premium/api/premium-billing.service');
     return PremiumBillingService;
+}
+
+async function loadProductsAsync(): Promise<Type<ProductService>> {
+    const { ProductService } = await import('../features/products/api/product.service');
+    return ProductService;
+}
+
+async function loadRecipesAsync(): Promise<Type<RecipeService>> {
+    const { RecipeService } = await import('../features/recipes/api/recipe.service');
+    return RecipeService;
 }
 
 type RunAction<T> = <R>(invoke: (service: T) => Observable<R>) => Observable<R>;
@@ -112,22 +131,43 @@ export const FEATURE_ACTION_PROVIDERS: Provider[] = [
     })),
     provideFeatureActions(
         RECENT_PRODUCTS,
-        async () => {
-            const { ProductService } = await import('../features/products/api/product.service');
-            return ProductService;
-        },
+        loadProductsAsync,
         (run): RecentProducts =>
             limit =>
                 run(service => service.getRecent(limit)),
     ),
+    provideFeatureActions(PRODUCT_PICKER, loadProductsAsync, (run): ProductPicker => ({
+        recentPortions: limit =>
+            run(service =>
+                service.queryOverview({ page: 1, limit: 1, repeatPortionsOnly: true, recentLimit: limit, favoriteLimit: 0 }),
+            ).pipe(map(result => result.recentItems)),
+        favorites: (page, limit) =>
+            run(service => service.queryOverview({ page, limit, favoritesOnly: true, recentLimit: 1, favoriteLimit: 0 })).pipe(
+                map(result => result.allProducts),
+            ),
+        products: (page, limit, search) => run(service => service.query(page, limit, { search }, true)),
+        byBarcode: (barcode, page, limit) => run(service => service.queryByBarcode(barcode, page, limit)),
+    })),
     provideFeatureActions(
-        RECIPE_LOOKUP,
+        EXTERNAL_BARCODE_LOOKUP,
         async () => {
-            const { RecipeService } = await import('../features/recipes/api/recipe.service');
-            return RecipeService;
+            const { OpenFoodFactsService } = await import('../features/products/api/open-food-facts.service');
+            return OpenFoodFactsService;
         },
-        (run): RecipeLookup => ({ getById: id => run(service => service.getById(entityId<'recipe'>(id))) }),
+        (run): ExternalBarcodeLookup =>
+            barcode =>
+                run(service => service.searchByBarcode(barcode)),
     ),
+    provideFeatureActions(RECIPE_LOOKUP, loadRecipesAsync, (run): RecipeLookup => ({
+        getById: id => run(service => service.getById(entityId<'recipe'>(id))),
+    })),
+    provideFeatureActions(RECIPE_PICKER, loadRecipesAsync, (run): RecipePicker => ({
+        scoped: (scope, page, limit) =>
+            run(service => service.queryOverview({ page, limit, scope, recentLimit: 1, favoriteLimit: 0 })).pipe(
+                map(result => result.allRecipes),
+            ),
+        recipes: (page, limit, search) => run(service => service.queryForPicker(page, limit, { search }, true)),
+    })),
     provideFeatureActions(
         DAILY_NUTRITION,
         async () => {

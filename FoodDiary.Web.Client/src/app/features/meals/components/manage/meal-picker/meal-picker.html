@@ -1,0 +1,88 @@
+<fd-ui-dialog size="xl" bodyScrollInset="edge" [title]="title() | translate">
+    <div fdUiDialogHeader class="heading">
+        <span class="mark"><fd-ui-icon [name]="scanning() ? 'qr_code_scanner' : 'restaurant'" /></span>
+        <h2>{{ title() | translate }}</h2>
+        <span class="when"><fd-ui-icon name="schedule" />{{ when() }}</span>
+        <span class="mobile-time">{{ `MEAL_TYPES.${context().mealType ?? 'OTHER'}` | translate }} · {{ context().time }}</span>
+        <fd-ui-button icon="close" variant="secondary" size="sm" fill="text" [ariaLabel]="'COMMON.CLOSE' | translate" (click)="close()" />
+    </div>
+    <div class="picker" [class.review]="review()">
+        <div class="catalog">
+            @if (scanning()) {
+                <div class="scan">
+                    <fd-ui-button class="back" icon="arrow_back" size="sm" fill="text" (click)="resume(false)">{{
+                        'MEAL_PICKER.BACK' | translate
+                    }}</fd-ui-button>
+                    <fd-barcode-camera [paused]="!!catalog.barcode() || review()" (scanned)="catalog.lookupBarcode($event)" />
+                    @if (selection.undo(); as undo) {
+                        <div class="notice" role="status">
+                            <fd-ui-icon name="check" />
+                            <span>{{
+                                'MEAL_PICKER.ADDED'
+                                    | translate
+                                        : {
+                                              name: undo.name,
+                                              amount: undo.amount | localizedNumber: language() : 0 : 3,
+                                              unit: undo.unit | translate,
+                                          }
+                            }}</span>
+                            <fd-ui-button fill="text" size="sm" (click)="selection.undoScan()">{{
+                                'QUICK_MEAL.UNDO' | translate
+                            }}</fd-ui-button>
+                        </div>
+                    }
+                    @if (catalog.barcode()) {
+                        <fd-meal-picker-results
+                            [scanning]="true"
+                            [existing]="context().existing"
+                            [(continuous)]="continuous"
+                            (finished)="resume($event)"
+                        />
+                    }
+                </div>
+            } @else {
+                <div class="search">
+                    <fd-ui-input
+                        prefixIcon="search"
+                        inputMode="search"
+                        floatLabel="always"
+                        [placeholder]="'MEAL_PICKER.SEARCH' | translate"
+                        [ariaLabel]="'MEAL_PICKER.SEARCH' | translate"
+                        [value]="catalog.search()"
+                        [suffixButtonIcon]="catalog.search() ? 'close' : undefined"
+                        [suffixButtonAriaLabel]="'MEAL_PICKER.CLEAR' | translate"
+                        (valueChange)="search($event)"
+                        (suffixButtonClicked)="search('')"
+                    />
+                    <fd-ui-button
+                        icon="qr_code_scanner"
+                        iconSize="lg"
+                        fill="ghost"
+                        [ariaLabel]="'MEAL_PICKER.SCAN' | translate"
+                        (click)="scan()"
+                    >
+                        <span>{{ 'MEAL_PICKER.SCAN' | translate }}</span>
+                    </fd-ui-button>
+                </div>
+                <fd-ui-tabs
+                    mode="selection"
+                    [hidden]="!!catalog.search()"
+                    [ariaLabel]="title() | translate"
+                    [tabs]="tabs"
+                    [selectedValue]="catalog.tab()"
+                    (selectedValueChange)="switchTab($event)"
+                />
+                <div #list class="list">
+                    <fd-meal-picker-results [existing]="context().existing" (finished)="resume($event)" />
+                </div>
+            }
+        </div>
+        <fd-meal-picker-summary
+            [context]="context()"
+            [reviewingCode]="!!catalog.barcode()"
+            [review]="review()"
+            (reviewChange)="expanded.set($event)"
+            (confirm)="confirm()"
+        />
+    </div>
+</fd-ui-dialog>

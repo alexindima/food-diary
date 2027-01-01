@@ -37,6 +37,7 @@ import {
 import type { ProductListFiltersDialogResult } from '../../components/list/product-list-filters-dialog/product-list-filters-dialog.types';
 import type { ProductFavoritesPickerData } from '../../dialogs/product-favorites-picker/product-favorites-picker';
 import type { OpenFoodFactsProduct } from '../../models/open-food-facts.data';
+import { OpenFoodFactsSearchFacade } from './open-food-facts-search.facade';
 import { ProductListFacade } from './product-list.facade';
 import { readProductListQuery } from './product-list-query';
 import { PRODUCT_LIST_QUERY_STATE } from './product-list-query-state';
@@ -139,6 +140,7 @@ beforeEach(() => {
 
     TestBed.configureTestingModule({
         providers: [
+            OpenFoodFactsSearchFacade,
             ProductListFacade,
             { provide: ProductService, useValue: productService },
             { provide: FavoriteProductService, useValue: favoriteProductService },
@@ -374,6 +376,21 @@ describe('ProductListFacade filter dialog', () => {
 });
 
 describe('ProductListFacade search', () => {
+    it('keeps embedded searches local even when an ancestor displays external results', () => {
+        useDebounceTimers();
+        const picker = createEnvironmentInjector([ProductListFacade], TestBed.inject(EnvironmentInjector));
+        onTestFinished(() => {
+            picker.destroy();
+        });
+        const local = picker.get(ProductListFacade);
+        TestBed.tick();
+        local.searchForm.search().value.set('banana');
+        flushDebounce();
+        expect(local.productData.items().map(product => product.id)).toEqual(['query-product']);
+        expect(openFoodFactsService.search).not.toHaveBeenCalled();
+        expect(local.offProducts()).toEqual([]);
+    });
+
     it('keeps a mobile search visible with a query and closes an empty search after switching viewport', () => {
         isMobile.set(true);
         TestBed.tick();
@@ -402,7 +419,9 @@ describe('ProductListFacade search', () => {
 
         expect(facade.searchValue()).toBe('');
     });
+});
 
+describe('ProductListFacade search results', () => {
     it('loads searched products and Open Food Facts suggestions', () => {
         useDebounceTimers();
         productService.query.mockClear();

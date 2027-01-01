@@ -31,6 +31,7 @@ import { ProductListGroupsComponent } from '../../components/list/product-list-s
 import { ProductListOffSectionComponent } from '../../components/list/product-list-sections/product-list-off-section/product-list-off-section';
 import { ProductListPaginationComponent } from '../../components/list/product-list-sections/product-list-pagination/product-list-pagination';
 import { ProductPortionHistoryComponent } from '../../dialogs/product-portion-history/product-portion-history';
+import { OpenFoodFactsSearchFacade } from '../../lib/list/open-food-facts-search.facade';
 import { ProductListFacade } from '../../lib/list/product-list.facade';
 import { type ProductScope, readProductListQuery } from '../../lib/list/product-list-query';
 import { PRODUCT_LIST_QUERY_STATE } from '../../lib/list/product-list-query-state';
@@ -62,6 +63,7 @@ import { ProductListRouteStateFacade } from '../../lib/list/product-list-route-s
     templateUrl: '../../components/list/product-list-base/product-list-base.html',
     styleUrls: ['./product-list-page.scss', '../../components/list/product-list-base/product-list-base.scss'],
     providers: [
+        OpenFoodFactsSearchFacade,
         ProductListFacade,
         ProductListRouteStateFacade,
         { provide: PRODUCT_LIST_QUERY_STATE, useExisting: ProductListRouteStateFacade },

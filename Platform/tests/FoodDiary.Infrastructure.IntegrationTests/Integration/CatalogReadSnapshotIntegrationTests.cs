@@ -60,7 +60,7 @@ public sealed class CatalogReadSnapshotIntegrationTests(PostgresDatabaseFixture 
         await using FoodDiaryDbContext writer = await databaseFixture.CreateDbContextAsync();
         var owner = User.Create("portion-owner@example.test", "hash");
         var other = User.Create("portion-other@example.test", "hash");
-        var milk = Product.Create(other.Id, "Milk", MeasurementUnit.Ml, 100, 250, 64, 3, 3, 5, 0, 0, comment: "private");
+        var milk = Product.Create(other.Id, "Milk", MeasurementUnit.Ml, 100, 250, 64, 3, 3, 5, 0, 0, barcode: "00123456", comment: "private");
         var eggs = Product.Create(owner.Id, "Eggs", MeasurementUnit.Pcs, 1, 1, 72, 6, 5, 1, 0, 0, visibility: Visibility.Private);
         var hidden = Product.Create(other.Id, "Hidden", MeasurementUnit.G, 100, 50, 60, 2, 1, 8, 0, 0, visibility: Visibility.Private);
         var mismatched = Product.Create(owner.Id, "Wrong unit", MeasurementUnit.G, 100, 50, 60, 2, 1, 8, 0, 0);
@@ -92,6 +92,21 @@ public sealed class CatalogReadSnapshotIntegrationTests(PostgresDatabaseFixture 
             AccessFor(owner), scope.ServiceProvider.GetRequiredService<IReadSnapshotExecutor>(), clock);
         var query = new GetProductsOverviewQuery(owner.Id.Value, 1, 10, Search: null, IncludePublic: true, RecentLimit: 2,
             FavoriteLimit: 0, RepeatPortionsOnly: true);
+        var pageHandler = new GetProductsQueryHandler(reader, AccessFor(owner), sender,
+            scope.ServiceProvider.GetRequiredService<IReadSnapshotExecutor>(), clock);
+        var scan = new GetProductsQuery(owner.Id.Value, 1, 10, Search: "eggs", IncludePublic: true, ProductTypes: ["Fruit"],
+            CaloriesFrom: 1000, HasImage: true, Barcode: " 00123456 ");
+        ProductModel scanned = Assert.Single(ResultAssert.Success(await pageHandler.Handle(scan, CancellationToken.None)).Data);
+        ProductOverviewModel favorites = ResultAssert.Success(await handler.Handle(
+            query with { FavoritesOnly = true, RepeatPortionsOnly = false }, CancellationToken.None));
+        ProductModel saved = Assert.Single(favorites.AllProducts.Data);
+        Assert.Multiple(
+            () => Assert.Equal(milk.Id.Value, scanned.Id),
+            () => Assert.Equal(127.5, scanned.LastPortionAmount),
+            () => Assert.Equal(185, scanned.PreferredPortionAmount),
+            () => Assert.Null(scanned.Comment),
+            () => Assert.Equal(127.5, saved.LastPortionAmount));
+        gate.Reads.Clear();
         gate.Arm(2, async token => {
             milk.UpdateMeasurement(defaultPortionAmount: 300);
             await writer.SaveChangesAsync(token);
@@ -116,6 +131,11 @@ public sealed class CatalogReadSnapshotIntegrationTests(PostgresDatabaseFixture 
         ProductModel edited = Assert.Single(after.AllProducts.Data, product => product.Id == milk.Id.Value);
         Assert.Equal(300, edited.DefaultPortionAmount);
         Assert.Null(edited.PreferredPortionAmount);
+        ProductModel rescanned = Assert.Single(ResultAssert.Success(await pageHandler.Handle(scan, CancellationToken.None)).Data);
+        Assert.Multiple(
+            () => Assert.Null(rescanned.LastPortionAmount),
+            () => Assert.Null(rescanned.PreferredPortionAmount),
+            () => Assert.Equal(300, rescanned.DefaultPortionAmount));
 
         static void AddLine(Meal meal, Product product, double amount, MeasurementUnit? unit = null) =>
             meal.AddProduct(product.Id, ProductUnitQuantity.FromUnits(amount)).ApplyProductSnapshot(
@@ -207,7 +227,7 @@ public sealed class CatalogReadSnapshotIntegrationTests(PostgresDatabaseFixture 
             Assert.Empty(updated.FavoriteItems);
             Assert.Equal(0, updated.FavoriteTotalCount);
         } else {
-            var handler = new GetProductsQueryHandler(reader, access, sender, snapshots);
+            var handler = new GetProductsQueryHandler(reader, access, sender, snapshots, TimeProvider.System);
             var query = new GetProductsQuery(owner.Id.Value, 1, 10, Search: null, IncludePublic: false);
             during = ResultAssert.Success(await handler.Handle(query, CancellationToken.None));
             Assert.DoesNotContain(gate.Reads, sql => sql.StartsWith("SELECT count(", StringComparison.OrdinalIgnoreCase));

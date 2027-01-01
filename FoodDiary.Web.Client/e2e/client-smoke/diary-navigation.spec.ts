@@ -103,7 +103,8 @@ test('the filtered history survives a detour through a day and the manual editor
     await page.goto('/meals?view=history&dateFrom=2026-04-01&search=Rice');
     await page.getByRole('button', { name: 'Open day' }).click();
     await page.getByRole('button', { name: 'Manually', exact: true }).click();
-    await expect(page).toHaveURL(/\/meals\/add/u);
+    await expect(page).toHaveURL(url => url.pathname === '/meals/add' && url.searchParams.get('manual') === '1');
+    await page.locator('fd-meal-picker').getByRole('button', { name: 'Close', exact: true }).click();
     await page.getByRole('button', { name: 'Cancel', exact: true }).first().click();
     await expect(page).toHaveURL(`/meals?dateFrom=${earlier}&dateTo=${earlier}`);
     await page.getByRole('radio', { name: 'History', exact: true }).click();

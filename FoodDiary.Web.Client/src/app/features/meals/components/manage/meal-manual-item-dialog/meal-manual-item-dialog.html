@@ -1,71 +1,78 @@
-<fd-ui-dialog size="lg" [title]="titleKey | translate" [closeAriaLabel]="'COMMON.CLOSE' | translate">
-    <div class="meal-manual-item-dialog fd-stack fd-gap-card-group">
-        @if (showPicker()) {
-            <fd-item-select-dialog
-                [embedded]="true"
-                [allowRecipeCreation]="false"
-                (productSelected)="onProductSelected($event)"
-                (recipeSelected)="onRecipeSelected($event)"
+@if (picker) {
+    <fd-meal-picker [context]="picker" />
+} @else {
+    <fd-ui-dialog size="lg" [title]="titleKey | translate" [closeAriaLabel]="'COMMON.CLOSE' | translate">
+        <div class="meal-manual-item-dialog fd-stack fd-gap-card-group">
+            @if (showPicker()) {
+                <fd-item-select-dialog
+                    [embedded]="true"
+                    [allowRecipeCreation]="false"
+                    (productSelected)="onProductSelected($event)"
+                    (recipeSelected)="onRecipeSelected($event)"
+                />
+            } @else if (selectedItem(); as item) {
+                <section class="meal-manual-item-dialog__section">
+                    <h3 class="meal-manual-item-dialog__label">{{ sourceTypeLabelKey() | translate }}</h3>
+                    <button
+                        type="button"
+                        class="meal-manual-item-dialog__source-selector"
+                        [class.is-invalid]="sourceError() !== null"
+                        (click)="showItemPicker()"
+                    >
+                        <fd-ui-icon class="meal-manual-item-dialog__source-icon" [name]="item.icon" />
+                        <span class="meal-manual-item-dialog__source-content">
+                            <span
+                                [class]="item.name ? 'meal-manual-item-dialog__source-name' : 'meal-manual-item-dialog__source-placeholder'"
+                                >{{ item.name || (sourceActionLabelKey() | translate) }}</span
+                            >
+                            <span class="meal-manual-item-dialog__source-meta" [hidden]="!item.name">{{ item.meta }}</span>
+                        </span>
+                        <fd-ui-icon class="meal-manual-item-dialog__source-chevron" name="chevron_right" />
+                    </button>
+                    @if (sourceError(); as error) {
+                        <p class="meal-manual-item-dialog__error">{{ error }}</p>
+                    }
+                </section>
+            }
+
+            <fd-ui-input
+                type="number"
+                [formField]="amount"
+                [step]="0.01"
+                [label]="amountLabel()"
+                [placeholder]="amountPlaceholderKey() | translate"
+                [error]="amountError()"
             />
-        } @else if (selectedItem(); as item) {
-            <section class="meal-manual-item-dialog__section">
-                <h3 class="meal-manual-item-dialog__label">{{ sourceTypeLabelKey() | translate }}</h3>
-                <button
-                    type="button"
-                    class="meal-manual-item-dialog__source-selector"
-                    [class.is-invalid]="sourceError() !== null"
-                    (click)="showItemPicker()"
+            @if (selectedItem() && !showPicker()) {
+                <strong aria-live="polite"
+                    >{{ 'MEAL_PICKER.PER_PORTION' | translate }} {{ (portionCalories() | localizedNumber: language()) || '—' }}
+                    {{ 'GENERAL.UNITS.KCAL' | translate }}</strong
                 >
-                    <fd-ui-icon class="meal-manual-item-dialog__source-icon" [name]="item.icon" />
-                    <span class="meal-manual-item-dialog__source-content">
-                        @if (item.name) {
-                            <span class="meal-manual-item-dialog__source-name">{{ item.name }}</span>
-                            @if (item.meta) {
-                                <span class="meal-manual-item-dialog__source-meta">{{ item.meta }}</span>
-                            }
-                        } @else {
-                            <span class="meal-manual-item-dialog__source-placeholder">{{ sourceActionLabelKey() | translate }}</span>
-                        }
-                    </span>
-                    <fd-ui-icon class="meal-manual-item-dialog__source-chevron" name="chevron_right" />
-                </button>
-                @if (sourceError(); as error) {
-                    <p class="meal-manual-item-dialog__error">{{ error }}</p>
-                }
-            </section>
-        }
+            }
+            @if (portion(); as portionView) {
+                <span class="meal-manual-item-dialog__portion fd-ui-body-sm fd-ui-text-muted" aria-live="polite">
+                    {{ portionView.servings | localizedNumber: language() : 0 : 3 }} {{ portionView.key | translate }} ×
+                    {{ portionView.grams | localizedNumber: language() : 0 : 1 }} {{ 'GENERAL.UNITS.G' | translate }}
+                </span>
+            }
+        </div>
 
-        <fd-ui-input
-            type="number"
-            [formField]="amount"
-            [step]="0.01"
-            [label]="amountLabel()"
-            [placeholder]="amountPlaceholderKey() | translate"
-            [error]="amountError()"
-        />
-        @if (portion(); as portionView) {
-            <span class="meal-manual-item-dialog__portion fd-ui-body-sm fd-ui-text-muted" aria-live="polite">
-                {{ portionView.servings | localizedNumber: language() : 0 : 3 }} {{ portionView.key | translate }} ×
-                {{ portionView.grams | localizedNumber: language() : 0 : 1 }} {{ 'GENERAL.UNITS.G' | translate }}
-            </span>
-        }
-    </div>
-
-    <div fdUiDialogFooter class="meal-manual-item-dialog__footer fd-ui-actions fd-ui-actions--end">
-        <fd-ui-button type="button" variant="secondary" fill="outline" (click)="cancel()">
-            {{ 'PRODUCT_MANAGE.CANCEL_BUTTON' | translate }}
-        </fd-ui-button>
-        <fd-ui-button
-            type="button"
-            variant="primary"
-            fill="solid"
-            icon="check"
-            [disabled]="!canSave()"
-            [loading]="isLoadingRecipeAmount()"
-            [disabledReason]="'MEAL_MANAGE.MANUAL_ITEM_SAVE_DISABLED' | translate"
-            (click)="save()"
-        >
-            {{ saveKey | translate }}
-        </fd-ui-button>
-    </div>
-</fd-ui-dialog>
+        <div fdUiDialogFooter class="meal-manual-item-dialog__footer fd-ui-actions fd-ui-actions--end">
+            <fd-ui-button type="button" variant="secondary" fill="outline" (click)="cancel()">
+                {{ 'PRODUCT_MANAGE.CANCEL_BUTTON' | translate }}
+            </fd-ui-button>
+            <fd-ui-button
+                type="button"
+                variant="primary"
+                fill="solid"
+                icon="check"
+                [disabled]="!canSave()"
+                [loading]="isLoadingRecipeAmount()"
+                [disabledReason]="'MEAL_MANAGE.MANUAL_ITEM_SAVE_DISABLED' | translate"
+                (click)="save()"
+            >
+                {{ saveKey | translate }}
+            </fd-ui-button>
+        </div>
+    </fd-ui-dialog>
+}

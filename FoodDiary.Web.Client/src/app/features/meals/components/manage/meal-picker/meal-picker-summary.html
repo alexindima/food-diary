@@ -1,0 +1,63 @@
+@let calories = (totals().calories | localizedNumber: language()) || '—';
+@let countLabel = 'MEAL_PICKER.SELECTED' | translate: { count: count() };
+<header>
+    <strong>{{ `MEAL_TYPES.${meal()}` | translate }}</strong>
+    <span>{{ countLabel }}</span>
+</header>
+<button type="button" class="preview" [attr.aria-expanded]="review()" (click)="review.set(!review())">
+    <span class="images" [hidden]="review()">
+        @for (image of preview(); track $index) {
+            <img alt="" [src]="image" />
+        }
+    </span>
+    <span
+        >{{ countLabel }} <span [hidden]="review()">· {{ calories }} {{ 'GENERAL.UNITS.KCAL' | translate }}</span></span
+    >
+    <fd-ui-icon [name]="review() ? 'expand_more' : 'expand_less'" />
+</button>
+<div class="contents">
+    <fd-meal-picker-rows [entries]="selection.items()" [review]="true" />
+    <div class="hint" [hidden]="count() > 0">
+        <fd-ui-icon name="restaurant" />
+        <span>{{ 'MEAL_PICKER.HINT' | translate }}</span>
+    </div>
+</div>
+<div class="bottom">
+    <div class="total" aria-live="polite">
+        <strong>{{ 'MEAL_PICKER.TOTAL' | translate }}</strong>
+        <span
+            ><strong>{{ calories }}</strong> {{ 'GENERAL.UNITS.KCAL' | translate }}</span
+        >
+    </div>
+    <div class="macros">
+        @for (macro of macros; track macro.key) {
+            <div>
+                <span [class]="macro.key"
+                    ><span class="long">{{ macro.label | translate }}</span
+                    ><b>{{ macro.short | translate }}</b></span
+                >
+                <strong
+                    >{{ (totals()[macro.key] | localizedNumber: language() : 0 : 1) || '—' }}
+                    <span class="long" [hidden]="totals()[macro.key] === null">{{ 'GENERAL.UNITS.G' | translate }}</span></strong
+                >
+            </div>
+        }
+    </div>
+    @if (balance(); as day) {
+        <div class="balance">
+            <span>{{ day.label | translate }}</span>
+            <strong>{{ day.remaining | localizedNumber: language() }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong>
+            <div class="track"><div [style.width.%]="day.width"></div></div>
+        </div>
+    }
+    <fd-ui-button
+        icon="check"
+        [hidden]="reviewingCode()"
+        [fullWidth]="true"
+        [disabled]="!count()"
+        [disabledReason]="'MEAL_PICKER.HINT' | translate"
+        (click)="confirm.emit()"
+    >
+        {{ `MEAL_PICKER.ADD.${meal()}` | translate: { count: count() } }}
+    </fd-ui-button>
+</div>

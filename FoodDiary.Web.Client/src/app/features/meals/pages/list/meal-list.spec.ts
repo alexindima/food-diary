@@ -541,7 +541,7 @@ describe('Meal diary detail navigation', () => {
         requireButton(route, 'button[aria-label="AI_INPUT_BAR.MANUAL_ACTION"]').click();
 
         await vi.waitFor(() => {
-            expect(TestBed.inject(Router).url).toBe(`/meals/add?${query}`);
+            expect(TestBed.inject(Router).url).toBe(`/meals/add?${query}&manual=1`);
         });
     });
 

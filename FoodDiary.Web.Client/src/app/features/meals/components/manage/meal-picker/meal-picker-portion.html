@@ -1,0 +1,58 @@
+<div class="portions">
+    @for (value of preset(); track value) {
+        <button type="button" [attr.aria-pressed]="value === amount()" (click)="amount.set(value)">
+            {{ value | localizedNumber: language() : 0 : 3 }} {{ unit() | translate }}
+        </button>
+    }
+    <fd-ui-input
+        type="number"
+        inputMode="decimal"
+        [formField]="quantity"
+        [localizedNumber]="true"
+        [selectOnFocus]="true"
+        [ariaLabel]="'MEAL_MANAGE.ADD_ITEM_ROW.AMOUNT' | translate"
+        [suffixText]="unit() | translate"
+        (keydown.enter)="save()"
+    />
+</div>
+<div class="values" aria-live="polite">
+    <strong>{{ (nutrition().calories | localizedNumber: language()) || '—' }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong>
+    @for (macro of macros; track macro.key) {
+        <span
+            ><b [class]="macro.key">{{ macro.short | translate }}</b>
+            {{ (nutrition()[macro.key] | localizedNumber: language() : 0 : 1) || '—' }}</span
+        >
+    }
+</div>
+@if (quantity().invalid()) {
+    <small role="alert">{{ 'MEAL_PICKER.RANGE' | translate: { max: limit() | localizedNumber: language() : 0 : 3 } }}</small>
+} @else if (existing() > 0) {
+    <p>
+        {{
+            'MEAL_PICKER.DUPLICATE'
+                | translate
+                    : {
+                          previous: existing() | localizedNumber: language() : 0 : 3,
+                          total: existing() + (amount() ?? 0) | localizedNumber: language() : 0 : 3,
+                          unit: unit() | translate,
+                      }
+        }}
+    </p>
+}
+@if (scanning()) {
+    <fd-ui-checkbox [label]="'MEAL_PICKER.CONTINUOUS' | translate" [(checked)]="continuous" />
+}
+<div class="actions">
+    <fd-ui-button variant="secondary" fill="outline" (click)="dismissed.emit()">{{
+        (scanning() ? 'MEAL_PICKER.SKIP' : 'COMMON.CANCEL') | translate
+    }}</fd-ui-button>
+    <fd-ui-button
+        [fullWidth]="true"
+        [icon]="scanning() ? undefined : editing() ? 'check' : 'add'"
+        [disabled]="quantity().invalid()"
+        [disabledReason]="'MEAL_PICKER.RANGE' | translate: { max: limit() }"
+        (click)="save()"
+    >
+        {{ label() | translate }}
+    </fd-ui-button>
+</div>

@@ -1,0 +1,30 @@
+@for (row of rows(); track row.entry.key) {
+    <div class="item" [class.review]="review()" [class.added]="row.added">
+        <button type="button" class="details" [attr.aria-expanded]="expanded() === row.entry.key" (click)="edit(row.entry)">
+            <img alt="" loading="lazy" [src]="row.image" />
+            <span class="description">
+                <strong>{{ row.name }}</strong>
+                <small>
+                    <span [hidden]="!row.brand || review()">{{ row.brand }} · </span>
+                    <span [hidden]="row.entry.recipe === null || review()">{{ 'MEAL_PICKER.RECIPE' | translate }} · </span>
+                    {{ (row.calories | localizedNumber: language()) || '—' }} {{ 'GENERAL.UNITS.KCAL' | translate }}
+                </small>
+            </span>
+            <span class="quantity"
+                >{{ row.entry.amount | localizedNumber: language() : 0 : 3 }} {{ row.unit | translate }} <fd-ui-icon name="expand_more"
+            /></span>
+        </button>
+        <button
+            type="button"
+            class="toggle"
+            [attr.aria-label]="row.action | translate: { name: row.name }"
+            [attr.aria-pressed]="review() || chooseMatch() ? null : row.added"
+            (click)="toggle(row.entry)"
+        >
+            <fd-ui-icon [name]="row.icon" />
+        </button>
+    </div>
+    @if (expanded() === row.entry.key) {
+        <fd-meal-picker-portion [entry]="row.entry" [editing]="row.added" (dismissed)="expanded.set(null)" (accept)="apply($event)" />
+    }
+}

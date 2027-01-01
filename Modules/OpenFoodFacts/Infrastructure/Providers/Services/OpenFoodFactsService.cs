@@ -51,7 +51,8 @@ internal sealed class OpenFoodFactsService(
         string? errorType = null;
         try {
             string baseUrl = options.Value.BaseUrl.TrimEnd('/');
-            string encodedBarcode = Uri.EscapeDataString(barcode.Trim());
+            string requestedCode = barcode.Trim();
+            string encodedBarcode = Uri.EscapeDataString(requestedCode);
             string url = $"{baseUrl}/api/v2/product/{encodedBarcode}?fields=code,product_name,brands,categories,image_url,nutriments";
 
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
@@ -75,7 +76,9 @@ internal sealed class OpenFoodFactsService(
                 outcome = "not_found";
                 return OpenFoodFactsBarcodeLookup.NotFound;
             }
-            if (result?.Status != 1 || result.Product is null) {
+            if (result?.Status != 1 || result.Product is null ||
+                (result.Code is not null && !string.Equals(result.Code.Trim(), requestedCode, StringComparison.Ordinal)) ||
+                (result.Product.Code is not null && !string.Equals(result.Product.Code.Trim(), requestedCode, StringComparison.Ordinal))) {
                 outcome = "invalid_response";
                 return OpenFoodFactsBarcodeLookup.Unavailable;
             }
@@ -285,7 +288,7 @@ internal sealed class OpenFoodFactsService(
         };
 
     private static IReadOnlyList<OpenFoodFactsProductModel> MapSearchProducts(
-        List<OffSearchProduct> products,
+        List<OffProduct> products,
         int limit) {
         OpenFoodFactsProductModel[] mappedProducts = [
             .. products
@@ -392,6 +395,9 @@ internal sealed class OpenFoodFactsService(
         long SizeBytes);
 
     private sealed class OffApiResponse {
+        [JsonPropertyName("code")]
+        public string? Code { get; init; }
+
         [JsonPropertyName("status")]
         public int? Status { get; init; }
 
@@ -401,30 +407,13 @@ internal sealed class OpenFoodFactsService(
 
     private sealed class OffSearchResponse {
         [JsonPropertyName("products")]
-        public List<OffSearchProduct>? Products { get; init; }
-    }
-
-    private sealed class OffSearchProduct {
-        [JsonPropertyName("code")]
-        public string? Code { get; init; }
-
-        [JsonPropertyName("product_name")]
-        public string? ProductName { get; init; }
-
-        [JsonPropertyName("brands")]
-        public string? Brands { get; init; }
-
-        [JsonPropertyName("categories")]
-        public string? Categories { get; init; }
-
-        [JsonPropertyName("image_url")]
-        public string? ImageUrl { get; init; }
-
-        [JsonPropertyName("nutriments")]
-        public OffNutriments? Nutriments { get; init; }
+        public List<OffProduct>? Products { get; init; }
     }
 
     private sealed class OffProduct {
+        [JsonPropertyName("code")]
+        public string? Code { get; init; }
+
         [JsonPropertyName("product_name")]
         public string? ProductName { get; init; }
 

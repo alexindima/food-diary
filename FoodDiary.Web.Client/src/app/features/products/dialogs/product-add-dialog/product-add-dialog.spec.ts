@@ -57,6 +57,19 @@ describe('ProductAddDialogComponent with initial product', () => {
 });
 
 describe('ProductAddDialogComponent dismissal and prefill', () => {
+    it('reuses a scanned external result without a second lookup', () => {
+        const barcode = '0012345678905';
+        const offProduct = { barcode, name: 'Coffee', caloriesPer100G: PRODUCT_CALORIES };
+        setupComponent({ initialBarcode: barcode, offProduct, skipBarcodeLookup: true });
+        expect(editor['productFormModel']()).toMatchObject({ name: offProduct.name, barcode });
+    });
+
+    it('keeps an unknown barcode ready for manual entry without looking it up again', () => {
+        const barcode = '0012345678905';
+        setupComponent({ initialBarcode: barcode, skipBarcodeLookup: true });
+        expect(editor['productFormModel']().barcode).toBe(barcode);
+    });
+
     it('reuses the initial search name and guards repeated system dismissal', async () => {
         setupComponent({ initialName: 'Coffee' });
         expect(editor['productFormModel']().name).toBe('Coffee');

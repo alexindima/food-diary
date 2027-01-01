@@ -1,0 +1,46 @@
+<div class="fd-stack fd-gap-card-group">
+    <div class="barcode-scanner__preview" [hidden]="manual()">
+        <video
+            #video
+            class="barcode-scanner__video"
+            width="640"
+            height="480"
+            playsinline
+            muted
+            [attr.aria-label]="'BARCODE_SCANNER.TITLE' | translate"
+            [class.barcode-scanner__video--hidden]="state() !== 'ready'"
+        ></video>
+        @if (state() === 'starting') {
+            <div class="barcode-scanner__loading fd-stack fd-center fd-gap-card-item" role="status">
+                <fd-ui-loader />
+                <span class="fd-ui-body-sm">{{ 'BARCODE_SCANNER.CAMERA_INITIALIZING' | translate }}</span>
+            </div>
+        }
+    </div>
+    @if (!paused()) {
+        @if (manual()) {
+            @if (failure(); as message) {
+                <span class="fd-ui-body-sm" role="status">{{ message | translate }}</span>
+            }
+            <fd-ui-input
+                inputMode="numeric"
+                enterKeyHint="search"
+                [formField]="field"
+                [fdUiFocusWhen]="state() === 'manual'"
+                [label]="'BARCODE_SCANNER.CODE' | translate"
+                [error]="invalid() ? ('BARCODE_SCANNER.INVALID' | translate) : null"
+                (fdUiTextEnter)="submitCode()"
+            />
+            <div class="fd-row fd-wrap fd-justify-end fd-gap-card-item">
+                <fd-ui-button variant="secondary" fill="text" icon="photo_camera" (click)="restartCamera()">
+                    {{ 'BARCODE_SCANNER.RETRY' | translate }}
+                </fd-ui-button>
+                <fd-ui-button icon="search" (click)="submitCode()">{{ 'BARCODE_SCANNER.SEARCH' | translate }}</fd-ui-button>
+            </div>
+        } @else {
+            <fd-ui-button variant="secondary" fill="text" icon="keyboard" (click)="enterManually()">
+                {{ 'BARCODE_SCANNER.ENTER' | translate }}
+            </fd-ui-button>
+        }
+    }
+</div>

@@ -28,9 +28,12 @@ public sealed class ProductOverviewReadService(ICompositionReadContext context) 
         int pageSize = PaginationPolicy.NormalizePageSize(limit, defaultPageSize: 1);
 
         string? search = string.IsNullOrWhiteSpace(filters.Search) ? null : EscapeLikePattern(filters.Search.Trim());
-        IQueryable<Product> query = ApplyFilters(CreateBaseQuery(userId, includePublic), userId, filters, search);
+        IQueryable<Product> visible = CreateBaseQuery(userId, includePublic);
+        IQueryable<Product> query = filters.Barcode is { } barcode
+            ? visible.Where(product => product.Barcode == barcode)
+            : ApplyFilters(visible, userId, filters, search);
 
-        List<ProductOverviewReadRow> rows = await ProjectRows(OrderProducts(query, search, filters.Language)
+        List<ProductOverviewReadRow> rows = await ProjectRows(OrderProducts(query, search, filters, userId)
                 .AsNoTracking()
                 .Skip((pageNumber - 1) * pageSize)
                 .Take(pageSize))
@@ -39,7 +42,13 @@ public sealed class ProductOverviewReadService(ICompositionReadContext context) 
         int totalItems = pageNumber == 1 && rows.Count < pageSize
             ? rows.Count
             : await query.AsNoTracking().CountAsync(cancellationToken);
-        return (rows.ConvertAll(row => ToReadItem(row, userId)), totalItems);
+        Dictionary<ProductId, double?>? amounts = null;
+        if (rows.Count > 0 && filters.PortionsAsOfUtc is { } asOfUtc) {
+            List<LatestPortion> portions = await GetLatestPortionsAsync(
+                userId, asOfUtc, rows.Count, [.. rows.Select(row => row.Id)], cancellationToken);
+            amounts = portions.ToDictionary(portion => portion.ProductId, portion => (double?)portion.Amount);
+        }
+        return (rows.ConvertAll(row => ToReadItem(row, userId, amounts?.GetValueOrDefault(row.Id))), totalItems);
     }
 
     public async Task<IReadOnlyList<ProductOverviewReadItem>> GetRecentPortionsAsync(
@@ -47,11 +56,25 @@ public sealed class ProductOverviewReadService(ICompositionReadContext context) 
         DateTime asOfUtc,
         int limit,
         CancellationToken cancellationToken = default) {
+        List<LatestPortion> latest = await GetLatestPortionsAsync(
+            userId, asOfUtc, Math.Clamp(limit, 1, 50), productIds: null, cancellationToken);
+        IReadOnlyDictionary<ProductId, ProductOverviewReadItem> products = await GetByIdsWithUsageAsync(
+            latest.Select(item => item.ProductId), userId, includePublic: true, cancellationToken);
+        return [.. latest.Where(item => products.ContainsKey(item.ProductId))
+            .Select(item => products[item.ProductId] with { LastPortionAmount = item.Amount })];
+    }
+
+    private async Task<List<LatestPortion>> GetLatestPortionsAsync(
+        UserId userId, DateTime asOfUtc, int limit, ProductId[]? productIds, CancellationToken cancellationToken) {
         // RecentItems also tracks non-diary usage and can outlive a deleted or edited meal.
         // Rank actual diary lines before loading product details in the same read snapshot.
+        IQueryable<Product> products = CreateBaseQuery(userId, includePublic: true);
+        if (productIds is not null) {
+            products = products.Where(product => Enumerable.Contains(productIds, product.Id));
+        }
         var matches =
             from item in context.MealItems.AsNoTracking()
-            join product in CreateBaseQuery(userId, includePublic: true) on item.ProductId equals product.Id
+            join product in products on item.ProductId equals product.Id
             where item.Meal.UserId == userId && item.Meal.Date <= asOfUtc && item.RecipeId == null &&
                 item.Amount > 0 && item.Amount <= ProductUnitQuantity.MaxValue &&
                 item.SnapshotProductRevision == product.MeasurementRevision &&
@@ -60,7 +83,7 @@ public sealed class ProductOverviewReadService(ICompositionReadContext context) 
                  (item.SnapshotUnit == nameof(MeasurementUnit.Pcs) && product.BaseUnit == MeasurementUnit.Pcs))
             select new { ProductId = product.Id, item.Meal.Date, item.CreatedOnUtc, item.Id, item.Amount };
 
-        var latest = await matches.GroupBy(item => item.ProductId)
+        return await matches.GroupBy(item => item.ProductId)
             .Select(group => new {
                 ProductId = group.Key,
                 Date = group.Max(item => item.Date),
@@ -70,13 +93,9 @@ public sealed class ProductOverviewReadService(ICompositionReadContext context) 
                     .Select(item => item.Amount).First(),
             })
             .OrderByDescending(item => item.Date).ThenBy(item => item.ProductId)
-            .Take(Math.Clamp(limit, 1, 50))
+            .Take(limit)
+            .Select(item => new LatestPortion(item.ProductId, item.Amount))
             .ToListAsync(cancellationToken);
-
-        IReadOnlyDictionary<ProductId, ProductOverviewReadItem> products = await GetByIdsWithUsageAsync(
-            latest.Select(item => item.ProductId), userId, includePublic: true, cancellationToken);
-        return [.. latest.Where(item => products.ContainsKey(item.ProductId))
-            .Select(item => products[item.ProductId] with { LastPortionAmount = item.Amount })];
     }
 
     public async Task<IReadOnlyDictionary<ProductId, ProductOverviewReadItem>> GetByIdsWithUsageAsync(
@@ -143,11 +162,17 @@ public sealed class ProductOverviewReadService(ICompositionReadContext context) 
         return query;
     }
 
-    private static IQueryable<Product> OrderProducts(IQueryable<Product> query, string? search, ProductCatalogLanguage language) {
+    private static IQueryable<Product> OrderProducts(
+        IQueryable<Product> query, string? search, ProductQueryFilters filters, UserId userId) {
+        if (filters.Barcode is not null) {
+            return query.AsNoTracking().OrderByDescending(product => product.UserId == userId)
+                .ThenByDescending(product => product.CreatedOnUtc).ThenBy(product => product.Id);
+        }
         if (search is null) {
             return query.AsNoTracking().OrderByDescending(p => p.CreatedOnUtc).ThenBy(p => p.Id);
         }
 
+        ProductCatalogLanguage language = filters.Language;
         string prefix = $"{search}%";
         string anywhere = $"%{search}%";
         return query.AsNoTracking().Select(p => new {
@@ -205,7 +230,7 @@ public sealed class ProductOverviewReadService(ICompositionReadContext context) 
             product.UsdaEnglishName,
             product.Images.OrderBy(image => image.Position).Select(image => new ProductImageReadItem(image.ImageAssetId.Value, image.ImageUrl)).ToList()));
 
-    private static ProductOverviewReadItem ToReadItem(ProductOverviewReadRow row, UserId currentUserId) {
+    private static ProductOverviewReadItem ToReadItem(ProductOverviewReadRow row, UserId currentUserId, double? lastPortionAmount = null) {
         var quality = FoodQualityScore.Calculate(
             row.CaloriesPerBase,
             row.ProteinsPerBase,
@@ -247,6 +272,7 @@ public sealed class ProductOverviewReadService(ICompositionReadContext context) 
             Images = row.Images,
             UsdaEnglishName = row.UsdaEnglishName,
             MeasurementRevision = row.MeasurementRevision,
+            LastPortionAmount = lastPortionAmount,
             ModifiedOnUtc = row.ModifiedOnUtc,
             UnknownNutrients = row.UnknownNutrients,
         };
@@ -258,6 +284,8 @@ public sealed class ProductOverviewReadService(ICompositionReadContext context) 
             .Replace("%", "\\%", StringComparison.Ordinal)
             .Replace("_", "\\_", StringComparison.Ordinal);
     }
+
+    private sealed record LatestPortion(ProductId ProductId, double Amount);
 
     private sealed record ProductOverviewReadRow(
         ProductId Id,

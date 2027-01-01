@@ -1,5 +1,6 @@
 using FluentValidation;
 using FoodDiary.Application.Contracts.Common.Validation;
+using FoodDiary.Modules.Products.Domain.Entities;
 
 namespace FoodDiary.Modules.Products.Application.Queries.GetProducts;
 
@@ -23,5 +24,9 @@ public sealed class GetProductsQueryValidator : AbstractValidator<GetProductsQue
             .InclusiveBetween(1, PaginationPolicy.MaxPageSize)
             .WithErrorCode("Validation.Invalid")
             .WithMessage($"limit must be between 1 and {PaginationPolicy.MaxPageSize}");
+
+        RuleFor(x => x.Barcode)
+            .MaximumLength(Product.BarcodeMaxLength)
+            .WithErrorCode("Validation.Invalid");
     }
 }

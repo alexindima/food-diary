@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 133,
     "routedStandaloneComponents": 79,
-    "componentsWithoutDirectSpecs": 327,
+    "componentsWithoutDirectSpecs": 333,
     "criticalSymbolsWithoutTestReferences": 68,
     "explicitDebtMarkers": 14
   },
@@ -8740,6 +8740,187 @@
       "specPath": null
     },
     {
+      "class": "MealPickerComponent",
+      "selector": "fd-meal-picker",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-picker/meal-picker.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-picker/meal-picker.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-picker/meal-picker.scss"
+      ],
+      "inputs": [
+        {
+          "name": "context",
+          "type": "MealPickerContext",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "MealPickerPortionComponent",
+      "selector": "fd-meal-picker-portion",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-picker/meal-picker-portion.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-picker/meal-picker-portion.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-picker/meal-picker-portion.scss"
+      ],
+      "inputs": [
+        {
+          "name": "entry",
+          "type": "MealPickerEntry",
+          "required": true
+        },
+        {
+          "name": "existing",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "scanning",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "editing",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "continuous",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "accept",
+          "type": "MealPickerEntry"
+        },
+        {
+          "name": "dismissed",
+          "type": ""
+        },
+        {
+          "name": "continuousChange",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "MealPickerResultsComponent",
+      "selector": "fd-meal-picker-results",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-picker/meal-picker-results.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-picker/meal-picker-results.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-picker/meal-picker-results.scss"
+      ],
+      "inputs": [
+        {
+          "name": "scanning",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "existing",
+          "type": "ReadonlyMap<string, number>",
+          "required": false
+        },
+        {
+          "name": "continuous",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "finished",
+          "type": "boolean"
+        },
+        {
+          "name": "continuousChange",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "MealPickerRowsComponent",
+      "selector": "fd-meal-picker-rows",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-picker/meal-picker-rows.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-picker/meal-picker-rows.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-picker/meal-picker-rows.scss"
+      ],
+      "inputs": [
+        {
+          "name": "entries",
+          "type": "readonly MealPickerEntry[]",
+          "required": true
+        },
+        {
+          "name": "review",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "chooseMatch",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "choose",
+          "type": "MealPickerEntry"
+        }
+      ],
+      "specPath": null
+    },
+    {
+      "class": "MealPickerSummaryComponent",
+      "selector": "fd-meal-picker-summary",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-picker/meal-picker-summary.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-picker/meal-picker-summary.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-picker/meal-picker-summary.scss"
+      ],
+      "inputs": [
+        {
+          "name": "context",
+          "type": "MealPickerContext",
+          "required": true
+        },
+        {
+          "name": "reviewingCode",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "review",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "confirm",
+          "type": ""
+        },
+        {
+          "name": "reviewChange",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "MealRepeatDayChoicesComponent",
       "selector": "fd-meal-repeat-day-choices",
       "feature": "meals",
@@ -11357,6 +11538,35 @@
         }
       ],
       "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "BarcodeCameraComponent",
+      "selector": "fd-barcode-camera",
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/barcode-scanner/barcode-camera.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/barcode-scanner/barcode-camera.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/components/shared/barcode-scanner/barcode-scanner.scss"
+      ],
+      "inputs": [
+        {
+          "name": "paused",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "cancellation",
+          "type": "AbortSignal",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "scanned",
+          "type": "string"
+        }
+      ],
       "specPath": null
     },
     {

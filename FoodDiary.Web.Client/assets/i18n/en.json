@@ -5395,6 +5395,64 @@
         "CONTACT": "Contact support",
         "PRICING": "Plans and billing"
     },
+    "MEAL_PICKER": {
+        "OFF": "Open Food Facts · {{code}}",
+        "TITLE": "Add food",
+        "SCANNER": "Scanner",
+        "SCAN": "Scan",
+        "SEARCH": "Food, recipe, barcode",
+        "CLEAR": "Clear search",
+        "BACK": "Back to list",
+        "TABS": {
+            "RECENT": "Recent",
+            "FAVORITES": "Favorites",
+            "PRODUCTS": "Products",
+            "RECIPES": "Recipes"
+        },
+        "EMPTY": {
+            "RECENT": "Recent foods and recipes from your diary will appear here. Try searching or scanning.",
+            "FAVORITES": "No favorite products or recipes yet.",
+            "PRODUCTS": "No products yet.",
+            "RECIPES": "No recipes yet."
+        },
+        "EMPTY_SEARCH": "No matches. Check the name or create a product.",
+        "ERROR": "Could not load the list.",
+        "CODE_ERROR": "Could not check this barcode. Please try again.",
+        "RETRY": "Retry",
+        "MORE": "Show more",
+        "UNKNOWN": "No product found for {{code}}.",
+        "MULTIPLE": "Several products have this barcode. Choose one.",
+        "EXTERNAL": "Check the package details and save the product to use it in your diary.",
+        "IMPORT": "Review and create",
+        "RECIPE": "Recipe",
+        "SERVING": "srv.",
+        "REMOVE": "Remove {{name}}",
+        "PICK": "Add {{name}}",
+        "CHOOSE_MATCH": "Choose {{name}}",
+        "PER_PORTION": "This portion",
+        "RANGE": "Enter an amount from 0.01 to {{max}}.",
+        "APPLY": "Apply",
+        "SELECT": "Select",
+        "SKIP": "Skip",
+        "DUPLICATE": "Already added {{previous}} {{unit}} · new total {{total}} {{unit}}",
+        "ADD_MORE": "Add more",
+        "CONTINUOUS": "Scan the next product",
+        "ACCEPT_NEXT": "Add and continue",
+        "ACCEPT_RETURN": "Add and return",
+        "ADDED": "{{name}} · added {{amount}} {{unit}}",
+        "SELECTED": "Selected · {{count}}",
+        "HINT": "Tap + next to a food or scan a barcode.",
+        "TOTAL": "Total",
+        "LEFT": "Left for the day",
+        "OVER": "Over daily goal",
+        "ADD": {
+            "BREAKFAST": "Add to breakfast ({{count}})",
+            "LUNCH": "Add to lunch ({{count}})",
+            "DINNER": "Add to dinner ({{count}})",
+            "SNACK": "Add to snack ({{count}})",
+            "OTHER": "Add to meal ({{count}})"
+        }
+    },
     "MEAL_PROGRESS": {
         "DAILY_GOAL": "Daily calorie goal",
         "TODAY_WITH_GOAL": "Today: {{consumed}} / {{goal}} kcal",
@@ -9507,9 +9565,15 @@
     },
     "BARCODE_SCANNER": {
         "TITLE": "Scan the barcode",
-        "CAMERA_INITIALIZING": "Initializing camera, please wait...",
-        "CAMERA_ERROR": "Camera initialization failed. Please check your camera settings.",
-        "UNSUPPORTED": "Barcode scanning is not available on this device or browser version. Enter the barcode manually instead."
+        "CAMERA_INITIALIZING": "Starting the camera…",
+        "CAMERA_ERROR": "Camera unavailable. Check your camera permissions or enter the barcode.",
+        "UNSUPPORTED": "This browser can’t scan barcodes. Enter the digits from the package.",
+        "TIMEOUT": "No barcode detected in time. Try again or enter the digits.",
+        "RETRY": "Use camera",
+        "ENTER": "Enter code",
+        "CODE": "Barcode",
+        "INVALID": "Enter 8, 12, 13 or 14 digits.",
+        "SEARCH": "Search"
     },
     "WEIGHT_CARD": {
         "TITLE": "Weight trend",

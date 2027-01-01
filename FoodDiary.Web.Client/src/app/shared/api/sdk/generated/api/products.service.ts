@@ -99,6 +99,7 @@ export interface QueryProductsRequestParams {
     caloriesFrom?: number;
     caloriesTo?: number;
     hasImage?: boolean;
+    barcode?: string;
 }
 
 export interface UpdateProductRequestParams {
@@ -909,6 +910,7 @@ export class ProductsSdk extends BaseService {
         const caloriesFrom = requestParameters?.caloriesFrom;
         const caloriesTo = requestParameters?.caloriesTo;
         const hasImage = requestParameters?.hasImage;
+        const barcode = requestParameters?.barcode;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -945,6 +947,8 @@ export class ProductsSdk extends BaseService {
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'CaloriesTo', <any>caloriesTo, QueryParamStyle.Form, true);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'HasImage', <any>hasImage, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Barcode', <any>barcode, QueryParamStyle.Form, true);
 
         let localVarHeaders = this.defaultHeaders;
 

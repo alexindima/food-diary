@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { BrowserWindowService } from '../../../shared/platform/browser-window.service';
+import { BarcodeCameraComponent } from './barcode-camera';
 import { BarcodeScannerComponent } from './barcode-scanner';
 
 afterEach(() => {
@@ -38,10 +39,10 @@ async function setupBarcodeScannerAsync(browserWindow?: Partial<BrowserWindowSer
 
 describe('BarcodeScannerComponent', () => {
     it('marks scanner as unsupported when BarcodeDetector is unavailable', async () => {
-        const { component, fixture } = await setupBarcodeScannerAsync();
+        const { fixture } = await setupBarcodeScannerAsync();
         fixture.detectChanges();
-
-        expect(component['isUnsupported']()).toBe(true);
+        await fixture.whenStable();
+        expect((fixture.nativeElement as HTMLElement).textContent).toContain('BARCODE_SCANNER.UNSUPPORTED');
     });
 
     it('closes dialog with null when cancelled', async () => {
@@ -67,6 +68,8 @@ describe('BarcodeScannerComponent delayed camera permission', () => {
         const { component, fixture } = await setupBarcodeScannerAsync({
             createBarcodeDetector: () => ({ detect: vi.fn() }),
             getUserMediaAsync,
+            setTimeout: vi.fn(),
+            clearTimeout: vi.fn(),
             cancelAnimationFrame: vi.fn(),
             requestAnimationFrame,
         });
@@ -84,7 +87,6 @@ describe('BarcodeScannerComponent delayed camera permission', () => {
         await vi.waitFor(() => {
             expect(stop).toHaveBeenCalledOnce();
         });
-        expect(component['stream']).toBeNull();
         expect(requestAnimationFrame).not.toHaveBeenCalled();
     });
 });
@@ -134,8 +136,9 @@ it('requests camera access with a rendered preview before playing an immediately
 });
 
 describe('Barcode scanner camera errors', () => {
-    it('shows a camera error when permission is denied and never starts scanning', async () => {
+    it('offers a retry when permission is denied and only starts scanning after permission is granted', async () => {
         const camera = createCamera();
+        vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
         camera.browserWindow.getUserMediaAsync.mockRejectedValueOnce(new DOMException('Permission denied', 'NotAllowedError'));
         const { host, detectChanges, closed } = await openScannerAsync(camera.browserWindow);
 
@@ -145,10 +148,12 @@ describe('Barcode scanner camera errors', () => {
         });
 
         expect(camera.browserWindow.requestAnimationFrame).not.toHaveBeenCalled();
-        const close = host.querySelector<HTMLButtonElement>('.barcode-scanner__message button');
-        expect(close).not.toBeNull();
-        close?.click();
-        expect(closed).toHaveBeenCalledExactlyOnceWith(null);
+        scannerButton(host, 'BARCODE_SCANNER.RETRY').click();
+        await vi.waitFor(() => {
+            expect(camera.hasPendingFrame()).toBe(true);
+        });
+        expect(camera.browserWindow.getUserMediaAsync).toHaveBeenCalledTimes(2);
+        expect(closed).not.toHaveBeenCalled();
     });
 
     it('shows a camera error and releases the stream when playback is rejected', async () => {
@@ -169,7 +174,7 @@ describe('Barcode scanner camera errors', () => {
             expect(host.textContent).toContain('BARCODE_SCANNER.CAMERA_ERROR');
         });
 
-        expect(host.querySelector('video')).toBeNull();
+        expect(scannerVideo(host).srcObject).toBeNull();
         expect(camera.stop).toHaveBeenCalledOnce();
         expect(camera.browserWindow.requestAnimationFrame).not.toHaveBeenCalled();
         expect(closed).not.toHaveBeenCalled();
@@ -271,6 +276,152 @@ describe('Barcode scanner frame lifecycle', () => {
         expect(closed).toHaveBeenCalledOnce();
         expect(camera.stop).toHaveBeenCalledOnce();
         expect(camera.hasPendingFrame()).toBe(false);
+    });
+});
+
+describe('Embedded barcode camera', () => {
+    it('ignores unrelated codes, freezes the preview and waits until a previous item has left the frame', async () => {
+        const camera = createCamera();
+        const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+        await TestBed.configureTestingModule({
+            imports: [BarcodeCameraComponent],
+            providers: [provideTranslateTesting(), { provide: BrowserWindowService, useValue: camera.browserWindow }],
+        }).compileComponents();
+        const fixture = TestBed.createComponent(BarcodeCameraComponent);
+        const result = vi.fn();
+        fixture.componentInstance.scanned.subscribe(result);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const video = scannerVideo(host);
+        Object.defineProperty(video, 'readyState', { value: video.HAVE_CURRENT_DATA });
+        const frameInterval = 100;
+        let time = 0;
+        const deliverAsync = async (...codes: DetectedBarcode[]): Promise<void> => {
+            await vi.waitFor(() => {
+                expect(camera.hasPendingFrame()).toBe(true);
+            });
+            camera.detect.mockResolvedValueOnce(codes);
+            camera.deliverFrame(time);
+            time += frameInterval;
+            await fixture.whenStable();
+        };
+        const resume = (): void => {
+            fixture.componentRef.setInput('paused', true);
+            fixture.detectChanges();
+            expect(host.querySelector('button')).toBeNull();
+            expect(video.srcObject).toBe(camera.stream);
+            expect(camera.hasPendingFrame()).toBe(false);
+            fixture.componentRef.setInput('paused', false);
+            fixture.detectChanges();
+        };
+        await deliverAsync(
+            { ...BARCODE, format: 'qr_code' },
+            { ...BARCODE, rawValue: 'https://example.org' },
+            { ...BARCODE, rawValue: '123' },
+        );
+        expect(result).not.toHaveBeenCalled();
+        await deliverAsync(BARCODE, BARCODE);
+        expect(result).toHaveBeenCalledExactlyOnceWith(BARCODE.rawValue);
+        resume();
+        await deliverAsync(BARCODE);
+        await deliverAsync();
+        await deliverAsync(BARCODE);
+        expect(result).toHaveBeenCalledOnce();
+        await deliverAsync();
+        const awayFromCamera = 400;
+        time += awayFromCamera;
+        await deliverAsync();
+        await deliverAsync(BARCODE);
+        expect(result).toHaveBeenCalledTimes(2);
+        resume();
+        const next = { ...BARCODE, format: 'upc_a', rawValue: '001234567890' };
+        await deliverAsync(BARCODE, next);
+        expect(result).toHaveBeenLastCalledWith(next.rawValue);
+        expect(camera.browserWindow.getUserMediaAsync).toHaveBeenCalledOnce();
+        const initialPlayAndTwoResumes = 3;
+        expect(play).toHaveBeenCalledTimes(initialPlayAndTwoResumes);
+        fixture.destroy();
+        expect(camera.stop).toHaveBeenCalledOnce();
+        expect(video.srcObject).toBeNull();
+    });
+});
+
+describe('Barcode camera fallback', () => {
+    it('stops retrying repeated detector failures and leaves manual entry available', async () => {
+        const camera = createCamera();
+        vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+        camera.detect.mockRejectedValue(new Error('Detector failed'));
+        const { host, detectChanges, closed } = await openScannerAsync(camera.browserWindow);
+        const video = scannerVideo(host);
+        Object.defineProperty(video, 'readyState', { value: video.HAVE_CURRENT_DATA });
+        const failureLimit = 3;
+        for (let frame = 0; frame < failureLimit; frame++) {
+            await vi.waitFor(() => {
+                expect(camera.hasPendingFrame()).toBe(true);
+            });
+            camera.deliverFrame();
+        }
+        await vi.waitFor(() => {
+            detectChanges();
+            expect(host.textContent).toContain('BARCODE_SCANNER.CAMERA_ERROR');
+        });
+        expect(host.querySelector('input')).toBeInstanceOf(HTMLInputElement);
+        expect(camera.stop).toHaveBeenCalledOnce();
+        expect(camera.hasPendingFrame()).toBe(false);
+        expect(closed).not.toHaveBeenCalled();
+    });
+
+    it('times out a pending permission request and rejects its stream after a successful retry', async () => {
+        const delayed = createCamera();
+        const current = createCamera();
+        vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+        const permission = new Subject<MediaStream>();
+        current.browserWindow.getUserMediaAsync.mockReturnValueOnce(firstValueFrom(permission));
+        const { host, detectChanges } = await openScannerAsync(current.browserWindow);
+        await vi.waitFor(() => {
+            expect(current.browserWindow.getUserMediaAsync).toHaveBeenCalledOnce();
+        });
+        current.expire();
+        detectChanges();
+        expect(host.textContent).toContain('BARCODE_SCANNER.TIMEOUT');
+        scannerButton(host, 'BARCODE_SCANNER.RETRY').click();
+        await vi.waitFor(() => {
+            expect(current.hasPendingFrame()).toBe(true);
+        });
+        permission.next(delayed.stream);
+        await vi.waitFor(() => {
+            expect(delayed.stop).toHaveBeenCalledOnce();
+        });
+        expect(scannerVideo(host).srcObject).toBe(current.stream);
+        current.expire();
+        expect(current.stop).toHaveBeenCalledOnce();
+        expect(current.hasPendingFrame()).toBe(false);
+    });
+
+    it('allows manual entry while the camera is active, validates codes and keeps leading zeroes', async () => {
+        const camera = createCamera();
+        vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+        const { host, detectChanges, closed } = await openScannerAsync(camera.browserWindow);
+        await vi.waitFor(() => {
+            expect(camera.hasPendingFrame()).toBe(true);
+        });
+        scannerButton(host, 'BARCODE_SCANNER.ENTER').click();
+        detectChanges();
+        expect(camera.stop).toHaveBeenCalledOnce();
+        const input = host.querySelector('input');
+        if (input === null) {
+            throw new Error('Expected manual barcode input');
+        }
+        input.value = 'https://example.org';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        scannerButton(host, 'BARCODE_SCANNER.SEARCH').click();
+        detectChanges();
+        expect(host.textContent).toContain('BARCODE_SCANNER.INVALID');
+        expect(closed).not.toHaveBeenCalled();
+        input.value = '0012345678905';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        expect(closed).toHaveBeenCalledExactlyOnceWith('0012345678905');
     });
 });
 
@@ -392,7 +543,7 @@ const BARCODE: DetectedBarcode = {
 
 type ScannerCameraBoundary = Pick<
     BrowserWindowService,
-    'createBarcodeDetector' | 'getUserMediaAsync' | 'requestAnimationFrame' | 'cancelAnimationFrame'
+    'createBarcodeDetector' | 'getUserMediaAsync' | 'requestAnimationFrame' | 'cancelAnimationFrame' | 'setTimeout' | 'clearTimeout'
 >;
 
 async function openScannerAsync(browserWindow: ScannerCameraBoundary): Promise<{
@@ -427,6 +578,14 @@ function scannerVideo(host: HTMLElement): HTMLVideoElement {
     return video;
 }
 
+function scannerButton(host: HTMLElement, key: string): HTMLButtonElement {
+    const button = [...host.querySelectorAll('button')].find(item => item.textContent.includes(key));
+    if (button === undefined) {
+        throw new Error(`Missing scanner button ${key}`);
+    }
+    return button;
+}
+
 function closeFromHeader(host: HTMLElement): void {
     scannerCloseButton(host).click();
 }
@@ -442,12 +601,14 @@ function scannerCloseButton(host: HTMLElement): HTMLButtonElement {
 function createCamera(): {
     browserWindow: { [Key in keyof ScannerCameraBoundary]: ReturnType<typeof vi.fn<ScannerCameraBoundary[Key]>> };
     detect: ReturnType<typeof vi.fn<BarcodeDetector['detect']>>;
-    deliverFrame: () => void;
+    deliverFrame: (time?: number) => void;
+    expire: () => void;
     hasPendingFrame: () => boolean;
     stop: ReturnType<typeof vi.fn>;
     stream: MediaStream;
 } {
     const frames = new Map<number, FrameRequestCallback>();
+    const timers = new Map<number, () => void>();
     let lastFrameId = 0;
     const stop = vi.fn();
     const stream = { getTracks: () => [{ stop }] } as unknown as MediaStream;
@@ -455,6 +616,16 @@ function createCamera(): {
     const browserWindow = {
         createBarcodeDetector: vi.fn<BrowserWindowService['createBarcodeDetector']>().mockReturnValue({ detect }),
         getUserMediaAsync: vi.fn<BrowserWindowService['getUserMediaAsync']>().mockResolvedValue(stream),
+        setTimeout: vi.fn<BrowserWindowService['setTimeout']>(callback => {
+            const id = ++lastFrameId;
+            timers.set(id, callback);
+            return id;
+        }),
+        clearTimeout: vi.fn<BrowserWindowService['clearTimeout']>(id => {
+            if (id !== null) {
+                timers.delete(id);
+            }
+        }),
         requestAnimationFrame: vi.fn<BrowserWindowService['requestAnimationFrame']>(callback => {
             const id = ++lastFrameId;
             frames.set(id, callback);
@@ -466,14 +637,21 @@ function createCamera(): {
             }
         }),
     };
-    const deliverFrame = (): void => {
+    const deliverFrame = (time = 0): void => {
         const frame = frames.entries().next().value;
         if (frame === undefined) {
             throw new Error('No pending scanner frame');
         }
         const [id, callback] = frame;
         frames.delete(id);
-        callback(0);
+        callback(time);
     };
-    return { browserWindow, detect, deliverFrame, hasPendingFrame: (): boolean => frames.size > 0, stop, stream };
+    const expire = (): void => {
+        const timeout = timers.values().next().value;
+        if (timeout === undefined) {
+            throw new Error('No pending scanner timeout');
+        }
+        timeout();
+    };
+    return { browserWindow, detect, deliverFrame, expire, hasPendingFrame: (): boolean => frames.size > 0, stop, stream };
 }

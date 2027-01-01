@@ -224,6 +224,14 @@ public class ProductsValidatorTests {
     // â”€â”€ GetProducts â”€â”€
 
     [Fact]
+    public async Task GetProducts_RejectsBarcodesLongerThanTheProductField() {
+        TestValidationResult<GetProductsQuery> result = await new GetProductsQueryValidator().TestValidateAsync(
+            new GetProductsQuery(Guid.NewGuid(), 1, 10, Search: null, IncludePublic: true,
+                Barcode: new string('0', Product.BarcodeMaxLength + 1)));
+        result.ShouldHaveValidationErrorFor(query => query.Barcode);
+    }
+
+    [Fact]
     public async Task GetProducts_WithZeroPage_HasError() {
         TestValidationResult<GetProductsQuery> result = await new GetProductsQueryValidator().TestValidateAsync(
             new GetProductsQuery(Guid.NewGuid(), 0, 10, Search: null, IncludePublic: false));

@@ -89,8 +89,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "9ebbb9ca1e1b0b704da3558baff9ddb26b63abd7ff475a625e5e7c2b441a67ec",
-          "reviewReason": "The user SDK adds getClientTasksPlan to ClientTasksSdk. The feature adapter maps the nearest task and first pages through clientTaskFromSdk and retains the existing continuation endpoint. sdk:check:api passed, so the generated transport guidance remains current."
+          "sha256": "8a5a0c80cf021edbbc0271be6e57fb989b043f7a352a2788b2e04858b0c37c93",
+          "reviewReason": "Verified the optional string Barcode parameter on GET /api/v{version}/products matches both API snapshots and ProductsSdk.queryProducts. Products overview is unchanged. ProductService retains language and pagination options through the existing SDK adapter."
         },
         {
           "path": "FoodDiary.Web.Client/projects/fd-ui-kit/AGENTS.md",
@@ -99,14 +99,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
-          "sha256": "81a18bd78704cc36f50edb9d65915cb9d3b7d451031d82d275652d7eaf75b45f",
-          "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
+          "sha256": "fdfdf3d97956871704d1cc7057f4d66655dbe2dbc54c42bcdc3d6b67b7bb32b7",
+          "reviewReason": "Verified the optional string Barcode parameter on GET /api/v{version}/products matches both API snapshots and ProductsSdk.queryProducts. Products overview is unchanged. ProductService retains language and pagination options through the existing SDK adapter."
         }
       ],
-      "reason": "The frontend and UI kit SCSS guides now illustrate grouped spacing with --fd-space-card-group-gap. The module boundaries, indexed routes and selectors, public component contracts and browser evidence requirements remain unchanged.",
+      "reason": "Verified the optional string Barcode parameter on GET /api/v{version}/products matches both API snapshots and ProductsSdk.queryProducts. Products overview is unchanged. ProductService retains language and pagination options through the existing SDK adapter.",
       "baseRef": "HEAD",
-      "gitHead": "f8b26bca0f66f7547154e970dadd20a4dfb29e62",
-      "reviewedAtUtc": "2027-01-01T17:38:48.7957269Z"
+      "gitHead": "47d93f4b4b6cf4e5748d60928f261e70e18d1794",
+      "reviewedAtUtc": "2027-01-01T21:18:48.7694512Z"
     },
     {
       "pageId": "module.mail-services",
@@ -622,14 +622,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "5fb3b72e4b154459d9e6b6c8da669ce9efe91f0f28cd013ce0c9fe6bb3295d18",
-          "reviewReason": "The full OpenAPI snapshot adds GET /client-tasks/plan and ClientTaskPlanHttpResponse. The compatibility check reports three additive changes and no restrictions. The PostgreSQL integration test verified parity with existing task filters and removal of access after revocation, preserving the documented contract workflow."
+          "sha256": "7b942357c8a1ff0e1b05206b3be825a6840bfd7d02528d90bafc8545f43b5557",
+          "reviewReason": "Reviewed GET products in both updated contract snapshots. Barcode is an optional string of up to 128 characters. Existing clients can omit it. Deploy the API before enabling exact lookup in the new client. The snapshot and generated client procedures continue to apply."
         }
       ],
-      "reason": "The full OpenAPI snapshot adds GET /client-tasks/plan and ClientTaskPlanHttpResponse. The compatibility check reports three additive changes and no restrictions. The PostgreSQL integration test verified parity with existing task filters and removal of access after revocation, preserving the documented contract workflow.",
+      "reason": "Reviewed GET products in both updated contract snapshots. Barcode is an optional string of up to 128 characters. Existing clients can omit it. Deploy the API before enabling exact lookup in the new client. The snapshot and generated client procedures continue to apply.",
       "baseRef": "HEAD",
-      "gitHead": "797013b15a54da41aa50962be7b0917831c287b9",
-      "reviewedAtUtc": "2027-01-01T17:06:59.1343066Z"
+      "gitHead": "47d93f4b4b6cf4e5748d60928f261e70e18d1794",
+      "reviewedAtUtc": "2027-01-01T21:10:33.8987964Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

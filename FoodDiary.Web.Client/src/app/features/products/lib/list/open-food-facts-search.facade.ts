@@ -1,10 +1,11 @@
-import { computed, inject, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 
 import { OpenFoodFactsService } from '../../api/open-food-facts.service';
 import { PRODUCT_LIST_OFF_SEARCH_LIMIT, PRODUCT_LIST_OFF_SEARCH_MIN_LENGTH } from '../../components/list/product-list.config';
 
-export class OpenFoodFactsSearch {
+@Injectable()
+export class OpenFoodFactsSearchFacade {
     private readonly service = inject(OpenFoodFactsService);
     private readonly query = signal<string | undefined>(undefined);
     private readonly request = rxResource({

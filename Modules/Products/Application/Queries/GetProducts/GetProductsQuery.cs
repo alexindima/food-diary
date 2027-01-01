@@ -15,7 +15,8 @@ public record GetProductsQuery(
     IReadOnlyCollection<string>? ProductTypes = null,
     double? CaloriesFrom = null,
     double? CaloriesTo = null,
-    bool? HasImage = null)
+    bool? HasImage = null,
+    string? Barcode = null)
     : IQuery<Result<PagedResponse<ProductModel>>>, IUserRequest {
     public ProductCatalogLanguage Language { get; init; }
 }

@@ -38,18 +38,21 @@
             (selectedValueChange)="onTabChange($event)"
         />
     }
-    <div class="meal-item-select__content">
-        @if (activeTab() === 'Product') {
+    <div #content class="meal-item-select__content">
+        @if (productOpened()) {
             <fd-product-list-dialog
+                [hidden]="activeTab() !== 'Product'"
                 [embedded]="true"
-                (searchChanged)="textQuery.set($event)"
+                (searchChanged)="queries.Product.set($event)"
                 (productSelected)="onProductSelected($event)"
             />
-        } @else {
+        }
+        @if (recipeOpened()) {
             <fd-recipe-select-dialog
+                [hidden]="activeTab() !== 'Recipe'"
                 [embedded]="true"
                 [excludedRecipeId]="excludedRecipeId"
-                (searchChanged)="textQuery.set($event)"
+                (searchChanged)="queries.Recipe.set($event)"
                 (recipeSelected)="onRecipeSelected($event)"
                 (createRecipeRequested)="onCreateRecipeRequested()"
             />

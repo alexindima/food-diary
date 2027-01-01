@@ -2536,7 +2536,7 @@ test.describe('dashboard quick meal entry', () => {
             await history.click();
             await page.getByRole('button', { name: 'Back to recognition', exact: true }).click();
             await manual.click();
-            await expect(page.locator('fd-item-select-dialog')).toBeVisible();
+            await expect(page.locator('fd-meal-picker')).toBeVisible();
         });
     }
 });
@@ -2949,7 +2949,7 @@ for (const width of [MINIMUM_MOBILE_WIDTH, DASHBOARD_NARROW_WIDTH, DASHBOARD_DES
                     await open.click();
                     await manual.click();
                     await expect(page).toHaveURL(url => url.pathname === '/meals/add' && url.searchParams.get('mealType') === 'BREAKFAST');
-                    await expect(page.locator('fd-item-select-dialog')).toBeVisible();
+                    await expect(page.locator('fd-meal-picker')).toBeVisible();
                 }
             });
         }
@@ -6784,7 +6784,7 @@ test.describe('product creation behavior', () => {
         await mockAuthenticatedClientApiAsync(page);
         await page.goto('/meals/add');
         await page.getByRole('button', { name: 'Manually', exact: true }).click();
-        await page.locator('fd-item-select-dialog').getByRole('button', { name: 'Create', exact: true }).click();
+        await page.locator('fd-meal-picker').getByRole('button', { name: 'Create', exact: true }).click();
         const productDialog = page.locator('fd-product-add-dialog');
         await productDialog.getByRole('button', { name: 'Show product form tour', exact: true }).click();
         const tour = productDialog.locator('.fd-tour__popover--visible');

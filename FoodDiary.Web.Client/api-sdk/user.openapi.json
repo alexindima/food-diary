@@ -45851,6 +45851,14 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "Barcode",
+                        "schema": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,

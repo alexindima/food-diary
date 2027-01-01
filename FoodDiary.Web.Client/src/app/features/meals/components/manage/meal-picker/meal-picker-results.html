@@ -1,0 +1,58 @@
+@if (candidate(); as match) {
+    <div class="match">
+        <img alt="" [src]="match.image" />
+        <div>
+            <strong>{{ match.name }}</strong>
+            <small>{{ match.brand }}</small>
+        </div>
+        <span>{{ match.entry.amount | localizedNumber: language() : 0 : 3 }} {{ match.unit | translate }}</span>
+    </div>
+    <fd-meal-picker-portion
+        [entry]="match.entry"
+        [existing]="match.existing"
+        [scanning]="scanning()"
+        [(continuous)]="continuous"
+        (dismissed)="finish(scanning())"
+        (accept)="select($event)"
+    />
+} @else {
+    @if (catalog.entries().length > 0) {
+        <strong [hidden]="!catalog.barcode()">{{ 'MEAL_PICKER.MULTIPLE' | translate }}</strong>
+        <fd-meal-picker-rows [entries]="catalog.entries()" [chooseMatch]="!!catalog.barcode()" (choose)="chosen.set($event)" />
+    } @else if (catalog.loading()) {
+        <div class="loading" aria-busy="true">
+            @for (key of [1, 2, 3]; track key) {
+                <fd-skeleton width="100%" height="var(--fd-size-control-md)" />
+            }
+        </div>
+    } @else if (!catalog.error()) {
+        <div class="empty" role="status">
+            @if (catalog.externalProduct(); as product) {
+                <span>{{ 'MEAL_PICKER.OFF' | translate: { code: product.barcode } }}</span>
+                <strong>{{ product.name }} {{ product.brand }}</strong>
+                <span>{{ 'MEAL_PICKER.EXTERNAL' | translate }}</span>
+            } @else {
+                <fd-ui-icon [name]="catalog.barcode() ? 'qr_code_scanner' : 'search'" />
+                <span>{{ (catalog.barcode() ? 'MEAL_PICKER.UNKNOWN' : emptyKey()) | translate: { code: catalog.barcode() } }}</span>
+            }
+        </div>
+    }
+    @if (catalog.error()) {
+        <div class="empty" role="alert">
+            {{ (catalog.barcode() ? 'MEAL_PICKER.CODE_ERROR' : 'MEAL_PICKER.ERROR') | translate }}
+            <fd-ui-button fill="outline" (click)="catalog.retry()">{{ 'MEAL_PICKER.RETRY' | translate }}</fd-ui-button>
+        </div>
+    } @else if (catalog.hasMore()) {
+        <fd-ui-button fill="text" [fullWidth]="true" [loading]="catalog.loading()" (click)="catalog.loadMore()">{{
+            'MEAL_PICKER.MORE' | translate
+        }}</fd-ui-button>
+    }
+    <div class="commands" [hidden]="catalog.loading()">
+        <fd-ui-button variant="secondary" fill="outline" [hidden]="!catalog.barcode()" (click)="finish(scanning())">{{
+            'MEAL_PICKER.SKIP' | translate
+        }}</fd-ui-button>
+        <fd-ui-button icon="add" fill="text" [hidden]="!!catalog.barcode() && catalog.entries().length > 0" (click)="createProduct()">
+            {{ (catalog.externalProduct() ? 'MEAL_PICKER.IMPORT' : 'PRODUCT_LIST.ADD_PRODUCT_BUTTON') | translate }}
+        </fd-ui-button>
+    </div>
+}

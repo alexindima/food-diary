@@ -1,5 +1,17 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, output, signal } from '@angular/core';
+import {
+    afterRenderEffect,
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    DestroyRef,
+    type ElementRef,
+    inject,
+    input,
+    output,
+    signal,
+    viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
@@ -54,7 +66,10 @@ export class ItemSelectDialogComponent {
     public readonly productSelected = output<Product>();
     public readonly recipeSelected = output<Recipe>();
     public readonly createRecipeRequested = output();
-    protected readonly textQuery = signal('');
+    private readonly content = viewChild<ElementRef<HTMLElement>>('content');
+    private readonly scrollOffsets = { Product: 0, Recipe: 0 };
+    protected readonly queries = { Product: signal(''), Recipe: signal('') };
+    protected readonly textQuery = computed(() => this.queries[this.activeTab()]());
     protected readonly allowText = this.dialogData?.allowText === true;
     protected readonly canUseText = computed(
         () => this.allowText && this.textQuery().trim().length > 0 && this.textQuery().trim().length <= MAX_TEXT_NAME_LENGTH,
@@ -77,11 +92,23 @@ export class ItemSelectDialogComponent {
         },
     ];
     protected readonly activeTab = signal<'Product' | 'Recipe'>(this.dialogData?.initialTab === 'Recipe' ? 'Recipe' : 'Product');
+    protected readonly productOpened = signal(this.activeTab() === 'Product');
+    protected readonly recipeOpened = signal(this.activeTab() === 'Recipe');
     protected readonly isInitialTabLocked = this.dialogData?.lockInitialTab === true;
     protected readonly createActionLabelKey = computed(() =>
         this.activeTab() === 'Product' ? 'PRODUCT_LIST.ADD_PRODUCT_BUTTON' : 'RECIPE_SELECT_DIALOG.ADD_RECIPE_BUTTON',
     );
     protected readonly excludedRecipeId = this.dialogData?.excludedRecipeId ?? null;
+
+    public constructor() {
+        afterRenderEffect(() => {
+            const tab = this.activeTab();
+            const viewport = this.scrollViewport();
+            if (viewport !== null) {
+                viewport.scrollTop = this.scrollOffsets[tab];
+            }
+        });
+    }
 
     protected onProductSelected(product: Product): void {
         this.completeWith({ type: 'Product', product });
@@ -96,12 +123,21 @@ export class ItemSelectDialogComponent {
     }
 
     protected onTabChange(tab: string): void {
-        if (tab !== 'Product' && tab !== 'Recipe') {
+        if (this.isInitialTabLocked || (tab !== 'Product' && tab !== 'Recipe') || tab === this.activeTab()) {
             return;
         }
 
-        this.textQuery.set('');
+        this.scrollOffsets[this.activeTab()] = this.scrollViewport()?.scrollTop ?? 0;
+        if (tab === 'Product') {
+            this.productOpened.set(true);
+        } else {
+            this.recipeOpened.set(true);
+        }
         this.activeTab.set(tab);
+    }
+
+    private scrollViewport(): HTMLElement | null {
+        return this.content()?.nativeElement.closest<HTMLElement>('.fd-ui-dialog__body') ?? null;
     }
 
     protected onCreateAction(): void {

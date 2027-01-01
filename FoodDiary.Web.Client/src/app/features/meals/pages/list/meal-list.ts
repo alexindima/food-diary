@@ -517,10 +517,10 @@ export class MealListComponent {
         }
     }
 
-    protected async goToMealAddAsync(type?: string, day = this.selectedDay()): Promise<void> {
+    protected async goToMealAddAsync(type?: string, day = this.selectedDay(), manual = false): Promise<void> {
         this.rememberEditorOrigin();
         const instant = this.calendar() === null ? undefined : profileMealInstant(day, this.zone());
-        await this.navigationService.navigateToMealAddAsync(type, { day, instant });
+        await this.navigationService.navigateToMealAddAsync(type, { day, instant, ...(manual ? { manual } : {}) });
     }
     private repeatDay(): Date {
         return this.isHistory() ? (this.lastDay ?? this.today()) : this.selectedDay();

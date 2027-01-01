@@ -21,10 +21,11 @@ import {
     READ_ASSISTANT_CONSENT,
 } from '../features/nutrition-assistant/contracts/assistant-availability';
 import { PremiumBillingService } from '../features/premium/api/premium-billing.service';
+import { OpenFoodFactsService } from '../features/products/api/open-food-facts.service';
 import { ProductService } from '../features/products/api/product.service';
-import { RECENT_PRODUCTS } from '../features/products/contracts/product-lookup';
+import { EXTERNAL_BARCODE_LOOKUP, PRODUCT_PICKER, RECENT_PRODUCTS } from '../features/products/contracts/product-lookup';
 import { RecipeService } from '../features/recipes/api/recipe.service';
-import { RECIPE_LOOKUP } from '../features/recipes/contracts/recipe-lookup';
+import { RECIPE_LOOKUP, RECIPE_PICKER } from '../features/recipes/contracts/recipe-lookup';
 import { ClientTasksService } from '../features/recommendations/api/client-tasks.service';
 import { DIARY_TASKS } from '../features/recommendations/contracts/diary-tasks';
 import { DAILY_NUTRITION } from '../features/statistics/contracts/daily-nutrition';
@@ -301,6 +302,58 @@ describe('Lazy entitlement and nutrition actions', () => {
         expect(owner.getFoodDetail).toHaveBeenCalledExactlyOnceWith(fdcId);
         expect(owner.linkProduct).toHaveBeenCalledExactlyOnceWith(productId, fdcId, 'after-save');
         expect(owner.unlinkProduct).toHaveBeenCalledExactlyOnceWith(productId, 'observed');
+    });
+});
+
+describe('Meal picker capabilities', () => {
+    const limit = 10;
+    it('uses diary portions and the complete favorite product page, keeping external lookup independent', async () => {
+        const barcode = '0012345678905';
+        const recentItems = [{ lastPortionAmount: 90 }];
+        const allProducts = { data: [{ preferredPortionAmount: 125 }] };
+        const products = {
+            queryOverview: vi.fn(() => of({ recentItems, allProducts })),
+            query: vi.fn(() => of(allProducts)),
+            queryByBarcode: vi.fn(() => of(allProducts)),
+        };
+        const searchByBarcode = vi.fn(() => of(null));
+        TestBed.configureTestingModule({
+            providers: [
+                ...FEATURE_ACTION_PROVIDERS,
+                { provide: ProductService, useValue: products },
+                { provide: OpenFoodFactsService, useValue: { searchByBarcode } },
+            ],
+        });
+        const picker = TestBed.inject(PRODUCT_PICKER);
+        expect(await firstValueFrom(picker.recentPortions(limit))).toBe(recentItems);
+        expect(products.queryOverview).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ repeatPortionsOnly: true, recentLimit: limit, favoriteLimit: 0 }),
+        );
+        expect(await firstValueFrom(picker.favorites(2, limit))).toBe(allProducts);
+        expect(products.queryOverview).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2, limit, favoritesOnly: true }));
+        await firstValueFrom(picker.products(1, limit, 'Milk'));
+        expect(products.query).toHaveBeenCalledExactlyOnceWith(1, limit, { search: 'Milk' }, true);
+        await firstValueFrom(picker.byBarcode(barcode, 1, limit));
+        expect(products.queryByBarcode).toHaveBeenCalledExactlyOnceWith(barcode, 1, limit);
+        expect(searchByBarcode).not.toHaveBeenCalled();
+        await firstValueFrom(TestBed.inject(EXTERNAL_BARCODE_LOOKUP)(barcode));
+        expect(searchByBarcode).toHaveBeenCalledExactlyOnceWith(barcode);
+    });
+
+    it('forwards recipe scopes and searches the same public and owned recipes as the recipe selector', async () => {
+        const allRecipes = { data: [] };
+        const recipes = {
+            queryOverview: vi.fn(() => of({ allRecipes })),
+            queryForPicker: vi.fn(() => of(allRecipes)),
+        };
+        TestBed.configureTestingModule({ providers: [...FEATURE_ACTION_PROVIDERS, { provide: RecipeService, useValue: recipes }] });
+        const picker = TestBed.inject(RECIPE_PICKER);
+        expect(await firstValueFrom(picker.scoped('favorites', 2, limit))).toBe(allRecipes);
+        expect(recipes.queryOverview).toHaveBeenCalledWith(expect.objectContaining({ scope: 'favorites', page: 2, limit }));
+        expect(await firstValueFrom(picker.scoped('recent', 1, limit))).toBe(allRecipes);
+        expect(recipes.queryOverview).toHaveBeenLastCalledWith(expect.objectContaining({ scope: 'recent', page: 1, limit }));
+        await firstValueFrom(picker.recipes(1, limit, 'Pudding'));
+        expect(recipes.queryForPicker).toHaveBeenCalledExactlyOnceWith(1, limit, { search: 'Pudding' }, true);
     });
 });
 

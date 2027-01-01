@@ -1,0 +1,73 @@
+:host {
+    container-type: inline-size;
+    display: grid;
+    gap: var(--fd-space-card-item-gap);
+    min-width: 0;
+    font-size: var(--fd-text-body-sm-size);
+}
+.portions,
+.values,
+.actions {
+    display: flex;
+    gap: var(--fd-space-card-inline-gap);
+    align-items: center;
+}
+.portions button {
+    flex: 1;
+    background: var(--fd-bg-surface-raised);
+    border-radius: var(--fd-radius-md);
+    color: var(--fd-color-text);
+    border: 1px solid var(--fd-color-border);
+    height: var(--fd-size-control-md);
+    font-size: inherit;
+    padding-inline: var(--fd-space-card-inline-gap);
+    cursor: pointer;
+}
+.portions button:is(:hover, [aria-pressed='true']) {
+    color: var(--fd-color-primary-600);
+    border-color: currentColor;
+    background: color-mix(in srgb, currentColor 8%, transparent);
+}
+fd-ui-input {
+    flex: 1.4;
+    min-width: 5.5rem;
+}
+.values {
+    flex-wrap: wrap;
+}
+.values strong {
+    margin-inline-end: auto;
+}
+.proteins {
+    color: var(--fd-color-nutrition-proteins-text);
+}
+.fats {
+    color: var(--fd-color-nutrition-fats-text);
+}
+.carbs {
+    color: var(--fd-color-nutrition-carbs-text);
+}
+.actions > :last-child {
+    flex: 1;
+}
+p {
+    margin: 0;
+    background: color-mix(in srgb, var(--fd-color-nutrition-fats-text) 10%, transparent);
+    padding: var(--fd-space-card-item-gap);
+    border-radius: var(--fd-radius-md);
+}
+small {
+    color: var(--fd-color-danger);
+}
+@container (max-width: 20rem) {
+    .portions {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+    }
+    fd-ui-input {
+        grid-column: 1 / -1;
+    }
+    .actions {
+        display: grid;
+    }
+}

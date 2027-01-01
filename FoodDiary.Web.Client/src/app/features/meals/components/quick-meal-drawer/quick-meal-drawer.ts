@@ -36,7 +36,7 @@ import { MEAL_MANAGE_COMMENT_LIMIT } from '../../lib/manage/meal-manage.config';
 import { MealManageFacade } from '../../lib/manage/meal-manage.facade';
 import { getDateInputValue } from '../../lib/meal-date-input.utils';
 import { type QuickMealItem, QuickMealService, quickProductKey, quickRecipeKey } from '../../lib/quick/quick-meal.service';
-import { quickMealItemNutrition } from '../../lib/quick/quick-meal-nutrition';
+import { quickMealDisplayNutrition, quickMealItemNutrition } from '../../lib/quick/quick-meal-nutrition';
 import { recipeServingsFromInput, servingUnitKey } from '../../lib/recipe-serving/recipe-display-amount';
 import { RecipeServingWeightService } from '../../lib/recipe-serving/recipe-serving-weight.service';
 import type { MealItemFormValues } from '../manage/meal-manage-lib/meal-manage.types';
@@ -370,33 +370,68 @@ export class QuickMealDrawerComponent {
                 MealManualItemDialogComponent,
                 MealManualItemDialogData,
                 MealManualItemDialogResult | null
-            >(MealManualItemDialogComponent, { preset: 'form', data: { item: dialogItem, edit: operation.item !== null } });
+            >(MealManualItemDialogComponent, {
+                preset: 'form',
+                size: operation.item === null ? 'xl' : 'md',
+                data: this.dialogData(dialogItem, operation.item, items),
+            });
             const result = await firstValueFrom(operation.dialogRef.afterClosed());
             if (result === null || result === undefined || !this.isCurrentEdit(operation)) {
                 return;
             }
-            focusKey = this.applySelection(operation.item, items, this.toQuickMealItem(result, dialogItem));
+            focusKey = this.applySelection(operation.item, items, result, dialogItem);
         } finally {
-            if (this.activeEdit === operation) {
-                this.activeEdit = undefined;
-                this.editingItemKey.set(null);
-                if (focusKey !== undefined && operation.dialogRef !== undefined) {
-                    this.restoreEditFocusAfterRender(focusKey);
-                }
-            }
+            this.finishEdit(operation, focusKey);
         }
+    }
+
+    private finishEdit(operation: QuickMealEditOperation, focusKey: string | undefined): void {
+        if (this.activeEdit !== operation) {
+            return;
+        }
+        this.activeEdit = undefined;
+        this.editingItemKey.set(null);
+        if (focusKey !== undefined && operation.dialogRef !== undefined) {
+            this.restoreEditFocusAfterRender(focusKey);
+        }
+    }
+
+    private dialogData(
+        item: MealItemFormValues,
+        original: QuickMealItem | null,
+        items: readonly QuickMealItem[],
+    ): MealManualItemDialogData {
+        if (original !== null) {
+            return { item, edit: true };
+        }
+        const { date, time, mealType } = this.quickService.details();
+        return {
+            item,
+            edit: false,
+            picker: {
+                date,
+                time,
+                mealType: mealType ?? null,
+                calorieOffset: quickMealDisplayNutrition(items).calories,
+                existing: new Map(items.map(row => [row.key, row.amount])),
+            },
+        };
     }
 
     private applySelection(
         original: QuickMealItem | null,
         initialItems: readonly QuickMealItem[],
-        next: QuickMealItem,
+        result: MealManualItemDialogResult,
+        dialogItem: MealItemFormValues,
     ): string | undefined {
+        const next = this.toQuickMealItem(result, dialogItem);
         if (original !== null) {
             return this.quickService.updateItem(original.key, next);
         }
         if (this.items() === initialItems) {
-            if (next.type === 'product') {
+            if (result.additional !== undefined && result.additional.length > 0) {
+                this.quickService.addItems([next, ...result.additional.map(row => this.toQuickMealItem(row, dialogItem))]);
+            } else if (next.type === 'product') {
                 this.quickService.addProductWithUndo(next.product, next.amount);
             } else {
                 this.quickService.addRecipe(next.recipe, next.amount);

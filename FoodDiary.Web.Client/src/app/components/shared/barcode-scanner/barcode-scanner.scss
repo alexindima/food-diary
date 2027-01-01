@@ -1,35 +1,43 @@
-@use 'variables' as variables;
+:host {
+    --fd-barcode-preview-height: 30dvh;
+    display: block;
+}
 
-.barcode-scanner {
+.barcode-scanner__preview {
     position: relative;
+    overflow: hidden;
     width: 100%;
-    min-height: 300px;
+    aspect-ratio: 16 / 9;
+    max-height: var(--fd-barcode-preview-height);
+    border-radius: var(--fd-radius-card);
     background: var(--fd-color-slate-900);
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        width: 76%;
+        height: 50%;
+        margin: auto;
+        border: var(--fd-border-width-strong) solid var(--fd-color-white);
+        border-radius: var(--fd-radius-input);
+        box-shadow: var(--fd-shadow-sm);
+    }
 }
 
 .barcode-scanner__video {
     display: block;
     width: 100%;
-    height: auto;
+    height: 100%;
+    object-fit: cover;
 }
 
 .barcode-scanner__video--hidden {
-    display: none;
-}
-
-.barcode-scanner__message {
-    padding: var(--fd-space-card-wide-gap);
-    background: var(--fd-bg-surface-raised);
-    text-align: center;
-
-    p {
-        margin: 0;
-        font-size: var(--fd-font-size-base);
-        color: var(--fd-color-notice-danger-message);
-    }
+    visibility: hidden;
 }
 
 .barcode-scanner__loading {
-    padding: var(--fd-space-card-wide-gap);
+    position: absolute;
+    inset: 0;
     background: var(--fd-bg-surface-raised);
 }

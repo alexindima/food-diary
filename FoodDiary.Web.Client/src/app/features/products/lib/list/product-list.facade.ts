@@ -63,7 +63,7 @@ import {
 import { ProductPortionDialogComponent, type ProductPortionDialogData } from '../../dialogs/product-portion-dialog/product-portion-dialog';
 import type { OpenFoodFactsProduct } from '../../models/open-food-facts.data';
 import { productSearchSeed } from '../manage/product-search-seed';
-import { OpenFoodFactsSearch } from './open-food-facts-search';
+import { OpenFoodFactsSearchFacade } from './open-food-facts-search.facade';
 import { getProductListActiveFilterCount, resolveProductListFilterChanges } from './product-list.state';
 import { productFilterChips, removeProductFilter, resetProductFilters } from './product-list-filter-chips';
 import { normalizeProductListSearch, type ProductListQuery, productListQueryKey, type ProductScope } from './product-list-query';
@@ -90,6 +90,8 @@ export class ProductListFacade {
     private readonly toastService = inject(FdUiToastService);
     private readonly translateService = inject(TranslateService);
     private readonly queryState = inject(PRODUCT_LIST_QUERY_STATE, { optional: true });
+    // Only a view displaying external results should send a search to the provider.
+    private readonly externalSearch = inject(OpenFoodFactsSearchFacade, { self: true, optional: true });
 
     private isDeleteInProgress = false;
     private activeRouteQuery: ProductListQuery | null = null;
@@ -191,10 +193,9 @@ export class ProductListFacade {
         this.hasSearchValue() ? 'PRODUCT_LIST.SEARCH_RESULTS' : 'PRODUCT_LIST.ALL_PRODUCTS',
     );
     public readonly isMobileSearchVisible = computed(() => this.isMobileSearchOpen() || this.hasSearchValue());
-    private readonly externalSearch = new OpenFoodFactsSearch();
-    public readonly offProducts = this.externalSearch.products;
-    public readonly offLoading = this.externalSearch.loading;
-    public readonly offError = this.externalSearch.failed;
+    public readonly offProducts = computed(() => this.externalSearch?.products() ?? []);
+    public readonly offLoading = computed(() => this.externalSearch?.loading() ?? false);
+    public readonly offError = computed(() => this.externalSearch?.failed() ?? false);
     private readonly isMobileSearchOpen = signal(false);
 
     public clearSearch(): void {
@@ -278,7 +279,7 @@ export class ProductListFacade {
     }
 
     public retryOffSearch(): void {
-        this.externalSearch.retry();
+        this.externalSearch?.retry();
     }
 
     public onPageChange(pageIndex: number): void {
@@ -424,7 +425,7 @@ export class ProductListFacade {
         const id = this.productData.begin();
         this.navigationError.set(null);
         // The external provider cannot apply owner, favorites, category, nutrition or image filters.
-        this.externalSearch.search(this.scope() === 'all' && !this.hasActiveFilters() ? search : null);
+        this.externalSearch?.search(this.scope() === 'all' && !this.hasActiveFilters() ? search : null);
         return { id, query, filters: this.currentFilters(search), overview };
     }
 

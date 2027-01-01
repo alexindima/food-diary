@@ -1,4 +1,5 @@
 using FoodDiary.Infrastructure.IntegrationTests.Integration;
+using FoodDiary.Domain.Primitives;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.ReadModel.Composition.Products;
@@ -17,6 +18,45 @@ namespace FoodDiary.Modules.Products.Infrastructure.IntegrationTests.Integration
 public sealed class ProductRepositoryIntegrationTests(PostgresDatabaseFixture databaseFixture) {
     private const int PerformanceSeedCount = 1500;
     private static readonly TimeSpan FirstPageLatencyBudget = TimeSpan.FromMilliseconds(250);
+
+    [RequiresDockerFact]
+    public async Task GetPagedAsync_ExactBarcodeRanksOwnedBeforePublicAndFiltersBeforePaging() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var owner = User.Create($"scan-owner-{Guid.NewGuid():N}@example.com", "hash");
+        var other = User.Create($"scan-other-{Guid.NewGuid():N}@example.com", "hash");
+        const string code = "00123456";
+        var own = Product.Create(owner.Id, "Owned", MeasurementUnit.G, 100, 25, 100, 5, 2, 16, 0, 0,
+            barcode: code, visibility: Visibility.Private);
+        var shared = Product.Create(other.Id, "Shared", MeasurementUnit.G, 100, 25, 100, 5, 2, 16, 0, 0,
+            barcode: code, comment: "private note");
+        var hidden = Product.Create(other.Id, "Hidden", MeasurementUnit.G, 100, 25, 100, 5, 2, 16, 0, 0,
+            barcode: code, visibility: Visibility.Private);
+        var partial = Product.Create(owner.Id, code, MeasurementUnit.G, 100, 25, 100, 5, 2, 16, 0, 0, barcode: code + "0");
+        context.AddRange(owner, other, own, shared, hidden, partial);
+        await context.SaveChangesAsync();
+
+        var reader = new ProductOverviewReadService(context);
+        var filters = new ProductQueryFilters(Search: null) { Barcode = code };
+        (IReadOnlyList<ProductOverviewReadItem> first, int firstCount) = await reader.GetPagedAsync(
+            owner.Id, includePublic: true, 1, 1, filters);
+        (IReadOnlyList<ProductOverviewReadItem> second, int secondCount) = await reader.GetPagedAsync(
+            owner.Id, includePublic: true, 2, 1, filters);
+        (IReadOnlyList<ProductOverviewReadItem> mine, int _) = await reader.GetPagedAsync(
+            owner.Id, includePublic: false, 1, 10, filters);
+        (IReadOnlyList<ProductOverviewReadItem> missing, int _) = await reader.GetPagedAsync(
+            owner.Id, includePublic: true, 1, 10, filters with { Barcode = "123456" });
+
+        ProductOverviewReadItem firstMatch = Assert.Single(first);
+        ProductOverviewReadItem secondMatch = Assert.Single(second);
+        Assert.Multiple(
+            () => Assert.Equal(2, firstCount),
+            () => Assert.Equal(2, secondCount),
+            () => Assert.Equal(own.Id, firstMatch.Id),
+            () => Assert.Equal(shared.Id, secondMatch.Id),
+            () => Assert.Null(secondMatch.Comment),
+            () => Assert.Equal(own.Id, Assert.Single(mine).Id),
+            () => Assert.Empty(missing));
+    }
 
     [RequiresDockerFact]
     public async Task GetPagedAsync_EscapesLikePatternAndReturnsExactProductMatch() {

@@ -28790,7 +28790,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Products/Application/Mappings/ProductOverviewReadMappings.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "CatalogProductImportResult",
@@ -28888,14 +28888,14 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Products/Application/Queries/GetProducts/GetProductsQueryHandler.cs",
-      "line": 21
+      "line": 22
     },
     {
       "name": "GetProductsQueryValidator",
       "kind": "class",
       "role": "Validator",
       "path": "Modules/Products/Application/Queries/GetProducts/GetProductsQueryValidator.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "GetProductsOverviewQuery",
@@ -28909,7 +28909,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Products/Application/Queries/GetProductsOverview/GetProductsOverviewQueryHandler.cs",
-      "line": 23
+      "line": 22
     },
     {
       "name": "GetProductsOverviewQueryValidator",
@@ -29448,7 +29448,7 @@
       "kind": "record",
       "role": "Query",
       "path": "Modules/Products/Presentation/Requests/GetProductsHttpQuery.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "GetProductsOverviewHttpQuery",

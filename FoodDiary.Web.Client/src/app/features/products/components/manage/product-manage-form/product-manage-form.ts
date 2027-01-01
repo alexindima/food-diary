@@ -146,6 +146,7 @@ export class ProductManageFormComponent implements UnsavedEditor {
     protected readonly photoImportLimitReached = signal(false);
     private appliedPrefillKey: string | null = null;
     private importedFields: Partial<ProductFormValues> = {};
+    private importedBarcode: string | null = null;
     private unitDecisionPending = false;
     private readonly externalPrefill = signal<ExternalPrefillRequest | undefined>(undefined);
     private readonly externalPrefillResource = rxResource({
@@ -329,7 +330,10 @@ export class ProductManageFormComponent implements UnsavedEditor {
             this.applyPrefillIfNeeded(this.prefill());
         });
         effect(() => {
-            this.productFormModel();
+            const { barcode } = this.productFormModel();
+            untracked(() => {
+                this.detachPreviousBarcode(barcode);
+            });
             this.clearGlobalError();
         });
     }
@@ -379,7 +383,10 @@ export class ProductManageFormComponent implements UnsavedEditor {
         }
 
         this.patchProductForm({ barcode: source.barcode });
-        this.lookupOpenFoodFacts(source.barcode);
+        this.detachPreviousBarcode(source.barcode);
+        if (prefill?.skipBarcodeLookup !== true) {
+            this.lookupOpenFoodFacts(source.barcode);
+        }
     }
 
     private resolvePrefillSource(prefill: ProductManagePrefill): ResolvedProductPrefill | null {
@@ -440,7 +447,20 @@ export class ProductManageFormComponent implements UnsavedEditor {
         }
         this.productForm.barcode().value.set(barcode);
         this.productForm.barcode().markAsDirty();
+        this.detachPreviousBarcode(barcode);
         this.lookupOpenFoodFacts(barcode);
+    }
+
+    private detachPreviousBarcode(barcode: string | null): void {
+        const request = this.externalPrefill();
+        if (request?.source === 'barcode' && request.barcode !== barcode) {
+            this.externalPrefill.set(undefined);
+        }
+        // A copied product or a manually written draft is independent of the lookup.
+        if (this.product() === null && this.importedBarcode !== null && this.importedBarcode !== barcode?.trim()) {
+            this.synchronizePortionNutrition();
+            this.clearImportedValues();
+        }
     }
 
     private lookupOpenFoodFacts(barcode: string): void {
@@ -467,7 +487,6 @@ export class ProductManageFormComponent implements UnsavedEditor {
                         this.productFormModel().barcode === request.barcode
                     ) {
                         this.synchronizePortionNutrition();
-                        // Only replace an earlier source once a different product is actually available.
                         if (this.importedFields.barcode !== request.barcode) {
                             this.clearImportedValues();
                         }
@@ -517,10 +536,12 @@ export class ProductManageFormComponent implements UnsavedEditor {
     private clearImportedValues(): void {
         this.patchProductForm(clearImportedFields(this.productFormModel(), this.importedFields, this.nutritionPortionBasis));
         this.importedFields = {};
+        this.importedBarcode = null;
     }
 
     private applyImportedFields(patch: Partial<ProductFormValues>): void {
         this.importedFields = { ...this.importedFields, ...patch };
+        this.importedBarcode = this.importedFields.barcode ?? null;
         this.patchProductForm(scaleImportedNutrition(patch, this.nutritionPortionBasis));
     }
 
@@ -661,6 +682,7 @@ export class ProductManageFormComponent implements UnsavedEditor {
     );
 
     protected async onSubmitAsync(): Promise<Product | null> {
+        this.detachPreviousBarcode(this.productFormModel().barcode);
         if (this.saveBlocked() || this.unitDecisionPending) {
             return null;
         }
@@ -827,6 +849,7 @@ export class ProductManageFormComponent implements UnsavedEditor {
 
     private populateForm(product: Product): void {
         this.importedFields = buildProductFormPatch(product);
+        this.importedBarcode = null;
         this.externalPrefill.set(undefined);
         this.externalPrefillResource.set(undefined);
         this.photoImportLimitReached.set(false);
@@ -866,6 +889,7 @@ export class ProductManageFormComponent implements UnsavedEditor {
         const fits = ids.size <= PRODUCT_MAX_PHOTOS;
         const patch = buildAiResultPatch(values, fits ? result : { ...result, image: null, images: undefined }, this.hasSelectedPortion());
         this.patchProductForm(patch);
+        this.importedBarcode = null;
         this.importedFields = {
             ...patch,
             brand: result.brand,

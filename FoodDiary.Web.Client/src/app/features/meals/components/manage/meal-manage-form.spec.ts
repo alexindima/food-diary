@@ -1272,6 +1272,21 @@ describe('MealManageForm existing meal editing', () => {
 });
 
 describe('MealManageForm manual item dialog', () => {
+    it('inserts all picked foods together without leaking dialog state into meal rows', async () => {
+        const { component } = await setupComponentAsync();
+        const a = createMealItemValue({ ...createEmptyProductSnapshot(), id: entityId<'product'>('milk') }, null, PRODUCT_AMOUNT);
+        const b = createMealItemValue({ ...createEmptyProductSnapshot(), id: entityId<'product'>('oats') }, null, PRODUCT_AMOUNT);
+        component['patchMealFormModel']({ items: [createMealItemValue()] });
+        const dialogs = TestBed.inject(FdUiDialogService);
+        const open = vi.spyOn(dialogs, 'open').mockReturnValue({
+            afterClosed: () => of({ ...a, additional: [b] }),
+        } as unknown as ReturnType<typeof dialogs.open>);
+        component['onItemSourceClick'](0);
+        await waitForAsyncTasksAsync();
+        expect(open.mock.calls[0]?.[1]).toMatchObject({ data: { edit: false, picker: { calorieOffset: 0, profileClock: true } } });
+        expect(component['mealFormModel']().items).toEqual([a, b]);
+    });
+
     it.each([true, false])('updates an item only when selection is accepted=%s', async accepted => {
         const { component, fixture } = await setupComponentAsync();
         const original = createMealItemValue(
