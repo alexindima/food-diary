@@ -72,7 +72,7 @@ export const Readonly: Story = {
 export const FieldStates: Story = {
     render: () => ({
         template: `
-            <div class="fd-stack fd-gap-lg">
+            <div class="fd-stack fd-gap-card-content">
                 <fd-ui-input label="Name" value="Alex" />
                 <fd-ui-input label="Email" type="email" value="alex@example.test" [readonly]="true" />
                 <fd-ui-input label="Account" value="Personal" [disabled]="true" />
@@ -165,7 +165,7 @@ export const WithFillColor: Story = {
 export const AllSizes: Story = {
     render: () => ({
         template: `
-            <div style="display: flex; flex-direction: column; gap: var(--fd-space-md); max-width: 400px;">
+            <div class="fd-stack fd-gap-card-content" style="max-width: 400px;">
                 <fd-ui-input label="Small" placeholder="sm" size="sm"></fd-ui-input>
                 <fd-ui-input label="Medium" placeholder="md" size="md"></fd-ui-input>
                 <fd-ui-input label="Large" placeholder="lg" size="lg"></fd-ui-input>

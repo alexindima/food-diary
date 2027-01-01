@@ -11,92 +11,47 @@ type GovernanceSection = {
 @Component({
     selector: 'fd-style-governance-docs',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: './storybook-docs.scss',
     template: `
-        <div
-            style="
-                min-height: 100vh;
-                overflow: auto;
-                box-sizing: border-box;
-                padding: var(--fd-space-xl) var(--fd-space-xl) calc(var(--fd-space-xl) * 2);
-                font-family: var(--fd-font-family-base);
-                color: var(--fd-color-text);
-                background: var(--fd-bg-page);
-            "
-        >
-            <div style="max-width: var(--fd-layout-page-content-max-width);">
-                <header style="margin-bottom: var(--fd-space-xl);">
-                    <h1 style="margin: 0 0 var(--fd-space-sm); font-size: var(--fd-text-metric-lg-size);">
-                        {{ pageTitle() }}
-                    </h1>
-                    <p style="margin: 0; max-width: 76ch; color: var(--fd-color-text-muted); line-height: var(--fd-text-body-line-height);">
-                        {{ intro() }}
-                    </p>
-                </header>
+        <div class="docs fd-compact-cards">
+            <header>
+                <h1>{{ pageTitle() }}</h1>
+                <p>{{ intro() }}</p>
+            </header>
 
-                <section
-                    style="
-                        margin-bottom: var(--fd-space-lg);
-                        padding: var(--fd-space-lg);
-                        border: var(--fd-border-muted);
-                        border-radius: var(--fd-radius-card);
-                        background: var(--fd-bg-surface-raised);
-                        box-shadow: var(--fd-shadow-sm);
-                    "
-                >
-                    <h2 style="margin: 0 0 var(--fd-space-sm); font-size: var(--fd-text-section-title-size);">Decision Order</h2>
-                    <ol style="margin: 0; padding-left: var(--fd-space-lg); display: grid; gap: var(--fd-space-xs); line-height: 1.6;">
-                        @for (item of decisionOrder(); track item) {
-                            <li>{{ item }}</li>
-                        }
-                    </ol>
-                </section>
-
-                <div style="display: grid; gap: var(--fd-space-lg);">
-                    @for (section of sections(); track section.title) {
-                        <section
-                            style="
-                                padding: var(--fd-space-lg);
-                                border: var(--fd-border-muted);
-                                border-radius: var(--fd-radius-card);
-                                background: var(--fd-bg-surface-raised);
-                                box-shadow: var(--fd-shadow-sm);
-                            "
-                        >
-                            <h2 style="margin: 0 0 var(--fd-space-xs); font-size: var(--fd-text-section-title-size);">
-                                {{ section.title }}
-                            </h2>
-                            <p style="margin: 0 0 var(--fd-space-md); color: var(--fd-color-text-muted); line-height: 1.6;">
-                                {{ section.summary }}
-                            </p>
-
-                            <div
-                                style="display: grid; gap: var(--fd-space-md); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));"
-                            >
-                                <div>
-                                    <h3 style="margin: 0 0 var(--fd-space-xs); font-size: var(--fd-text-card-title-size);">Do</h3>
-                                    <ul
-                                        style="margin: 0; padding-left: var(--fd-space-lg); display: grid; gap: var(--fd-space-xs); line-height: 1.6;"
-                                    >
-                                        @for (item of section.doItems; track item) {
-                                            <li>{{ item }}</li>
-                                        }
-                                    </ul>
-                                </div>
-                                <div>
-                                    <h3 style="margin: 0 0 var(--fd-space-xs); font-size: var(--fd-text-card-title-size);">Avoid</h3>
-                                    <ul
-                                        style="margin: 0; padding-left: var(--fd-space-lg); display: grid; gap: var(--fd-space-xs); line-height: 1.6;"
-                                    >
-                                        @for (item of section.avoidItems; track item) {
-                                            <li>{{ item }}</li>
-                                        }
-                                    </ul>
-                                </div>
-                            </div>
-                        </section>
+            <section>
+                <h2>Decision Order</h2>
+                <ol>
+                    @for (item of decisionOrder(); track item) {
+                        <li>{{ item }}</li>
                     }
-                </div>
-            </div>
+                </ol>
+            </section>
+
+            @for (section of sections(); track section.title) {
+                <section>
+                    <h2>{{ section.title }}</h2>
+                    <p>{{ section.summary }}</p>
+                    <div class="columns">
+                        <div class="fd-stack fd-gap-card-item">
+                            <h3>Do</h3>
+                            <ul>
+                                @for (item of section.doItems; track item) {
+                                    <li>{{ item }}</li>
+                                }
+                            </ul>
+                        </div>
+                        <div class="fd-stack fd-gap-card-item">
+                            <h3>Avoid</h3>
+                            <ul>
+                                @for (item of section.avoidItems; track item) {
+                                    <li>{{ item }}</li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+            }
         </div>
     `,
 })

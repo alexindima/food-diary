@@ -180,7 +180,7 @@ export const CustomPeriod: Story = {
                     (selectedValueChange)="choose($event)"
                     (optionReselected)="repeat($event)"
                     ariaLabel="Report period"
-                    style="--fd-segmented-toggle-padding-inline: var(--fd-space-xxs)"
+                    style="--fd-segmented-toggle-padding-inline: var(--fd-space-card-inline-gap)"
                 />
                 @if (editing()) { <p>Editing custom dates</p> }
             `,

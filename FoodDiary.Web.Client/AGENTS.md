@@ -116,7 +116,7 @@ For ESLint configuration, local rules and lint tests, also follow `eslint/AGENTS
 - Use `variables` only for Sass-only media query aliases:
     - `@media #{variables.$media-tablet}`
 - Use CSS design tokens for runtime styling:
-    - `var(--fd-space-md)`
+    - `var(--fd-space-card-group-gap)`
     - `var(--fd-radius-md)`
     - `var(--fd-text-body-size)`
 - Follow `STYLE_GUIDE.md` before adding or changing component styles.

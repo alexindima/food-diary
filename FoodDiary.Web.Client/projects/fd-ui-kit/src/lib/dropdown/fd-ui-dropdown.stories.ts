@@ -28,14 +28,14 @@ export const CitySearch: Story = {
                 results: computed(() => cities.filter(city => city.toLowerCase().includes(query().trim().toLowerCase()))),
             },
             template: `
-                <div style="max-width: 20rem">
+                <div class="fd-grid" style="max-width: 20rem">
                     <fd-ui-button #trigger variant="secondary" ariaHasPopup="dialog" [fullWidth]="true" [ariaExpanded]="!!origin()"
                         (click)="query.set(''); origin.set(origin() ? null : trigger.nativeControl())">
                         {{ selected() }}
                     </fd-ui-button>
                     @if (origin(); as button) {
                         <fd-ui-dropdown [origin]="button" ariaLabel="Choose city" (dismissed)="origin.set(null)">
-                            <div class="fd-stack fd-gap-xs">
+                            <div class="fd-stack fd-gap-control">
                                 <fd-ui-input prefixIcon="search" ariaLabel="Search cities" placeholder="Search cities"
                                     [fdUiFocusWhen]="true" [value]="query()" (valueChange)="query.set($event ?? '')" />
                                 @for (city of results(); track city) {

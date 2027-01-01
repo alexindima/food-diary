@@ -4,6 +4,7 @@ import disableCommentReason from './stylelint-rules/disable-comment-reason.js';
 import noComponentFileSuffix from './stylelint-rules/no-component-file-suffix.js';
 import noSassUseAsWildcard from './stylelint-rules/no-sass-use-as-wildcard.js';
 import reducedMotion from './stylelint-rules/reduced-motion.js';
+import storybookSpacing, { storySyntax } from './stylelint-rules/storybook-spacing.js';
 
 const componentRawColorProperties =
     '/^(?:color|background|background-color|border|border-color|border-top|border-right|border-bottom|border-left|box-shadow|text-shadow|outline|outline-color|fill|stroke)$/';
@@ -59,7 +60,7 @@ const cardSpacing = (spacingVariables = [], checkInsets = false, extraPrefixes =
 export default {
     extends: ['stylelint-config-standard-scss'],
     ignoreFiles: ['coverage/**', 'dist/**/*.css', 'dist-admin/**/*.css', 'dist-storybook/**/*.css'],
-    plugins: [designTokenValues, disableCommentReason, noComponentFileSuffix, noSassUseAsWildcard, reducedMotion],
+    plugins: [designTokenValues, disableCommentReason, noComponentFileSuffix, noSassUseAsWildcard, reducedMotion, storybookSpacing],
     rules: {
         'alpha-value-notation': null,
         'at-rule-no-unknown': null,
@@ -155,6 +156,11 @@ export default {
         'declaration-empty-line-before': ['never'],
     },
     overrides: [
+        {
+            files: ['projects/fd-ui-kit/src/**/*.stories.{ts,html}'],
+            customSyntax: storySyntax,
+            rules: { 'food-diary/storybook-spacing': true },
+        },
         {
             files: ['src/app/shell/app.scss'],
             rules: cardSpacing(
@@ -825,6 +831,10 @@ export default {
         },
         {
             files: ['src/app/features/public/**/*.scss'],
+            rules: withoutPrimitiveSpacing(restrictedValueRules),
+        },
+        {
+            files: ['projects/fd-ui-kit/src/lib/storybook-docs.scss', 'projects/fd-ui-kit/src/**/*.stories.scss'],
             rules: withoutPrimitiveSpacing(restrictedValueRules),
         },
         {

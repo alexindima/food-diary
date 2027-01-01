@@ -9,150 +9,55 @@ type TokenTableRow = { name: string; value: string };
 @Component({
     selector: 'fd-design-tokens-docs',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: './storybook-docs.scss',
     template: `
-        <div
-            style="
-                height: 100vh;
-                overflow: auto;
-                box-sizing: border-box;
-                padding: var(--fd-space-xl) var(--fd-space-xl) calc(var(--fd-space-xl) * 2);
-                font-family: var(--fd-font-family-base);
-                color: var(--fd-color-text);
-                background: var(--fd-bg-page);
-            "
-        >
-            <div style="max-width: 1080px;">
-                <h1 style="margin: 0 0 var(--fd-space-md); font-size: var(--fd-text-metric-lg-size);">{{ pageTitle() }}</h1>
-                <p
-                    style="
-                        margin: 0 0 var(--fd-space-lg);
-                        color: var(--fd-color-text-muted);
-                        font-size: var(--fd-text-body-sm-size);
-                        line-height: var(--fd-text-body-sm-line-height);
-                    "
-                >
-                    {{ intro() }}
-                </p>
+        <div class="docs fd-compact-cards">
+            <header>
+                <h1>{{ pageTitle() }}</h1>
+                <p>{{ intro() }}</p>
+            </header>
 
-                @if (swatchGroups().length > 0) {
-                    @for (group of swatchGroups(); track group.title) {
-                        <section
-                            style="
-                                margin-bottom: var(--fd-space-lg);
-                                padding: var(--fd-space-lg);
-                                border: var(--fd-border-default);
-                                border-radius: var(--fd-radius-card);
-                                background: var(--fd-bg-surface);
-                            "
-                        >
-                            <h2 style="margin: 0 0 var(--fd-space-xs); font-size: var(--fd-text-section-title-size);">{{ group.title }}</h2>
-                            @if (group.description) {
-                                <p
-                                    style="
-                                        margin: 0 0 var(--fd-space-md);
-                                        color: var(--fd-color-text-muted);
-                                        line-height: var(--fd-text-body-line-height);
-                                    "
-                                >
-                                    {{ group.description }}
-                                </p>
-                            }
-                            <div style="display: flex; gap: var(--fd-space-xs); flex-wrap: wrap;">
-                                @for (swatch of group.items; track swatch.name) {
-                                    <div style="text-align: center; min-width: 72px;">
-                                        <div
-                                            [style.background]="swatch.value"
-                                            style="height: 56px; border-radius: var(--fd-radius-lg); border: var(--fd-border-default);"
-                                        ></div>
-                                        <div
-                                            style="
-                                                font-size: var(--fd-text-helper-size);
-                                                margin-top: var(--fd-space-xxs);
-                                                color: var(--fd-color-text-muted);
-                                            "
-                                        >
-                                            {{ swatch.name }}
-                                        </div>
-                                    </div>
-                                }
+            @for (group of swatchGroups(); track group.title) {
+                <section>
+                    <h2>{{ group.title }}</h2>
+                    <p [hidden]="!group.description">{{ group.description }}</p>
+                    <div class="palette">
+                        @for (swatch of group.items; track swatch.name) {
+                            <div class="swatch">
+                                <div class="swatch-color" [style.background]="swatch.value"></div>
+                                {{ swatch.name }}
                             </div>
-                        </section>
-                    }
-                }
-
-                @if (tableRows().length > 0) {
-                    <section
-                        style="
-                            margin-bottom: var(--fd-space-lg);
-                            padding: var(--fd-space-lg);
-                            border: var(--fd-border-default);
-                            border-radius: var(--fd-radius-card);
-                            background: var(--fd-bg-surface);
-                        "
-                    >
-                        <h2 style="margin: 0 0 var(--fd-space-xs); font-size: var(--fd-text-section-title-size);">{{ tableTitle() }}</h2>
-                        @if (tableDescription()) {
-                            <p
-                                style="
-                                    margin: 0 0 var(--fd-space-md);
-                                    color: var(--fd-color-text-muted);
-                                    line-height: var(--fd-text-body-line-height);
-                                "
-                            >
-                                {{ tableDescription() }}
-                            </p>
                         }
-                        <table style="border-collapse: collapse; width: 100%;">
-                            <thead>
+                    </div>
+                </section>
+            }
+
+            @if (tableRows().length > 0) {
+                <section>
+                    <h2>{{ tableTitle() }}</h2>
+                    <p [hidden]="!tableDescription()">{{ tableDescription() }}</p>
+                    <table [attr.aria-label]="tableTitle()">
+                        <thead>
+                            <tr>
+                                <th scope="col">Token</th>
+                                <th scope="col">Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (row of tableRows(); track row.name) {
                                 <tr>
-                                    <th
-                                        style="
-                                            text-align: left;
-                                            padding: var(--fd-space-xs) var(--fd-space-xs);
-                                            border-bottom: var(--fd-border-strong);
-                                        "
-                                    >
-                                        Token
-                                    </th>
-                                    <th
-                                        style="
-                                            text-align: left;
-                                            padding: var(--fd-space-xs) var(--fd-space-xs);
-                                            border-bottom: var(--fd-border-strong);
-                                        "
-                                    >
-                                        Value
-                                    </th>
+                                    <td>
+                                        <code>{{ row.name }}</code>
+                                    </td>
+                                    <td>
+                                        <code>{{ row.value }}</code>
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                @for (row of tableRows(); track row.name) {
-                                    <tr>
-                                        <td
-                                            style="
-                                                padding: var(--fd-space-xs) var(--fd-space-xs);
-                                                border-bottom: var(--fd-border-muted);
-                                                font-family: var(--fd-font-family-monospace);
-                                                font-size: var(--fd-text-caption-size);
-                                            "
-                                        >
-                                            {{ row.name }}
-                                        </td>
-                                        <td
-                                            style="
-                                                padding: var(--fd-space-xs) var(--fd-space-xs);
-                                                border-bottom: var(--fd-border-muted);
-                                            "
-                                        >
-                                            {{ row.value }}
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </section>
-                }
-            </div>
+                            }
+                        </tbody>
+                    </table>
+                </section>
+            }
         </div>
     `,
 })

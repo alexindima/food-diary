@@ -44,8 +44,8 @@ export const Calories: Story = {
     args: {
         label: 'Calories',
         icon: 'local_fire_department',
-        tintColor: '#ff6b35',
-        textColor: '#ff6b35',
+        tintColor: 'var(--fd-color-nutrition-calories-fill)',
+        textColor: 'var(--fd-color-nutrition-calories-text)',
         unitLabel: 'kcal',
         variant: 'tinted',
         size: 'md',
@@ -56,8 +56,8 @@ export const Proteins: Story = {
     args: {
         label: 'Proteins',
         icon: 'fitness_center',
-        tintColor: '#4a90e2',
-        textColor: '#4a90e2',
+        tintColor: 'var(--fd-color-nutrition-proteins-fill)',
+        textColor: 'var(--fd-color-nutrition-proteins-text)',
         unitLabel: 'g',
         variant: 'tinted',
         size: 'md',
@@ -68,8 +68,8 @@ export const Fats: Story = {
     args: {
         label: 'Fats',
         icon: 'water_drop',
-        tintColor: '#f5a623',
-        textColor: '#f5a623',
+        tintColor: 'var(--fd-color-nutrition-fats-fill)',
+        textColor: 'var(--fd-color-nutrition-fats-text)',
         unitLabel: 'g',
         variant: 'tinted',
         size: 'md',
@@ -80,8 +80,8 @@ export const Carbs: Story = {
     args: {
         label: 'Carbs',
         icon: 'grain',
-        tintColor: '#50e3c2',
-        textColor: '#50e3c2',
+        tintColor: 'var(--fd-color-nutrition-carbs-fill)',
+        textColor: 'var(--fd-color-nutrition-carbs-text)',
         unitLabel: 'g',
         variant: 'tinted',
         size: 'md',
@@ -125,18 +125,18 @@ export const WithError: Story = {
 export const Readonly: Story = {
     render: () => ({
         template:
-            '<fd-ui-nutrient-input label="Total" [value]="350" unitLabel="kcal" [readonly]="true" tintColor="#ff6b35" textColor="#ff6b35"></fd-ui-nutrient-input>',
+            '<fd-ui-nutrient-input label="Total" [value]="350" unitLabel="kcal" [readonly]="true" tintColor="var(--fd-color-nutrition-calories-fill)" textColor="var(--fd-color-nutrition-calories-text)"></fd-ui-nutrient-input>',
     }),
 };
 
 export const NutritionGroup: Story = {
     render: () => ({
         template: `
-            <div style="display: flex; gap: var(--fd-space-sm); flex-wrap: wrap;">
-                <fd-ui-nutrient-input label="Calories" icon="local_fire_department" [value]="2100" unitLabel="kcal" tintColor="#ff6b35" textColor="#ff6b35"></fd-ui-nutrient-input>
-                <fd-ui-nutrient-input label="Proteins" icon="fitness_center" [value]="85" unitLabel="g" tintColor="#4a90e2" textColor="#4a90e2"></fd-ui-nutrient-input>
-                <fd-ui-nutrient-input label="Fats" icon="water_drop" [value]="70" unitLabel="g" tintColor="#f5a623" textColor="#f5a623"></fd-ui-nutrient-input>
-                <fd-ui-nutrient-input label="Carbs" icon="grain" [value]="250" unitLabel="g" tintColor="#50e3c2" textColor="#50e3c2"></fd-ui-nutrient-input>
+            <div class="fd-grid fd-gap-control" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));">
+                <fd-ui-nutrient-input label="Calories" icon="local_fire_department" [value]="2100" unitLabel="kcal" tintColor="var(--fd-color-nutrition-calories-fill)" textColor="var(--fd-color-nutrition-calories-text)"></fd-ui-nutrient-input>
+                <fd-ui-nutrient-input label="Proteins" icon="fitness_center" [value]="85" unitLabel="g" tintColor="var(--fd-color-nutrition-proteins-fill)" textColor="var(--fd-color-nutrition-proteins-text)"></fd-ui-nutrient-input>
+                <fd-ui-nutrient-input label="Fats" icon="water_drop" [value]="70" unitLabel="g" tintColor="var(--fd-color-nutrition-fats-fill)" textColor="var(--fd-color-nutrition-fats-text)"></fd-ui-nutrient-input>
+                <fd-ui-nutrient-input label="Carbs" icon="grain" [value]="250" unitLabel="g" tintColor="var(--fd-color-nutrition-carbs-fill)" textColor="var(--fd-color-nutrition-carbs-text)"></fd-ui-nutrient-input>
             </div>
         `,
     }),
@@ -145,7 +145,7 @@ export const NutritionGroup: Story = {
 export const NarrowNutritionGroup: Story = {
     render: () => ({
         template: `
-            <div style="width: 20rem; max-width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: var(--fd-space-sm);">
+            <div class="fd-grid fd-gap-control" style="width: 20rem; max-width: 100%; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));">
                 <fd-ui-nutrient-input label="C" icon="grain" [value]="38.75" unitLabel="g" [readonly]="true" />
                 <fd-ui-nutrient-input label="Клетчатка" icon="spa" [value]="2.5" unitLabel="г" [readonly]="true" />
                 <fd-ui-nutrient-input label="Alcohol" icon="wine_bar" [value]="1234.56" unitLabel="g" />

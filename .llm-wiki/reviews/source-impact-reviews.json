@@ -79,8 +79,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
-          "sha256": "cc666bd96ea6c579d68deec64cc544c9edd5fe6890426bd1155c02a1fca8d24a",
-          "reviewReason": "The client guide now links to the initial loading standard. The wrapper lives in app components/shared and the widget placeholders stay in their features, preserving the documented UI ownership and import boundaries."
+          "sha256": "24ee4b79497a5c717a8ff8b67c54bd7cdb06ad9bb78bc699dce57bc5a065b1b6",
+          "reviewReason": "The frontend and UI kit SCSS guides now illustrate grouped spacing with --fd-space-card-group-gap. The module boundaries, indexed routes and selectors, public component contracts and browser evidence requirements remain unchanged."
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/admin.openapi.json",
@@ -93,15 +93,20 @@
           "reviewReason": "The user SDK adds getClientTasksPlan to ClientTasksSdk. The feature adapter maps the nearest task and first pages through clientTaskFromSdk and retains the existing continuation endpoint. sdk:check:api passed, so the generated transport guidance remains current."
         },
         {
+          "path": "FoodDiary.Web.Client/projects/fd-ui-kit/AGENTS.md",
+          "sha256": "c5e156f7c6aeda2ba3b3397e247b2b97f37c52fd6a4e6dc1e0cb7655002bfac8",
+          "reviewReason": "The frontend and UI kit SCSS guides now illustrate grouped spacing with --fd-space-card-group-gap. The module boundaries, indexed routes and selectors, public component contracts and browser evidence requirements remain unchanged."
+        },
+        {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
           "sha256": "81a18bd78704cc36f50edb9d65915cb9d3b7d451031d82d275652d7eaf75b45f",
           "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
         }
       ],
-      "reason": "The user SDK adds getClientTasksPlan to ClientTasksSdk. The feature adapter maps the nearest task and first pages through clientTaskFromSdk and retains the existing continuation endpoint. sdk:check:api passed, so the generated transport guidance remains current.",
+      "reason": "The frontend and UI kit SCSS guides now illustrate grouped spacing with --fd-space-card-group-gap. The module boundaries, indexed routes and selectors, public component contracts and browser evidence requirements remain unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "797013b15a54da41aa50962be7b0917831c287b9",
-      "reviewedAtUtc": "2027-01-01T17:06:58.7632247Z"
+      "gitHead": "f8b26bca0f66f7547154e970dadd20a4dfb29e62",
+      "reviewedAtUtc": "2027-01-01T17:38:48.7957269Z"
     },
     {
       "pageId": "module.mail-services",
@@ -364,8 +369,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
-          "sha256": "cc666bd96ea6c579d68deec64cc544c9edd5fe6890426bd1155c02a1fca8d24a",
-          "reviewReason": "The new rule describes first-load behavior and layout tests. Existing selector and component discovery already covers fd-page-skeleton and the feature skeleton classes. The index schema and generation commands are unchanged."
+          "sha256": "24ee4b79497a5c717a8ff8b67c54bd7cdb06ad9bb78bc699dce57bc5a065b1b6",
+          "reviewReason": "The frontend and UI kit SCSS guides now illustrate grouped spacing with --fd-space-card-group-gap. The module boundaries, indexed routes and selectors, public component contracts and browser evidence requirements remain unchanged."
         },
         {
           "path": "FoodDiary.Web.Client/angular.json",
@@ -373,10 +378,10 @@
           "reviewReason": "The local Angular target binds to IPv4 loopback and accepts localhost and 127.0.0.1. The application roots, feature extraction, SDK layout and translation indexing are unchanged."
         }
       ],
-      "reason": "The local Angular target binds to IPv4 loopback and accepts localhost and 127.0.0.1. The application roots, feature extraction, SDK layout and translation indexing are unchanged.",
-      "baseRef": "406db4c829",
-      "gitHead": "3f9c473a13cb42e8c3fef97c3b5440e93dd748fe",
-      "reviewedAtUtc": "2026-12-29T10:43:18.4598205Z"
+      "reason": "The frontend and UI kit SCSS guides now illustrate grouped spacing with --fd-space-card-group-gap. The module boundaries, indexed routes and selectors, public component contracts and browser evidence requirements remain unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "f8b26bca0f66f7547154e970dadd20a4dfb29e62",
+      "reviewedAtUtc": "2027-01-01T17:38:49.1759584Z"
     },
     {
       "pageId": "system.knowledge-model",
@@ -1120,19 +1125,19 @@
         },
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
-          "sha256": "cc666bd96ea6c579d68deec64cc544c9edd5fe6890426bd1155c02a1fca8d24a",
-          "reviewReason": "The new rule adds side-by-side geometry checks to the client smoke suite at 390px and 1440px. These checks complement the existing browser, interaction, screenshot and responsive evidence requirements. The capture workflow is unchanged."
+          "sha256": "24ee4b79497a5c717a8ff8b67c54bd7cdb06ad9bb78bc699dce57bc5a065b1b6",
+          "reviewReason": "Storybook uses the same shared spacing roles as application components. The frontend guide updates a spacing example and the package adds development-only PostCSS and Storybook template linting. The Chrome visual evidence workflow, Playwright runtime, and screenshot collection commands are unchanged."
         },
         {
           "path": "FoodDiary.Web.Client/package.json",
-          "sha256": "f37d132638fd086076b6d04cb46e0614c0d80189d0cb5abaa5a8abc3e86b7e6c",
-          "reviewReason": "The web manifest only advances the development minimatch override to 11.0.31. Playwright, browser scripts, visual evidence commands and their inputs remain unchanged."
+          "sha256": "02713c8700b4ac539511232e5e444971d592d0a3b9260fee99cffa179ffecf41",
+          "reviewReason": "Storybook uses the same shared spacing roles as application components. The frontend guide updates a spacing example and the package adds development-only PostCSS and Storybook template linting. The Chrome visual evidence workflow, Playwright runtime, and screenshot collection commands are unchanged."
         }
       ],
-      "reason": "The web manifest only advances the development minimatch override to 11.0.31. Playwright, browser scripts, visual evidence commands and their inputs remain unchanged.",
+      "reason": "Storybook uses the same shared spacing roles as application components. The frontend guide updates a spacing example and the package adds development-only PostCSS and Storybook template linting. The Chrome visual evidence workflow, Playwright runtime, and screenshot collection commands are unchanged.",
       "baseRef": "HEAD",
-      "gitHead": "c54b48bfb1431d59fe240ffd33673f82b2d1fbb7",
-      "reviewedAtUtc": "2026-12-30T21:07:56.4185466Z"
+      "gitHead": "f8b26bca0f66f7547154e970dadd20a4dfb29e62",
+      "reviewedAtUtc": "2027-01-01T17:53:23.9727390Z"
     },
     {
       "pageId": "workflow-governed-context-strategy-application",
@@ -2108,14 +2113,14 @@
         },
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
-          "sha256": "cc666bd96ea6c579d68deec64cc544c9edd5fe6890426bd1155c02a1fca8d24a",
-          "reviewReason": "The SPA rule distinguishes initial loading from refreshing a populated view. The existing contract checklist covers loading, empty, error and accessibility states. The new tests exercise the rendering transition without changing shared UI kit contracts."
+          "sha256": "24ee4b79497a5c717a8ff8b67c54bd7cdb06ad9bb78bc699dce57bc5a065b1b6",
+          "reviewReason": "The frontend and UI kit SCSS guides now illustrate grouped spacing with --fd-space-card-group-gap. The module boundaries, indexed routes and selectors, public component contracts and browser evidence requirements remain unchanged."
         }
       ],
-      "reason": "Checked quoted attribute handling against component bindings and the new photo result header owner. The workflow still requires tracing the template to its component and checking the actual input or output.",
-      "baseRef": "origin/master",
-      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
-      "reviewedAtUtc": "2026-12-31T23:42:53.3450843Z"
+      "reason": "The frontend and UI kit SCSS guides now illustrate grouped spacing with --fd-space-card-group-gap. The module boundaries, indexed routes and selectors, public component contracts and browser evidence requirements remain unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "f8b26bca0f66f7547154e970dadd20a4dfb29e62",
+      "reviewedAtUtc": "2027-01-01T17:38:50.0163635Z"
     },
     {
       "pageId": "workflow.query-context",

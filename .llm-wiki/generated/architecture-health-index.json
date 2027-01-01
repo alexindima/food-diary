@@ -6682,7 +6682,9 @@
       "feature": "fd-ui-kit",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/design-tokens.stories.ts",
       "templatePath": null,
-      "stylePaths": [],
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/storybook-docs.scss"
+      ],
       "inputs": [
         {
           "name": "pageTitle",
@@ -6735,7 +6737,9 @@
       "feature": "fd-ui-kit",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/dialog-playbook.stories.ts",
       "templatePath": null,
-      "stylePaths": [],
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/storybook-docs.scss"
+      ],
       "inputs": [
         {
           "name": "pageTitle",
@@ -7510,7 +7514,9 @@
       "feature": "fd-ui-kit",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/style-governance.stories.ts",
       "templatePath": null,
-      "stylePaths": [],
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/storybook-docs.scss"
+      ],
       "inputs": [
         {
           "name": "pageTitle",
@@ -7542,7 +7548,9 @@
       "feature": "fd-ui-kit",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/themes.stories.ts",
       "templatePath": null,
-      "stylePaths": [],
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/storybook-docs.scss"
+      ],
       "inputs": [
         {
           "name": "pageTitle",
@@ -7626,7 +7634,9 @@
       "feature": "fd-ui-kit",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/ux-playbook.stories.ts",
       "templatePath": null,
-      "stylePaths": [],
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/storybook-docs.scss"
+      ],
       "inputs": [
         {
           "name": "pageTitle",

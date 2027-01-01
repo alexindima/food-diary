@@ -17,7 +17,7 @@ Design tokens live in `src/styles/design-tokens.scss` and are exposed as CSS cus
 
 Use tokens for:
 
-- spacing: `var(--fd-space-md)`, `var(--fd-space-card-content-gap)`;
+- spacing: `var(--fd-space-card-group-gap)`, `var(--fd-space-card-content-gap)`;
 - sizes: `var(--fd-size-control-compact)`, `var(--fd-size-icon-lg)`;
 - typography: `var(--fd-text-body-sm-size)`, `var(--fd-text-section-title-weight)`;
 - radii: `var(--fd-radius-md)`, `var(--fd-radius-pill)`;
@@ -36,6 +36,8 @@ gap: var(--fd-space-card-content-gap, 16px);
 ```
 
 Fallbacks hide missing token bugs. If a token is required, define it centrally.
+
+Choose spacing by its purpose. Use the same shared tokens and gap utilities in Storybook examples as in the app. Keep the underlying spacing scale in the token definitions. When a story needs room to demonstrate overlay placement or a specific distance from a viewport edge, keep that geometry in the story wrapper.
 
 ### Shared geometry
 
@@ -190,7 +192,8 @@ Below 768px, cards in the signed-in app inherit their inner spacing from the vie
 | -------------------------------------------- | ------ | ------- | ------------------------------------- |
 | Authenticated page sides                     | 8px    | 8px     | `--fd-layout-page-horizontal-padding` |
 | Dashboard meal entry to visible button edges | 6px    | 8px     | `--fd-space-card-inset-x`             |
-| Dashboard nutrient button sides              | 8px    | 8px     | `--fd-space-xs`                       |
+| Day summary nutrient panel sides             | 6px    | 8px     | `--fd-space-card-inset-x`             |
+| Nutrition trend button sides                 | 8px    | 8px     | `--fd-space-card-item-gap`            |
 | Card sides                                   | 6px    | 8px     | `--fd-space-card-padding-x`           |
 | Card top and bottom                          | 6px    | 8px     | `--fd-space-card-padding-y`           |
 | Between cards                                | 8px    | 10px    | `--fd-space-page-card-gap`            |
@@ -304,7 +307,7 @@ Run the focused checks from `FoodDiary.Web.Client` with `npm run test:e2e:client
 
 Across the app, use the same cues in both Modern and Classic, on phones and desktop. Choose the icon by what happens when the user activates the control.
 
-- A labeled forward action that opens another page ends with a single small `chevron_right`. Place it immediately after the label with `fd-gap-xxs` and omit the leading action icon. Use a link for a direct destination. Keep the chevron decorative and inside the same focus and tap target as the text.
+- A labeled forward action that opens another page ends with a single small `chevron_right`. Place it immediately after the label with `fd-gap-card-inline` and omit the leading action icon. Use a link for a direct destination. Keep the chevron decorative and inside the same focus and tap target as the text.
 - An action that edits, saves, opens a dialog or changes the current card stays without a navigation chevron. A leading action icon can clarify its purpose, such as `add` for an inline measurement or `history` for water history inside the card.
 - On the dashboard, cycle setup, profile setup and weight and waist history open dedicated pages. Apply the same rule to both empty and populated cards.
 
@@ -323,6 +326,6 @@ Use the same tokens and component contracts across palettes and both UI styles.
 
 Keep `lg` for prominent authentication and public landing actions. Fasting controls and unsaved-change dialog actions use the standard size. Equivalent toolbar buttons must not acquire page-local widths. Explicit dense secondary rows retain their documented compact exception; image surfaces and data-visualization geometry are separate contracts.
 
-At widths up to 768px, page-title utilities use `--fd-text-page-title-mobile-size` (1.375rem, 22px at the default root font size). `fd-page-header` uses 4px vertical padding and a 44px minimum height that can grow for wrapped titles/subtitles. Keep the title and subtitle together with `--fd-space-micro`; center back and action buttons beside the complete text block without negative vertical margins. Action targets stay 44px on touch screens. Custom page headings must use the same title utilities.
+At widths up to and including 768px, page-title utilities use `--fd-text-page-title-mobile-size` (1.375rem, 22px at the default root font size). `fd-page-header` uses `--fd-space-card-inline-gap` (4px) for vertical padding and `--fd-size-control-touch` (44px) for its minimum height. Let the header grow when text wraps. Separate the title and subtitle with `--fd-space-card-tight-gap` (2px). Center back and action buttons beside the complete text block without negative vertical margins. Action targets stay 44px on touch screens. Custom page headings must use the same title utilities.
 
-Use `--fd-space-card-content-gap` between a card header and its body at standard density. On compact phone cards use the heading gap from [Phone cards](#phone-cards). Keep a title and its immediately related explanatory sentence together with `--fd-space-xxs` (4px).
+Use `--fd-space-card-content-gap` between a card header and its body at standard density. On compact phone cards use the heading gap from [Phone cards](#phone-cards). Keep a title and its immediately related explanatory sentence together with `--fd-space-card-inline-gap` (4px).

@@ -31,7 +31,7 @@ const meta: Meta<FdUiSectionStateComponent> = {
                     [errorMessage]="errorMessage"
                     [retryLabel]="retryLabel"
                 >
-                    <div style="padding: var(--fd-space-lg); border: 1px dashed var(--fd-color-border); border-radius: var(--fd-radius-card);">
+                    <div style="padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x); border: 1px dashed var(--fd-color-border); border-radius: var(--fd-radius-card);">
                         Real section content goes here.
                     </div>
                 </fd-ui-section-state>

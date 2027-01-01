@@ -30,7 +30,7 @@ export const Default: Story = {
 export const AllTones: Story = {
     render: () => ({
         template: `
-            <div style="display:flex; gap:var(--fd-space-sm); flex-wrap:wrap; align-items:center;">
+            <div class="fd-row fd-wrap fd-gap-actions">
                 <fd-ui-status-badge tone="muted">Syncing</fd-ui-status-badge>
                 <fd-ui-status-badge tone="success">Saved</fd-ui-status-badge>
                 <fd-ui-status-badge tone="warning">Unsaved changes</fd-ui-status-badge>

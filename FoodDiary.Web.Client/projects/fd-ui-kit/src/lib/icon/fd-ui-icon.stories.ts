@@ -27,7 +27,7 @@ export const Sizes: Story = {
     render: args => ({
         props: args,
         template: `
-            <div style="display:flex; gap:var(--fd-space-md); align-items:center;">
+            <div class="fd-row fd-gap-card-group">
                 <fd-ui-icon name="tune" size="sm"></fd-ui-icon>
                 <fd-ui-icon name="tune" size="md"></fd-ui-icon>
                 <fd-ui-icon name="tune" size="lg"></fd-ui-icon>

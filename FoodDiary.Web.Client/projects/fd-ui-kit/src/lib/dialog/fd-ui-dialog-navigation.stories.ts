@@ -16,7 +16,7 @@ import { provideFdUiDialogNavigation } from './provide-dialog-navigation';
     template: `
         @if (dialogRef) {
             <fd-ui-dialog-shell title="Dialog navigation" [disableClose]="locked()">
-                <div class="fd-stack fd-gap-md">
+                <div class="fd-stack fd-gap-card-group">
                     <p>Back closes only the topmost dialog. A dismissal lock keeps this dialog and its draft open.</p>
                     <fd-ui-input label="Draft" placeholder="Enter a draft" />
                     <p>Dismissal locked: {{ locked() }}</p>
@@ -26,8 +26,10 @@ import { provideFdUiDialogNavigation } from './provide-dialog-navigation';
                 </div>
             </fd-ui-dialog-shell>
         } @else {
-            <fd-ui-button (click)="open()">Open dialog</fd-ui-button>
-            <fd-ui-button (click)="panelOpen.set(true)">Open custom panel</fd-ui-button>
+            <div class="fd-row fd-wrap fd-gap-actions">
+                <fd-ui-button (click)="open()">Open dialog</fd-ui-button>
+                <fd-ui-button (click)="panelOpen.set(true)">Open custom panel</fd-ui-button>
+            </div>
             <ng-template
                 [fdUiModal]="panelOpen()"
                 [fdUiModalDisableClose]="locked()"

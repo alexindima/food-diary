@@ -299,7 +299,7 @@ Responsive line chart for compact trends and sparklines. With axes enabled, the 
 - `--fd-line-chart-height`
 - `--fd-line-chart-stroke-width`, `--fd-line-chart-stroke-opacity` and `--fd-line-chart-axis-opacity` tune the line and baseline for small sparklines.
 - `--fd-line-chart-point-size` (defaults to `10px`; use smaller markers for compact sparklines)
-- `--fd-line-chart-y-axis-gap` (defaults to `--fd-space-sm`, reserving room between Y labels and edge markers)
+- `--fd-line-chart-y-axis-gap` (defaults to `--fd-space-card-section-gap`, reserving room between Y labels and edge markers)
 - `--fd-line-chart-y-axis-label-right` (defaults to `0`; positive values inset labels inside the axis column)
 - `--fd-line-chart-y-axis-width` (defaults to `fit-content(112px)`)
 
@@ -613,7 +613,7 @@ Shared ligature icon wrapper used by the design system.
 
 Primary button component.
 
-Follow the [app navigation convention](../../STYLE_GUIDE.md#navigation-and-in-place-actions) for labeled actions. For a forward page transition, project the label followed by `<fd-ui-icon name="chevron_right" size="sm" />` inside a `fd-row fd-align-center fd-gap-xxs` span. Leave the leading `icon` input unset. In-place actions keep their action icon when useful and omit the trailing chevron.
+Follow the [app navigation convention](../../STYLE_GUIDE.md#navigation-and-in-place-actions) for labeled actions. For a forward page transition, project the label followed by `<fd-ui-icon name="chevron_right" size="sm" />` inside a `fd-row fd-align-center fd-gap-card-inline` span. Leave the leading `icon` input unset. In-place actions keep their action icon when useful and omit the trailing chevron.
 
 The native `hidden` attribute on the component host removes the button from layout and keyboard navigation. Bind `[hidden]` when the action should remain mounted while temporarily unavailable.
 

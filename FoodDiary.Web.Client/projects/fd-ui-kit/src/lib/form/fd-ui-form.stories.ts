@@ -14,7 +14,7 @@ const SAVE_DELAY_MS = 150;
     imports: [FdUiFormDirective, FormField, FdUiInputComponent, FdUiButtonComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-        <form class="fd-stack fd-gap-md" [formRoot]="fields">
+        <form class="fd-stack fd-gap-card-content" [formRoot]="fields">
             <fd-ui-input label="Name" [formField]="fields.name" />
             <fd-ui-input label="Email" type="email" [formField]="fields.email" />
             <fd-ui-button type="submit" [loading]="fields().submitting()">Save</fd-ui-button>

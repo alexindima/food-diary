@@ -53,7 +53,7 @@ export const Checked: Story = {
 export const Multiple: Story = {
     render: () => ({
         template: `
-            <div style="display: flex; flex-direction: column; gap: var(--fd-space-xs);">
+            <div class="fd-stack fd-gap-control">
                 <fd-ui-checkbox label="Proteins" [checked]="true"></fd-ui-checkbox>
                 <fd-ui-checkbox label="Fats"></fd-ui-checkbox>
                 <fd-ui-checkbox label="Carbohydrates" [checked]="true"></fd-ui-checkbox>

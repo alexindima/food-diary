@@ -47,7 +47,7 @@ export const FocusRequest: Story = {
     render: () => ({
         props: { request: signal(false), descriptionRequest: signal(false) },
         template: `
-            <div class="fd-stack fd-gap-md">
+            <div class="fd-stack fd-gap-card-group">
                 <fd-ui-button (click)="request.set(true)">Focus the name field</fd-ui-button>
                 <fd-ui-input label="Name" [fdUiFocusWhen]="request()" (fdUiFocused)="request.set(false)" />
                 <fd-ui-button (click)="descriptionRequest.set(true)">Focus the description</fd-ui-button>
@@ -61,7 +61,7 @@ export const UnloadProtection: Story = {
     render: () => ({
         props: { dirty: signal(false) },
         template: `
-            <div [fdUiPreventUnload]="dirty()" class="fd-stack fd-gap-md">
+            <div [fdUiPreventUnload]="dirty()" class="fd-stack fd-gap-card-group">
                 <p>Unsaved changes: {{ dirty() }}</p>
                 <fd-ui-button (click)="dirty.set(!dirty())">Toggle unsaved changes</fd-ui-button>
             </div>

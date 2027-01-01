@@ -27,7 +27,7 @@ Rules for `FoodDiary.Web.Client/projects/fd-ui-kit/`.
 - Prefer `inject()` over constructor injection where practical.
 - Use `host` metadata instead of `@HostBinding` / `@HostListener`.
 - Keep styles token-driven; avoid hardcoded colors when design token exists.
-- Use CSS design tokens for runtime styling, for example `var(--fd-space-md)` and `var(--fd-radius-md)`.
+- Use CSS design tokens for runtime styling, for example `var(--fd-space-card-group-gap)` and `var(--fd-radius-md)`.
 - Use `@use 'variables' as variables;` only when a Sass-only helper such as a media query alias is needed.
 - Prefer token, utility, or component API changes over consumer-level one-off overrides.
 - Use shared tokens for repeated control sizes, icon sizes, spacing, radii, borders, shadows, and transforms.

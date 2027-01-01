@@ -10,46 +10,27 @@ type PlaybookSection = {
 @Component({
     selector: 'fd-ux-playbook-docs',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: './storybook-docs.scss',
     template: `
-        <div
-            style="
-                height: 100vh;
-                overflow: auto;
-                box-sizing: border-box;
-                padding: var(--fd-space-xl) var(--fd-space-xl) calc(var(--fd-space-xl) * 2);
-                font-family: var(--fd-font-family-base);
-                color: #1f2937;
-                background: #f8fafc;
-            "
-        >
-            <div style="max-width: 960px;">
-                <h1 style="margin: 0 0 var(--fd-space-md); font-size: var(--fd-text-metric-lg-size);">{{ pageTitle() }}</h1>
-                <p style="margin: 0 0 var(--fd-space-lg); color: #4b5563; font-size: var(--fd-text-body-sm-size); line-height: 1.6;">
-                    {{ intro() }}
-                </p>
+        <div class="docs fd-compact-cards">
+            <header>
+                <h1>{{ pageTitle() }}</h1>
+                <p>{{ intro() }}</p>
+            </header>
 
-                @for (section of sections(); track section.title) {
-                    <section
-                        style="
-                            margin-bottom: var(--fd-space-lg);
-                            padding: var(--fd-space-lg);
-                            border: 1px solid #e5e7eb;
-                            border-radius: var(--fd-radius-card);
-                            background: #fff;
-                        "
-                    >
-                        <h2 style="margin: 0 0 var(--fd-space-sm); font-size: var(--fd-text-section-title-size);">{{ section.title }}</h2>
-                        @if (section.description) {
-                            <p style="margin: 0 0 var(--fd-space-sm); color: #4b5563; line-height: 1.6;">{{ section.description }}</p>
+            @for (section of sections(); track section.title) {
+                <section>
+                    <h2>{{ section.title }}</h2>
+                    @if (section.description) {
+                        <p>{{ section.description }}</p>
+                    }
+                    <ul>
+                        @for (item of section.items; track item) {
+                            <li>{{ item }}</li>
                         }
-                        <ul style="margin: 0; padding-left: var(--fd-space-lg); display: grid; gap: var(--fd-space-xs); line-height: 1.6;">
-                            @for (item of section.items; track item) {
-                                <li>{{ item }}</li>
-                            }
-                        </ul>
-                    </section>
-                }
-            </div>
+                    </ul>
+                </section>
+            }
         </div>
     `,
 })

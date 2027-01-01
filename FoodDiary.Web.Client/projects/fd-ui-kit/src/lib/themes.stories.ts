@@ -2,6 +2,10 @@ import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input } from '@angular/core';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 
+import { FdUiButtonComponent } from './button/fd-ui-button';
+import { FdUiInputComponent } from './input/fd-ui-input';
+import { FdUiStatusBadgeComponent } from './status-badge/fd-ui-status-badge';
+
 type ThemeName = 'ocean' | 'leaf' | 'dark';
 type UiStyleName = 'classic' | 'modern';
 
@@ -12,278 +16,76 @@ type ThemeHighlight = {
 
 @Component({
     selector: 'fd-theme-docs',
+    imports: [FdUiButtonComponent, FdUiInputComponent, FdUiStatusBadgeComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
+    styleUrl: './storybook-docs.scss',
     template: `
-        <div
-            style="
-                height: 100vh;
-                overflow: auto;
-                box-sizing: border-box;
-                padding: var(--fd-space-xl) var(--fd-space-xl) calc(var(--fd-space-xl) * 2);
-                font-family: var(--fd-font-family-base);
-                color: var(--fd-color-text);
-                background: var(--fd-layout-page-background);
-            "
-        >
-            <div style="max-width: 1080px; margin: 0 auto;">
-                <h1 style="margin: 0 0 var(--fd-space-md); font-size: var(--fd-text-metric-lg-size);">{{ pageTitle() }}</h1>
-                <p
-                    style="
-                        margin: 0 0 var(--fd-space-lg);
-                        color: var(--fd-color-text-muted);
-                        font-size: var(--fd-text-body-sm-size);
-                        line-height: 1.6;
-                    "
-                >
-                    {{ intro() }}
-                </p>
+        <div class="docs fd-compact-cards">
+            <header>
+                <h1>{{ pageTitle() }}</h1>
+                <p>{{ intro() }}</p>
+            </header>
 
-                @if (notes().length > 0) {
-                    <section
-                        style="
-                            margin-bottom: var(--fd-space-lg);
-                            padding: var(--fd-space-lg);
-                            border: 1px solid var(--fd-color-border-strong);
-                            border-radius: var(--fd-radius-panel);
-                            background: var(--fd-color-surface-raised);
-                            box-shadow: 0 14px 32px color-mix(in srgb, var(--fd-color-primary-700) 8%, transparent);
-                        "
-                    >
-                        <h2 style="margin: 0 0 var(--fd-space-sm); font-size: var(--fd-text-section-title-size);">How This Theme Feels</h2>
-                        <ul style="margin: 0; padding-left: var(--fd-space-lg); display: grid; gap: var(--fd-space-xs); line-height: 1.6;">
-                            @for (note of notes(); track note) {
-                                <li>{{ note }}</li>
-                            }
-                        </ul>
-                    </section>
-                }
+            @if (notes().length > 0) {
+                <section>
+                    <h2>How This Theme Feels</h2>
+                    <ul>
+                        @for (note of notes(); track note) {
+                            <li>{{ note }}</li>
+                        }
+                    </ul>
+                </section>
+            }
 
-                @if (highlights().length > 0) {
-                    <section
-                        style="
-                            margin-bottom: var(--fd-space-lg);
-                            padding: var(--fd-space-lg);
-                            border: 1px solid var(--fd-color-border-strong);
-                            border-radius: var(--fd-radius-panel);
-                            background: var(--fd-color-surface-raised);
-                        "
-                    >
-                        <h2 style="margin: 0 0 var(--fd-space-sm); font-size: var(--fd-text-section-title-size);">Theme Highlights</h2>
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--fd-space-sm);">
-                            @for (highlight of highlights(); track highlight.label) {
-                                <div
-                                    style="
-                                        padding: var(--fd-space-sm);
-                                        border-radius: var(--fd-radius-card);
-                                        border: 1px solid color-mix(in srgb, var(--fd-color-border-strong) 72%, transparent);
-                                        background: color-mix(in srgb, var(--fd-color-surface) 92%, transparent);
-                                    "
-                                >
-                                    <div style="display: flex; align-items: center; gap: var(--fd-space-xs);">
-                                        <div
-                                            [style.background]="highlight.token"
-                                            style="
-                                                width: 28px;
-                                                height: 28px;
-                                                border-radius: var(--fd-radius-pill);
-                                                border: 1px solid color-mix(in srgb, var(--fd-color-border-strong) 72%, transparent);
-                                                flex: none;
-                                            "
-                                        ></div>
-                                        <div>
-                                            <div style="font-weight: 600;">{{ highlight.label }}</div>
-                                            <div
-                                                style="
-                                                    font-size: var(--fd-text-helper-size);
-                                                    color: var(--fd-color-text-muted);
-                                                    font-family: var(--fd-font-family-monospace);
-                                                "
-                                            >
-                                                {{ highlight.token }}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            }
-                        </div>
-                    </section>
-                }
-
-                <section
-                    style="
-                        margin-bottom: var(--fd-space-lg);
-                        padding: var(--fd-space-lg);
-                        border: 1px solid var(--fd-color-border-strong);
-                        border-radius: var(--fd-radius-panel);
-                        background:
-                            radial-gradient(circle at top right, color-mix(in srgb, var(--fd-color-primary-500) 14%, transparent), transparent 36%),
-                            linear-gradient(180deg, color-mix(in srgb, var(--fd-color-primary-50) 55%, var(--fd-layout-page-background)) 0%, var(--fd-layout-page-background) 100%);
-                        box-shadow: 0 20px 44px color-mix(in srgb, var(--fd-color-primary-700) 10%, transparent);
-                    "
-                >
-                    <div
-                        style="
-                            display: flex;
-                            justify-content: space-between;
-                            align-items: flex-start;
-                            gap: var(--fd-space-md);
-                            margin-bottom: var(--fd-space-md);
-                            flex-wrap: wrap;
-                        "
-                    >
-                        <div>
-                            <div
-                                style="
-                                    display: inline-flex;
-                                    align-items: center;
-                                    gap: var(--fd-space-xs);
-                                    padding: var(--fd-space-xxs) var(--fd-space-xs);
-                                    border-radius: var(--fd-radius-pill);
-                                    background: color-mix(in srgb, var(--fd-color-primary-500) 12%, transparent);
-                                    color: var(--fd-color-primary-700);
-                                    font-size: var(--fd-text-caption-size);
-                                    font-weight: 600;
-                                    margin-bottom: var(--fd-space-sm);
-                                "
-                            >
-                                {{ badgeLabel() }}
-                            </div>
-                            <h2 style="margin: 0 0 var(--fd-space-xs); font-size: var(--fd-text-card-title-size);">{{ previewTitle() }}</h2>
-                            <p
-                                style="
-                                    margin: 0;
-                                    max-width: 640px;
-                                    color: var(--fd-color-text-muted);
-                                    line-height: 1.6;
-                                "
-                            >
-                                {{ previewDescription() }}
-                            </p>
-                        </div>
-                        <div
-                            style="
-                                min-width: 180px;
-                                padding: var(--fd-space-sm) var(--fd-space-md);
-                                border-radius: var(--fd-radius-panel);
-                                border: 1px solid color-mix(in srgb, var(--fd-color-primary-500) 18%, transparent);
-                                background: color-mix(in srgb, var(--fd-color-surface-raised) 92%, var(--fd-color-primary-50));
-                            "
-                        >
-                            <div
-                                style="font-size: var(--fd-text-helper-size); color: var(--fd-color-text-muted); margin-bottom: var(--fd-space-xxs);"
-                            >
-                                Active Setup
-                            </div>
-                            <div style="font-weight: 700;">Theme: {{ theme() }}</div>
-                            <div style="font-weight: 700;">UI Style: {{ uiStyle() }}</div>
-                        </div>
-                    </div>
-
-                    <div
-                        style="
-                            display: grid;
-                            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-                            gap: var(--fd-space-md);
-                        "
-                    >
-                        <div
-                            style="
-                                padding: var(--fd-space-md);
-                                border-radius: var(--fd-radius-panel);
-                                border: 1px solid color-mix(in srgb, var(--fd-color-border-strong) 78%, transparent);
-                                background: var(--fd-color-surface-raised);
-                            "
-                        >
-                            <div
-                                style="font-size: var(--fd-text-helper-size); text-transform: uppercase; letter-spacing: 0.08em; color: var(--fd-color-text-muted); margin-bottom: var(--fd-space-sm);"
-                            >
-                                Page Surface
-                            </div>
-                            <div style="display: flex; gap: var(--fd-space-xs); margin-bottom: var(--fd-space-sm);">
-                                <div
-                                    style="flex: 1; height: 72px; border-radius: var(--fd-radius-card); background: var(--fd-color-surface-sunken);"
-                                ></div>
-                                <div
-                                    style="
-                                        width: 72px;
-                                        height: 72px;
-                                        border-radius: var(--fd-radius-card);
-                                        background: linear-gradient(135deg, var(--fd-color-primary-500), var(--fd-color-primary-300));
-                                    "
-                                ></div>
-                            </div>
-                            <div style="font-weight: 600; margin-bottom: var(--fd-space-xxs);">Dense information, clear hierarchy</div>
-                            <div style="color: var(--fd-color-text-muted); line-height: 1.6;">
-                                Good for app shells, analytics surfaces, settings pages, and daily-use flows.
-                            </div>
-                        </div>
-
-                        <div
-                            style="
-                                padding: var(--fd-space-md);
-                                border-radius: var(--fd-radius-panel);
-                                border: 1px solid color-mix(in srgb, var(--fd-color-border-strong) 78%, transparent);
-                                background: var(--fd-color-surface-raised);
-                            "
-                        >
-                            <div
-                                style="font-size: var(--fd-text-helper-size); text-transform: uppercase; letter-spacing: 0.08em; color: var(--fd-color-text-muted); margin-bottom: var(--fd-space-sm);"
-                            >
-                                Component Preview
-                            </div>
-                            <div style="display: grid; gap: var(--fd-space-sm);">
-                                <button
-                                    type="button"
-                                    style="
-                                        appearance: none;
-                                        border: none;
-                                        border-radius: var(--fd-radius-button);
-                                        background: var(--fd-color-primary-600);
-                                        color: var(--fd-color-on-brand);
-                                        padding: var(--fd-space-sm) var(--fd-space-md);
-                                        font: inherit;
-                                        font-weight: 600;
-                                        text-align: left;
-                                        box-shadow: 0 14px 24px color-mix(in srgb, var(--fd-color-primary-700) 18%, transparent);
-                                    "
-                                >
-                                    Primary action
-                                </button>
-
-                                <label style="display: grid; gap: var(--fd-space-xxs);">
-                                    <span style="font-size: var(--fd-text-caption-size); font-weight: 600;">Input field</span>
-                                    <input
-                                        type="text"
-                                        value="Preview value"
-                                        readonly
-                                        style="
-                                            width: 100%;
-                                            border-radius: var(--fd-radius-input);
-                                            border: 1px solid var(--fd-color-border-strong);
-                                            background: var(--fd-color-surface);
-                                            color: var(--fd-color-text);
-                                            padding: var(--fd-space-sm) var(--fd-space-md);
-                                            font: inherit;
-                                        "
-                                    />
-                                </label>
-
-                                <div
-                                    style="
-                                        padding: var(--fd-space-sm);
-                                        border-radius: var(--fd-radius-card);
-                                        background: color-mix(in srgb, var(--fd-color-success) 12%, var(--fd-color-surface));
-                                        border: 1px solid color-mix(in srgb, var(--fd-color-success) 28%, transparent);
-                                        color: var(--fd-color-text);
-                                    "
-                                >
-                                    Success / status surface
+            @if (highlights().length > 0) {
+                <section>
+                    <h2>Theme Highlights</h2>
+                    <div class="highlights">
+                        @for (highlight of highlights(); track highlight.label) {
+                            <div class="panel fd-row fd-gap-card-item">
+                                <div class="sample" [style.background]="highlight.token"></div>
+                                <div class="fd-stack">
+                                    <strong>{{ highlight.label }}</strong>
+                                    <code>{{ highlight.token }}</code>
                                 </div>
                             </div>
-                        </div>
+                        }
                     </div>
                 </section>
-            </div>
+            }
+
+            <section class="accent">
+                <div class="preview-header">
+                    <div class="fd-stack fd-gap-card-item">
+                        <fd-ui-status-badge>{{ badgeLabel() }}</fd-ui-status-badge>
+                        <h2>{{ previewTitle() }}</h2>
+                        <p>{{ previewDescription() }}</p>
+                    </div>
+                    <div class="panel fd-stack fd-gap-card-inline">
+                        <span class="caption">Active Setup</span>
+                        <strong>Theme: {{ theme() }}</strong>
+                        <strong>UI Style: {{ uiStyle() }}</strong>
+                    </div>
+                </div>
+
+                <div class="columns">
+                    <div class="panel fd-stack fd-gap-card-section">
+                        <h3>Page Surface</h3>
+                        <div class="surface-palette" aria-hidden="true"></div>
+                        <div class="fd-stack fd-gap-card-inline">
+                            <strong>Dense information, clear hierarchy</strong>
+                            <p>Good for app shells, analytics surfaces, settings pages, and daily-use flows.</p>
+                        </div>
+                    </div>
+
+                    <div class="panel fd-stack fd-gap-card-section">
+                        <h3>Component Preview</h3>
+                        <fd-ui-button [fullWidth]="true">Primary action</fd-ui-button>
+                        <fd-ui-input label="Input field" value="Preview value" [readonly]="true" />
+                        <fd-ui-status-badge tone="success">Success / status surface</fd-ui-status-badge>
+                    </div>
+                </div>
+            </section>
         </div>
     `,
 })
