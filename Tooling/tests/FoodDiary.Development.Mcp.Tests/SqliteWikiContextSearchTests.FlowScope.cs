@@ -111,6 +111,25 @@ public sealed partial class SqliteWikiContextSearchTests {
     }
 
     [Fact]
+    public async Task ExpandFlowScopeAsync_SharedClientRootDoesNotOutrankTheFeatureBeingUpdated() {
+        CreateFlowSearchFixture();
+        const string form = "FoodDiary.Web.Client/src/app/features/stock/stock-manage-form.ts";
+        const string item = "FoodDiary.Web.Client/src/app/features/stock/stock-item.ts";
+        const string comparison = "FoodDiary.Web.Client/src/app/features/reports/client-price-comparison.ts";
+        const string other = "FoodDiary.Web.Client/src/app/features/products/product-manage-form.ts";
+
+        DevelopmentFlowScope result = await new SqliteWikiContextSearch(_fixtureRoot, new WikiRuntimeTelemetry()).ExpandFlowScopeAsync(
+            "Trace stock updates and price calculations", [form, other, comparison, item],
+            ["stock", "price", "update"], includeTests: true, "fixture-change-set", CancellationToken.None);
+
+        Assert.Multiple(
+            () => Assert.True(result.Ready, result.UnavailableReason),
+            () => Assert.Contains(form, result.Paths, StringComparer.Ordinal),
+            () => Assert.Contains(StockHandler, result.Paths, StringComparer.Ordinal),
+            () => Assert.Contains(StockService, result.Paths, StringComparer.Ordinal));
+    }
+
+    [Fact]
     public async Task ExpandFlowScopeAsync_ReportsMissingStagesForAnIsolatedSeed() {
         CreateFlowSearchFixture();
         DevelopmentFlowScope result = await new SqliteWikiContextSearch(_fixtureRoot, new WikiRuntimeTelemetry()).ExpandFlowScopeAsync(

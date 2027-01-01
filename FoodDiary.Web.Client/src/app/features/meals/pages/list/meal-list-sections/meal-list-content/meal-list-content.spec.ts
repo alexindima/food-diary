@@ -112,10 +112,13 @@ describe('MealListContentComponent history range', () => {
         component.dayAdd.subscribe(add);
         const repeatDay = vi.fn();
         component.dayRepeated.subscribe(repeatDay);
-        fixture.componentRef.setInput('dateRange', { start: new Date('2026-05-10T00:00:00'), end: new Date('2026-05-16T00:00:00') });
+        const start = new Date('2026-05-10T00:00:00');
+        fixture.componentRef.setInput('currentYear', start.getFullYear());
+        fixture.componentRef.setInput('dateRange', { start, end: new Date('2026-05-16T00:00:00') });
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
         expect(host.querySelector('.history h2')?.textContent).toMatch(/May.*10.*16/);
+        expect(host.querySelector('.history h2')?.textContent).not.toContain('2026');
         const toggle = host.querySelector('.day-head');
         assert.instanceOf(toggle, HTMLButtonElement);
         toggle.click();

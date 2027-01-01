@@ -187,8 +187,12 @@ public sealed class SqliteWikiContextSearch : IWikiContextSearch, IWikiFlowScope
             .Select(name => string.Join(' ', name.Split(' ', StringSplitOptions.RemoveEmptyEntries)
                 .Where(term => !roles.Contains(term)).Take(2)))
             .Where(anchor => anchor.Length >= 4).Distinct(StringComparer.OrdinalIgnoreCase)
-            .OrderByDescending(anchor => (anchor.Split(' ').Count(term => queryTerms.Contains(term, StringComparer.OrdinalIgnoreCase)) * 100) +
-                paths.Count(path => anchor.Split(' ').Any(term => path.Contains(term, StringComparison.OrdinalIgnoreCase))))
+            .Select(anchor => (Name: anchor, Terms: anchor.Split(' ')))
+            .OrderByDescending(anchor => anchor.Terms.Count(term => queryTerms.Contains(term, StringComparer.OrdinalIgnoreCase)))
+            // A fully named feature takes precedence over a partial match boosted by a common project prefix.
+            .ThenByDescending(anchor => anchor.Terms.All(term => queryTerms.Contains(term, StringComparer.OrdinalIgnoreCase)))
+            .ThenByDescending(anchor => paths.Count(path => anchor.Terms.Any(term => path.Contains(term, StringComparison.OrdinalIgnoreCase))))
+            .Select(anchor => anchor.Name)
             .Take(1);
     }
 

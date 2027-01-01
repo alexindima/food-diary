@@ -739,12 +739,17 @@
           "path": "FoodDiary.Development.Mcp/Wiki/SqliteContextSearchReader.cs",
           "sha256": "0515d9f837561d5c512a83251bc620cf96338f46faa62c9f337924e3dc20aad7",
           "reviewReason": "Reviewed the graph and SQLite changes against the new catalog metadata and the dashboard filename checks. Both readers limit Angular filename candidates. Edge semantics, repository path ownership and query commands still match the guide."
+        },
+        {
+          "path": "FoodDiary.Development.Mcp/Wiki/SqliteWikiContextSearch.cs",
+          "sha256": "ec3a9bbebfa31b29990547623751b214349b15191943a2c6dd4a16907aeae303",
+          "reviewReason": "Checked feature selection against the meal and photo flow evaluations and the new shared-root regression. Fully matched terms now win a tie before path frequency. The reader still selects one anchor, searches the same bounded batch and follows up to two graph hops."
         }
       ],
-      "reason": "Reviewed the strict-mode owner case check. Optional record type is read only when present, with all rank bounds and both Node and SQLite type comparisons preserved. The graph and reader interface are unchanged.",
+      "reason": "Checked feature selection against the meal and photo flow evaluations and the new shared-root regression. Fully matched terms now win a tie before path frequency. The reader still selects one anchor, searches the same bounded batch and follows up to two graph hops.",
       "baseRef": "origin/master",
-      "gitHead": "791db45d0613d591d743b2ce23fcacaf9c59e303",
-      "reviewedAtUtc": "2027-01-01T01:21:24.1144371Z"
+      "gitHead": "94915ff5aa8ff54c7a44a41f7b9bf51cd5e5ad26",
+      "reviewedAtUtc": "2027-01-01T01:39:13.9206977Z"
     },
     {
       "pageId": "workflow-confidence-ledger",
