@@ -19,6 +19,7 @@ const desktopViewport = { width: 1440, height: 950 };
 const viewports = [desktopViewport, mobileViewport];
 const tabletViewport = { width: 820, height: 1100 };
 const viewportsWithTablet = [...viewports, tabletViewport];
+const diaryViewports = [...viewportsWithTablet, { width: 320, height: 800 }];
 const wideTabletViewport = { width: 1024, height: 950 };
 const dashboardViewports = [...viewports, wideTabletViewport];
 const cycleViewports = [
@@ -859,6 +860,30 @@ async function checkFastingLayoutAsync(body: Locator): Promise<void> {
     await checkFastingGridAsync(metrics, [2, 1]);
 }
 
+async function checkDiarySummaryAsync(summary: Locator, width: number): Promise<void> {
+    await expect(summary).not.toHaveAttribute('aria-busy', 'true');
+    await expect(summary.locator('fd-skeleton')).toHaveCount(0);
+    await expect(summary.locator('.track')).toHaveCount(diaryMacroCount);
+    const toggle = summary.locator('button');
+    if (width === desktopViewport.width) {
+        await expect(toggle).toBeHidden();
+        return;
+    }
+
+    const checkBoundsAsync = async (expanded: boolean): Promise<void> => {
+        await expect(toggle).toHaveAttribute('aria-expanded', String(expanded));
+        const row = await measureAsync(summary, '.balance');
+        const button = await measureAsync(summary, 'button');
+        expect(button.x + button.width, 'Summary toggle crosses the content edge').toBeLessThanOrEqual(row.x + row.width);
+        expect(await summary.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
+    };
+    await checkBoundsAsync(false);
+    await toggle.tap();
+    await checkBoundsAsync(true);
+    await toggle.tap();
+    await checkBoundsAsync(false);
+}
+
 async function checkLoadedPageAsync(page: Page, scenario: Scenario, viewport: typeof mobileViewport, style: string | null): Promise<void> {
     const body = page.locator('fd-page-body');
     const { path, history } = scenario;
@@ -876,10 +901,7 @@ async function checkLoadedPageAsync(page: Page, scenario: Scenario, viewport: ty
         await checkCatalogAsync(page, body, viewport, style);
     }
     if (path === '/meals') {
-        const summary = body.locator('fd-diary-summary');
-        await expect(summary).not.toHaveAttribute('aria-busy', 'true');
-        await expect(summary.locator('fd-skeleton')).toHaveCount(0);
-        await expect(summary.locator('.track')).toHaveCount(diaryMacroCount);
+        await checkDiarySummaryAsync(body.locator('fd-diary-summary'), viewport.width);
     }
     if (path === '/lessons') {
         await checkAcademyAsync(body, viewport.width);
@@ -925,6 +947,9 @@ for (const style of ['modern', 'classic']) {
 }
 
 function scenarioViewports(scenario: Scenario, includeTablet: boolean): typeof viewports {
+    if (scenario.path === '/meals') {
+        return diaryViewports;
+    }
     if (scenario.path === '/cycle-tracking') {
         return cycleViewports;
     }
