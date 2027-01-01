@@ -1,5 +1,7 @@
 import stylelint from 'stylelint';
 
+import { hasDeclarations } from './has-declarations.js';
+
 const ruleName = 'food-diary/no-widget-surface-copy';
 const messages = stylelint.utils.ruleMessages(ruleName, {
     rejected: 'Use `@include mixins.widget-surface;` for the shared widget border, radius, background and shadow.',
@@ -17,14 +19,7 @@ const ruleFunction = enabled => (root, result) => {
         return;
     }
     root.walkRules(rule => {
-        // Only a complete surface on a single selector counts. Nested selectors and gradient variants own their styles.
-        const matches = new Set();
-        for (const node of rule.nodes) {
-            if (node.type === 'decl' && surface.has(node.prop) && surface.get(node.prop) === node.value.replaceAll(/\s/g, '')) {
-                matches.add(node.prop);
-            }
-        }
-        if (matches.size === surface.size) {
+        if (hasDeclarations(rule, surface)) {
             stylelint.utils.report({ ruleName, result, node: rule, message: messages.rejected });
         }
     });

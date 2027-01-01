@@ -113,6 +113,42 @@ describe('FdUiButtonComponent', () => {
     });
 });
 
+describe('FdUiButtonComponent card actions', () => {
+    it.each([
+        { action: 'outline', fullWidth: false, variant: 'primary', fill: 'outline', size: 'sm' },
+        { action: 'tinted', fullWidth: false, variant: 'primary', fill: 'outline', size: 'sm' },
+        { action: 'primary', fullWidth: false, variant: 'primary', fill: 'solid', size: 'sm' },
+        { action: 'primary', fullWidth: true, variant: 'primary', fill: 'solid', size: 'md' },
+        { action: 'secondary', fullWidth: true, variant: 'secondary', fill: 'outline', size: 'md' },
+    ] as const)(
+        'applies $action (full width $fullWidth) while retaining native disabled and accessible state',
+        ({ action, fullWidth, variant, fill, size }) => {
+            const { button, fixture } = setupButton();
+            fixture.componentRef.setInput('cardAction', action);
+            fixture.componentRef.setInput('fullWidth', fullWidth);
+            fixture.componentRef.setInput('loading', true);
+            fixture.componentRef.setInput('ariaLabel', 'Record');
+            fixture.detectChanges();
+            const control = button();
+            for (const suffix of [variant, fill, `size-${size}`, 'appearance-compact-action']) {
+                expect(control.classList).toContain(`fd-ui-button--${suffix}`);
+            }
+            expect(control.classList.contains('fd-ui-button--card-tinted')).toBe(action === 'tinted');
+            expect(control.disabled).toBe(true);
+            expect(control.getAttribute('aria-busy')).toBe('true');
+            expect(control.getAttribute('aria-label')).toBe('Record');
+            fixture.componentRef.setInput('cardAction', undefined);
+            fixture.componentRef.setInput('loading', false);
+            fixture.detectChanges();
+            expect(button()).toBe(control);
+            expect(control.disabled).toBe(false);
+            expect(control.classList).toContain('fd-ui-button--appearance-default');
+            expect(control.classList).not.toContain('fd-ui-button--card-tinted');
+            expect((fixture.nativeElement as HTMLElement).classList).not.toContain('fd-ui-button--card-wide');
+        },
+    );
+});
+
 describe('FdUiButtonComponent classes', () => {
     it.each([
         { input: 'appearance', value: 'toolbar', added: 'appearance-toolbar', removed: 'appearance-default' },

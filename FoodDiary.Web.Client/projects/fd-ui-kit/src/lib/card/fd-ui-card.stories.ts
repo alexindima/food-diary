@@ -4,6 +4,7 @@ import { moduleMetadata } from '@storybook/angular-vite';
 import { FdUiButtonComponent } from '../button/fd-ui-button';
 import { FdUiCardComponent } from './fd-ui-card';
 import { FdUiCardActionsDirective } from './fd-ui-card-actions.directive';
+import { FdUiCardFooterDirective } from './fd-ui-card-footer.directive';
 import { FdUiCardHeaderDirective } from './fd-ui-card-header.directive';
 import { FdUiCardHeadingComponent } from './fd-ui-card-heading';
 
@@ -12,7 +13,15 @@ const meta: Meta<FdUiCardComponent> = {
     component: FdUiCardComponent,
     tags: ['autodocs'],
     decorators: [
-        moduleMetadata({ imports: [FdUiButtonComponent, FdUiCardActionsDirective, FdUiCardHeaderDirective, FdUiCardHeadingComponent] }),
+        moduleMetadata({
+            imports: [
+                FdUiButtonComponent,
+                FdUiCardActionsDirective,
+                FdUiCardFooterDirective,
+                FdUiCardHeaderDirective,
+                FdUiCardHeadingComponent,
+            ],
+        }),
     ],
     argTypes: {
         title: { control: 'text' },
@@ -123,6 +132,32 @@ export const HeadingWithHelp: Story = {
                 </header>
                 <span>750 ml</span>
             </fd-ui-card>
+        `,
+    }),
+};
+
+export const CardActions: Story = {
+    render: () => ({
+        template: `
+            <div class="fd-stack fd-gap-page-card">
+                <fd-ui-card title="Water">
+                    <div fdUiCardFooter="equal" role="group" aria-label="Water portions">
+                        <fd-ui-button cardAction="primary" fullWidth icon="add" iconSize="sm">250 ml</fd-ui-button>
+                        <fd-ui-button cardAction="secondary" fullWidth>Custom</fd-ui-button>
+                    </div>
+                </fd-ui-card>
+                <fd-ui-card title="Measurements">
+                    <footer fdUiCardFooter="status" fdUiCardDivider>
+                        <span>Today</span>
+                        <fd-ui-button cardAction="tinted" icon="edit" iconSize="sm">Edit</fd-ui-button>
+                    </footer>
+                </fd-ui-card>
+                <fd-ui-card title="First entry">
+                    <footer fdUiCardFooter="end">
+                        <fd-ui-button cardAction="outline" icon="add" iconSize="sm">Add measurement</fd-ui-button>
+                    </footer>
+                </fd-ui-card>
+            </div>
         `,
     }),
 };

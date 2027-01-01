@@ -50,7 +50,7 @@
             (selectedValuesChange)="choose($event)"
         />
     </div>
-    <footer class="fd-row fd-align-center fd-justify-between">
+    <footer fdUiCardFooter="status" fdUiCardDivider>
         <span role="status">
             @if (errorKey(); as error) {
                 {{ error | translate }}

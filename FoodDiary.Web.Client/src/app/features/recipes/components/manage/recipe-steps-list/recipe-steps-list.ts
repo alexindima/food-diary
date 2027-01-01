@@ -2,7 +2,7 @@ import { type CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import type { FieldTree } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiCardComponent, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiCardComponent, FdUiCardFooterDirective, FdUiIconComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 
 import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
@@ -44,6 +44,7 @@ export type RecipeStepListItem = {
 @Component({
     selector: 'fd-recipe-steps-list',
     imports: [
+        FdUiCardFooterDirective,
         TranslatePipe,
         LocalizedNumberPipe,
         DragDropModule,

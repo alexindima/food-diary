@@ -2,23 +2,63 @@
 
 .fd-ui-actions {
     --fd-actions-gap: var(--fd-space-actions-gap);
+}
+
+.fd-ui-card-footer {
+    --fd-card-divider-border: var(--fd-border-subtle);
+    --fd-card-divider-gap: var(--fd-space-card-item-gap);
+    --fd-actions-gap: var(--fd-space-card-item-gap);
+}
+
+.fd-ui-actions,
+.fd-ui-card-footer {
     display: flex;
     align-items: center;
     gap: var(--fd-actions-gap);
     flex-wrap: wrap;
 }
 
-.fd-ui-actions--end {
+.fd-ui-actions--end,
+.fd-ui-card-footer--end {
     justify-content: flex-end;
 }
 
-.fd-ui-actions--between {
+.fd-ui-actions--between,
+.fd-ui-card-footer--between,
+.fd-ui-card-footer--status {
     justify-content: space-between;
 }
 
-.fd-ui-actions--stack {
+// Status copy wraps within its column. Keep the action visible on the same line.
+.fd-ui-card-footer--status {
+    flex-wrap: nowrap;
+
+    > fd-ui-button {
+        flex: none;
+    }
+}
+
+.fd-ui-actions--stack,
+.fd-ui-card-footer--stack {
     flex-direction: column;
     align-items: stretch;
+}
+
+.fd-ui-card-footer--divided {
+    margin-block-start: auto;
+    border-block-start: var(--fd-card-divider-border);
+    padding-block-start: var(--fd-card-divider-gap);
+}
+
+.fd-ui-card-footer--equal {
+    --fd-actions-gap: var(--fd-space-card-section-gap);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: normal;
+
+    @media #{variables.$media-phone} {
+        --fd-actions-gap: var(--fd-space-card-content-gap);
+    }
 }
 
 .fd-ui-actions--split {

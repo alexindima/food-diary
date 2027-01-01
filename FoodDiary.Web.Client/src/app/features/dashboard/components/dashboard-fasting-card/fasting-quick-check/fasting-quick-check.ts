@@ -16,6 +16,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HTTP_STATUS } from 'fd-api/http-status';
 import {
     FdUiButtonComponent,
+    FdUiCardFooterDirective,
     FdUiCardHeaderDirective,
     FdUiCardTitleDirective,
     FdUiEmojiPickerComponent,
@@ -37,6 +38,7 @@ type Metric = (typeof METRICS)[number];
 @Component({
     selector: 'fd-fasting-quick-check',
     imports: [
+        FdUiCardFooterDirective,
         FdUiCardHeaderDirective,
         FdUiCardTitleDirective,
         TranslatePipe,

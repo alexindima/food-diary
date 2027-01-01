@@ -54,8 +54,7 @@
     header,
     &__heading,
     &__summary,
-    &__forecast,
-    &__footer {
+    &__forecast {
         gap: var(--fd-space-card-item-gap);
     }
 
@@ -234,17 +233,6 @@
         strong {
             color: var(--fd-color-text);
             font-weight: var(--fd-font-weight-semibold);
-        }
-    }
-
-    &__footer {
-        margin-top: auto;
-        border-top: var(--fd-border-subtle);
-        padding-top: var(--fd-space-card-item-gap);
-        fd-ui-button {
-            --fd-button-outline-background-default: var(--fd-bg-brand-tint);
-            --fd-button-outline-border-default: transparent;
-            --fd-button-font-weight: var(--fd-font-weight-semibold);
         }
     }
 

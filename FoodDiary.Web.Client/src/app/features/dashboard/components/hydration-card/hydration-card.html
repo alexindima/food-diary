@@ -75,14 +75,7 @@
                         }}</span>
                     </div>
                 } @else {
-                    <fd-ui-button
-                        class="hydration-card__set-goal"
-                        size="sm"
-                        fill="outline"
-                        appearance="compact-action"
-                        [fullWidth]="true"
-                        (click)="goalAction.emit()"
-                    >
+                    <fd-ui-button class="hydration-card__set-goal" cardAction="outline" [fullWidth]="true" (click)="goalAction.emit()">
                         <span class="hydration-card__goal-label fd-row fd-align-center">
                             {{ 'HYDRATION_CARD.GOAL_ACTION' | translate }}
                             <fd-ui-icon name="chevron_right" size="sm" />

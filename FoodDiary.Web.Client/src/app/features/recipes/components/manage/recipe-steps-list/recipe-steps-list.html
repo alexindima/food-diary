@@ -32,7 +32,7 @@
             <span class="fd-ui-body-sm fd-ui-text-muted">{{ 'RECIPE_MANAGE.EDITOR.START_COMPOSITION' | translate }}</span>
         </div>
     }
-    <div class="add-actions fd-row fd-wrap fd-gap-card-item" [class.is-empty]="!hasIngredients()">
+    <div class="add-actions" fdUiCardFooter [class.is-empty]="!hasIngredients()">
         <fd-ui-button
             type="button"
             icon="add"

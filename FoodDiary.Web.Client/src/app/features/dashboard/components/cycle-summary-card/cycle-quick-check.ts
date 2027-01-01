@@ -3,6 +3,7 @@ import { disabled, form, FormField, maxLength } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import {
     FdUiButtonComponent,
+    FdUiCardFooterDirective,
     FdUiCardHeaderDirective,
     FdUiCardTitleDirective,
     FdUiChipSelectComponent,
@@ -28,6 +29,7 @@ type DayDraft = { profileId: CycleResponse['id']; date: CalendarDate; notes: str
 @Component({
     selector: 'fd-cycle-quick-check',
     imports: [
+        FdUiCardFooterDirective,
         FdUiCardHeaderDirective,
         FdUiCardTitleDirective,
         FdUiButtonComponent,

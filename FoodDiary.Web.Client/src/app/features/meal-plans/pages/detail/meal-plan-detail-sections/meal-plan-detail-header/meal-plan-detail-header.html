@@ -44,7 +44,7 @@
             </fd-ui-menu>
         } @else {
             <p class="fd-ui-body" [hidden]="!plan().description">{{ plan().description }}</p>
-            <div class="meal-plan-detail__actions fd-row fd-wrap fd-gap-card-item">
+            <div class="meal-plan-detail__actions" fdUiCardFooter>
                 <fd-ui-button
                     size="sm"
                     icon="calendar_month"

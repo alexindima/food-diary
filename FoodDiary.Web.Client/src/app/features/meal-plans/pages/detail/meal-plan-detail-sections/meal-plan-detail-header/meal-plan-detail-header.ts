@@ -1,7 +1,7 @@
 import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiCardComponent, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiCardComponent, FdUiCardFooterDirective, FdUiIconComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiMenuComponent } from 'fd-ui-kit/menu/fd-ui-menu';
 import { FdUiMenuItemComponent } from 'fd-ui-kit/menu/fd-ui-menu-item';
@@ -12,6 +12,7 @@ import type { MealPlanDetailHeaderViewModel } from '../../../../lib/meal-plan-vi
 @Component({
     selector: 'fd-meal-plan-detail-header',
     imports: [
+        FdUiCardFooterDirective,
         NgOptimizedImage,
         FdUiCardComponent,
         FdUiIconComponent,

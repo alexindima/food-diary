@@ -112,7 +112,7 @@
                 </div>
             </div>
         }
-        <div class="weight-trend-card__footer fd-row fd-align-center fd-wrap">
+        <div class="weight-trend-card__footer" fdUiCardFooter [fdUiCardDivider]="!empty">
             @if (goal !== null) {
                 <span
                     class="weight-trend-card__goal fd-inline-center fd-ui-caption fd-ui-text-muted"
@@ -126,10 +126,8 @@
             <fd-ui-button
                 #entryAction
                 class="weight-trend-card__action"
-                size="sm"
                 iconSize="sm"
-                fill="outline"
-                appearance="compact-action"
+                [cardAction]="empty ? 'outline' : 'tinted'"
                 [icon]="hasEntry() ? 'edit' : 'add'"
                 [ariaLabel]="empty ? `${entryLabel} · ${name}` : (actionKey() | translate)"
                 [disabled]="isLoading()"

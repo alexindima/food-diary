@@ -1,12 +1,16 @@
 @if (canAdd()) {
     @let localizedAmount = amount() | localizedNumber: language();
     @let busyReason = isLoading() ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null;
-    <div class="hydration-card__quick-add" role="group" [attr.aria-label]="'HYDRATION_CARD.QUICK_ADD_LABEL' | translate">
+    <div
+        class="hydration-card__quick-add"
+        fdUiCardFooter="equal"
+        role="group"
+        [attr.aria-label]="'HYDRATION_CARD.QUICK_ADD_LABEL' | translate"
+    >
         <fd-ui-button
             #quick
             class="hydration-card__quick-action"
-            variant="primary"
-            appearance="compact-action"
+            cardAction="primary"
             icon="add"
             iconSize="sm"
             [fullWidth]="true"
@@ -25,9 +29,7 @@
         <fd-ui-button
             #custom
             class="hydration-card__quick-action hydration-card__custom-action"
-            variant="secondary"
-            fill="outline"
-            appearance="compact-action"
+            cardAction="secondary"
             [fullWidth]="true"
             [disabled]="isLoading()"
             [disabledReason]="busyReason"

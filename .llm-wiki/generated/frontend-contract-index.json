@@ -3,7 +3,7 @@
   "summary": {
     "components": 776,
     "componentsWithoutDirectSpecs": 327,
-    "inputs": 2710,
+    "inputs": 2711,
     "outputs": 910,
     "apiCalls": 392,
     "templatesWithTranslations": 590,
@@ -9613,6 +9613,11 @@
         {
           "name": "appearance",
           "type": "FdUiButtonAppearance",
+          "required": false
+        },
+        {
+          "name": "cardAction",
+          "type": "FdUiCardAction",
           "required": false
         },
         {
@@ -47936,14 +47941,12 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-summary-card.html",
       "occurrences": 2,
       "inputsUsed": [
-        "appearance",
+        "cardAction",
         "disabled",
         "disabledReason",
-        "fill",
         "icon",
         "iconSize",
-        "loading",
-        "size"
+        "loading"
       ],
       "outputsHandled": []
     },
@@ -47973,6 +47976,7 @@
       "inputsUsed": [
         "appearance",
         "ariaLabel",
+        "cardAction",
         "disabled",
         "disabledReason",
         "icon",
@@ -48033,15 +48037,13 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card-actions/hydration-card-actions.html",
       "occurrences": 2,
       "inputsUsed": [
-        "appearance",
         "ariaLabel",
+        "cardAction",
         "disabled",
         "disabledReason",
-        "fill",
         "fullWidth",
         "icon",
-        "iconSize",
-        "variant"
+        "iconSize"
       ],
       "outputsHandled": []
     },
@@ -48053,15 +48055,14 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card.html",
       "occurrences": 3,
       "inputsUsed": [
-        "appearance",
         "ariaLabel",
+        "cardAction",
         "disabled",
         "disabledReason",
         "fill",
         "fullWidth",
         "icon",
         "iconSize",
-        "size",
         "variant"
       ],
       "outputsHandled": []
@@ -48155,10 +48156,8 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card-content/tdee-insight-card-content.html",
       "occurrences": 1,
       "inputsUsed": [
-        "appearance",
-        "fill",
-        "loading",
-        "size"
+        "cardAction",
+        "loading"
       ],
       "outputsHandled": []
     },
@@ -48173,6 +48172,7 @@
         "appearance",
         "ariaExpanded",
         "ariaLabel",
+        "cardAction",
         "fill",
         "icon",
         "iconSize",
@@ -48260,14 +48260,12 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/weight-trend-card.html",
       "occurrences": 1,
       "inputsUsed": [
-        "appearance",
         "ariaLabel",
+        "cardAction",
         "disabled",
         "disabledReason",
-        "fill",
         "icon",
-        "iconSize",
-        "size"
+        "iconSize"
       ],
       "outputsHandled": []
     },
@@ -49259,8 +49257,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-progress/lessons-list-progress.html",
       "occurrences": 2,
       "inputsUsed": [
-        "appearance",
-        "size"
+        "cardAction"
       ],
       "outputsHandled": []
     },

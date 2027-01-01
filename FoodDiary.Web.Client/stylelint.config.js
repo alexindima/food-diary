@@ -1,6 +1,7 @@
 /** @type {import('stylelint').Config} */
 import designTokenValues, { primitiveSpacing } from './stylelint-rules/design-token-values.js';
 import disableCommentReason from './stylelint-rules/disable-comment-reason.js';
+import noCardActionOverrides from './stylelint-rules/no-card-action-overrides.js';
 import noComponentFileSuffix from './stylelint-rules/no-component-file-suffix.js';
 import noSassUseAsWildcard from './stylelint-rules/no-sass-use-as-wildcard.js';
 import noWidgetSurfaceCopy from './stylelint-rules/no-widget-surface-copy.js';
@@ -84,6 +85,7 @@ export default {
     plugins: [
         designTokenValues,
         disableCommentReason,
+        noCardActionOverrides,
         noComponentFileSuffix,
         noSassUseAsWildcard,
         noWidgetSurfaceCopy,
@@ -187,7 +189,7 @@ export default {
     overrides: [
         {
             files: ['src/app/**/*.scss'],
-            rules: { 'food-diary/no-widget-surface-copy': true },
+            rules: { 'food-diary/no-widget-surface-copy': true, 'food-diary/no-card-action-overrides': true },
         },
         {
             files: ['projects/fd-ui-kit/src/**/*.stories.{ts,html}'],

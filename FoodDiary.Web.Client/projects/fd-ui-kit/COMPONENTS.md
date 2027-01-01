@@ -651,6 +651,8 @@ Primary solid fill pairs the theme's primary 700–900 gradient shades with its 
 
 Use these inputs for native button semantics. Host `[attr.aria-*]` bindings describe the component wrapper.
 
+Use `cardAction` for standard card buttons. Choose `outline` for initial actions or `tinted` for recurring actions. Both use a compact primary outline. The inline `primary` action is a small solid button. Use `primary` and `secondary` with `fullWidth` in paired columns for a 32px phone surface and 44px desktop control. Leave `appearance`, `size`, `variant` and `fill` to the preset. The existing button retains focus, loading and accessibility behavior.
+
 Use `appearance="compact-action"` with solid or outline fill for actions in a tight row. Below 768px the visible solid surface starts at 32px for primary actions and 28px for secondary actions. Set `--fd-button-compact-padding-x` to adjust the horizontal inset of a solid, inline label without changing its touch target. Inline outline actions use `--fd-size-control-compact` (36px) including the border. Full-width and icon-only actions use `--fd-button-height` for their visible surface. The native button uses `--fd-button-touch-min-size` for its minimum height (44px by default). The stacked dashboard meal entry uses a 40px minimum for its secondary row. At 768px and above it uses the regular button appearance.
 
 Use `contentFeedback` on secondary text actions such as History or on a secondary `compact-action`. Hover and press change the icon and label color while the surface stays still. Keyboard focus outlines the visible content. The native button retains its full touch target.
@@ -683,6 +685,22 @@ Base container with consistent radius and padding.
 - `--fd-card-density-default-padding-bottom`
 - `--fd-card-density-compact-padding-bottom`
 - `--fd-card-density-relaxed-padding-bottom`
+
+#### `fdUiCardFooter` (directive)
+
+Use on a native footer or action group in the card body. The directive preserves the element and its children. The client, admin and Storybook use the shared `actions.scss` stylesheet.
+
+- The default and `start` wrap from the start edge. Use `end`, `between` or `stack` for other arrangements.
+- `status` keeps an action beside the status text as the text wraps.
+- `equal` creates two equal columns. Apply it to the corresponding skeleton as well.
+- `fdUiCardDivider` adds a top divider and pins the row to the bottom of a flex column. Use `--fd-card-divider-gap`, `--fd-card-divider-border` and `--fd-actions-gap` with shared tokens for local density adjustments.
+
+```html
+<div fdUiCardFooter="equal" role="group" aria-label="Water portions">
+    <fd-ui-button cardAction="primary" fullWidth>250 ml</fd-ui-button>
+    <fd-ui-button cardAction="secondary" fullWidth>Custom</fd-ui-button>
+</div>
+```
 
 #### `fdUiCardActions` (directive)
 

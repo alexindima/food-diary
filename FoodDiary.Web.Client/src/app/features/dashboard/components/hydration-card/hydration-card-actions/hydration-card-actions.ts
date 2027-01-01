@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output, viewChild } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
+import { FdUiCardFooterDirective } from 'fd-ui-kit/card/fd-ui-card-footer.directive';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
 import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
@@ -8,7 +9,7 @@ import { LocalizedNumberPipe } from '../../../../../shared/i18n/localized-number
 
 @Component({
     selector: 'fd-hydration-card-actions',
-    imports: [TranslatePipe, LocalizedNumberPipe, FdUiButtonComponent, FdUiIconComponent],
+    imports: [FdUiCardFooterDirective, TranslatePipe, LocalizedNumberPipe, FdUiButtonComponent, FdUiIconComponent],
     templateUrl: './hydration-card-actions.html',
     styleUrl: './hydration-card-actions.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

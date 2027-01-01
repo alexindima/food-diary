@@ -5,6 +5,7 @@ export * from './button/fd-ui-button';
 export * from './calendar/fd-ui-calendar';
 export * from './card/fd-ui-card';
 export * from './card/fd-ui-card-actions.directive';
+export * from './card/fd-ui-card-footer.directive';
 export * from './card/fd-ui-card-header.directive';
 export * from './card/fd-ui-card-heading';
 export * from './card/fd-ui-card-title.directive';

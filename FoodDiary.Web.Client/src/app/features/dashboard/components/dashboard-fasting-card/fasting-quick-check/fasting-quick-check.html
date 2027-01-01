@@ -36,7 +36,7 @@
         }
     </div>
 
-    <footer class="fd-row fd-align-center fd-justify-between">
+    <footer fdUiCardFooter="status">
         <span role="status" [class.quick-check__error]="failed()">
             @if (failed()) {
                 {{ 'DASHBOARD.FASTING_CARD.CHECK_IN_ERROR' | translate }}
@@ -45,8 +45,7 @@
             }
         </span>
         <fd-ui-button
-            size="sm"
-            appearance="compact-action"
+            cardAction="primary"
             [disabled]="!ratings()"
             [disabledReason]="'DASHBOARD.FASTING_CARD.CHECK_IN_HINT' | translate"
             [loading]="saving()"

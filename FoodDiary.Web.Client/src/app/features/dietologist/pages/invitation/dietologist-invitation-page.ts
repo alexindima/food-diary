@@ -4,6 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
+import { FdUiCardFooterDirective } from 'fd-ui-kit/card/fd-ui-card-footer.directive';
 import { FdUiFormErrorComponent } from 'fd-ui-kit/form-error/fd-ui-form-error';
 import { catchError, filter, finalize, type Observable, of, switchMap, takeUntil } from 'rxjs';
 
@@ -17,7 +18,7 @@ type InvitationPageState = 'loading' | 'ready' | 'accepted' | 'declined' | 'expi
 
 @Component({
     selector: 'fd-dietologist-invitation-page',
-    imports: [TranslatePipe, FdUiButtonComponent, FdUiCardComponent, FdUiFormErrorComponent],
+    imports: [FdUiCardFooterDirective, TranslatePipe, FdUiButtonComponent, FdUiCardComponent, FdUiFormErrorComponent],
     templateUrl: './dietologist-invitation-page.html',
     styleUrl: './dietologist-invitation-page.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

@@ -58,11 +58,7 @@ footer {
 }
 
 footer {
-    gap: var(--fd-space-card-compact-gap);
-
-    fd-ui-button {
-        flex: none;
-    }
+    --fd-actions-gap: var(--fd-space-card-compact-gap);
 }
 
 fd-ui-emoji-picker {

@@ -11,13 +11,7 @@
                 <span class="fd-ui-caption fd-ui-text-muted">{{ 'TDEE_CARD.CALCULATED_GOAL' | translate }}</span>
                 <strong class="fd-ui-stat-value">{{ current?.suggestedCalorieTarget | number: '1.0-0' : locale() }} {{ unit }}</strong>
             </div>
-            <fd-ui-button
-                fill="outline"
-                appearance="compact-action"
-                size="sm"
-                [loading]="isApplyingGoal()"
-                (click)="applyGoal.emit($event)"
-            >
+            <fd-ui-button cardAction="outline" [loading]="isApplyingGoal()" (click)="applyGoal.emit($event)">
                 {{ 'TDEE_CARD.APPLY' | translate }}
             </fd-ui-button>
         </div>

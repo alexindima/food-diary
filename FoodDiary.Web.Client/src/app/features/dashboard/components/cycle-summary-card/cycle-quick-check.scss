@@ -14,8 +14,7 @@ form {
 }
 
 header,
-h3,
-footer {
+h3 {
     gap: var(--fd-space-card-item-gap);
 }
 
@@ -61,8 +60,7 @@ fd-ui-chip-select {
 }
 
 footer {
-    padding-top: var(--fd-space-card-item-gap);
-    border-top: var(--fd-border-muted);
+    --fd-card-divider-border: var(--fd-border-muted);
     color: var(--fd-color-danger);
     font-size: var(--fd-text-caption-size);
     line-height: var(--fd-text-caption-line-height);
@@ -83,6 +81,6 @@ footer {
     }
 
     footer {
-        padding-top: var(--fd-space-card-inline-gap);
+        --fd-card-divider-gap: var(--fd-space-card-inline-gap);
     }
 }

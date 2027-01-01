@@ -8,16 +8,16 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3750,
-    "symbols": 1227,
+    "typescriptFiles": 3753,
+    "symbols": 1228,
     "routes": 123,
     "features": 48,
-    "specs": 1150,
+    "specs": 1152,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
       "Component": 764,
-      "Directive": 27,
+      "Directive": 28,
       "Facade": 115,
       "Other": 61,
       "Pipe": 8,
@@ -2241,7 +2241,7 @@
       "role": "Component",
       "selector": "fd-ui-button",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
-      "line": 58
+      "line": 68
     },
     {
       "name": "CurrentLocalDayService",
@@ -2270,6 +2270,13 @@
       "selector": "[fdUiCardActions]",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card-actions.directive.ts",
       "line": 6
+    },
+    {
+      "name": "FdUiCardFooterDirective",
+      "role": "Directive",
+      "selector": "[fdUiCardFooter]",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card-footer.directive.ts",
+      "line": 17
     },
     {
       "name": "FdUiCardHeaderDirective",
@@ -5188,14 +5195,14 @@
       "role": "Component",
       "selector": "fd-cycle-quick-check",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-quick-check.ts",
-      "line": 47
+      "line": 49
     },
     {
       "name": "CycleSummaryCardComponent",
       "role": "Component",
       "selector": "fd-cycle-summary-card",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-summary-card.ts",
-      "line": 40
+      "line": 47
     },
     {
       "name": "DailyAdviceCardComponent",
@@ -5230,7 +5237,7 @@
       "role": "Component",
       "selector": "fd-fasting-quick-check",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/fasting-quick-check/fasting-quick-check.ts",
-      "line": 52
+      "line": 54
     },
     {
       "name": "DashboardPasskeyPromotionComponent",
@@ -5251,7 +5258,7 @@
       "role": "Component",
       "selector": "fd-hydration-card-actions",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card-actions/hydration-card-actions.ts",
-      "line": 16
+      "line": 17
     },
     {
       "name": "HydrationCardComponent",
@@ -5370,7 +5377,7 @@
       "role": "Component",
       "selector": "fd-weight-trend-card",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/weight-trend-card.ts",
-      "line": 47
+      "line": 55
     },
     {
       "name": "DashboardSetupDialogComponent",
@@ -5489,7 +5496,7 @@
       "role": "Component",
       "selector": "fd-dashboard-block-skeleton",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block-skeleton.ts",
-      "line": 16
+      "line": 23
     },
     {
       "name": "DashboardBlockComponent",
@@ -5846,7 +5853,7 @@
       "role": "Component",
       "selector": "fd-dietologist-client-card",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-client-card/dietologist-client-card.ts",
-      "line": 21
+      "line": 29
     },
     {
       "name": "DietologistClientsListComponent",
@@ -5888,7 +5895,7 @@
       "role": "Component",
       "selector": "fd-dietologist-invitation-page",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/invitation/dietologist-invitation-page.ts",
-      "line": 25
+      "line": 26
     },
     {
       "name": "CommentService",
@@ -6700,7 +6707,7 @@
       "role": "Component",
       "selector": "fd-meal-plan-detail-header",
       "path": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/detail/meal-plan-detail-sections/meal-plan-detail-header/meal-plan-detail-header.ts",
-      "line": 28
+      "line": 29
     },
     {
       "name": "PlanNavigationComponent",
@@ -8639,7 +8646,7 @@
       "role": "Component",
       "selector": "fd-recipe-steps-list",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-steps-list/recipe-steps-list.ts",
-      "line": 60
+      "line": 61
     },
     {
       "name": "RecipeVideoInputComponent",

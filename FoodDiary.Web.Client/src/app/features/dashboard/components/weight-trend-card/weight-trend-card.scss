@@ -44,7 +44,6 @@
     .fd-card-action-heading,
     &__heading,
     &__quantity,
-    &__footer,
     &__goal {
         gap: var(--fd-space-card-item-gap);
     }
@@ -138,23 +137,11 @@
         width: var(--fd-size-icon-md);
         border-top: var(--fd-border-width) dashed var(--metric-accent);
     }
-    &__footer {
-        margin-top: auto;
-        border-top: var(--fd-border-subtle);
-        padding-top: var(--fd-space-card-item-gap);
-    }
     &__action {
         margin-inline-start: auto;
     }
     &--empty &__footer {
         margin-top: var(--fd-space-card-content-gap);
-        border-top: 0;
-        padding-top: 0;
-    }
-    &:where(:not(&--empty)) &__action {
-        --fd-button-outline-background-default: var(--fd-bg-brand-tint);
-        --fd-button-outline-border-default: transparent;
-        --fd-button-font-weight: var(--fd-font-weight-semibold);
     }
 }
 @media (any-pointer: coarse) {
@@ -239,7 +226,7 @@
         }
 
         &__footer {
-            padding-top: var(--fd-space-card-heading-gap);
+            --fd-card-divider-gap: var(--fd-space-card-heading-gap);
         }
     }
 }

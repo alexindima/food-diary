@@ -30,6 +30,15 @@ function buttonPalette(name: string, keepText = false): Readonly<Record<string, 
     return styles;
 }
 
+const cardActions = {
+    outline: { variant: 'primary', fill: 'outline', size: 'sm', appearance: 'compact-action' },
+    tinted: { variant: 'primary', fill: 'outline', size: 'sm', appearance: 'compact-action' },
+    primary: { variant: 'primary', fill: 'solid', size: 'sm', appearance: 'compact-action' },
+    secondary: { variant: 'secondary', fill: 'outline', size: 'md', appearance: 'compact-action' },
+} as const;
+
+export type FdUiCardAction = keyof typeof cardActions;
+
 const outline = buttonPalette('outline', true);
 const ghost = buttonPalette('ghost', true);
 const secondary = buttonPalette('secondary');
@@ -52,6 +61,7 @@ const palettes = {
     styleUrl: './fd-ui-button.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
+        '[class.fd-ui-button--card-wide]': 'wideAction()',
         '[attr.title]': 'effectiveDisabledReason()',
     },
 })
@@ -61,6 +71,7 @@ export class FdUiButtonComponent {
     public readonly variant = input<FdUiButtonVariant>('primary');
     public readonly fill = input<FdUiButtonFill>('solid');
     public readonly appearance = input<FdUiButtonAppearance>('default');
+    public readonly cardAction = input<FdUiCardAction>();
     public readonly contentFeedback = input(false, { transform: booleanAttribute });
     public readonly size = input<FdUiButtonSize>('md');
     public readonly icon = input<string | undefined>();
@@ -80,7 +91,21 @@ export class FdUiButtonComponent {
     public readonly disabledReason = input<string | null>(null);
     private readonly menuExpanded = signal<boolean | null>(null);
     private readonly hintDescription = signal<string | null>(null);
-    private readonly useContentFeedback = computed(() => this.contentFeedback() && this.variant() === 'secondary');
+    protected readonly wideAction = computed(
+        () => this.fullWidth() && (this.cardAction() === 'primary' || this.cardAction() === 'secondary'),
+    );
+    private readonly presentation = computed(() => {
+        const action = this.cardAction();
+        return action !== undefined
+            ? cardActions[action]
+            : {
+                  variant: this.variant(),
+                  fill: this.fill(),
+                  size: this.size(),
+                  appearance: this.appearance(),
+              };
+    });
+    private readonly useContentFeedback = computed(() => this.contentFeedback() && this.presentation().variant === 'secondary');
     private readonly touchPressed = signal(false);
     protected readonly effectiveAriaDescribedBy = computed(() => {
         const tokens = [this.ariaDescribedBy(), this.hintDescription()].filter(Boolean).join(' ').split(/\s+/).filter(Boolean);
@@ -91,8 +116,7 @@ export class FdUiButtonComponent {
     protected readonly effectiveAriaHasPopup = computed(() => (this.menuExpanded() === null ? this.ariaHasPopup() : 'menu'));
 
     private readonly normalizedFill = computed<Exclude<FdUiButtonFill, 'ghost'>>(() => {
-        const variant = this.variant();
-        const fill = this.fill();
+        const { variant, fill } = this.presentation();
 
         if (variant === 'ghost') {
             return 'text';
@@ -106,9 +130,9 @@ export class FdUiButtonComponent {
     });
 
     protected readonly palette = computed(() => {
-        const variant = this.variant();
+        const { variant, appearance } = this.presentation();
         const palette = variant === 'ghost' ? ghost : variant === 'outline' ? outline : palettes[variant][this.normalizedFill()];
-        if (palette === null || this.appearance() !== 'filter-chip') {
+        if (palette === null || appearance !== 'filter-chip') {
             return palette;
         }
 
@@ -119,11 +143,12 @@ export class FdUiButtonComponent {
     protected readonly classes = computed(() =>
         [
             'fd-ui-button',
-            `fd-ui-button--${this.variant()}`,
+            `fd-ui-button--${this.presentation().variant}`,
             `fd-ui-button--${this.normalizedFill()}`,
-            `fd-ui-button--appearance-${this.appearance()}`,
-            `fd-ui-button--size-${this.size()}`,
+            `fd-ui-button--appearance-${this.presentation().appearance}`,
+            `fd-ui-button--size-${this.wideAction() ? 'md' : this.presentation().size}`,
             `fd-ui-button--icon-${this.iconSize()}`,
+            this.cardAction() === 'tinted' ? 'fd-ui-button--card-tinted' : '',
             this.useContentFeedback() ? 'fd-ui-button--content-feedback' : '',
             this.touchPressed() ? 'fd-ui-button--touch-pressed' : '',
             this.loading() ? 'fd-ui-button--loading' : '',

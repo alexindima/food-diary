@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiCardFooterDirective, FdUiIconComponent } from 'fd-ui-kit';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 
 import { CalendarDatePipe } from '../../../../../shared/i18n/calendar-date.pipe';
@@ -13,7 +13,15 @@ import type { RosterRow } from '../dietologist-clients-lib/roster';
 
 @Component({
     selector: 'fd-dietologist-client-card',
-    imports: [FdUiButtonComponent, FdUiIconComponent, TranslatePipe, FdUiCardComponent, CalendarDatePipe, UserDateTimePipe],
+    imports: [
+        FdUiCardFooterDirective,
+        FdUiButtonComponent,
+        FdUiIconComponent,
+        TranslatePipe,
+        FdUiCardComponent,
+        CalendarDatePipe,
+        UserDateTimePipe,
+    ],
     templateUrl: './dietologist-client-card.html',
     styleUrl: './dietologist-client-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

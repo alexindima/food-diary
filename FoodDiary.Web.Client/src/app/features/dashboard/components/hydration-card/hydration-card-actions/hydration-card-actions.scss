@@ -1,4 +1,3 @@
-@use 'variables' as variables;
 @use '../hydration-layout' as layout;
 
 :host {
@@ -7,24 +6,11 @@
 
 .hydration-card {
     &__quick-add {
-        @include layout.actions;
+        @include layout.action-inset;
     }
 
     &__custom-label {
         gap: var(--fd-space-card-inline-gap);
-    }
-
-    &__quick-action {
-        --fd-button-padding-x: var(--fd-space-card-item-gap);
-        --fd-button-gap: var(--fd-space-card-inline-gap);
-        --fd-button-min-width: 0;
-        --fd-button-height: var(--fd-size-control-touch);
-        min-width: 0;
-
-        @media #{variables.$media-phone} {
-            --fd-button-height: #{layout.$action-height};
-            --fd-button-font-size: var(--fd-text-body-xs-size);
-        }
     }
 
     &__quick-action--confirmed {

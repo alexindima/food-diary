@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { FdUiCardFooterDirective } from 'fd-ui-kit/card/fd-ui-card-footer.directive';
 
 import { SkeletonComponent } from '../../../../../components/shared/skeleton/skeleton';
 import type { DashboardBlockId } from '../../dashboard-lib/dashboard-view.types';
@@ -8,7 +9,13 @@ import { DashboardSummarySkeletonComponent } from '../dashboard-summary-block/da
 
 @Component({
     selector: 'fd-dashboard-block-skeleton',
-    imports: [SkeletonComponent, DashboardSummarySkeletonComponent, DashboardMealsSkeletonComponent, DashboardNutritionSkeletonComponent],
+    imports: [
+        FdUiCardFooterDirective,
+        SkeletonComponent,
+        DashboardSummarySkeletonComponent,
+        DashboardMealsSkeletonComponent,
+        DashboardNutritionSkeletonComponent,
+    ],
     templateUrl: './dashboard-block-skeleton.html',
     styleUrl: './dashboard-block-skeleton.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

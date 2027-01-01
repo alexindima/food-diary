@@ -58,8 +58,8 @@
         @if (nextLesson(); as lesson) {
             <span class="academy-progress__eyebrow fd-ui-body-sm">{{ headingKey() | translate }}</span>
             <h2 class="academy-progress__title">{{ lesson.title }}</h2>
-            <div class="academy-progress__actions fd-row fd-align-center fd-ui-body-sm">
-                <fd-ui-button size="sm" appearance="compact-action" (click)="lessonOpen.emit(lesson.id)">
+            <div class="academy-progress__actions fd-ui-body-sm" fdUiCardFooter>
+                <fd-ui-button cardAction="primary" (click)="lessonOpen.emit(lesson.id)">
                     <span class="academy-progress__read-label">
                         {{ 'LESSONS.OPEN_ARTICLE' | translate }} <fd-ui-icon name="chevron_right" size="sm" />
                     </span>
@@ -79,7 +79,7 @@
             </span>
             <h2 class="academy-progress__title">{{ (inCategory() ? 'LESSONS.CATEGORY_DONE' : 'LESSONS.ALL_DONE') | translate }}</h2>
             @if (inCategory()) {
-                <fd-ui-button size="sm" appearance="compact-action" (click)="resetCategory.emit()">
+                <fd-ui-button cardAction="primary" (click)="resetCategory.emit()">
                     {{ 'LESSONS.FILTER_ALL' | translate }} <fd-ui-icon name="chevron_right" size="sm" />
                 </fd-ui-button>
             }

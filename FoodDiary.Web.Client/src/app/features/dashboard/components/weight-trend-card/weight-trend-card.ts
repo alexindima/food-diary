@@ -11,7 +11,14 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiCardHeaderDirective, FdUiCardTitleDirective, FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
+import {
+    FdUiButtonComponent,
+    FdUiCardFooterDirective,
+    FdUiCardHeaderDirective,
+    FdUiCardTitleDirective,
+    FdUiHintDirective,
+    FdUiIconComponent,
+} from 'fd-ui-kit';
 
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
@@ -29,6 +36,7 @@ export type { WeightTrendPoint } from './weight-trend-card.config';
 @Component({
     selector: 'fd-weight-trend-card',
     imports: [
+        FdUiCardFooterDirective,
         FdUiCardHeaderDirective,
         FdUiCardTitleDirective,
         RouterLink,

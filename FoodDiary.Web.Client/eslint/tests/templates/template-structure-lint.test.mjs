@@ -8,6 +8,7 @@ import { createTemplateLinter } from '../../../quality/modern-web-guidance/sourc
 import actionOrientedEventHandlers from '../../rules/templates/action-oriented-event-handlers.js';
 import fdPageContainerStructure from '../../rules/templates/fd-page-container-structure.js';
 import fdUiButtonAccessibleName from '../../rules/templates/fd-ui-button-accessible-name.js';
+import fdUiCardActions from '../../rules/templates/fd-ui-card-actions.js';
 import fdUiCardHeader from '../../rules/templates/fd-ui-card-header.js';
 import fdUiDisabledReason from '../../rules/templates/fd-ui-disabled-reason.js';
 import formRequiresFormRoot from '../../rules/templates/form-requires-form-root.js';
@@ -144,7 +145,57 @@ test('allows local card variants, title-only styles and independent action rows'
     assert.deepEqual(lint(fdUiCardHeader, template), []);
 });
 
-test('enforces card header ownership in application and UI kit templates', async () => {
+test('card actions own static and bound appearance inputs but allow behavioral and width inputs', () => {
+    for (const preset of ['cardAction="tinted"', '[cardAction]="action()"']) {
+        for (const input of ['appearance="compact-action"', 'size="md"', '[fill]="fill()"', '[variant]="variant()"']) {
+            const messages = diagnostics(fdUiCardActions, `<fd-ui-button ${preset}\n    ${input} />`);
+            assert.deepEqual(
+                messages.map(m => [m.messageId, m.line, m.column]),
+                [['presetInput', 2, 5]],
+                input,
+            );
+        }
+        assert.deepEqual(
+            lint(fdUiCardActions, `<fd-ui-button ${preset} [fullWidth]="wide()" [loading]="saving()" [class.size]="tiny()" />`),
+            [],
+        );
+    }
+    assert.deepEqual(lint(fdUiCardActions, '<other-button cardAction="secondary" size="sm" />'), []);
+});
+
+test('only the complete primary compact outline combination maps to the outline preset', () => {
+    const button = variant => `<fd-ui-button fill="outline" [size]="'sm'" appearance="compact-action" ${variant} />`;
+    assert.deepEqual(lint(fdUiCardActions, button('')), ['outlineCopy']);
+    assert.deepEqual(lint(fdUiCardActions, button('variant="primary"')), ['outlineCopy']);
+    assert.deepEqual(lint(fdUiCardActions, button('variant="danger"')), []);
+    assert.deepEqual(lint(fdUiCardActions, button('[variant]="palette()"')), []);
+    assert.deepEqual(lint(fdUiCardActions, '<fd-ui-button appearance="compact-action" size="sm" />'), []);
+});
+
+test('card footers own their layout and divider while nested controls retain independent layout', () => {
+    for (const attr of [
+        'class="fd-row"',
+        'class="custom fd-align-center"',
+        '[class.fd-wrap]="wrap()"',
+        `[class]="{ 'fd-justify-between': split() }"`,
+        `[class]="stack() ? 'fd-ui-actions--stack' : 'fd-ui-actions'"`,
+    ]) {
+        assert.deepEqual(lint(fdUiCardActions, `<footer [fdUiCardFooter]="layout()" ${attr}></footer>`), ['footerClass'], attr);
+    }
+    assert.deepEqual(lint(fdUiCardActions, '<div class="fd-ui-card-footer--divided"></div>'), ['footerClass']);
+    assert.deepEqual(lint(fdUiCardActions, '<div fdUiCardDivider></div>'), ['missingFooter']);
+    assert.deepEqual(
+        lint(
+            fdUiCardActions,
+            `<footer fdUiCardFooter="equal" [fdUiCardDivider]="divided()" class="custom">
+        <div class="fd-ui-actions fd-row"><fd-ui-button cardAction="primary" /></div>
+    </footer><div fdUiCardFooter></div>`,
+        ),
+        [],
+    );
+});
+
+test('enforces card header and action ownership in application and UI kit templates', async () => {
     const eslint = new ESLint();
     for (const file of [
         'src/app/features/dashboard/components/hydration-card/hydration-card.html',
@@ -152,6 +203,7 @@ test('enforces card header ownership in application and UI kit templates', async
     ]) {
         const config = await eslint.calculateConfigForFile(file);
         assert.equal(config.rules['local/fd-ui-card-header'][0], 2, file);
+        assert.equal(config.rules['local/fd-ui-card-actions'][0], 2, file);
     }
 });
 

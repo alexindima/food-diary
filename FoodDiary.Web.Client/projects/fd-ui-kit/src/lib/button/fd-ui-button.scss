@@ -6,6 +6,25 @@
     min-width: var(--fd-button-host-min-width);
 }
 
+:host(.fd-ui-button--card-wide) {
+    --fd-button-padding-x: var(--fd-space-card-item-gap);
+    --fd-button-gap: var(--fd-space-card-inline-gap);
+    --fd-button-min-width: 0;
+    --fd-button-height: var(--fd-size-control-touch);
+    min-width: 0;
+
+    @media #{variables.$media-phone} {
+        --fd-button-height: var(--fd-size-control-sm);
+        --fd-button-font-size: var(--fd-text-body-xs-size);
+    }
+}
+
+.fd-ui-button--card-tinted {
+    --fd-button-outline-background-default: var(--fd-bg-brand-tint);
+    --fd-button-outline-border-default: transparent;
+    --fd-button-font-weight: var(--fd-font-weight-semibold);
+}
+
 :host([hidden]) {
     display: none;
 }
