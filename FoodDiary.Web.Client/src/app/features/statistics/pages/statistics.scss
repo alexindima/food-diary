@@ -3,12 +3,8 @@
     min-height: 100%;
 }
 .statistics {
-    display: flex;
     container-name: statistics-page;
-    flex-direction: column;
-    margin: 0 auto;
     container-type: inline-size;
-    gap: var(--fd-space-page-card-gap);
 }
 .layout,
 .trends {

@@ -335,9 +335,6 @@ $fd-static-color-tokens: (
 $fd-period-filter-tokens: (
     gap: 24px,
 );
-$fd-page-body-tokens: (
-    gap: 16px,
-);
 $fd-layout-shell-tokens: (
     sidebar-width: 260px,
     sidebar-collapsed-width: 72px,
@@ -366,7 +363,6 @@ $fd-static-design-tokens: (
     elevation: $fd-elevation-tokens,
     border: $fd-border-tokens,
     period-filter: $fd-period-filter-tokens,
-    page-body: $fd-page-body-tokens,
     layout-shell: $fd-layout-shell-tokens,
 );
 $fd-theme-design-tokens: (
@@ -1796,7 +1792,6 @@ $fd-theme-design-tokens: (
         --fd-color-notice-danger-action: color-mix(in srgb, var(--fd-color-danger) 76%, var(--fd-color-text));
 
         --fd-period-gap: #{fd-token(period-filter, gap)};
-        --fd-page-body-gap: #{fd-token(page-body, gap)};
         --fd-layout-shell-sidebar-width: #{fd-token(layout-shell, sidebar-width)};
         --fd-layout-shell-sidebar-collapsed-width: #{fd-token(layout-shell, sidebar-collapsed-width)};
         --fd-layout-shell-impersonation-banner-height: #{fd-token(layout-shell, impersonation-banner-height)};
@@ -2093,7 +2088,6 @@ $fd-theme-design-tokens: (
         @include fd-card-action-insets;
 
         --fd-layout-page-section-spacing: var(--fd-space-page-card-gap);
-        --fd-page-body-gap: var(--fd-space-page-card-gap);
         --fd-page-header-gap: var(--fd-space-page-header-gap);
         --fd-page-actions-gap: var(--fd-space-actions-gap);
 

@@ -13,6 +13,26 @@ const rawColorValues = [/#[\dA-Fa-f]{3,8}\b/, /\brgba?\(/, /\bhsla?\(/];
 const fdVarFallbackValue = /var\(--fd-[^),]+,\s*/;
 const spacingProperties = '/^(?:row-gap$|column-gap$|(?:--(?:[\\w-]+-)?)?(?:gap|padding|margin)(?:-|$))/';
 const disallowedProperties = ['float'];
+const pageLayoutTokens = [
+    '--fd-layout-page-content-max-width',
+    '--fd-layout-page-horizontal-padding',
+    '--fd-layout-page-vertical-padding',
+    '--fd-layout-page-section-spacing',
+    '--fd-page-container-padding',
+    '--fd-page-header-gap',
+    '--fd-page-body-gap',
+    '--fd-space-page-body-bottom-padding',
+    '--fd-space-page-header-gap',
+    '--fd-space-page-card-gap',
+    '--fd-space-page-section-gap',
+    '--fd-space-phone-page-card-gap',
+    '--fd-space-phone-card-inset',
+];
+
+// App styles consume the shared page layout. Only the named owners may change individual properties.
+const pageLayoutRules = (...allowed) => ({
+    'property-disallowed-list': [...disallowedProperties, ...pageLayoutTokens.filter(token => !allowed.includes(token))],
+});
 
 const baseValueRules = {
     '/^.*$/': [fdVarFallbackValue],
@@ -823,11 +843,37 @@ export default {
             rules: withoutPrimitiveSpacing(restrictedValueRules, '/^(?!(?:right|bottom)$)/'),
         },
         {
+            files: ['src/app/**/*.{css,scss}'],
+            rules: pageLayoutRules(),
+        },
+        {
+            files: ['src/app/shell/app.scss'],
+            rules: pageLayoutRules('--fd-layout-page-horizontal-padding'),
+        },
+        {
+            files: ['src/app/features/recipes/components/manage/recipe-manage/recipe-manage.scss'],
+            rules: pageLayoutRules('--fd-layout-page-content-max-width'),
+        },
+        {
+            files: ['src/app/features/recipes/pages/public-catalog/_catalog-guest.scss'],
+            rules: pageLayoutRules(
+                '--fd-layout-page-content-max-width',
+                '--fd-layout-page-horizontal-padding',
+                '--fd-layout-page-section-spacing',
+                '--fd-page-container-padding',
+                '--fd-page-header-gap',
+            ),
+        },
+        {
+            files: ['src/app/features/recipes/pages/public-detail/_detail-guest.scss'],
+            rules: pageLayoutRules('--fd-layout-page-horizontal-padding', '--fd-layout-page-section-spacing'),
+        },
+        {
             files: [
                 'src/app/components/shared/nutrition-editor/nutrition-editor.scss',
                 'src/app/features/products/dialogs/product-ai-recognition-dialog/product-ai-recognition-dialog.scss',
             ],
-            rules: { 'property-disallowed-list': [...disallowedProperties, primitiveSpacing] },
+            rules: { 'property-disallowed-list': [...disallowedProperties, ...pageLayoutTokens, primitiveSpacing] },
         },
         {
             files: ['src/app/features/public/**/*.scss'],

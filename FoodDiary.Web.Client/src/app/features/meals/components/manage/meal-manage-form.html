@@ -14,7 +14,7 @@
         <fd-ui-icon size="sm" [name]="dateOpened() ? 'expand_less' : 'expand_more'" />
     </fd-ui-button>
 </ng-template>
-<div class="meal-manage fd-stack" fdPageContainer [fdUiPreventUnload]="unsavedChanges()">
+<div class="meal-manage" fdPageContainer [fdUiPreventUnload]="unsavedChanges()">
     <fd-page-header
         class="meal-manage__header"
         [attr.inert]="isBusy() ? '' : null"

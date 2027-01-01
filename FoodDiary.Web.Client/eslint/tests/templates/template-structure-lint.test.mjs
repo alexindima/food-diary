@@ -12,15 +12,18 @@ import fdUiDisabledReason from '../../rules/templates/fd-ui-disabled-reason.js';
 import formRequiresFormRoot from '../../rules/templates/form-requires-form-root.js';
 import noLabelWrappedControl from '../../rules/templates/no-label-wrapped-control.js';
 
-function lint(rule, template) {
+function diagnostics(rule, template) {
     const config = {
         files: ['**/*.html'],
         languageOptions: { parser },
         plugins: { local: { rules: { probe: rule } } },
         rules: { 'local/probe': 'error' },
     };
-    const messages = new Linter().verify(template, [config], { filename: 'probe.html' });
-    return messages.map(message => {
+    return new Linter().verify(template, [config], { filename: 'probe.html' });
+}
+
+function lint(rule, template) {
+    return diagnostics(rule, template).map(message => {
         assert.equal(message.ruleId, 'local/probe', message.message);
         return message.messageId;
     });
@@ -57,6 +60,51 @@ test('checks direct page children across control flow, templates and deferred pl
         ),
         ['unexpectedChild'],
     );
+});
+
+const page = attributes => `<main fdPageContainer
+    ${attributes}>
+    @if (owner()) { <fd-page-header /> }
+    <fd-page-body><section class="fd-stack fd-gap-page-card" [style.padding.px]="inset()"></section></fd-page-body>
+</main>`;
+
+test('reserves density, stack and spacing classes for fdPageContainer itself', () => {
+    for (const attribute of [
+        'class="list fd-page-container"',
+        'class="fd-stack list"',
+        '[class.fd-compact-cards]="mobile()"',
+        '[class.fd-gap-page-header]="ready()"',
+        `[class]="'list fd-gap-page-card'"`,
+        `[class]="{ 'fd-stack': ready() }"`,
+        `[class]="ready() ? 'fd-compact-cards' : 'loading'"`,
+    ]) {
+        const messages = diagnostics(fdPageContainerStructure, page(attribute));
+        assert.deepEqual(
+            messages.map(m => [m.messageId, m.line, m.column]),
+            [['containerClass', 2, 5]],
+            attribute,
+        );
+    }
+});
+
+test('reserves page geometry while allowing local variants and nested layouts', () => {
+    for (const attribute of [
+        '[style.gap.px]="12"',
+        '[style.paddingInline]="inset()"',
+        '[style.max-width.rem]="60"',
+        'style="color: inherit; margin: auto"',
+        `[style]="{ flexDirection: 'column' }"`,
+    ]) {
+        assert.deepEqual(lint(fdPageContainerStructure, page(attribute)), ['containerStyle'], attribute);
+    }
+    assert.deepEqual(
+        lint(
+            fdPageContainerStructure,
+            page('class="catalog" [class.catalog--guest]="!owner()" [fullHeight]="false" [style.--local-gap]="size()"'),
+        ),
+        [],
+    );
+    assert.deepEqual(lint(fdPageContainerStructure, '<aside class="fd-compact-cards fd-stack fd-gap-page-card"></aside>'), []);
 });
 
 test('accepts static and bound formRoot on native forms', () => {

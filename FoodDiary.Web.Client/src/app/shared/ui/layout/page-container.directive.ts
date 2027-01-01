@@ -3,7 +3,7 @@ import { Directive, input } from '@angular/core';
 @Directive({
     selector: '[fdPageContainer]',
     host: {
-        class: 'fd-page-container',
+        class: 'fd-page-container fd-compact-cards',
         '[style.display]': '"flex"',
         '[style.flex-direction]': '"column"',
         '[style.flex]': '"1 1 auto"',

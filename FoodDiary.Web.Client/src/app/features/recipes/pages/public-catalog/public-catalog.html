@@ -34,7 +34,7 @@
         ><ng-container [ngTemplateOutlet]="searchControls"
     /></fd-public-catalog-intro>
 }
-<div class="catalog fd-compact-cards" fdPageContainer [fullHeight]="false" [class.catalog--guest]="!owner()">
+<div class="catalog" fdPageContainer [fullHeight]="false" [class.catalog--guest]="!owner()">
     @if (owner()) {
         <fd-page-header [title]="'PUBLIC_RECIPES.CATALOG' | translate" [compactActions]="true">
             @if (!mobile()) {

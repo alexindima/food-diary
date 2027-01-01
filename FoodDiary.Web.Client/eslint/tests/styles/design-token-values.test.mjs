@@ -61,6 +61,12 @@ async function checkTemplateSpacing(filename) {
     return template;
 }
 
+async function checkPageContainer(filename) {
+    const template = await checkTemplateSpacing(filename);
+    assert.match(template, /\bfdPageContainer\b/, filename);
+    return template;
+}
+
 async function checkSpacingCases(filename, allowed, rejected, rule = ruleName) {
     const warnings = await lintSpacing(filename, [...allowed, ...rejected].join('\n'), rule);
     assert.deepEqual(
@@ -69,6 +75,75 @@ async function checkSpacingCases(filename, allowed, rejected, rule = ruleName) {
         filename,
     );
 }
+
+test('app styles consume the shared page spacing without redefining it', async () => {
+    const allowed = [
+        'gap: var(--fd-space-page-card-gap);',
+        'padding: var(--fd-page-container-padding);',
+        '--fd-page-header-actions-width: 100%;',
+    ];
+    const rejected = [
+        '--fd-page-container-padding: 0;',
+        '--fd-layout-page-section-spacing: var(--fd-space-page-card-gap);',
+        '--fd-layout-page-horizontal-padding: 0;',
+        '--fd-layout-page-vertical-padding: 0;',
+        '--fd-layout-page-content-max-width: 100%;',
+        '--fd-page-header-gap: var(--fd-space-page-card-gap);',
+        '--fd-page-body-gap: 0;',
+        '--fd-space-page-card-gap: var(--fd-space-card-item-gap);',
+        '--fd-space-phone-page-card-gap: 0;',
+        '--fd-space-page-section-gap: 0;',
+        '--fd-space-page-header-gap: 0;',
+        '--fd-space-page-body-bottom-padding: 0;',
+        '--fd-space-phone-card-inset: 0;',
+        'float: left;',
+    ];
+    const rule = 'property-disallowed-list';
+    for (const file of [
+        'features/goals/pages/goals-page.scss',
+        'features/recipes/pages/public-catalog/public-catalog.scss',
+        'components/shared/measurement-history/_layout.scss',
+    ]) {
+        await checkSpacingCases(join(app, file), allowed, rejected, rule);
+    }
+    await checkSpacingCases(
+        join(app, 'components/shared/nutrition-editor/nutrition-editor.scss'),
+        allowed,
+        [...rejected, '--fd-space-xs: 0;'],
+        rule,
+    );
+    await checkSpacingCases(join(app, '../styles.scss'), rejected.slice(0, -1), ['float: left;'], rule);
+});
+
+test('the shell, wide recipe editor and guest layouts may override only their own page settings', async () => {
+    const gutter = '--fd-layout-page-horizontal-padding: 0;';
+    const width = '--fd-layout-page-content-max-width: 100%;';
+    const section = '--fd-layout-page-section-spacing: 0;';
+    const padding = '--fd-page-container-padding: 0;';
+    const header = '--fd-page-header-gap: 0;';
+    const pageGap = '--fd-space-page-card-gap: 0;';
+    const rule = 'property-disallowed-list';
+    const recipes = join(app, 'features/recipes');
+    await checkSpacingCases(join(app, 'shell/app.scss'), [gutter], [width, section, padding, header, pageGap], rule);
+    await checkSpacingCases(
+        join(recipes, 'components/manage/recipe-manage/recipe-manage.scss'),
+        [width],
+        [gutter, section, padding, header, pageGap],
+        rule,
+    );
+    await checkSpacingCases(
+        join(recipes, 'pages/public-detail/_detail-guest.scss'),
+        [gutter, section],
+        [width, padding, header, pageGap],
+        rule,
+    );
+    await checkSpacingCases(
+        join(recipes, 'pages/public-catalog/_catalog-guest.scss'),
+        [width, gutter, section, padding, header],
+        [pageGap],
+        rule,
+    );
+});
 
 test('admin templates and Angular hosts use shared spacing utilities', async () => {
     for (const file of await readdir(admin, { recursive: true })) {
@@ -829,9 +904,7 @@ test('recommendation grid, artwork and reply offsets stay with their owners', as
     await checkSpacingCases(thread, [...card, reply], [...rejected, outer, artwork]);
     await checkSpacingCases(join(root, 'components/advice-list/advice-list.scss'), card, [...rejected, outer, artwork, reply]);
 
-    const template = await readFile(`${page}.html`, 'utf8');
-    assert.match(template, /\bfd-compact-cards\b/);
-    assert.match(template, /\bfd-gap-page-header\b/);
+    await checkPageContainer(`${page}.html`);
     const offsets = [...(await readFile(thread, 'utf8')).matchAll(/--composer-offset:\s*([^;]+)/g)];
     assert.ok(offsets.length > 0);
     for (const [, value] of offsets) {
@@ -856,7 +929,12 @@ test('dietologist page gutters stay outside nested cards, the bulk review and sh
     ]) {
         const layout = join(root, 'pages', page);
         await checkSpacingCases(`${layout}.scss`, [...outer, ...card], rejected);
-        assert.match(await readFile(`${layout}.html`, 'utf8'), /\bfd-compact-cards\b/, layout);
+        if (page.startsWith('invitation/')) {
+            // The invitation centers a single card outside the standard page header and body.
+            assert.match(await readFile(`${layout}.html`, 'utf8'), /\bfd-compact-cards\b/, layout);
+        } else {
+            await checkPageContainer(`${layout}.html`);
+        }
     }
     for (const file of [
         join(root, 'pages/client-dashboard/components/client-dashboard-metric-list.scss'),
@@ -884,7 +962,7 @@ test('the nutrition assistant uses compact cards and positions the reply hint wi
     ];
     await checkSpacingCases(composer, allowed, rejected);
     await checkSpacingCases(`${page}.scss`, allowed, rejected);
-    assert.match(await readFile(`${page}.html`, 'utf8'), /\bfd-compact-cards\b/);
+    await checkPageContainer(`${page}.html`);
     // The UI kit's custom text clearance isn't a CSS inset property.
     const clearance = /--fd-textarea-end-inset:\s*([^;]+)/.exec(await readFile(composer, 'utf8'))?.[1];
     assert.ok(clearance?.includes('var(--fd-size-control-touch)'));
@@ -909,7 +987,7 @@ test('Premium reserves the outer gap for the page and uses compact card spacing 
         '--fd-button-padding-x: var(--fd-space-sm);',
     ];
     await checkSpacingCases(`${page}.scss`, [...card, outer], rejected);
-    assert.match(await readFile(`${page}.html`, 'utf8'), /\bfd-compact-cards\b/);
+    await checkPageContainer(`${page}.html`);
     for (const file of await readdir(root, { recursive: true })) {
         if (!/\.(?:scss|html|ts)$/.test(file) || file.endsWith('.spec.ts')) {
             continue;
@@ -955,7 +1033,7 @@ test('weekly check-in reserves the page gap for the layout and keeps cards, repo
             await checkSpacingCases(filename, card, [outer, ...rejected]);
         }
     }
-    assert.match(await readFile(`${layout}.html`, 'utf8'), /\bfd-compact-cards\b/);
+    await checkPageContainer(`${layout}.html`);
 });
 
 test('meal plan builder and dialogs reserve select clearance for the recipe picker and page gaps for peer cards', async () => {
@@ -991,7 +1069,7 @@ test('meal plan builder and dialogs reserve select clearance for the recipe pick
             }
         }
     }
-    assert.match(await readFile(join(builder, 'meal-plan-builder-page.html'), 'utf8'), /\bfd-compact-cards\b/);
+    await checkPageContainer(join(builder, 'meal-plan-builder-page.html'));
 });
 
 test('meal plan details keep page gaps on peer cards and reserve the menu button width only in the header', async () => {
@@ -1018,7 +1096,7 @@ test('meal plan details keep page gaps on peer cards and reserve the menu button
     }
     // The current-day marker must use the logical insets checked by Stylelint.
     assert.doesNotMatch(await readFile(join(detail, 'plan-navigation.scss'), 'utf8'), /^\s*(?:top|right|bottom|left)\s*:/m);
-    assert.match(await readFile(join(detail, 'meal-plan-detail-page.html'), 'utf8'), /\bfd-compact-cards\b/);
+    await checkPageContainer(join(detail, 'meal-plan-detail-page.html'));
 });
 
 test('the meal plan catalog reserves artwork and bookmark spacing only in their own components', async () => {
@@ -1043,7 +1121,7 @@ test('the meal plan catalog reserves artwork and bookmark spacing only in their 
         [],
         [illustration, ...content, ...rejected],
     );
-    assert.match(await readFile(join(catalog, 'meal-plans-list-page.html'), 'utf8'), /\bfd-compact-cards\b/);
+    await checkPageContainer(join(catalog, 'meal-plans-list-page.html'));
 });
 
 test('the product dialog can use compact panel padding without leaking it into the shared gallery', async () => {
@@ -1150,9 +1228,9 @@ test('the product list limits page gaps to peer groups and reserves two touch ta
 });
 
 test('the compact product list uses the same catalog for loading and loaded rows', async () => {
-    const template = await readFile(join(app, 'features/products/components/list/product-list-base/product-list-base.html'), 'utf8');
+    const template = await checkPageContainer(join(app, 'features/products/components/list/product-list-base/product-list-base.html'));
     const classes = [...template.matchAll(/\bclass="([^"]+)"/g)].map(match => match[1].split(/\s+/));
-    assert.ok(classes.some(names => names.includes('product-list') && names.includes('fd-compact-cards')));
+    assert.ok(classes.some(names => names.includes('product-list')));
     assert.match(template, /<fd-page-skeleton>\s*<fd-product-catalog\b[^>]*\[loading\]="true"/);
     assert.match(template, /<fd-product-catalog\b[^>]*\[items\]="allProductItems\(\)"/);
 });
@@ -1184,7 +1262,7 @@ test('the recipe library keeps the page gap on grids and reserves the favorite b
     ]) {
         await checkSpacingCases(file, [], [outer, favorite, ...rejected]);
     }
-    assert.match(await readFile(join(recipes, 'pages/list/recipe-list.html'), 'utf8'), /\bfd-compact-cards\b/);
+    await checkPageContainer(join(recipes, 'pages/list/recipe-list.html'));
 });
 
 async function checkEditorSpacing(feature, form, extraStacks = []) {
@@ -1216,9 +1294,9 @@ async function checkEditorSpacing(feature, form, extraStacks = []) {
             await checkSpacingCases(join(editor, file), allowed, [outer, ...rejected]);
         }
     }
-    const template = await readFile(join(editor, form, form + '.html'), 'utf8');
+    const template = await checkPageContainer(join(editor, form, form + '.html'));
     const classes = [...template.matchAll(/\bclass="([^"]+)"/g)].map(match => match[1].split(/\s+/));
-    assert.ok(classes.some(names => names.includes(`${feature}-manage`) && names.includes('fd-compact-cards')));
+    assert.ok(classes.some(names => names.includes(`${feature}-manage`)));
     assert.ok(classes.some(names => names.includes(`${feature}-manage__form`) && names.includes('fd-gap-page-card')));
 }
 
@@ -1255,7 +1333,7 @@ test('the recipe catalog separates page, card, action and guest spacing', async 
         await checkTemplateSpacing(join(catalog, name + '.html'));
     }
     await checkSpacingCases(join(recipes, 'components/public-card/public-card.scss'), [card, action], [outer, landing, ...rejected]);
-    assert.match(await readFile(join(catalog, 'public-catalog.html'), 'utf8'), /\bfd-compact-cards\b/);
+    await checkPageContainer(join(catalog, 'public-catalog.html'));
 });
 
 test('personal recipe details and cooking steps use only shared card spacing inside the dialog', async () => {
@@ -1334,7 +1412,7 @@ test('cycle tracking keeps page gaps, calendar spacing, cover offsets and dialog
         const foreign = [outer, calendar, footer, ...cover].filter(value => !allowed.includes(value));
         await checkSpacingCases(join(cycle, file), allowed, [...foreign, ...rejected]);
     }
-    assert.match(await readFile(join(cycle, 'pages/cycle-tracking-page.html'), 'utf8'), /\bfd-compact-cards\b/);
+    await checkPageContainer(join(cycle, 'pages/cycle-tracking-page.html'));
 });
 
 test('fasting scopes the panorama, progress segments, history and control offsets to their owners', async () => {
@@ -1376,7 +1454,7 @@ test('fasting scopes the panorama, progress segments, history and control offset
         await checkSpacingCases(filename, allowed, [...foreign, ...rejected]);
         await checkTemplateSpacing(filename);
     }
-    assert.match(await readFile(join(fasting, 'pages/fasting-page/fasting-page.html'), 'utf8'), /\bfd-compact-cards\b/);
+    await checkPageContainer(join(fasting, 'pages/fasting-page/fasting-page.html'));
 });
 
 test('measurement history scopes page, illustration, chart and calendar geometry to their owners', async () => {
@@ -1411,7 +1489,7 @@ test('measurement history scopes page, illustration, chart and calendar geometry
         const dialog = join(feature, `dialogs/${metric}-goal-history-dialog/${metric}-goal-history-dialog.scss`);
         const page = join(feature, `pages/${metric}-history-page/${metric}-history-page.html`);
         await checkSpacingCases(dialog, [], [...geometry, ...forbidden]);
-        assert.match(await readFile(page, 'utf8'), /\bfd-compact-cards\b/);
+        await checkPageContainer(page);
     }
 });
 
@@ -1439,7 +1517,7 @@ test('gamification scopes the page gap to the habit path and the trophy offset t
     await checkSpacingCases(join(path, 'gamification-skeleton.scss'), [trophy], [outer, ...rejected]);
     await checkSpacingCases(join(path, 'gamification-badge-collection.scss'), [], [outer, trophy, ...rejected]);
     await checkSpacingCases(`${page}.scss`, [], [outer, trophy, ...rejected]);
-    assert.match(await readFile(`${page}.html`, 'utf8'), /\bfd-compact-cards\b/);
+    await checkPageContainer(`${page}.html`);
 });
 
 test('gamification avoids primitive spacing in progress heights and medal scroll offsets', async () => {
@@ -1460,7 +1538,7 @@ test('goals scopes page gaps, glass offsets and the sheet safe area to their res
     await checkSpacingCases(join(editor, 'goals-side-cards.scss'), [glass], [outer, sheet, ...rejected]);
     await checkSpacingCases(join(editor, 'goals-balance-actions.scss'), [sheet], [outer, glass, ...rejected]);
     await checkSpacingCases(join(editor, 'goals-nutrition-card.scss'), [], [outer, glass, sheet, ...rejected]);
-    assert.match(await readFile(`${page}.html`, 'utf8'), /\bfd-compact-cards\b/);
+    await checkPageContainer(`${page}.html`);
 });
 
 test('goals allows negative card padding and inline gap only on their matching margin axes', async () => {
@@ -1504,7 +1582,7 @@ test('academy keeps page gaps, illustration clearance and reader geometry in the
         ...rejected,
     ]);
     for (const page of [list, detail]) {
-        assert.match(await readFile(`${page}.html`, 'utf8'), /\bfd-compact-cards\b/);
+        await checkPageContainer(`${page}.html`);
     }
 });
 
@@ -1526,7 +1604,7 @@ test('statistics limits page gaps to the report and body measurement grids', asy
     await checkSpacingCases(`${page}.scss`, [outer], rejected);
     await checkSpacingCases(measures, [outer], rejected);
     await checkSpacingCases(trend, ['gap: var(--fd-space-card-content-gap);'], [outer, ...rejected]);
-    assert.match(await readFile(`${page}.html`, 'utf8'), /\bfd-compact-cards\b/);
+    await checkPageContainer(`${page}.html`);
 });
 
 test('privacy settings limit page and illustration offsets to their respective layouts', async () => {
@@ -1540,7 +1618,7 @@ test('privacy settings limit page and illustration offsets to their respective l
         [outer, 'margin-inline: var(--fd-layout-page-horizontal-padding);'],
         [detail, '--fd-card-density-default-padding-bottom: var(--fd-space-xxs);'],
     );
-    assert.match(await readFile(`${page}.html`, 'utf8'), /\bfd-compact-cards\b/);
+    await checkPageContainer(`${page}.html`);
 });
 
 test('daily advice and widget headers share their icon and divider spacing with the card', async () => {

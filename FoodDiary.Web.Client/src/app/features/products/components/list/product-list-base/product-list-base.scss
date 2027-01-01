@@ -1,11 +1,5 @@
-@use 'variables' as variables;
-
 .product-list {
-    margin: 0 auto;
-    box-sizing: border-box;
-    --fd-layout-page-section-spacing: var(--fd-space-page-card-gap);
     background: transparent;
-    padding: 0;
     border-radius: 0;
     box-shadow: var(--fd-shadow-none);
 
@@ -127,9 +121,5 @@
     &__off-arrow {
         color: var(--fd-color-text-muted);
         flex-shrink: 0;
-    }
-
-    @media #{variables.$media-tablet} {
-        --fd-layout-page-vertical-padding: 0;
     }
 }

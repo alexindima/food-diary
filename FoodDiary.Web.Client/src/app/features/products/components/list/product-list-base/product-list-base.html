@@ -1,7 +1,7 @@
 @let mobile = isMobileView();
 @let loading = productData.isLoading();
 @let searchPrompt = 'PRODUCT_LIST.SEARCH_PROMPT' | translate;
-<div class="product-list fd-compact-cards" fdPageContainer [fullHeight]="false">
+<div class="product-list" fdPageContainer [fullHeight]="false">
     <fd-page-header [title]="'PRODUCT_LIST.TITLE' | translate" [compactActions]="true">
         <fd-ui-button
             fdPageHeaderPinned

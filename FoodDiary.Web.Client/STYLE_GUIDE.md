@@ -169,9 +169,20 @@ Filter out `design-tokens.scss`, `variables.scss`, `dist`, and `node_modules` wh
 
 ## Page Card Spacing
 
+Put `fdPageContainer` on the page root. It supplies the column layout, width, gutters,
+header gap, bottom padding and responsive card density. Project `fd-page-header` and
+`fd-page-body` as direct children. Keep the same container while loading and after
+data arrives. Use `[fullHeight]="false"` for lists that need their natural height.
+
+Keep feature classes for local content such as charts and grid breakpoints. Leave
+`fd-compact-cards`, `fd-stack`, `fd-gap-*` and inline layout styles off the container.
+Use gap utilities on nested groups. The wide recipe editor and the guest catalog
+have explicit layout overrides in their own styles.
+
 The page container owns the gap between the page header and the first content,
-and the bottom padding after the last content. Both use `--fd-space-page-card-gap`;
-`--fd-page-header-gap` aliases this value. Do not repeat these spaces with header
+the space between sections and the bottom padding after the last content.
+`--fd-page-header-gap` and `--fd-layout-page-section-spacing` follow
+`--fd-space-page-card-gap`. Do not repeat these spaces with header
 margins, content top/bottom padding, or navigation-height compensation. Hide empty
 wrappers so they do not consume a flex/grid gap. Custom page headers follow the
 same token. On short pages, unused viewport height is separate from content padding.
@@ -186,7 +197,7 @@ Keep the measurement name and its trailing chevron inside the same history link.
 
 ### Phone cards
 
-Below 768px, cards in the signed-in app inherit their inner spacing from the viewport. Use `fd-compact-cards` once on the common page container to apply the compact page grid to both loading and loaded views. At 768px and above the standard spacing for each style applies. Palette and pointer type are independent of the layout breakpoint.
+Below 768px, cards in the signed-in app inherit their inner spacing from the viewport. `fdPageContainer` activates the compact page grid automatically. Reserve an explicit `fd-compact-cards` class for standalone surfaces outside that container. At 768px and above the standard spacing for each style applies. Palette and pointer type are independent of the layout breakpoint.
 
 | Space                                        | Modern | Classic | Token                                 |
 | -------------------------------------------- | ------ | ------- | ------------------------------------- |

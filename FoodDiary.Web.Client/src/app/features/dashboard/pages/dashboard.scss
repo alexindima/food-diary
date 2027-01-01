@@ -12,11 +12,7 @@
 }
 
 .dashboard {
-    --fd-layout-page-section-spacing: var(--fd-space-page-card-gap);
-    flex: 1 1 auto;
-    margin: 0 auto;
     position: relative;
-    min-height: 100%;
     @include dashboard-shell.apply-dashboard-shell;
 
     &__column {
@@ -153,8 +149,6 @@
     }
 
     @media #{variables.$media-mobile} {
-        --fd-layout-page-vertical-padding: 0;
-
         &__grid {
             grid-template-columns: 1fr;
         }

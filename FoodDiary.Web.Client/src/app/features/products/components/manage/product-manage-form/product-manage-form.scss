@@ -1,6 +1,5 @@
 @use 'variables' as variables;
 .product-manage {
-    margin: 0 auto;
     &__header fd-ui-button[hidden] {
         display: none;
     }

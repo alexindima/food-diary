@@ -3,9 +3,6 @@
     min-width: 0;
 }
 .shopping-list {
-    --fd-layout-page-section-spacing: var(--fd-space-page-card-gap);
-    margin: 0 auto;
-
     &__create {
         --fd-button-ghost-background-default: var(--fd-bg-brand-tint);
         --fd-button-ghost-background-hover: var(--fd-bg-brand-tint-strong);

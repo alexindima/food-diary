@@ -31,7 +31,7 @@
         <span [hidden]="mobile">{{ 'RECIPE_LIST.FILTERS_BUTTON' | translate }}</span>
     </fd-ui-button>
 </ng-template>
-<div #container class="recipe-list fd-compact-cards" fdPageContainer [fullHeight]="false">
+<div #container class="recipe-list" fdPageContainer [fullHeight]="false">
     <fd-page-header [title]="'RECIPE_LIST.TITLE' | translate" [compactActions]="true">
         @if (!mobile) {
             <ng-container fdPageHeaderPinned [ngTemplateOutlet]="searchBox" />

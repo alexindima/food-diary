@@ -1,7 +1,4 @@
 @mixin layout {
-    --fd-layout-page-section-spacing: var(--fd-space-page-card-gap);
-    margin: 0 auto;
-
     &__sections {
         container-type: inline-size;
         gap: var(--fd-space-page-card-gap);

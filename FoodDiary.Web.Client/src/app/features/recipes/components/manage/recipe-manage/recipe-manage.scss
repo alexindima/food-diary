@@ -1,15 +1,10 @@
 @use 'variables' as variables;
 
 .recipe-manage {
-    --fd-layout-page-section-spacing: var(--fd-space-page-card-gap);
     --fd-bg-page: var(--fd-bg-body);
-    margin: 0 auto;
-    box-sizing: border-box;
-    padding: 0;
 
     @media #{variables.$media-desktop} {
         --fd-layout-page-content-max-width: 100%;
-        max-width: 100%;
     }
 
     &__header {

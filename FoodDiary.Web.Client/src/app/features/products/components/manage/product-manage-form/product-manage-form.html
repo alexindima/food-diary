@@ -1,4 +1,4 @@
-<div class="product-manage fd-stack fd-compact-cards" fdPageContainer [fdUiPreventUnload]="hasUnsavedChanges()">
+<div class="product-manage" fdPageContainer [fdUiPreventUnload]="hasUnsavedChanges()">
     <fd-page-header
         class="product-manage__header"
         [attr.inert]="isSubmitting() || isDeleting() ? '' : null"

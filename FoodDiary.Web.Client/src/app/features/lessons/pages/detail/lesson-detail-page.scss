@@ -6,7 +6,6 @@
 
 .lesson-detail {
     container: lesson-reader / inline-size;
-    --fd-page-header-gap: var(--fd-space-page-card-gap);
 
     &__toolbar {
         position: sticky;

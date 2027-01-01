@@ -3,12 +3,8 @@
 .meal-list {
     --fd-space-card-content-gap: var(--fd-space-card-item-gap);
     --fd-radius-card: var(--fd-radius-xl);
-    margin: 0 auto;
-    box-sizing: border-box;
     font-size: var(--fd-text-body-sm-size);
-    --fd-layout-page-section-spacing: var(--fd-space-page-card-gap);
     background: transparent;
-    padding: 0;
     border-radius: 0;
     box-shadow: var(--fd-shadow-none);
 

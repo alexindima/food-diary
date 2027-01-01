@@ -1,7 +1,6 @@
 @use 'variables' as variables;
 
 .check-in {
-    --fd-layout-page-section-spacing: var(--fd-space-page-card-gap);
     container-type: inline-size;
 
     @media #{variables.$media-phone} {
