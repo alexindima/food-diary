@@ -24,6 +24,11 @@
         </div>
     }
 </div>
-<fd-ui-button variant="secondary" [loading]="vm.history.isLoading()" (click)="continueReview()">
+<fd-ui-button
+    variant="secondary"
+    [disabled]="vm.history.isLoading()"
+    [disabledReason]="'COMMON.LOADING' | translate"
+    (click)="continueReview()"
+>
     {{ `WEEKLY_CHECK_IN.ANALYSIS.${action()}` | translate }}
 </fd-ui-button>

@@ -8,6 +8,7 @@ export * from './card/fd-ui-card-actions.directive';
 export * from './card/fd-ui-card-footer.directive';
 export * from './card/fd-ui-card-header.directive';
 export * from './card/fd-ui-card-heading';
+export * from './card/fd-ui-card-loading';
 export * from './card/fd-ui-card-surface.directive';
 export * from './card/fd-ui-card-title.directive';
 export type * from './chart/fd-ui-chart.types';

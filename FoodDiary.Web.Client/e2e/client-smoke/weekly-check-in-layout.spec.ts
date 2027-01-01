@@ -13,6 +13,7 @@ const widths = [
     { width: 820, columns: 1 },
     { width: 1440, columns: 2 },
 ];
+const analysisPlaceholderCount = 4;
 const weekLength = 7;
 const mealsPerDay = 3;
 const calories = 1900;
@@ -74,6 +75,7 @@ async function measureChartsAsync(page: Page, loading: boolean): Promise<number[
         heights.push(await chart.evaluate(element => element.getBoundingClientRect().height));
         if (!loading) {
             expect(new Set(await cardInsetsAsync(page)).size, `Weekly card insets at ${width}px`).toBe(1);
+            await checkRefreshAsync(page);
             const axis = chart.locator('fd-ui-bar-chart-axis');
             const measuredGap = await axis
                 .locator('.fd-ui-bar-chart__axis-sizer')
@@ -82,6 +84,41 @@ async function measureChartsAsync(page: Page, loading: boolean): Promise<number[
         }
     }
     return heights;
+}
+
+async function checkRefreshAsync(page: Page): Promise<void> {
+    const card = page.locator('fd-weekly-analysis fd-ui-card');
+    const status = card.locator('fd-analysis-status');
+    const original = await status.evaluateHandle(element => element);
+    const bounds = await card.boundingBox();
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => {
+        release = resolve;
+    });
+    await page.route(
+        '**/api/v1/weekly-check-in/analyses?*',
+        async route => {
+            await pending;
+            await route.fallback();
+        },
+        { times: 1 },
+    );
+    try {
+        await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+        await expect(card.locator('.fd-ui-card')).toHaveAttribute('aria-busy', 'true');
+        const indicator = card.locator('fd-ui-loader');
+        await expect(indicator).toBeVisible();
+        await expect(indicator).toHaveCSS('pointer-events', 'none');
+        await expect(card.locator('fd-skeleton')).toHaveCount(0);
+        await expect(status).toBeVisible();
+        expect(await status.evaluate((element, previous) => element === previous, original)).toBe(true);
+        expect(await card.boundingBox()).toEqual(bounds);
+    } finally {
+        release();
+    }
+    await expect(card.locator('fd-ui-loader')).toHaveCount(0);
+    expect(await status.evaluate((element, previous) => element === previous, original)).toBe(true);
+    await original.dispose();
 }
 
 test.use({ locale: 'ru', timezoneId: 'UTC', serviceWorkers: 'block', hasTouch: true, viewport: { width: phone, height } });
@@ -108,13 +145,19 @@ for (const uiStyle of ['modern', 'classic'] as const) {
         try {
             await page.goto('/weekly-check-in?weekStart=2026-12-14', { waitUntil: 'domcontentloaded' });
             await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
-            await expect(page.locator('fd-weekly-analysis fd-page-skeleton')).toBeVisible();
+            const analysis = page.locator('fd-weekly-analysis');
+            await expect(analysis.locator('[aria-busy="true"] [inert][aria-hidden="true"] fd-skeleton')).toHaveCount(
+                analysisPlaceholderCount,
+            );
+            await expect(analysis.locator('fd-ui-loader [role="status"]')).toHaveAccessibleName(/.+/u);
+            await expect(analysis.locator('fd-analysis-status')).toHaveCount(0);
             loading = await measureChartsAsync(page, true);
         } finally {
             release();
         }
         await expect(page.locator('.check-in fd-page-skeleton')).toHaveCount(0);
         await expect(page.locator('fd-analysis-status')).toBeVisible();
+        await expect(page.locator('fd-weekly-analysis [aria-busy="true"], fd-weekly-analysis fd-skeleton')).toHaveCount(0);
         expect(await measureChartsAsync(page, false)).toEqual(loading);
         await page.locator('.check-in').evaluate(element => {
             element.style.setProperty('--fd-space-card-padding-x', '13px');

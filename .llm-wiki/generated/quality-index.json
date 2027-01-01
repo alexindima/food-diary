@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 8730,
+    "productionFiles": 8731,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1178,
@@ -6849,6 +6849,14 @@
       "structuralRiskScore": 5.06
     },
     {
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card-loading.ts",
+      "nonBlankLines": 13,
+      "decisionPoints": 2,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 3.26
+    },
+    {
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card-surface.directive.ts",
       "nonBlankLines": 13,
       "decisionPoints": 0,
@@ -6866,19 +6874,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.stories.ts",
-      "nonBlankLines": 249,
+      "nonBlankLines": 295,
       "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.98
+      "structuralRiskScore": 8.9
     },
     {
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
-      "nonBlankLines": 46,
-      "decisionPoints": 2,
+      "nonBlankLines": 57,
+      "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.92
+      "structuralRiskScore": 5.64
     },
     {
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/chart-legend/fd-ui-chart-legend.stories.ts",
@@ -7386,11 +7394,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/index.ts",
-      "nonBlankLines": 97,
+      "nonBlankLines": 98,
       "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.94
+      "structuralRiskScore": 4.96
     },
     {
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/inline-alert/fd-ui-inline-alert-actions.ts",
@@ -21162,11 +21170,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.ts",
-      "nonBlankLines": 140,
-      "decisionPoints": 27,
+      "nonBlankLines": 151,
+      "decisionPoints": 26,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 43.3
+      "structuralRiskScore": 42.02
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/dialogs/weekly-goal-dialog/weekly-goal-dialog.ts",

@@ -7,6 +7,7 @@
 }
 
 .insight {
+    --fd-space-card-gap: var(--fd-space-card-section-gap);
     --fd-bg-card-surface: linear-gradient(
         145deg,
         color-mix(in srgb, var(--fd-bg-category-purple) 48%, var(--fd-bg-surface)),
@@ -53,9 +54,6 @@
         --fd-pill-color: color-mix(in srgb, var(--fd-color-purple-500) 55%, var(--fd-color-text-strong));
         --fd-pill-border: transparent;
         margin-inline-start: auto;
-    }
-    fd-page-skeleton {
-        width: 100%;
     }
     &__placeholder {
         min-height: calc(10rem + var(--fd-size-control-md));

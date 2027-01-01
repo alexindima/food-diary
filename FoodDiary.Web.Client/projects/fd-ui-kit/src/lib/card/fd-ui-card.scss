@@ -12,6 +12,10 @@
     --fd-card-density-relaxed-padding-bottom: var(--fd-space-card-relaxed-bottom);
 }
 
+:host(.fd-ui-card--loadable) {
+    position: relative;
+}
+
 .fd-ui-card {
     display: flex;
     flex-direction: column;
@@ -128,6 +132,23 @@
         justify-content: flex-start;
     }
 
+    &__loading {
+        position: absolute;
+        --fd-size-control-sm: var(--fd-size-icon-sm);
+        inset-inline-end: var(--fd-space-card-padding-x);
+        inset-block-start: 50%;
+        translate: 0 -50%;
+        display: grid;
+        place-items: center;
+        width: var(--fd-size-control-xxs);
+        height: var(--fd-size-control-xxs);
+        border-radius: var(--fd-radius-pill);
+        box-shadow: var(--fd-shadow-sm);
+        background: var(--fd-bg-surface);
+        pointer-events: none;
+    }
+
+    &__title-row:empty,
     &__content:empty {
         display: none;
     }

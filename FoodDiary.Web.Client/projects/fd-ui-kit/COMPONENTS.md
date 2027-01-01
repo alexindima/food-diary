@@ -698,6 +698,35 @@ Place each slot on a direct child of `fd-ui-card`. Use static attributes. Angula
 - `--fd-card-density-compact-padding-bottom`
 - `--fd-card-density-relaxed-padding-bottom`
 
+**Loading an independent card**
+
+Import `FdUiCardComponent`, `FdUiCardContentDirective`, `FdUiCardSkeletonDirective` and `fdUiCardLoading` from `fd-ui-kit`. Use a computed state for the active request. Keep the data and its identity in the feature. For example, a daily summary can use the following expression when `undefined` means no response for this date.
+
+```ts
+readonly loading = computed(() => fdUiCardLoading(this.pending(), this.currentDayResult() !== undefined));
+```
+
+```html
+<fd-ui-card title="Today" [loading]="loading()">
+    <ng-template fdUiCardSkeleton>
+        <fd-skeleton width="60%" />
+    </ng-template>
+    <ng-template fdUiCardContent>
+        <span>{{ summaryLabel() }}</span>
+    </ng-template>
+</fd-ui-card>
+```
+
+Use the client’s `SkeletonComponent` for `fd-skeleton` or provide your own inert shapes. Both templates must be direct children. Leave ready controls in the header or footer slots. Body templates, including nested components, are instantiated only when needed.
+
+| Request | Current result | State        | What the user sees                         |
+| ------- | -------------- | ------------ | ------------------------------------------ |
+| Pending | Missing        | `initial`    | The card's own skeleton                    |
+| Pending | Available      | `refreshing` | Existing body and a non-blocking spinner   |
+| Settled | Any            | `idle`       | The feature's result, empty state or error |
+
+An empty array, zero or an explicit empty result can all be valid data. A result for a different account, date or filter cannot. The card owns the busy attribute and loading announcement. Keep the same card mounted, retain the matching result during refresh and disable only actions that conflict with the request. Omit `loading` and both templates for static cards. See **Components / Card / Loading** in Storybook.
+
 #### `fdUiCardSurface` (directive)
 
 Use `FdUiCardSurfaceDirective` when a native element needs to own its grid or other layout. The directive applies only the background, border, shadow and corner radius. The element keeps its semantics. Supply padding and layout separately using shared tokens and utilities.

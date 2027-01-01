@@ -8,16 +8,16 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3769,
-    "symbols": 1238,
+    "typescriptFiles": 3771,
+    "symbols": 1240,
     "routes": 123,
     "features": 48,
-    "specs": 1156,
+    "specs": 1157,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
       "Component": 770,
-      "Directive": 29,
+      "Directive": 31,
       "Facade": 118,
       "Other": 61,
       "Pipe": 8,
@@ -2301,6 +2301,20 @@
       "line": 18
     },
     {
+      "name": "FdUiCardSkeletonDirective",
+      "role": "Directive",
+      "selector": "ng-template[fdUiCardSkeleton]",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card-loading.ts",
+      "line": 14
+    },
+    {
+      "name": "FdUiCardContentDirective",
+      "role": "Directive",
+      "selector": "ng-template[fdUiCardSkeleton]",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card-loading.ts",
+      "line": 17
+    },
+    {
       "name": "FdUiCardSurfaceDirective",
       "role": "Directive",
       "selector": "[fdUiCardSurface]",
@@ -2319,7 +2333,7 @@
       "role": "Component",
       "selector": "fd-ui-card",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
-      "line": 22
+      "line": 26
     },
     {
       "name": "FdUiChartLegendComponent",
@@ -9529,7 +9543,7 @@
       "role": "Component",
       "selector": "fd-weekly-analysis",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.ts",
-      "line": 42
+      "line": 51
     },
     {
       "name": "WeeklyGoalDialogComponent",

@@ -11,9 +11,17 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiCardComponent, type FdUiDialogRef, FdUiDialogService, FdUiIconComponent } from 'fd-ui-kit';
+import {
+    FdUiButtonComponent,
+    FdUiCardComponent,
+    FdUiCardContentDirective,
+    fdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    type FdUiDialogRef,
+    FdUiDialogService,
+    FdUiIconComponent,
+} from 'fd-ui-kit';
 
-import { PageSkeletonComponent } from '../../../../components/shared/page-skeleton/page-skeleton';
 import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import type { CalendarDate } from '../../../../shared/models/semantics/date-value';
@@ -30,7 +38,8 @@ import { AnalysisTrialComponent } from './analysis-trial';
         FdUiButtonComponent,
         FdUiCardComponent,
         FdUiIconComponent,
-        PageSkeletonComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         SkeletonComponent,
         AnalysisTrialComponent,
         AnalysisStatusComponent,
@@ -60,11 +69,13 @@ export class WeeklyAnalysisComponent {
         const trial = this.vm.data()?.trial;
         return this.trialInProgress() || (trial?.id !== this.vm.erased() && this.vm.active()?.trial !== true) ? trial : null;
     });
-    protected readonly loading = computed(
-        () =>
-            (this.vm.details.isLoading() && this.vm.report() === null) ||
-            (!this.vm.linked() && this.vm.history.isLoading() && this.vm.data() === undefined),
-    );
+    protected readonly loading = computed(() => {
+        // A newly selected report still needs its details even if the history list is ready.
+        if (this.vm.details.isLoading()) {
+            return fdUiCardLoading(true, this.vm.report() !== null);
+        }
+        return fdUiCardLoading(!this.vm.linked() && this.vm.history.isLoading(), this.vm.data() !== undefined);
+    });
     protected readonly flags = computed(() => {
         const report = this.vm.report();
         const keys: string[] = [];

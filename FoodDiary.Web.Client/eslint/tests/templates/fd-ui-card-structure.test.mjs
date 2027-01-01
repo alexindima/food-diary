@@ -118,3 +118,69 @@ test('keeps native surfaces distinct from card inputs and allows runtime variant
         ['invalidValue', 3, 1],
     ]);
 });
+
+const skeleton = '<ng-template fdUiCardSkeleton><span></span></ng-template>';
+const content = '<ng-template fdUiCardContent>{{ result() }}</ng-template>';
+
+test('accepts lazy card bodies alongside persistent header, actions and footer slots', () => {
+    for (const value of ['loading="idle"', 'loading="initial"', 'loading="refreshing"', '[loading]="state()"']) {
+        check(`<fd-ui-card ${value}>
+            <!-- reserve the same heading when loading -->
+            @let text = title();
+            @if (text) { <header fdUiCardSlot="header">{{ text }}</header> }
+            @else { <header fdUiCardSlot="header">Fallback</header> }
+            ${skeleton}
+            <ng-template fdUiCardContent>
+                @if (ready()) { <fd-ui-card [loading]="childState()">${content}${skeleton}</fd-ui-card> }
+            </ng-template>
+            @switch (view()) { @case ('open') { <footer fdUiCardSlot="footer"></footer> } @default {} }
+        </fd-ui-card>`);
+    }
+    check(`<fd-ui-card [loading]="busy() ? 'refreshing' : 'idle'" title="Summary">
+        @if (canEdit()) { <button fdUiCardActions>Edit</button> }
+        ${content}${skeleton}
+    </fd-ui-card>`);
+    check('<fd-ui-card [attr.aria-busy]="pending()"><ng-template #other /></fd-ui-card>');
+});
+
+test('requires a card state and lets the loading card own the busy attribute', () => {
+    for (const value of [
+        'loading',
+        'loading="true"',
+        'loading="loaded"',
+        '[loading]="false"',
+        `[loading]="'busy'"`,
+        `[loading]="busy() ? 'initial' : (false)"`,
+    ]) {
+        check(`<fd-ui-card\n${value}>${content}${skeleton}</fd-ui-card>`, [['invalidValue', 2, 1]]);
+    }
+    for (const busy of ['aria-busy="true"', '[attr.aria-busy]="busy()"', '[aria-busy]="busy()"']) {
+        check(`<fd-ui-card [loading]="state()"\n${busy}>${content}${skeleton}</fd-ui-card>`, [['busyConflict', 2, 1]]);
+    }
+});
+
+test('requires exactly one distinct direct template for each loading state', () => {
+    for (const partial of ['', skeleton, content]) {
+        check(`<fd-ui-card\n[loading]="state()">${partial}</fd-ui-card>`, [['loadingPair', 2, 1]]);
+    }
+    for (const marker of ['fdUiCardContent', 'fdUiCardSkeleton']) {
+        check(`<fd-ui-card loading="idle">${skeleton}${content}\n<ng-template ${marker} /></fd-ui-card>`, [['duplicate', 2, 14]]);
+        check(`<fd-ui-card>\n<ng-template ${marker} /></fd-ui-card>`, [['loadingPlacement', 2, 14]]);
+        check(`<section>\n<ng-template ${marker} /></section>`, [['loadingPlacement', 2, 14]]);
+        check(
+            `<fd-ui-card loading="idle">${skeleton}${content}<footer fdUiCardSlot="footer">\n<ng-template ${marker} /></footer></fd-ui-card>`,
+            [['loadingPlacement', 2, 14]],
+        );
+    }
+    check('<fd-ui-card loading="initial">\n<ng-template fdUiCardSkeleton fdUiCardContent /></fd-ui-card>', [['multipleMarkers', 2, 31]]);
+});
+
+test('keeps loading markers static and blocks eager children even inside conditional branches', () => {
+    for (const attr of ['fdUiCardSkeleton="custom"', '[fdUiCardSkeleton]="flag()"', '[attr.fdUiCardSkeleton]="flag()"']) {
+        check(`<fd-ui-card loading="initial">\n<ng-template ${attr} />${content}</fd-ui-card>`, [['loadingMarker', 2, 14]]);
+    }
+    check(`<fd-ui-card loading="initial">\n<div fdUiCardSkeleton></div>${content}</fd-ui-card>`, [['loadingPlacement', 2, 6]]);
+    for (const eager of ['{{ title() }}', 'Text', '<button>Go</button>', '<ng-template #other />', '@if (ready()) { <span></span> }']) {
+        check(`<fd-ui-card loading="idle">${skeleton}\n${eager}\n${content}</fd-ui-card>`, [['eagerBody', 2, 1]]);
+    }
+});

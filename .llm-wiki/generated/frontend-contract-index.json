@@ -3,7 +3,7 @@
   "summary": {
     "components": 782,
     "componentsWithoutDirectSpecs": 333,
-    "inputs": 2733,
+    "inputs": 2734,
     "outputs": 920,
     "apiCalls": 392,
     "templatesWithTranslations": 596,
@@ -9907,6 +9907,11 @@
         {
           "name": "headerAlign",
           "type": "FdUiCardHeaderAlign",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "FdUiCardLoading",
           "required": false
         }
       ],
@@ -40326,6 +40331,7 @@
       "feature": "weekly-check-in",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-status.html",
       "keys": [
+        "COMMON.LOADING",
         "WEEKLY_CHECK_IN.ANALYSIS.MISSING_COMPARISONS",
         "WEEKLY_CHECK_IN.ANALYSIS.MISSING_DAYS"
       ]
@@ -53052,7 +53058,8 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/analysis-status.html",
       "occurrences": 1,
       "inputsUsed": [
-        "loading",
+        "disabled",
+        "disabledReason",
         "variant"
       ],
       "outputsHandled": []
@@ -54686,7 +54693,9 @@
       "consumerFeature": "weekly-check-in",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.html",
       "occurrences": 1,
-      "inputsUsed": [],
+      "inputsUsed": [
+        "loading"
+      ],
       "outputsHandled": []
     },
     {
@@ -63717,6 +63726,16 @@
       "selector": "fd-ui-loader",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/loader/fd-ui-loader.ts",
       "consumerFeature": "fd-ui-kit",
+      "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiLoaderComponent",
+      "selector": "fd-ui-loader",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/loader/fd-ui-loader.ts",
+      "consumerFeature": "fd-ui-kit",
       "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/section-state/fd-ui-section-loading-state.html",
       "occurrences": 1,
       "inputsUsed": [],
@@ -71311,16 +71330,6 @@
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
       "consumerFeature": "waist-history",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/waist-history/pages/waist-history-page/waist-history-page.html",
-      "occurrences": 1,
-      "inputsUsed": [],
-      "outputsHandled": []
-    },
-    {
-      "component": "PageSkeletonComponent",
-      "selector": "fd-page-skeleton",
-      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
-      "consumerFeature": "weekly-check-in",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.html",
       "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": []

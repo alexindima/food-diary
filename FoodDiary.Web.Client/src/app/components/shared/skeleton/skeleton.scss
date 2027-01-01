@@ -6,6 +6,7 @@
     }
 }
 
+:host-context([inert]) .fd-skeleton,
 :host-context(fd-page-skeleton) .fd-skeleton {
     animation: none;
 }

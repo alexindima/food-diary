@@ -1,56 +1,57 @@
-<fd-ui-card class="insight">
-    <div class="insight__body fd-stack fd-gap-card-section">
-        <header class="fd-row fd-align-center fd-gap-card-item">
-            <span class="insight__spark"><fd-ui-icon name="auto_awesome" /></span>
-            <h2 class="fd-ui-card-title">{{ titleKey() | translate }}</h2>
-            @if (vm.isNew()) {
-                <span class="insight__new fd-ui-pill fd-ui-pill--compact fd-ui-meta-text">{{
-                    'WEEKLY_CHECK_IN.ANALYSIS.NEW' | translate
-                }}</span>
-            }
-        </header>
-        @if (loading()) {
-            <fd-page-skeleton>
-                <div class="insight__placeholder fd-stack fd-gap-card-section">
-                    <fd-skeleton width="66%" height="var(--fd-text-body-size)" />
-                    <fd-skeleton width="98%" />
-                    <fd-skeleton width="78%" />
-                    <fd-skeleton variant="rect" width="40%" height="var(--fd-size-control-md)" />
+<fd-ui-card class="insight" [loading]="loading()">
+    <header fdUiCardSlot="header" class="fd-row fd-align-center fd-gap-card-item">
+        <span class="insight__spark"><fd-ui-icon name="auto_awesome" /></span>
+        <h2 class="fd-ui-card-title">{{ titleKey() | translate }}</h2>
+        @if (vm.isNew()) {
+            <span class="insight__new fd-ui-pill fd-ui-pill--compact fd-ui-meta-text">{{
+                'WEEKLY_CHECK_IN.ANALYSIS.NEW' | translate
+            }}</span>
+        }
+    </header>
+    <ng-template fdUiCardSkeleton>
+        <div class="insight__placeholder fd-stack fd-gap-card-section">
+            <fd-skeleton width="66%" height="var(--fd-text-body-size)" />
+            <fd-skeleton width="98%" />
+            <fd-skeleton width="78%" />
+            <fd-skeleton variant="rect" width="40%" height="var(--fd-size-control-md)" />
+        </div>
+    </ng-template>
+    <ng-template fdUiCardContent>
+        <div class="insight__body fd-stack fd-gap-card-section">
+            @if (vm.report(); as result) {
+                <div role="status" class="insight__flags fd-row fd-wrap fd-gap-card-item fd-ui-body-sm">
+                    @for (flag of flags(); track flag) {
+                        <span>{{ flag | translate }}</span>
+                    }
                 </div>
-            </fd-page-skeleton>
-        } @else if (vm.report(); as result) {
-            <div role="status" class="insight__flags fd-row fd-wrap fd-gap-card-item fd-ui-body-sm">
-                @for (flag of flags(); track flag) {
-                    <span>{{ flag | translate }}</span>
-                }
-            </div>
-            <div class="fd-stack fd-gap-card-inline">
-                <h3>{{ 'WEEKLY_CHECK_IN.ANALYSIS.OVERVIEW' | translate }}</h3>
-                <p class="insight__summary">
-                    {{ preview() || ('WEEKLY_CHECK_IN.ANALYSIS.READY_TEXT' | translate) }}
-                </p>
-            </div>
-            @if (vm.previewAdvice(); as focus) {
-                <div class="insight__idea fd-stack fd-gap-card-inline">
-                    <strong class="fd-row fd-align-center fd-gap-card-inline"
-                        ><fd-ui-icon name="lightbulb_outline" />{{ 'WEEKLY_CHECK_IN.ANALYSIS.IDEA' | translate }}</strong
-                    >
-                    <div class="fd-stack fd-gap-card-inline fd-ui-body-sm">
-                        <p>{{ focus.title }}</p>
-                        <p [hidden]="!additions()">
-                            <strong>{{ 'WEEKLY_CHECK_IN.ANALYSIS.ADDITIONS' | translate }}</strong> · {{ additions() }}
-                        </p>
+                <div class="fd-stack fd-gap-card-inline">
+                    <h3>{{ 'WEEKLY_CHECK_IN.ANALYSIS.OVERVIEW' | translate }}</h3>
+                    <p class="insight__summary">
+                        {{ preview() || ('WEEKLY_CHECK_IN.ANALYSIS.READY_TEXT' | translate) }}
+                    </p>
+                </div>
+                @if (vm.previewAdvice(); as focus) {
+                    <div class="insight__idea fd-stack fd-gap-card-inline">
+                        <strong class="fd-row fd-align-center fd-gap-card-inline"
+                            ><fd-ui-icon name="lightbulb_outline" />{{ 'WEEKLY_CHECK_IN.ANALYSIS.IDEA' | translate }}</strong
+                        >
+                        <div class="fd-stack fd-gap-card-inline fd-ui-body-sm">
+                            <p>{{ focus.title }}</p>
+                            <p [hidden]="!additions()">
+                                <strong>{{ 'WEEKLY_CHECK_IN.ANALYSIS.ADDITIONS' | translate }}</strong> · {{ additions() }}
+                            </p>
+                        </div>
                     </div>
-                </div>
+                }
+                <fd-ui-button class="insight__read" ariaHasPopup="dialog" (click)="openReader(result.period)">{{
+                    'WEEKLY_CHECK_IN.ANALYSIS.READ' | translate
+                }}</fd-ui-button>
+            } @else if (!trialInProgress()) {
+                <fd-analysis-status (chooseWeek)="chooseWeek.emit($event)" />
             }
-            <fd-ui-button class="insight__read" ariaHasPopup="dialog" (click)="openReader(result.period)">{{
-                'WEEKLY_CHECK_IN.ANALYSIS.READ' | translate
-            }}</fd-ui-button>
-        } @else if (!trialInProgress()) {
-            <fd-analysis-status (chooseWeek)="chooseWeek.emit($event)" />
-        }
-        @if (trial()) {
-            <fd-analysis-trial (openTrial)="openReader($event)" />
-        }
-    </div>
+        </div>
+    </ng-template>
+    @if (trial()) {
+        <fd-analysis-trial fdUiCardSlot="footer" (openTrial)="openReader($event)" />
+    }
 </fd-ui-card>

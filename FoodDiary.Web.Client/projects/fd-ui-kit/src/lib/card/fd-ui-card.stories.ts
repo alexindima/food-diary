@@ -2,11 +2,13 @@ import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
 
 import { FdUiButtonComponent } from '../button/fd-ui-button';
+import { FdUiInputComponent } from '../input/fd-ui-input';
 import { FdUiCardComponent } from './fd-ui-card';
 import { FdUiCardActionsDirective } from './fd-ui-card-actions.directive';
 import { FdUiCardFooterDirective } from './fd-ui-card-footer.directive';
 import { FdUiCardHeaderDirective } from './fd-ui-card-header.directive';
 import { FdUiCardHeadingComponent } from './fd-ui-card-heading';
+import { FdUiCardContentDirective, FdUiCardSkeletonDirective } from './fd-ui-card-loading';
 import { FdUiCardSurfaceDirective } from './fd-ui-card-surface.directive';
 
 const meta: Meta<FdUiCardComponent> = {
@@ -22,6 +24,9 @@ const meta: Meta<FdUiCardComponent> = {
                 FdUiCardHeaderDirective,
                 FdUiCardHeadingComponent,
                 FdUiCardSurfaceDirective,
+                FdUiCardContentDirective,
+                FdUiCardSkeletonDirective,
+                FdUiInputComponent,
             ],
         }),
     ],
@@ -31,6 +36,7 @@ const meta: Meta<FdUiCardComponent> = {
         density: 'default',
     },
     argTypes: {
+        loading: { control: false },
         title: { control: 'text' },
         meta: { control: 'text' },
         subtle: { control: 'boolean' },
@@ -115,6 +121,47 @@ export const WithSlots: Story = {
                     </fd-ui-button>
                 </footer>
             </fd-ui-card>
+        `,
+    }),
+};
+
+// Let reviewers pause on a pending request and type a draft before refreshing.
+export const Loading: Story = {
+    parameters: {
+        controls: { disable: true },
+        docs: {
+            description: {
+                story: 'Start with the skeleton. Show the result, type a note, then refresh. The same note stays editable. A new day starts a new request and discards the previous view.',
+            },
+        },
+    },
+    render: () => ({
+        props: { state: 'initial' },
+        template: `
+            <div class="fd-stack fd-gap-page-card">
+                <div class="fd-row fd-wrap fd-gap-card-item" role="group" aria-label="Request">
+                    <fd-ui-button size="sm" variant="secondary" [ariaPressed]="state === 'initial'" (click)="state = 'initial'">
+                        New day
+                    </fd-ui-button>
+                    <fd-ui-button size="sm" variant="secondary" [ariaPressed]="state === 'idle'" (click)="state = 'idle'">
+                        Show result
+                    </fd-ui-button>
+                    <fd-ui-button size="sm" variant="secondary" [ariaPressed]="state === 'refreshing'"
+                        [disabled]="state === 'initial'" disabledReason="Show a result first" (click)="state = 'refreshing'">
+                        Refresh
+                    </fd-ui-button>
+                </div>
+                <fd-ui-card title="Hydration" [loading]="state" surface="widget" layout="stack" density="compact">
+                    <ng-template fdUiCardSkeleton>
+                        <span style="width: 45%; height: 1lh; background: var(--fd-bg-skeleton-shimmer); border-radius: var(--fd-radius-sm)"></span>
+                        <span style="height: var(--fd-size-control-md); background: var(--fd-bg-skeleton-shimmer); border-radius: var(--fd-radius-md)"></span>
+                    </ng-template>
+                    <ng-template fdUiCardContent>
+                        <span>750 of 2,000 ml</span>
+                        <fd-ui-input label="Note" placeholder="Add a note" />
+                    </ng-template>
+                </fd-ui-card>
+            </div>
         `,
     }),
 };

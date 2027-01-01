@@ -132,6 +132,32 @@ test('only the card and surface stylesheets own internal selectors, consumers ma
     }
 });
 
+test('card loading geometry is private while feature placeholders can style their own contents', async () => {
+    const code = [
+        '.fd-ui-card__loading { display: none; }',
+        ':host ::ng-deep .fd-ui-card__skeleton { position: absolute; }',
+        '.fd-ui-card--loadable { position: static; }',
+        '.fd-ui-card { @media (width < 768px) { &--loading-initial { opacity: 0; } } }',
+        '.fd-ui-card { &--loadable { opacity: 0; } }',
+        '.fd-ui-card-loading, .fd-ui-card--loadingHint { display: grid; }',
+        '[fdUiCardSkeleton] .my-placeholder { display: flex; }',
+        'fd-ui-card { &--loading-refreshing { color: inherit; } }',
+    ].join('\n');
+    for (const [file, expected] of [
+        [widgets[0], [1, 2, 3, 4, 5]],
+        ['../../projects/fooddiary-admin/src/app/features/admin-features/pages/admin-features.scss', [1, 2, 3, 4, 5]],
+        ['../../projects/fd-ui-kit/src/lib/card/fd-ui-card.scss', []],
+    ]) {
+        const result = await stylelint.lint({ code, codeFilename: join(app, file) });
+        const warnings = result.results[0].warnings.filter(item => item.rule === ruleName);
+        assert.deepEqual(
+            warnings.map(item => item.line),
+            expected,
+            file,
+        );
+    }
+});
+
 test('only a complete copy of the tinted button palette is forbidden in app components', async () => {
     const border = '--fd-button-outline-border-default: transparent;';
     const background = '--fd-button-outline-background-default: var( --fd-bg-brand-tint );';

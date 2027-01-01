@@ -626,18 +626,44 @@ describe('Analysis preview transitions', () => {
             expect(api.report).toHaveBeenCalledExactlyOnceWith(period.id);
         });
         fixture.detectChanges();
-        expect(host.querySelector('fd-page-skeleton fd-skeleton')).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector('[aria-busy="true"] [inert] fd-skeleton')).toBeInstanceOf(HTMLElement);
         expect(host.querySelector('fd-analysis-status')).toBeNull();
         expect(host.querySelector('.insight__read')).toBeNull();
 
         pending.next(report);
         pending.complete();
         await fixture.whenStable();
-        expect(host.querySelector('fd-page-skeleton')).toBeNull();
+        expect(host.querySelector('.insight__placeholder')).toBeNull();
         expect(host.querySelector('.insight__read button')).toBeInstanceOf(HTMLButtonElement);
         expect(api.markViewed).not.toHaveBeenCalled();
     });
 
+    it('preserves the report and focused reader button while the same week is revalidated', async () => {
+        const { fixture, api, host } = setup();
+        await fixture.whenStable();
+        const read = host.querySelector('.insight__read button');
+        if (!(read instanceof HTMLButtonElement)) {
+            throw new Error('Missing report action');
+        }
+        read.focus();
+        const request = new Subject<AnalysisReport>();
+        api.report.mockReturnValueOnce(request);
+        TestBed.inject(WeeklyAnalysisFacade).refresh();
+        fixture.detectChanges();
+        expect(host.querySelector('.insight__placeholder')).toBeNull();
+        expect(host.querySelector('fd-ui-loader')).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector('.insight__read button')).toBe(read);
+        expect(document.activeElement).toBe(read);
+        request.next(report);
+        request.complete();
+        await fixture.whenStable();
+        expect(host.querySelector('fd-ui-loader')).toBeNull();
+        expect(host.querySelector('.insight__read button')).toBe(read);
+        expect(document.activeElement).toBe(read);
+    });
+});
+
+describe('Analysis preview changes of week', () => {
     it('drops a pending response and clears the previous period immediately', async () => {
         const { fixture, api, host, week } = setup();
         const pending = new Subject<AnalysisReport>();
@@ -665,11 +691,11 @@ describe('Analysis preview transitions', () => {
         week.set(calendarDate('2026-03-09'));
         fixture.detectChanges();
         expect(host.querySelector('.insight__read')).toBeNull();
-        expect(host.querySelector('fd-page-skeleton')).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector('.insight__placeholder')).toBeInstanceOf(HTMLElement);
         delayed.next(analysisHistoryFromSdk({ weeks: [] }));
         delayed.complete();
         await fixture.whenStable();
-        expect(host.querySelector('fd-page-skeleton')).toBeNull();
+        expect(host.querySelector('.insight__placeholder')).toBeNull();
         expect(host.querySelector('fd-analysis-status')).toBeInstanceOf(HTMLElement);
         expect(host.textContent).not.toContain('One focus');
     });

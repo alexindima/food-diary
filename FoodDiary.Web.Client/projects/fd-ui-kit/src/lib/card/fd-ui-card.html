@@ -1,17 +1,15 @@
-<div [class]="cardClass()" [fdUiCardSurface]="surface()">
+<div [class]="cardClass()" [fdUiCardSurface]="surface()" [attr.aria-busy]="busy() || null">
     <ng-content select="[fdUiCardSlot=header]" />
     @if (title() || meta() || headerActions()) {
         <header fdUiCardHeader class="fd-ui-card__header">
-            @if (title() || meta()) {
-                <div class="fd-ui-card__title-row">
-                    @if (title()) {
-                        <p fdUiCardTitle class="fd-ui-card__title">{{ title() }}</p>
-                    }
-                    @if (meta()) {
-                        <span class="fd-ui-card__meta">{{ meta() }}</span>
-                    }
-                </div>
-            }
+            <div class="fd-ui-card__title-row">
+                @if (title()) {
+                    <p fdUiCardTitle class="fd-ui-card__title">{{ title() }}</p>
+                }
+                @if (meta()) {
+                    <span class="fd-ui-card__meta">{{ meta() }}</span>
+                }
+            </div>
             @if (headerActions()) {
                 <div class="fd-ui-card__actions">
                     <ng-content select="[fdUiCardActions]" />
@@ -20,8 +18,12 @@
         </header>
     }
 
-    <div class="fd-ui-card__content">
+    <div class="fd-ui-card__content" [attr.inert]="initial() ? '' : null" [attr.aria-hidden]="initial() || null">
         <ng-content />
+        <ng-container [ngTemplateOutlet]="bodyTemplate()" />
     </div>
     <ng-content select="[fdUiCardSlot=footer]" />
 </div>
+@if (busy()) {
+    <fd-ui-loader [class.fd-visually-hidden-focusable]="initial()" [class.fd-ui-card__loading]="!initial()" />
+}

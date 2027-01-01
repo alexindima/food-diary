@@ -1,7 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, contentChild, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, contentChild, input, TemplateRef } from '@angular/core';
 
+import { FdUiLoaderComponent } from '../loader/fd-ui-loader';
 import { FdUiCardActionsDirective } from './fd-ui-card-actions.directive';
 import { FdUiCardHeaderDirective } from './fd-ui-card-header.directive';
+import { FdUiCardContentDirective, type FdUiCardLoading, FdUiCardSkeletonDirective } from './fd-ui-card-loading';
 import { type FdUiCardSurface, FdUiCardSurfaceDirective } from './fd-ui-card-surface.directive';
 import { FdUiCardTitleDirective } from './fd-ui-card-title.directive';
 
@@ -14,10 +17,11 @@ export type FdUiCardHeaderAlign = 'start' | 'center';
 
 @Component({
     selector: 'fd-ui-card',
-    imports: [FdUiCardHeaderDirective, FdUiCardSurfaceDirective, FdUiCardTitleDirective],
+    imports: [NgTemplateOutlet, FdUiLoaderComponent, FdUiCardHeaderDirective, FdUiCardSurfaceDirective, FdUiCardTitleDirective],
     templateUrl: './fd-ui-card.html',
     styleUrl: './fd-ui-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { '[class.fd-ui-card--loadable]': 'content() !== undefined' },
 })
 export class FdUiCardComponent {
     public readonly title = input<string>();
@@ -30,6 +34,15 @@ export class FdUiCardComponent {
     public readonly density = input<FdUiCardDensity>('default');
     public readonly accent = input<FdUiCardAccent>('default');
     public readonly headerAlign = input<FdUiCardHeaderAlign>('start');
+
+    public readonly loading = input<FdUiCardLoading>('idle');
+
+    protected readonly content = contentChild(FdUiCardContentDirective, { read: TemplateRef, descendants: false });
+    private readonly skeleton = contentChild(FdUiCardSkeletonDirective, { read: TemplateRef, descendants: false });
+    protected readonly initial = computed(() => this.loading() === 'initial');
+    protected readonly busy = computed(() => this.loading() !== 'idle');
+    // The same TemplateRef keeps the live view and its focus intact on refresh.
+    protected readonly bodyTemplate = computed(() => (this.initial() ? this.skeleton() : this.content()) ?? null);
 
     public readonly headerActions = contentChild(FdUiCardActionsDirective);
 

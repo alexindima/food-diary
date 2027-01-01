@@ -4,11 +4,23 @@ const host = 'fd-ui-card';
 const slot = 'fdUiCardSlot';
 const actions = 'fdUiCardActions';
 const surface = 'fdUiCardSurface';
+const loadingTemplates = new Set(['fdUiCardSkeleton', 'fdUiCardContent']);
 const cardInputs = new Map([
     ['layout', ['fill', 'stack']],
     ['surface', ['default', 'widget']],
+    ['loading', ['idle', 'initial', 'refreshing']],
 ]);
 const key = attribute => attribute.keySpan?.toString() ?? attribute.name;
+const markerName = attribute => key(attribute).replace(/^attr\./, '');
+const isSlot = attribute => [slot, actions].includes(markerName(attribute));
+const isLoadingMarker = attribute => loadingTemplates.has(markerName(attribute));
+const isLoadingInput = attribute => key(attribute) === 'loading';
+const isTrivia = node => node.type === 'LetDeclaration' || (node.type === 'Text' && !node.value.trim());
+// Angular repeats structural directive attributes on the wrapped element.
+const attributesOf = node =>
+    node.type === 'Template' && node.tagName !== 'ng-template'
+        ? node.templateAttrs
+        : [...getTemplateAttributes(node), ...(node.outputs ?? [])];
 // ng-template attributes do not have ESLint locations on all parser versions.
 const location = (context, attribute) =>
     attribute.loc ?? context.sourceCode.parserServices.convertNodeSourceSpanToLoc(attribute.sourceSpan);
@@ -23,9 +35,7 @@ function projectionGroup(node) {
     if (!['IfBlockBranch', 'SwitchBlockCaseGroup'].includes(parent.type) || parent.parent.parent?.name !== host) {
         return null;
     }
-    const singleRoot = parent.children.every(
-        child => child === node || child.type === 'LetDeclaration' || (child.type === 'Text' && !child.value.trim()),
-    );
+    const singleRoot = parent.children.every(child => child === node || isTrivia(child));
     return singleRoot ? parent.parent : null;
 }
 
@@ -62,6 +72,58 @@ function checkConflict(context, marker, group, projections) {
     projections.set(card, used);
 }
 
+function checkLoadingMarker(context, node, marker) {
+    const loc = location(context, marker);
+    if (node.tagName !== 'ng-template' || node.parent.name !== host || !getTemplateAttributes(node.parent).some(isLoadingInput)) {
+        context.report({ loc, messageId: 'loadingPlacement', data: { name: markerName(marker) } });
+    } else if (!node.attributes.includes(marker) || marker.value !== '' || key(marker) !== markerName(marker)) {
+        context.report({ loc, messageId: 'loadingMarker', data: { name: markerName(marker) } });
+    }
+}
+
+function isPersistentChild(node) {
+    const branches = node.type === 'IfBlock' ? node.branches : node.groups;
+    if (node.type === 'IfBlock' || node.type === 'SwitchBlock') {
+        return branches.every(branch => branch.children.every(isPersistentChild));
+    }
+    return isTrivia(node) || (node.type === 'Element' && getTemplateAttributes(node).some(isSlot));
+}
+
+function checkLoadingChildren(context, card, loading) {
+    const seen = new Set();
+    for (const child of card.children) {
+        const markers = attributesOf(child).filter(isLoadingMarker);
+        if (markers.length === 0 && !isPersistentChild(child)) {
+            context.report({ node: child, messageId: 'eagerBody' });
+        }
+        for (const marker of markers) {
+            const name = markerName(marker);
+            if (seen.has(name)) {
+                context.report({ loc: location(context, marker), messageId: 'duplicate', data: { name } });
+            } else if (marker !== markers[0]) {
+                context.report({ loc: location(context, marker), messageId: 'multipleMarkers' });
+            }
+            seen.add(name);
+        }
+    }
+    if (seen.size !== loadingTemplates.size) {
+        context.report({ node: loading, messageId: 'loadingPair' });
+    }
+}
+
+function checkLoading(context, card) {
+    const inputs = getTemplateAttributes(card);
+    const loading = inputs.find(isLoadingInput);
+    if (!loading) {
+        return;
+    }
+    const busy = inputs.find(attribute => markerName(attribute) === 'aria-busy');
+    if (busy) {
+        context.report({ node: busy, messageId: 'busyConflict' });
+    }
+    checkLoadingChildren(context, card, loading);
+}
+
 function checkSurfaces(context, node, attributes) {
     let hasSurface = false;
     for (const attribute of attributes) {
@@ -79,9 +141,21 @@ function checkSurfaces(context, node, attributes) {
     }
 }
 
+function invalidLiteral(value, choices) {
+    if (typeof value === 'string') {
+        return !choices.includes(value);
+    }
+    if (value?.type === 'ParenthesizedExpression') {
+        return invalidLiteral(value.expression, choices);
+    }
+    if (value?.type === 'Conditional') {
+        return invalidLiteral(value.trueExp, choices) || invalidLiteral(value.falseExp, choices);
+    }
+    return value?.type === 'LiteralPrimitive' && !choices.includes(value.value);
+}
+
 function checkValue(context, attribute, values) {
-    const value = typeof attribute.value === 'string' ? attribute.value : attribute.value?.ast?.value;
-    if (value !== undefined && !values.includes(value)) {
+    if (invalidLiteral(attribute.value?.ast ?? attribute.value, values)) {
         context.report({
             node: attribute,
             messageId: 'invalidValue',
@@ -103,21 +177,28 @@ export default {
             headerConflict: 'Choose a custom header slot or the simple title, meta and fdUiCardActions header.',
             surfaceHost: 'Use fdUiCardSurface once on a native element. On fd-ui-card use the surface input instead.',
             invalidValue: 'Choose a supported value for `{{name}}` ({{choices}}).',
+            loadingPlacement: 'Place `{{name}}` on an ng-template directly inside fd-ui-card with a loading input.',
+            loadingMarker: 'Use `{{name}}` as a static marker without a value or binding.',
+            loadingPair: 'Provide one ng-template fdUiCardSkeleton and one ng-template fdUiCardContent for a loading card.',
+            eagerBody: 'Move the card body into ng-template fdUiCardContent. Keep only header, footer and actions outside.',
+            busyConflict: 'Let fd-ui-card manage aria-busy from its loading input.',
         },
     },
     create(context) {
         const projections = new WeakMap();
         function check(node) {
-            // Angular repeats structural directive attributes on the wrapped element.
-            const attributes =
-                node.type === 'Template' && node.tagName !== 'ng-template'
-                    ? node.templateAttrs
-                    : [...getTemplateAttributes(node), ...node.outputs];
-            const markers = attributes.filter(attribute => [slot, actions].includes(key(attribute).replace(/^attr\./, '')));
+            const attributes = attributesOf(node);
+            const markers = attributes.filter(isSlot);
             if (markers.length > 0) {
                 checkProjection(context, node, markers, projections);
             }
             checkSurfaces(context, node, attributes);
+            if (node.name === host) {
+                checkLoading(context, node);
+            }
+            for (const marker of attributes.filter(isLoadingMarker)) {
+                checkLoadingMarker(context, node, marker);
+            }
         }
         return { Element: check, Template: check };
     },
