@@ -2,6 +2,7 @@ using FoodDiary.Modules.Meals.Application.Commands.CreateMeal;
 using FoodDiary.Modules.Meals.Application.Commands.DeleteMeal;
 using FoodDiary.Modules.Meals.Application.Commands.RepeatMeal;
 using FoodDiary.Modules.Meals.Application.Commands.RepeatMealDay;
+using FoodDiary.Modules.Meals.Application.Commands.RepeatMealSelection;
 using FoodDiary.Modules.Meals.Application.Commands.UndoRepeatedMealDay;
 using FoodDiary.Modules.Meals.Application.Commands.UpdateMeal;
 using FoodDiary.Modules.Meals.Application.Common;
@@ -108,6 +109,13 @@ public static class MealHttpMappings {
     extension(RepeatMealHttpRequest request) {
         public RepeatMealCommand ToRepeatCommand(Guid userId, Guid mealId) =>
                 new(userId, mealId, request.TargetDate, request.MealType, request.Servings, request.ExpectedRevision);
+    }
+
+    extension(RepeatMealSelectionHttpRequest request) {
+        public RepeatMealSelectionCommand ToCommand(Guid userId, Guid mealId) =>
+            new(userId, mealId, request.TargetDate, request.MealType, request.ExpectedRevision, request.Servings,
+                request.Items?.Select(item => item is null ? null! : new RepeatMealSelectionItem(item.Id, item.Amount)).ToArray(),
+                request.AllowDuplicate, request.TimeZoneId);
     }
 
     extension(RepeatMealDayHttpRequest request) {

@@ -75,6 +75,71 @@ async function setupAiPhotoResultAsync(): Promise<AiPhotoResultTestContext> {
     return { component, fixture, translateService };
 }
 
+describe('recognition review', () => {
+    it('scales the estimate to the visible amount, keeps the pin and rejects an invalid weight', async () => {
+        const { component, fixture } = await setupAiPhotoResultAsync();
+        fixture.componentRef.setInput('results', [{ ...VISION_ITEMS[0], amount: 120, centerX: 0.5, centerY: 0.25 }]);
+        const updates: AiPhotoEditApplied[] = [];
+        component.editApplied.subscribe(update => updates.push(update));
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('.ai-photo-result__item-calories')?.textContent).toContain('186');
+        const submit = photoButton(host, '.ai-photo-result__submit-action button');
+        changePhotoField(host, '.amount input', '');
+        fixture.detectChanges();
+        expect(submit.disabled).toBe(true);
+        expect(updates).toHaveLength(0);
+        changePhotoField(host, '.amount input', '60');
+        fixture.detectChanges();
+        expect(submit.disabled).toBe(false);
+        expect(updates[0]?.items[0]).toMatchObject({ amount: 60, centerX: 0.5, centerY: 0.25 });
+        expect(updates[0]?.nutrition).toMatchObject({ calories: 93, items: [{ amount: 60, calories: 93 }] });
+    });
+
+    it('uses the confirmed portion for a clarification and replaces a repeated addition', async () => {
+        const { component, fixture } = await setupAiPhotoResultAsync();
+        const choice = {
+            label: 'Oil',
+            action: 'add',
+            nameLocal: 'Oil',
+            nameEn: 'oil',
+            amount: 10,
+            unit: 'g',
+            nutrition: { ...NUTRITION.items[0], name: 'oil', amount: 10, calories: 90 },
+        };
+        fixture.componentRef.setInput('clarifications', [{ question: 'Oil?', itemIndex: 0, options: [choice] }]);
+        const changes: AiPhotoEditApplied[] = [];
+        component.editApplied.subscribe(update => {
+            changes.push(update);
+            fixture.componentRef.setInput('results', update.items);
+            fixture.componentRef.setInput('nutrition', update.nutrition);
+        });
+        const host = fixture.nativeElement as HTMLElement;
+        fixture.detectChanges();
+        photoButton(host, '.portion button').click();
+        fixture.detectChanges();
+        photoButton(host, '.choices button').click();
+        fixture.detectChanges();
+        expect(changes.at(-1)?.nutrition).toMatchObject({ calories: 122.5, items: [{ amount: 50 }, { amount: 5 }] });
+        photoButton(host, 'fd-ai-clarifications button').click();
+        fixture.detectChanges();
+        photoButton(host, '.choices button').click();
+        expect(changes.at(-1)?.items).toHaveLength(2);
+    });
+
+    it('blocks submission and retries only nutrition when portions cannot be matched', async () => {
+        const { component, fixture } = await setupAiPhotoResultAsync();
+        fixture.componentRef.setInput('nutrition', { ...NUTRITION, items: [{ ...NUTRITION.items[0], unit: 'ml' }] });
+        const retry = vi.fn();
+        component.retryNutritionRequested.subscribe(retry);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(photoButton(host, '.ai-photo-result__submit-action button').disabled).toBe(true);
+        photoButton(host, '.ai-photo-result__error button').click();
+        expect(retry).toHaveBeenCalledOnce();
+    });
+});
+
 describe('AI edit invalid rows', () => {
     it.each(['0', '-1', '', 'invalid', 'Infinity'])('keeps the last row for correction after amount %s', async amount => {
         const { component, fixture } = await setupAiPhotoResultAsync();
@@ -113,10 +178,14 @@ describe('AI edit invalid rows', () => {
 describe('AiPhotoResultComponent localization', () => {
     it('formats total and item calories with the active language and updates them when it changes', async () => {
         const { fixture, translateService } = await setupAiPhotoResultAsync();
+        fixture.componentRef.setInput('results', [...VISION_ITEMS, { ...VISION_ITEMS[0], nameEn: 'bread', nameLocal: 'Bread' }]);
         fixture.componentRef.setInput('nutrition', {
             ...NUTRITION,
             calories: 2052.4,
-            items: [{ ...NUTRITION.items[0], calories: 1056.4 }],
+            items: [
+                { ...NUTRITION.items[0], calories: 1056.4 },
+                { ...NUTRITION.items[0], name: 'bread', calories: 996 },
+            ],
         });
         const element = fixture.nativeElement as HTMLElement;
         for (const [language, total, item] of [
@@ -549,10 +618,10 @@ describe('Rendered photo annotations', () => {
         fixture.componentRef.setInput('nutrition', { ...NUTRITION, items: [...NUTRITION.items, { ...NUTRITION.items[0], name: 'pear' }] });
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
-        const toggle = photoButton(host, '.ai-photo-result__header .ai-photo-result__annotation-toggle');
+        const toggle = photoButton(host, '.ai-photo-result__header .ai-photo-result__annotation-toggle button');
         expect(host.querySelectorAll('h2')).toHaveLength(1);
         expect(host.querySelector('.ai-photo-result__media .ai-photo-result__annotation-toggle')).toBeNull();
-        photoButton(host, '.ai-photo-result__table-row:nth-child(2)').click();
+        photoButton(host, '.ai-photo-result__table-row:nth-child(2) .ai-photo-result__item-copy').click();
         fixture.detectChanges();
         expect(host.querySelector('.ai-photo-result__table-row--active')?.textContent).toContain('Pear');
         expect(host.querySelector('.ai-photo-result__annotations')).not.toBeNull();
@@ -560,7 +629,7 @@ describe('Rendered photo annotations', () => {
         toggle.click();
         fixture.detectChanges();
         expect(host.querySelector('.ai-photo-result__annotations')).toBeNull();
-        expect(toggle.textContent).toContain('PHOTO_AI_DIALOG.SHOW_ANNOTATIONS');
+        expect(toggle.getAttribute('aria-label')).toContain('PHOTO_AI_DIALOG.SHOW_ANNOTATIONS');
         toggle.click();
         fixture.detectChanges();
         expect(host.querySelector('.ai-photo-result__annotations')).not.toBeNull();
@@ -601,15 +670,13 @@ it('keeps each recognized food selectable with a readable card on a crowded port
     fixture.detectChanges();
 
     expect(host.querySelectorAll('.ai-photo-result__table-row')).toHaveLength(foodNames.length);
-    const desktopMarker = '.ai-photo-result__annotation-marker.ai-photo-result__annotation-desktop';
-    expect(host.querySelectorAll(desktopMarker)).toHaveLength(foodNames.length - 1);
+    const desktopMarker = '.ai-photo-result__annotation-marker';
+    expect(host.querySelectorAll(desktopMarker)).toHaveLength(foodNames.length);
     photoButton(host, `${desktopMarker}[aria-label="Radish"]`).click();
     fixture.detectChanges();
 
-    const card = photoButton(host, '.ai-photo-result__annotation-card.ai-photo-result__annotation-desktop');
-    expect(card.getAttribute('aria-label')).toBe('Radish');
+    expect(host.querySelector('.ai-photo-result__caption')?.textContent).toContain('Radish');
     expect(host.querySelector('.ai-photo-result__table-row--active')?.textContent).toContain('Radish');
-    expect(Number.parseFloat(card.style.width)).toBeGreaterThan(0);
 });
 
 function photoButton(root: HTMLElement, selector: string): HTMLButtonElement {

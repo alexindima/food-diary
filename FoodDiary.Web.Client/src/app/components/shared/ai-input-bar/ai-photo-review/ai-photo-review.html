@@ -1,0 +1,37 @@
+<fd-ui-dialog size="xl" [title]="'MEAL_MANAGE.PHOTO_AI_DIALOG.TITLE' | translate">
+    <div class="fd-stack fd-gap-card-group">
+        @if (imageUrl(); as url) {
+            <img class="ai-photo-review__image" [src]="url" [alt]="'AI_INPUT_BAR.PHOTO_PREVIEW_ALT' | translate" />
+        }
+        @if (errorKey(); as error) {
+            <fd-ui-inline-alert appearance="notice" severity="danger" role="alert" [message]="error | translate" />
+        } @else {
+            <fd-ui-textarea
+                class="fd-ui-textarea-wrap-label"
+                [formField]="field"
+                [label]="'AI_INPUT_BAR.PHOTO_DESCRIPTION' | translate"
+                [placeholder]="'AI_INPUT_BAR.PHOTO_DESCRIPTION_EXAMPLE' | translate"
+                [persistentPlaceholder]="true"
+                [rows]="3"
+            />
+        }
+    </div>
+    <div fdUiDialogFooter class="fd-row fd-wrap fd-gap-dialog-footer fd-justify-end">
+        <fd-ui-button type="button" fill="outline" variant="secondary" [ariaLabel]="'COMMON.CANCEL' | translate" (click)="cancelled.emit()">
+            {{ 'COMMON.CANCEL' | translate }}
+        </fd-ui-button>
+        @if (!errorKey()) {
+            <fd-ui-button
+                type="button"
+                appearance="ai-action"
+                [ariaLabel]="'AI_INPUT_BAR.START_RECOGNITION' | translate"
+                [loading]="isPreparing()"
+                [disabled]="field().invalid()"
+                [disabledReason]="'DISABLED_HINTS.FORM_INVALID' | translate"
+                (click)="confirm()"
+            >
+                {{ (isPreparing() ? 'MEAL_MANAGE.PHOTO_AI_DIALOG.STATUS_PREPARING' : 'AI_INPUT_BAR.START_RECOGNITION') | translate }}
+            </fd-ui-button>
+        }
+    </div>
+</fd-ui-dialog>

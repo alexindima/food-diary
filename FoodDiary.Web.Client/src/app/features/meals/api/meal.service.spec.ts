@@ -695,6 +695,27 @@ describe('MealService day repeat receipts', () => {
         targetMeals: [{ mealId: 'breakfast', expectedRevision: 'v3' }],
     };
     const receipt = { count: 1, undoToken: 'receipt', undoUntilUtc: '2026-03-04T08:00:30Z' };
+    it('posts selected source rows and their final amounts using the same key across retries', async () => {
+        const input = {
+            targetDate: utcInstant('2026-03-04T08:00:00Z'),
+            expectedRevision: 'v2',
+            mealType: 'LUNCH',
+            timeZoneId: batch.timeZoneId,
+            servings: 1,
+            allowDuplicate: false,
+            items: [{ id: 'rice', amount: 75 }],
+        };
+        const request = service.repeatSelection(entityId<'meal'>('lunch'), input, 'repeat-key');
+        for (const date of ['Wed, 04 Mar 2026 08:00:00 GMT', 'Wed, 04 Mar 2026 08:00:01 GMT']) {
+            const pending = firstValueFrom(request);
+            const save = httpMock.expectOne({ method: 'POST', url: `${BASE_URL}/lunch/repeat-selection` });
+            expect(save.request.headers.get('Idempotency-Key')).toBe('repeat-key');
+            expect(save.request.body).toEqual(input);
+            save.flush(receipt, { headers: { Date: date } });
+            const result = await pending;
+            expect(result.undoToken).toBe(receipt.undoToken);
+        }
+    });
     it('rejects a successful response with no receipt instead of claiming a day was repeated', async () => {
         const pending = firstValueFrom(service.repeatDay(batch, 'repeat-empty'));
         httpMock.expectOne(`${BASE_URL}/repeat-day`).flush(null);

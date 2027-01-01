@@ -24,12 +24,10 @@ export class AiPhotoPreviewComponent {
     public readonly isPreparing = input(false);
     public readonly isNutritionLoading = input.required<boolean>();
     public readonly annotations = input<readonly AiPhotoAnnotation[]>([]);
-    public readonly mobileAnnotations = input<readonly AiPhotoAnnotation[]>([]);
     public readonly annotationsVisible = input(true);
     public readonly activeAnnotationId = input<string | null>(null);
     public readonly annotationSelected = output<string>();
     public readonly imageOrientationChanged = output<boolean>();
-    public readonly outsideCardSpaceChanged = output<boolean>();
     protected readonly imageAspectRatio = signal(DEFAULT_IMAGE_ASPECT_RATIO);
     protected readonly statusKey = computed(() => {
         if (this.isPreparing()) {

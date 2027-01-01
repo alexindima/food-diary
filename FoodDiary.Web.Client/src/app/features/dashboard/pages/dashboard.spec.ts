@@ -304,6 +304,18 @@ describe('Dashboard page actions', () => {
 });
 
 describe('Dashboard calendar and route lifetime', () => {
+    it('follows the saved repeat to the selected calendar day', async () => {
+        const { child, router, facade } = await setupAsync();
+        facade.openMealDetailsAsync.mockResolvedValueOnce(new Date('2026-09-03T00:00:00'));
+        child('fd-dashboard-meals-block').triggerEventHandler('open', { id: 'meal-42' });
+        await vi.waitFor(() => {
+            expect(router.navigate).toHaveBeenCalledExactlyOnceWith(
+                [],
+                expect.objectContaining({ queryParams: { date: '2026-09-03' }, queryParamsHandling: 'merge' }),
+            );
+        });
+    });
+
     it('updates the URL from the calendar and responds to browser date navigation', async () => {
         const { child, router, fixture, facade } = await setupAsync();
         child('fd-ui-date-picker-button').triggerEventHandler('valueChange', new Date('2026-09-03T00:00:00'));

@@ -1,4 +1,5 @@
 using FoodDiary.Modules.Ai.Application.Commands.DeleteFoodRecognition;
+using FoodDiary.Modules.Ai.Application.Abstractions.Common;
 using FoodDiary.Presentation.Api.Tests;
 using FoodDiary.Modules.Ai.Contracts.Models;
 using FoodDiary.Modules.Ai.Application.Queries.ListFoodRecognitions;
@@ -16,6 +17,27 @@ namespace FoodDiary.Modules.Ai.Presentation.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class FoodRecognitionListControllerTests {
+    [Theory]
+    [InlineData("Ai.RecognitionQueueFull")]
+    [InlineData("Ai.QuotaExceeded")]
+    [InlineData("Ai.TrialQuotaExceeded")]
+    public async Task Start_ReturnsSpecificRateLimitReason(string code) {
+        Error error = code switch {
+            "Ai.RecognitionQueueFull" => AiErrors.RecognitionQueueFull(),
+            "Ai.TrialQuotaExceeded" => AiErrors.TrialQuotaExceeded(),
+            _ => AiErrors.QuotaExceeded(),
+        };
+        ISender sender = SubstituteSender.Create(Result.Failure<FoodRecognitionJobModel>(error), _ => { });
+        var controller = new FoodRecognitionController(sender) {
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
+        };
+
+        ObjectResult response = Assert.IsType<ObjectResult>(await controller.Start(
+            Guid.NewGuid(), new StartFoodRecognitionHttpRequest(Guid.NewGuid(), Guid.NewGuid())));
+        Assert.Equal(StatusCodes.Status429TooManyRequests, response.StatusCode);
+        Assert.Equal(code, Assert.IsType<ApiErrorHttpResponse>(response.Value).Error);
+    }
+
     [Fact]
     public async Task List_PreservesLegacyArrayAndTenMostRecentJobsContract() {
         var owner = Guid.NewGuid();

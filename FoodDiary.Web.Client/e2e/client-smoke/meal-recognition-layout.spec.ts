@@ -8,6 +8,11 @@ import { fixtureUuid, jsonFixture, OpenApiFixtures } from '../support/openapi-fi
 const api = new OpenApiFixtures();
 const timestamp = '2026-11-05T12:00:00Z';
 const query = 'Боул с лососем, киноа, авокадо, огурцом, эдамаме и помидорами черри';
+const explanation = 'В боуле 120 г лосося';
+const photo = 'assets/images/stubs/products/salmon-bowl-photo.webp';
+const assetId = fixtureUuid('food-image');
+const accepted = 202;
+const macroCount = 3;
 const portions = [
     { nameLocal: 'Лосось на гриле', nameEn: 'Salmon', amount: 120, calories: 248, centerX: 0.31, centerY: 0.43 },
     { nameLocal: 'Киноа', nameEn: 'Quinoa', amount: 100, calories: 120, centerX: 0.5, centerY: 0.54 },
@@ -44,7 +49,8 @@ const viewports = [
     { width: desktop, height: 960 },
 ];
 
-async function openDashboardAsync(page: Page, uiStyle: 'modern' | 'classic'): Promise<void> {
+async function openDashboardAsync(page: Page, uiStyle: 'modern' | 'classic'): Promise<{ starts: number; calculations: number }> {
+    const calls = { starts: 0, calculations: 0 };
     const user = userFixture({ language: 'ru', uiStyle, aiConsentAcceptedAt: timestamp, dashboardLayout: { setupHintDismissed: true } });
     await installClientAuthApiAsync(page, user);
     const session = { sessionId: fixtureUuid('food-session'), roles: ['User', 'Premium'], user };
@@ -56,15 +62,40 @@ async function openDashboardAsync(page: Page, uiStyle: 'modern' | 'classic'): Pr
         route.fulfill(jsonFixture(api, 'GET', route.request().url(), { ...consentingPrivacyFixture(), aiAcceptedAtUtc: timestamp })),
     );
     await page.route('**/api/v1/ai/food/text', async route => route.fulfill(jsonFixture(api, 'POST', route.request().url(), vision)));
-    await page.route('**/api/v1/ai/food/nutrition', async route =>
-        route.fulfill(jsonFixture(api, 'POST', route.request().url(), nutrition)),
-    );
+    await page.route('**/api/v1/ai/food/nutrition', async route => {
+        calls.calculations++;
+        await route.fulfill(jsonFixture(api, 'POST', route.request().url(), nutrition));
+    });
+    await page.route('**/api/v1/images/upload-url', async route => {
+        const request = route.request();
+        await route.fulfill(
+            jsonFixture(api, 'POST', request.url(), {
+                assetId,
+                uploadUrl: new URL('/test-upload/bowl', page.url()).href,
+                fileUrl: new URL(`/${photo}`, page.url()).href,
+                expiresAtUtc: '2099-01-01T00:00:00Z',
+            }),
+        );
+    });
+    await page.route('**/test-upload/bowl', async route => route.fulfill({ status: 200, body: '' }));
+    await page.route(`**/api/v1/images/${assetId}/confirm`, async route => {
+        await route.fulfill(jsonFixture(api, 'POST', route.request().url(), { assetId, fileUrl: new URL(`/${photo}`, page.url()).href }));
+    });
+    let activeId = fixtureUuid('food-job');
     await page.route('**/api/v1/ai/food/recognitions**', async route => {
         const url = new URL(route.request().url());
+        const start = route.request().method() === 'POST';
+        if (start) {
+            calls.starts++;
+            const body = route.request().postDataJSON() as { id: string };
+            expect(body).toMatchObject({ imageAssetId: assetId, description: explanation });
+            activeId = body.id;
+        }
         const job = {
-            id: fixtureUuid('food-job'),
-            imageAssetId: fixtureUuid('food-image'),
-            imageUrl: new URL('/assets/images/stubs/products/salmon-bowl-photo.webp', page.url()).href,
+            id: activeId,
+            imageAssetId: assetId,
+            imageUrl: new URL(`/${photo}`, page.url()).href,
+            description: explanation,
             additionalImages: [],
             isProductLabel: false,
             status: 'Succeeded',
@@ -73,6 +104,10 @@ async function openDashboardAsync(page: Page, uiStyle: 'modern' | 'classic'): Pr
             vision,
             nutrition,
         };
+        if (start) {
+            await route.fulfill(jsonFixture(api, 'POST', url.href, { ...job, status: 'Queued', vision: null, nutrition: null }, accepted));
+            return;
+        }
         const history = { data: [job], page: 1, limit: Number(url.searchParams.get('limit')), totalItems: 1, totalPages: 1 };
         await route.fulfill(jsonFixture(api, 'GET', url.href, url.pathname.endsWith('/page') ? history : job));
     });
@@ -80,10 +115,12 @@ async function openDashboardAsync(page: Page, uiStyle: 'modern' | 'classic'): Pr
     await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
     await expect(page.locator('fd-dashboard-quick-add').getByRole('textbox')).toBeVisible();
     await page.evaluate(async () => document.fonts.ready);
+    return calls;
 }
 
 async function checkResultAsync(result: Locator, sideBySide: boolean): Promise<void> {
-    await expect(result.locator('.ai-photo-result__products-count')).toContainText(String(portions.length));
+    await expect(result.locator('.ai-photo-result__table-row')).toHaveCount(portions.length);
+    await expect(result.locator('.macros span')).toHaveCount(macroCount);
     await expect(result.locator('.ai-photo-result__products-calories')).toContainText(String(nutrition.calories));
     await expect(result.locator('.ai-photo-result__item-name')).toHaveText(portions.map(item => item.nameLocal));
     const media = await result.locator('.ai-photo-result__media').boundingBox();
@@ -100,14 +137,29 @@ async function checkResultAsync(result: Locator, sideBySide: boolean): Promise<v
     expect(await regions.evaluateAll(elements => elements.map(el => el.scrollWidth - el.clientWidth))).toEqual([0, 0, 0]);
 }
 
+async function checkPortionsAsync(result: Locator): Promise<void> {
+    const portionsToggle = result.locator('.portion').getByRole('radio');
+    const firstAmount = result.locator('.ai-photo-result__table-row .amount input').first();
+    const calories = result.locator('.ai-photo-result__products-calories');
+    await expect(firstAmount).toHaveValue(String(portions[0].amount));
+    await portionsToggle.first().click();
+    await expect(firstAmount).toHaveValue(String(portions[0].amount / 2));
+    await expect(calories).toContainText(String(nutrition.calories / 2));
+    await portionsToggle.last().click();
+    await expect(firstAmount).toHaveValue(String(portions[0].amount));
+    await firstAmount.fill(String(portions[0].amount / 2));
+    await expect(calories).toContainText(String(nutrition.calories - portions[0].calories / 2));
+    await firstAmount.fill(String(portions[0].amount));
+    await expect(calories).toContainText(String(nutrition.calories));
+}
+
 async function checkDetailsAsync(result: Locator, width: number): Promise<void> {
     const toggle = result.locator('.ai-photo-result__details-toggle button');
     await toggle.click();
     const details = result.locator('.ai-photo-result__details-inner');
-    const comment = details.locator('textarea');
-    await comment.fill('Обед после прогулки');
-    const compactHeight = await comment.evaluate(el => getComputedStyle(el).getPropertyValue('--fd-size-control-xxl').trim());
-    await expect(comment).toHaveCSS('height', compactHeight);
+    const mealType = details.locator('fd-ui-segmented-toggle').getByRole('radio', { name: 'Обед', exact: true });
+    await mealType.click();
+    await expect(mealType).toBeChecked();
     const placement = await details.evaluate(el => {
         const date = el.querySelector('fd-ui-date-input label')?.getBoundingClientRect();
         const time = el.querySelector('fd-ui-time-input label')?.getBoundingClientRect();
@@ -123,17 +175,23 @@ async function checkDetailsAsync(result: Locator, width: number): Promise<void> 
     if (width >= phone) {
         expect(placement.aligned).toBe(true);
     }
-    const groups = details.getByRole('radiogroup');
+    const comment = details.locator('textarea');
+    await comment.fill('Обед после прогулки');
+    const compactHeight = await comment.evaluate(el => getComputedStyle(el).getPropertyValue('--fd-size-control-xxl').trim());
+    await expect(comment).toHaveCSS('height', compactHeight);
+    const groups = details.locator('fd-meal-details-fields').getByRole('radiogroup');
     await expect(groups).toHaveCount(2);
     const columns = await groups.evaluateAll(items => new Set(items.map(el => el.getBoundingClientRect().left)).size);
     expect(columns).toBe(width <= phone ? 1 : 2);
     const hunger = groups.first().getByRole('radio').first();
     await hunger.click();
     await toggle.click();
-    await expect(details).toHaveJSProperty('clientHeight', 0);
+    await expect(result.locator('.ai-photo-result__details')).toHaveAttribute('aria-hidden', 'true');
+    await expect(toggle).toContainText('Обед');
     await toggle.click();
     await expect(comment).toHaveValue('Обед после прогулки');
     await expect(hunger).toBeChecked();
+    await expect(mealType).toBeChecked();
     await toggle.click();
 }
 
@@ -164,19 +222,36 @@ for (const style of ['modern', 'classic'] as const) {
             test.use({ viewport, hasTouch: viewport.width < desktop, locale: 'ru', serviceWorkers: 'block' });
 
             test('keeps text, annotated photo, meal details and editable portions readable', async ({ page }) => {
-                await openDashboardAsync(page, style);
+                const calls = await openDashboardAsync(page, style);
                 const bar = page.locator('fd-dashboard-quick-add');
-                const input = bar.getByRole('textbox');
+                const input = bar.locator('.ai-input-bar__input');
                 await input.fill(query);
                 await input.press('Enter');
                 const result = page.locator('fd-ai-photo-result');
+                await expect(bar.locator('fd-ai-photo-result')).toHaveCount(1);
                 await checkResultAsync(result, false);
                 const preview = result.locator('.ai-photo-result__text-preview-value');
                 await expect(preview).toHaveText(query);
                 expect(await preview.evaluate(el => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
                 const rows = result.locator('.ai-photo-result__table-row');
-                const columns = await rows.evaluateAll(items => new Set(items.map(el => el.getBoundingClientRect().left)).size);
-                expect(columns).toBe(viewport.width > phone ? 2 : 1);
+                await checkPortionsAsync(result);
+                expect(calls.calculations).toBe(1);
+                await result.locator('.ai-photo-result__dismiss button').click();
+                await expect(result).toHaveCount(0);
+                await input.clear();
+                const chooser = page.waitForEvent('filechooser');
+                await bar.getByRole('button', { name: 'Распознать по фото', exact: true }).click();
+                const fileChooser = await chooser;
+                await fileChooser.setFiles(photo);
+                const review = page.locator('fd-ai-photo-review');
+                await expect(review.locator('img')).toBeVisible();
+                const start = review.getByRole('button', { name: 'Распознать', exact: true });
+                await expect(start).toBeEnabled();
+                await review.getByRole('textbox').fill(explanation);
+                expect(calls.starts).toBe(0);
+                await start.click();
+                await checkResultAsync(result, viewport.width > phone);
+                expect(calls.starts).toBe(1);
                 await result.locator('.ai-photo-result__dismiss button').click();
                 await expect(result).toHaveCount(0);
 
@@ -184,20 +259,24 @@ for (const style of ['modern', 'classic'] as const) {
                 await page.locator('.history-list__open').click();
                 await checkResultAsync(result, viewport.width > phone);
                 await expect(result.locator('.ai-photo-result__submit-action button')).toBeInViewport({ ratio: 1 });
-                if (viewport.width === phone) {
-                    await expect(rows.last()).toBeInViewport({ ratio: 1 });
-                }
-                const toggle = result.locator('.ai-photo-result__header .ai-photo-result__annotation-toggle');
-                const labels = result.locator('.ai-photo-result__annotation-card:visible');
+                const toggle = result.locator('.ai-photo-result__header .ai-photo-result__annotation-toggle button');
+                const labels = result.locator('button.ai-photo-result__annotation-marker:visible');
                 await expect(labels).toHaveCount(portions.length);
                 const firstLabelTop = await labels.evaluateAll(items => Math.min(...items.map(el => el.getBoundingClientRect().top)));
                 expect(await toggle.evaluate(el => el.getBoundingClientRect().bottom)).toBeLessThanOrEqual(firstLabelTop);
+                await labels.last().click();
+                await expect(labels.last()).toHaveAttribute('aria-pressed', 'true');
+                await expect(rows.last()).toHaveClass(/ai-photo-result__table-row--active/u);
+                await expect(result.locator('.ai-photo-result__caption')).toContainText('Помидоры черри');
+                await rows.first().getByRole('button').click();
+                await expect(labels.first()).toHaveAttribute('aria-pressed', 'true');
                 await toggle.click();
                 await expect(labels).toHaveCount(0);
                 await toggle.click();
                 await expect(labels).toHaveCount(portions.length);
                 await checkDetailsAsync(result, viewport.width);
                 await checkEditorAsync(result, viewport.width);
+                expect(calls).toEqual({ starts: 1, calculations: 1 });
             });
         });
     }

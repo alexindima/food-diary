@@ -7,10 +7,12 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { FoodClarificationHttpResponse } from './food-clarification-http-response';
 import { FoodVisionItemHttpModel } from './food-vision-item-http-model';
 import { ProductLabelHttpResponse } from './product-label-http-response';
 
 export interface FoodVisionHttpResponse {
+    clarifications?: Array<FoodClarificationHttpResponse> | null;
     items?: Array<FoodVisionItemHttpModel>;
     notes?: string | null;
     productLabel?: ProductLabelHttpResponse | null;

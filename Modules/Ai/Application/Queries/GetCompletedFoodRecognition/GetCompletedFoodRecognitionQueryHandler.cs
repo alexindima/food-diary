@@ -27,14 +27,9 @@ public sealed class GetCompletedFoodRecognitionQueryHandler(IFoodRecognitionJobR
     }
 
     private static CompletedFoodRecognitionModel ToModel(FoodRecognitionResult.Ready ready) {
-        // Match by English name rather than position. Repeated ingredients share ordered label candidates.
-        var labels = ready.Vision.Items
-            .Where(item => !string.IsNullOrWhiteSpace(item?.NameEn) && !string.IsNullOrWhiteSpace(item.NameLocal))
-            .GroupBy(item => item.NameEn.Trim(), item => item.NameLocal!.Trim(), StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(group => group.Key, group => group.ToArray(), StringComparer.OrdinalIgnoreCase);
         FoodRecognitionJobModel job = ready.Job;
         return new CompletedFoodRecognitionModel(job.Id, job.UserId, job.ImageAssetId, job.Description, job.UpdatedOnUtc,
-            [.. ready.Nutrition.Items.Select(item => new CompletedFoodRecognitionItemModel(
-                item, labels.GetValueOrDefault(item.Name?.Trim() ?? string.Empty, [])))]);
+            [.. ready.Nutrition.Items.Select((item, index) => new CompletedFoodRecognitionItemModel(
+                item, ready.Vision.Items[index].NameLocal is { } local ? [local] : []))]);
     }
 }

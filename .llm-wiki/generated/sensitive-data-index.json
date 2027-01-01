@@ -6,13 +6,13 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2173,
+    "candidateFields": 2178,
     "credential": 203,
     "identity": 241,
-    "health": 1053,
+    "health": 1057,
     "financial": 225,
-    "privateContent": 451,
-    "boundaryFiles": 288,
+    "privateContent": 452,
+    "boundaryFiles": 290,
     "potentialLoggingLeads": 8,
     "externalTransferLeads": 4
   },
@@ -3316,6 +3316,13 @@
     },
     {
       "category": "health",
+      "name": "Nutrition",
+      "type": "FoodNutritionItemHttpResponse?",
+      "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/FoodClarificationOptionHttpResponse.cs",
+      "line": 19
+    },
+    {
+      "category": "health",
       "name": "Calories",
       "type": "decimal",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/FoodNutritionHttpResponse.cs",
@@ -3834,6 +3841,13 @@
     },
     {
       "category": "health",
+      "name": "Nutrition",
+      "type": "FoodNutritionItemModel?",
+      "path": "Modules/Ai/Contracts/Models/FoodClarificationOptionModel.cs",
+      "line": 10
+    },
+    {
+      "category": "health",
       "name": "Calories",
       "type": "decimal",
       "path": "Modules/Ai/Contracts/Models/FoodNutritionItemModel.cs",
@@ -3890,6 +3904,13 @@
     },
     {
       "category": "health",
+      "name": "Calories",
+      "type": "decimal",
+      "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodResponseDecoder.cs",
+      "line": 91
+    },
+    {
+      "category": "health",
       "name": "NutritionJson",
       "type": "string?",
       "path": "Modules/Ai/PersistenceModel/FoodRecognitionJob.cs",
@@ -3901,6 +3922,13 @@
       "type": "string?",
       "path": "Modules/Ai/PersistenceModel/FoodRecognitionJob.cs",
       "line": 21
+    },
+    {
+      "category": "health",
+      "name": "Nutrition",
+      "type": "FoodNutritionItemHttpResponse?",
+      "path": "Modules/Ai/Presentation/Responses/FoodClarificationOptionHttpResponse.cs",
+      "line": 10
     },
     {
       "category": "health",
@@ -12265,7 +12293,7 @@
       "name": "Notes",
       "type": "string?",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/FoodVisionHttpResponse.cs",
-      "line": 11
+      "line": 13
     },
     {
       "category": "privateContent",
@@ -12567,6 +12595,13 @@
       "type": "string",
       "path": "Modules/Ai/Contracts/WeeklyAnalysis/WeeklyReportVersion.cs",
       "line": 3
+    },
+    {
+      "category": "privateContent",
+      "name": "Notes",
+      "type": "string?",
+      "path": "Modules/Ai/Infrastructure/Providers/Services/OpenAi/OpenAiFoodResponseDecoder.cs",
+      "line": 88
     },
     {
       "category": "privateContent",
@@ -15282,6 +15317,13 @@
       "fieldCount": 2
     },
     {
+      "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/FoodClarificationOptionHttpResponse.cs",
+      "categories": [
+        "health"
+      ],
+      "fieldCount": 1
+    },
+    {
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/FoodNutritionHttpResponse.cs",
       "categories": [
         "health",
@@ -15654,6 +15696,13 @@
         "privateContent"
       ],
       "fieldCount": 2
+    },
+    {
+      "path": "Modules/Ai/Presentation/Responses/FoodClarificationOptionHttpResponse.cs",
+      "categories": [
+        "health"
+      ],
+      "fieldCount": 1
     },
     {
       "path": "Modules/Ai/Presentation/Responses/FoodNutritionHttpResponse.cs",

@@ -154,6 +154,13 @@ target day's meal list and revisions before copying. To recover a lost response,
 retry with the same `Idempotency-Key` and unchanged request. Replay returns the
 original receipt without extending its 30-second undo window.
 
+`POST /api/v1/meals/{id:guid}/repeat-selection` checks the source revision
+and the destination day for duplicates under the same lock. Omit `items` to
+scale the whole meal by `servings`, including manual nutrition. For calculated
+meals, send selected item IDs with final amounts and `servings: 1`. An explicit
+duplicate confirmation is a new request with its own key. Successful copies
+use the same receipt, retry and undo rules as a day.
+
 For `POST /api/v1/meals/repeat-day/undo`, send the receipt's `undoToken` in the
 request body before `undoUntilUtc`. The server checks the owner, expiry and
 every copy's revision under lock. If any copy is missing, edited or saved to
@@ -261,6 +268,7 @@ Three routes need additional checks when a response is replayed.
 | POST | `/api/v1/meals/planned` | optional | cache |
 | POST | `/api/v1/meals/repeat-day` | optional | receipt |
 | POST | `/api/v1/meals/{id:guid}/repeat` | optional | receipt |
+| POST | `/api/v1/meals/{id:guid}/repeat-selection` | optional | receipt |
 | POST | `/api/v1/meals` | optional | receipt |
 | POST | `/api/v1/notifications/test/schedule` | optional | cache |
 | POST | `/api/v1/products/{id:guid}/duplicate` | optional | receipt |

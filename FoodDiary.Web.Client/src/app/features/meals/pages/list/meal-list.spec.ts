@@ -26,6 +26,7 @@ import type { FavoriteMeal, Meal, MealOverview } from '../../../../shared/models
 import type { PageOf } from '../../../../shared/models/page-of.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
+import { BrowserPerformanceService } from '../../../../shared/platform/browser-performance.service';
 import { FavoriteMealService } from '../../api/favorite-meal.service';
 import { MealService } from '../../api/meal.service';
 import { MealListFacade } from '../../lib/list/meal-list.facade';
@@ -108,7 +109,8 @@ const mockMealService = {
     create: vi.fn().mockReturnValue(of(createMockMeal())),
     queryOverview: vi.fn().mockReturnValue(of(createOverview([]))),
     query: vi.fn().mockReturnValue(of(createPageOf([]))),
-    repeat: vi.fn().mockReturnValue(of(createMockMeal())),
+    getById: vi.fn().mockReturnValue(of(createMockMeal())),
+    repeatSelection: vi.fn(),
     deleteById: vi.fn().mockReturnValue(of(void 0)),
 };
 
@@ -160,7 +162,7 @@ describe('MealListComponent', () => {
         mockDialogRef.afterClosed.mockReturnValue(of(void 0));
         mockMealService.create.mockReturnValue(of(createMockMeal()));
         mockMealService.queryOverview.mockReturnValue(of(createOverview([])));
-        mockMealService.repeat.mockReturnValue(of(createMockMeal()));
+        mockMealService.getById.mockReturnValue(of(createMockMeal({ id: entityId<'meal'>('meal-1'), revision: 'saved-revision' })));
         mockMealService.deleteById.mockReturnValue(of(void 0));
         mockFavoriteMealService.getPage.mockReturnValue(of({ totalItems: 0 }));
         mockFavoriteMealService.add.mockReturnValue(of({ id: 'favorite-1', mealId: 'meal-1' }));
@@ -553,7 +555,7 @@ describe('Meal diary detail navigation', () => {
         expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Statistics');
         expect(document.querySelector('fd-meal-detail')).toBeNull();
         expect(mealService.queryOverview).toHaveBeenCalledTimes(1);
-        expect(mealService.repeat).not.toHaveBeenCalled();
+        expect(mealService.repeatSelection).not.toHaveBeenCalled();
         expect(mealService.deleteById).not.toHaveBeenCalled();
     });
 
@@ -623,8 +625,14 @@ describe('Meal diary rendered detail actions', () => {
             expect.anything(),
         );
     });
+});
 
-    it('refreshes the diary and scrolls after repeating the open meal', async () => {
+describe('Meal diary single meal repeat', () => {
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
+    it('refreshes the diary and scrolls after repeating the open meal, then refreshes again after undo', async () => {
         const { harness, meal, mealService } = await openRenderedMealDetailsAsync();
         const list = harness.routeNativeElement?.querySelector<HTMLElement>('.meal-list');
         if (list === null || list === undefined) {
@@ -633,28 +641,41 @@ describe('Meal diary rendered detail actions', () => {
         const scroll = vi.fn();
         list.scrollIntoView = scroll;
         const repeated = createMockMeal({ id: entityId<'meal'>('repeated-meal'), comment: 'Repeated meal' });
-        mealService.repeat.mockReturnValueOnce(of(repeated));
-        mealService.queryOverview.mockReturnValueOnce(of(createOverview([meal, repeated])));
-
+        mealService.queryOverview.mockImplementationOnce((_page, _limit, filters) => emptyRepeatPreview(filters.diaryDate));
+        const details = document.querySelector('fd-meal-detail');
         clickDetailAction('fd-meal-detail', 'MEAL_DETAIL.REPEAT_BUTTON');
-        await vi.dynamicImportSettled();
-        await vi.waitFor(() => {
-            harness.detectChanges();
-            expect(document.querySelector('fd-meal-repeat-dialog')).not.toBeNull();
-        });
-        expect(mealService.repeat).not.toHaveBeenCalled();
+        await waitForRepeatAsync(harness);
+        expect(document.querySelector('fd-meal-detail')).toBe(details);
+        expect(mealService.repeatSelection).not.toHaveBeenCalled();
+        mealService.queryOverview.mockReturnValue(of(createOverview([meal, repeated])));
+        const undoWindow = 30_000;
+        const deadline = TestBed.inject(BrowserPerformanceService).now() + undoWindow;
+        mealService.repeatSelection.mockReturnValueOnce(of({ count: 1, undoDeadlineMs: deadline, undoToken: 'new-meal' }));
         clickDetailAction('fd-meal-repeat-dialog', 'MEAL_REPEAT.SAVE');
 
         await vi.waitFor(() => {
             harness.detectChanges();
             expect(harness.routeNativeElement?.querySelectorAll('fd-meal-card')).toHaveLength(2);
+            expect(scroll).toHaveBeenCalledOnce();
         });
-        expect(mealService.repeat).toHaveBeenCalledExactlyOnceWith(meal.id, expect.any(String), expect.any(String), {
-            servings: 1,
-            expectedRevision: meal.revision,
+        expect(mealService.repeatSelection).toHaveBeenCalledExactlyOnceWith(
+            meal.id,
+            expect.objectContaining({ servings: 1, expectedRevision: meal.revision }),
+            expect.any(String),
+        );
+        const diaryReads = mealService.queryOverview.mock.calls.filter(([, limit]) => limit === PAGE_LIMIT);
+        expect(diaryReads).toHaveLength(2);
+
+        const toasts = TestBed.inject(FdUiToastService);
+        const confirmation = requiredItem(toasts.toasts(), 0);
+        mealService.queryOverview.mockReturnValue(of(createOverview([meal])));
+        toasts.triggerAction(confirmation.id);
+        await vi.waitFor(() => {
+            harness.detectChanges();
+            expect(harness.routeNativeElement?.querySelectorAll('fd-meal-card')).toHaveLength(1);
         });
-        expect(mealService.queryOverview).toHaveBeenCalledTimes(2);
-        expect(scroll).toHaveBeenCalledTimes(1);
+        expect(mealService.undoRepeatedDay).toHaveBeenCalledExactlyOnceWith('new-meal');
+        expect(scroll).toHaveBeenCalledOnce();
     });
 });
 
@@ -710,13 +731,6 @@ describe('Meal diary stale favorite recovery', () => {
         });
         const otherFavorite = createFavorite({ mealId: entityId<'meal'>('other-favorite-meal') });
         favoriteService.getLookupPage.mockReturnValueOnce(of([otherFavorite]));
-        const remove = requireButton(document, 'fd-meal-detail button[aria-label="MEAL_DETAIL.REMOVE_FAVORITE"]');
-        remove.click();
-        harness.detectChanges();
-
-        expect(favoriteService.getLookupPage).toHaveBeenCalledOnce();
-        expect(favoriteService.remove).not.toHaveBeenCalled();
-        expect(remove.getAttribute('aria-label')).toBe('MEAL_DETAIL.ADD_FAVORITE');
         mealService.queryOverview.mockReturnValueOnce(
             of({
                 ...createOverview([{ ...meal, isFavorite: false }]),
@@ -724,6 +738,13 @@ describe('Meal diary stale favorite recovery', () => {
                 favoriteTotalCount: 1,
             }),
         );
+        const remove = requireButton(document, 'fd-meal-detail button[aria-label="MEAL_DETAIL.REMOVE_FAVORITE"]');
+        remove.click();
+        harness.detectChanges();
+
+        expect(favoriteService.getLookupPage).toHaveBeenCalledOnce();
+        expect(favoriteService.remove).not.toHaveBeenCalled();
+        expect(remove.getAttribute('aria-label')).toBe('MEAL_DETAIL.ADD_FAVORITE');
         requireButton(document, 'fd-meal-detail button[aria-label="COMMON.CLOSE"]').click();
         await vi.waitFor(() => {
             harness.detectChanges();
@@ -742,33 +763,22 @@ describe('Meal diary favorite repeat recovery', () => {
         vi.useRealTimers();
     });
 
-    it('keeps the chosen meal type after a failed repeat and scrolls the updated diary on retry', async () => {
+    it('keeps the chosen type after a failed read or cancelled repeat and scrolls after success', async () => {
         const now = new Date('2026-05-04T08:00:00');
         vi.useFakeTimers({ toFake: ['Date'] });
         vi.setSystemTime(now);
-        const { harness, meal, mealService, favoriteService } = await renderMealDiaryAsync();
+        const diary = await renderMealDiaryAsync();
+        const { harness, meal, mealService } = diary;
         const favorite = createFavorite({ mealId: meal.id, name: 'Saved breakfast' });
         const repeated = createMockMeal({ id: entityId<'meal'>('repeated-favorite'), mealType: 'DINNER' });
-        favoriteService.getPage.mockReturnValueOnce(of({ data: [favorite], page: 1, limit: PAGE_LIMIT, totalItems: 1, totalPages: 1 }));
-        mealService.repeat.mockReturnValueOnce(throwError(() => new Error('Repeat unavailable'))).mockReturnValueOnce(of(repeated));
-        mealService.queryOverview.mockReturnValueOnce(of(createOverview([meal, repeated])));
-        for (const block of await harness.fixture.getDeferBlocks()) {
-            await block.render(DeferBlockState.Complete);
-        }
-        harness.detectChanges();
+        mealService.getById.mockReturnValueOnce(of(null));
+        const picker = await openRenderedFavoritesPickerAsync(diary, favorite);
         const list = harness.routeNativeElement?.querySelector<HTMLElement>('.meal-list');
         if (!(list instanceof HTMLElement)) {
             throw new Error('Expected the rendered meal diary');
         }
         const scroll = vi.fn();
         list.scrollIntoView = scroll;
-        requireButton(list, '[data-tour-id="meal-list-favorites"] button').click();
-        await vi.dynamicImportSettled();
-        harness.detectChanges();
-        const picker = document.querySelector<HTMLElement>('fd-meal-favorites-picker');
-        if (picker === null) {
-            throw new Error('Expected the rendered meal favorites picker');
-        }
         const type = requireButton(picker, 'fd-ui-select button[aria-haspopup="listbox"]');
         expect(type.textContent).toContain('MEAL_TYPES.BREAKFAST');
         type.click();
@@ -789,16 +799,34 @@ describe('Meal diary favorite repeat recovery', () => {
         expect(mealService.queryOverview).toHaveBeenCalledOnce();
         expect(scroll).not.toHaveBeenCalled();
 
-        clickDetailAction('fd-meal-favorites-picker', 'MEAL_FAVORITES.ADD');
+        mealService.queryOverview.mockImplementation((_page, _limit, filters) => emptyRepeatPreview(filters.diaryDate));
+        const openRepeatAsync = async (): Promise<void> => {
+            clickDetailAction('fd-meal-favorites-picker', 'MEAL_FAVORITES.ADD');
+            await waitForRepeatAsync(harness);
+        };
+        await openRepeatAsync();
+        requireButton(document, 'fd-meal-detail button[aria-label="COMMON.CLOSE"]').click();
+        await vi.waitFor(() => {
+            harness.detectChanges();
+            expect(document.querySelector('fd-meal-detail')).toBeNull();
+            expect(picker.isConnected).toBe(true);
+            expect(picker.querySelector('[role="alert"]')).toBeNull();
+        });
+        expect(type.textContent).toContain('MEAL_TYPES.DINNER');
+        expect(mealService.repeatSelection).not.toHaveBeenCalled();
+        await openRepeatAsync();
+        mealService.queryOverview.mockReturnValue(of(createOverview([meal, repeated])));
+        clickDetailAction('fd-meal-repeat-dialog', 'MEAL_REPEAT.SAVE');
         await vi.waitFor(() => {
             harness.detectChanges();
             expect(picker.isConnected).toBe(false);
             expect(list.querySelectorAll('fd-meal-card')).toHaveLength(2);
         });
-        expect(mealService.repeat.mock.calls).toEqual([
-            [meal.id, now.toISOString(), 'DINNER', { servings: 1, expectedRevision: favorite.mealRevision }],
-            [meal.id, now.toISOString(), 'DINNER', { servings: 1, expectedRevision: favorite.mealRevision }],
-        ]);
+        expect(mealService.repeatSelection).toHaveBeenCalledExactlyOnceWith(
+            meal.id,
+            expect.objectContaining({ mealType: 'DINNER', servings: 1, expectedRevision: favorite.mealRevision }),
+            expect.any(String),
+        );
         expect(scroll).toHaveBeenCalledOnce();
     });
 });
@@ -897,7 +925,9 @@ type RenderedMealDiary = {
     meal: Meal;
     mealService: {
         queryOverview: ReturnType<typeof vi.fn<MealService['queryOverview']>>;
-        repeat: ReturnType<typeof vi.fn<MealService['repeat']>>;
+        getById: ReturnType<typeof vi.fn<MealService['getById']>>;
+        repeatSelection: ReturnType<typeof vi.fn<MealService['repeatSelection']>>;
+        undoRepeatedDay: ReturnType<typeof vi.fn<MealService['undoRepeatedDay']>>;
         deleteById: ReturnType<typeof vi.fn<MealService['deleteById']>>;
     };
     favoriteService: {
@@ -914,14 +944,21 @@ async function renderMealDiaryAsync(
     initialFavorites: FavoriteMeal[] = [],
     url = '/meals',
 ): Promise<RenderedMealDiary> {
-    const meal = createMockMeal({ id: entityId<'meal'>('diary-meal'), ...overrides });
+    const meal = createMockMeal({
+        id: entityId<'meal'>('diary-meal'),
+        revision: 'saved-revision',
+        isNutritionAutoCalculated: false,
+        ...overrides,
+    });
     const mealService = {
         queryOverview: vi
             .fn<MealService['queryOverview']>()
             .mockReturnValue(
                 of({ ...createOverview([meal]), favoriteItems: initialFavorites, favoriteTotalCount: initialFavorites.length }),
             ),
-        repeat: vi.fn<MealService['repeat']>().mockReturnValue(of(meal)),
+        getById: vi.fn<MealService['getById']>().mockReturnValue(of(meal)),
+        repeatSelection: vi.fn<MealService['repeatSelection']>().mockReturnValue(of({ count: 1, undoToken: 'undo', undoDeadlineMs: 0 })),
+        undoRepeatedDay: vi.fn<MealService['undoRepeatedDay']>().mockReturnValue(of(1)),
         deleteById: vi.fn<MealService['deleteById']>().mockReturnValue(of(undefined)),
     };
     const favoriteService = {
@@ -972,14 +1009,30 @@ async function openRenderedMealDetailsAsync(overrides: Partial<Meal> = {}, url?:
     const dialog = await opened;
     await vi.waitFor(() => {
         harness.detectChanges();
-        expect(dialog.overlayRef.overlayElement.querySelector('fd-meal-detail .meal-detail__title')?.textContent).toBe('MEAL_DETAIL.TITLE');
+        expect(dialog.overlayRef.overlayElement.querySelector('fd-meal-detail button[aria-label="COMMON.CLOSE"]')).toBeInstanceOf(
+            HTMLButtonElement,
+        );
     });
     return diary;
 }
 
+function emptyRepeatPreview(date: string | undefined): Observable<MealOverview> {
+    return of({ ...createOverview([]), daySummaries: [{ date: date ?? '', mealCount: 0, totalCalories: 0 }] });
+}
+
+async function waitForRepeatAsync(harness: RouterTestingHarness): Promise<void> {
+    await vi.waitFor(() => {
+        harness.detectChanges();
+        const save = [...document.querySelectorAll<HTMLButtonElement>('fd-meal-repeat-dialog button')].find(
+            button => button.querySelector('.fd-ui-button__label')?.textContent.trim() === 'MEAL_REPEAT.SAVE',
+        );
+        expect(save?.disabled).toBe(false);
+    });
+}
+
 function clickDetailAction(selector: string, label: string): void {
     const control = [...document.querySelectorAll<HTMLButtonElement>(`${selector} button`)].find(
-        button => button.querySelector('.fd-ui-button__label')?.textContent.trim() === label,
+        button => button.getAttribute('aria-label') === label || button.querySelector('.fd-ui-button__label')?.textContent.trim() === label,
     );
     if (control === undefined) {
         throw new Error(`Details action ${label} was not rendered`);
@@ -1094,13 +1147,18 @@ function registerFavoritesPickerWiringTests(context: TestContext): void {
         };
         options.data.remove(favorite).subscribe();
         options.data.restore(favorite).subscribe();
-        options.data.repeat(favorite, 'DINNER').subscribe();
+        mockDialogRef.afterClosed.mockReturnValueOnce(of({ action: 'Repeat', id: favorite.mealId, repeatedAt: favorite.mealDate }));
+        await expect(firstValueFrom(options.data.repeat(favorite, 'DINNER'))).resolves.toBe(true);
         expect(context.mockFavoriteMealService.remove).toHaveBeenCalledWith('favorite-1');
         expect(context.mockFavoriteMealService.restore).toHaveBeenCalledWith('favorite-1');
-        expect(context.mockMealService.repeat).toHaveBeenCalledWith('meal-1', expect.any(String), 'DINNER', {
-            servings: 1,
-            expectedRevision: 'saved-revision',
-        });
+        expect(context.mockMealService.getById).toHaveBeenCalledExactlyOnceWith('meal-1');
+        expect(context.mockFdDialogService.open).toHaveBeenLastCalledWith(
+            expect.any(Function),
+            expect.objectContaining({
+                preset: 'detail',
+                data: expect.objectContaining({ repeatType: 'DINNER', startInRepeat: true, revision: 'saved-revision' }) as unknown,
+            }),
+        );
         expect(scroll).not.toHaveBeenCalled();
 
         closed.next(true);
@@ -1525,8 +1583,10 @@ function registerRepeatTests(context: TestContext): void {
         );
         const meal = createMockMeal();
         await component['repeatAsync'](meal);
-        expect(mockMealService.repeat).not.toHaveBeenCalled();
-        mockDialogRef.afterClosed.mockReturnValueOnce(of({ date: utcInstant('2024-03-15T18:00:00Z'), mealType: 'DINNER', servings: 1 }));
+        expect(mockMealService.repeatSelection).not.toHaveBeenCalled();
+        mockDialogRef.afterClosed.mockReturnValueOnce(
+            of({ action: 'Repeat', id: meal.id, repeatedAt: utcInstant('2024-03-15T18:00:00Z') }),
+        );
         await component['repeatAsync'](meal);
         expect(component['selectedDate']()).toBe('2024-03-16');
         expect(context.fixture().debugElement.injector.get(MealListFacade).repeatedAt()).toBeNull();
@@ -1554,7 +1614,7 @@ function registerRepeatTeardownTests(context: TestContext): void {
         context.fixture().destroy();
         await pending;
         expect(close).toHaveBeenCalledTimes(both);
-        expect(mockMealService.repeat).not.toHaveBeenCalled();
+        expect(mockMealService.repeatSelection).not.toHaveBeenCalled();
     });
 }
 

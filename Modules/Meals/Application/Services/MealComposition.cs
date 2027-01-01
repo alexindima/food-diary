@@ -1,9 +1,8 @@
 using FoodDiary.Modules.Meals.Application.Common.Validation;
-using FoodDiary.Modules.Meals.Application.Services;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
 using FoodDiary.Modules.Meals.Domain.Entities;
 
-namespace FoodDiary.Modules.Meals.Application.Commands.RepeatMealDay;
+namespace FoodDiary.Modules.Meals.Application.Services;
 
 /// <summary>Compare the actual scaled foods, independently of the order, clock, and entry metadata.</summary>
 internal sealed class MealComposition {
@@ -14,25 +13,25 @@ internal sealed class MealComposition {
     private readonly Dictionary<Food, double> _quantities = [];
     private readonly double[] _totals;
 
-    public MealComposition(Meal meal, double servings = 1) {
+    public MealComposition(Meal meal) {
         _type = meal.MealType ?? MealType.Other;
         foreach (MealItem item in meal.Items) {
             Food food = item.ProductId is { } product
                 ? new Food(product.Value, Recipe: null, Name: null, item.SnapshotUnit?.ToUpperInvariant(), item.SnapshotProductRevision)
                 : new Food(Product: null, item.RecipeId?.Value, Name: null, Unit: null,
                     ServingRevision: item.RecipeId.HasValue && item.HasNutritionSnapshot ? RecordedRecipeServing.Revision(item) : null);
-            Add(food, item.Amount * servings);
+            Add(food, item.Amount);
         }
         foreach (MealAiItem item in meal.AiSessions.SelectMany(session => session.Items)
                      .Where(item => MealContents.CountsAsFood(item.Resolution))) {
             Add(new Food(Product: null, Recipe: null, item.NameEn.Trim().ToLowerInvariant(), item.Unit.Trim().ToLowerInvariant()),
-                item.Amount * servings);
+                item.Amount);
         }
 
         // Legacy manual meals can contain totals only.
         _totals = _quantities.Count > 0 ? [] : [
-            Round(meal.TotalCalories * servings), Round(meal.TotalProteins * servings), Round(meal.TotalFats * servings),
-            Round(meal.TotalCarbs * servings), Round(meal.TotalFiber * servings), Round(meal.TotalAlcohol * servings),
+            Round(meal.TotalCalories), Round(meal.TotalProteins), Round(meal.TotalFats),
+            Round(meal.TotalCarbs), Round(meal.TotalFiber), Round(meal.TotalAlcohol),
         ];
     }
 

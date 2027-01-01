@@ -17,6 +17,7 @@ import type { PageOf } from '../../../shared/models/page-of.data';
 import type { UtcInstant } from '../../../shared/models/semantics/date-value';
 import type { MealId } from '../../../shared/models/semantics/entity-id';
 import { BrowserPerformanceService } from '../../../shared/platform/browser-performance.service';
+import type { MealRepeatSelectionRequest } from '../lib/detail/meal-repeat-selection';
 import type { MealRepeatDayReceipt, MealRepeatDayRequest } from '../lib/repeat-day/meal-repeat-day.types';
 import { MEAL_API_DEFAULT_FAVORITE_LIMIT } from './meal-api.config';
 
@@ -107,6 +108,24 @@ export class MealService {
         );
     }
 
+    public confirmRecognition(data: MealManageDto, operationId: string): Observable<Meal> {
+        return this.sdk.client
+            .postMealsRecognitionsByOperationIdConfirm({
+                version: this.sdk.version,
+                operationId,
+                createMealHttpRequest: mealRequestToSdk(data),
+            })
+            .pipe(map(response => mealFromSdk(response)));
+    }
+
+    public undoRecognition(operationId: string): Observable<void> {
+        return this.sdk.client.postMealsRecognitionsByOperationIdUndo({ version: this.sdk.version, operationId }).pipe(
+            map(response => {
+                requireSdkFields(response, ['status']);
+            }),
+        );
+    }
+
     public update(id: MealId, data: MealManageDto, expectedRevision: string | null | undefined): Observable<Meal> {
         if (expectedRevision === undefined || expectedRevision === null || expectedRevision.length === 0) {
             return throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Conflict, error: { error: 'Meal.Changed' } }));
@@ -149,6 +168,22 @@ export class MealService {
         ).pipe(
             map(response => mealFromSdk(response)),
             catchError((error: unknown) => rethrowApiError('Repeat meal error', error)),
+        );
+    }
+
+    public repeatSelection(id: MealId, request: MealRepeatSelectionRequest, key: string): Observable<MealRepeatDayReceipt> {
+        return replayableCreate(
+            idempotencyKey =>
+                defer(() => {
+                    const start = this.clock.now();
+                    return this.sdk.client
+                        .postMealsByIdRepeatSelection(
+                            { version: this.sdk.version, id, idempotencyKey, repeatMealSelectionHttpRequest: request },
+                            'response',
+                        )
+                        .pipe(map(response => repeatReceipt(response, start)));
+                }),
+            key,
         );
     }
 

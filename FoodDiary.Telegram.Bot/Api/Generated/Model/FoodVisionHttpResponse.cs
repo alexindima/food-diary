@@ -5,6 +5,8 @@ using System.Text.Json.Serialization;
 namespace FoodDiary.Telegram.Bot.Api.Generated.Model;
 
 internal sealed class FoodVisionHttpResponse {
+    [JsonPropertyName("clarifications")]
+    public List<FoodClarificationHttpResponse>? Clarifications { get; init; } = default!;
     [JsonPropertyName("items")]
     public List<FoodVisionItemHttpModel> Items { get; init; } = default!;
     [JsonPropertyName("notes")]

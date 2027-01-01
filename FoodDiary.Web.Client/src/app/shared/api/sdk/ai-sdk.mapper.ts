@@ -23,6 +23,22 @@ export function foodVisionFromSdk(response: FoodVisionHttpResponse): FoodVisionR
     return {
         ...value,
         items: value.items.map(item => requireSdkFields(item, ['nameEn', 'amount', 'unit', 'confidence'])),
+        clarifications: value.clarifications?.map(question => {
+            const entry = requireSdkFields(question, ['itemIndex', 'question', 'options']);
+            return {
+                ...entry,
+                options: entry.options.map(option => {
+                    const choice = requireSdkFields(option, ['action', 'label', 'nameEn', 'nameLocal', 'amount', 'unit']);
+                    return {
+                        ...choice,
+                        action: sdkEnum(choice.action, ['replace', 'add'] as const),
+                        nutrition: sdkMaybe(choice.nutrition, item =>
+                            requireSdkFields(item, ['name', 'amount', 'unit', 'calories', 'protein', 'fat', 'carbs', 'fiber', 'alcohol']),
+                        ),
+                    };
+                }),
+            };
+        }),
         productLabel: sdkMaybe(value.productLabel, productLabelFromSdk),
     };
 }

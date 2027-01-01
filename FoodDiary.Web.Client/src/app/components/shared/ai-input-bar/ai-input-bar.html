@@ -122,15 +122,15 @@
             <ng-content select="[inputClose]" />
         </div>
     </div>
-    @if (speechErrorKey(); as errorKey) {
+    @if (speechFeedbackKey(); as feedbackKey) {
         <div class="ai-input-bar__speech-feedback" animate.enter="ai-input-bar__speech-feedback--enter">
             <div class="ai-input-bar__speech-feedback-content">
                 <fd-ui-inline-alert
                     class="ai-input-bar__speech-error"
                     appearance="notice"
-                    severity="danger"
-                    role="alert"
-                    [message]="errorKey | translate"
+                    [severity]="speechErrorKey() ? 'danger' : 'info'"
+                    [attr.role]="speechErrorKey() ? 'alert' : 'status'"
+                    [message]="feedbackKey | translate"
                 />
             </div>
         </div>
@@ -147,6 +147,9 @@
         titleKey="MEAL_LIST.VOICE_RESULT_TITLE"
         sourceTextLabelKey="AI_INPUT_BAR.TEXT_PREVIEW_LABEL"
         [sourceText]="textSubmittedQuery()"
+        [recognitionId]="textOperationId()"
+        [clarifications]="textClarifications()"
+        [initialMealType]="mealType()"
         [submitLabelKey]="submitLabelKey()"
         [initialMealInstant]="textClock()?.original ?? null"
         [initialMealTimeZone]="textClock()?.zone"
@@ -161,6 +164,7 @@
         (dismissed)="dismissTextResult()"
         (addToMeal)="onTextAddToMeal($event)"
         (editApplied)="onTextEditApplied($event)"
+        (retryNutritionRequested)="onTextRetryNutritionAsync()"
         (reanalyzeRequested)="onTextReanalyzeAsync()"
     />
 }

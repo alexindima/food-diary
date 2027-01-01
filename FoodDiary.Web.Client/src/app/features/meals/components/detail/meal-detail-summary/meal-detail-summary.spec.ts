@@ -67,7 +67,7 @@ describe('MealDetailSummaryComponent', () => {
 
     it('should render macros, satiety metadata and comment', async () => {
         const { fixture } = await setupComponentAsync({
-            meal: createMeal({ comment: 'Late lunch' }),
+            meal: createMeal({ comment: 'Late lunch', preMealSatietyLevel: 3, postMealSatietyLevel: 7 }),
             macroSummaryBlocks: [
                 { labelKey: 'NUTRIENTS.PROTEINS', value: 30, unitKey: 'GENERAL.UNITS.GRAM_SHORT', color: '#111', percent: 40 },
             ],
@@ -80,7 +80,7 @@ describe('MealDetailSummaryComponent', () => {
         const text = getFixtureText(fixture);
         expect(text).toContain('NUTRIENTS.PROTEINS');
         expect(text).toContain('Hungry');
-        expect(text).toContain('Comfortable');
+        expect(text).toContain('Full');
         expect(text).toContain('Late lunch');
     });
 

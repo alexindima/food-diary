@@ -309,7 +309,7 @@ describe('AiInputBarComponent speech recovery', () => {
         expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')).toBeNull();
     });
 
-    it('still submits a successful transcript as voice recognition', async () => {
+    it('waits for transcript review and submits a corrected draft as voice recognition', async () => {
         const { component, fixture, speechRecognition, aiFoodService } = await setupAiInputBarAsync('emit', { speechSupported: true });
         fixture.detectChanges();
         await component['toggleMicAsync']();
@@ -319,8 +319,15 @@ describe('AiInputBarComponent speech recovery', () => {
         onTranscript('two eggs');
         await fixture.whenStable();
 
-        expect(aiFoodService.parseFoodText).toHaveBeenCalledWith({ text: 'two eggs' });
-        expect(component['lastTextSource']).toBe('Voice');
+        fixture.detectChanges();
+        expect(aiFoodService.parseFoodText).not.toHaveBeenCalled();
+        expect(selectRecognitionControl(fixture, '.ai-input-bar__input', HTMLInputElement).value).toBe('two eggs');
+        expect(selectRecognitionControl(fixture, '[role="status"]', HTMLElement).textContent).toContain('AI_INPUT_BAR.VOICE_REVIEW');
+        enterRecognitionText(fixture, 'three eggs');
+        await vi.waitFor(() => {
+            expect(aiFoodService.parseFoodText).toHaveBeenCalledExactlyOnceWith({ text: 'three eggs' });
+        });
+        expect(component['recognition'].textSubmission()?.source).toBe('Voice');
         expect(component['speechErrorKey']()).toBeNull();
 
         component['onTextAddToMeal'](MEAL_DETAILS);
@@ -459,11 +466,11 @@ describe('AiInputBarComponent native microphone Stop', () => {
 
         expect(input.value).toBe(typedAfterStop ? typed : transcript);
         expect(recognition.stop).toHaveBeenCalledOnce();
-        if (typedAfterStop) {
-            expect(aiFoodService.parseFoodText).not.toHaveBeenCalled();
-        } else {
-            expect(aiFoodService.parseFoodText).toHaveBeenCalledExactlyOnceWith({ text: transcript });
-        }
+        expect(aiFoodService.parseFoodText).not.toHaveBeenCalled();
+        selectRecognitionControl(fixture, 'button[aria-label="AI_INPUT_BAR.ADD_ACTION"]', HTMLButtonElement).click();
+        await vi.waitFor(() => {
+            expect(aiFoodService.parseFoodText).toHaveBeenCalledExactlyOnceWith({ text: typedAfterStop ? typed : transcript });
+        });
     });
 });
 
@@ -813,6 +820,54 @@ describe('AiInputBarComponent diary time', () => {
     });
 });
 
+describe('AiInputBarComponent recognition identity', () => {
+    it('keeps reviewed answers, source and operation until a revised query also has valid nutrition', async () => {
+        const { component, fixture, aiFoodService } = await setupAiInputBarAsync('create');
+        const create = vi.fn<(value: AiInputBarResult) => void>();
+        component.mealCreateRequested.subscribe(create);
+        fixture.detectChanges();
+        const clarifications = [{ itemIndex: 0, question: 'How many eggs?', options: [] }];
+        aiFoodService.parseFoodText.mockReturnValueOnce(of({ items: VISION_ITEMS, clarifications }));
+        component['voiceText'].set('eggs');
+        await component['submitTextAsync']('Voice');
+        const amount = 150;
+        component['onTextEditApplied']({ items: [{ ...requiredItem(VISION_ITEMS, 0), amount }], nutrition: NUTRITION });
+        component['onTextAddToMeal'](MEAL_DETAILS);
+        const original = requiredItem(create.mock.calls, 0)[0];
+        expect(original).toMatchObject({ notes: 'eggs', source: 'Voice', items: [{ amount }] });
+
+        component['onTextInput']('boiled eggs');
+        aiFoodService.calculateNutrition.mockReturnValueOnce(throwError(() => new Error('offline')));
+        await component['submitTextAsync']();
+        expect(component['textClarifications']()).toEqual(clarifications);
+        expect(component['voiceText']()).toBe('boiled eggs');
+        component['onTextAddToMeal'](MEAL_DETAILS);
+        expect(requiredItem(create.mock.calls, 1)[0]).toEqual(original);
+
+        await component['submitTextAsync']();
+        expect(component['textClarifications']()).toEqual([]);
+        component['onTextAddToMeal'](MEAL_DETAILS);
+        const updated = requiredItem(create.mock.calls, 2)[0];
+        expect(updated).toMatchObject({ notes: 'boiled eggs', source: 'Text' });
+        expect(updated.operationId).not.toBe(original.operationId);
+    });
+
+    it('uses one operation and recognition time when a reviewed voice result is saved again', async () => {
+        const { component, fixture } = await setupAiInputBarAsync('create');
+        const create = vi.fn<(value: AiInputBarResult) => void>();
+        component.mealCreateRequested.subscribe(create);
+        fixture.detectChanges();
+        component['voiceText'].set('eggs');
+        await component['submitTextAsync']('Voice');
+        component['onTextAddToMeal']({ ...MEAL_DETAILS, mealType: 'LUNCH' });
+        component['onTextAddToMeal']({ ...MEAL_DETAILS, mealType: 'LUNCH' });
+        const first = requiredItem(create.mock.calls, 0)[0];
+        expect(first.operationId).toBeTypeOf('string');
+        expect(first).toMatchObject({ source: 'Voice', notes: 'eggs', mealType: 'LUNCH' });
+        expect(requiredItem(create.mock.calls, 1)[0]).toEqual(first);
+    });
+});
+
 describe('AiInputBarComponent text recognition', () => {
     it('provides an accessible name for the text input', async () => {
         const { fixture } = await setupAiInputBarAsync();
@@ -842,7 +897,7 @@ describe('AiInputBarComponent text recognition', () => {
         component['mealRecognized'].subscribe(result => {
             recognizedSpy(result);
         });
-        component['textSubmittedQuery'].set('eggs');
+        component['recognition'].textSubmission.set({ query: 'eggs', source: 'Text' });
         component['textResults'].set(VISION_ITEMS);
         component['textNutrition'].set(NUTRITION);
         fixture.detectChanges();
@@ -866,7 +921,7 @@ describe('AiInputBarComponent text recognition', () => {
         component['mealCreateRequested'].subscribe(result => {
             createSpy(result);
         });
-        component['textSubmittedQuery'].set('eggs');
+        component['recognition'].textSubmission.set({ query: 'eggs', source: 'Text' });
         component['textResults'].set(VISION_ITEMS);
         component['textNutrition'].set(NUTRITION);
         fixture.detectChanges();
@@ -879,7 +934,7 @@ describe('AiInputBarComponent text recognition', () => {
 
     it('clears create mode state when clear token changes', async () => {
         const { component, fixture } = await setupAiInputBarAsync('create');
-        component['textSubmittedQuery'].set('eggs');
+        component['recognition'].textSubmission.set({ query: 'eggs', source: 'Text' });
         component['textResults'].set(VISION_ITEMS);
         component['textNutrition'].set(NUTRITION);
         fixture.detectChanges();
@@ -1033,6 +1088,38 @@ describe('Premium prompts from the rendered AI composer', () => {
     });
 });
 
+describe('AiInputBarComponent recognition recovery', () => {
+    it('recalculates only nutrition for a saved meal and retains its original description and operation', async () => {
+        const { component, aiFoodService, dialogService, fixture } = await setupAiInputBarAsync('create');
+        const create = vi.fn<(value: AiInputBarResult) => void>();
+        component.mealCreateRequested.subscribe(create);
+        const job = { ...RECENT_JOB, description: 'egg without oil', nutrition: null, nutritionErrorCode: 'Ai.CalculationFailed' };
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => of(job) });
+        aiFoodService.resumeRecognition.mockReturnValueOnce(
+            of({
+                items: VISION_ITEMS,
+                recognition: { id: job.id, nutrition: null, errorCode: job.nutritionErrorCode, recognizedAtUtc: job.updatedOnUtc },
+            }),
+        );
+        fixture.detectChanges();
+        component['openRecognitionHistory']();
+        expect(aiFoodService.calculateNutrition).not.toHaveBeenCalled();
+        await component['retryNutritionAsync'](component['recognition'].photo);
+        expect(aiFoodService.calculateNutrition).toHaveBeenCalledExactlyOnceWith({ items: VISION_ITEMS });
+        expect(aiFoodService.analyzeFoodImage).not.toHaveBeenCalled();
+        component['onPhotoAddToMeal']({ ...MEAL_DETAILS, mealType: 'DINNER' });
+        expect(create).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                source: 'Photo',
+                notes: job.description,
+                operationId: job.id,
+                recognizedAtUtc: job.updatedOnUtc,
+                mealType: 'DINNER',
+            }),
+        );
+    });
+});
+
 describe('AiInputBarComponent recognition history', () => {
     it('resumes stored nutrition without premium, new consent, or another AI request', async () => {
         const { aiFoodService, component, dialogService, fixture, userFacade } = await setupAiInputBarAsync('create', {
@@ -1058,7 +1145,9 @@ describe('AiInputBarComponent recognition history', () => {
 
         component['onPhotoAddToMeal'](MEAL_DETAILS);
 
-        expect(createSpy).toHaveBeenCalledWith(expect.objectContaining({ source: 'Photo', imageAssetId: RECENT_JOB.imageAssetId }));
+        expect(createSpy).toHaveBeenCalledWith(
+            expect.objectContaining({ source: 'Photo', imageAssetId: RECENT_JOB.imageAssetId, operationId: RECENT_JOB.id }),
+        );
     });
 
     it('preserves the unsubmitted text when history is dismissed', async () => {
@@ -1196,6 +1285,7 @@ describe('AiInputBarComponent photo lifecycle', () => {
             component['onPhotoPreparationStarted']('blob:private-photo');
             if (stage !== 'preparation') {
                 component['onPhotoSelected'](imageSelection('https://example.com/private-photo.jpg', 'asset-1'));
+                await component['onPhotoConfirmedAsync']('');
             }
             const dialogConfig = requiredItem(dialogService.open.mock.calls, 0)[1] as {
                 data: {
@@ -1239,7 +1329,7 @@ describe('AiInputBarComponent photo lifecycle', () => {
     });
 });
 
-describe('AiInputBarComponent photo recognition', () => {
+describe('AiInputBarComponent photo preparation', () => {
     it('opens the modal immediately with the local preview while the image is being prepared', async () => {
         const { aiFoodService, component, dialogService, fixture } = await setupAiInputBarAsync();
         fixture.detectChanges();
@@ -1267,8 +1357,10 @@ describe('AiInputBarComponent photo recognition', () => {
         expect(aiFoodService.analyzeFoodImage).not.toHaveBeenCalled();
         expect(component['hasPhotoResult']()).toBe(false);
     });
+});
 
-    it('runs photo recognition when asset id is present', async () => {
+describe('AiInputBarComponent photo recognition', () => {
+    it('waits for confirmation before recognizing a photo and keeps its explanation on reanalysis', async () => {
         const { aiFoodService, component, dialogService, fixture } = await setupAiInputBarAsync();
         fixture.detectChanges();
 
@@ -1278,7 +1370,11 @@ describe('AiInputBarComponent photo recognition', () => {
             AiPhotoResultComponent,
             expect.objectContaining({ size: 'xl', panelClass: 'fd-ai-photo-result-dialog-panel' }),
         );
-        expect(aiFoodService.analyzeFoodImage).toHaveBeenCalledWith({ imageAssetId: 'asset-1' });
+        expect(aiFoodService.analyzeFoodImage).not.toHaveBeenCalled();
+        await component['onPhotoConfirmedAsync']('  no butter  ');
+        expect(aiFoodService.analyzeFoodImage).toHaveBeenCalledExactlyOnceWith({ imageAssetId: 'asset-1', description: 'no butter' });
+        await component['onPhotoReanalyzeAsync']();
+        expect(aiFoodService.analyzeFoodImage).toHaveBeenNthCalledWith(2, { imageAssetId: 'asset-1', description: 'no butter' });
         expect(component['photoIsPreparing']()).toBe(false);
         expect(aiFoodService.calculateNutrition).toHaveBeenCalledWith({ items: VISION_ITEMS });
         expect(component['photoNutrition']()).toEqual(NUTRITION);
@@ -1333,6 +1429,7 @@ describe('AiInputBarComponent photo recognition', () => {
         fixture.detectChanges();
 
         component['onPhotoSelected'](imageSelection('https://example.com/photo.jpg', 'asset-1'));
+        await component['onPhotoConfirmedAsync']('');
 
         expect(component['photoNutritionErrorKey']()).toBe('MEAL_MANAGE.PHOTO_AI_DIALOG.ERROR_QUOTA');
         expect(component['photoIsNutritionLoading']()).toBe(false);
@@ -1574,6 +1671,9 @@ it('discards the final transcript of a collapsed composer and accepts manual sto
     microphone.click();
     expect(speechRecognition.isListening()).toBe(false);
     requiredItem(speechRecognition.start.mock.calls, 1)[1]('two eggs');
+    fixture.detectChanges();
+    expect(aiFoodService.parseFoodText).not.toHaveBeenCalled();
+    selectRecognitionControl(fixture, 'button[aria-label="AI_INPUT_BAR.ADD_ACTION"]', HTMLButtonElement).click();
     await vi.waitFor(() => {
         expect(aiFoodService.parseFoodText).toHaveBeenCalledExactlyOnceWith({ text: 'two eggs' });
     });
@@ -1788,14 +1888,25 @@ describe('AI input photo result overlay', () => {
         await vi.waitFor(() => {
             TestBed.tick();
             expect(document.querySelector('fd-ai-photo-result img')?.getAttribute('src')).toBe('blob:food-preview');
-            expect(document.querySelector<HTMLButtonElement>('fd-ai-photo-result .ai-photo-result__submit-action button')?.disabled).toBe(
-                true,
-            );
+            expect(photoPreviewButton('button[aria-label="AI_INPUT_BAR.START_RECOGNITION"]').disabled).toBe(true);
         });
         expect(aiFoodService.analyzeFoodImage).not.toHaveBeenCalled();
 
+        const description = document.querySelector('fd-ai-photo-review textarea');
+        if (!(description instanceof HTMLTextAreaElement)) {
+            throw new Error('Expected the optional photo description');
+        }
+        description.value = '  boiled egg  ';
+        description.dispatchEvent(new Event('input', { bubbles: true }));
         uploaded.next(imageSelection(RECENT_JOB.imageUrl, RECENT_JOB.imageAssetId));
         uploaded.complete();
+        await waitForPhotoPreviewAsync(RECENT_JOB.imageUrl);
+        expect(aiFoodService.analyzeFoodImage).not.toHaveBeenCalled();
+        await confirmPhotoAsync();
+        expect(aiFoodService.analyzeFoodImage).toHaveBeenCalledExactlyOnceWith({
+            imageAssetId: RECENT_JOB.imageAssetId,
+            description: 'boiled egg',
+        });
         await vi.waitFor(() => {
             TestBed.tick();
             expect(document.querySelector('fd-ai-photo-result img')?.getAttribute('src')).toBe(RECENT_JOB.imageUrl);
@@ -1822,6 +1933,7 @@ describe('AI input photo result overlay', () => {
                 source: 'Photo',
                 imageAssetId: RECENT_JOB.imageAssetId,
                 imageUrl: RECENT_JOB.imageUrl,
+                notes: 'boiled egg',
                 items: [expect.objectContaining({ nameEn: 'egg', calories: NUTRITION.calories })],
             }),
         );
@@ -1865,6 +1977,7 @@ describe('AI input photo upload dismissal', () => {
             nextUpload.next(imageSelection(RECENT_JOB.imageUrl, RECENT_JOB.imageAssetId));
             nextUpload.complete();
             await waitForPhotoPreviewAsync(RECENT_JOB.imageUrl);
+            await confirmPhotoAsync();
             expect(aiFoodService.analyzeFoodImage).toHaveBeenCalledExactlyOnceWith({ imageAssetId: RECENT_JOB.imageAssetId });
         },
     );
@@ -1927,6 +2040,7 @@ describe('AI input photo overlay keyboard dismissal', () => {
         nextUpload.next(imageSelection(RECENT_JOB.imageUrl, RECENT_JOB.imageAssetId));
         nextUpload.complete();
         await waitForPhotoPreviewAsync(RECENT_JOB.imageUrl);
+        await confirmPhotoAsync();
 
         expect(aiFoodService.analyzeFoodImage).toHaveBeenCalledExactlyOnceWith({ imageAssetId: RECENT_JOB.imageAssetId });
         photoPreviewButton('button[aria-label="COMMON.CANCEL"]').click();
@@ -1953,6 +2067,7 @@ describe('AI input uploaded asset retention', () => {
         first.next(imageSelection(RECENT_JOB.imageUrl, RECENT_JOB.imageAssetId));
         first.complete();
         await waitForPhotoPreviewAsync(RECENT_JOB.imageUrl);
+        await confirmPhotoAsync();
         photoPreviewButton('.ai-photo-result__submit-action button').click();
         expect(accepted).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ imageAssetId: RECENT_JOB.imageAssetId }));
 
@@ -2002,6 +2117,15 @@ function photoPreviewButton(selector: string): HTMLButtonElement {
     return button;
 }
 
+async function confirmPhotoAsync(): Promise<void> {
+    await waitForPhotoPreviewAsync(RECENT_JOB.imageUrl);
+    photoPreviewButton('button[aria-label="AI_INPUT_BAR.START_RECOGNITION"]').click();
+    await vi.waitFor(() => {
+        TestBed.tick();
+        expect(document.querySelector('fd-ai-photo-review')).toBeNull();
+    });
+}
+
 describe('AI input meal review before submission', () => {
     afterEach(() => {
         vi.restoreAllMocks();
@@ -2021,6 +2145,7 @@ describe('AI input meal review before submission', () => {
             await waitForPhotoPreviewAsync('blob:food-preview');
             uploaded.next(imageSelection(RECENT_JOB.imageUrl, RECENT_JOB.imageAssetId));
             uploaded.complete();
+            await confirmPhotoAsync();
         } else {
             enterRecognitionText(fixture, 'egg');
         }
@@ -2092,6 +2217,7 @@ describe('AI input photo reanalysis', () => {
         await waitForPhotoPreviewAsync('blob:food-preview');
         uploaded.next(imageSelection(RECENT_JOB.imageUrl, RECENT_JOB.imageAssetId));
         uploaded.complete();
+        await confirmPhotoAsync();
         const addSelector = '.ai-photo-result__submit-action button';
         const add = await vi.waitFor(() => {
             TestBed.tick();
@@ -2137,7 +2263,10 @@ describe('AI input after an empty recognition result', () => {
         });
 
         expect(aiFoodService.calculateNutrition).not.toHaveBeenCalled();
-        expect(host.querySelector('.ai-photo-result__submit-action button')).toBeNull();
+        expect(selectRecognitionControl(fixture, 'fd-ai-photo-result [role="alert"]', HTMLElement).textContent).toContain(
+            'AI_RECOGNITION.NO_FOOD',
+        );
+        expect(host.querySelector('.ai-photo-result__submit-action button:not(:disabled)')).toBeNull();
 
         enterRecognitionText(fixture, 'egg');
         await vi.waitFor(() => {

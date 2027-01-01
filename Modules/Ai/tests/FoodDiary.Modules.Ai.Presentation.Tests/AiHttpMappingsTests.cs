@@ -90,6 +90,34 @@ public sealed class AiHttpMappingsTests {
     }
 
     [Fact]
+    public void RecognizedMeal_MapsQuestionsAndCoordinatesAndKeepsMismatchedNutritionRetryable() {
+        var oil = new FoodNutritionItemModel("Oil", 5, "g", 45, 0, 5, 0, 0, 0);
+        var option = new FoodClarificationOptionModel("add", "С маслом", "Oil", "Масло", 5, "g", oil);
+        var vision = new FoodVisionModel([new FoodVisionItemModel("Egg", "Яйцо", 1, "pcs", 0.85m, 0.2m, 0.8m, 0.9m)],
+            Clarifications: [new FoodClarificationModel(0, "Было ли масло?", [option])]);
+        var job = new FoodRecognitionJobModel(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "image", Description: null,
+            "Succeeded", DateTime.UtcNow, DateTime.UtcNow, vision, new FoodNutritionModel(45, 0, 5, 0, 0, 0, [oil]));
+
+        FoodRecognitionJobHttpResponse response = job.ToHttpResponse();
+
+        Assert.Null(response.Nutrition);
+        Assert.Equal("Ai.InvalidResponse", response.NutritionErrorCode);
+        FoodVisionItemHttpModel item = Assert.Single(response.Vision!.Items);
+        Assert.Equal(0.2m, item.CenterX);
+        Assert.Equal(0.8m, item.CenterY);
+        FoodClarificationHttpResponse question = Assert.Single(response.Vision.Clarifications!);
+        Assert.Equal("Было ли масло?", question.Question);
+        Assert.Equal(0, question.ItemIndex);
+        FoodClarificationOptionHttpResponse choice = Assert.Single(question.Options);
+        Assert.Equal("add", choice.Action);
+        Assert.Equal("С маслом", choice.Label);
+        Assert.Equal("Масло", choice.NameLocal);
+        Assert.Equal(45m, choice.Nutrition!.Calories);
+        Assert.Equal(5m, choice.Nutrition.Amount);
+        Assert.Equal("g", choice.Nutrition.Unit);
+    }
+
+    [Fact]
     public void FoodNutritionModel_ToHttpResponse_MapsTotalsAndNestedItems() {
         var model = new FoodNutritionModel(
             Calories: 300,

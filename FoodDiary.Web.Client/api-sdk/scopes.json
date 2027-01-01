@@ -72,6 +72,7 @@
         "prefix": "/api/v{version}/meals",
         "name": "Meals",
         "operations": {
+            "POST /api/v{version}/meals/recognitions/{operationId}/confirm": "postMealsRecognitionsByOperationIdConfirm",
             "POST /api/v{version}/meals/recognitions/{operationId}/undo": "postMealsRecognitionsByOperationIdUndo",
             "POST /api/v{version}/meals/recognitions/{recognitionId}": "postMealsRecognitionsByRecognitionId",
             "GET /api/v{version}/meals/overview": "getMealsOverview",
@@ -89,7 +90,8 @@
             "GET /api/v{version}/meals/{id}": "getMealsById",
             "PATCH /api/v{version}/meals/{id}": "patchMealsById",
             "DELETE /api/v{version}/meals/{id}": "deleteMealsById",
-            "POST /api/v{version}/meals/{id}/repeat": "postMealsByIdRepeat"
+            "POST /api/v{version}/meals/{id}/repeat": "postMealsByIdRepeat",
+            "POST /api/v{version}/meals/{id}/repeat-selection": "postMealsByIdRepeatSelection"
         }
     },
     {

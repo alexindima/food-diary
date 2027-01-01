@@ -74,8 +74,8 @@
         },
         {
           "path": "FoodDiary.Telegram.Bot/Api/bot.openapi.json",
-          "sha256": "5b1c9d3563c34fd3aaf37f8ead38a99cb9789e0c02920cd33c777b19bbaec101",
-          "reviewReason": "Reviewed the regenerated bot OpenAPI selection and BillingOverviewHttpResponse. Four nullable billing fields changed. The client endpoints, bot operation selection and generation commands remain as documented."
+          "sha256": "db181973ff60eeb070537fff0ceb0c1da9aacd026f84adf2686951d12668320e",
+          "reviewReason": "Reviewed the user, bot and full OpenAPI contracts and the governance table. Recognition confirmation and repeat-selection are additional POST operations. Food clarifications extend recognition results, existing repeat remains available, and the new selection reuses the repeat-day undo receipt. The SDK generation and compatibility review procedures still apply."
         },
         {
           "path": "FoodDiary.Web.Client/AGENTS.md",
@@ -89,8 +89,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "8a5a0c80cf021edbbc0271be6e57fb989b043f7a352a2788b2e04858b0c37c93",
-          "reviewReason": "Verified the optional string Barcode parameter on GET /api/v{version}/products matches both API snapshots and ProductsSdk.queryProducts. Products overview is unchanged. ProductService retains language and pagination options through the existing SDK adapter."
+          "sha256": "b697ce12099ed13d215447ab705dfbc62a78cb6a96956740d4100b90472e6d7c",
+          "reviewReason": "Reviewed the user, bot and full OpenAPI contracts and the governance table. Recognition confirmation and repeat-selection are additional POST operations. Food clarifications extend recognition results, existing repeat remains available, and the new selection reuses the repeat-day undo receipt. The SDK generation and compatibility review procedures still apply."
         },
         {
           "path": "FoodDiary.Web.Client/projects/fd-ui-kit/AGENTS.md",
@@ -100,13 +100,13 @@
         {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
           "sha256": "fdfdf3d97956871704d1cc7057f4d66655dbe2dbc54c42bcdc3d6b67b7bb32b7",
-          "reviewReason": "Verified the optional string Barcode parameter on GET /api/v{version}/products matches both API snapshots and ProductsSdk.queryProducts. Products overview is unchanged. ProductService retains language and pagination options through the existing SDK adapter."
+          "reviewReason": "Reviewed the optional Barcode query on GET products and the ProductService adapter. Both general search and exact barcode lookup still use the generated Products client with language context and paginated mapping. Checked the OpenAPI snapshots and regenerated user and bot SDKs. The documented ownership and generation workflow still applies."
         }
       ],
-      "reason": "Verified the optional string Barcode parameter on GET /api/v{version}/products matches both API snapshots and ProductsSdk.queryProducts. Products overview is unchanged. ProductService retains language and pagination options through the existing SDK adapter.",
+      "reason": "Reviewed the user, bot and full OpenAPI contracts and the governance table. Recognition confirmation and repeat-selection are additional POST operations. Food clarifications extend recognition results, existing repeat remains available, and the new selection reuses the repeat-day undo receipt. The SDK generation and compatibility review procedures still apply.",
       "baseRef": "HEAD",
-      "gitHead": "47d93f4b4b6cf4e5748d60928f261e70e18d1794",
-      "reviewedAtUtc": "2027-01-01T21:18:48.7694512Z"
+      "gitHead": "ce146a012b6699cbd54cf88ed3b3d9394700ad70",
+      "reviewedAtUtc": "2027-01-01T22:36:23.9213712Z"
     },
     {
       "pageId": "module.mail-services",
@@ -223,8 +223,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "198d3ce1b59c46f67aad5e2679f2dd52e42ed121064d4deaeee1ffcc293410c9",
-          "reviewReason": "Checked the architecture health refresh for the client task meal dialog and other new direct specs. It updates counts and component evidence, not the rule for detecting missing direct specs."
+          "sha256": "13d56eabfbf6ea595d913748becef0e25e871ac0ac23a20fbccc2fcb0bab2e40",
+          "reviewReason": "Checked the refreshed Meals and AI symbols, test references and Angular candidates. MealRepeatItems is exercised through its host. The project graph has zero dependency violations and zero cycle nodes. Candidate and reference metrics keep the documented interpretation."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -237,10 +237,10 @@
           "reviewReason": "Checked the Dietologist dependencies on Meals.Domain.Contracts against the executable project matrix. The regenerated graph reports no enforced drift. The documented cycle and dependency checks remain applicable."
         }
       ],
-      "reason": "Checked the architecture health refresh for the client task meal dialog and other new direct specs. It updates counts and component evidence, not the rule for detecting missing direct specs.",
-      "baseRef": "origin/master",
-      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
-      "reviewedAtUtc": "2026-12-31T23:43:01.8834342Z"
+      "reason": "Checked the refreshed Meals and AI symbols, test references and Angular candidates. MealRepeatItems is exercised through its host. The project graph has zero dependency violations and zero cycle nodes. Candidate and reference metrics keep the documented interpretation.",
+      "baseRef": "HEAD",
+      "gitHead": "ce146a012b6699cbd54cf88ed3b3d9394700ad70",
+      "reviewedAtUtc": "2027-01-01T22:36:26.1652452Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -249,19 +249,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "450847a6d973a388cc9b798d7e29e7af99c3c453a6a66e013d8cecc326607e10",
-          "reviewReason": "Reviewed refreshed command and test consumer links, including MarkRecommendationReadCommand. The edge schema, ambiguity handling and source verification steps remain the same."
+          "sha256": "32d2260041d031f93eb26f70ecd6465bbf2936e0cd750188aad0cab33aec0c30",
+          "reviewReason": "Checked recognition confirmation, repeat selection, Angular meal details, repeat rows and daily balance in the refreshed inventories. These add handlers, endpoint entries and selector consumers within the existing module boundaries. Search, contract traversal and component lookup instructions still apply."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "1a1baed697b83766b16a6d2aea7815772703d8fdf06097146fa9eebed580ea71",
-          "reviewReason": "Verified the client summary and attention projections, recommendation requests and call sites in the refreshed C# and contract indexes. These are additional consumers of the existing handler and projection conventions. The index remains navigation for the production and test sources."
+          "sha256": "e1c91e04513854724473ef0f415736f0d4b4b70f58bc2d582b3891acd8c93382",
+          "reviewReason": "Checked recognition confirmation, repeat selection, Angular meal details, repeat rows and daily balance in the refreshed inventories. These add handlers, endpoint entries and selector consumers within the existing module boundaries. Search, contract traversal and component lookup instructions still apply."
         }
       ],
-      "reason": "Reviewed refreshed command and test consumer links, including MarkRecommendationReadCommand. The edge schema, ambiguity handling and source verification steps remain the same.",
-      "baseRef": "origin/master",
-      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
-      "reviewedAtUtc": "2026-12-31T23:43:03.1066893Z"
+      "reason": "Checked recognition confirmation, repeat selection, Angular meal details, repeat rows and daily balance in the refreshed inventories. These add handlers, endpoint entries and selector consumers within the existing module boundaries. Search, contract traversal and component lookup instructions still apply.",
+      "baseRef": "HEAD",
+      "gitHead": "ce146a012b6699cbd54cf88ed3b3d9394700ad70",
+      "reviewedAtUtc": "2027-01-01T22:36:41.3839552Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -312,14 +312,14 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "03107aa66c78a99de84d7b981b2d0206f33d660b8e067777bbf71bd5bcbaa54c",
-          "reviewReason": "Reviewed the three additional domain checks in the generated index. They cover cancelling an open task, linking a meal to a relationship and requiring a reply ID. The invariant representation and lookup commands have not changed."
+          "sha256": "6d454d038898643fbf7a918ce2131ff62846dc1b188be164926025ec51e2a441",
+          "reviewReason": "Checked the bounded confirmation fingerprint guard on MealRecognitionReceipt, its EF mapping, migration pair and snapshot. The nullable 80-character field accommodates existing receipts. Repeat selection uses the existing repeat-day receipt. The domain review procedure remains applicable."
         }
       ],
-      "reason": "Reviewed the three additional domain checks in the generated index. They cover cancelling an open task, linking a meal to a relationship and requiring a reply ID. The invariant representation and lookup commands have not changed.",
-      "baseRef": "origin/master",
-      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
-      "reviewedAtUtc": "2026-12-31T23:42:58.2577263Z"
+      "reason": "Checked the bounded confirmation fingerprint guard on MealRecognitionReceipt, its EF mapping, migration pair and snapshot. The nullable 80-character field accommodates existing receipts. Repeat selection uses the existing repeat-day receipt. The domain review procedure remains applicable.",
+      "baseRef": "HEAD",
+      "gitHead": "ce146a012b6699cbd54cf88ed3b3d9394700ad70",
+      "reviewedAtUtc": "2027-01-01T22:36:29.9746175Z"
     },
     {
       "pageId": "system.frontend-contract-index",
@@ -328,8 +328,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "aed611768f120ee1eabfe67dc94a739c281a6bcc31dd7ba352806a6e161c3ce7",
-          "reviewReason": "Checked the generator and refreshed contract records. A greater-than sign inside a quoted binding now stays inside the tag. The same component, input and output fields are available to consumers."
+          "sha256": "568392309679b91e81a1168694924f9bdc6fc263b898b8828de8ad313edb668b",
+          "reviewReason": "Checked recognition confirmation, repeat selection, Angular meal details, repeat rows and daily balance in the refreshed inventories. These add handlers, endpoint entries and selector consumers within the existing module boundaries. Search, contract traversal and component lookup instructions still apply."
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiFrontendContractIndex.ps1",
@@ -342,10 +342,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "Checked the generator and refreshed contract records. A greater-than sign inside a quoted binding now stays inside the tag. The same component, input and output fields are available to consumers.",
-      "baseRef": "origin/master",
-      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
-      "reviewedAtUtc": "2026-12-31T23:42:50.0302104Z"
+      "reason": "Checked recognition confirmation, repeat selection, Angular meal details, repeat rows and daily balance in the refreshed inventories. These add handlers, endpoint entries and selector consumers within the existing module boundaries. Search, contract traversal and component lookup instructions still apply.",
+      "baseRef": "HEAD",
+      "gitHead": "ce146a012b6699cbd54cf88ed3b3d9394700ad70",
+      "reviewedAtUtc": "2027-01-01T22:36:42.5370932Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -416,19 +416,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "1a1baed697b83766b16a6d2aea7815772703d8fdf06097146fa9eebed580ea71",
-          "reviewReason": "Checked regenerated critical symbols and test references for the dietitian and dashboard changes. The projection and the extra tests change the inventory, while the documented distinction between indexed references and executed tests remains accurate."
+          "sha256": "e1c91e04513854724473ef0f415736f0d4b4b70f58bc2d582b3891acd8c93382",
+          "reviewReason": "Checked the refreshed Meals and AI symbols, test references and Angular candidates. MealRepeatItems is exercised through its host. The project graph has zero dependency violations and zero cycle nodes. Candidate and reference metrics keep the documented interpretation."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "97bd88686175f0afa781f803532ff485e8513ea117dff9e76881b2cb6ff9b15e",
-          "reviewReason": "Checked both quality metric changes for this release. The cycle caption adds a tested year boundary decision, while flow selection changes the search line count. Index classification and risk interpretation are unchanged."
+          "sha256": "822c8e0507c5ddff4c5f67f8c46fc425bf1cadf8093bf52749bae41342133038",
+          "reviewReason": "Checked the refreshed Meals and AI symbols, test references and Angular candidates. MealRepeatItems is exercised through its host. The project graph has zero dependency violations and zero cycle nodes. Candidate and reference metrics keep the documented interpretation."
         }
       ],
-      "reason": "Checked both quality metric changes for this release. The cycle caption adds a tested year boundary decision, while flow selection changes the search line count. Index classification and risk interpretation are unchanged.",
-      "baseRef": "origin/master",
-      "gitHead": "6348333488e5b515f7be7c30a6a1782ac92ba62a",
-      "reviewedAtUtc": "2027-01-01T01:54:41.9064680Z"
+      "reason": "Checked the refreshed Meals and AI symbols, test references and Angular candidates. MealRepeatItems is exercised through its host. The project graph has zero dependency violations and zero cycle nodes. Candidate and reference metrics keep the documented interpretation.",
+      "baseRef": "HEAD",
+      "gitHead": "ce146a012b6699cbd54cf88ed3b3d9394700ad70",
+      "reviewedAtUtc": "2027-01-01T22:36:27.9104356Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -483,8 +483,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "321177619c6df9ebcd8c671797c472f305938c436865bd75cd34df34932be7ef",
-          "reviewReason": "Npgsql connection values and the MailInbox TCP readiness probe disable GSS. MailInbox still verifies its server and root certificate. Service names, environment keys, mounts, ports, jobs and dependencies remain unchanged. Checked rendered Compose and the generated topology records."
+          "sha256": "072c45ea7824b4ff2b1056240f26c4371fa7ddbae5e81428613e88cb3189a984",
+          "reviewReason": "Compared the topology output for meal repetition and recognition. Only source count and freshness changed. No service, process, environment key, queue or dependency was added, so the runtime guide remains current."
         },
         {
           "path": "docker-compose.yml",
@@ -507,10 +507,10 @@
           "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
         }
       ],
-      "reason": "Npgsql connection values and the MailInbox TCP readiness probe disable GSS. MailInbox still verifies its server and root certificate. Service names, environment keys, mounts, ports, jobs and dependencies remain unchanged. Checked rendered Compose and the generated topology records.",
+      "reason": "Compared the topology output for meal repetition and recognition. Only source count and freshness changed. No service, process, environment key, queue or dependency was added, so the runtime guide remains current.",
       "baseRef": "HEAD",
-      "gitHead": "fb375fafde899bb6ff4eb848d99373d8cd5c3e07",
-      "reviewedAtUtc": "2027-01-01T20:31:56.5231096Z"
+      "gitHead": "ce146a012b6699cbd54cf88ed3b3d9394700ad70",
+      "reviewedAtUtc": "2027-01-01T22:36:38.0715929Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -519,8 +519,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "64ae8bf30c9cf156b3d364447f441d32f95c28fa8fe2b063410a885ad10eeebe",
-          "reviewReason": "Checked the refreshed list of sensitive field candidates against the generated Telegram BillingOverviewHttpResponse. The additional billing properties use the same rules for inspecting provider identifiers, with no change to the index schema."
+          "sha256": "1765b5fae6cc9ed07358e759527a0d331f12132aaa1472e8dc3ede5acf0e0875",
+          "reviewReason": "Inspected the recognition nutrition options, notes and derived bot model candidates in the sensitive-data inventory. The decoder uses the existing recognition provider boundary, with no new transport or logging leads. The documented manual privacy and change-policy checks still apply."
         },
         {
           "path": ".llm-wiki/tools/Find-LlmWikiSensitiveData.ps1",
@@ -528,10 +528,10 @@
           "reviewReason": "The reader verifies the source hash and rows together and retries a missing projection once. Candidate categories, stored evidence and output fields stay the same."
         }
       ],
-      "reason": "Checked the refreshed list of sensitive field candidates against the generated Telegram BillingOverviewHttpResponse. The additional billing properties use the same rules for inspecting provider identifiers, with no change to the index schema.",
-      "baseRef": "origin/master",
-      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
-      "reviewedAtUtc": "2026-12-31T23:42:59.3948901Z"
+      "reason": "Inspected the recognition nutrition options, notes and derived bot model candidates in the sensitive-data inventory. The decoder uses the existing recognition provider boundary, with no new transport or logging leads. The documented manual privacy and change-policy checks still apply.",
+      "baseRef": "HEAD",
+      "gitHead": "ce146a012b6699cbd54cf88ed3b3d9394700ad70",
+      "reviewedAtUtc": "2027-01-01T22:36:35.5065793Z"
     },
     {
       "pageId": "workflow-acceptance-evidence-matrix",
@@ -617,19 +617,19 @@
         },
         {
           "path": "docs/backend/BACKEND_API_CONTRACT_GOVERNANCE.md",
-          "sha256": "f5d72edf3ccc0957afa2a87f21de5766a6fbce776bf06491498bc7e28786e590",
-          "reviewReason": "Compared the updated full OpenAPI snapshot, user SDK and API governance notes. Both request schemas add optional existingAccountOnly. Authentication still uses the same routes, public responses and separate explicit linking. Rate limits reserve delivery before new mail and the compatibility workflow continues to cover these behavioral restrictions."
+          "sha256": "57a89440574c8ccd31a568348b67a10aa2d20c98cbfbf0429af2ef67c3825fcb",
+          "reviewReason": "Reviewed the user, bot and full OpenAPI contracts and the governance table. Recognition confirmation and repeat-selection are additional POST operations. Food clarifications extend recognition results, existing repeat remains available, and the new selection reuses the repeat-day undo receipt. The SDK generation and compatibility review procedures still apply."
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "7b942357c8a1ff0e1b05206b3be825a6840bfd7d02528d90bafc8545f43b5557",
-          "reviewReason": "Reviewed GET products in both updated contract snapshots. Barcode is an optional string of up to 128 characters. Existing clients can omit it. Deploy the API before enabling exact lookup in the new client. The snapshot and generated client procedures continue to apply."
+          "sha256": "6d02815058d2ed69eeac486fae38cf3d3c54f5717f8873ce1a7da785d5022b3d",
+          "reviewReason": "Reviewed the user, bot and full OpenAPI contracts and the governance table. Recognition confirmation and repeat-selection are additional POST operations. Food clarifications extend recognition results, existing repeat remains available, and the new selection reuses the repeat-day undo receipt. The SDK generation and compatibility review procedures still apply."
         }
       ],
-      "reason": "Reviewed GET products in both updated contract snapshots. Barcode is an optional string of up to 128 characters. Existing clients can omit it. Deploy the API before enabling exact lookup in the new client. The snapshot and generated client procedures continue to apply.",
+      "reason": "Reviewed the user, bot and full OpenAPI contracts and the governance table. Recognition confirmation and repeat-selection are additional POST operations. Food clarifications extend recognition results, existing repeat remains available, and the new selection reuses the repeat-day undo receipt. The SDK generation and compatibility review procedures still apply.",
       "baseRef": "HEAD",
-      "gitHead": "47d93f4b4b6cf4e5748d60928f261e70e18d1794",
-      "reviewedAtUtc": "2027-01-01T21:10:33.8987964Z"
+      "gitHead": "ce146a012b6699cbd54cf88ed3b3d9394700ad70",
+      "reviewedAtUtc": "2027-01-01T22:36:25.0247259Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -638,8 +638,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "198d3ce1b59c46f67aad5e2679f2dd52e42ed121064d4deaeee1ffcc293410c9",
-          "reviewReason": "Compared new direct spec evidence with the health review guidance. The component list and ranking have changed. Confirming live ownership and test coverage before cleanup is still required."
+          "sha256": "13d56eabfbf6ea595d913748becef0e25e871ac0ac23a20fbccc2fcb0bab2e40",
+          "reviewReason": "Checked the refreshed Meals and AI symbols, test references and Angular candidates. MealRepeatItems is exercised through its host. The project graph has zero dependency violations and zero cycle nodes. Candidate and reference metrics keep the documented interpretation."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -652,10 +652,10 @@
           "reviewReason": "Compared the Meals.Domain.Contracts dependencies with the project-reference rules for dietitian tasks. Dependency checks report no drift and the same matrix and health views still govern the review."
         }
       ],
-      "reason": "Compared new direct spec evidence with the health review guidance. The component list and ranking have changed. Confirming live ownership and test coverage before cleanup is still required.",
-      "baseRef": "origin/master",
-      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
-      "reviewedAtUtc": "2026-12-31T23:43:04.4969766Z"
+      "reason": "Checked the refreshed Meals and AI symbols, test references and Angular candidates. MealRepeatItems is exercised through its host. The project graph has zero dependency violations and zero cycle nodes. Candidate and reference metrics keep the documented interpretation.",
+      "baseRef": "HEAD",
+      "gitHead": "ce146a012b6699cbd54cf88ed3b3d9394700ad70",
+      "reviewedAtUtc": "2027-01-01T22:36:28.8901329Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -1036,8 +1036,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/domain-data-index.json",
-          "sha256": "03107aa66c78a99de84d7b981b2d0206f33d660b8e067777bbf71bd5bcbaa54c",
-          "reviewReason": "Reviewed task cancellation and recommendation meal and reply guards in the refreshed domain data. The workflow still requires checking current entities, relationship constraints and integration tests for those invariants."
+          "sha256": "6d454d038898643fbf7a918ce2131ff62846dc1b188be164926025ec51e2a441",
+          "reviewReason": "Checked the bounded confirmation fingerprint guard on MealRecognitionReceipt, its EF mapping, migration pair and snapshot. The nullable 80-character field accommodates existing receipts. Repeat selection uses the existing repeat-day receipt. The domain review procedure remains applicable."
         },
         {
           "path": ".llm-wiki/tools/LlmWiki.SqliteReader/DomainDataReader.cs",
@@ -1045,10 +1045,10 @@
           "reviewReason": "The isolated Wiki checks now carry the current SDK, analyzer, and Wiki lock inputs into temporary checkouts. The .NET 11 extraction readiness, index cache and writer tests, cold SQLite checkout, and context retrieval smoke groups passed."
         }
       ],
-      "reason": "Reviewed task cancellation and recommendation meal and reply guards in the refreshed domain data. The workflow still requires checking current entities, relationship constraints and integration tests for those invariants.",
-      "baseRef": "origin/master",
-      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
-      "reviewedAtUtc": "2026-12-31T23:43:00.6841658Z"
+      "reason": "Checked the bounded confirmation fingerprint guard on MealRecognitionReceipt, its EF mapping, migration pair and snapshot. The nullable 80-character field accommodates existing receipts. Repeat selection uses the existing repeat-day receipt. The domain review procedure remains applicable.",
+      "baseRef": "HEAD",
+      "gitHead": "ce146a012b6699cbd54cf88ed3b3d9394700ad70",
+      "reviewedAtUtc": "2027-01-01T22:36:31.2257448Z"
     },
     {
       "pageId": "workflow-durable-memory",
@@ -1494,8 +1494,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "64ae8bf30c9cf156b3d364447f441d32f95c28fa8fe2b063410a885ad10eeebe",
-          "reviewReason": "Verified the generated billing candidate fields and the template search adjustment. The provider identifiers remain subject to the existing transfer review. The local template lookup does not add an external data flow."
+          "sha256": "1765b5fae6cc9ed07358e759527a0d331f12132aaa1472e8dc3ede5acf0e0875",
+          "reviewReason": "Inspected the recognition nutrition options, notes and derived bot model candidates in the sensitive-data inventory. The decoder uses the existing recognition provider boundary, with no new transport or logging leads. The documented manual privacy and change-policy checks still apply."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -1518,10 +1518,10 @@
           "reviewReason": "Reviewed the linked sources for the meal and recipe revision, USDA PUT, measurement basis, incomplete nutrients, scheduled activation, export and cleanup. The user and admin SDKs were regenerated. The API compatibility workflow continues to flag four additional structural changes, with no waiver. The scheduling host now dispatches pending goal activation via the Users owner. The read model and persistent technical capability lists and dependency matrix retain their roles. The updated runbooks cover partial cleanup and the bounded export transaction. Topology and privacy pages link to the current generated inventories. Mail service boundaries and the documentation index remain accurate."
         }
       ],
-      "reason": "Verified the generated billing candidate fields and the template search adjustment. The provider identifiers remain subject to the existing transfer review. The local template lookup does not add an external data flow.",
-      "baseRef": "origin/master",
-      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
-      "reviewedAtUtc": "2026-12-31T23:42:55.5364177Z"
+      "reason": "Inspected the recognition nutrition options, notes and derived bot model candidates in the sensitive-data inventory. The decoder uses the existing recognition provider boundary, with no new transport or logging leads. The documented manual privacy and change-policy checks still apply.",
+      "baseRef": "HEAD",
+      "gitHead": "ce146a012b6699cbd54cf88ed3b3d9394700ad70",
+      "reviewedAtUtc": "2027-01-01T22:36:36.5260119Z"
     },
     {
       "pageId": "workflow-product-journey-impact",
@@ -1727,8 +1727,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "321177619c6df9ebcd8c671797c472f305938c436865bd75cd34df34932be7ef",
-          "reviewReason": "Rebuilt topology following the connection settings edit. Only freshness metadata differs from the previous inventory. Topology queries, client boundaries and runtime impact review steps remain unchanged."
+          "sha256": "072c45ea7824b4ff2b1056240f26c4371fa7ddbae5e81428613e88cb3189a984",
+          "reviewReason": "Compared the topology output for meal repetition and recognition. Only source count and freshness changed. No service, process, environment key, queue or dependency was added, so the runtime guide remains current."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1741,10 +1741,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Rebuilt topology following the connection settings edit. Only freshness metadata differs from the previous inventory. Topology queries, client boundaries and runtime impact review steps remain unchanged.",
+      "reason": "Compared the topology output for meal repetition and recognition. Only source count and freshness changed. No service, process, environment key, queue or dependency was added, so the runtime guide remains current.",
       "baseRef": "HEAD",
-      "gitHead": "fb375fafde899bb6ff4eb848d99373d8cd5c3e07",
-      "reviewedAtUtc": "2027-01-01T20:31:58.9879812Z"
+      "gitHead": "ce146a012b6699cbd54cf88ed3b3d9394700ad70",
+      "reviewedAtUtc": "2027-01-01T22:36:38.9719725Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -2020,8 +2020,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/sensitive-data-index.json",
-          "sha256": "64ae8bf30c9cf156b3d364447f441d32f95c28fa8fe2b063410a885ad10eeebe",
-          "reviewReason": "Checked the sensitive-data index diff and the billing model fields behind it. The existing privacy and API contract triggers cover these fields, and no new policy classification is needed."
+          "sha256": "1765b5fae6cc9ed07358e759527a0d331f12132aaa1472e8dc3ede5acf0e0875",
+          "reviewReason": "Inspected the recognition nutrition options, notes and derived bot model candidates in the sensitive-data inventory. The decoder uses the existing recognition provider boundary, with no new transport or logging leads. The documented manual privacy and change-policy checks still apply."
         },
         {
           "path": "AGENTS.md",
@@ -2029,10 +2029,10 @@
           "reviewReason": "Reviewed the local development instructions and refreshed nutrition and assistant data candidates. The local launcher preserves direction and review rules. Data candidates still require the existing structural and boundary review."
         }
       ],
-      "reason": "Checked the sensitive-data index diff and the billing model fields behind it. The existing privacy and API contract triggers cover these fields, and no new policy classification is needed.",
-      "baseRef": "origin/master",
-      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
-      "reviewedAtUtc": "2026-12-31T23:43:00.0301653Z"
+      "reason": "Inspected the recognition nutrition options, notes and derived bot model candidates in the sensitive-data inventory. The decoder uses the existing recognition provider boundary, with no new transport or logging leads. The documented manual privacy and change-policy checks still apply.",
+      "baseRef": "HEAD",
+      "gitHead": "ce146a012b6699cbd54cf88ed3b3d9394700ad70",
+      "reviewedAtUtc": "2027-01-01T22:36:37.3451656Z"
     },
     {
       "pageId": "workflow.evals",
@@ -2129,8 +2129,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/repository-catalog.json",
-          "sha256": "430f0643bbe7102a0bd787a525c80c2acda25790b199cec7b24f4ca6adc3b3eb",
-          "reviewReason": "Compared the two search implementations and the Russian dashboard template regression check. The query still uses the same context interface and limits, with the template now included in the candidates."
+          "sha256": "8b3a7e1ad068724c2d0a2ea6f316b17f615735bcdceeabb8b0d07db6bc413f59",
+          "reviewReason": "Checked recognition confirmation, repeat selection, Angular meal details, repeat rows and daily balance in the refreshed inventories. These add handlers, endpoint entries and selector consumers within the existing module boundaries. Search, contract traversal and component lookup instructions still apply."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -2148,10 +2148,10 @@
           "reviewReason": "Compared the two search implementations and the Russian dashboard template regression check. The query still uses the same context interface and limits, with the template now included in the candidates."
         }
       ],
-      "reason": "Verified the template cases still require code records for the dashboard and statistics pages. The presence check for recordType allows the existing rank-only cases to run under PowerShell strict mode. No retrieval contract changed.",
-      "baseRef": "origin/master",
-      "gitHead": "791db45d0613d591d743b2ce23fcacaf9c59e303",
-      "reviewedAtUtc": "2027-01-01T01:21:25.1968891Z"
+      "reason": "Checked recognition confirmation, repeat selection, Angular meal details, repeat rows and daily balance in the refreshed inventories. These add handlers, endpoint entries and selector consumers within the existing module boundaries. Search, contract traversal and component lookup instructions still apply.",
+      "baseRef": "HEAD",
+      "gitHead": "ce146a012b6699cbd54cf88ed3b3d9394700ad70",
+      "reviewedAtUtc": "2027-01-01T22:36:43.6422904Z"
     },
     {
       "pageId": "workflow.review-diff",

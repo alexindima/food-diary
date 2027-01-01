@@ -23,7 +23,6 @@ import { NavigationService } from '../../../services/navigation.service';
 import { developmentRequestContext } from '../../../shared/development/development-request-context';
 import { resolveTranslateLanguage } from '../../../shared/i18n/translate-language.utils';
 import { formatDateInputValue } from '../../../shared/lib/local-date.utils';
-import { resolveMealTypeByTime } from '../../../shared/lib/meal-type.util';
 import { RequestStateController } from '../../../shared/lib/request-state';
 import { runTrackedRequest } from '../../../shared/lib/run-tracked-request';
 import { UserFacade } from '../../../shared/lib/user.facade';
@@ -32,7 +31,6 @@ import type { DashboardSnapshot } from '../../../shared/models/dashboard.data';
 import type { FastingSession } from '../../../shared/models/fasting.data';
 import type { HydrationEntry } from '../../../shared/models/hydration.data';
 import type { Meal } from '../../../shared/models/meal.data';
-import { utcInstant } from '../../../shared/models/semantics/date-value';
 import type { FavoriteMealId, HydrationEntryId, MealId } from '../../../shared/models/semantics/entity-id';
 import { NutritionDataInvalidationService } from '../../../shared/state/nutrition-data-invalidation.service';
 import { acceptCurrentResourceResult } from '../../../shared/state/resource-result';
@@ -40,6 +38,7 @@ import { afterOwnedDialogClosed } from '../../../shared/ui/after-owned-dialog-cl
 import { CALORIE_GOAL_ACTIONS } from '../../goals/contracts/calorie-goal-actions';
 import { HYDRATION_ACTIONS } from '../../hydration/contracts/hydration-actions';
 import { FAVORITE_MEAL_ACTIONS, MEAL_ACTIONS } from '../../meals/contracts/meal-actions';
+import type { MealDetailData } from '../../meals/contracts/meal-detail';
 import type { MealDetailActionResult } from '../../meals/contracts/meal-detail-actions';
 import { DashboardService } from '../api/dashboard.service';
 import { dashboardDayQuery, getDashboardDateUtc, getHydrationDateUtc, normalizeDate } from './dashboard-date.utils';
@@ -98,7 +97,7 @@ export class DashboardFacade {
     private tdeeGoalRequest: Promise<boolean> | null = null;
     private mealDetailRequest = 0;
     public readonly isApplyingTdeeGoal = signal(false);
-    public async openMealDetailsAsync(mealId: string, sourceMeal?: Meal): Promise<void> {
+    public async openMealDetailsAsync(mealId: string, sourceMeal?: Meal): Promise<Date | undefined> {
         const preview = sourceMeal ?? this.meals().find(item => item.id === mealId);
         if (preview === undefined) {
             return;
@@ -109,24 +108,35 @@ export class DashboardFacade {
             import('../../meals/contracts/meal-detail'),
             firstValueFrom(this.mealDetails(preview).pipe(takeUntilDestroyed(this.destroyRef)), { defaultValue: null }),
         ]);
-        if (this.isDestroyed() || request !== this.mealDetailRequest || this.selectedDate() !== day) {
+        if (!this.isCurrentMealRequest(request, day)) {
             return;
         }
         if (meal === null) {
             this.toastService.error(this.translateService.instant('ERRORS.LOAD_FAILED_TITLE'));
             return;
         }
-        const dialog = this.dialogService.open<InstanceType<typeof MealDetailComponent>, Meal, MealDetailActionResult>(
+        const dialog = this.dialogService.open<InstanceType<typeof MealDetailComponent>, MealDetailData, MealDetailActionResult>(
             MealDetailComponent,
             {
                 preset: 'detail',
-                data: meal,
+                size: 'md',
+                data: { ...meal, displayZone: this.timeZoneId(), repeatDate: day },
             },
         );
         const result = await firstValueFrom(afterOwnedDialogClosed(dialog, this.destroyRef), { defaultValue: undefined });
-        if (result !== undefined && !this.isDestroyed()) {
-            await this.applyMealDetailActionAsync(result, meal.revision);
+        if (result === undefined || !this.isCurrentMealRequest(request, day)) {
+            return;
         }
+        if (result.action === 'Repeat' && result.repeatedAt !== undefined) {
+            const target = this.localDay.calendarDay(new Date(result.repeatedAt));
+            return target.getTime() === day.getTime() ? undefined : target;
+        }
+        await this.applyMealDetailActionAsync(result, meal.revision);
+        return undefined;
+    }
+
+    private isCurrentMealRequest(request: number, day: Date): boolean {
+        return !this.isDestroyed() && request === this.mealDetailRequest && this.selectedDate() === day;
     }
 
     private mealDetails(preview: Meal): Observable<Meal | null> {
@@ -135,24 +145,15 @@ export class DashboardFacade {
     }
 
     private async applyMealDetailActionAsync(result: MealDetailActionResult, expectedRevision: Meal['revision']): Promise<void> {
-        if (result.favoriteChanged || result.action === 'FavoriteChanged') {
-            this.favoriteStates.set({});
-            this.reload(false);
-        }
         if (result.action === 'Edit') {
             await this.navigationService.navigateToMealEditAsync(result.id, this.selectedDate());
             return;
         }
-        if (result.action === 'FavoriteChanged') {
+        if (result.action !== 'Delete') {
             return;
         }
         try {
-            const targetDate = new Date();
-            await firstValueFrom<Meal | void>(
-                result.action === 'Repeat'
-                    ? this.mealService.repeat(result.id, utcInstant(targetDate.toISOString()), resolveMealTypeByTime(targetDate))
-                    : this.mealService.deleteById(result.id, expectedRevision),
-            );
+            await firstValueFrom(this.mealService.deleteById(result.id, expectedRevision));
             this.invalidation.reportMealMutation();
             if (!this.isDestroyed()) {
                 this.reload(false);
@@ -352,6 +353,7 @@ export class DashboardFacade {
             }
             this.observedDashboardVersion = version;
             untracked(() => {
+                this.favoriteStates.set({});
                 if (this.initialized()) {
                     this.loadDashboardSnapshot(false);
                 }

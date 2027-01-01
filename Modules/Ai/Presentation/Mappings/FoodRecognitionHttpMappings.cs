@@ -1,4 +1,5 @@
 using FoodDiary.Modules.Ai.Application.Commands.DeleteFoodRecognition;
+using FoodDiary.Modules.Ai.Application.Abstractions.Common;
 using FoodDiary.Modules.Ai.Contracts.Models;
 using FoodDiary.Modules.Ai.Application.Commands.StartFoodRecognition;
 using FoodDiary.Modules.Ai.Application.Queries.GetFoodRecognition;
@@ -18,8 +19,10 @@ public static class FoodRecognitionHttpMappings {
     public static StartFoodRecognitionCommand ToCommand(this StartFoodRecognitionHttpRequest request, Guid userId) =>
         new(userId, request.Id, request.ImageAssetId, request.Description, request.IsProductLabel, request.AdditionalImageAssetIds);
 
-    public static FoodRecognitionJobHttpResponse ToHttpResponse(this FoodRecognitionJobModel job) =>
-        new(job.Id, job.ImageAssetId, job.ImageUrl, job.Description, job.Status, job.CreatedOnUtc, job.UpdatedOnUtc,
+    public static FoodRecognitionJobHttpResponse ToHttpResponse(this FoodRecognitionJobModel job) {
+        job = FoodRecognitionPolicy.ForRead(job);
+        return new(job.Id, job.ImageAssetId, job.ImageUrl, job.Description, job.Status, job.CreatedOnUtc, job.UpdatedOnUtc,
             job.Vision?.ToHttpResponse(), job.Nutrition?.ToHttpResponse(), job.ErrorCode, job.NutritionErrorCode, job.IsProductLabel,
             (job.AdditionalImages ?? []).Select(image => new FoodRecognitionImageHttpResponse(image.ImageAssetId, image.ImageUrl)).ToArray());
+    }
 }

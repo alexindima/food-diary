@@ -13,10 +13,8 @@
                 <fd-ai-photo-annotations
                     [imageAspectRatio]="imageAspectRatio()"
                     [annotations]="annotations()"
-                    [mobileAnnotations]="mobileAnnotations()"
                     [activeAnnotationId]="activeAnnotationId()"
                     (annotationSelected)="annotationSelected.emit($event)"
-                    (outsideCardSpaceChanged)="outsideCardSpaceChanged.emit($event)"
                 />
             }
         } @else {

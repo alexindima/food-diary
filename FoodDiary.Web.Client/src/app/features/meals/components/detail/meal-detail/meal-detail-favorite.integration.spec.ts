@@ -70,7 +70,7 @@ it.each([
     { scenario: 'another tab already removed the favorite', currentFavorite: null },
 ])('reconciles the diary favorite on the first removal click when $scenario', ({ currentFavorite }) => {
     const { http, favorite, redraw } = renderFavoriteDetail();
-    http.expectOne({ method: 'GET', url: `${FAVORITES_URL}/check/${meal.id}` }).flush(true);
+    http.expectNone({ method: 'GET', url: `${FAVORITES_URL}/check/${meal.id}` });
     redraw();
     expect(favorite.getAttribute('aria-label')).toBe('MEAL_DETAIL.REMOVE_FAVORITE');
 

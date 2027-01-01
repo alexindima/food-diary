@@ -32,7 +32,7 @@ sources:
 | Ai | `Users.Contracts` | `Modules/Ai/Application/Commands/GenerateAssistantReply/GenerateAssistantReplyCommandHandler.cs:9` |
 | Ai | `Users.Domain.Contracts` | `Modules/Ai/Application/Commands/AnalyzeFoodImage/AnalyzeFoodImageCommandHandler.cs:4` |
 | Admin | `Ai.Contracts` | `Modules/Admin/Application/Commands/TestAdminAiPrompt/TestAdminAiPromptCommandHandler.cs:3` |
-| Meals | `Ai.Contracts` | `Modules/Meals/Application/Commands/CreateMealFromRecognition/CreateMealFromRecognitionCommandHandler.cs:3` |
+| Meals | `Ai.Contracts` | `Modules/Meals/Application/Commands/ConfirmRecognizedMeal/ConfirmRecognizedMealCommandHandler.cs:5` |
 | WeeklyCheckIn | `Ai.Contracts` | `Modules/WeeklyCheckIn/Application/Commands/PrepareWeeklyReport/PrepareWeeklyReportCommandHandler.cs:2` |
 
 ## Source Areas
@@ -84,13 +84,13 @@ Source: `Modules/Ai/Presentation/Recipes/Controllers/RecipeVideoImportController
 - Physical isolation: module-root
 - Architecture guardrails: assembly-isolated
 - Declared owned entities: AiUsage, AiQuotaPeriod, AiQuotaReservation
-- Public contract files: 39
+- Public contract files: 40
 - Observed external consumer groups: 6
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 42
+- Public contract types: 43
 - Interfaces: 13
 - DTO/read-model/projection types: 6
 - Enums: 1
@@ -100,6 +100,7 @@ Source: `Modules/Ai/Presentation/Recipes/Controllers/RecipeVideoImportController
 - `class AiOperationContext`
 - `class AiPromptDraftValidation`
 - `class AssistantReplyFormat`
+- `class FoodNutritionAlignment`
 - `class FoodRecognitionClaim`
 - `class FoodRecognitionPolicy`
 - `class FoodRecognitionResult`
@@ -125,8 +126,7 @@ Source: `Modules/Ai/Presentation/Recipes/Controllers/RecipeVideoImportController
 - `interface IWeeklyAnalysisClient`
 - `record AiPromptOverride`
 - `record AiProviderTokenBudget`
-- `record AiQuotaReservationRequest`
-- ... 12 more type(s)
+- ... 13 more type(s)
 
 ## Focused Tests
 

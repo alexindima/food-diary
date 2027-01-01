@@ -6379,6 +6379,159 @@ test.describe('meal detail and gallery regression', () => {
     }
 });
 
+async function mockSingleMealRepeatAsync(page: Page): Promise<{
+    sourceId: string;
+    riceId: string;
+    timestamp: string;
+    submissions: unknown[];
+    undos: unknown[];
+}> {
+    const sourceId = fixtureUuid('original-dinner');
+    const riceId = fixtureUuid('rice-portion');
+    const copyId = fixtureUuid('copied-dinner');
+    const timestamp = '2026-05-07T18:30:00.000Z';
+    const rice = createMealItem(riceId, sourceId, 'Rice', TEST_IMAGE_URLS[0]);
+    const carrots = createMealItem(fixtureUuid('carrots-portion'), sourceId, 'Carrots', TEST_IMAGE_URLS[1]);
+    const source = { ...createMeal(sourceId, timestamp, [rice, carrots]), totalCalories: 200, revision: sourceId };
+    const copy = {
+        ...createMeal(copyId, timestamp, [{ ...rice, id: fixtureUuid('rice-copy'), mealId: copyId, amount: 50 }]),
+        totalCalories: 50,
+        revision: copyId,
+    };
+    let copied = false;
+    const submissions: unknown[] = [];
+    const undos: unknown[] = [];
+    await page.route('**/api/v1/meals/overview**', async route => {
+        const data = copied ? [source, copy] : [source];
+        const totalCalories = data.reduce((sum, meal) => sum + meal.totalCalories, 0);
+        await route.fulfill({
+            json: {
+                ...createMealsOverview(),
+                allMeals: { data, totalItems: data.length, totalPages: 1, page: 1, limit: 20 },
+                daySummaries: [
+                    {
+                        date: '2026-05-07',
+                        mealCount: data.length,
+                        totalCalories,
+                        calorieGoal: 2200,
+                        totalProteins: 20,
+                        totalFats: 10,
+                        totalCarbs: 30,
+                        totalFiber: 4,
+                        proteinGoal: 120,
+                        fatGoal: 70,
+                        carbGoal: 260,
+                        fiberGoal: 30,
+                    },
+                ],
+            },
+        });
+    });
+    await page.route(`**/api/v1/meals/${sourceId}/repeat-selection`, async route => {
+        submissions.push(route.request().postDataJSON());
+        copied = true;
+        await route.fulfill(repeatDayResponse);
+    });
+    await page.route('**/api/v1/meals/repeat-day/undo', async route => {
+        undos.push(route.request().postDataJSON());
+        copied = false;
+        await route.fulfill({ json: { count: 1 } });
+    });
+    return { sourceId, riceId, timestamp, submissions, undos };
+}
+
+test.describe('diary single meal repeat', () => {
+    test.use({ timezoneId: 'UTC' });
+    test('keeps the Russian draft and daily balance when switching views on a narrow screen', async ({ page }, testInfo) => {
+        await page.setViewportSize({ width: MEAL_EDIT_MOBILE_WIDTH, height: 900 });
+        await page.clock.setFixedTime(new Date('2026-05-07T22:00:00Z'));
+        await authenticateUserAsync(page);
+        await mockAuthenticatedClientApiAsync(page);
+        await page.addInitScript(() => {
+            localStorage.setItem('fd_language', 'ru');
+        });
+        const user = { ...createUser(), language: 'ru', theme: 'ocean', uiStyle: 'classic' };
+        await page.route('**/api/v1/users/info', async route => route.fulfill(jsonResponse(user)));
+        await page.route('**/api/v1/users/overview', async route => route.fulfill(jsonResponse({ ...createUserOverview(), user })));
+        await page.route('**/api/v1/auth/session', async route =>
+            route.fulfill(jsonResponse({ sessionId: '00000000-0000-4000-8000-000000000002', roles: ['User'], user })),
+        );
+        const { submissions } = await mockSingleMealRepeatAsync(page);
+        await page.goto('/meals');
+        await page.locator('fd-meal-list-day fd-meal-card .diary-open').click();
+        const details = page.locator('fd-meal-detail');
+        const open = details.getByRole('button', { name: 'Повторить', exact: true });
+        await open.click();
+        const repeat = details.locator('fd-meal-repeat-dialog');
+        await expect(repeat.getByRole('button', { name: 'Добавить ещё', exact: true })).toBeEnabled();
+        await repeat.locator('fd-ui-checkbox label').filter({ hasText: 'Carrots' }).click();
+        await repeat.locator('fd-ui-input input').fill('75');
+        await repeat.getByRole('button', { name: 'Подробности' }).click();
+        await open.click();
+        await expect(repeat.locator('fd-ui-input input')).toHaveValue('75');
+        const balance = repeat.getByRole('button', { name: /Останется 1\s?925 ккал/u });
+        await balance.click();
+        await expect(balance).toHaveAttribute('aria-expanded', 'true');
+        const fiber = repeat.getByText('Ещё 24,5 г', { exact: true });
+        await expect(fiber).toBeInViewport();
+        await page.screenshot({ path: testInfo.outputPath('meal-balance-ru.png') });
+        const narrowWidth = 320;
+        await page.setViewportSize({ width: narrowWidth, height: 700 });
+        const body = repeat.locator('.fd-ui-dialog__body');
+        await expect.poll(async () => body.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+        await repeat.getByRole('button', { name: 'Подробности' }).click();
+        await page.screenshot({ path: testInfo.outputPath('details-narrow-ru.png') });
+        await open.click();
+        await page.screenshot({ path: testInfo.outputPath('repeat-narrow-ru.png') });
+        expect(submissions).toHaveLength(0);
+    });
+});
+
+test.describe('diary single meal repeat and undo', () => {
+    test.use({ timezoneId: 'UTC' });
+    for (const width of MEAL_DIALOG_VIEWPORTS) {
+        test(`repeats a selection from meal details and undoes only the new meal at ${width}px`, async ({ page }, testInfo) => {
+            await page.setViewportSize({ width, height: 900 });
+            await page.clock.setFixedTime(new Date('2026-05-07T22:00:00Z'));
+            await authenticateUserAsync(page);
+            await mockAuthenticatedClientApiAsync(page);
+            const { sourceId, riceId, timestamp, submissions, undos } = await mockSingleMealRepeatAsync(page);
+            await page.goto('/meals');
+            const meals = page.locator('fd-meal-list-day fd-meal-card');
+            await expect(meals).toHaveCount(1);
+            await meals.locator('.diary-open').click();
+            const details = page.locator('fd-meal-detail');
+            await details.getByRole('button', { name: 'Repeat meal', exact: true }).click();
+            const repeat = details.locator('fd-meal-repeat-dialog');
+            await repeat.getByRole('button', { name: '×0.5', exact: true }).click();
+            await repeat.locator('fd-ui-checkbox label').filter({ hasText: 'Carrots' }).click();
+            await expect(repeat.getByRole('checkbox', { name: 'Carrots' })).not.toBeChecked();
+            await expect(repeat.locator('fd-meal-repeat-items input[aria-label^="Rice"]')).toHaveValue('50');
+            await expect(repeat.getByRole('button', { name: 'Log meal', exact: true })).toBeEnabled();
+            expect(submissions).toHaveLength(0);
+            await page.screenshot({ path: testInfo.outputPath(`partial-repeat-${width}.png`) });
+            await repeat.getByRole('button', { name: 'Log meal', exact: true }).click();
+            await expect(details).toHaveCount(0);
+            await expect(meals).toHaveCount(2);
+            expect(submissions).toEqual([
+                {
+                    targetDate: timestamp,
+                    expectedRevision: sourceId,
+                    timeZoneId: 'UTC',
+                    mealType: 'DINNER',
+                    servings: 1,
+                    items: [{ id: riceId, amount: 50 }],
+                    allowDuplicate: false,
+                },
+            ]);
+            await page.getByRole('button', { name: 'Undo', exact: true }).click();
+            await expect(meals).toHaveCount(1);
+            await expect(meals).toContainText('Carrots');
+            expect(undos).toEqual([{ undoToken: 'one-batch' }]);
+        });
+    }
+});
+
 function createRecipeRedesignFixtures(): {
     recipe: Record<string, unknown>;
     favorite: RecipeFavorite;

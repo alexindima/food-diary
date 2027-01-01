@@ -29,7 +29,10 @@ public sealed class UndoRecognizedMealCommandHandler(
                 return Result.Failure<RecognizedMealUndoModel>(access.Error);
             }
             MealRecognitionReceipt? receipt = await receipts.FindAsync(owner.Value, command.OperationId, token);
-            if (receipt is null || receipt.UserId != owner.Value || receipt.OperationId != command.OperationId) {
+            // A text/voice confirmation has an owner-scoped client key, never a client-chosen global job ID.
+            receipt ??= await receipts.FindByRecognitionAsync(owner.Value, command.OperationId, token);
+            if (receipt is null || receipt.UserId != owner.Value ||
+                (receipt.ConfirmationFingerprint is null ? receipt.OperationId : receipt.RecognitionId) != command.OperationId) {
                 return NotFound();
             }
             if (receipt.UndoneAtUtc.HasValue) {

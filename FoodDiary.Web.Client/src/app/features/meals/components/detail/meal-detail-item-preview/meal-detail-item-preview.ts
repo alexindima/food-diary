@@ -21,6 +21,10 @@ export class MealDetailItemPreviewComponent {
         this.isItemPreviewExpanded() ? this.items() : this.items().slice(0, MEAL_DETAIL_ITEM_PREVIEW_MAX_ITEMS),
     );
     protected readonly hiddenItemPreviewCount = computed(() => Math.max(0, this.items().length - MEAL_DETAIL_ITEM_PREVIEW_MAX_ITEMS));
+    protected readonly grams = computed(() => {
+        const rows = this.items();
+        return rows.every(row => (row.grams ?? null) !== null) ? rows.reduce((sum, row) => sum + (row.grams ?? 0), 0) : null;
+    });
 
     public readonly itemPreviewExpandedToggle = output();
 }

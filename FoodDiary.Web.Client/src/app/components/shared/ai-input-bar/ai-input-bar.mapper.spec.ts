@@ -27,6 +27,20 @@ const DETAILS: AiInputBarMealDetails = {
 };
 
 describe('ai input bar mapper', () => {
+    it('pairs repeated names with the correct amounts even when nutrition is in a different order', () => {
+        const nutrition = createNutrition();
+        const half = AMOUNT / 2;
+        nutrition.items.unshift({ ...requiredItem(nutrition.items, 0), amount: half });
+        const rows = mapNutritionItemsToAiInputBarItems(nutrition, [
+            createVisionItem(),
+            { ...createVisionItem(), amount: half, confidence: CONFIDENCE / 2 },
+        ]);
+        expect(rows).toMatchObject([
+            { amount: half, confidence: CONFIDENCE / 2 },
+            { amount: AMOUNT, confidence: CONFIDENCE },
+        ]);
+    });
+
     it('maps nutrition items to result items using local name match', () => {
         const [item] = mapNutritionItemsToAiInputBarItems(createNutrition({ itemName: 'яблоко' }), [createVisionItem()]);
 

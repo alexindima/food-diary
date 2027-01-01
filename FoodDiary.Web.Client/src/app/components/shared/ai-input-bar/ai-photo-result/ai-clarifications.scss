@@ -1,0 +1,24 @@
+.question {
+    padding: var(--fd-space-card-item-gap) var(--fd-space-card-content-gap) var(--fd-space-card-content-gap);
+    border-radius: var(--fd-radius-lg);
+    background: var(--fd-bg-ai-button-surface);
+    overflow-wrap: anywhere;
+}
+.fd-inline-center {
+    color: var(--fd-color-ai-strong);
+}
+.choices {
+    display: flex;
+    gap: var(--fd-space-card-item-gap);
+    flex-wrap: wrap;
+    margin-top: var(--fd-space-card-inline-gap);
+}
+.choices fd-ui-button {
+    flex: 1 1 auto;
+    --fd-button-width: 100%;
+    max-width: 100%;
+    --fd-button-height: auto;
+    --fd-button-min-width: 0;
+    --fd-button-padding-x: var(--fd-space-card-item-gap);
+    white-space: normal;
+}

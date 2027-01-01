@@ -18625,6 +18625,80 @@
       ]
     },
     {
+      "Path": "/api/v{version}/meals/recognitions/{operationid}/confirm",
+      "Operations": [
+        {
+          "Method": "post",
+          "HasRequestBody": true,
+          "RequestBody": {
+            "Required": false,
+            "Content": [
+              {
+                "MediaType": "application/*\u002Bjson",
+                "Reference": "#/components/schemas/CreateMealHttpRequest",
+                "Nullable": false
+              },
+              {
+                "MediaType": "application/json",
+                "Reference": "#/components/schemas/CreateMealHttpRequest",
+                "Nullable": false
+              },
+              {
+                "MediaType": "text/json",
+                "Reference": "#/components/schemas/CreateMealHttpRequest",
+                "Nullable": false
+              }
+            ]
+          },
+          "ResponseCodes": [
+            "200",
+            "400",
+            "401",
+            "403",
+            "404",
+            "409",
+            "413",
+            "500"
+          ],
+          "SuccessResponses": [
+            {
+              "StatusCode": "200",
+              "MediaType": "application/json",
+              "Reference": "#/components/schemas/MealHttpResponse",
+              "Nullable": false
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/json",
+              "Reference": "#/components/schemas/MealHttpResponse",
+              "Nullable": false
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/plain",
+              "Reference": "#/components/schemas/MealHttpResponse",
+              "Nullable": false
+            }
+          ],
+          "PathParameters": [
+            {
+              "Name": "operationId",
+              "Location": "path",
+              "Required": true,
+              "Type": "string",
+              "Format": "uuid"
+            },
+            {
+              "Name": "version",
+              "Location": "path",
+              "Required": true,
+              "Type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "Path": "/api/v{version}/meals/recognitions/{operationid}/undo",
       "Operations": [
         {
@@ -19112,6 +19186,92 @@
               "StatusCode": "201",
               "MediaType": "text/plain",
               "Reference": "#/components/schemas/MealHttpResponse",
+              "Nullable": false
+            }
+          ],
+          "PathParameters": [
+            {
+              "Name": "id",
+              "Location": "path",
+              "Required": true,
+              "Type": "string",
+              "Format": "uuid"
+            },
+            {
+              "Name": "version",
+              "Location": "path",
+              "Required": true,
+              "Type": "string"
+            }
+          ],
+          "HeaderParameters": [
+            {
+              "Name": "Idempotency-Key",
+              "Location": "header",
+              "Required": false,
+              "Type": "string",
+              "MinLength": 1,
+              "MaxLength": 128,
+              "Pattern": "^[A-Za-z0-9._:-]\u002B$"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Path": "/api/v{version}/meals/{id}/repeat-selection",
+      "Operations": [
+        {
+          "Method": "post",
+          "HasRequestBody": true,
+          "RequestBody": {
+            "Required": false,
+            "Content": [
+              {
+                "MediaType": "application/*\u002Bjson",
+                "Reference": "#/components/schemas/RepeatMealSelectionHttpRequest",
+                "Nullable": false
+              },
+              {
+                "MediaType": "application/json",
+                "Reference": "#/components/schemas/RepeatMealSelectionHttpRequest",
+                "Nullable": false
+              },
+              {
+                "MediaType": "text/json",
+                "Reference": "#/components/schemas/RepeatMealSelectionHttpRequest",
+                "Nullable": false
+              }
+            ]
+          },
+          "ResponseCodes": [
+            "200",
+            "400",
+            "401",
+            "403",
+            "404",
+            "409",
+            "413",
+            "500",
+            "503"
+          ],
+          "SuccessResponses": [
+            {
+              "StatusCode": "200",
+              "MediaType": "application/json",
+              "Reference": "#/components/schemas/RepeatedMealDayHttpResponse",
+              "Nullable": false
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/json",
+              "Reference": "#/components/schemas/RepeatedMealDayHttpResponse",
+              "Nullable": false
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/plain",
+              "Reference": "#/components/schemas/RepeatedMealDayHttpResponse",
               "Nullable": false
             }
           ],
@@ -38329,6 +38489,79 @@
       ]
     },
     {
+      "Name": "FoodClarificationHttpResponse",
+      "Properties": [
+        {
+          "Name": "itemIndex",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "options",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemReference": "#/components/schemas/FoodClarificationOptionHttpResponse"
+        },
+        {
+          "Name": "question",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "FoodClarificationOptionHttpResponse",
+      "Properties": [
+        {
+          "Name": "action",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "amount",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": false
+        },
+        {
+          "Name": "label",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "nameEn",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "nameLocal",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "nutrition",
+          "Required": false,
+          "Reference": "#/components/schemas/FoodNutritionItemHttpResponse",
+          "Nullable": false
+        },
+        {
+          "Name": "unit",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        }
+      ]
+    },
+    {
       "Name": "FoodNutritionHttpRequest",
       "Properties": [
         {
@@ -38644,6 +38877,13 @@
     {
       "Name": "FoodVisionHttpResponse",
       "Properties": [
+        {
+          "Name": "clarifications",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemReference": "#/components/schemas/FoodClarificationHttpResponse"
+        },
         {
           "Name": "items",
           "Required": false,
@@ -45026,6 +45266,75 @@
           "Required": true,
           "Type": "string",
           "Format": "date-time",
+          "Nullable": false
+        }
+      ]
+    },
+    {
+      "Name": "RepeatMealSelectionHttpRequest",
+      "Properties": [
+        {
+          "Name": "allowDuplicate",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        },
+        {
+          "Name": "expectedRevision",
+          "Required": true,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "items",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemReference": "#/components/schemas/RepeatMealSelectionItemHttpRequest"
+        },
+        {
+          "Name": "mealType",
+          "Required": true,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "servings",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": false
+        },
+        {
+          "Name": "targetDate",
+          "Required": true,
+          "Type": "string",
+          "Format": "date-time",
+          "Nullable": false
+        },
+        {
+          "Name": "timeZoneId",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        }
+      ]
+    },
+    {
+      "Name": "RepeatMealSelectionItemHttpRequest",
+      "Properties": [
+        {
+          "Name": "amount",
+          "Required": true,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": false
+        },
+        {
+          "Name": "id",
+          "Required": true,
+          "Type": "string",
+          "Format": "uuid",
           "Nullable": false
         }
       ]

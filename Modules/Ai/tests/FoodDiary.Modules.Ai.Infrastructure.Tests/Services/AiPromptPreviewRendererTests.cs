@@ -64,6 +64,27 @@ public sealed class AiPromptPreviewRendererTests {
     }
 
     [Fact]
+    public void RecognitionPreview_UsesBoundedQuestionsInTheRequestedLanguageWithoutChangingLabelScanning() {
+        var renderer = new AiPromptPreviewRenderer();
+        foreach (string key in new[] { "vision", "text-parse" }) {
+            using var format = JsonDocument.Parse(renderer.GetResponseFormatJson(key));
+            JsonElement schema = format.RootElement["schema"];
+            Assert.Contains(schema["required"].EnumerateArray(), name => name.ValueEquals("clarifications"));
+            JsonElement questions = schema["properties"]["clarifications"];
+            Assert.Equal(2, questions["maxItems"].GetInt32());
+            JsonElement options = questions["items"]["properties"]["options"];
+            Assert.Equal(3, options["maxItems"].GetInt32());
+            Assert.Contains(options["items"]["required"].EnumerateArray(), name => name.ValueEquals("calories"));
+            Assert.Contains(options["items"]["properties"]["action"]["enum"].EnumerateArray(), action => action.ValueEquals("replace"));
+            Assert.Contains(options["items"]["properties"]["action"]["enum"].EnumerateArray(), action => action.ValueEquals("add"));
+            string prompt = renderer.Render(new AiPromptDraft(key, "ru", "Recognize food.", "sample", Guid.NewGuid(), Items: null));
+            Assert.Contains("option nameLocal in language 'ru'", prompt, StringComparison.Ordinal);
+            Assert.Contains("clarifications: []", prompt, StringComparison.Ordinal);
+        }
+        Assert.DoesNotContain("clarifications", renderer.GetResponseFormatJson("product-label"), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void TextPreview_ResolvesSampleLanguageAndProductionSuffix() {
         var renderer = new AiPromptPreviewRenderer();
         string result = renderer.Render(new AiPromptDraft("text-parse", "ru", "Parse {{userText}}. {{languageHint}}", "apple", ImageAssetId: null, Items: null));

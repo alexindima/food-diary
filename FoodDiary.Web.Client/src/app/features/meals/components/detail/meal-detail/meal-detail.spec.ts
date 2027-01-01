@@ -109,11 +109,11 @@ beforeEach(async () => {
 });
 
 describe('MealDetailComponent summary state', () => {
-    it('updates the meal type and satiety labels in an open dialog', async () => {
+    it('updates the meal type in an open dialog and omits missing satiety', async () => {
         const host = fixture.nativeElement as HTMLElement;
         const translate = TestBed.inject(TranslateService);
-        expect(host.querySelector('.meal-detail__subtitle')?.textContent).toContain('MEAL_TYPES.BREAKFAST');
-        expect(host.querySelector('.meal-detail__satiety-value')?.textContent).toContain('HUNGER_SCALE.LEVEL_0.TITLE');
+        expect(host.querySelector('.meal-detail__title')?.textContent).toContain('MEAL_TYPES.BREAKFAST');
+        expect(host.querySelector('.meal-detail__satiety-value')).toBeNull();
         translate.setTranslation('ru', {
             MEAL_TYPES: { BREAKFAST: 'Завтрак' },
             HUNGER_SCALE: { LEVEL_0: { TITLE: 'Не указано' } },
@@ -121,8 +121,8 @@ describe('MealDetailComponent summary state', () => {
         await firstValueFrom(translate.use('ru'));
         fixture.detectChanges();
 
-        expect(host.querySelector('.meal-detail__subtitle')?.textContent).toContain('Завтрак');
-        expect(host.querySelector('.meal-detail__satiety-value')?.textContent).toContain('Не указано');
+        expect(host.querySelector('.meal-detail__title')?.textContent).toContain('Завтрак');
+        expect(host.querySelector('.meal-detail__satiety-value')).toBeNull();
     });
 
     it('should extract nutrition values from meal', () => {

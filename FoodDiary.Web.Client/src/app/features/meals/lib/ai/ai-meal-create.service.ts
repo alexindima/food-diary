@@ -11,6 +11,13 @@ export class AiMealCreateService {
     private readonly mealService = inject(MealService);
 
     public createFromAiResult(result: AiInputBarResult): Observable<Meal> {
-        return this.mealService.create(buildMealManageDtoFromAiResult(result));
+        const data = buildMealManageDtoFromAiResult(result);
+        return result.operationId === undefined
+            ? this.mealService.create(data)
+            : this.mealService.confirmRecognition(data, result.operationId);
+    }
+
+    public undo(operationId: string): Observable<void> {
+        return this.mealService.undoRecognition(operationId);
     }
 }

@@ -183,7 +183,7 @@ describe('MealPhotoRecognitionDialogComponent editing', () => {
         component['applyEditing']();
 
         expect(aiFoodService.calculateNutrition).toHaveBeenCalledWith({
-            items: [{ nameEn: 'Pear', nameLocal: 'Pear', amount: SOURCE_AMOUNT, unit: 'g', confidence: 0.9 }],
+            items: [{ ...visionItem, nameEn: 'Pear', nameLocal: 'Pear' }],
         });
     });
 
@@ -419,6 +419,24 @@ describe('Meal photo asynchronous requests', () => {
             expect(component['nutrition']()).toEqual(nutrition);
         },
     );
+    it('drops old notes on an explicit image change and lets the user try the new image again', async () => {
+        const session = { ...createSession(), source: 'Voice', notes: 'Одно яблоко' };
+        const { component, fixture } = await setupComponentAsync({ initialSession: session, mode: 'edit' });
+        const host = fixture.nativeElement as HTMLElement;
+        aiFoodService.analyzeFoodImage.mockReturnValueOnce(throwError(() => new Error('offline')));
+        await component['onImageChangedAsync'](imageSelection('/replacement.jpg', 'replacement'));
+        fixture.detectChanges();
+        expect(host.querySelector('.photo-ai-dialog__source')).toBeNull();
+        expect(component['statusKey']()).toBeNull();
+        expect(component['canAddToMeal']()).toBe(false);
+        const retry = host.querySelector<HTMLButtonElement>('button[aria-label="MEAL_MANAGE.PHOTO_AI_DIALOG.REANALYZE_ACTION"]');
+        retry?.click();
+        await fixture.whenStable();
+        component['addToMeal']();
+        expect(aiFoodService.analyzeFoodImage).toHaveBeenLastCalledWith({ imageAssetId: 'replacement' });
+        expect(dialogRef.close.mock.lastCall).toMatchObject([{ source: 'Photo', notes: nutrition.notes, imageAssetId: 'replacement' }]);
+    });
+
     it('handles an empty recognition without calling nutrition', async () => {
         aiFoodService.analyzeFoodImage.mockReturnValue(of({ items: [] }));
         const { component } = await setupComponentAsync();
@@ -539,7 +557,7 @@ describe('Meal photo recovered jobs and editor controls', () => {
         expect(aiFoodService.resumeRecognition).toHaveBeenCalledWith('job-1');
         expect(aiFoodService.analyzeFoodImage).not.toHaveBeenCalled();
         expect(aiFoodService.calculateNutrition).not.toHaveBeenCalled();
-        expect(component['nutrition']()).toEqual(nutrition);
+        expect(component['nutrition']()).toEqual(errorCode === null ? nutrition : null);
         expect(component['nutritionErrorKey']()).toBe(
             errorCode === null
                 ? null
@@ -565,9 +583,10 @@ describe('Meal photo recovered jobs and editor controls', () => {
         const { component } = await setupComponentAsync();
         await component['onImageChangedAsync'](imageSelection('/image.jpg', 'asset-1'));
         expect(component['nutritionErrorKey']()).toBe('MEAL_MANAGE.PHOTO_AI_DIALOG.NUTRITION_ERROR');
-        await component['onReanalyzeAsync']();
+        await component['retryNutritionAsync']();
         expect(component['nutrition']()).toEqual(nutrition);
         expect(component['nutritionErrorKey']()).toBeNull();
+        expect(aiFoodService.analyzeFoodImage).toHaveBeenCalledOnce();
     });
 });
 
@@ -781,6 +800,75 @@ describe('Meal photo historical recognition metadata', () => {
         photoButton(host, 'MEAL_MANAGE.PHOTO_AI_DIALOG.SAVE').click();
 
         expect(dialogRef.close).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ source: 'Photo', recognizedAtUtc: REVIEW_TIME }));
+    });
+});
+
+describe('saved recognition corrections', () => {
+    beforeEach(() => {
+        aiFoodService = createAiFoodServiceMock();
+        dialogRef = { close: vi.fn() };
+    });
+
+    it.each(['Text', 'Voice'])('keeps the original %s notes when a reviewed name needs new nutrition', async source => {
+        const session = { ...createSession(), imageAssetId: null, imageUrl: null, source, notes: 'Одно яблоко' };
+        const { component, fixture } = await setupComponentAsync({ initialSession: session, mode: 'edit' });
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('.photo-ai-dialog__source')?.textContent).toContain(session.notes);
+        component['startEditing']();
+        component['editor'].update({ index: 0, field: 'name', value: 'Груша' });
+        aiFoodService.calculateNutrition.mockReturnValueOnce(throwError(() => new Error('offline')));
+        component['applyEditing']();
+        fixture.detectChanges();
+        expect(component['canAddToMeal']()).toBe(false);
+        const portion = { ...requiredItem(nutrition.items, 0), name: 'Груша' };
+        aiFoodService.calculateNutrition.mockReturnValueOnce(of({ ...nutrition, notes: 'computed', items: [portion] }));
+        photoButton(host, 'AI_REVIEW.RETRY').click();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(aiFoodService.analyzeFoodImage).not.toHaveBeenCalled();
+        expect(aiFoodService.calculateNutrition).toHaveBeenCalledTimes(2);
+        expect(component['canAddToMeal']()).toBe(true);
+        component['addToMeal']();
+        expect(dialogRef.close.mock.lastCall).toMatchObject([
+            {
+                source,
+                notes: session.notes,
+                recognizedAtUtc: session.recognizedAtUtc,
+                items: [{ nameEn: 'Груша' }],
+            },
+        ]);
+    });
+
+    it.each(['empty', 'failed', 'nutrition'])('retains a corrected session on %s reanalysis', async failure => {
+        const session = { ...createSession(), source: 'Photo', notes: 'Половина большого яблока' };
+        const { component } = await setupComponentAsync({ initialSession: session, mode: 'edit' });
+        component['startEditing']();
+        component['editor'].update({ index: 0, field: 'amount', value: String(EDITED_AMOUNT) });
+        component['editor'].update({ index: 0, field: 'resolution', value: 'Split' });
+        component['applyEditing']();
+        if (failure === 'empty') {
+            aiFoodService.analyzeFoodImage.mockReturnValueOnce(of({ items: [] }));
+        } else if (failure === 'failed') {
+            aiFoodService.analyzeFoodImage.mockReturnValueOnce(throwError(() => new Error('offline')));
+        } else {
+            aiFoodService.calculateNutrition.mockReturnValueOnce(of({ ...nutrition, items: [] }));
+        }
+        await component['onReanalyzeAsync']();
+        expect(aiFoodService.analyzeFoodImage).toHaveBeenCalledExactlyOnceWith({
+            imageAssetId: session.imageAssetId,
+            description: session.notes,
+        });
+        expect(component['errorKey']()).toBeTypeOf('string');
+        expect(component['canAddToMeal']()).toBe(true);
+        component['addToMeal']();
+        expect(dialogRef.close.mock.lastCall).toMatchObject([
+            {
+                notes: session.notes,
+                source: session.source,
+                recognizedAtUtc: session.recognizedAtUtc,
+                items: [{ resolution: 'Split', amount: EDITED_AMOUNT, calories: EXPECTED_EDITED_CALORIES }],
+            },
+        ]);
     });
 });
 

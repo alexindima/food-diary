@@ -1,21 +1,44 @@
-<div class="ai-photo-result__table fd-stack fd-gap-card-inline">
-    @for (item of rows(); track item.key) {
-        <button
-            class="ai-photo-result__table-row fd-row fd-justify-between"
-            type="button"
-            [class.ai-photo-result__table-row--active]="item.annotationId === activeAnnotationId()"
-            [disabled]="item.annotationId === null"
-            (click)="item.annotationId && rowSelected.emit(item.annotationId)"
+<div class="ai-photo-result__table fd-stack">
+    @for (item of rows(); track rowItems()[$index]?.index ?? item.key) {
+        @let entry = rowItems()[$index];
+        <div
+            class="ai-photo-result__table-row"
+            [class.ai-photo-result__table-row--active]="item.annotationId !== null && item.annotationId === activeAnnotationId()"
         >
-            <span class="ai-photo-result__item-copy">
+            <button
+                class="ai-photo-result__item-copy"
+                type="button"
+                [disabled]="item.annotationId === null"
+                (click)="item.annotationId && rowSelected.emit(item.annotationId)"
+            >
+                <span class="food-index">{{ $index + 1 }}</span>
                 <span class="ai-photo-result__item-name fd-ui-body-sm">{{ item.displayName }}</span>
+            </button>
+            @if (editable() && entry) {
+                <div class="amount">
+                    <input
+                        #field
+                        type="number"
+                        inputmode="decimal"
+                        min="0.001"
+                        step="any"
+                        max="99999"
+                        required
+                        [disabled]="busy()"
+                        [attr.aria-label]="`${item.displayName} (${entry.unit})`"
+                        [value]="entry.item.amount"
+                        (input)="amountChanged.emit({ index: entry.index, amount: field.valueAsNumber })"
+                    />
+                    <span>{{ entry.unit }}</span>
+                </div>
+            } @else {
                 <span class="ai-photo-result__item-amount fd-ui-caption">{{ item.amountLabel }}</span>
-            </span>
-            @if (item.calories !== null) {
-                <strong class="ai-photo-result__item-calories fd-ui-body-sm">
-                    {{ item.calories | localizedNumber: activeLang() }} {{ 'GENERAL.UNITS.KCAL' | translate }}
-                </strong>
             }
-        </button>
+            @if (item.calories !== null) {
+                <span class="ai-photo-result__item-calories fd-ui-caption"
+                    >{{ item.calories | localizedNumber: activeLang() }} {{ 'GENERAL.UNITS.KCAL' | translate }}</span
+                >
+            }
+        </div>
     }
 </div>

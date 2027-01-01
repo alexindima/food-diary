@@ -8,23 +8,23 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5884,
-    "symbols": 5873,
+    "sourceFiles": 5900,
+    "symbols": 5889,
     "interfaceImplementationLinks": 272,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2950,
+      "class": 2956,
       "enum": 91,
       "interface": 538,
-      "record": 2118,
+      "record": 2128,
       "record class": 5,
       "record struct": 161,
       "struct": 1,
       "union": 9
     },
     "roles": {
-      "Command": 303,
-      "CommandHandler": 293,
+      "Command": 305,
+      "CommandHandler": 295,
       "Configuration": 121,
       "Controller": 132,
       "Entity": 132,
@@ -35,14 +35,14 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 86,
-      "Other": 2649,
-      "Query": 368,
-      "QueryHandler": 275,
+      "Other": 2653,
+      "Query": 369,
+      "QueryHandler": 276,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
       "Repository": 111,
-      "Request": 232,
-      "Response": 344,
+      "Request": 234,
+      "Response": 348,
       "Service": 208,
       "Validator": 248,
       "ValueObject": 188,
@@ -2533,6 +2533,20 @@
       "kind": "class",
       "role": "Response",
       "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/DiaryStatisticsSummaryHttpResponse.cs",
+      "line": 7
+    },
+    {
+      "name": "FoodClarificationHttpResponse",
+      "kind": "class",
+      "role": "Response",
+      "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/FoodClarificationHttpResponse.cs",
+      "line": 7
+    },
+    {
+      "name": "FoodClarificationOptionHttpResponse",
+      "kind": "class",
+      "role": "Response",
+      "path": "FoodDiary.Telegram.Bot/Api/Generated/Model/FoodClarificationOptionHttpResponse.cs",
       "line": 7
     },
     {
@@ -7100,6 +7114,13 @@
       "line": 5
     },
     {
+      "name": "FoodNutritionAlignment",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Ai/Application.Abstractions/Common/FoodNutritionAlignment.cs",
+      "line": 7
+    },
+    {
       "name": "FoodRecognitionClaim",
       "kind": "class",
       "role": "Other",
@@ -7125,7 +7146,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Ai/Application.Abstractions/Common/FoodRecognitionPolicy.cs",
-      "line": 5
+      "line": 7
     },
     {
       "name": "FoodRecognitionResult",
@@ -7527,6 +7548,13 @@
       "line": 10
     },
     {
+      "name": "GetReviewedFoodRecognitionSourceQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Ai/Application/Queries/GetReviewedFoodRecognitionSource/GetReviewedFoodRecognitionSourceQueryHandler.cs",
+      "line": 12
+    },
+    {
       "name": "GetUserAiUsageSummaryQuery",
       "kind": "record",
       "role": "Query",
@@ -7870,6 +7898,20 @@
       "line": 3
     },
     {
+      "name": "FoodClarificationModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Ai/Contracts/Models/FoodClarificationModel.cs",
+      "line": 3
+    },
+    {
+      "name": "FoodClarificationOptionModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Ai/Contracts/Models/FoodClarificationOptionModel.cs",
+      "line": 3
+    },
+    {
       "name": "FoodNutritionItemModel",
       "kind": "record",
       "role": "Other",
@@ -7972,6 +8014,13 @@
       "kind": "record",
       "role": "Query",
       "path": "Modules/Ai/Contracts/Queries/GetCompletedFoodRecognition/GetCompletedFoodRecognitionQuery.cs",
+      "line": 7
+    },
+    {
+      "name": "GetReviewedFoodRecognitionSourceQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Ai/Contracts/Queries/GetReviewedFoodRecognitionSource/GetReviewedFoodRecognitionSourceQuery.cs",
       "line": 7
     },
     {
@@ -8483,7 +8532,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Ai/Presentation/Mappings/FoodRecognitionHttpMappings.cs",
-      "line": 11
+      "line": 12
     },
     {
       "name": "FoodVisionItemHttpModel",
@@ -8560,6 +8609,20 @@
       "kind": "record",
       "role": "Request",
       "path": "Modules/Ai/Presentation/Requests/StartFoodRecognitionHttpRequest.cs",
+      "line": 3
+    },
+    {
+      "name": "FoodClarificationHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Ai/Presentation/Responses/FoodClarificationHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "FoodClarificationOptionHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Ai/Presentation/Responses/FoodClarificationOptionHttpResponse.cs",
       "line": 3
     },
     {
@@ -25447,6 +25510,20 @@
       "line": 6
     },
     {
+      "name": "ConfirmRecognizedMealCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Meals/Application/Commands/ConfirmRecognizedMeal/ConfirmRecognizedMealCommand.cs",
+      "line": 8
+    },
+    {
+      "name": "ConfirmRecognizedMealCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Meals/Application/Commands/ConfirmRecognizedMeal/ConfirmRecognizedMealCommandHandler.cs",
+      "line": 21
+    },
+    {
       "name": "CorrectMealCommand",
       "kind": "record",
       "role": "Command",
@@ -25580,13 +25657,6 @@
       "line": 5
     },
     {
-      "name": "MealComposition",
-      "kind": "class",
-      "role": "Other",
-      "path": "Modules/Meals/Application/Commands/RepeatMealDay/MealComposition.cs",
-      "line": 9
-    },
-    {
       "name": "RepeatMealDayCommand",
       "kind": "record",
       "role": "Command",
@@ -25612,6 +25682,27 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Meals/Application/Commands/RepeatMealDay/RepeatMealDayVersion.cs",
+      "line": 3
+    },
+    {
+      "name": "RepeatMealSelectionCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Meals/Application/Commands/RepeatMealSelection/RepeatMealSelectionCommand.cs",
+      "line": 8
+    },
+    {
+      "name": "RepeatMealSelectionCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Meals/Application/Commands/RepeatMealSelection/RepeatMealSelectionCommandHandler.cs",
+      "line": 19
+    },
+    {
+      "name": "RepeatMealSelectionItem",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Meals/Application/Commands/RepeatMealSelection/RepeatMealSelectionItem.cs",
       "line": 3
     },
     {
@@ -26000,6 +26091,13 @@
       "line": 14
     },
     {
+      "name": "MealComposition",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Meals/Application/Services/MealComposition.cs",
+      "line": 8
+    },
+    {
       "name": "MealDateChange",
       "kind": "class",
       "role": "Other",
@@ -26060,7 +26158,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Meals/Application/Services/MealRepeater.cs",
-      "line": 11
+      "line": 15
     },
     {
       "name": "PlannedMealTime",
@@ -26613,7 +26711,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/Meals/Presentation/Controllers/MealRecognitionsController.cs",
-      "line": 17
+      "line": 19
     },
     {
       "name": "MealsController",
@@ -26641,7 +26739,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Meals/Presentation/Mappings/MealHttpMappings.cs",
-      "line": 14
+      "line": 15
     },
     {
       "name": "MealHttpQueryMappings",
@@ -26669,7 +26767,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Meals/Presentation/Mappings/RecognizedMealCreationHttpMappings.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "RecognizedMealUndoHttpMappings",
@@ -26803,6 +26901,20 @@
       "role": "Request",
       "path": "Modules/Meals/Presentation/Requests/RepeatMealHttpRequest.cs",
       "line": 6
+    },
+    {
+      "name": "RepeatMealSelectionHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Meals/Presentation/Requests/RepeatMealSelectionHttpRequest.cs",
+      "line": 7
+    },
+    {
+      "name": "RepeatMealSelectionItemHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Meals/Presentation/Requests/RepeatMealSelectionItemHttpRequest.cs",
+      "line": 5
     },
     {
       "name": "UndoRepeatedMealDayHttpRequest",

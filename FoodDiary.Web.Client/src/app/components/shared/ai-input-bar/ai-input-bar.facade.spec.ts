@@ -1,5 +1,7 @@
 import { HttpStatusCode } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { provideTranslateService } from '@ngx-translate/core';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { type Observable, of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,15 +11,17 @@ import { entityId } from '../../../shared/models/semantics/entity-id';
 import { AiInputBarFacade } from './ai-input-bar.facade';
 
 const item: FoodVisionItem = { nameEn: 'Apple', amount: 100, unit: 'g', confidence: 1 };
-const nutrition: FoodNutritionResponse = {
+const macros = {
     calories: 52,
     protein: 0.3,
     fat: 0.2,
     carbs: 14,
     fiber: 2.4,
     alcohol: 0,
-    items: [],
 };
+const nutrition: FoodNutritionResponse = { ...macros, items: [{ name: item.nameEn, amount: item.amount, unit: item.unit, ...macros }] };
+const corrected = { ...macros, items: [{ name: 'Granny Smith', amount: item.amount, unit: item.unit, ...macros }] };
+const toast = vi.fn();
 const aiFoodFacade = {
     parseFoodText: vi.fn(() => of({ items: [item] })),
     analyzeFoodImage: vi.fn(() => of({ items: [item] })),
@@ -31,7 +35,12 @@ let facade: AiInputBarFacade;
 beforeEach(() => {
     vi.clearAllMocks();
     TestBed.configureTestingModule({
-        providers: [AiInputBarFacade, { provide: AiFoodFacade, useValue: aiFoodFacade }],
+        providers: [
+            provideTranslateService(),
+            AiInputBarFacade,
+            { provide: AiFoodFacade, useValue: aiFoodFacade },
+            { provide: FdUiToastService, useValue: { open: toast } },
+        ],
     });
     facade = TestBed.inject(AiInputBarFacade);
 });
@@ -43,7 +52,7 @@ describe('AiInputBarFacade', () => {
         expect(aiFoodFacade.parseFoodText).toHaveBeenCalledWith({ text: 'apple' });
         expect(aiFoodFacade.calculateNutrition).toHaveBeenCalledWith({ items: [item] });
         expect(facade.text.results()).toEqual([item]);
-        expect(facade.text.nutrition()).toBe(nutrition);
+        expect(facade.text.nutrition()).toEqual(nutrition);
         expect(facade.text.analyzing()).toBe(false);
         expect(facade.text.nutritionLoading()).toBe(false);
     });
@@ -61,7 +70,7 @@ describe('AiInputBarFacade', () => {
     it('uses saved background nutrition without another calculation', () => {
         aiFoodFacade.analyzeFoodImage.mockReturnValueOnce(of({ items: [item], recognition: { id: 'job-1', nutrition, errorCode: null } }));
         facade.analyzePhoto(entityId<'image-asset'>('asset-1'));
-        expect(facade.photo.nutrition()).toBe(nutrition);
+        expect(facade.photo.nutrition()).toEqual(nutrition);
         expect(aiFoodFacade.calculateNutrition).not.toHaveBeenCalled();
     });
 
@@ -131,7 +140,7 @@ describe('AiInputBarFacade saved photo results', () => {
         expect(aiFoodFacade.resumeRecognition).toHaveBeenCalledWith('job-1');
         expect(aiFoodFacade.analyzeFoodImage).not.toHaveBeenCalled();
         expect(aiFoodFacade.calculateNutrition).not.toHaveBeenCalled();
-        expect(facade.photo.nutrition()).toBe(nutrition);
+        expect(facade.photo.nutrition()).toEqual(nutrition);
         expect(facade.photo.results()).toEqual([item]);
     });
 
@@ -158,12 +167,12 @@ describe('AI recognition nutrition ownership', () => {
         expect(facade.text.nutritionLoading()).toBe(true);
         const reviewed = { ...item, nameEn: 'Granny Smith' };
 
-        facade.setEditResult(facade.text, [reviewed], nutrition);
+        facade.setEditResult(facade.text, [reviewed], corrected);
         earlier.next({ ...nutrition, calories: 65 });
 
         expect(earlier.observed).toBe(false);
         expect(facade.text.results()).toEqual([reviewed]);
-        expect(facade.text.nutrition()).toBe(nutrition);
+        expect(facade.text.nutrition()).toEqual(corrected);
         expect(facade.text.nutritionLoading()).toBe(false);
     });
 
@@ -191,10 +200,10 @@ describe('AI recognition nutrition ownership', () => {
         expect(aiFoodFacade.calculateNutrition).toHaveBeenCalledExactlyOnceWith({ items: [edited] });
         expect(facade.photo.nutritionLoading()).toBe(true);
 
-        request.next(nutrition);
+        request.next(corrected);
 
         expect(facade.photo.results()).toEqual([edited]);
-        expect(facade.photo.nutrition()).toBe(nutrition);
+        expect(facade.photo.nutrition()).toEqual(corrected);
         expect(facade.photo.nutritionLoading()).toBe(false);
     });
 
@@ -212,9 +221,88 @@ describe('AI recognition nutrition ownership', () => {
         expect(facade.photo.results()).toEqual([item]);
         expect(facade.photo.nutritionLoading()).toBe(false);
 
-        facade.analyzePhoto(asset);
+        facade.retryNutrition(facade.photo);
 
         expect(facade.photo.nutritionErrorKey()).toBeNull();
-        expect(facade.photo.nutrition()).toBe(nutrition);
+        expect(facade.photo.nutrition()).toEqual(nutrition);
+        expect(aiFoodFacade.analyzeFoodImage).toHaveBeenCalledOnce();
+    });
+});
+
+describe('reviewed recognition retries', () => {
+    it.each([
+        ['Ai.RecognitionQueueFull', 'AI_RECOGNITION.ERROR_QUEUE_FULL'],
+        ['Ai.QuotaExceeded', 'MEAL_MANAGE.PHOTO_AI_DIALOG.ERROR_QUOTA'],
+        ['Ai.TrialQuotaExceeded', 'AI_RECOGNITION.ERROR_TRIAL_QUOTA'],
+    ])('shows a distinct warning for %s', (error, key) => {
+        aiFoodFacade.analyzeFoodImage.mockReturnValueOnce(throwError(() => ({ status: HttpStatusCode.TooManyRequests, error: { error } })));
+        facade.analyzePhoto(entityId<'image-asset'>('asset-1'));
+        expect(facade.photo.errorKey()).toBe(key);
+        expect(toast).toHaveBeenCalledExactlyOnceWith(key, expect.objectContaining({ appearance: 'warning' }));
+    });
+
+    it('retries only the saved items when the previous nutrition response does not match', () => {
+        const id = entityId<'food-recognition'>('saved');
+        const clarifications = [{ itemIndex: 0, question: 'Which apple?', options: [] }];
+        aiFoodFacade.resumeRecognition.mockReturnValueOnce(
+            of({ items: [item], clarifications, recognition: { id, nutrition: corrected, errorCode: null } }),
+        );
+        facade.resumePhoto(id);
+        expect(facade.photo.nutrition()).toBeNull();
+        expect(facade.photo.nutritionErrorKey()).toBe('MEAL_MANAGE.PHOTO_AI_DIALOG.NUTRITION_ERROR');
+        const pending = new Subject<FoodNutritionResponse>();
+        aiFoodFacade.calculateNutrition.mockReturnValueOnce(pending);
+        facade.retryNutrition(facade.photo);
+        facade.retryNutrition(facade.photo);
+        expect(aiFoodFacade.analyzeFoodImage).not.toHaveBeenCalled();
+        expect(aiFoodFacade.calculateNutrition).toHaveBeenCalledExactlyOnceWith({ items: [item] });
+        pending.next(nutrition);
+        expect(facade.photo.nutrition()).toEqual(nutrition);
+        expect(facade.photo.operationId()).toBe(id);
+        facade.setEditResult(facade.photo, [{ ...item, amount: 50 }], nutrition);
+        expect(facade.photo.operationId()).toBe(id);
+        expect(facade.photo.clarifications()).toEqual(clarifications);
+        expect(facade.photo.nutrition()?.calories).toBe(nutrition.calories / 2);
+    });
+
+    it('keeps the reviewed text outcome and its identity through failed reanalysis and failed nutrition', () => {
+        facade.analyzeText('an apple');
+        const id = facade.text.operationId();
+        const time = facade.text.recognizedAtUtc();
+        const reviewed = { ...item, nameEn: 'Granny Smith' };
+        facade.setEditResult(facade.text, [reviewed], corrected);
+        aiFoodFacade.parseFoodText.mockReturnValueOnce(throwError(() => new Error('offline')));
+        facade.analyzeText('an apple');
+        expect(facade.text.errorKey()).toBe('AI_INPUT_BAR.TEXT_ERROR_GENERIC');
+        expect(facade.text.results()).toEqual([reviewed]);
+        const pending = new Subject<FoodNutritionResponse>();
+        aiFoodFacade.calculateNutrition.mockReturnValueOnce(pending);
+        facade.analyzeText('an apple');
+        expect(facade.text.results()).toEqual([reviewed]);
+        pending.error(new Error('offline'));
+        expect(facade.text.errorKey()).toBe('AI_INPUT_BAR.TEXT_NUTRITION_ERROR');
+        expect(facade.text.nutrition()).toEqual(corrected);
+        expect(facade.text.operationId()).toBe(id);
+        expect(facade.text.recognizedAtUtc()).toBe(time);
+        facade.analyzeText('an apple');
+        expect(facade.text.operationId()).not.toBe(id);
+        expect(facade.text.nutrition()).toEqual(nutrition);
+        expect(facade.text.errorKey()).toBeNull();
+    });
+
+    it('keeps the earlier photo when a later analysis contains no food or no valid nutrition', () => {
+        const id = entityId<'food-recognition'>('job-1');
+        facade.resumePhoto(id);
+        const asset = entityId<'image-asset'>('asset');
+        aiFoodFacade.analyzeFoodImage.mockReturnValueOnce(of({ items: [] }));
+        facade.analyzePhoto(asset);
+        expect(facade.photo.errorKey()).toBe('AI_RECOGNITION.NO_FOOD');
+        aiFoodFacade.analyzeFoodImage.mockReturnValueOnce(
+            of({ items: [item], recognition: { id: 'job-2', nutrition: null, errorCode: 'Ai.QuotaExceeded' } }),
+        );
+        facade.analyzePhoto(asset);
+        expect(facade.photo.errorKey()).toBe('MEAL_MANAGE.PHOTO_AI_DIALOG.ERROR_QUOTA');
+        expect(facade.photo.operationId()).toBe(id);
+        expect(facade.photo.nutrition()).toEqual(nutrition);
     });
 });

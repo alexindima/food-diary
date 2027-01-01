@@ -40,7 +40,7 @@ let facade: MealListFacade;
 let mealService: {
     queryOverview: ReturnType<typeof vi.fn>;
     query: ReturnType<typeof vi.fn>;
-    repeat: ReturnType<typeof vi.fn>;
+    getById: ReturnType<typeof vi.fn>;
     deleteById: ReturnType<typeof vi.fn>;
 };
 let favoriteMealService: {
@@ -126,7 +126,7 @@ describe('MealListFacade', () => {
         mealService = {
             queryOverview: vi.fn().mockReturnValue(of(createOverview([]))),
             query: vi.fn().mockReturnValue(of(createPageOf([]))),
-            repeat: vi.fn().mockReturnValue(of(createMeal())),
+            getById: vi.fn().mockReturnValue(of(createMeal({ revision: 'seen' }))),
             deleteById: vi.fn().mockReturnValue(of(void 0)),
         };
         favoriteMealService = {
@@ -171,7 +171,6 @@ describe('MealListFacade', () => {
     registerLateRepeatTests();
     registerDetailActionTests();
     registerDetailFavoriteRefreshTests();
-    registerDetailDepartureTests();
     registerDetachedDetailResultTests();
 });
 
@@ -241,54 +240,40 @@ function registerLoadTests(): void {
 
 function registerMutationTests(): void {
     describe('mutations', () => {
-        it('repeats meal and reloads the current page', () => {
-            mealService.queryOverview.mockReturnValue(of(createOverview([createMeal()], NEXT_PAGE)));
-            facade.restorePage(NEXT_PAGE);
-            let result = false;
-
-            facade
-                .repeatMeal(
-                    createFavorite({ mealRevision: 'seen' }),
-                    { date: utcInstant('2026-05-05T08:30:00.000Z'), mealType: 'BREAKFAST' },
-                    emptyMealFilters(),
-                    vi.fn(),
-                )
-                .subscribe(value => {
-                    result = value;
-                });
-
-            expect(result).toBe(true);
-            expect(TestBed.inject(NutritionDataInvalidationService).dashboardVersion()).toBe(1);
-            expect(mealService.repeat).toHaveBeenCalledWith('meal-1', '2026-05-05T08:30:00.000Z', 'BREAKFAST', {
-                servings: 1,
-                expectedRevision: 'seen',
+        it('loads and checks a full favorite before opening the common dialog with the chosen type and profile date', async () => {
+            const meal = createMeal({ revision: 'seen', comment: 'Full source' });
+            mealService.getById.mockReturnValue(of(meal));
+            const target = { date: new Date('2026-05-05T00:00:00'), mealType: 'BREAKFAST' };
+            const repeatedAt = utcInstant('2026-05-06T08:30:00.000Z');
+            const dialogs = TestBed.inject(FdUiDialogService);
+            const open = vi.spyOn(dialogs, 'open').mockReturnValue({
+                afterClosed: () => of(new MealDetailActionResult(meal.id, 'Repeat', false, repeatedAt)),
+            } as unknown as ReturnType<typeof dialogs.open>);
+            const filters = emptyMealFilters({ timeZoneId: 'Pacific/Kiritimati' });
+            const saved = facade.repeatMeal(createFavorite({ mealRevision: 'seen' }), target, filters, vi.fn());
+            await expect(firstValueFrom(saved)).resolves.toBe(true);
+            expect(mealService.getById).toHaveBeenCalledExactlyOnceWith(meal.id);
+            expect(open).toHaveBeenCalledExactlyOnceWith(expect.any(Function), {
+                preset: 'detail',
+                size: 'md',
+                data: { ...meal, displayZone: filters.timeZoneId, repeatDate: target.date, startInRepeat: true, repeatType: 'BREAKFAST' },
             });
-            expect(mealService.queryOverview).toHaveBeenCalledWith(
-                NEXT_PAGE,
-                MEAL_LIST_PAGE_SIZE,
-                { dateFrom: undefined, dateTo: undefined },
-                { limit: MEAL_LIST_OVERVIEW_FAVORITES_LIMIT, include: false },
-            );
+            expect(facade.repeatedAt()).toBe(repeatedAt);
+            expect(mealService.queryOverview).not.toHaveBeenCalled();
+            expect(facade.version()).toBe(0);
         });
 
-        it('returns false and shows a toast when repeat fails', () => {
-            mealService.repeat.mockReturnValue(throwError(() => new Error('repeat failed')));
-            let result = true;
-
-            facade
-                .repeatMeal(
-                    createFavorite({ mealRevision: 'seen' }),
-                    { date: utcInstant('2026-05-05T08:30:00.000Z'), mealType: 'BREAKFAST' },
-                    emptyMealFilters(),
-                    vi.fn(),
-                )
-                .subscribe(value => {
-                    result = value;
-                });
-
-            expect(result).toBe(false);
-            expect(toastService.error).toHaveBeenCalledWith('MEAL_LIST.OPERATION_ERROR_MESSAGE');
-            expect(mealService.query).not.toHaveBeenCalled();
+        it('allows retrying a favorite when loading the full source failed', async () => {
+            mealService.getById.mockReturnValue(of(null));
+            const repeat = facade.repeatMeal(
+                createFavorite({ mealRevision: 'seen' }),
+                { date: new Date(), mealType: 'BREAKFAST' },
+                emptyMealFilters(),
+                vi.fn(),
+            );
+            await expect(firstValueFrom(repeat)).resolves.toBe(false);
+            expect(vi.spyOn(TestBed.inject(FdUiDialogService), 'open')).not.toHaveBeenCalled();
+            expect(mealService.queryOverview).not.toHaveBeenCalled();
         });
 
         it('deletes meal and reloads the current page', () => {
@@ -488,39 +473,32 @@ function registerListFailureTests(): void {
     it.each([null, 'seen'])('reloads a favorite with a missing or stale version (%s) without adding a different meal', mealRevision => {
         const refresh = vi.fn();
         const added = vi.fn();
-        mealService.repeat.mockReturnValue(throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Conflict })));
+        mealService.getById.mockReturnValue(of(createMeal({ revision: 'modified' })));
         facade
-            .repeatMeal(
-                createFavorite({ mealRevision }),
-                { date: utcInstant('2026-05-05T08:30:00.000Z'), mealType: 'DINNER' },
-                emptyMealFilters(),
-                refresh,
-            )
+            .repeatMeal(createFavorite({ mealRevision }), { date: new Date(), mealType: 'DINNER' }, emptyMealFilters(), refresh)
             .subscribe(added);
         expect(added).not.toHaveBeenCalled();
-        expect(mealService.repeat).toHaveBeenCalledTimes(mealRevision === null ? 0 : 1);
+        expect(mealService.getById).toHaveBeenCalledTimes(mealRevision === null ? 0 : 1);
+        expect(vi.spyOn(TestBed.inject(FdUiDialogService), 'open')).not.toHaveBeenCalled();
         expect(refresh).toHaveBeenCalledOnce();
         expect(mealService.queryOverview).toHaveBeenCalledOnce();
         expect(toastService.error).toHaveBeenCalledExactlyOnceWith('MEAL_LIST.ENTRY_CHANGED');
     });
 
-    it('keeps the favorites picker open for a serving conflict without a generic retry', () => {
+    it('keeps the favorites picker and search intact when the repeat is cancelled', async () => {
         const refresh = vi.fn();
-        const added = vi.fn();
-        mealService.repeat.mockReturnValue(
-            throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Conflict, error: { error: 'Recipe.ServingConflict' } })),
+        const dialogs = TestBed.inject(FdUiDialogService);
+        vi.spyOn(dialogs, 'open').mockReturnValue({ afterClosed: () => of(undefined) } as unknown as ReturnType<typeof dialogs.open>);
+        const cancelled = facade.repeatMeal(
+            createFavorite({ mealRevision: 'seen' }),
+            { date: new Date(), mealType: 'DINNER' },
+            emptyMealFilters(),
+            refresh,
         );
-        facade
-            .repeatMeal(
-                createFavorite({ mealRevision: 'seen' }),
-                { date: utcInstant('2026-05-05T08:30:00.000Z'), mealType: 'DINNER' },
-                emptyMealFilters(),
-                refresh,
-            )
-            .subscribe(added);
-        expect(added).not.toHaveBeenCalled();
+        await expect(firstValueFrom(cancelled, { defaultValue: undefined })).resolves.toBeUndefined();
         expect(refresh).not.toHaveBeenCalled();
-        expect(toastService.error).toHaveBeenCalledExactlyOnceWith('NUTRITION_COMPLETENESS.SERVING_CHANGED');
+        expect(toastService.error).not.toHaveBeenCalled();
+        expect(facade.repeatedAt()).toBeNull();
     });
 }
 
@@ -710,72 +688,62 @@ function registerLateMutationTests(): void {
 }
 
 function registerLateRepeatTests(): void {
-    it('explains a serving conflict instead of retrying the same historical portion', async () => {
-        const dialogs = TestBed.inject(FdUiDialogService);
-        vi.spyOn(dialogs, 'open').mockReturnValue({
-            afterClosed: () => of({ date: '2026-05-05T08:30:00.000Z', mealType: 'LUNCH', servings: 1 }),
-        } as unknown as ReturnType<typeof dialogs.open>);
-        mealService.repeat.mockReturnValue(
-            throwError(() => new HttpErrorResponse({ status: HttpStatusCode.Conflict, error: { error: 'Recipe.ServingConflict' } })),
-        );
-        await expect(facade.openRepeatAsync(createMeal(), new Date(), emptyMealFilters())).resolves.toBe(false);
-        expect(toastService.error).toHaveBeenCalledExactlyOnceWith('NUTRITION_COMPLETENESS.SERVING_CHANGED');
-        expect(mealService.queryOverview).not.toHaveBeenCalled();
-    });
-    it.each([true, false])('keeps newer filter intent before its request starts when an old repeat succeeds=%s', async saved => {
+    it('ignores a late favorite read once the diary view changes', async () => {
         const pending = new Subject<Meal>();
-        mealService.repeat.mockReturnValue(pending);
-        const dialogs = TestBed.inject(FdUiDialogService);
-        vi.spyOn(dialogs, 'open').mockReturnValue({
-            afterClosed: () => of({ date: '2026-05-05T08:30:00.000Z', mealType: 'LUNCH', servings: 1 }),
-        } as unknown as ReturnType<typeof dialogs.open>);
-        const result = facade.openRepeatAsync(createMeal(), new Date(), emptyMealFilters(), true);
-        await vi.waitFor(() => {
-            expect(pending.observed).toBe(true);
-        });
+        mealService.getById.mockReturnValue(pending);
+        const target = { date: new Date(), mealType: 'BREAKFAST' };
+        const repeat = facade.repeatMeal(createFavorite({ mealRevision: 'seen' }), target, emptyMealFilters(), vi.fn());
+        const result = firstValueFrom(repeat, { defaultValue: undefined });
         facade.noteOverviewRequested(DEFAULT_PAGE, emptyMealFilters({ search: 'rice' }));
-        if (saved) {
-            pending.next(createMeal());
-        } else {
-            pending.error(new HttpErrorResponse({ status: HttpStatusCode.Conflict }));
-        }
-        await expect(result).resolves.toBe(false);
-        expect(facade.repeatedAt()).toBeNull();
-        expect(facade.version()).toBe(saved ? 1 : 0);
-        expect(facade.lastRequestedVersion).toBe(0);
-        expect(mealService.queryOverview).not.toHaveBeenCalled();
+        pending.next(createMeal({ revision: 'seen' }));
+        pending.complete();
+        await expect(result).resolves.toBeUndefined();
+        expect(vi.spyOn(TestBed.inject(FdUiDialogService), 'open')).not.toHaveBeenCalled();
     });
-    it('keeps a repeat dialog valid across a refresh of the same selection', async () => {
+
+    it('keeps the direct repeat valid across a refresh of the same selection', async () => {
         const filters = emptyMealFilters({ diaryDate: '2026-05-05', timeZoneId: 'UTC' });
         facade.noteOverviewRequested(DEFAULT_PAGE, filters);
         const dialogs = TestBed.inject(FdUiDialogService);
-        const date = '2026-05-05T08:30:00.000Z';
-        vi.spyOn(dialogs, 'open').mockReturnValue({
-            afterClosed: () => of({ date, mealType: 'BREAKFAST', servings: 1 }),
+        const meal = createMeal();
+        const day = new Date('2026-05-05T00:00:00');
+        const date = utcInstant('2026-05-05T08:30:00.000Z');
+        const open = vi.spyOn(dialogs, 'open').mockReturnValue({
+            afterClosed: () => of(new MealDetailActionResult(meal.id, 'Repeat', false, date)),
         } as unknown as ReturnType<typeof dialogs.open>);
-        const result = facade.openRepeatAsync(createMeal(), new Date(), filters);
+        const result = facade.handleMealDetailsAsync(meal, filters, day, true);
         facade.loadMeals(DEFAULT_PAGE, { ...filters }).subscribe();
         await expect(result).resolves.toBe(true);
+        expect(open).toHaveBeenCalledExactlyOnceWith(expect.any(Function), {
+            preset: 'detail',
+            size: 'md',
+            data: { ...meal, displayZone: 'UTC', repeatDate: day, startInRepeat: true },
+        });
         expect(facade.repeatedAt()).toBe(date);
         expect(facade.lastRequestedVersion).toBe(facade.version());
     });
-    it('keeps history and closes the picker after a favorite was added to a different day', async () => {
-        const pending = new Subject<Meal>();
-        mealService.repeat.mockReturnValue(pending);
+
+    it('leaves a newer search intact after a successful repeat from favorites', async () => {
+        const closed = new Subject<MealDetailActionResult>();
+        const dialogs = TestBed.inject(FdUiDialogService);
+        vi.spyOn(dialogs, 'open').mockReturnValue({ afterClosed: () => closed } as unknown as ReturnType<typeof dialogs.open>);
         const favorite = createFavorite({ mealRevision: 'seen' });
-        const target = { date: favorite.mealDate, mealType: 'BREAKFAST' };
+        const target = { date: new Date(), mealType: 'BREAKFAST' };
         const added = firstValueFrom(facade.repeatMeal(favorite, target, emptyMealFilters(), vi.fn()));
+        await vi.waitFor(() => {
+            expect(closed.observed).toBe(true);
+        });
         facade.loadMeals(DEFAULT_PAGE, emptyMealFilters({ search: 'rice' })).subscribe();
-        pending.next(createMeal());
+        closed.next(new MealDetailActionResult(favorite.mealId, 'Repeat', false, favorite.mealDate));
         await expect(added).resolves.toBe(true);
         expect(mealService.queryOverview).toHaveBeenCalledOnce();
-        expect(facade.version()).toBe(1);
-        expect(facade.lastRequestedVersion).toBe(0);
+        expect(facade.repeatedAt()).toBeNull();
     });
 }
 
 function registerDetailActionTests(): void {
-    it.each(['Delete', 'FavoriteChanged'] as const)('settles %s when its refresh is superseded', async action => {
+    it('settles deletion when its refresh is superseded', async () => {
+        const action = 'Delete';
         const dialogs = TestBed.inject(FdUiDialogService);
         vi.spyOn(dialogs, 'open').mockReturnValue({ afterClosed: () => of({ action, id: 'meal-1' }) } as unknown as ReturnType<
             typeof dialogs.open
@@ -804,136 +772,84 @@ function registerDetailActionTests(): void {
     it.each(['Edit', 'Repeat', 'Delete', 'FavoriteChanged', undefined] as const)('routes detail result %s', async action => {
         const dialogs = TestBed.inject(FdUiDialogService);
         vi.spyOn(dialogs, 'open').mockReturnValue({
-            afterClosed: () => of(action === undefined ? undefined : { action, id: 'meal-1' }),
+            afterClosed: () => of(action === undefined ? undefined : { action, id: 'meal-1', repeatedAt: '2026-05-05T08:30:00.000Z' }),
         } as unknown as ReturnType<typeof dialogs.open>);
-        if (action === 'Repeat') {
-            vi.spyOn(dialogs, 'open')
-                .mockReturnValueOnce({ afterClosed: () => of({ action, id: 'meal-1' }) } as unknown as ReturnType<typeof dialogs.open>)
-                .mockReturnValue({
-                    afterClosed: () => of({ date: '2026-05-05T08:30:00.000Z', mealType: 'LUNCH', servings: 0.5 }),
-                } as unknown as ReturnType<typeof dialogs.open>);
-        }
         const changed = await facade.handleMealDetailsAsync(createMeal(), emptyMealFilters());
         expect(changed).toBe(action === 'Repeat' || action === 'Delete');
+        expect(vi.spyOn(dialogs, 'open')).toHaveBeenCalledOnce();
         if (action === 'Edit') {
             expect(vi.spyOn(TestBed.inject(NavigationService), 'navigateToMealEditAsync')).toHaveBeenCalledWith('meal-1');
         }
         if (action === 'Repeat') {
-            expect(mealService.repeat).toHaveBeenCalledWith('meal-1', '2026-05-05T08:30:00.000Z', 'LUNCH', {
-                servings: 0.5,
-                expectedRevision: undefined,
-            });
             expect(facade.repeatedAt()).toBe('2026-05-05T08:30:00.000Z');
+            expect(facade.version()).toBe(0);
         }
         if (action === 'Delete') {
             expect(mealService.deleteById).toHaveBeenCalledWith('meal-1', undefined);
-        }
-        if (action === 'FavoriteChanged') {
-            expect(mealService.queryOverview).toHaveBeenCalledWith(
-                DEFAULT_PAGE,
-                MEAL_LIST_PAGE_SIZE,
-                {},
-                { limit: MEAL_LIST_OVERVIEW_FAVORITES_LIMIT, include: true },
-            );
-            expect(favoriteMealService.getPage).not.toHaveBeenCalled();
+        } else {
+            expect(mealService.queryOverview).not.toHaveBeenCalled();
         }
     });
 }
 
 function registerDetailFavoriteRefreshTests(): void {
-    it('ignores confirmation after another day became active while the dialog was open', async () => {
-        const result = new Subject<{ date: ReturnType<typeof utcInstant>; mealType: string }>();
+    it('ignores a previous repeat result after another day became active', async () => {
+        const result = new Subject<MealDetailActionResult>();
         vi.spyOn(TestBed.inject(FdUiDialogService), 'open').mockReturnValue({
             afterClosed: () => result,
             close: vi.fn(),
         } as unknown as ReturnType<FdUiDialogService['open']>);
         const filters = emptyMealFilters({ diaryDate: '2026-05-05' });
         facade.noteOverviewRequested(1, filters);
-        const pending = facade.openRepeatAsync(createMeal(), new Date('2026-05-05T08:00:00Z'), filters);
+        const meal = createMeal();
+        const pending = facade.handleMealDetailsAsync(meal, filters, new Date('2026-05-05T08:00:00Z'), true);
         await vi.waitFor(() => {
             expect(result.observed).toBe(true);
         });
         facade.noteOverviewRequested(1, emptyMealFilters({ diaryDate: '2026-05-06' }));
-        result.next({ date: utcInstant('2026-05-05T10:00:00Z'), mealType: 'DINNER' });
+        result.next(new MealDetailActionResult(meal.id, 'Repeat', false, utcInstant('2026-05-05T10:00:00Z')));
         await expect(pending).resolves.toBe(false);
-        expect(mealService.repeat).not.toHaveBeenCalled();
-    });
-    it('refreshes the star as well as the count after cancelling a repeat from details', async () => {
-        const dialogs = TestBed.inject(FdUiDialogService);
-        vi.spyOn(dialogs, 'open')
-            .mockReturnValueOnce({
-                afterClosed: () => of(new MealDetailActionResult(createMeal().id, 'Repeat', true)),
-            } as unknown as ReturnType<typeof dialogs.open>)
-            .mockReturnValueOnce({ afterClosed: () => of(undefined) } as unknown as ReturnType<typeof dialogs.open>);
-        mealService.queryOverview.mockReturnValue(of(createOverview([createMeal({ isFavorite: true })], [createFavorite()])));
-        await facade.handleMealDetailsAsync(createMeal(), emptyMealFilters());
-        expect(facade.favoriteTotalCount()).toBe(1);
-        expect(facade.mealData.items()[0]?.isFavorite).toBe(true);
-        expect(mealService.repeat).not.toHaveBeenCalled();
-        expect(favoriteMealService.getPage).not.toHaveBeenCalled();
+        expect(facade.repeatedAt()).toBeNull();
     });
 
-    it.each(['FavoriteChanged', 'Edit', 'Delete'] as const)('refreshes favorites changed before detail action %s', async action => {
-        const favorite = createFavorite();
-        const meal = createMeal({ isFavorite: true, favoriteMealId: favorite.id });
+    it('refreshes the favorite picker after a favorite changes even if dismissed without a result', async () => {
         const dialogs = TestBed.inject(FdUiDialogService);
+        const changed = TestBed.inject(NutritionDataInvalidationService);
         vi.spyOn(dialogs, 'open').mockReturnValue({
-            afterClosed: () => of(new MealDetailActionResult(meal.id, action, true)),
+            afterClosed: () => {
+                changed.reportMealMutation();
+                return of(undefined);
+            },
         } as unknown as ReturnType<typeof dialogs.open>);
-        mealService.queryOverview.mockReturnValue(of(createOverview([meal], [favorite])));
-
-        await facade.handleMealDetailsAsync(createMeal(), emptyMealFilters());
-
-        expect(facade.favoriteTotalCount()).toBe(1);
-        expect(requiredItem(facade.mealData.items(), 0).isFavorite).toBe(true);
-        expect(mealService.queryOverview).toHaveBeenCalledExactlyOnceWith(
-            DEFAULT_PAGE,
-            MEAL_LIST_PAGE_SIZE,
-            {},
-            { limit: MEAL_LIST_OVERVIEW_FAVORITES_LIMIT, include: true },
+        const refresh = vi.fn();
+        const completed = facade.repeatMeal(
+            createFavorite({ mealRevision: 'seen' }),
+            { date: new Date(), mealType: 'DINNER' },
+            emptyMealFilters(),
+            refresh,
         );
-        expect(favoriteMealService.getPage).not.toHaveBeenCalled();
+        await expect(firstValueFrom(completed, { defaultValue: undefined })).resolves.toBeUndefined();
+        expect(refresh).toHaveBeenCalledOnce();
+        expect(mealService.queryOverview).not.toHaveBeenCalled();
     });
 
-    it.each(['Repeat', 'Delete'] as const)('reconciles saved favorites when subsequent %s fails', async action => {
+    it.each([true, false])('reconciles saved favorites after a subsequent deletion (success=%s)', async success => {
         const favorite = createFavorite();
         const dialogs = TestBed.inject(FdUiDialogService);
         vi.spyOn(dialogs, 'open').mockReturnValue({
-            afterClosed: () => of(new MealDetailActionResult(createMeal().id, action, true)),
+            afterClosed: () => of(new MealDetailActionResult(createMeal().id, 'Delete', true)),
         } as unknown as ReturnType<typeof dialogs.open>);
-        mealService.repeat.mockReturnValue(throwError(() => new Error('offline')));
-        mealService.deleteById.mockReturnValue(throwError(() => new Error('offline')));
+        if (!success) {
+            mealService.deleteById.mockReturnValue(throwError(() => new Error('offline')));
+        }
         mealService.queryOverview.mockReturnValue(of(createOverview([createMeal()], [favorite])));
-
-        await expect(facade.handleMealDetailsAsync(createMeal(), emptyMealFilters())).resolves.toBe(false);
-
+        await expect(facade.handleMealDetailsAsync(createMeal(), emptyMealFilters())).resolves.toBe(success);
         expect(facade.favoriteTotalCount()).toBe(1);
         expect(mealService.queryOverview).toHaveBeenCalledOnce();
         expect(favoriteMealService.getPage).not.toHaveBeenCalled();
-        expect(toastService.error).toHaveBeenCalledWith('MEAL_LIST.OPERATION_ERROR_MESSAGE');
-    });
-}
-
-function registerDetailDepartureTests(): void {
-    it('does not navigate back to editing after leaving during a favorite refresh', async () => {
-        const dialogs = TestBed.inject(FdUiDialogService);
-        const navigation = TestBed.inject(NavigationService);
-        const navigate = vi.spyOn(navigation, 'navigateToMealEditAsync');
-        vi.spyOn(dialogs, 'open').mockReturnValue({
-            afterClosed: () => of(new MealDetailActionResult(createMeal().id, 'Edit', true)),
-        } as unknown as ReturnType<typeof dialogs.open>);
-        const overview = new Subject<MealOverview>();
-        mealService.queryOverview.mockReturnValue(overview);
-        const pending = facade.handleMealDetailsAsync(createMeal(), emptyMealFilters());
-        await vi.waitFor(() => {
-            expect(overview.observed).toBe(true);
-        });
-
-        TestBed.resetTestingModule();
-
-        await expect(pending).resolves.toBe(false);
-        expect(navigate).not.toHaveBeenCalled();
-        expect(overview.observed).toBe(false);
+        if (!success) {
+            expect(toastService.error).toHaveBeenCalledWith('MEAL_LIST.OPERATION_ERROR_MESSAGE');
+        }
     });
 }
 
@@ -975,7 +891,7 @@ function registerDetachedDetailResultTests(): void {
 
             await expect(result).resolves.toBe(false);
             expect(closed.observed).toBe(false);
-            expect(mealService.repeat).not.toHaveBeenCalled();
+            expect(facade.repeatedAt()).toBeNull();
             expect(mealService.deleteById).not.toHaveBeenCalled();
             expect(mealService.queryOverview).not.toHaveBeenCalled();
         },

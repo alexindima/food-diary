@@ -1,0 +1,18 @@
+@if (balance(); as b) {
+    <div class="balance fd-stack fd-gap-card-inline" aria-live="polite">
+        <div class="fd-row fd-justify-between fd-gap-card-inline">
+            <span>{{ (b.over ? 'AI_REVIEW.OVER' : 'AI_REVIEW.REMAINING') | translate }}</span>
+            <strong [class.over]="b.over">{{ b.remaining | localizedNumber: language() }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong>
+        </div>
+        @if (b.goal > 0) {
+            <div class="track" aria-hidden="true">
+                <span [style.width.%]="b.beforeWidth"></span><span [style.width.%]="b.extraWidth"></span>
+            </div>
+        }
+        <span class="fd-ui-caption">{{
+            'AI_REVIEW.AFTER' | translate: { value: (b.after | localizedNumber: language()), goal: (b.goal | localizedNumber: language()) }
+        }}</span>
+    </div>
+} @else if (message(); as key) {
+    <div class="balance fd-ui-caption" role="status">{{ key | translate }}</div>
+}

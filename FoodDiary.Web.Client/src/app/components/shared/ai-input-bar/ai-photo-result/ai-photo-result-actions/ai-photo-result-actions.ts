@@ -19,6 +19,7 @@ export class AiPhotoResultActionsComponent {
     public readonly isEditing = input.required<boolean>();
     public readonly editActionView = input.required<AiEditActionView>();
 
+    public readonly canReanalyze = input(true);
     public readonly reanalyze = output();
     public readonly editAction = output();
     public readonly editCancel = output();

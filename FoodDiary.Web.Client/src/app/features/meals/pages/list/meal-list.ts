@@ -21,20 +21,7 @@ import type { FdUiDateRangeValue } from 'fd-ui-kit';
 import { FdUiHintDirective, FdUiSegmentedToggleComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import {
-    catchError,
-    debounceTime,
-    defaultIfEmpty,
-    EMPTY,
-    filter,
-    finalize,
-    firstValueFrom,
-    from,
-    Subject,
-    switchMap,
-    takeUntil,
-    tap,
-} from 'rxjs';
+import { catchError, debounceTime, defaultIfEmpty, EMPTY, filter, finalize, from, Subject, switchMap, tap } from 'rxjs';
 
 import { ActiveFiltersComponent } from '../../../../components/shared/active-filters/active-filters';
 import { AiInputActionBarComponent } from '../../../../components/shared/ai-input-bar/ai-input-action-bar';
@@ -53,7 +40,6 @@ import {
 import { resolveAppLocale } from '../../../../shared/lib/locale.constants';
 import { isRecord } from '../../../../shared/lib/unknown-value.utils';
 import type { FavoriteMeal, Meal } from '../../../../shared/models/meal.data';
-import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { injectProfileCalendarDay, profileDayFormatter } from '../../../../shared/platform/profile-calendar-day';
 import { profileInputFields, profileMealInstant } from '../../../../shared/platform/profile-instant';
 import { ViewportService } from '../../../../shared/platform/viewport.service';
@@ -420,6 +406,7 @@ export class MealListComponent {
     }
 
     protected async openFavoritesAsync(): Promise<void> {
+        this.rememberEditorOrigin();
         const { MealFavoritesPickerComponent } = await import('../../dialogs/meal-favorites-picker/meal-favorites-picker');
         if (this.destroyRef.destroyed) {
             return;
@@ -432,12 +419,7 @@ export class MealListComponent {
                 remove: (favorite: FavoriteMeal) => this.mealListFacade.removeFavoriteRequest(favorite),
                 restore: (favorite: FavoriteMeal) => this.mealListFacade.restoreFavoriteRequest(favorite),
                 repeat: (favorite: FavoriteMeal, mealType: string, refresh: () => void) =>
-                    this.mealListFacade.repeatMeal(
-                        favorite,
-                        { date: utcInstant(profileMealInstant(this.selectedDay(), this.zone()).toISOString()), mealType },
-                        this.structuredFilters,
-                        refresh,
-                    ),
+                    this.mealListFacade.repeatMeal(favorite, { date: this.repeatDay(), mealType }, this.structuredFilters, refresh),
             },
         });
         const unregisterClose = this.destroyRef.onDestroy(() => {
@@ -455,7 +437,7 @@ export class MealListComponent {
             )
             .subscribe(added => {
                 if (added === true) {
-                    this.scrollToTop();
+                    this.followRepeatedMeal();
                 }
             });
     }
@@ -494,24 +476,13 @@ export class MealListComponent {
         this.requestOverview(this.requestedPage, true);
     }
 
-    protected async openMealDetailsAsync(meal: Meal): Promise<void> {
+    protected async openMealDetailsAsync(meal: Meal, startInRepeat = false): Promise<void> {
         this.rememberEditorOrigin();
         const page = this.currentPageIndex() + 1;
-        const changed = await firstValueFrom(
-            from(this.mealListFacade.handleMealDetailsAsync(meal, this.structuredFilters, this.repeatDay())).pipe(
-                takeUntil(this.routeWrites),
-                takeUntilDestroyed(this.destroyRef),
-            ),
-            { defaultValue: false },
-        );
-        if (changed) {
+        // The dialog invalidates the current view itself. A refresh of that same selection is not navigation.
+        const changed = await this.mealListFacade.handleMealDetailsAsync(meal, this.structuredFilters, this.repeatDay(), startInRepeat);
+        if (changed && !this.destroyRef.destroyed && !this.followRepeatedMeal()) {
             this.diaryTasks.refresh();
-            const when = this.mealListFacade.repeatedAt();
-            if (when !== null) {
-                this.mealListFacade.repeatedAt.set(null);
-                this.afterSaved(new Date(when));
-                return;
-            }
             this.syncResolvedPage(page);
             this.scrollToTop();
         }
@@ -572,12 +543,21 @@ export class MealListComponent {
             });
     }
     protected async repeatAsync(meal: Meal): Promise<void> {
-        const success = await this.mealListFacade.openRepeatAsync(meal, this.repeatDay(), this.structuredFilters);
+        await this.openMealDetailsAsync(meal, true);
+    }
+    private followRepeatedMeal(): boolean {
         const when = this.mealListFacade.repeatedAt();
-        if (success && when !== null && !this.destroyRef.destroyed) {
-            this.mealListFacade.repeatedAt.set(null);
-            this.afterSaved(new Date(when));
+        if (when === null) {
+            return false;
         }
+        this.mealListFacade.repeatedAt.set(null);
+        const target = calendarDay(new Date(when), this.calendar());
+        // The dialog already invalidated the open day. Only request a different view explicitly.
+        if (this.isHistory() || formatDateInputValue(target) !== this.selectedDate()) {
+            this.selectDay(target, true);
+        }
+        this.scrollToTop();
+        return true;
     }
     private afterSaved(instant: Date): void {
         this.selectDay(calendarDay(instant, this.calendar()), true);

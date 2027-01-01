@@ -1,0 +1,87 @@
+@let kcal = 'GENERAL.UNITS.KCAL' | translate;
+@let g = 'GENERAL.UNITS.G' | translate;
+@let energy = calories();
+<div class="overview fd-row fd-wrap fd-align-center fd-justify-between fd-gap-card-item" role="status" aria-atomic="true">
+    <div class="energy fd-stack fd-gap-card-tight">
+        <span
+            ><strong>{{ (energy.adding | localizedNumber: language()) || '—' }}</strong> {{ kcal }}</span
+        >
+        <span [hidden]="grams() === null">{{ grams() | localizedNumber: language() : 0 : 1 }} {{ g }}</span>
+    </div>
+    <div class="macros fd-row fd-wrap fd-justify-between fd-gap-card-section">
+        @for (macro of macros(); track macro.key) {
+            <div class="fd-stack fd-gap-card-tight">
+                <span class="fd-row fd-align-center fd-gap-card-inline">
+                    <i aria-hidden="true" [class]="macro.key"></i>{{ `GENERAL.NUTRIENTS.${macro.label}` | translate }}
+                </span>
+                <b>{{ (macro.adding | localizedNumber: language() : 0 : 1) || '—' }} {{ g }}</b>
+            </div>
+        }
+    </div>
+</div>
+@if (loading()) {
+    <fd-skeleton variant="rect" height="var(--fd-size-progress-height-md)" />
+    <fd-skeleton width="70%" />
+} @else if (day() !== undefined) {
+    @if (meter(); as bar) {
+        <div class="meter fd-row" aria-hidden="true">
+            <span class="prior" [style.width.%]="bar.prior"></span>
+            <span class="proteins" [style.width.%]="bar.adding"></span>
+            <span class="fats" [style.width.%]="bar.over"></span>
+        </div>
+    }
+    <button
+        type="button"
+        class="balance fd-row fd-wrap fd-align-center fd-justify-between fd-gap-card-inline"
+        [attr.aria-expanded]="expanded()"
+        (click)="toggle()"
+    >
+        <span>
+            <span class="prefix">{{ 'MEAL_REPEAT.TOTALS.DAY' | translate }}</span>
+            @let total = energy.total | localizedNumber: language();
+            @let goal = energy.goal | localizedNumber: language();
+            @let withoutGoal = energy.total === null ? ('MEAL_REPEAT.TOTALS.UNKNOWN' | translate) : `${total} ${kcal}`;
+            {{ energy.delta === null ? withoutGoal : ('MEAL_REPEAT.TOTALS.OF' | translate: { value: total, goal, unit: kcal }) }}
+        </span>
+        <b class="fd-row fd-align-center fd-gap-card-inline" [class.over]="energy.delta !== null && energy.delta < 0">
+            {{ energy.status | translate: { value: energy.difference | localizedNumber: language(), unit: kcal } }}
+            <fd-ui-icon size="sm" [name]="expanded() ? 'expand_less' : 'expand_more'" />
+        </b>
+    </button>
+    @if (expanded()) {
+        <div class="details fd-stack fd-gap-card-item">
+            <div class="fd-row fd-wrap fd-justify-between fd-gap-card-inline">
+                <span class="fd-row fd-align-center fd-gap-card-inline">
+                    <i class="prior" aria-hidden="true"></i>
+                    {{ 'MEAL_REPEAT.TOTALS.BEFORE' | translate: { value: (energy.before | localizedNumber: language()) || '—' } }}
+                    {{ kcal }}
+                </span>
+                <span class="fd-row fd-align-center fd-gap-card-inline">
+                    <i class="proteins" aria-hidden="true"></i>
+                    {{ 'MEAL_REPEAT.TOTALS.ADDING' | translate: { value: (energy.adding | localizedNumber: language()) || '—' } }}
+                    {{ kcal }}
+                </span>
+            </div>
+            @for (macro of macros(); track macro.key) {
+                <div class="detail fd-grid fd-align-center fd-gap-card-inline">
+                    <span class="fd-row fd-align-center fd-gap-card-inline">
+                        <i aria-hidden="true" [class]="macro.key"></i>{{ `GENERAL.NUTRIENTS.${macro.label}` | translate }}
+                    </span>
+                    <span>
+                        @let amount = macro.total | localizedNumber: language() : 0 : 1;
+                        @let target = macro.goal | localizedNumber: language() : 0 : 1;
+                        @let fallback = macro.total === null ? '—' : `${amount} ${g}`;
+                        {{
+                            macro.delta === null
+                                ? fallback
+                                : ('MEAL_REPEAT.TOTALS.OF' | translate: { value: amount, goal: target, unit: g })
+                        }}
+                    </span>
+                    <b [class.over]="macro.delta !== null && macro.delta < 0">
+                        {{ macro.status | translate: { value: macro.difference | localizedNumber: language() : 0 : 1, unit: g } }}
+                    </b>
+                </div>
+            }
+        </div>
+    }
+}

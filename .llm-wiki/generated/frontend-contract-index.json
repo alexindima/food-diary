@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 782,
-    "componentsWithoutDirectSpecs": 333,
-    "inputs": 2734,
-    "outputs": 920,
-    "apiCalls": 392,
-    "templatesWithTranslations": 596,
-    "translationKeys": 3134,
-    "consumerEdges": 2331,
-    "consumedComponents": 568,
-    "unconsumedComponents": 212
+    "components": 787,
+    "componentsWithoutDirectSpecs": 336,
+    "inputs": 2754,
+    "outputs": 927,
+    "apiCalls": 395,
+    "templatesWithTranslations": 601,
+    "translationKeys": 3159,
+    "consumerEdges": 2354,
+    "consumedComponents": 574,
+    "unconsumedComponents": 211
   },
   "components": [
     {
@@ -16621,7 +16621,12 @@
           "required": true
         }
       ],
-      "outputs": [],
+      "outputs": [
+        {
+          "name": "retryRequested",
+          "type": ""
+        }
+      ],
       "specPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/photo-recognition-dialog/meal-photo-nutrition-summary/meal-photo-nutrition-summary.spec.ts"
     },
     {
@@ -17002,8 +17007,60 @@
         "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-dialog.scss"
       ],
       "inputs": [],
-      "outputs": [],
+      "outputs": [
+        {
+          "name": "back",
+          "type": ""
+        }
+      ],
       "specPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-dialog.spec.ts"
+    },
+    {
+      "class": "MealRepeatItemsComponent",
+      "selector": "fd-meal-repeat-items",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-items.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-items.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-items.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "MealRepeatTotalsComponent",
+      "selector": "fd-meal-repeat-totals",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-totals.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-totals.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-totals.scss"
+      ],
+      "inputs": [
+        {
+          "name": "nutrition",
+          "type": "RepeatNutrition",
+          "required": true
+        },
+        {
+          "name": "grams",
+          "type": "number | null",
+          "required": false
+        },
+        {
+          "name": "day",
+          "type": "MealDaySummary",
+          "required": false
+        },
+        {
+          "name": "loading",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-totals.spec.ts"
     },
     {
       "class": "MealSatietyCardComponent",
@@ -23165,6 +23222,35 @@
       "specPath": null
     },
     {
+      "class": "AiClarificationsComponent",
+      "selector": "fd-ai-clarifications",
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-clarifications.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-clarifications.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-clarifications.scss"
+      ],
+      "inputs": [
+        {
+          "name": "questions",
+          "type": "FoodClarification[]",
+          "required": true
+        },
+        {
+          "name": "recognitionId",
+          "type": "string | null",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "answered",
+          "type": "{ step: number; choice: FoodClarificationOption }"
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "AiConsentDialogComponent",
       "selector": "fd-ai-consent-dialog",
       "feature": "shared",
@@ -23176,6 +23262,35 @@
       "inputs": [],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/ai-consent-dialog/ai-consent-dialog.spec.ts"
+    },
+    {
+      "class": "AiDailyBalanceComponent",
+      "selector": "fd-ai-daily-balance",
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-daily-balance.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-daily-balance.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-daily-balance.scss"
+      ],
+      "inputs": [
+        {
+          "name": "date",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "zone",
+          "type": "string",
+          "required": false
+        },
+        {
+          "name": "calories",
+          "type": "number",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-daily-balance.spec.ts"
     },
     {
       "class": "AiInputActionBarComponent",
@@ -23348,11 +23463,6 @@
           "required": true
         },
         {
-          "name": "mobileAnnotations",
-          "type": "readonly AiPhotoAnnotation[]",
-          "required": true
-        },
-        {
           "name": "activeAnnotationId",
           "type": "string | null",
           "required": true
@@ -23362,10 +23472,6 @@
         {
           "name": "annotationSelected",
           "type": "string"
-        },
-        {
-          "name": "outsideCardSpaceChanged",
-          "type": "boolean"
         }
       ],
       "specPath": null
@@ -23380,6 +23486,11 @@
         "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.scss"
       ],
       "inputs": [
+        {
+          "name": "mealType",
+          "type": "string",
+          "required": false
+        },
         {
           "name": "isVisible",
           "type": "boolean",
@@ -23442,6 +23553,10 @@
         }
       ],
       "outputs": [
+        {
+          "name": "typeChanged",
+          "type": "string"
+        },
         {
           "name": "detailsToggle",
           "type": ""
@@ -23584,11 +23699,6 @@
           "required": false
         },
         {
-          "name": "mobileAnnotations",
-          "type": "readonly AiPhotoAnnotation[]",
-          "required": false
-        },
-        {
           "name": "annotationsVisible",
           "type": "",
           "required": false
@@ -23606,10 +23716,6 @@
         },
         {
           "name": "imageOrientationChanged",
-          "type": "boolean"
-        },
-        {
-          "name": "outsideCardSpaceChanged",
           "type": "boolean"
         }
       ],
@@ -23673,6 +23779,11 @@
           "name": "editActionView",
           "type": "AiEditActionView",
           "required": true
+        },
+        {
+          "name": "canReanalyze",
+          "type": "",
+          "required": false
         }
       ],
       "outputs": [
@@ -23701,6 +23812,31 @@
         "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.scss"
       ],
       "inputs": [
+        {
+          "name": "recognitionId",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "name": "initialMealType",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "name": "clarifications",
+          "type": "FoodClarification[] | null | undefined",
+          "required": false
+        },
+        {
+          "name": "allowReanalysis",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "modal",
+          "type": "",
+          "required": false
+        },
         {
           "name": "initialMealInstant",
           "type": "Date | null",
@@ -23784,6 +23920,14 @@
       ],
       "outputs": [
         {
+          "name": "retryNutritionRequested",
+          "type": ""
+        },
+        {
+          "name": "photoConfirmed",
+          "type": "string"
+        },
+        {
           "name": "dismissed",
           "type": ""
         },
@@ -23856,6 +24000,21 @@
       ],
       "inputs": [
         {
+          "name": "editable",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "busy",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "rowItems",
+          "type": "ReadonlyArray<{ item: { amount: number }; index: number; unit: string }>",
+          "required": false
+        },
+        {
           "name": "rows",
           "type": "AiResultRow[]",
           "required": true
@@ -23868,11 +24027,53 @@
       ],
       "outputs": [
         {
+          "name": "amountChanged",
+          "type": "{ index: number; amount: number }"
+        },
+        {
           "name": "rowSelected",
           "type": "string"
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result-rows/ai-photo-result-rows.spec.ts"
+    },
+    {
+      "class": "AiPhotoReviewComponent",
+      "selector": "fd-ai-photo-review",
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-review/ai-photo-review.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-review/ai-photo-review.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-review/ai-photo-review.scss"
+      ],
+      "inputs": [
+        {
+          "name": "imageUrl",
+          "type": "string | null",
+          "required": true
+        },
+        {
+          "name": "isPreparing",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "errorKey",
+          "type": "string | null",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "confirmed",
+          "type": "string"
+        },
+        {
+          "name": "cancelled",
+          "type": ""
+        }
+      ],
+      "specPath": null
     },
     {
       "class": "AppUpdateNoticeComponent",
@@ -29445,18 +29646,6 @@
       "feature": "auth",
       "method": "POST",
       "responseType": null,
-      "urlExpression": "/api/v{version}/auth/telegram/mini-app/begin-link",
-      "path": "FoodDiary.Web.Client/src/app/features/auth/api/telegram-auth.service.ts",
-      "line": 102,
-      "publicMethod": "beginMiniApp",
-      "transport": "GeneratedApiClient",
-      "baseUrlExpression": "`${environment.apiUrls.auth}/telegram`",
-      "resolvedUrlExpression": "/api/v{version}/auth/telegram/mini-app/begin-link"
-    },
-    {
-      "feature": "auth",
-      "method": "POST",
-      "responseType": null,
       "urlExpression": "/api/v{version}/auth/telegram/mini-app/begin",
       "path": "FoodDiary.Web.Client/src/app/features/auth/api/telegram-auth.service.ts",
       "line": 102,
@@ -29464,6 +29653,18 @@
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth}/telegram`",
       "resolvedUrlExpression": "/api/v{version}/auth/telegram/mini-app/begin"
+    },
+    {
+      "feature": "auth",
+      "method": "POST",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/auth/telegram/mini-app/begin-link",
+      "path": "FoodDiary.Web.Client/src/app/features/auth/api/telegram-auth.service.ts",
+      "line": 102,
+      "publicMethod": "beginMiniApp",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": "`${environment.apiUrls.auth}/telegram`",
+      "resolvedUrlExpression": "/api/v{version}/auth/telegram/mini-app/begin-link"
     },
     {
       "feature": "auth",
@@ -30515,7 +30716,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 46,
+      "line": 47,
       "publicMethod": "query",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -30527,7 +30728,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/overview",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 58,
+      "line": 59,
       "publicMethod": "queryOverview",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -30539,7 +30740,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 89,
+      "line": 90,
       "publicMethod": "getById",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -30551,7 +30752,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 98,
+      "line": 99,
       "publicMethod": "create",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -30559,11 +30760,35 @@
     },
     {
       "feature": "meals",
+      "method": "POST",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/meals/recognitions/{operationId}/confirm",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
+      "line": 112,
+      "publicMethod": "confirmRecognition",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": "environment.apiUrls.meals",
+      "resolvedUrlExpression": "/api/v{version}/meals/recognitions/{operationId}/confirm"
+    },
+    {
+      "feature": "meals",
+      "method": "POST",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/meals/recognitions/{operationId}/undo",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
+      "line": 122,
+      "publicMethod": "undoRecognition",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": "environment.apiUrls.meals",
+      "resolvedUrlExpression": "/api/v{version}/meals/recognitions/{operationId}/undo"
+    },
+    {
+      "feature": "meals",
       "method": "PATCH",
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 114,
+      "line": 133,
       "publicMethod": "update",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -30575,7 +30800,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 126,
+      "line": 145,
       "publicMethod": "deleteById",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -30587,7 +30812,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/{id}/repeat",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 138,
+      "line": 157,
       "publicMethod": "repeat",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -30597,9 +30822,21 @@
       "feature": "meals",
       "method": "POST",
       "responseType": null,
+      "urlExpression": "/api/v{version}/meals/{id}/repeat-selection",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
+      "line": 179,
+      "publicMethod": "repeatSelection",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": "environment.apiUrls.meals",
+      "resolvedUrlExpression": "/api/v{version}/meals/{id}/repeat-selection"
+    },
+    {
+      "feature": "meals",
+      "method": "POST",
+      "responseType": null,
       "urlExpression": "/api/v{version}/meals/repeat-day",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 160,
+      "line": 195,
       "publicMethod": "repeatDay",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -30611,7 +30848,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/meals/repeat-day/undo",
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/meal.service.ts",
-      "line": 169,
+      "line": 204,
       "publicMethod": "undoRepeatedDay",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.meals",
@@ -36515,9 +36752,11 @@
       "feature": "meals",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/detail/meal-detail-item-preview/meal-detail-item-preview.html",
       "keys": [
-        "MEAL_DETAIL.SUMMARY.ITEMS",
+        "GENERAL.UNITS.G",
+        "GENERAL.UNITS.KCAL",
         "MEAL_DETAIL.SUMMARY.ITEMS_HIDE",
-        "MEAL_DETAIL.SUMMARY.ITEMS_MORE"
+        "MEAL_DETAIL.SUMMARY.ITEMS_MORE",
+        "MEAL_REPEAT.ITEMS"
       ]
     },
     {
@@ -36525,9 +36764,6 @@
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/detail/meal-detail-summary/meal-detail-summary.html",
       "keys": [
         "GENERAL.UNITS.KCAL",
-        "MEAL_DETAIL.SUMMARY.COMMENT",
-        "MEAL_DETAIL.SUMMARY.HUNGER_BEFORE",
-        "MEAL_DETAIL.SUMMARY.SATIETY_AFTER",
         "NUTRITION_COMPLETENESS.MEAL_PARTIAL",
         "PRODUCT_CARD.QUALITY_SCORE"
       ]
@@ -36851,19 +37087,55 @@
       "feature": "meals",
       "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-dialog.html",
       "keys": [
-        "COMMON.CANCEL",
-        "GENERAL.UNITS.G",
+        "COMMON.CLOSE",
+        "COMMON.LOADING",
         "GENERAL.UNITS.KCAL",
         "MEAL_DETAILS.DATE",
+        "MEAL_DETAILS.HOURS",
+        "MEAL_DETAILS.MINUTES",
+        "MEAL_DETAILS.TIME",
         "MEAL_LIST.REPEAT_TYPE",
+        "MEAL_REPEAT.BACK",
+        "MEAL_REPEAT.BEFORE",
+        "MEAL_REPEAT.DAY_ERROR",
+        "MEAL_REPEAT.IN_PROGRESS",
+        "MEAL_REPEAT.RETRY",
+        "MEAL_REPEAT.TITLE",
+        "QUICK_MEAL.TODAY",
+        "QUICK_MEAL.YESTERDAY"
+      ]
+    },
+    {
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-items.html",
+      "keys": [
+        "GENERAL.UNITS.KCAL",
+        "MEAL_REPEAT.COUNT",
         "MEAL_REPEAT.DECREASE",
+        "MEAL_REPEAT.EXCLUDED",
+        "MEAL_REPEAT.FINAL",
         "MEAL_REPEAT.INCREASE",
+        "MEAL_REPEAT.ITEM",
+        "MEAL_REPEAT.ITEMS",
+        "MEAL_REPEAT.MANUAL",
         "MEAL_REPEAT.MAX",
         "MEAL_REPEAT.MIN",
-        "MEAL_REPEAT.REQUIRED",
-        "MEAL_REPEAT.SAVE",
-        "MEAL_REPEAT.SERVINGS",
-        "MEAL_REPEAT.TITLE"
+        "MEAL_REPEAT.ORIGINAL",
+        "MEAL_REPEAT.RESET",
+        "MEAL_REPEAT.SERVINGS"
+      ]
+    },
+    {
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-totals.html",
+      "keys": [
+        "GENERAL.UNITS.G",
+        "GENERAL.UNITS.KCAL",
+        "MEAL_REPEAT.TOTALS.ADDING",
+        "MEAL_REPEAT.TOTALS.BEFORE",
+        "MEAL_REPEAT.TOTALS.DAY",
+        "MEAL_REPEAT.TOTALS.OF",
+        "MEAL_REPEAT.TOTALS.UNKNOWN"
       ]
     },
     {
@@ -36894,6 +37166,7 @@
       "feature": "meals",
       "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/photo-recognition-dialog/meal-photo-nutrition-summary/meal-photo-nutrition-summary.html",
       "keys": [
+        "AI_REVIEW.RETRY",
         "MEAL_MANAGE.PHOTO_AI_DIALOG.NUTRITION_TITLE"
       ]
     },
@@ -36901,10 +37174,10 @@
       "feature": "meals",
       "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/photo-recognition-dialog/meal-photo-recognition-dialog.html",
       "keys": [
+        "AI_INPUT_BAR.TEXT_PREVIEW_LABEL",
         "COMMON.CANCEL",
         "DISABLED_HINTS.SELECT_RECOGNITION",
-        "MEAL_MANAGE.PHOTO_AI_DIALOG.SUBTITLE",
-        "MEAL_MANAGE.PHOTO_AI_DIALOG.TITLE"
+        "MEAL_MANAGE.PHOTO_AI_DIALOG.SUBTITLE"
       ]
     },
     {
@@ -39294,6 +39567,24 @@
     },
     {
       "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-clarifications.html",
+      "keys": [
+        "AI_REVIEW.BACK",
+        "AI_REVIEW.REVISIT",
+        "AI_REVIEW.SKIP",
+        "AI_REVIEW.STEP"
+      ]
+    },
+    {
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-daily-balance.html",
+      "keys": [
+        "AI_REVIEW.AFTER",
+        "GENERAL.UNITS.KCAL"
+      ]
+    },
+    {
+      "feature": "shared",
       "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-details-panel/ai-photo-details-panel.html",
       "keys": [
         "DISABLED_HINTS.SELECT_RECOGNITION"
@@ -39316,12 +39607,8 @@
       "feature": "shared",
       "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-preview/ai-photo-annotations.html",
       "keys": [
-        "GENERAL.UNITS.G",
         "GENERAL.UNITS.KCAL",
-        "MEAL_MANAGE.PHOTO_AI_DIALOG.ANNOTATIONS_LABEL",
-        "NUTRITION_EDITOR.CARBS",
-        "NUTRITION_EDITOR.FATS",
-        "NUTRITION_EDITOR.PROTEINS"
+        "MEAL_MANAGE.PHOTO_AI_DIALOG.ANNOTATIONS_LABEL"
       ]
     },
     {
@@ -39335,6 +39622,10 @@
       "feature": "shared",
       "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-products-header.html",
       "keys": [
+        "AI_REVIEW.CARBS",
+        "AI_REVIEW.FAT",
+        "AI_REVIEW.PROTEIN",
+        "GENERAL.UNITS.G",
         "GENERAL.UNITS.KCAL",
         "MEAL_MANAGE.PHOTO_AI_DIALOG.PRODUCT_COUNT",
         "MEAL_MANAGE.PHOTO_AI_DIALOG.STATUS_ANALYZING"
@@ -39345,15 +39636,15 @@
       "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result-actions/ai-photo-result-actions.html",
       "keys": [
         "COMMON.CANCEL",
-        "MEAL_MANAGE.PHOTO_AI_DIALOG.REANALYZE_ACTION"
+        "MEAL_MANAGE.PHOTO_AI_DIALOG.REANALYZE_ACTION",
+        "MEAL_MANAGE.PHOTO_AI_DIALOG.STATUS_ANALYZING"
       ]
     },
     {
       "feature": "shared",
       "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result-header.html",
       "keys": [
-        "COMMON.CANCEL",
-        "MEAL_MANAGE.PHOTO_AI_DIALOG.SHORT_TITLE"
+        "COMMON.CANCEL"
       ]
     },
     {
@@ -39367,8 +39658,23 @@
       "feature": "shared",
       "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.html",
       "keys": [
+        "AI_REVIEW.PORTION",
+        "AI_REVIEW.RETRY",
         "MEAL_MANAGE.PHOTO_AI_DIALOG.PHOTO_STAGE",
         "MEAL_MANAGE.PHOTO_AI_DIALOG.PRODUCTS_PANEL"
+      ]
+    },
+    {
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-review/ai-photo-review.html",
+      "keys": [
+        "AI_INPUT_BAR.PHOTO_DESCRIPTION",
+        "AI_INPUT_BAR.PHOTO_DESCRIPTION_EXAMPLE",
+        "AI_INPUT_BAR.PHOTO_PREVIEW_ALT",
+        "AI_INPUT_BAR.START_RECOGNITION",
+        "COMMON.CANCEL",
+        "DISABLED_HINTS.FORM_INVALID",
+        "MEAL_MANAGE.PHOTO_AI_DIALOG.TITLE"
       ]
     },
     {
@@ -41738,6 +42044,35 @@
       "outputsHandled": []
     },
     {
+      "component": "AiClarificationsComponent",
+      "selector": "fd-ai-clarifications",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-clarifications.ts",
+      "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "questions",
+        "recognitionId"
+      ],
+      "outputsHandled": [
+        "answered"
+      ]
+    },
+    {
+      "component": "AiDailyBalanceComponent",
+      "selector": "fd-ai-daily-balance",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-daily-balance.ts",
+      "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "calories",
+        "date",
+        "zone"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "AiInputActionBarComponent",
       "selector": "fd-ai-input-action-bar",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-action-bar.ts",
@@ -41845,12 +42180,10 @@
       "inputsUsed": [
         "activeAnnotationId",
         "annotations",
-        "imageAspectRatio",
-        "mobileAnnotations"
+        "imageAspectRatio"
       ],
       "outputsHandled": [
-        "annotationSelected",
-        "outsideCardSpaceChanged"
+        "annotationSelected"
       ]
     },
     {
@@ -41865,6 +42198,7 @@
         "date",
         "isExpanded",
         "isVisible",
+        "mealType",
         "postMealSatietyLevel",
         "preMealSatietyLevel",
         "showDetails",
@@ -41881,7 +42215,8 @@
         "mealSubmit",
         "postMealSatietyLevelChange",
         "preMealSatietyLevelChange",
-        "timeChange"
+        "timeChange",
+        "typeChanged"
       ]
     },
     {
@@ -41918,14 +42253,11 @@
         "isAnalyzing",
         "isNutritionLoading",
         "isPreparing",
-        "mobileAnnotations",
         "sourceText",
         "sourceTextLabelKey"
       ],
       "outputsHandled": [
-        "annotationSelected",
-        "imageOrientationChanged",
-        "outsideCardSpaceChanged"
+        "annotationSelected"
       ]
     },
     {
@@ -41951,6 +42283,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.html",
       "occurrences": 1,
       "inputsUsed": [
+        "canReanalyze",
         "editActionView",
         "isAnalyzing",
         "isEditing"
@@ -41969,14 +42302,17 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-bar.html",
       "occurrences": 1,
       "inputsUsed": [
+        "clarifications",
         "errorKey",
         "initialMealInstant",
         "initialMealTimeZone",
+        "initialMealType",
         "isAnalyzing",
         "isNutritionLoading",
         "isProcessing",
         "nutrition",
         "nutritionErrorKey",
+        "recognitionId",
         "results",
         "showDetails",
         "sourceText",
@@ -41988,7 +42324,8 @@
         "addToMeal",
         "dismissed",
         "editApplied",
-        "reanalyzeRequested"
+        "reanalyzeRequested",
+        "retryNutritionRequested"
       ]
     },
     {
@@ -42018,10 +42355,31 @@
       "occurrences": 1,
       "inputsUsed": [
         "activeAnnotationId",
+        "busy",
+        "editable",
+        "rowItems",
         "rows"
       ],
       "outputsHandled": [
+        "amountChanged",
         "rowSelected"
+      ]
+    },
+    {
+      "component": "AiPhotoReviewComponent",
+      "selector": "fd-ai-photo-review",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-review/ai-photo-review.ts",
+      "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "errorKey",
+        "imageUrl",
+        "isPreparing"
+      ],
+      "outputsHandled": [
+        "cancelled",
+        "confirmed"
       ]
     },
     {
@@ -47053,6 +47411,22 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-clarifications.html",
+      "occurrences": 4,
+      "inputsUsed": [
+        "ariaLabel",
+        "fill",
+        "icon",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-details-panel/ai-photo-details-panel.html",
       "occurrences": 2,
       "inputsUsed": [
@@ -47090,6 +47464,7 @@
       "inputsUsed": [
         "ariaLabel",
         "disabled",
+        "disabledReason",
         "fill",
         "icon",
         "size",
@@ -47103,11 +47478,46 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result-header.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
         "ariaLabel",
         "fill",
         "icon",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "fill",
+        "icon",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-review/ai-photo-review.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "loading",
+        "type",
         "variant"
       ],
       "outputsHandled": []
@@ -50331,13 +50741,32 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-dialog.html",
       "occurrences": 4,
       "inputsUsed": [
+        "appearance",
         "ariaLabel",
         "disabled",
         "disabledReason",
         "fill",
         "icon",
+        "loading",
         "size",
         "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-items.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "icon",
+        "size"
       ],
       "outputsHandled": []
     },
@@ -50368,6 +50797,22 @@
         "ariaLabel",
         "fill",
         "icon",
+        "type",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/photo-recognition-dialog/meal-photo-nutrition-summary/meal-photo-nutrition-summary.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "fill",
+        "icon",
+        "size",
         "type",
         "variant"
       ],
@@ -55070,6 +55515,21 @@
       "component": "FdUiCheckboxComponent",
       "selector": "fd-ui-checkbox",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/checkbox/fd-ui-checkbox.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-items.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "checked",
+        "label"
+      ],
+      "outputsHandled": [
+        "checkedChange"
+      ]
+    },
+    {
+      "component": "FdUiCheckboxComponent",
+      "selector": "fd-ui-checkbox",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/checkbox/fd-ui-checkbox.ts",
       "consumerFeature": "nutrition-assistant",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/actions/assistant-shopping.html",
       "occurrences": 1,
@@ -55635,7 +56095,9 @@
       "occurrences": 1,
       "inputsUsed": [
         "label",
-        "showRequiredIndicator"
+        "showRequiredIndicator",
+        "todayLabel",
+        "yesterdayLabel"
       ],
       "outputsHandled": []
     },
@@ -56005,6 +56467,19 @@
       "selector": "fd-ui-dialog",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
       "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-review/ai-photo-review.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "size",
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiDialogComponent",
+      "selector": "fd-ui-dialog",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
+      "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/photo-upload-dialog/photo-upload-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -56342,6 +56817,18 @@
         "disableClose",
         "size",
         "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiDialogComponent",
+      "selector": "fd-ui-dialog",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "size"
       ],
       "outputsHandled": []
     },
@@ -57076,19 +57563,6 @@
       "occurrences": 1,
       "inputsUsed": [
         "disableClose",
-        "size",
-        "title"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiDialogShellComponent",
-      "selector": "fd-ui-dialog-shell",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog-shell/fd-ui-dialog-shell.ts",
-      "consumerFeature": "meals",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-dialog.html",
-      "occurrences": 1,
-      "inputsUsed": [
         "size",
         "title"
       ],
@@ -58325,7 +58799,7 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "shared",
-      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-details-panel/ai-photo-details-panel.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-clarifications.html",
       "occurrences": 1,
       "inputsUsed": [
         "name"
@@ -58337,7 +58811,31 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-details-panel/ai-photo-details-panel.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-edit-list/ai-photo-edit-list.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result-header.html",
       "occurrences": 1,
       "inputsUsed": [
         "name"
@@ -60052,6 +60550,19 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-totals.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-task-confirmation/meal-task-confirmation.html",
       "occurrences": 2,
       "inputsUsed": [
@@ -61549,6 +62060,20 @@
       "selector": "fd-ui-inline-alert",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/inline-alert/fd-ui-inline-alert.ts",
       "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-review/ai-photo-review.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "appearance",
+        "message",
+        "severity"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiInlineAlertComponent",
+      "selector": "fd-ui-inline-alert",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/inline-alert/fd-ui-inline-alert.ts",
+      "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/app-update-notice/app-update-notice.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -62714,6 +63239,29 @@
         "disabled",
         "label",
         "maxLength"
+      ],
+      "outputsHandled": [
+        "valueChange"
+      ]
+    },
+    {
+      "component": "FdUiInputComponent",
+      "selector": "fd-ui-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-items.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaLabel",
+        "fillColor",
+        "inputMode",
+        "localizedNumber",
+        "selectOnFocus",
+        "size",
+        "step",
+        "suffixText",
+        "type",
+        "value"
       ],
       "outputsHandled": [
         "valueChange"
@@ -65023,6 +65571,43 @@
       "selector": "fd-ui-segmented-toggle",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.ts",
       "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-details-panel/ai-photo-details-panel.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaLabel",
+        "options",
+        "selectedValue",
+        "size"
+      ],
+      "outputsHandled": [
+        "selectedValueChange"
+      ]
+    },
+    {
+      "component": "FdUiSegmentedToggleComponent",
+      "selector": "fd-ui-segmented-toggle",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.ts",
+      "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "fitContent",
+        "options",
+        "selectedValue",
+        "size",
+        "stackOnNarrow"
+      ],
+      "outputsHandled": [
+        "selectedValueChange"
+      ]
+    },
+    {
+      "component": "FdUiSegmentedToggleComponent",
+      "selector": "fd-ui-segmented-toggle",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.ts",
+      "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/appearance-dialog/appearance-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -67291,6 +67876,21 @@
       "component": "FdUiTextareaComponent",
       "selector": "fd-ui-textarea",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/textarea/fd-ui-textarea.ts",
+      "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-review/ai-photo-review.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "label",
+        "persistentPlaceholder",
+        "placeholder",
+        "rows"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiTextareaComponent",
+      "selector": "fd-ui-textarea",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/textarea/fd-ui-textarea.ts",
       "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-day-editor-dialog/cycle-day-editor-dialog.html",
       "occurrences": 1,
@@ -67663,6 +68263,20 @@
       "outputsHandled": [
         "valueChange"
       ]
+    },
+    {
+      "component": "FdUiTimeInputComponent",
+      "selector": "fd-ui-time-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/time-input/fd-ui-time-input.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "hoursLabel",
+        "label",
+        "minutesLabel"
+      ],
+      "outputsHandled": []
     },
     {
       "component": "FdUiTimeInputComponent",
@@ -69285,7 +69899,9 @@
         "isNutritionLoading",
         "items"
       ],
-      "outputsHandled": []
+      "outputsHandled": [
+        "retryRequested"
+      ]
     },
     {
       "component": "MealPhotoResultActionsComponent",
@@ -69584,6 +70200,43 @@
       "occurrences": 1,
       "inputsUsed": [
         "summary"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "MealRepeatDialogComponent",
+      "selector": "fd-meal-repeat-dialog",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-dialog.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/detail/meal-detail/meal-detail.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": [
+        "back"
+      ]
+    },
+    {
+      "component": "MealRepeatItemsComponent",
+      "selector": "fd-meal-repeat-items",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-items.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "MealRepeatTotalsComponent",
+      "selector": "fd-meal-repeat-totals",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-totals.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "day",
+        "grams",
+        "loading",
+        "nutrition"
       ],
       "outputsHandled": []
     },
@@ -73977,6 +74630,20 @@
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog.html",
       "occurrences": 5,
+      "inputsUsed": [
+        "height",
+        "variant",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-totals.html",
+      "occurrences": 2,
       "inputsUsed": [
         "height",
         "variant",

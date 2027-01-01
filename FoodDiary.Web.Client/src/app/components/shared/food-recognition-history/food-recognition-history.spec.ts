@@ -200,6 +200,45 @@ const historyJob: FoodRecognitionJob = {
     nutritionErrorCode: null,
 };
 
+describe('recognition statuses', () => {
+    it('distinguishes queued, empty, partially calculated and ready meal photos and opens a partial result', async () => {
+        const item = { nameEn: 'Egg', amount: 1, unit: 'pcs', confidence: 1 };
+        const macros = { calories: 70, protein: 6, fat: 5, carbs: 1, alcohol: 0, fiber: 0 };
+        const nutrition = { ...macros, items: [{ name: item.nameEn, amount: item.amount, unit: item.unit, ...macros }] };
+        const partial = {
+            ...historyJob,
+            id: entityId<'food-recognition'>('partial'),
+            vision: { items: [item] },
+            nutritionErrorCode: 'Ai.CalculationFailed',
+        };
+        listRecognitions.mockReturnValue(
+            of(
+                pageOf([
+                    { ...historyJob, status: 'Queued', description: 'Boiled egg' },
+                    { ...historyJob, id: entityId<'food-recognition'>('empty'), vision: { items: [] } },
+                    partial,
+                    { ...historyJob, id: entityId<'food-recognition'>('ready'), vision: { items: [item] }, nutrition },
+                ]),
+            ),
+        );
+        const fixture = TestBed.createComponent(FoodRecognitionHistoryComponent);
+        fixture.componentRef.setInput('screen', true);
+        const selected = vi.fn();
+        fixture.componentInstance.recognitionSelected.subscribe(selected);
+        await renderHistoryAsync(fixture);
+        const host = fixture.nativeElement as HTMLElement;
+        expect(requiredElement(host, '.history-list__title').textContent).toContain('Boiled egg');
+        expect(Array.from(host.querySelectorAll('.history-list__status'), badge => badge.textContent.trim())).toEqual([
+            'AI_RECOGNITION.STATUS.Queued',
+            'AI_RECOGNITION.STATUS.EmptyResult',
+            'AI_RECOGNITION.STATUS.NutritionFailed',
+            'AI_RECOGNITION.STATUS.Succeeded',
+        ]);
+        requiredElement(host, '.history-list__row:nth-child(3) .history-list__open').click();
+        expect(selected).toHaveBeenCalledExactlyOnceWith(partial);
+    });
+});
+
 describe('recent recognition history states', () => {
     it('loads inline history on demand and shows an inline message for an empty result', async () => {
         const pending = new Subject<PageOf<FoodRecognitionJob>>();

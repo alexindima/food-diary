@@ -17,8 +17,13 @@
         </div>
     } @else {
         @if (errorKey(); as currentErrorKey) {
-            <div class="photo-ai-dialog__nutrition-error fd-ui-notice-surface fd-ui-notice-surface--danger fd-ui-body-sm">
-                {{ currentErrorKey | translate }}
+            <div
+                class="photo-ai-dialog__nutrition-error fd-ui-notice-surface fd-ui-notice-surface--danger fd-ui-body-sm fd-stack fd-gap-card-item"
+            >
+                <span role="alert">{{ currentErrorKey | translate }}</span>
+                <fd-ui-button type="button" size="sm" variant="secondary" fill="outline" icon="refresh" (click)="retryRequested.emit()">
+                    {{ 'AI_REVIEW.RETRY' | translate }}
+                </fd-ui-button>
             </div>
         }
     }

@@ -6597,7 +6597,11 @@
         "VOICE_ERROR_PERMISSION": "Microphone access is blocked. Allow it in your browser or enter your meal as text.",
         "VOICE_ERROR_NETWORK": "Voice recognition could not connect. Try again or enter your meal as text.",
         "VOICE_ERROR_GENERIC": "Voice recognition failed. Try again or enter your meal as text.",
-        "TEXT_NUTRITION_ERROR": "Failed to calculate nutrition for the recognized items. Please try again."
+        "TEXT_NUTRITION_ERROR": "Failed to calculate nutrition for the recognized items. Please try again.",
+        "PHOTO_DESCRIPTION": "Photo details (optional)",
+        "PHOTO_DESCRIPTION_EXAMPLE": "For example, a spoonful of oil in the salad and about 150 g of rice",
+        "START_RECOGNITION": "Recognize food",
+        "VOICE_REVIEW": "Check the transcript, then send it for recognition."
     },
     "WEEKLY_OFFER": {
         "CHOICES_TITLE": "AI features",
@@ -11058,10 +11062,15 @@
             "Failed": "Interrupted or failed",
             "Succeeded": "Ready",
             "Queued": "Queued",
-            "Running": "Recognizing"
+            "Running": "Recognizing",
+            "EmptyResult": "No items",
+            "NutritionFailed": "Nutrition calculation failed"
         },
         "EMPTY": "No recent photo recognitions",
-        "BACKGROUND_HINT": "Recognition continues if you close this window. Recent results are available for 7 days."
+        "BACKGROUND_HINT": "Recognition continues if you close this window. Recent results are available for 7 days.",
+        "ERROR_QUEUE_FULL": "Two photos are already being processed. Wait for one to finish and try again.",
+        "NO_FOOD": "No food recognized",
+        "MEAL_PHOTO": "Meal photo"
     },
     "GOAL_HISTORY_PAGING": {
         "ERROR": "Could not load goal history.",
@@ -11391,5 +11400,34 @@
         "sauces": "Sauces & dressings",
         "snacks": "Snacks",
         "preserves": "Preserves"
+    },
+    "AI_REVIEW": {
+        "TITLE": "Review ingredients",
+        "SAVE": "Save to diary",
+        "PROTEIN": "Protein",
+        "FAT": "Fat",
+        "CARBS": "Carbs",
+        "PORTION": "My portion",
+        "ALL": "All",
+        "REMAINING": "Left for the day",
+        "OVER": "Over daily goal",
+        "AFTER": "With this meal, {{value}} of {{goal}} kcal",
+        "NO_GOAL": "No daily goal set",
+        "INCOMPLETE": "Some entries are missing nutrition data. Remaining calories are unavailable.",
+        "BALANCE_LOADING": "Checking remaining calories…",
+        "BALANCE_ERROR": "Could not load remaining calories.",
+        "RETRY": "Retry nutrition calculation",
+        "STEP": "Question {{current}} of {{count}}",
+        "SKIP": "Skip",
+        "REVISIT": "Review answers",
+        "BACK": "Previous question",
+        "SAVED": "Meal added",
+        "UNDO": "Undo",
+        "UNDONE": "Meal removed",
+        "UNDO_ERROR": "Could not undo. Check the entry in your diary.",
+        "ALREADY_SAVED": "This result was already saved with different details. Check your diary.",
+        "DELETED": "The entry was removed. Recognize the meal again.",
+        "INVALID_AMOUNT": "Enter an amount greater than zero and no more than 99,999.",
+        "EMPTY": "No food recognized. Try again."
     }
 }

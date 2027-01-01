@@ -388,6 +388,58 @@
                 },
                 "type": "object"
             },
+            "FoodClarificationHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "itemIndex": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
+                    "options": {
+                        "items": {
+                            "$ref": "#/components/schemas/FoodClarificationOptionHttpResponse"
+                        },
+                        "type": "array"
+                    },
+                    "question": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "FoodClarificationOptionHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "action": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "format": "double",
+                        "type": "number"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "nameEn": {
+                        "type": "string"
+                    },
+                    "nameLocal": {
+                        "type": "string"
+                    },
+                    "nutrition": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/FoodNutritionItemHttpResponse"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "unit": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
             "FoodNutritionHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
@@ -554,6 +606,13 @@
             "FoodVisionHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
+                    "clarifications": {
+                        "items": {
+                            "$ref": "#/components/schemas/FoodClarificationHttpResponse"
+                        },
+                        "nullable": true,
+                        "type": "array"
+                    },
                     "items": {
                         "items": {
                             "$ref": "#/components/schemas/FoodVisionItemHttpModel"

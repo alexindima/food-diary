@@ -1,69 +1,84 @@
-@let detail = viewModel();
-<fd-ui-dialog size="lg">
-    <header fdUiDialogHeader class="meal-detail__header">
-        <div class="meal-detail__header-row">
-            <div class="meal-detail__title-group">
+@if (repeating()) {
+    <fd-meal-repeat-dialog (back)="repeating.set(false)" />
+} @else {
+    @let detail = viewModel();
+    <fd-ui-dialog size="md">
+        <header fdUiDialogHeader class="meal-detail__header">
+            <div class="meal-detail__header-row">
+                <div class="meal-detail__title-group">
+                    <div class="meal-detail__heading">
+                        <h2 class="meal-detail__title">{{ title() || ('MEAL_DETAIL.TITLE' | translate) }}</h2>
+                        <p class="meal-detail__subtitle">
+                            @if (detail.mealTypeLabel && title() !== detail.mealTypeLabel) {
+                                {{ detail.mealTypeLabel }} &middot;
+                            }
+                            {{ dateLabel() }}
+                        </p>
+                    </div>
+                    <fd-ui-button
+                        class="meal-detail__favorite-btn fd-favorite-button fd-inline-center"
+                        appearance="plain-icon"
+                        variant="secondary"
+                        fill="text"
+                        iconSize="sm"
+                        [icon]="favoriteIcon()"
+                        [class.meal-detail__favorite-btn--active]="isFavorite()"
+                        [class.fd-favorite-button--active]="isFavorite()"
+                        [disabled]="isFavoriteLoading()"
+                        [fdUiHint]="favoriteAriaLabelKey() | translate"
+                        [ariaLabel]="favoriteAriaLabelKey() | translate"
+                        (click)="toggleFavorite()"
+                    />
+                </div>
                 <fd-ui-button
-                    class="meal-detail__favorite-btn fd-favorite-button fd-inline-center"
                     appearance="plain-icon"
                     variant="secondary"
                     fill="text"
-                    iconSize="sm"
-                    [icon]="favoriteIcon()"
-                    [class.meal-detail__favorite-btn--active]="isFavorite()"
-                    [class.fd-favorite-button--active]="isFavorite()"
-                    [disabled]="isFavoriteLoading()"
-                    [fdUiHint]="favoriteAriaLabelKey() | translate"
-                    [ariaLabel]="favoriteAriaLabelKey() | translate"
-                    (click)="toggleFavorite()"
+                    icon="close"
+                    [ariaLabel]="'COMMON.CLOSE' | translate"
+                    (click)="close()"
                 />
-                <div class="meal-detail__heading">
-                    <h2 class="meal-detail__title">{{ 'MEAL_DETAIL.TITLE' | translate }}</h2>
-                    @if (dateLabel()) {
-                        <p class="meal-detail__subtitle">
-                            {{ dateLabel() }}
-                            @if (detail.mealTypeLabel) {
-                                <span aria-hidden="true"> &middot; </span>
-                                <span>{{ detail.mealTypeLabel }}</span>
-                            }
-                        </p>
-                    }
-                </div>
             </div>
-            <fd-ui-button
-                appearance="plain-icon"
-                variant="secondary"
-                fill="text"
-                icon="close"
-                [ariaLabel]="'COMMON.CLOSE' | translate"
-                (click)="close()"
+        </header>
+
+        <div class="meal-detail fd-stack fd-gap-card-wide">
+            <fd-meal-detail-summary
+                [meal]="meal"
+                [macroSummaryBlocks]="macroSummaryBlocks()"
+                [preMealSatietyMeta]="detail.preMealSatietyMeta"
+                [postMealSatietyMeta]="detail.postMealSatietyMeta"
+                [itemPreview]="items()"
+                [isItemPreviewExpanded]="isItemPreviewExpanded()"
+                (itemPreviewExpandedToggle)="toggleItemPreviewExpanded()"
             />
         </div>
-    </header>
 
-    <div class="meal-detail fd-stack fd-gap-card-wide">
-        <fd-meal-detail-summary
-            [meal]="meal"
-            [macroSummaryBlocks]="macroSummaryBlocks()"
-            [preMealSatietyMeta]="detail.preMealSatietyMeta"
-            [postMealSatietyMeta]="detail.postMealSatietyMeta"
-            [itemPreview]="detail.itemPreview"
-            [isItemPreviewExpanded]="isItemPreviewExpanded()"
-            (itemPreviewExpandedToggle)="toggleItemPreviewExpanded()"
-        />
-    </div>
-
-    <div fdUiDialogFooter class="meal-detail__footer fd-stack fd-gap-card-section">
-        <div class="meal-detail__actions fd-ui-actions fd-ui-actions--end">
-            <fd-ui-button size="md" variant="secondary" icon="replay" (click)="onRepeat()">
-                {{ 'MEAL_DETAIL.REPEAT_BUTTON' | translate }}
-            </fd-ui-button>
-            <fd-ui-button size="md" variant="secondary" icon="edit" (click)="onEdit()">
-                {{ 'MEAL_DETAIL.EDIT_BUTTON' | translate }}
-            </fd-ui-button>
-            <fd-ui-button size="md" variant="danger" fill="text" icon="delete" (click)="onDelete()">
-                {{ 'MEAL_DETAIL.DELETE_BUTTON' | translate }}
-            </fd-ui-button>
+        <div fdUiDialogFooter class="meal-detail__footer fd-stack fd-gap-card-section">
+            <div class="meal-detail__actions fd-ui-actions fd-ui-actions--end">
+                <fd-ui-button
+                    class="meal-detail__delete"
+                    size="md"
+                    variant="danger"
+                    fill="text"
+                    icon="delete"
+                    [ariaLabel]="'MEAL_DETAIL.DELETE_BUTTON' | translate"
+                    [fdUiHint]="'MEAL_DETAIL.DELETE_BUTTON' | translate"
+                    (click)="onDelete()"
+                />
+                <fd-ui-button
+                    size="md"
+                    variant="secondary"
+                    icon="edit"
+                    [ariaLabel]="'MEAL_DETAIL.EDIT_BUTTON' | translate"
+                    [fdUiHint]="'MEAL_DETAIL.EDIT_BUTTON' | translate"
+                    (click)="onEdit()"
+                >
+                    <span class="meal-detail__edit-label">{{ 'MEAL_DETAIL.EDIT_BUTTON' | translate }}</span>
+                </fd-ui-button>
+                <fd-ui-button size="md" icon="replay" (click)="onRepeat()">
+                    {{ 'MEAL_DETAIL.REPEAT_BUTTON' | translate }}
+                </fd-ui-button>
+            </div>
         </div>
-    </div>
-</fd-ui-dialog>
+    </fd-ui-dialog>
+}

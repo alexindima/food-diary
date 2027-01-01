@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20261231191246_LinkRecommendationMealsAndClientReplies";
+        public override string LastMigrationId => "20270101174402_AddMealConfirmationFingerprint";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -4029,6 +4029,10 @@ namespace FoodDiary.Infrastructure.Migrations
                 {
                     b.Property<Guid>("OperationId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("ConfirmationFingerprint")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
 
                     b.Property<Guid>("MealId")
                         .HasColumnType("uuid");

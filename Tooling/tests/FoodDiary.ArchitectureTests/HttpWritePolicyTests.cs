@@ -29,6 +29,7 @@ public sealed class HttpWritePolicyTests {
         ["BulkRecommendationsController.Create"] = ("RecommendationBulkDispatch", "DietologistUserId,IdempotencyKey,ClientUserId", null),
         ["HydrationEntriesController.CreateFromOperation"] = ("HydrationOperationReceipt", "UserId,OperationId", null),
         ["MealRecognitionsController.CreateFromRecognition"] = ("MealRecognitionReceipt", "UserId,RecognitionId", null),
+        ["MealRecognitionsController.CreateConfirmedRecognition"] = ("MealRecognitionReceipt", "UserId,RecognitionId", null),
         ["PlannedMealsController.Create"] = ("Meal", "UserId,SourcePlanDate,SourcePlanMealId", "\"SourcePlanMealId\" IS NOT NULL"),
         ["PlannedMealsController.CreateProduct"] = ("Meal", "UserId,SourcePlanDate,SourcePlanMealId", "\"SourcePlanMealId\" IS NOT NULL"),
         ["MarketingAttributionController.Create"] = ("MarketingAttributionEvent", "Id", null),

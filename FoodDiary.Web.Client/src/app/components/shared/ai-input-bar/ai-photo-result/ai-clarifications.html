@@ -1,0 +1,29 @@
+@if (question(); as q) {
+    <section class="question fd-stack fd-gap-card-inline" aria-live="polite">
+        <div class="fd-row fd-justify-between">
+            <div class="fd-inline-center fd-gap-card-inline fd-ui-caption">
+                @if (step() > 0) {
+                    <fd-ui-button
+                        icon="arrow_back"
+                        size="sm"
+                        fill="text"
+                        [ariaLabel]="'AI_REVIEW.BACK' | translate"
+                        (click)="step.set(step() - 1)"
+                    />
+                } @else {
+                    <fd-ui-icon name="auto_awesome" />
+                }
+                {{ 'AI_REVIEW.STEP' | translate: { current: step() + 1, count: questions().length } }}
+            </div>
+            <fd-ui-button variant="secondary" fill="text" size="sm" (click)="advance()">{{ 'AI_REVIEW.SKIP' | translate }}</fd-ui-button>
+        </div>
+        <strong>{{ q.question }}</strong>
+        <div class="choices">
+            @for (choice of q.options; track choice) {
+                <fd-ui-button variant="secondary" fill="outline" size="sm" (click)="advance(choice)">{{ choice.label }}</fd-ui-button>
+            }
+        </div>
+    </section>
+} @else if (questions().length) {
+    <fd-ui-button icon="auto_awesome" size="sm" fill="text" (click)="step.set(0)">{{ 'AI_REVIEW.REVISIT' | translate }}</fd-ui-button>
+}

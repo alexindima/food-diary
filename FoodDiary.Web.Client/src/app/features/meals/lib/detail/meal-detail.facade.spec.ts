@@ -92,7 +92,7 @@ describe('MealDetailFacade favorite state', () => {
     it('should initialize favorite state from meal and backend check', () => {
         favoriteMealService.isFavorite.mockReturnValue(of(true));
 
-        facade.initialize({ ...meal, isFavorite: false });
+        facade.initialize({ ...meal, isFavorite: undefined });
         TestBed.tick();
 
         expect(favoriteMealService.isFavorite).toHaveBeenCalledWith('meal-1');
@@ -191,10 +191,13 @@ describe('MealDetailFacade actions', () => {
         TestBed.tick();
 
         facade.edit(meal);
-        facade.repeat(meal);
+        facade.repeat(meal, meal.date);
 
         expect(dialogRef.close).toHaveBeenNthCalledWith(1, expect.objectContaining({ id: 'meal-1', action: 'Edit' }));
-        expect(dialogRef.close).toHaveBeenNthCalledWith(2, expect.objectContaining({ id: 'meal-1', action: 'Repeat' }));
+        expect(dialogRef.close).toHaveBeenNthCalledWith(
+            2,
+            expect.objectContaining({ id: 'meal-1', action: 'Repeat', repeatedAt: meal.date }),
+        );
     });
 
     const browserLocalDay = '14.05.2026';
@@ -265,17 +268,18 @@ describe('MealDetailFacade delayed favorite initialization', () => {
     it('does not let an older status response overwrite a successful user action', () => {
         const status = new Subject<boolean>();
         favoriteMealService.isFavorite.mockReturnValue(status);
-        facade.initialize(meal);
+        facade.initialize({ ...meal, isFavorite: undefined });
         TestBed.tick();
+        expect(status.observed).toBe(true);
         facade.toggleFavorite(meal);
         status.next(false);
         expect(facade.isFavorite()).toBe(true);
         expect(status.observed).toBe(false);
     });
-    it('keeps the meal snapshot when status lookup fails', () => {
-        favoriteMealService.isFavorite.mockReturnValue(throwError(() => new Error('offline')));
+    it('does not issue another request for a known favorite state', () => {
         facade.initialize({ ...meal, isFavorite: true });
         TestBed.tick();
+        expect(favoriteMealService.isFavorite).not.toHaveBeenCalled();
         expect(facade.isFavorite()).toBe(true);
     });
     it('cancels pending mutations when the dialog scope is destroyed', () => {

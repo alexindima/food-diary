@@ -1,27 +1,39 @@
-<fd-meal-detail-item-preview
-    [items]="itemPreview()"
-    [isItemPreviewExpanded]="isItemPreviewExpanded()"
-    (itemPreviewExpandedToggle)="itemPreviewExpandedToggle.emit()"
-/>
-
+@let lang = translateService.currentLang() ?? 'en';
 <section class="meal-detail__overview fd-stack fd-gap-card-section">
+    <img
+        class="meal-detail__image"
+        alt=""
+        [src]="brokenImage() ? picture().placeholder : picture().imageUrl"
+        (error)="brokenImage.set(true)"
+    />
     <strong class="meal-detail__hero-value">
-        {{ calories() | localizedNumber: translateService.currentLang() ?? 'en' }} {{ 'GENERAL.UNITS.KCAL' | translate }}
+        {{ calories() === null ? '—' : (calories() | localizedNumber: lang : 0 : 0) }} <small>{{ 'GENERAL.UNITS.KCAL' | translate }}</small>
     </strong>
-    <p class="fd-ui-caption" [hidden]="(meal().unknownNutrients?.length ?? 0) === 0">
-        {{ 'NUTRITION_COMPLETENESS.MEAL_PARTIAL' | translate }}
-    </p>
     <dl class="meal-detail__macro-summary">
-        @for (macro of macroSummaryBlocks(); track macro.labelKey) {
+        @for (macro of shownMacros(); track macro.labelKey) {
             <div>
                 <dt>
                     <span class="meal-detail__nutrient-dot" aria-hidden="true" [style.background]="macro.color"></span
                     >{{ macro.labelKey | translate }}
                 </dt>
-                <dd>{{ macro.value | localizedNumber: translateService.currentLang() ?? 'en' : 0 : 1 }} {{ macro.unitKey | translate }}</dd>
+                <dd>
+                    {{ macro.value === null ? '—' : `${(macro.value | localizedNumber: lang : 0 : 1)} ${(macro.unitKey | translate)}` }}
+                </dd>
             </div>
         }
     </dl>
+</section>
+<p class="fd-ui-caption" [hidden]="(meal().unknownNutrients?.length ?? 0) === 0">
+    {{ 'NUTRITION_COMPLETENESS.MEAL_PARTIAL' | translate }}
+</p>
+@if (itemPreview().length) {
+    <fd-meal-detail-item-preview
+        [items]="itemPreview()"
+        [isItemPreviewExpanded]="isItemPreviewExpanded()"
+        (itemPreviewExpandedToggle)="itemPreviewExpandedToggle.emit()"
+    />
+}
+@if (showQuality()) {
     <div class="meal-detail__quality-row">
         <span class="meal-detail__quality-label fd-ui-caption">{{ 'PRODUCT_CARD.QUALITY_SCORE' | translate }}</span>
         <div class="meal-detail__quality-bar fd-ui-progress-track" aria-hidden="true">
@@ -32,35 +44,16 @@
         </div>
         <strong class="meal-detail__quality-value fd-ui-body-sm" [fdUiHint]="qualityHintKey() | translate">{{ qualityScore() }}</strong>
     </div>
-</section>
-
-<div class="meal-detail__summary fd-grid fd-gap-card-section">
-    <section class="meal-detail__surface meal-detail__surface--satiety fd-stack fd-gap-card-item">
-        <span class="meal-detail__surface-label fd-ui-meta-text">{{ 'MEAL_DETAIL.SUMMARY.HUNGER_BEFORE' | translate }}</span>
-        <span class="meal-detail__satiety-value">
-            <span class="meal-detail__satiety-emoji" aria-hidden="true">{{ preMealSatietyMeta().emoji }}</span>
-            <strong class="meal-detail__surface-value fd-ui-action-text">
-                {{ preMealSatietyMeta().title }}
-            </strong>
-        </span>
-        <span class="meal-detail__satiety-description fd-ui-body-sm">{{ preMealSatietyMeta().description }}</span>
-    </section>
-
-    <section class="meal-detail__surface meal-detail__surface--satiety fd-stack fd-gap-card-item">
-        <span class="meal-detail__surface-label fd-ui-meta-text">{{ 'MEAL_DETAIL.SUMMARY.SATIETY_AFTER' | translate }}</span>
-        <span class="meal-detail__satiety-value">
-            <span class="meal-detail__satiety-emoji" aria-hidden="true">{{ postMealSatietyMeta().emoji }}</span>
-            <strong class="meal-detail__surface-value fd-ui-action-text">
-                {{ postMealSatietyMeta().title }}
-            </strong>
-        </span>
-        <span class="meal-detail__satiety-description fd-ui-body-sm">{{ postMealSatietyMeta().description }}</span>
-    </section>
-</div>
-
-@if (meal().comment) {
-    <section class="meal-detail__surface meal-detail__surface--comment fd-stack fd-gap-card-item">
-        <span class="meal-detail__surface-label fd-ui-meta-text">{{ 'MEAL_DETAIL.SUMMARY.COMMENT' | translate }}</span>
-        <span class="meal-detail__surface-value fd-ui-body-sm"> {{ meal().comment }} </span>
+}
+@if (satiety().length || meal().comment) {
+    <section class="meal-detail__surface fd-stack fd-gap-card-item">
+        @for (entry of satiety(); track entry.label) {
+            <div class="meal-detail__satiety-value" [fdUiHint]="entry.meta.description">
+                <span aria-hidden="true">{{ entry.meta.emoji }}</span>
+                <span class="fd-ui-meta-text">{{ entry.label | translate }}</span>
+                <strong>{{ entry.meta.title }}</strong>
+            </div>
+        }
+        <span class="meal-detail__comment fd-ui-body-sm" [hidden]="!meal().comment">{{ meal().comment }}</span>
     </section>
 }

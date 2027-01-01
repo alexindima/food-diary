@@ -19,14 +19,16 @@ public sealed class MealRecognitionReceiptIntegrationTests(PostgresDatabaseFixtu
         context.AddRange(user, meal);
         await context.SaveChangesAsync();
         uint version = context.Entry(meal).Property<uint>("xmin").CurrentValue;
+        const string fingerprint = "v1:0b9d60b63484483a489ad0a596a5e2f8a06fa9874c1da3244010c0ae63148ad7";
         var receipt = MealRecognitionReceipt.Create(Guid.NewGuid(), user.Id, Guid.NewGuid(), meal.Id,
-            version, now, now, TimeSpan.FromHours(24));
+            version, now, now, TimeSpan.FromHours(24), fingerprint);
         context.Add(receipt);
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
 
         await context.Meals.Where(entry => entry.Id == meal.Id).ExecuteDeleteAsync();
         MealRecognitionReceipt persisted = await context.Set<MealRecognitionReceipt>().SingleAsync(entry => entry.OperationId == receipt.OperationId);
+        Assert.Equal(fingerprint, persisted.ConfirmationFingerprint);
         Assert.Equal(version, persisted.MealVersion);
         Assert.Equal(MealRecognitionUndoResult.AlreadyDeleted, persisted.TryUndo(currentMealVersion: null, DateTime.UtcNow));
         await context.SaveChangesAsync();

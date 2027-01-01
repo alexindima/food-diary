@@ -8,6 +8,7 @@ import {
     buildAiEditableItems,
     createEmptyAiEditableItem,
     normalizeAiEditableItems,
+    reconcileAiNutrition,
     requiresAiNutritionRecalculation,
     resolveAiPhotoUnitKey,
     updateAiEditableItem,
@@ -60,6 +61,35 @@ function createEditableItem(overrides: Partial<AiEditableFoodItem> = {}): AiEdit
         ...overrides,
     };
 }
+
+describe('reviewed serving alignment', () => {
+    it('reserves the exact portion before rescaling the remaining same-named estimate', () => {
+        const apple = { ...requiredItem(nutrition.items, 0), name: 'Apple' };
+        const adjusted = reconcileAiNutrition([resultItem, { ...resultItem, amount: 120 }], {
+            ...nutrition,
+            items: [{ ...apple, amount: 60, calories: 30 }, apple],
+        });
+        expect(adjusted).toMatchObject({
+            calories: 160,
+            items: [
+                { amount: 120, calories: 60 },
+                { amount: 100, calories: 100 },
+            ],
+        });
+    });
+    it('rejects ambiguous estimates instead of assigning calories to the wrong serving', () => {
+        const apple = { ...requiredItem(nutrition.items, 0), name: 'Apple' };
+        expect(
+            reconcileAiNutrition([resultItem, { ...resultItem, amount: 120 }], {
+                ...nutrition,
+                items: [
+                    { ...apple, amount: 60 },
+                    { ...apple, amount: 70 },
+                ],
+            }),
+        ).toBeNull();
+    });
+});
 
 describe('ai photo edit utils', () => {
     it.each(['pcs', 'item', 'items', 'piece', 'шт', 'шт.'])('opens %s as pieces without invalidating unchanged nutrition', unit => {

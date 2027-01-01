@@ -4,6 +4,7 @@ using FoodDiary.Modules.Favorites.Contracts.FavoriteMeals.Models;
 using FoodDiary.Application.Contracts.Common.Models;
 using FoodDiary.Modules.Meals.Application.Common;
 using FoodDiary.Modules.Meals.Application.Commands.CreateMeal;
+using FoodDiary.Modules.Meals.Application.Commands.ConfirmRecognizedMeal;
 using FoodDiary.Modules.Meals.Application.Commands.DeleteMeal;
 using FoodDiary.Modules.Meals.Application.Commands.RepeatMeal;
 using FoodDiary.Modules.Meals.Application.Commands.UpdateMeal;
@@ -62,6 +63,28 @@ public sealed class MealHttpMappingsTests {
             () => Assert.Equal(150, command.Items[0].Amount),
             () => Assert.Equal(3, command.PreMealSatietyLevel),
             () => Assert.Equal(4, command.PostMealSatietyLevel));
+    }
+
+    [Fact]
+    public void Confirmation_UsesRouteKeyAndAuthenticatedOwnerWithTheReviewedMeal() {
+        var ownerId = Guid.NewGuid();
+        var operationId = Guid.NewGuid();
+        DateTime now = DateTime.UtcNow;
+        var request = new CreateMealHttpRequest(
+            now, "Lunch", "Reviewed", ImageUrl: null, ImageAssetId: null, [],
+            [new MealAiSessionHttpRequest(ImageAssetId: null, "Voice", now.AddMinutes(-2), "Notes",
+                [new MealAiItemHttpRequest("Apple", "Яблоко", 175, "g", 91, 0.5, 0.3, 24, 4, 0, 0.85, "Accepted")])]);
+
+        ConfirmRecognizedMealCommand command = request.ToConfirmationCommand(ownerId, operationId);
+        MealAiItemInput item = Assert.Single(Assert.Single(command.Meal.AiSessions).Items);
+        Assert.Multiple(
+            () => Assert.Equal(ownerId, command.UserId),
+            () => Assert.Equal(operationId, command.OperationId),
+            () => Assert.Equal("Reviewed", command.Meal.Comment),
+            () => Assert.Equal("Яблоко", item.NameLocal),
+            () => Assert.Equal(175, item.Amount),
+            () => Assert.Equal(0.85, item.Confidence),
+            () => Assert.Equal("Accepted", item.Resolution));
     }
 
     [Fact]

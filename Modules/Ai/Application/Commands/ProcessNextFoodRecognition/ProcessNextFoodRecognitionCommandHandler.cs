@@ -32,16 +32,23 @@ public sealed class ProcessNextFoodRecognitionCommandHandler(IFoodRecognitionJob
             await store.CompleteAsync(claim, FoodRecognitionCompletion.VisionFailed(vision.Error.Code), cancellationToken);
             return true;
         }
-        if (!await store.SaveVisionAsync(claim, vision.Value, cancellationToken)) {
+        if (FoodRecognitionPolicy.NormalizeVision(vision.Value) is not { } recognized) {
+            await store.CompleteAsync(claim, FoodRecognitionCompletion.VisionFailed(AiErrors.InvalidResponse("Invalid food items.").Code), cancellationToken);
             return true;
         }
-        if (!FoodRecognitionPolicy.RequiresNutrition(job.IsProductLabel, vision.Value)) {
+        if (!await store.SaveVisionAsync(claim, recognized, cancellationToken)) {
+            return true;
+        }
+        if (!FoodRecognitionPolicy.RequiresNutrition(job.IsProductLabel, recognized)) {
             await store.CompleteAsync(claim, FoodRecognitionCompletion.WithoutNutrition, cancellationToken);
             return true;
         }
 
         Result<FoodNutritionModel> nutrition = await sender.Send(new CalculateFoodNutritionCommand(
-            job.UserId, vision.Value.Items, RequestId(claim, "nutrition")), cancellationToken);
+            job.UserId, recognized.Items, RequestId(claim, "nutrition")), cancellationToken);
+        if (nutrition.IsSuccess) {
+            nutrition = FoodNutritionAlignment.Align(recognized.Items, nutrition.Value);
+        }
         FoodRecognitionCompletion completion = nutrition.IsSuccess
             ? FoodRecognitionCompletion.WithNutrition(nutrition.Value)
             : FoodRecognitionCompletion.NutritionFailed(nutrition.Error.Code);

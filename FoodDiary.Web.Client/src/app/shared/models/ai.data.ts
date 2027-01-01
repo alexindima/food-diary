@@ -12,9 +12,26 @@ export type FoodVisionItem = {
 
 export type FoodVisionResponse = {
     items: FoodVisionItem[];
+    clarifications?: FoodClarification[] | null;
     notes?: string | null;
     productLabel?: ProductLabel | null;
-    recognition?: { id: FoodRecognitionId; nutrition: FoodNutritionResponse | null; errorCode: string | null };
+    recognition?: { id: FoodRecognitionId; recognizedAtUtc?: string; nutrition: FoodNutritionResponse | null; errorCode: string | null };
+};
+
+export type FoodClarification = {
+    itemIndex: number;
+    question: string;
+    options: FoodClarificationOption[];
+};
+
+export type FoodClarificationOption = {
+    action: 'replace' | 'add';
+    label: string;
+    nameEn: string;
+    nameLocal: string;
+    amount: number;
+    unit: string;
+    nutrition?: FoodNutritionItem | null;
 };
 
 export type ProductLabel = {

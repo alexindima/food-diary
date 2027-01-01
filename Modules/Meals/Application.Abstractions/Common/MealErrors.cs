@@ -10,6 +10,8 @@ public static class MealErrors {
 
     public static Error Changed() => new("Meal.Changed", "Reload the meal before correcting it.", ErrorKind.Conflict);
 
+    public static Error Duplicate() => new("Meal.Duplicate", "A matching meal already exists on this day.", ErrorKind.Conflict);
+
     public static Error InvalidData(string message) => new(
         "Meal.InvalidData",
         message,

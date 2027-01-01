@@ -85,6 +85,19 @@ it('does not fetch progress on startup, goal changes or body metric changes', ()
     expect(dashboardService.getSnapshotSilently).not.toHaveBeenCalled();
 });
 
+it('keeps an undo action visible and cancels stale progress when a meal has its own feedback', () => {
+    invalidation.reportMealMutation();
+    TestBed.tick();
+    invalidation.reportMealMutation('custom');
+    TestBed.tick();
+    expect(dismiss).toHaveBeenCalledOnce();
+    expect(dashboardService.getSnapshotSilently).toHaveBeenCalledOnce();
+    expect(invalidation.mealsVersion()).toBe(2);
+    invalidation.reportMealMutation();
+    TestBed.tick();
+    expect(dashboardService.getSnapshotSilently).toHaveBeenCalledTimes(2);
+});
+
 it('shows daily progress after a successful meal mutation and replaces earlier feedback', () => {
     invalidation.reportMealMutation();
     TestBed.tick();

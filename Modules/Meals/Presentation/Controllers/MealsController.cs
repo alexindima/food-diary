@@ -78,6 +78,20 @@ public sealed class MealsController(ISender mediator) : AuthorizedController(med
             static value => new { id = value.Id },
             static value => value.ToHttpResponse());
 
+    [HttpPost("{id:guid}/repeat-selection")]
+    [EnableIdempotency(ReplayCommitted = true)]
+    [RequestSizeLimit(PresentationRequestLimits.RichWritePayloadBytes)]
+    [RejectOversizedRequest(PresentationRequestLimits.RichWritePayloadBytes)]
+    [ProducesResponseType<RepeatedMealDayHttpResponse>(StatusCodes.Status200OK)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
+    [ProducesApiErrorResponse(StatusCodes.Status413PayloadTooLarge)]
+    public Task<IActionResult> RepeatSelection(Guid id, [FromCurrentUser] Guid userId, [FromBody] RepeatMealSelectionHttpRequest request) =>
+        HandleOk(
+            request.ToCommand(userId, id) with { Operation = IdempotencyRequestContext.GetAtomicOperation(HttpContext, userId) },
+            static value => value.ToHttpResponse());
+
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]

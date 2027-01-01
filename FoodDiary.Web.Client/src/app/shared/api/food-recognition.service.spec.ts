@@ -395,6 +395,8 @@ describe('recognition service rejection handling', () => {
 
     it.each([
         ['Ai.QuotaExceeded', HttpStatusCode.TooManyRequests],
+        ['Ai.RecognitionQueueFull', HttpStatusCode.TooManyRequests],
+        ['Ai.TrialQuotaExceeded', HttpStatusCode.TooManyRequests],
         ['Ai.TrialEnded', HttpStatusCode.Forbidden],
         ['Ai.ConsentRequired', HttpStatusCode.Forbidden],
     ])('reports terminal %s without opening a new recognition', async (code, status) => {

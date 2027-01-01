@@ -47,8 +47,10 @@ public sealed class MealRecognitionTransactionIntegrationTests(PostgresDatabaseF
         Assert.Empty(owned.ChangeTracker.Entries());
     }
 
-    [RequiresDockerFact]
-    public async Task ConcurrentRetries_CommitOneMealAndReceipt() {
+    [RequiresDockerTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ConcurrentRetries_CommitOneMealAndReceipt(bool ownerScopedClientKey) {
         await using FoodDiaryDbContext setup = await databaseFixture.CreateDbContextAsync();
         var user = User.Create($"recognition-race-{Guid.NewGuid():N}@example.com", "hash");
         setup.Add(user);
@@ -65,7 +67,9 @@ public sealed class MealRecognitionTransactionIntegrationTests(PostgresDatabaseF
             IMealRecognitionTransactionRunner runner = provider.GetRequiredService<IMealRecognitionTransactionRunner>();
             IMealRecognitionReceiptRepository receipts = provider.GetRequiredService<IMealRecognitionReceiptRepository>();
             return await runner.ExecuteSerializedAsync(user.Id, async cancellationToken => {
-                MealRecognitionReceipt? existing = await receipts.FindAsync(user.Id, operationId, cancellationToken);
+                MealRecognitionReceipt? existing = ownerScopedClientKey
+                    ? await receipts.FindByRecognitionAsync(user.Id, recognitionId, cancellationToken)
+                    : await receipts.FindAsync(user.Id, operationId, cancellationToken);
                 if (existing is not null) {
                     return existing.MealId;
                 }
@@ -78,8 +82,9 @@ public sealed class MealRecognitionTransactionIntegrationTests(PostgresDatabaseF
                 Assert.NotEqual(0u, version);
                 Assert.Null(await receipts.FindAsync(user.Id, operationId, cancellationToken));
                 Assert.Equal(version, (await receipts.LockMealForUndoAsync(user.Id, meal.Id, cancellationToken))!.Value.Version);
-                await receipts.AddAsync(MealRecognitionReceipt.Create(operationId, user.Id, recognitionId, meal.Id,
-                    version, now, now, TimeSpan.FromHours(24)), cancellationToken);
+                await receipts.AddAsync(MealRecognitionReceipt.Create(ownerScopedClientKey ? Guid.NewGuid() : operationId,
+                    user.Id, recognitionId, meal.Id, version, now, now, TimeSpan.FromHours(24),
+                    ownerScopedClientKey ? "v1:confirmed" : null), cancellationToken);
                 return meal.Id;
             });
         })];

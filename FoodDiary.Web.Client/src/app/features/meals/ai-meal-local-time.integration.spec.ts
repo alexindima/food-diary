@@ -6,6 +6,7 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { EMPTY } from 'rxjs';
 import { assert, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { stubScrollIntoView } from '../../../testing/dom-testing';
@@ -88,7 +89,7 @@ function configureDiary(): { http: HttpTestingController; showError: ReturnType<
                     needsReload: signal(false),
                 },
             },
-            { provide: FdUiToastService, useValue: { error: showError, success: vi.fn() } },
+            { provide: FdUiToastService, useValue: { error: showError, success: vi.fn(() => ({ onAction: (): typeof EMPTY => EMPTY })) } },
         ],
     });
     const http = TestBed.inject(HttpTestingController);
@@ -197,7 +198,7 @@ function isDiaryRead(request: HttpRequest<unknown>): boolean {
 }
 
 function isMealWrite(request: HttpRequest<unknown>): boolean {
-    return request.method === 'POST' && request.url.endsWith('/meals');
+    return request.method === 'POST' && /\/meals\/recognitions\/[\da-f-]+\/confirm$/iu.test(request.url);
 }
 
 function savedMeal(): MealHttpResponse {

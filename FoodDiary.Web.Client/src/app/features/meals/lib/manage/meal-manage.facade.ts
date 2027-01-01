@@ -98,9 +98,8 @@ export class MealManageFacade {
             return null;
         }
 
-        const url = session.imageUrl;
-        const selection: ImageSelection | null =
-            url !== null && url !== undefined && url.length > 0 ? imageSelection(url, session.imageAssetId ?? null) : null;
+        const image = imageSelection(session.imageUrl, session.imageAssetId);
+        const selection = image.kind === 'empty' ? null : image;
         const dialog = this.fdDialogService.open<
             MealPhotoRecognitionDialogComponent,
             { initialSelection: ImageSelection | null; initialSession: MealAiSessionManageDto | null; mode: 'edit' },

@@ -24,7 +24,7 @@ import {
 
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../services/auth.service';
-import { AI_TRIAL_QUOTA_EXCEEDED } from '../lib/ai-quota-error.utils';
+import { AI_RECOGNITION_QUEUE_FULL, AI_TRIAL_QUOTA_EXCEEDED } from '../lib/ai-quota-error.utils';
 import { buildRealtimeHubUrl } from '../lib/realtime-hub-url.utils';
 import type { FoodVisionRequest, FoodVisionResponse } from '../models/ai.data';
 import { type FoodRecognitionJob, RECOGNITION_PAGE_SIZE } from '../models/food-recognition.data';
@@ -147,7 +147,9 @@ export class FoodRecognitionService {
         }
         if (job.vision === null) {
             const status =
-                job.errorCode === 'Ai.QuotaExceeded' || job.errorCode === AI_TRIAL_QUOTA_EXCEEDED
+                job.errorCode === 'Ai.QuotaExceeded' ||
+                job.errorCode === AI_TRIAL_QUOTA_EXCEEDED ||
+                job.errorCode === AI_RECOGNITION_QUEUE_FULL
                     ? HTTP_STATUS.TooManyRequests
                     : job.errorCode === 'Ai.ConsentRequired' || job.errorCode === 'Ai.TrialEnded'
                       ? HTTP_STATUS.Forbidden
@@ -156,7 +158,12 @@ export class FoodRecognitionService {
         }
         return of({
             ...job.vision,
-            recognition: { id: job.id, nutrition: job.nutrition, errorCode: job.nutritionErrorCode ?? job.errorCode },
+            recognition: {
+                id: job.id,
+                recognizedAtUtc: job.updatedOnUtc,
+                nutrition: job.nutrition,
+                errorCode: job.nutritionErrorCode ?? job.errorCode,
+            },
         });
     }
 

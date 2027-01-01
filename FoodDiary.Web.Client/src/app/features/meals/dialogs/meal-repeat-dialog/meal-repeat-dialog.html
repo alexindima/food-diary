@@ -1,65 +1,96 @@
-<fd-ui-dialog-shell size="sm" [title]="'MEAL_REPEAT.TITLE' | translate">
-    <form method="post" class="fd-stack fd-gap-card-group" [formRoot]="form" (submit)="save()">
-        <div class="fd-row fd-align-center fd-gap-card-section">
-            <img class="repeat__image" alt="" width="60" height="60" [src]="image()" (error)="image.set(placeholder)" />
-            <div class="repeat__composition fd-stack fd-gap-card-inline">
-                <strong class="fd-ui-card-title">{{ preview().name }}</strong>
-                <span class="fd-ui-meta-text">{{ preview().quantity }}</span>
+<fd-ui-dialog size="md">
+    <header fdUiDialogHeader class="repeat__header fd-row fd-align-center fd-gap-card-section">
+        <img class="repeat__image" alt="" width="60" height="54" [src]="image()" (error)="image.set(picture.placeholder)" />
+        <div class="repeat__heading fd-stack fd-gap-card-inline">
+            <h2 class="repeat__title">{{ 'MEAL_REPEAT.TITLE' | translate }}</h2>
+            <span class="fd-ui-meta-text"
+                >{{ title() }} · {{ 'MEAL_REPEAT.BEFORE' | translate }}
+                {{ calories === null ? '—' : (calories | localizedNumber: language() : 0 : 0) }}
+                {{ 'GENERAL.UNITS.KCAL' | translate }}</span
+            >
+        </div>
+        <fd-ui-button
+            appearance="plain-icon"
+            variant="secondary"
+            fill="text"
+            icon="close"
+            [ariaLabel]="'COMMON.CLOSE' | translate"
+            [disabled]="vm.saving()"
+            [disabledReason]="'MEAL_REPEAT.IN_PROGRESS' | translate"
+            (click)="close()"
+        />
+    </header>
+
+    <form
+        method="post"
+        class="repeat fd-stack fd-gap-card-group"
+        [formRoot]="vm.form"
+        [attr.inert]="vm.saving() ? '' : null"
+        (submit)="vm.save()"
+    >
+        <div class="repeat__fields fd-grid fd-gap-card-item">
+            <fd-ui-date-input
+                [formField]="vm.form.date"
+                [showRequiredIndicator]="false"
+                [label]="'MEAL_DETAILS.DATE' | translate"
+                [todayLabel]="vm.sameCalendar ? ('QUICK_MEAL.TODAY' | translate) : undefined"
+                [yesterdayLabel]="vm.sameCalendar ? ('QUICK_MEAL.YESTERDAY' | translate) : undefined"
+            />
+            <fd-ui-time-input
+                [formField]="vm.form.time"
+                [label]="'MEAL_DETAILS.TIME' | translate"
+                [hoursLabel]="'MEAL_DETAILS.HOURS' | translate"
+                [minutesLabel]="'MEAL_DETAILS.MINUTES' | translate"
+            />
+            <fd-ui-select [formField]="vm.form.mealType" [label]="'MEAL_LIST.REPEAT_TYPE' | translate" [options]="mealTypes()" />
+        </div>
+        <fd-meal-repeat-items />
+        @if (vm.validation(); as validation) {
+            <div role="alert" class="repeat__error">{{ validation | translate }}</div>
+        } @else {
+            <fd-meal-repeat-totals
+                [nutrition]="vm.nutrition()"
+                [grams]="vm.grams()"
+                [day]="vm.target()?.summary"
+                [loading]="vm.day.isLoading()"
+            />
+        }
+        @if (vm.day.error()) {
+            <div class="fd-row fd-align-center fd-justify-between fd-gap-card-item">
+                <span role="status" class="fd-ui-meta-text">{{ 'MEAL_REPEAT.DAY_ERROR' | translate }}</span>
+                <fd-ui-button size="sm" fill="text" icon="refresh" (click)="vm.day.reload()">{{
+                    'MEAL_REPEAT.RETRY' | translate
+                }}</fd-ui-button>
             </div>
-        </div>
-        <div class="repeat__fields fd-grid fd-gap-card-section">
-            <fd-ui-date-input [formField]="form.date" [showRequiredIndicator]="false" [label]="'MEAL_DETAILS.DATE' | translate" />
-            <fd-ui-select [formField]="form.mealType" [label]="'MEAL_LIST.REPEAT_TYPE' | translate" [options]="mealTypes()" />
-        </div>
-        <div class="fd-row fd-align-center fd-justify-between">
-            <strong>{{ 'MEAL_REPEAT.SERVINGS' | translate }}</strong>
-            <div class="fd-row fd-align-center fd-gap-card-item">
-                <fd-ui-button
-                    size="sm"
-                    variant="secondary"
-                    icon="remove"
-                    [ariaLabel]="'MEAL_REPEAT.DECREASE' | translate"
-                    [disabled]="!canDecrease()"
-                    [disabledReason]="'MEAL_REPEAT.MIN' | translate"
-                    (click)="changeServings(-1)"
-                />
-                <output class="repeat__count">{{ servings() | localizedNumber: language() : 0 : 2 }}</output>
-                <fd-ui-button
-                    size="sm"
-                    variant="secondary"
-                    icon="add"
-                    [ariaLabel]="'MEAL_REPEAT.INCREASE' | translate"
-                    [disabled]="!canIncrease()"
-                    [disabledReason]="'MEAL_REPEAT.MAX' | translate"
-                    (click)="changeServings(1)"
-                />
+        }
+        @if (notice(); as note) {
+            <div role="status" class="repeat__notice" [class.repeat__notice--duplicate]="vm.match() === 'duplicate'">
+                {{ note | translate }}
             </div>
-        </div>
-        @let totals = nutrition();
-        <div
-            class="repeat__totals fd-row fd-wrap fd-align-center fd-justify-between fd-gap-card-item"
-            aria-live="polite"
-            aria-atomic="true"
-        >
-            <strong>{{ (totals.calories | localizedNumber: language()) || '—' }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong>
-            <span class="fd-row fd-wrap fd-gap-card-section">
-                @for (macro of totals.macros; track macro.label) {
-                    <span>
-                        <span class="fd-visually-hidden-focusable">{{ `GENERAL.NUTRIENTS.${macro.label}` | translate }}</span>
-                        <b aria-hidden="true" [class]="macro.style">{{ `QUICK_MEAL.${macro.label}` | translate }}</b>
-                        {{ (macro.value | localizedNumber: language() : 0 : 1) || '—' }}
-                        <span class="fd-visually-hidden-focusable" [hidden]="macro.value === null">{{
-                            'GENERAL.UNITS.G' | translate
-                        }}</span>
-                    </span>
-                }
-            </span>
-        </div>
+        }
+        @if (vm.problem(); as problem) {
+            <div role="alert" class="repeat__error">{{ problem | translate }}</div>
+        }
     </form>
     <div fdUiDialogFooter class="fd-ui-actions fd-ui-actions--end">
-        <fd-ui-button fill="text" (click)="cancel()">{{ 'COMMON.CANCEL' | translate }}</fd-ui-button>
-        <fd-ui-button icon="check" [disabled]="form().invalid()" [disabledReason]="'MEAL_REPEAT.REQUIRED' | translate" (click)="save()">{{
-            'MEAL_REPEAT.SAVE' | translate
-        }}</fd-ui-button>
+        <fd-ui-button
+            variant="secondary"
+            icon="arrow_back"
+            [disabled]="vm.saving()"
+            [disabledReason]="'MEAL_REPEAT.IN_PROGRESS' | translate"
+            [ariaLabel]="'MEAL_REPEAT.BACK' | translate"
+            (click)="back.emit()"
+        >
+            <span class="repeat__back-label">{{ 'MEAL_REPEAT.BACK' | translate }}</span>
+        </fd-ui-button>
+        <fd-ui-button
+            icon="check"
+            [loading]="vm.saving()"
+            [disabled]="vm.validation() !== null || vm.day.isLoading()"
+            [disabledReason]="vm.validation() ?? 'COMMON.LOADING' | translate"
+            (click)="vm.save()"
+        >
+            {{ (vm.match() === 'duplicate' ? 'MEAL_REPEAT.SAVE_AGAIN' : 'MEAL_REPEAT.SAVE') | translate }}
+        </fd-ui-button>
     </div>
-</fd-ui-dialog-shell>
+</fd-ui-dialog>

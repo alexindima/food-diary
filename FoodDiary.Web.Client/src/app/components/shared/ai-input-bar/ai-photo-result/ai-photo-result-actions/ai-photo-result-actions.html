@@ -1,17 +1,26 @@
 <div class="ai-photo-result__items-header fd-row fd-gap-card-inline">
-    <span class="ai-photo-result__items-title fd-inline-center">
-        <fd-ui-button
-            class="ai-photo-result__action-btn"
-            variant="secondary"
-            fill="text"
-            icon="refresh"
-            [fdUiHint]="'MEAL_MANAGE.PHOTO_AI_DIALOG.REANALYZE_ACTION' | translate"
-            [ariaLabel]="'MEAL_MANAGE.PHOTO_AI_DIALOG.REANALYZE_ACTION' | translate"
-            [disabled]="isAnalyzing() || isEditing()"
-            (click)="reanalyze.emit()"
-        />
-    </span>
-    <fd-ui-button size="sm" [variant]="editActionView().variant" [fill]="editActionView().fill" (click)="editAction.emit()">
+    @if (canReanalyze()) {
+        <span class="ai-photo-result__items-title fd-inline-center">
+            <fd-ui-button
+                class="ai-photo-result__action-btn"
+                variant="secondary"
+                fill="text"
+                icon="refresh"
+                [fdUiHint]="'MEAL_MANAGE.PHOTO_AI_DIALOG.REANALYZE_ACTION' | translate"
+                [ariaLabel]="'MEAL_MANAGE.PHOTO_AI_DIALOG.REANALYZE_ACTION' | translate"
+                [disabled]="isAnalyzing() || isEditing()"
+                (click)="reanalyze.emit()"
+            />
+        </span>
+    }
+    <fd-ui-button
+        size="sm"
+        [disabled]="isAnalyzing()"
+        [disabledReason]="'MEAL_MANAGE.PHOTO_AI_DIALOG.STATUS_ANALYZING' | translate"
+        [variant]="editActionView().variant"
+        [fill]="editActionView().fill"
+        (click)="editAction.emit()"
+    >
         {{ editActionView().labelKey | translate }}
     </fd-ui-button>
     @if (isEditing()) {

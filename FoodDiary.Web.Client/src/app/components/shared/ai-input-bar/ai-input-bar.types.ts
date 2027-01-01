@@ -4,6 +4,7 @@ export type AiInputBarMode = 'create' | 'emit';
 export type AiMealClock = { zone: string; original: Date };
 
 export type AiInputBarMealDetails = {
+    mealType?: string | null;
     profileClock?: AiMealClock;
     date: string;
     time: string;
@@ -28,6 +29,7 @@ export type AiInputBarResultItem = {
 };
 
 export type AiInputBarResult = {
+    operationId?: string;
     profileClock?: AiInputBarMealDetails['profileClock'];
     source: AiRecognitionSource;
     mealType?: string | null;

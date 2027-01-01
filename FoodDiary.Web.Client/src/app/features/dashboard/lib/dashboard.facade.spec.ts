@@ -488,7 +488,7 @@ describe('Dashboard meal details', () => {
         expect(read).toHaveBeenCalledExactlyOnceWith(current.id);
         expect(vi.spyOn(TestBed.inject(FdUiDialogService), 'open')).toHaveBeenCalledWith(
             expect.any(Function),
-            expect.objectContaining({ data: current }),
+            expect.objectContaining({ data: { ...current, repeatDate: facade.selectedDate(), displayZone: facade.timeZoneId() } }),
         );
         expect(remove).toHaveBeenCalledExactlyOnceWith(current.id, 'shown');
     });
@@ -533,7 +533,10 @@ describe('Dashboard meal detail navigation', () => {
 
         expect(vi.spyOn(TestBed.inject(FdUiDialogService), 'open')).toHaveBeenCalledWith(
             expect.any(Function),
-            expect.objectContaining({ preset: 'detail', data: meal }),
+            expect.objectContaining({
+                preset: 'detail',
+                data: { ...meal, repeatDate: facade.selectedDate(), displayZone: facade.timeZoneId() },
+            }),
         );
         expect(vi.spyOn(TestBed.inject(NavigationService), 'navigateToMealEditAsync')).toHaveBeenCalledWith(meal.id, facade.selectedDate());
     });
@@ -561,7 +564,13 @@ describe('Dashboard meal detail navigation', () => {
         open.mockReturnValue(closedDialog as ReturnType<FdUiDialogService['open']>);
         const navigate = vi.spyOn(TestBed.inject(NavigationService), 'navigateToMealEditAsync');
         await facade.openMealDetailsAsync(meal.id);
-        expect(open).toHaveBeenCalledWith(expect.any(Function), expect.objectContaining({ preset: 'detail', data: meal }));
+        expect(open).toHaveBeenCalledWith(
+            expect.any(Function),
+            expect.objectContaining({
+                preset: 'detail',
+                data: { ...meal, repeatDate: facade.selectedDate(), displayZone: facade.timeZoneId() },
+            }),
+        );
         expect(navigate).not.toHaveBeenCalled();
         const editDialog = { afterClosed: (): Observable<{ action: string; id: string }> => of({ action: 'Edit', id: meal.id }) };
         open.mockReturnValue(editDialog as ReturnType<FdUiDialogService['open']>);
@@ -1017,39 +1026,48 @@ describe('DashboardFacade meal mutations (1)', () => {
         expect(vi.spyOn(TestBed.inject(FavoriteMealService), 'add')).not.toHaveBeenCalled();
         expect(facade.favoriteLoadingIds().size).toBe(0);
     });
-    it.each(['Repeat', 'Delete'] as const)('invalidates nutrition and refreshes after %s succeeds', async action => {
+    it('invalidates nutrition and refreshes after a successful deletion', async () => {
         const { facade, snapshot, dashboardService } = setupFacade();
         snapshot.meals.items.push(createMeal());
         facade.initialize();
         TestBed.tick();
-        mockMealDialog({ action, id: 'meal-1' });
-        const meals = TestBed.inject(MealService);
-        vi.mocked(vi.spyOn(meals, 'repeat')).mockReturnValue(of(createMeal()));
-        vi.mocked(vi.spyOn(meals, 'deleteById')).mockReturnValue(of(undefined));
+        mockMealDialog({ action: 'Delete', id: 'meal-1' });
+        const remove = vi.spyOn(TestBed.inject(MealService), 'deleteById').mockReturnValue(of(undefined));
         await facade.openMealDetailsAsync('meal-1');
         TestBed.tick();
-        if (action === 'Repeat') {
-            expect(vi.spyOn(meals, 'repeat')).toHaveBeenCalledWith('meal-1', expect.any(String), expect.any(String));
-            expect(vi.spyOn(meals, 'deleteById')).not.toHaveBeenCalled();
-        } else {
-            expect(vi.spyOn(meals, 'deleteById')).toHaveBeenCalledWith('meal-1', 'dashboard-revision');
-            expect(vi.spyOn(meals, 'repeat')).not.toHaveBeenCalled();
-        }
+        expect(remove).toHaveBeenCalledExactlyOnceWith('meal-1', 'dashboard-revision');
         expect(vi.spyOn(TestBed.inject(NutritionDataInvalidationService), 'reportMealMutation')).toHaveBeenCalledTimes(1);
         expect(dashboardService.getSnapshotSilentlyStrict).toHaveBeenCalledTimes(1);
     });
 });
 
 describe('DashboardFacade meal mutations (2)', () => {
-    it.each(['Repeat', 'Delete'] as const)('reports %s failure without invalidating or refreshing', async action => {
+    it('opens with the selected profile day and returns the saved day without resubmitting the meal', async () => {
+        const zone = 'Pacific/Kiritimati';
+        const { facade, snapshot } = setupFacade(() => ({ timeZoneId: zone }));
+        const meal = createMeal();
+        snapshot.meals.items.push(meal);
+        const day = new Date('2026-03-15T00:00:00');
+        facade.initialize(day);
+        TestBed.tick();
+        mockMealDialog({ action: 'Repeat', id: meal.id, repeatedAt: '2026-03-15T12:30:00Z' });
+        const target = await facade.openMealDetailsAsync(meal.id);
+        expect(vi.spyOn(TestBed.inject(FdUiDialogService), 'open')).toHaveBeenCalledExactlyOnceWith(expect.any(Function), {
+            preset: 'detail',
+            size: 'md',
+            data: { ...meal, displayZone: zone, repeatDate: day },
+        });
+        expect(target).toEqual(new Date('2026-03-16T00:00:00'));
+        expect(vi.spyOn(TestBed.inject(MealService), 'deleteById')).not.toHaveBeenCalled();
+        expect(vi.spyOn(TestBed.inject(NutritionDataInvalidationService), 'reportMealMutation')).not.toHaveBeenCalled();
+    });
+    it('reports delete failure without invalidating or refreshing', async () => {
         const { facade, snapshot, dashboardService } = setupFacade();
         snapshot.meals.items.push(createMeal());
         facade.initialize();
         TestBed.tick();
-        mockMealDialog({ action, id: 'meal-1' });
-        const meals = TestBed.inject(MealService);
-        vi.mocked(vi.spyOn(meals, 'repeat')).mockReturnValue(throwError(() => new Error('offline')));
-        vi.mocked(vi.spyOn(meals, 'deleteById')).mockReturnValue(throwError(() => new Error('offline')));
+        mockMealDialog({ action: 'Delete', id: 'meal-1' });
+        vi.spyOn(TestBed.inject(MealService), 'deleteById').mockReturnValue(throwError(() => new Error('offline')));
         await facade.openMealDetailsAsync('meal-1');
         expect(vi.spyOn(TestBed.inject(FdUiToastService), 'error')).toHaveBeenCalledWith('MEAL_LIST.OPERATION_ERROR_MESSAGE');
         expect(vi.spyOn(TestBed.inject(NutritionDataInvalidationService), 'reportMealMutation')).not.toHaveBeenCalled();
@@ -1064,6 +1082,7 @@ describe('DashboardFacade meal mutations (2)', () => {
         facade.toggleMealFavorite(entityId<'meal'>('meal-1'));
         expect(requiredItem(facade.meals(), 0).isFavorite).toBe(true);
         mockMealDialog({ action: 'FavoriteChanged', id: 'meal-1' });
+        TestBed.inject(NutritionDataInvalidationService).reportMealMutation();
         await facade.openMealDetailsAsync('meal-1');
         TestBed.tick();
         expect(requiredItem(facade.meals(), 0).isFavorite).not.toBe(true);
@@ -1282,7 +1301,7 @@ function createFavorite(): FavoriteMeal {
     };
 }
 
-function mockMealDialog(result: { action: string; id: string }): void {
+function mockMealDialog(result: { action: string; id: string; repeatedAt?: string }): void {
     const dialog = { afterClosed: (): Observable<typeof result> => of(result) };
     vi.spyOn(TestBed.inject(FdUiDialogService), 'open').mockReturnValue(dialog as ReturnType<FdUiDialogService['open']>);
 }
@@ -2160,7 +2179,7 @@ function setupFacade(user: () => { timeZoneId: string } | null = () => null): {
             { provide: UserFacade, useValue: { user } },
             { provide: NavigationService, useValue: { navigateToMealEditAsync: vi.fn() } },
             NutritionDataInvalidationService,
-            { provide: MealService, useValue: { getById: vi.fn(), repeat: vi.fn(), deleteById: vi.fn() } },
+            { provide: MealService, useValue: { getById: vi.fn(), deleteById: vi.fn() } },
             { provide: FavoriteMealService, useValue: { add: vi.fn(), remove: vi.fn(), getLookupPage: vi.fn() } },
             FdUiToastService,
             { provide: DashboardService, useValue: dashboardService },

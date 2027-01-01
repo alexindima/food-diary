@@ -4,7 +4,7 @@
     "domainTypes": 341,
     "entities": 121,
     "valueObjects": 147,
-    "invariants": 924,
+    "invariants": 925,
     "persistenceMappings": 117,
     "indexes": 222,
     "relationships": 51
@@ -6002,21 +6002,28 @@
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"A recognition receipt requires valid operation, owner, recognition and meal identities.\", nameof(operationId))",
       "path": "Modules/Meals/Domain/Entities/MealRecognitionReceipt.cs",
-      "line": 22
+      "line": 24
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentOutOfRangeException",
       "message": "throw new ArgumentOutOfRangeException(nameof(undoWindow))",
       "path": "Modules/Meals/Domain/Entities/MealRecognitionReceipt.cs",
-      "line": 27
+      "line": 29
+    },
+    {
+      "area": "FoodDiary",
+      "type": "ArgumentException",
+      "message": "throw new ArgumentException(\"A bounded confirmation fingerprint is required.\", nameof(confirmationFingerprint))",
+      "path": "Modules/Meals/Domain/Entities/MealRecognitionReceipt.cs",
+      "line": 32
     },
     {
       "area": "FoodDiary",
       "type": "ArgumentException",
       "message": "throw new ArgumentException(\"A UTC timestamp is required.\", parameterName)",
       "path": "Modules/Meals/Domain/Entities/MealRecognitionReceipt.cs",
-      "line": 65
+      "line": 72
     },
     {
       "area": "FoodDiary",

@@ -8,10 +8,13 @@ import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.
 import { FdUiDialogHeaderDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-header.directive';
 
 import { resolveTranslateLanguage } from '../../../../../shared/i18n/translate-language.utils';
-import type { Meal } from '../../../../../shared/models/meal.data';
 import { ChartColorsService } from '../../../../../shared/theme/chart-colors.service';
+import { MealRepeatDialogComponent } from '../../../dialogs/meal-repeat-dialog/meal-repeat-dialog';
 import { MealDetailFacade } from '../../../lib/detail/meal-detail.facade';
+import { MealRepeatFacade } from '../../../lib/detail/meal-repeat.facade';
+import { buildRepeatRows } from '../../../lib/detail/meal-repeat-preview';
 import { buildMealDetailViewModel } from '../meal-detail-lib/meal-detail.mapper';
+import type { MealDetailData } from '../meal-detail-lib/meal-detail.types';
 import { MealDetailSummaryComponent } from '../meal-detail-summary/meal-detail-summary';
 
 @Component({
@@ -24,17 +27,19 @@ import { MealDetailSummaryComponent } from '../meal-detail-summary/meal-detail-s
         FdUiDialogHeaderDirective,
         FdUiButtonComponent,
         MealDetailSummaryComponent,
+        MealRepeatDialogComponent,
     ],
     templateUrl: './meal-detail.html',
     styleUrl: './meal-detail.scss',
-    providers: [MealDetailFacade],
+    providers: [MealDetailFacade, MealRepeatFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealDetailComponent {
-    protected readonly meal = inject<Meal>(FD_UI_DIALOG_DATA);
+    protected readonly meal = inject<MealDetailData>(FD_UI_DIALOG_DATA);
     private readonly palette = inject(ChartColorsService).palette;
     private readonly translate = inject(TranslateService);
     private readonly mealDetailFacade = inject(MealDetailFacade);
+    protected readonly repeating = signal(this.meal.startInRepeat === true);
 
     protected readonly dateLabel = computed(() => this.mealDetailFacade.dateLabel(this.meal));
     protected readonly isFavorite = this.mealDetailFacade.isFavorite;
@@ -43,6 +48,22 @@ export class MealDetailComponent {
     protected readonly favoriteAriaLabelKey = this.mealDetailFacade.favoriteAriaLabelKey;
 
     protected readonly isItemPreviewExpanded = signal(false);
+    protected readonly rows = computed(() => {
+        this.translate.currentLang();
+        return buildRepeatRows(this.meal, key => this.translate.instant(key), resolveTranslateLanguage(this.translate));
+    });
+    protected readonly title = computed(() => (this.rows().length === 1 ? this.rows()[0]?.name : this.viewModel().mealTypeLabel));
+    protected readonly items = computed(() =>
+        this.rows().map(row => ({
+            name: row.name,
+            unitKey: null,
+            unitText: row.unit,
+            amount: row.amount,
+            calories: this.meal.isNutritionAutoCalculated ? row.nutrition.calories : null,
+            grams: row.gramsPerUnit === null ? null : row.gramsPerUnit * row.amount,
+            isRecipe: row.isRecipe,
+        })),
+    );
     protected readonly viewModel = computed(() => {
         this.translate.currentLang();
         return buildMealDetailViewModel(
@@ -79,7 +100,7 @@ export class MealDetailComponent {
     }
 
     protected onRepeat(): void {
-        this.mealDetailFacade.repeat(this.meal);
+        this.repeating.set(true);
     }
 
     protected onEdit(): void {

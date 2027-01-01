@@ -236,23 +236,51 @@ public sealed class OpenAiFoodServiceTests {
     }
 
     [Fact]
-    public async Task CalculateNutritionAsync_ReturnsHighestCaloriePortionsFirstWithoutChangingTheirValues() {
+    public async Task CalculateNutritionAsync_ReturnsInputOrderAndPortionsEvenWhenEstimatesAreReordered() {
         var tea = new FoodNutritionItemModel("Tea", 250m, "ml", 1m, 0m, 0m, 0m, 0m, 0m);
         var toast = new FoodNutritionItemModel("Toast", 45m, "g", 120m, 4m, 2m, 21m, 1m, 0m);
         var salmon = new FoodNutritionItemModel("Salmon", 60m, "g", 120m, 12m, 7m, 0m, 0m, 0m);
-        var providerResult = new FoodNutritionModel(241m, 16m, 9m, 21m, 1m, 0m, [tea, toast, salmon]);
+        var providerResult = new FoodNutritionModel(999m, 0m, 0m, 0m, 0m, 0m, [salmon, tea, toast]);
         var client = new RecordingOpenAiFoodClient {
             CalculateNutritionResult = Result.Success(new OpenAiFoodClientResponse<FoodNutritionModel>(
                 providerResult, "nutrition", "test-model", AiTokenUsage.FromCounts(11, 7, 18))),
         };
         OpenAiFoodService service = CreateService(client, new RecordingAiQuotaRepository());
 
-        Result<FoodNutritionModel> result = await service.CalculateNutritionAsync(CreateItems(), UserId.New(), RequestId, CancellationToken.None);
+        FoodVisionItemModel[] portions = [
+            new("Tea", "Чай", 0.25m, "л", 1),
+            new("Toast", "Тост", 45, "гр.", 1),
+            new("Salmon", "Лосось", 0.06m, "kg", 1),
+        ];
+        Result<FoodNutritionModel> result = await service.CalculateNutritionAsync(portions, UserId.New(), RequestId, CancellationToken.None);
 
         ResultAssert.Success(result);
-        Assert.Equal(new[] { salmon, toast, tea }, result.Value.Items);
-        Assert.Equal(providerResult.Calories, result.Value.Calories);
+        Assert.Equal(new[] { tea, toast, salmon }, result.Value.Items);
+        Assert.Equal(241m, result.Value.Calories);
+        Assert.Equal(16m, result.Value.Protein);
+        Assert.Equal(9m, result.Value.Fat);
+        Assert.Equal(21m, result.Value.Carbs);
+        Assert.Equal(1m, result.Value.Fiber);
         Assert.Equal(1, client.CalculateNutritionCalls);
+    }
+
+    [Theory]
+    [InlineData("Pear", "g")]
+    [InlineData("Apple", "ml")]
+    public async Task CalculateNutritionAsync_UnmatchedEstimateIsRejectedAfterUsageIsReconciled(string name, string unit) {
+        var row = new FoodNutritionItemModel(name, 100, unit, 52, 0, 0, 14, 0, 0);
+        var client = new RecordingOpenAiFoodClient {
+            CalculateNutritionResult = Result.Success(new OpenAiFoodClientResponse<FoodNutritionModel>(
+                new FoodNutritionModel(52, 0, 0, 14, 0, 0, [row]), "nutrition", "test-model", AiTokenUsage.FromCounts(11, 7, 18))),
+        };
+        var quota = new RecordingAiQuotaRepository();
+        OpenAiFoodService service = CreateService(client, quota);
+
+        Result<FoodNutritionModel> result = await service.CalculateNutritionAsync(CreateItems(), UserId.New(), RequestId, CancellationToken.None);
+
+        ResultAssert.Failure(result, "Ai.InvalidResponse");
+        Assert.Equal(1, client.CalculateNutritionCalls);
+        Assert.Single(quota.Reconciliations);
     }
 
     [Fact]
@@ -618,7 +646,7 @@ public sealed class OpenAiFoodServiceTests {
             ProviderCalls++;
             BeforeCalculateNutrition?.Invoke();
             return Task.FromResult(CalculateNutritionResult ?? Result.Success(new OpenAiFoodClientResponse<FoodNutritionModel>(
-                new FoodNutritionModel(52m, 0.3m, 0.2m, 14m, 2.4m, 0m, []),
+                new FoodNutritionModel(52m, 0.3m, 0.2m, 14m, 2.4m, 0m, [new FoodNutritionItemModel("Apple", 100, "g", 52m, 0.3m, 0.2m, 14m, 2.4m, 0m)]),
                 "nutrition",
                 "test-model",
                 AiTokenUsage.FromCounts(11, 7, 18))));

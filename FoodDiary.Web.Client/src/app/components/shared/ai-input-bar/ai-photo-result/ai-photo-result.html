@@ -1,119 +1,155 @@
-<div
-    class="ai-photo-result fd-stack"
-    [class.ai-photo-result--modal]="resolvedImageUrl()"
-    [class.ai-photo-result--details-expanded]="detailsOpen()"
-    [attr.role]="resolvedImageUrl() ? 'dialog' : null"
-    [attr.aria-modal]="resolvedImageUrl() ? 'true' : null"
-    [attr.aria-label]="resolvedImageUrl() ? (titleKey() | translate) : null"
->
-    <fd-ai-photo-result-header
-        [titleKey]="titleKey()"
-        [photo]="!!resolvedImageUrl()"
-        [hasAnnotations]="annotations().length > 0"
-        [annotationsVisible]="annotationsVisible()"
-        (annotationsToggled)="toggleAnnotations()"
-        (dismissed)="dismissed.emit()"
+@if (reviewPhoto()) {
+    <fd-ai-photo-review
+        [imageUrl]="resolvedImageUrl()"
+        [isPreparing]="resolvedIsPreparing()"
+        [errorKey]="resolvedErrorKey()"
+        (confirmed)="photoConfirmed.emit($event)"
+        (cancelled)="dismissed.emit()"
     />
-
-    <div class="ai-photo-result__workspace" [class.ai-photo-result__workspace--with-products]="resolvedImageUrl()">
-        <section class="ai-photo-result__media" [attr.aria-label]="'MEAL_MANAGE.PHOTO_AI_DIALOG.PHOTO_STAGE' | translate">
-            <fd-ai-photo-preview
-                [imageUrl]="resolvedImageUrl()"
-                [sourceText]="sourceText()"
-                [sourceTextLabelKey]="sourceTextLabelKey()"
-                [isAnalyzing]="resolvedIsAnalyzing()"
-                [isPreparing]="resolvedIsPreparing()"
-                [isNutritionLoading]="resolvedIsNutritionLoading()"
-                [annotations]="annotations()"
-                [mobileAnnotations]="mobileAnnotations()"
-                [annotationsVisible]="annotationsVisible()"
-                [activeAnnotationId]="activeAnnotationId()"
-                (annotationSelected)="selectAnnotation($event)"
-                (imageOrientationChanged)="isPortraitImage.set($event)"
-                (outsideCardSpaceChanged)="hasOutsideCardSpace.set($event)"
-            />
-        </section>
-
-        @if (showProducts()) {
-            <section
-                class="ai-photo-result__products"
-                [class.ai-photo-result__products--text]="!resolvedImageUrl()"
-                [attr.aria-label]="'MEAL_MANAGE.PHOTO_AI_DIALOG.PRODUCTS_PANEL' | translate"
-            >
-                <fd-ai-photo-products-header
-                    [count]="resolvedResults().length"
-                    [analyzing]="resolvedIsAnalyzing()"
-                    [nutrition]="resolvedIsNutritionLoading() ? null : resolvedNutrition()"
-                    [language]="activeLang()"
-                />
-
-                @if (resolvedResults().length > 0) {
-                    <div class="ai-photo-result__products-content fd-stack fd-gap-card-inline">
+} @else {
+    <div
+        class="ai-photo-result fd-stack"
+        [class.ai-photo-result--modal]="isModal()"
+        [class.ai-photo-result--details-expanded]="detailsOpen()"
+        [attr.role]="isModal() ? 'dialog' : null"
+        [attr.aria-modal]="isModal() ? 'true' : null"
+        [attr.aria-label]="titleKey() | translate"
+    >
+        <fd-ai-photo-result-header
+            [titleKey]="titleKey()"
+            [photo]="!!resolvedImageUrl()"
+            [hasAnnotations]="annotations().length > 0"
+            [annotationsVisible]="annotationsVisible()"
+            (annotationsToggled)="toggleAnnotations()"
+            (dismissed)="dismissed.emit()"
+        />
+        <div class="ai-photo-result__scroll">
+            <div class="ai-photo-result__workspace" [class.ai-photo-result__workspace--with-products]="resolvedImageUrl()">
+                <section class="ai-photo-result__media" [attr.aria-label]="'MEAL_MANAGE.PHOTO_AI_DIALOG.PHOTO_STAGE' | translate">
+                    <fd-ai-photo-preview
+                        [imageUrl]="resolvedImageUrl()"
+                        [sourceText]="sourceDescription()"
+                        [sourceTextLabelKey]="sourceTextLabelKey()"
+                        [isAnalyzing]="resolvedIsAnalyzing()"
+                        [isPreparing]="resolvedIsPreparing()"
+                        [isNutritionLoading]="resolvedIsNutritionLoading()"
+                        [annotations]="annotations()"
+                        [annotationsVisible]="annotationsVisible()"
+                        [activeAnnotationId]="activeAnnotationId()"
+                        (annotationSelected)="selectAnnotation($event)"
+                    />
+                </section>
+                <section
+                    class="ai-photo-result__products fd-stack fd-gap-card-item"
+                    [class.ai-photo-result__products--text]="!resolvedImageUrl()"
+                    [attr.aria-label]="'MEAL_MANAGE.PHOTO_AI_DIALOG.PRODUCTS_PANEL' | translate"
+                >
+                    <div class="fd-row fd-justify-between fd-gap-card-inline ai-photo-result__toolbar">
+                        <fd-ai-photo-products-header
+                            [count]="resolvedResults().length"
+                            [analyzing]="resolvedIsAnalyzing()"
+                            [nutrition]="verified()"
+                            [language]="activeLang()"
+                        />
                         <fd-ai-photo-result-actions
-                            [isAnalyzing]="resolvedIsAnalyzing()"
+                            [isAnalyzing]="isBusy()"
+                            [canReanalyze]="canReanalyze()"
                             [isEditing]="editor.isEditing()"
                             [editActionView]="editActionView()"
                             (reanalyze)="reanalyzeRequested.emit()"
                             (editAction)="applyEditAction()"
                             (editCancel)="editor.cancel()"
                         />
-
-                        @if (editor.isEditing()) {
-                            <fd-ai-photo-edit-list
-                                [items]="editor.items()"
-                                [showErrors]="editor.showErrors()"
-                                [unitOptions]="editUnitOptions()"
-                                (itemDropped)="editor.move($event)"
-                                (itemUpdated)="editor.update($event)"
-                                (itemRemoved)="editor.remove($event)"
-                                (itemAdded)="editor.add()"
-                            />
-                        } @else {
-                            <fd-ai-photo-result-rows
-                                [rows]="resultRows()"
-                                [activeAnnotationId]="activeAnnotationId()"
-                                (rowSelected)="selectAnnotation($event)"
-                            />
-                        }
-                        @if (!resolvedIsNutritionLoading() && resolvedNutritionErrorKey(); as currentNutritionErrorKey) {
-                            <div
-                                class="ai-photo-result__error fd-ui-notice-surface fd-ui-notice-surface--danger fd-ui-error-text"
-                                role="alert"
-                            >
-                                {{ currentNutritionErrorKey | translate }}
-                            </div>
-                        }
                     </div>
+                    @if (editor.isEditing()) {
+                        <fd-ai-photo-edit-list
+                            [items]="editor.items()"
+                            [showErrors]="editor.showErrors()"
+                            [unitOptions]="editUnitOptions()"
+                            (itemDropped)="editor.move($event)"
+                            (itemUpdated)="editor.update($event)"
+                            (itemRemoved)="editor.remove($event)"
+                            (itemAdded)="editor.add()"
+                        />
+                    } @else {
+                        <div
+                            class="portion fd-row fd-justify-between fd-gap-card-inline"
+                            [hidden]="!verified()"
+                            [attr.inert]="portionDisabled() ? '' : null"
+                        >
+                            <strong class="fd-ui-body-sm">{{ 'AI_REVIEW.PORTION' | translate }}</strong>
+                            <fd-ui-segmented-toggle
+                                appearance="soft"
+                                size="sm"
+                                [ariaLabel]="'AI_REVIEW.PORTION' | translate"
+                                [fitContent]="true"
+                                [options]="portionOptions"
+                                [selectedValue]="fractionValue()"
+                                [stackOnNarrow]="false"
+                                (selectedValueChange)="changePortion($event)"
+                            />
+                        </div>
+                        <fd-ai-photo-result-rows
+                            [rows]="resultRows()"
+                            [rowItems]="rowItems()"
+                            [busy]="isBusy()"
+                            [editable]="!!verified()"
+                            [activeAnnotationId]="activeAnnotationId()"
+                            (rowSelected)="selectAnnotation($event)"
+                            (amountChanged)="changeAmount($event)"
+                        />
+                        <fd-ai-clarifications
+                            [hidden]="!verified()"
+                            [attr.inert]="portionDisabled() ? '' : null"
+                            [questions]="questions()"
+                            [recognitionId]="currentId()"
+                            (answered)="answer($event)"
+                        />
+                    }
+                    @if (nutritionError(); as key) {
+                        <div class="ai-photo-result__error fd-stack fd-gap-card-inline" role="alert">
+                            <span>{{ key | translate }}</span>
+                            <fd-ui-button
+                                variant="secondary"
+                                size="sm"
+                                fill="outline"
+                                icon="refresh"
+                                (click)="retryNutritionRequested.emit()"
+                                >{{ 'AI_REVIEW.RETRY' | translate }}</fd-ui-button
+                            >
+                        </div>
+                    }
+                </section>
+                @if (showBalance()) {
+                    <fd-ai-daily-balance [date]="detailsDate()" [zone]="zone()" [calories]="dayCalories()" />
                 }
-            </section>
-        }
-    </div>
-
-    @if (resolvedErrorKey(); as currentErrorKey) {
-        <div class="ai-photo-result__error fd-ui-notice-surface fd-ui-notice-surface--danger fd-ui-error-text" role="alert">
-            {{ currentErrorKey | translate }}
+            </div>
+            @if (reviewError(); as currentErrorKey) {
+                <div class="ai-photo-result__error fd-ui-error-text" role="alert">{{ currentErrorKey | translate }}</div>
+            }
         </div>
-    }
-
-    <fd-ai-photo-details-panel
-        [isVisible]="showProducts() && !editor.isEditing()"
-        [showDetails]="resolvedShowDetails()"
-        [isExpanded]="isDetailsExpanded()"
-        [toggleView]="detailsToggleView()"
-        [submitLabelKey]="resolvedSubmitLabelKey()"
-        [submitDisabled]="submitDisabled()"
-        [toggleDisabled]="submitDisabled()"
-        [date]="detailsDate()"
-        [time]="detailsTime()"
-        [comment]="detailsComment()"
-        [preMealSatietyLevel]="preMealSatietyLevel()"
-        [postMealSatietyLevel]="postMealSatietyLevel()"
-        (detailsToggle)="toggleDetails()"
-        (mealSubmit)="emitAddToMeal()"
-        (dateChange)="updateDetailsDate($event)"
-        (timeChange)="updateDetailsTime($event)"
-        (commentChange)="updateDetailsComment($event)"
-        (preMealSatietyLevelChange)="preMealSatietyLevel.set($event)"
-        (postMealSatietyLevelChange)="postMealSatietyLevel.set($event)"
-    />
-</div>
+        <fd-ai-photo-details-panel
+            [isVisible]="footerVisible()"
+            [showDetails]="resolvedShowDetails()"
+            [isExpanded]="isDetailsExpanded()"
+            [toggleView]="detailsToggleView()"
+            [mealType]="mealType()"
+            [submitLabelKey]="resolvedSubmitLabelKey()"
+            [submitDisabled]="submitDisabled()"
+            [toggleDisabled]="submitDisabled()"
+            [date]="detailsDate()"
+            [time]="detailsTime()"
+            [comment]="detailsComment()"
+            [preMealSatietyLevel]="preMealSatietyLevel()"
+            [postMealSatietyLevel]="postMealSatietyLevel()"
+            (typeChanged)="changeType($event)"
+            (detailsToggle)="toggleDetails()"
+            (mealSubmit)="emitAddToMeal()"
+            (dateChange)="updateDetailsDate($event)"
+            (timeChange)="updateDetailsTime($event)"
+            (commentChange)="updateDetailsComment($event)"
+            (preMealSatietyLevelChange)="preMealSatietyLevel.set($event)"
+            (postMealSatietyLevelChange)="postMealSatietyLevel.set($event)"
+        />
+    </div>
+}

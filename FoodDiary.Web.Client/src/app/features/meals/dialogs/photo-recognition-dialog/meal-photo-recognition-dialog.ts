@@ -1,15 +1,13 @@
-import { HttpStatusCode } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, linkedSignal, signal, untracked } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogComponent } from 'fd-ui-kit/dialog/fd-ui-dialog';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.directive';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
-import { catchError, of, type Subscription } from 'rxjs';
 
+import { AiInputBarFacade } from '../../../../components/shared/ai-input-bar/ai-input-bar.facade';
 import { FoodRecognitionHistoryComponent } from '../../../../components/shared/food-recognition-history/food-recognition-history';
-import { AiFoodFacade } from '../../../../shared/lib/ai-food.facade';
 import {
     alignAiPhotoNutrition,
     buildAiEditableItems,
@@ -17,9 +15,7 @@ import {
     resolveAiPhotoUnitKey,
 } from '../../../../shared/lib/ai-photo-edit.utils';
 import { AiPhotoEditor, createAiEditId, hasReliableLocation } from '../../../../shared/lib/ai-photo-editor';
-import { getAiTrialQuotaErrorKey } from '../../../../shared/lib/ai-quota-error.utils';
 import { capitalizeFirstLetter } from '../../../../shared/lib/text-display.utils';
-import { getNumberProperty } from '../../../../shared/lib/unknown-value.utils';
 import type { FoodNutritionItem, FoodNutritionResponse, FoodVisionItem } from '../../../../shared/models/ai.data';
 import type { FoodRecognitionJob } from '../../../../shared/models/food-recognition.data';
 import type { ImageSelection } from '../../../../shared/models/image-upload.data';
@@ -85,35 +81,47 @@ const CARD_ROW_GAP_PERCENT = 30;
     ],
     templateUrl: './meal-photo-recognition-dialog.html',
     styleUrl: './meal-photo-recognition-dialog.scss',
+    providers: [AiInputBarFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealPhotoRecognitionDialogComponent {
     private readonly dialogData = inject<PhotoAiDialogData>(FD_UI_DIALOG_DATA, { optional: true }) ?? {};
-    private readonly aiFoodFacade = inject(AiFoodFacade);
+    private readonly recognition = inject(AiInputBarFacade);
     private readonly destroyRef = inject(DestroyRef);
     private readonly privacy = inject(PrivacyConsentFacade);
     private readonly dialogRef = inject(FdUiDialogRef<MealPhotoRecognitionDialogComponent, MealAiSessionManageDto | null>, {
         optional: true,
     });
 
-    private recognitionMetadata: Pick<MealAiSessionManageDto, 'source' | 'recognizedAtUtc'> = this.dialogData.initialSession ?? {};
-    private analysisSubscription: Subscription | null = null;
-    private nutritionSubscription: Subscription | null = null;
-
-    protected readonly canAddToMeal = computed(() => this.sessionNutrition() !== null && !this.isLoading() && !this.isNutritionLoading());
-    protected readonly isLoading = signal(false);
-    protected readonly errorKey = signal<string | null>(null);
-    protected readonly results = signal<FoodVisionItem[]>([]);
+    private readonly photo = this.recognition.photo;
+    private readonly original = signal(this.dialogData.initialSession);
+    private readonly description = signal(this.original()?.source === 'Photo' ? (this.original()?.notes ?? null) : null);
+    protected readonly sourceNotes = computed(() =>
+        this.photo.operationId() === null
+            ? (this.original()?.notes ?? this.description())
+            : (this.description() ?? this.photo.sourceNotes()),
+    );
+    protected readonly canAddToMeal = computed(
+        () => this.sessionNutrition() !== null && !this.isLoading() && !this.isNutritionLoading() && !this.editor.isEditing(),
+    );
+    protected readonly isLoading = this.photo.analyzing;
+    protected readonly errorKey = this.photo.errorKey;
+    protected readonly results = this.photo.results;
     protected readonly selection = signal<ImageSelection | null>(null);
     protected readonly hasAnalyzed = signal(false);
-    protected readonly isNutritionLoading = signal(false);
-    protected readonly nutrition = signal<FoodNutritionResponse | null>(null);
-    protected readonly nutritionErrorKey = signal<string | null>(null);
+    protected readonly isNutritionLoading = this.photo.nutritionLoading;
+    protected readonly nutrition = this.photo.nutrition;
+    protected readonly nutritionErrorKey = this.photo.nutritionErrorKey;
     protected readonly annotationsVisible = signal(true);
     protected readonly initialSelection = signal(this.dialogData.initialSelection ?? null);
     protected readonly isEditMode = signal(this.dialogData.mode === 'edit');
     protected readonly editor = new AiPhotoEditor();
-    private readonly reviewItems = signal<EditableAiItem[]>([]);
+    // Keep manual resolution choices until a different, verified analysis replaces the session.
+    private readonly reviewItems = linkedSignal({
+        source: this.photo.operationId,
+        computation: (id): EditableAiItem[] => (id === null ? [] : buildAiEditableItems(untracked(this.results), null, createAiEditId)),
+    });
+    protected readonly hasReview = computed(() => this.reviewItems().length > 0 || (this.hasAnalyzed() && !this.isLoading()));
     protected readonly sessionNutrition = computed(() => {
         const nutrition = this.nutrition();
         return nutrition !== null && (this.reviewItems().length > 0 || nutrition.items.length > 0) ? nutrition : null;
@@ -161,7 +169,7 @@ export class MealPhotoRecognitionDialogComponent {
             return 'MEAL_MANAGE.PHOTO_AI_DIALOG.STATUS_NUTRITION';
         }
 
-        if (this.hasAnalyzed()) {
+        if (this.hasAnalyzed() && this.errorKey() === null && this.nutritionErrorKey() === null) {
             return 'MEAL_MANAGE.PHOTO_AI_DIALOG.STATUS_DONE';
         }
 
@@ -177,10 +185,6 @@ export class MealPhotoRecognitionDialogComponent {
     );
 
     public constructor() {
-        this.destroyRef.onDestroy(() => {
-            this.analysisSubscription?.unsubscribe();
-            this.nutritionSubscription?.unsubscribe();
-        });
         const session = this.dialogData.initialSession;
         if (session !== null && session !== undefined) {
             this.applyInitialSession(session);
@@ -198,40 +202,39 @@ export class MealPhotoRecognitionDialogComponent {
     }
 
     protected async onImageChangedAsync(selection: ImageSelection | null): Promise<void> {
-        this.analysisSubscription?.unsubscribe();
-        this.nutritionSubscription?.unsubscribe();
-        this.isLoading.set(false);
-        this.selection.set(selection);
-        this.errorKey.set(null);
-        this.results.set([]);
-        this.clearReviewState();
-        this.hasAnalyzed.set(false);
-        this.isNutritionLoading.set(false);
-        this.nutrition.set(null);
-        this.nutritionErrorKey.set(null);
-        this.annotationsVisible.set(true);
-
-        if (selection?.assetId === null || selection?.assetId === undefined) {
-            return;
+        this.resetSelection(selection, null);
+        if (selection?.assetId !== null && selection?.assetId !== undefined) {
+            await this.runAnalysisAsync(selection.assetId);
         }
+    }
 
-        await this.runAnalysisAsync(selection.assetId);
+    private resetSelection(selection: ImageSelection | null, description: string | null): void {
+        this.recognition.clear(this.photo);
+        this.original.set(undefined);
+        this.selection.set(selection);
+        this.description.set(description);
+        this.reviewItems.set([]);
+        this.editor.cancel();
+        this.hasAnalyzed.set(false);
+        this.annotationsVisible.set(true);
     }
 
     protected async onReanalyzeAsync(): Promise<void> {
         const assetId = this.selection()?.assetId;
-        if (assetId === null || assetId === undefined || this.isLoading() || this.editor.isEditing()) {
+        if (assetId === null || assetId === undefined || this.isLoading() || this.isNutritionLoading() || this.editor.isEditing()) {
             return;
         }
 
-        this.errorKey.set(null);
-        this.results.set([]);
-        this.clearReviewState();
-        this.hasAnalyzed.set(false);
-        this.isNutritionLoading.set(false);
-        this.nutrition.set(null);
-        this.nutritionErrorKey.set(null);
         await this.runAnalysisAsync(assetId);
+    }
+
+    protected async retryNutritionAsync(): Promise<void> {
+        if (this.nutritionErrorKey() === null || this.isLoading() || this.isNutritionLoading() || this.editor.isEditing()) {
+            return;
+        }
+        await this.withConsentAsync(() => {
+            this.recognition.retryNutrition(this.photo);
+        });
     }
 
     protected toggleAnnotations(): void {
@@ -239,6 +242,9 @@ export class MealPhotoRecognitionDialogComponent {
     }
 
     protected addToMeal(): void {
+        if (!this.canAddToMeal()) {
+            return;
+        }
         const session = this.buildSessionPayload();
         if (session === null) {
             return;
@@ -256,21 +262,29 @@ export class MealPhotoRecognitionDialogComponent {
             return null;
         }
 
+        return {
+            imageAssetId: this.selection()?.assetId ?? null,
+            imageUrl: this.selection()?.url ?? null,
+            ...this.sessionMetadata(),
+            notes: this.sourceNotes() ?? nutrition.notes ?? null,
+            items: this.sessionItems(nutrition),
+        };
+    }
+
+    private sessionMetadata(): Pick<MealAiSessionManageDto, 'source' | 'recognizedAtUtc'> {
+        const original = this.photo.operationId() === null ? this.original() : null;
+        return {
+            source: original === null || original === undefined ? 'Photo' : original.source,
+            recognizedAtUtc: this.photo.recognizedAtUtc() ?? original?.recognizedAtUtc ?? new Date().toISOString(),
+        };
+    }
+
+    private sessionItems(nutrition: FoodNutritionResponse): MealAiSessionManageDto['items'] {
         const reviewItems = this.reviewItems();
         const sourceItems = reviewItems.length > 0 ? reviewItems : this.createReviewItemsFromNutrition(nutrition);
         const activeItems = sourceItems.filter(item => item.resolution !== 'Rejected');
         const portionsByItemId = new Map(alignAiPhotoNutrition(activeItems, nutrition).map(match => [match.item.id, match.nutrition]));
-        const items = sourceItems.map(item => this.toSessionItem(item, portionsByItemId.get(item.id) ?? null));
-
-        const assetId = this.selection()?.assetId ?? null;
-        return {
-            imageAssetId: assetId,
-            imageUrl: this.selection()?.url ?? null,
-            source: this.recognitionMetadata.source,
-            recognizedAtUtc: this.recognitionMetadata.recognizedAtUtc ?? new Date().toISOString(),
-            notes: nutrition.notes ?? null,
-            items,
-        };
+        return sourceItems.map(item => this.toSessionItem(item, portionsByItemId.get(item.id) ?? null));
     }
 
     private createReviewItemsFromNutrition(nutrition: FoodNutritionResponse): EditableAiItem[] {
@@ -340,107 +354,35 @@ export class MealPhotoRecognitionDialogComponent {
     }
 
     protected async onResumeRecognitionAsync(job: FoodRecognitionJob): Promise<void> {
-        const selection = imageSelection(job.imageUrl, job.imageAssetId);
-        this.selection.set(selection);
+        this.resetSelection(imageSelection(job.imageUrl, job.imageAssetId), job.description);
         await this.runAnalysisAsync(job.imageAssetId, job.id);
     }
 
     private async runAnalysisAsync(assetId: ImageAssetId, jobId?: FoodRecognitionId): Promise<void> {
-        this.resetAnalysisState();
+        await this.withConsentAsync(() => {
+            this.hasAnalyzed.set(true);
+            if (jobId === undefined) {
+                this.recognition.analyzePhoto(assetId, this.description());
+            } else {
+                this.recognition.resumePhoto(jobId);
+            }
+        });
+    }
+
+    private async withConsentAsync(action: () => void): Promise<void> {
+        this.isLoading.set(true);
+        this.errorKey.set(null);
         const selection = this.selection();
         const allowed = await this.privacy.ensureHealthConsentAsync(true);
         if (this.destroyRef.destroyed || this.selection() !== selection) {
             return;
         }
-        if (!allowed) {
-            this.isLoading.set(false);
-            if (this.privacy.failed()) {
-                this.errorKey.set(this.privacy.needsReload() ? 'PRIVACY_CHOICES.RELOAD' : 'PRIVACY_CHOICES.ERROR');
-            }
-            return;
+        this.isLoading.set(false);
+        if (allowed) {
+            action();
+        } else if (this.privacy.failed()) {
+            this.errorKey.set(this.privacy.needsReload() ? 'PRIVACY_CHOICES.RELOAD' : 'PRIVACY_CHOICES.ERROR');
         }
-        this.subscribeToAnalysis(assetId, jobId);
-    }
-
-    private clearReviewState(): void {
-        this.reviewItems.set([]);
-        this.editor.cancel();
-    }
-
-    private resetAnalysisState(): void {
-        this.analysisSubscription?.unsubscribe();
-        this.nutritionSubscription?.unsubscribe();
-        this.isLoading.set(true);
-        this.isNutritionLoading.set(false);
-        this.errorKey.set(null);
-        this.results.set([]);
-        this.clearReviewState();
-        this.nutrition.set(null);
-        this.nutritionErrorKey.set(null);
-    }
-
-    private subscribeToAnalysis(assetId: ImageAssetId, jobId?: FoodRecognitionId): void {
-        this.analysisSubscription = (
-            jobId === undefined ? this.aiFoodFacade.analyzeFoodImage({ imageAssetId: assetId }) : this.aiFoodFacade.resumeRecognition(jobId)
-        )
-            .pipe(
-                catchError((err: unknown) => {
-                    const status = getNumberProperty(err, 'status');
-                    if (status === HttpStatusCode.Forbidden) {
-                        this.errorKey.set('MEAL_MANAGE.PHOTO_AI_DIALOG.ERROR_PREMIUM');
-                    } else if (status === HttpStatusCode.TooManyRequests) {
-                        this.errorKey.set(getAiTrialQuotaErrorKey(err) ?? 'MEAL_MANAGE.PHOTO_AI_DIALOG.ERROR_QUOTA');
-                    } else {
-                        this.errorKey.set('MEAL_MANAGE.PHOTO_AI_DIALOG.ERROR_GENERIC');
-                    }
-                    return of(null);
-                }),
-            )
-            .subscribe(response => {
-                this.isLoading.set(false);
-                this.hasAnalyzed.set(true);
-                if (response === null) {
-                    return;
-                }
-                this.recognitionMetadata = { source: 'Photo', recognizedAtUtc: new Date().toISOString() };
-                const items = response.items;
-                this.results.set(items);
-                this.reviewItems.set(buildAiEditableItems(items, null, createAiEditId));
-                if (response.recognition !== undefined) {
-                    this.nutrition.set(response.recognition.nutrition);
-                    this.nutritionErrorKey.set(recognitionNutritionErrorKey(response.recognition.errorCode));
-                } else if (items.length > 0) {
-                    this.runNutrition(items);
-                }
-            });
-    }
-
-    private runNutrition(items: FoodVisionItem[]): void {
-        this.isNutritionLoading.set(true);
-        this.nutrition.set(null);
-        this.nutritionErrorKey.set(null);
-
-        this.nutritionSubscription?.unsubscribe();
-        this.nutritionSubscription = this.aiFoodFacade
-            .calculateNutrition({ items })
-            .pipe(
-                catchError((err: unknown) => {
-                    const status = getNumberProperty(err, 'status');
-                    if (status === HttpStatusCode.TooManyRequests) {
-                        this.nutritionErrorKey.set(getAiTrialQuotaErrorKey(err) ?? 'MEAL_MANAGE.PHOTO_AI_DIALOG.ERROR_QUOTA');
-                    } else {
-                        this.nutritionErrorKey.set('MEAL_MANAGE.PHOTO_AI_DIALOG.NUTRITION_ERROR');
-                    }
-                    return of(null);
-                }),
-            )
-            .subscribe(response => {
-                this.isNutritionLoading.set(false);
-                if (response === null) {
-                    return;
-                }
-                this.nutrition.set(response);
-            });
     }
 
     protected startEditing(): void {
@@ -454,13 +396,15 @@ export class MealPhotoRecognitionDialogComponent {
         }
 
         this.reviewItems.set(edit.review);
-        this.results.set(edit.items);
         this.hasAnalyzed.set(true);
-        if (edit.nutrition !== null) {
-            this.nutrition.set(edit.nutrition);
-        } else {
-            this.runNutrition(edit.items);
+        if (edit.items.length === 0 && edit.review.length > 0) {
+            // Rejected rows remain part of the review and contribute no nutrients.
+            this.results.set([]);
+            this.nutrition.set(this.buildNutritionFromSession([]));
+            this.nutritionErrorKey.set(null);
+            return;
         }
+        this.recognition.setEditResult(this.photo, edit.items, edit.nutrition);
     }
 
     protected applyEditAction(): void {
@@ -473,19 +417,18 @@ export class MealPhotoRecognitionDialogComponent {
     }
 
     private applyInitialSession(session: MealAiSessionManageDto): void {
-        this.selection.set(
-            session.imageUrl !== null || session.imageAssetId !== null
-                ? imageSelection(session.imageUrl ?? null, session.imageAssetId ?? null)
-                : null,
-        );
+        const image = imageSelection(session.imageUrl, session.imageAssetId);
+        this.selection.set(image.kind === 'empty' ? null : image);
         this.results.set(
-            session.items.map(item => ({
-                nameEn: item.nameEn,
-                nameLocal: this.usableLocalName(item.nameLocal),
-                amount: item.amount,
-                unit: item.unit,
-                confidence: item.confidence ?? 1,
-            })),
+            session.items
+                .filter(item => item.resolution !== 'Rejected')
+                .map(item => ({
+                    nameEn: item.nameEn,
+                    nameLocal: this.usableLocalName(item.nameLocal),
+                    amount: item.amount,
+                    unit: item.unit,
+                    confidence: item.confidence ?? 1,
+                })),
         );
         this.reviewItems.set(
             session.items.map(item => {
@@ -554,6 +497,7 @@ export class MealPhotoRecognitionDialogComponent {
 
         return 'Accepted';
     }
+
     private toMacroSummaryItem(key: MacroSummaryItem['key'], labelKey: string, value: number, unitKey: string): MacroSummaryItem {
         const hasFraction = Math.abs(value % 1) > NUTRITION_FRACTION_THRESHOLD;
         return {
@@ -564,16 +508,6 @@ export class MealPhotoRecognitionDialogComponent {
             numberFormat: hasFraction ? '1.1-1' : '1.0-0',
         };
     }
-}
-
-function recognitionNutritionErrorKey(code: string | null): string | null {
-    if (code === null) {
-        return null;
-    }
-    return (
-        getAiTrialQuotaErrorKey(code) ??
-        (code === 'Ai.QuotaExceeded' ? 'MEAL_MANAGE.PHOTO_AI_DIALOG.ERROR_QUOTA' : 'MEAL_MANAGE.PHOTO_AI_DIALOG.NUTRITION_ERROR')
-    );
 }
 
 function buildMealPhotoAnnotation(

@@ -24,20 +24,24 @@ function recordedItemKey({ product, recipe, id }: MealItem): string {
 }
 
 // Matches the API comparison. The server checks again under the owner's write lock.
-function composition(meal: Meal, servings: number): string {
+function composition(meal: Meal, servings: number, selection?: ReadonlyMap<string, number>): string {
     const amounts = new Map<string, number>();
-    const add = (key: string, amount: number): void => {
+    const add = (key: string, item: { id: string; amount: number }): void => {
+        const amount = selection === undefined ? item.amount : selection.get(item.id);
+        if (amount === undefined) {
+            return;
+        }
         amounts.set(key, (amounts.get(key) ?? 0) + amount * servings);
     };
     for (const item of meal.items) {
-        add(recordedItemKey(item), item.amount);
+        add(recordedItemKey(item), item);
     }
     for (const session of meal.aiSessions ?? []) {
         for (const item of session.items) {
             if (!isIncludedMealAiItem(item)) {
                 continue;
             }
-            add(JSON.stringify([item.nameEn.trim().toLowerCase(), item.unit.trim().toLowerCase()]), item.amount);
+            add(JSON.stringify([item.nameEn.trim().toLowerCase(), item.unit.trim().toLowerCase()]), item);
         }
     }
     if (amounts.size === 0) {
@@ -52,14 +56,16 @@ function composition(meal: Meal, servings: number): string {
     ]);
 }
 
-export function matchTargetMeals(target: readonly Meal[]): (meal: Meal, servings: number) => DayMealChoice['match'] {
+export function matchTargetMeals(
+    target: readonly Meal[],
+): (meal: Meal, servings: number, selection?: ReadonlyMap<string, number>) => DayMealChoice['match'] {
     const occupied = new Set(target.map(typeOf));
     const duplicates = new Set(target.map(meal => composition(meal, 1)));
-    return (meal, servings) => {
+    return (meal, servings, selection) => {
         if (!occupied.has(typeOf(meal))) {
             return null;
         }
-        return duplicates.has(composition(meal, servings)) ? 'duplicate' : 'occupied';
+        return duplicates.has(composition(meal, servings, selection)) ? 'duplicate' : 'occupied';
     };
 }
 
@@ -67,8 +73,7 @@ function knownCalories(meal: Meal | MealDaySummary): number | null {
     return meal.unknownNutrients?.includes('caloriesPerBase') === true ? null : meal.totalCalories;
 }
 
-export function previewRow(choice: DayMealChoice, language: string, translate: (key: string) => string): MealRepeatDayRow {
-    const { meal, servings, selected, match } = choice;
+export function mealPreviewImage(meal: Meal): { imageUrl: string; placeholder: string } {
     const placeholder = diaryMealPlate(meal.mealType);
     const imageUrl =
         [
@@ -76,6 +81,12 @@ export function previewRow(choice: DayMealChoice, language: string, translate: (
             ...meal.items.map(item => item.product?.imageUrl ?? item.recipe?.imageUrl),
             ...(meal.aiSessions ?? []).map(session => session.imageUrl),
         ].find(url => (url?.trim().length ?? 0) > 0) ?? placeholder;
+    return { imageUrl, placeholder };
+}
+
+export function previewRow(choice: DayMealChoice, language: string, translate: (key: string) => string): MealRepeatDayRow {
+    const { meal, servings, selected, match } = choice;
+    const { imageUrl, placeholder } = mealPreviewImage(meal);
     const parts = buildMealItemPreview(meal, translate, language).map(item => {
         const amount = item.amount * servings;
         const key =

@@ -1,16 +1,34 @@
-<header class="ai-photo-result__products-header">
-    @if (count() > 0) {
-        <span class="ai-photo-result__products-count fd-ui-body-sm">
-            {{ 'MEAL_MANAGE.PHOTO_AI_DIALOG.PRODUCT_COUNT' | translate: { count: count() } }}
-        </span>
+<header class="ai-photo-result__products-header fd-stack fd-gap-card-inline" aria-live="polite">
+    @if (nutrition(); as totals) {
+        <div class="fd-row fd-gap-card-item">
+            <strong class="ai-photo-result__products-calories"
+                >≈ {{ totals.calories | localizedNumber: language() }} <small>{{ 'GENERAL.UNITS.KCAL' | translate }}</small></strong
+            >
+            @if (grams(); as amount) {
+                <span class="fd-ui-caption">· {{ amount | localizedNumber: language() : 0 : 1 }} {{ 'GENERAL.UNITS.G' | translate }}</span>
+            }
+        </div>
+        <div class="macros fd-row fd-gap-card-item fd-ui-caption">
+            <span
+                >{{ 'AI_REVIEW.PROTEIN' | translate }} {{ totals.protein | localizedNumber: language() : 0 : 1 }}
+                {{ 'GENERAL.UNITS.G' | translate }}</span
+            >
+            <span
+                >{{ 'AI_REVIEW.FAT' | translate }} {{ totals.fat | localizedNumber: language() : 0 : 1 }}
+                {{ 'GENERAL.UNITS.G' | translate }}</span
+            >
+            <span
+                >{{ 'AI_REVIEW.CARBS' | translate }} {{ totals.carbs | localizedNumber: language() : 0 : 1 }}
+                {{ 'GENERAL.UNITS.G' | translate }}</span
+            >
+        </div>
     } @else if (analyzing()) {
-        <span class="ai-photo-result__products-count fd-ui-body-sm" role="status" aria-live="polite">
-            {{ 'MEAL_MANAGE.PHOTO_AI_DIALOG.STATUS_ANALYZING' | translate }}
-        </span>
-    }
-    @if (nutrition(); as currentNutrition) {
-        <strong class="ai-photo-result__products-calories fd-ui-body-sm">
-            {{ currentNutrition.calories | localizedNumber: language() }} {{ 'GENERAL.UNITS.KCAL' | translate }}
-        </strong>
+        <span class="ai-photo-result__products-count fd-ui-body-sm" role="status">{{
+            'MEAL_MANAGE.PHOTO_AI_DIALOG.STATUS_ANALYZING' | translate
+        }}</span>
+    } @else if (count() > 0) {
+        <span class="ai-photo-result__products-count fd-ui-body-sm">{{
+            'MEAL_MANAGE.PHOTO_AI_DIALOG.PRODUCT_COUNT' | translate: { count: count() }
+        }}</span>
     }
 </header>

@@ -26,7 +26,7 @@ describe('AiPhotoResultHeaderComponent', () => {
         expect(host.querySelector('.ai-photo-result__annotation-toggle')).toBeNull();
         fixture.componentRef.setInput('hasAnnotations', true);
         fixture.detectChanges();
-        const toggle = host.querySelector<HTMLButtonElement>('.ai-photo-result__annotation-toggle');
+        const toggle = host.querySelector<HTMLButtonElement>('.ai-photo-result__annotation-toggle button');
         if (!(toggle instanceof HTMLButtonElement)) {
             throw new Error('Missing annotation toggle');
         }

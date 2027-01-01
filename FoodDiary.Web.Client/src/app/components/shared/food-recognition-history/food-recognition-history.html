@@ -52,8 +52,8 @@
                             <span class="fd-ui-helper-text"
                                 >{{ row.dateLabel }} · {{ 'AI_RECOGNITION.PHOTO_COUNT' | translate: { count: row.photoCount } }}</span
                             >
-                            <fd-ui-status-badge [tone]="row.statusTone">
-                                <span class="history-list__status">{{ `AI_RECOGNITION.STATUS.${job.status}` | translate }}</span>
+                            <fd-ui-status-badge [tone]="row.status.tone">
+                                <span class="history-list__status">{{ row.status.key | translate }}</span>
                             </fd-ui-status-badge>
                         </span>
                     </span>

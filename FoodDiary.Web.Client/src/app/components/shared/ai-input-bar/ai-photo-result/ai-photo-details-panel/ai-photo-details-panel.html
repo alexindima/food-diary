@@ -10,7 +10,7 @@
                     [disabledReason]="toggleDisabled() ? ('DISABLED_HINTS.SELECT_RECOGNITION' | translate) : null"
                     (click)="detailsToggle.emit()"
                 >
-                    <span>{{ toggleView().labelKey | translate }}</span>
+                    <fd-ui-icon name="schedule" /><span>{{ `MEAL_TYPES.${mealType()}` | translate }} · {{ time() }}</span>
                     <fd-ui-icon [name]="toggleView().icon" />
                 </fd-ui-button>
             } @else {
@@ -34,22 +34,30 @@
             [attr.inert]="showDetails() && isExpanded() ? null : ''"
             [attr.aria-hidden]="showDetails() && isExpanded() ? null : 'true'"
         >
-            <fd-meal-details-fields
-                class="ai-photo-result__details-inner"
-                density="regular"
-                satietyLayout="columns"
-                [date]="date()"
-                [time]="time()"
-                [comment]="comment()"
-                [preMealSatietyLevel]="preMealSatietyLevel()"
-                [postMealSatietyLevel]="postMealSatietyLevel()"
-                [surface]="false"
-                (dateChange)="date.set($event)"
-                (timeChange)="time.set($event)"
-                (commentChange)="comment.set($event)"
-                (preMealSatietyLevelChange)="preMealSatietyLevel.set($event)"
-                (postMealSatietyLevelChange)="postMealSatietyLevel.set($event)"
-            />
+            <div class="ai-photo-result__details-inner fd-stack fd-gap-card-item">
+                <fd-ui-segmented-toggle
+                    size="sm"
+                    [options]="options"
+                    [selectedValue]="mealType()"
+                    [ariaLabel]="toggleView().labelKey | translate"
+                    (selectedValueChange)="typeChanged.emit($event)"
+                />
+                <fd-meal-details-fields
+                    density="regular"
+                    satietyLayout="columns"
+                    [date]="date()"
+                    [time]="time()"
+                    [comment]="comment()"
+                    [preMealSatietyLevel]="preMealSatietyLevel()"
+                    [postMealSatietyLevel]="postMealSatietyLevel()"
+                    [surface]="false"
+                    (dateChange)="date.set($event)"
+                    (timeChange)="time.set($event)"
+                    (commentChange)="comment.set($event)"
+                    (preMealSatietyLevelChange)="preMealSatietyLevel.set($event)"
+                    (postMealSatietyLevelChange)="postMealSatietyLevel.set($event)"
+                />
+            </div>
         </div>
     </div>
 }

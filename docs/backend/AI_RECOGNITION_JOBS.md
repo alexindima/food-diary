@@ -5,6 +5,7 @@ Photo recognition started from the meal dialog, product dialog, or shared AI inp
 ## Request and recovery
 
 - `POST /api/v1/ai/food/recognitions` accepts a client-generated UUID, owned image asset ID, and optional description. Premium access, AI consent, ownership, request validation, and rate limiting apply before admission. It returns HTTP 202 with the job. At most two queued/running jobs per user are admitted.
+- A full queue returns HTTP 429 with `error` set to `Ai.RecognitionQueueFull`. Monthly and trial quota errors use `Ai.QuotaExceeded` and `Ai.TrialQuotaExceeded`. A job that has already been accepted exposes the failed stage through `errorCode` or `nutritionErrorCode`.
 - Repeating the same UUID and payload returns the existing job; changing the payload returns HTTP 409. A short database transaction serializes task IDs and per-user admission.
 - `GET /api/v1/ai/food/recognitions/{id}` and collection GET return only the authenticated user's data. Recovery does not require an active premium subscription. The history displays the latest ten tasks created within seven days.
 - The browser persists its pending UUID before POST and retains it when acceptance is uncertain or the view closes. Retrying a lost POST response uses that UUID. History recovery uses GET only.
@@ -48,13 +49,29 @@ Persisted and HTTP status strings remain `Queued`, `Running`, `Succeeded` and
 nutrition. Nutrition failure keeps its separate error code and the vision
 checkpoint. None of these transitions adds automatic paid-call replay.
 
-The provider decoder rejects nonpositive item amounts, negative nutrients or
-totals, probabilities/coordinates outside 0–1, and nutrition item counts that
-differ from the request. It retains fractional amounts, their declared units,
-zero nutrients, optional coordinates and decimal precision. Nutrition represents
-totals for the supplied item amounts; product-label nutrition retains its
-separate declared basis and nullable unreadable fields. The decoder does not
-convert units, round values or derive calories from macros.
+For a successful food recognition, empty `vision.items` means no food was
+detected. Nonempty items with a `nutritionErrorCode` can be submitted to the
+nutrition endpoint without sending the photo again. The reviewed meal flow
+checks the owner, job, photo and valid completed vision through
+`GetReviewedFoodRecognitionSourceQuery`. Automatic meal creation through
+`GetCompletedFoodRecognitionQuery` still requires a complete matching estimate.
+
+The decoder rejects nonpositive amounts, negative nutrients or totals,
+probabilities and coordinates outside 0–1, and unexpected item counts.
+Recognized weights and volumes use grams and millilitres. Fractional pieces
+remain pieces. The calculation matches each name, unit and amount to a single
+input row, preserving input order and image coordinates. A unique remaining
+estimate with the same food and compatible unit scales proportionally to the
+requested amount. Ambiguous or incompatible estimates return
+`Ai.InvalidResponse`. Totals sum the aligned rows, including their estimated
+calories. The same checks apply when reading older jobs sorted by calories.
+Product labels retain their separate declared basis and nullable unreadable fields.
+
+Photo and text recognition can return up to two localized `clarifications`
+in the initial response. Each uses a zero-based `itemIndex` and up to three
+options with `replace` or `add` actions, a portion and its own nutrient estimate.
+The original items remain the default. Invalid or redundant options are omitted.
+Skipping a question requires no provider call.
 
 | Example | Expected outcome | Executable evidence |
 | --- | --- | --- |

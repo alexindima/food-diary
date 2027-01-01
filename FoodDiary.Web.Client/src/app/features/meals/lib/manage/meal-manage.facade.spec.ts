@@ -415,7 +415,7 @@ function registerManageDialogTests(): void {
             expect.anything(),
             expect.objectContaining({
                 data: {
-                    initialSelection: imageUrl === null ? null : imageSelection(imageUrl, 'asset'),
+                    initialSelection: imageSelection(imageUrl, 'asset'),
                     initialSession: session,
                     mode: 'edit',
                 },

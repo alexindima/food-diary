@@ -39,7 +39,7 @@ import { AiConsentDialogComponent } from '../ai-consent-dialog/ai-consent-dialog
 import { FoodRecognitionHistoryDialogComponent } from '../food-recognition-history/food-recognition-history-dialog';
 import { ImageUploadFieldComponent } from '../image-upload-field/image-upload-field';
 import { PremiumRequiredDialogComponent } from '../premium-required-dialog/premium-required-dialog';
-import { AiInputBarFacade } from './ai-input-bar.facade';
+import { type AiInputBarChannelState, AiInputBarFacade } from './ai-input-bar.facade';
 import { buildPhotoAiInputBarResult, buildTextAiInputBarResult } from './ai-input-bar.mapper';
 import type { AiInputBarMealDetails, AiInputBarMode, AiInputBarResult, AiMealClock, AiRecognitionSource } from './ai-input-bar.types';
 import { AiPhotoResultComponent } from './ai-photo-result/ai-photo-result';
@@ -138,12 +138,18 @@ export class AiInputBarComponent {
         return compact ? 'AI_INPUT_BAR.SHORT_PLACEHOLDER' : placeholder.full;
     });
     protected readonly voiceText = signal('');
+    private readonly voiceDraft = signal(false);
     protected readonly isHistoryLabelCompact = signal(false);
     protected readonly speechErrorKey = signal<string | null>(null);
-    protected readonly textSubmittedQuery = signal<string | null>(null);
-    protected readonly textClock = signal<AiMealClock | undefined>(undefined);
+    protected readonly speechFeedbackKey = computed(
+        () => this.speechErrorKey() ?? (this.voiceDraft() && !this.hasTextResult() ? 'AI_INPUT_BAR.VOICE_REVIEW' : null),
+    );
+    protected readonly textSubmittedQuery = computed(() => this.recognition.textSubmission()?.query ?? null);
+    protected readonly textClock = computed(() => this.recognition.textSubmission()?.clock);
     protected readonly textIsAnalyzing = this.recognition.text.analyzing;
     protected readonly textResults = this.recognition.text.results;
+    protected readonly textClarifications = this.recognition.text.clarifications;
+    protected readonly textOperationId = this.recognition.text.operationId;
     protected readonly textIsNutritionLoading = this.recognition.text.nutritionLoading;
     protected readonly textNutrition = this.recognition.text.nutrition;
     protected readonly textErrorKey = this.recognition.text.errorKey;
@@ -154,9 +160,10 @@ export class AiInputBarComponent {
         () => this.speechRecognition.isListening() && this.speechRecognition.isOwnedBy(this.speechOwner),
     );
     protected readonly isSpeechSupported = this.speechRecognition.isSupported;
-    private lastTextSource: AiRecognitionSource = 'Text';
 
     protected readonly photoSelection = signal<ImageSelection | null>(null);
+    private readonly photoDescription = signal<string | null>(null);
+    private readonly reviewPhoto = signal(false);
     protected readonly photoIsPreparing = signal(false);
     protected readonly photoUploadClearRequest = signal(0);
     private photoUploadDismissed = false;
@@ -279,10 +286,13 @@ export class AiInputBarComponent {
             }
         }
         this.speechErrorKey.set(null);
+        if (value.trim().length === 0) {
+            this.voiceDraft.set(false);
+        }
         this.voiceText.set(value);
     }
 
-    protected async submitTextAsync(source: AiRecognitionSource = 'Text'): Promise<void> {
+    protected async submitTextAsync(source: AiRecognitionSource = this.voiceDraft() ? 'Voice' : 'Text'): Promise<void> {
         const text = this.voiceText().trim();
         if (text.length === 0 || this.isDisabled()) {
             return;
@@ -292,17 +302,19 @@ export class AiInputBarComponent {
             return;
         }
 
-        if (!(await this.ensureRecognitionConsentAsync())) {
+        if (!(await this.ensureRecognitionConsentAsync()) || this.voiceText().trim() !== text || this.isDisabled()) {
             return;
         }
 
+        this.startTextRecognition(text, source);
+    }
+
+    private startTextRecognition(text: string, source: AiRecognitionSource): void {
+        const reviewed = this.recognition.textSubmission();
+        const retry = reviewed?.query === text && reviewed.source === source;
         this.dismissPhotoResult();
-        this.dismissTextResult();
-        this.lastTextSource = source;
-        // Capture once per new entry. Reanalysis must preserve the user's edited date and time.
-        this.textClock.set(this.captureMealClock()?.());
-        this.textSubmittedQuery.set(text);
-        this.runTextAnalysis(text);
+        this.recognitionActionVersion++;
+        this.recognition.analyzeText(text, source, retry ? reviewed.clock : this.captureMealClock()?.());
     }
 
     protected async toggleMicAsync(): Promise<void> {
@@ -346,9 +358,13 @@ export class AiInputBarComponent {
     }
 
     private onSpeechTranscript(transcript: string, version: number): void {
-        if (transcript.length > 0 && this.isCurrentRecognitionAction(version)) {
+        if (transcript.trim().length > 0 && this.isCurrentRecognitionAction(version)) {
+            this.recognitionActionVersion++;
+            if (this.isListening()) {
+                this.speechRecognition.stop(this.speechOwner);
+            }
+            this.voiceDraft.set(true);
             this.voiceText.set(transcript);
-            void this.submitTextAsync('Voice');
         }
     }
 
@@ -360,15 +376,16 @@ export class AiInputBarComponent {
 
     protected onTextAddToMeal(details: AiInputBarMealDetails): void {
         const nutrition = this.textNutrition();
-        if (nutrition === null) {
+        if (nutrition === null || this.isDisabled()) {
             return;
         }
 
         this.submitMeal(
             buildTextAiInputBarResult({
-                source: this.lastTextSource,
-                mealType: this.mealType(),
-                recognizedAtUtc: new Date().toISOString(),
+                source: this.recognition.textSubmission()?.source ?? 'Text',
+                mealType: details.mealType ?? this.mealType(),
+                operationId: this.textOperationId() ?? undefined,
+                recognizedAtUtc: this.recognition.text.recognizedAtUtc() ?? new Date().toISOString(),
                 query: this.textSubmittedQuery(),
                 details,
                 nutrition,
@@ -413,6 +430,7 @@ export class AiInputBarComponent {
                     this.dismissTextResult();
                     this.dismissPhotoResult();
                     this.photoSelection.set(imageSelection(job.imageUrl, job.imageAssetId));
+                    this.photoDescription.set(job.description);
                     this.openPhotoResultDialog();
                     this.recognition.resumePhoto(job.id);
                 }
@@ -426,24 +444,34 @@ export class AiInputBarComponent {
 
         this.photoSelection.set(selection);
         this.photoIsPreparing.set(false);
-        this.photoErrorKey.set(null);
-        this.photoResults.set([]);
-        this.photoNutrition.set(null);
-        this.photoNutritionErrorKey.set(null);
+        this.recognition.clear(this.recognition.photo);
+        this.reviewPhoto.set(true);
         if (this.photoDialogRef() === null) {
             this.openPhotoResultDialog();
         }
+    }
+
+    private async onPhotoConfirmedAsync(description: string): Promise<void> {
+        const selection = this.photoSelection();
+        if (selection === null || selection.assetId === null || !this.reviewPhoto() || this.isDisabled() || !this.ensurePremium()) {
+            return;
+        }
+        if (!(await this.ensureRecognitionConsentAsync()) || selection !== this.photoSelection() || this.isDisabled()) {
+            return;
+        }
+        const trimmed = description.trim();
+        this.photoDescription.set(trimmed.length === 0 ? null : trimmed);
+        this.reviewPhoto.set(false);
         this.runPhotoAnalysis(selection.assetId);
     }
 
     protected onPhotoPreparationStarted(previewUrl: string): void {
         this.photoUploadDismissed = false;
         this.photoSelection.set(imageSelection(previewUrl, null));
+        this.photoDescription.set(null);
+        this.reviewPhoto.set(true);
         this.photoIsPreparing.set(true);
-        this.photoErrorKey.set(null);
-        this.photoResults.set([]);
-        this.photoNutrition.set(null);
-        this.photoNutritionErrorKey.set(null);
+        this.recognition.clear(this.recognition.photo);
         this.openPhotoResultDialog();
     }
 
@@ -455,16 +483,18 @@ export class AiInputBarComponent {
 
     protected onPhotoAddToMeal(details: AiInputBarMealDetails): void {
         const nutrition = this.photoNutrition();
-        if (nutrition === null) {
+        if (nutrition === null || this.isDisabled()) {
             return;
         }
 
         const selection = this.photoSelection();
         this.submitMeal(
             buildPhotoAiInputBarResult({
-                mealType: this.mealType(),
+                mealType: details.mealType ?? this.mealType(),
                 selection,
-                recognizedAtUtc: new Date().toISOString(),
+                operationId: this.recognition.photo.operationId() ?? undefined,
+                recognizedAtUtc: this.recognition.photo.recognizedAtUtc() ?? new Date().toISOString(),
+                sourceNotes: this.photoDescription() ?? this.recognition.photo.sourceNotes(),
                 details,
                 nutrition,
                 results: this.photoResults(),
@@ -474,7 +504,6 @@ export class AiInputBarComponent {
 
     protected dismissTextResult(): void {
         this.recognitionActionVersion++;
-        this.textSubmittedQuery.set(null);
         this.recognition.clear(this.recognition.text);
     }
 
@@ -483,13 +512,27 @@ export class AiInputBarComponent {
     }
 
     protected async onTextReanalyzeAsync(): Promise<void> {
-        const query = this.textSubmittedQuery();
-        if (query === null || query.length === 0 || this.textIsAnalyzing()) {
+        const reviewed = this.recognition.textSubmission();
+        if (reviewed === null || reviewed.query.length === 0 || this.isDisabled() || !this.ensurePremium()) {
             return;
         }
 
-        if (await this.ensureRecognitionConsentAsync()) {
-            this.runTextAnalysis(query);
+        if ((await this.ensureRecognitionConsentAsync()) && reviewed === this.recognition.textSubmission() && !this.isDisabled()) {
+            this.recognition.analyzeText(reviewed.query, reviewed.source, reviewed.clock);
+        }
+    }
+
+    protected async onTextRetryNutritionAsync(): Promise<void> {
+        await this.retryNutritionAsync(this.recognition.text);
+    }
+
+    private async retryNutritionAsync(state: AiInputBarChannelState): Promise<void> {
+        const items = state.results();
+        if (items.length === 0 || state.nutritionErrorKey() === null || this.isDisabled() || !this.ensurePremium()) {
+            return;
+        }
+        if ((await this.ensureRecognitionConsentAsync()) && items === state.results() && !this.isDisabled()) {
+            this.recognition.retryNutrition(state);
         }
     }
 
@@ -507,6 +550,8 @@ export class AiInputBarComponent {
             this.photoUploadClearRequest.update(request => request + 1);
         }
         this.photoSelection.set(null);
+        this.photoDescription.set(null);
+        this.reviewPhoto.set(false);
         this.photoIsPreparing.set(false);
         this.recognition.clear(this.recognition.photo);
     }
@@ -524,16 +569,13 @@ export class AiInputBarComponent {
             return;
         }
 
-        this.photoErrorKey.set(null);
-        this.photoResults.set([]);
-        this.photoNutrition.set(null);
-        this.photoNutritionErrorKey.set(null);
         this.runPhotoAnalysis(assetId);
     }
 
     protected clearState(): void {
         this.speechErrorKey.set(null);
         this.aiConsentSaveFailed.set(false);
+        this.voiceDraft.set(false);
         this.voiceText.set('');
         this.dismissTextResult();
         this.dismissPhotoResult();
@@ -552,12 +594,8 @@ export class AiInputBarComponent {
         this.mealCreateRequested.emit(result);
     }
 
-    private runTextAnalysis(text: string): void {
-        this.recognition.analyzeText(text);
-    }
-
     private runPhotoAnalysis(assetId: ImageAssetId): void {
-        this.recognition.analyzePhoto(assetId);
+        this.recognition.analyzePhoto(assetId, this.photoDescription());
     }
 
     private openPhotoResultDialog(): void {
@@ -567,12 +605,16 @@ export class AiInputBarComponent {
         previousDialog?.close();
         const dialogRef = this.fdDialogService.open(AiPhotoResultComponent, {
             size: 'xl',
-            width: '94vw',
-            height: '92vh',
-            maxWidth: '94vw',
+            width: '880px',
+            maxWidth: '96vw',
             panelClass: 'fd-ai-photo-result-dialog-panel',
             data: {
                 imageUrl: () => this.photoSelection()?.url ?? null,
+                reviewPhoto: this.reviewPhoto,
+                sourceText: this.photoDescription,
+                recognitionId: this.recognition.photo.operationId,
+                clarifications: this.recognition.photo.clarifications,
+                initialMealType: this.mealType,
                 submitLabelKey: () => this.submitLabelKey(),
                 initialMealInstant: clock?.original,
                 initialMealTimeZone: clock?.zone,
@@ -603,6 +645,12 @@ export class AiInputBarComponent {
         });
         component?.reanalyzeRequested.subscribe(() => {
             void this.onPhotoReanalyzeAsync();
+        });
+        component?.photoConfirmed.subscribe(description => {
+            void this.onPhotoConfirmedAsync(description);
+        });
+        component?.retryNutritionRequested.subscribe(() => {
+            void this.retryNutritionAsync(this.recognition.photo);
         });
         this.photoDialogRef.set(dialogRef);
         dialogRef

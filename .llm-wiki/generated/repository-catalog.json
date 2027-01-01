@@ -20,7 +20,7 @@
     "extractedApplicationModules": 37,
     "backendBusinessModules": 37,
     "controllers": 129,
-    "endpoints": 449,
+    "endpoints": 451,
     "agentGuides": 304,
     "documentationPages": 268
   },
@@ -18590,13 +18590,18 @@
         "endpoints": [
           {
             "verb": "POST",
+            "route": "/api/v{version:apiVersion}/meals/recognitions/{operationId:guid}/confirm",
+            "line": 20
+          },
+          {
+            "verb": "POST",
             "route": "/api/v{version:apiVersion}/meals/recognitions/{operationId:guid}/undo",
-            "line": 18
+            "line": 32
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/meals/recognitions/{recognitionId:guid}",
-            "line": 26
+            "line": 40
           }
         ]
       },
@@ -18636,9 +18641,14 @@
             "line": 68
           },
           {
+            "verb": "POST",
+            "route": "/api/v{version:apiVersion}/meals/{id:guid}/repeat-selection",
+            "line": 81
+          },
+          {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/meals/{id:guid}",
-            "line": 81
+            "line": 95
           }
         ]
       },

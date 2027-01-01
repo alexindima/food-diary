@@ -535,8 +535,11 @@ export class DashboardComponent {
             });
     }
 
-    protected openMeal(meal: { id: string }): void {
-        void this.facade.openMealDetailsAsync(meal.id);
+    protected async openMealAsync(meal: { id: string }): Promise<void> {
+        const target = await this.facade.openMealDetailsAsync(meal.id);
+        if (target !== undefined && !this.destroyRef.destroyed) {
+            await this.navigateDashboardDateAsync(formatDateInputValue(target));
+        }
     }
 
     protected addHydration(amount: number): void {

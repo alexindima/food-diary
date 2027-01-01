@@ -24,6 +24,7 @@ import {
     plannedMealTypeFromStored,
     plannedServings,
 } from '../src/app/features/meal-plans/models/meal-plan-values';
+import type { MealService } from '../src/app/features/meals/api/meal.service';
 import type { MealActions } from '../src/app/features/meals/contracts/meal-actions';
 import type { MealFavoritesPickerFacade } from '../src/app/features/meals/lib/favorites/meal-favorites-picker.facade';
 import type { PublicProductService } from '../src/app/features/products/api/public-product.service';
@@ -70,7 +71,7 @@ import type { NotificationService } from '../src/app/shared/notifications/notifi
 const PRODUCT_UNITS = 100;
 const COMMUNITY_PAGE_SIZE = 10;
 
-export function verifyMeaning(actions: MealActions): void {
+export function verifyMeaning(actions: MealActions, meals: MealService): void {
     const meal: MealId = entityId<'meal'>('placeholder');
     const product: ProductId = entityId<'product'>('placeholder');
     const day: CalendarDate = calendarDate('2026-10-08');
@@ -81,11 +82,19 @@ export function verifyMeaning(actions: MealActions): void {
     const absentDay: null = optionalCalendarDate(null);
     void absentId;
     void absentDay;
-    void actions.repeat(meal, instant, 'Lunch');
+    const selection = {
+        targetDate: instant,
+        mealType: 'Lunch',
+        expectedRevision: 'revision',
+        timeZoneId: 'UTC',
+        servings: 1,
+        allowDuplicate: false,
+    };
+    void meals.repeatSelection(meal, selection, 'key');
     // @ts-expect-error A product identity must not reach a meal mutation.
-    void actions.deleteById(product);
+    void actions.deleteById(product, 'revision');
     // @ts-expect-error Calendar days must not be passed as meal timestamps.
-    void actions.repeat(meal, day, 'Lunch');
+    void meals.repeatSelection(meal, { ...selection, targetDate: day }, 'key');
     // @ts-expect-error Rebranding an already-typed foreign ID is forbidden.
     entityId<'meal'>(product);
     // @ts-expect-error Rebranding an instant as a day is forbidden.

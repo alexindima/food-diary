@@ -23,10 +23,10 @@ export class MealRepeatDayUndoService {
     private readonly invalidation = inject(NutritionDataInvalidationService);
     private readonly clock = inject(BrowserPerformanceService);
 
-    public offer(receipt: MealRepeatDayReceipt): void {
+    public offer(receipt: MealRepeatDayReceipt, single = false): void {
         this.invalidation.reportMealMutation();
         const form = new Intl.PluralRules(resolveTranslateLanguage(this.translate)).select(receipt.count).toUpperCase();
-        const message = this.translate.instant(`${PREFIX}SAVED_${form}`, { count: receipt.count });
+        const message = this.translate.instant(single ? 'MEAL_REPEAT.SAVED' : `${PREFIX}SAVED_${form}`, { count: receipt.count });
         const deadline = receipt.undoDeadlineMs - TRANSIT_MS;
         const available = deadline - this.clock.now();
         if (!(available > 0)) {
@@ -54,7 +54,7 @@ export class MealRepeatDayUndoService {
             .subscribe({
                 next: () => {
                     this.invalidation.reportMealMutation();
-                    this.toast.success(this.translate.instant(`${PREFIX}UNDONE`));
+                    this.toast.success(this.translate.instant(single ? 'MEAL_REPEAT.UNDONE' : `${PREFIX}UNDONE`));
                 },
                 error: (error: unknown) => {
                     this.invalidation.reportMealMutation();

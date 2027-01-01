@@ -11,6 +11,7 @@ internal sealed class MealRecognitionReceiptConfiguration : IEntityTypeConfigura
         builder.ToTable("MealRecognitionReceipts");
         builder.HasKey(receipt => receipt.OperationId);
         builder.Property(receipt => receipt.OperationId).ValueGeneratedNever();
+        builder.Property(receipt => receipt.ConfirmationFingerprint).HasMaxLength(80);
         builder.Property<uint>("xmin").IsRowVersion();
         builder.Property(receipt => receipt.UserId).HasConversion(id => id.Value, value => new UserId(value));
         builder.Property(receipt => receipt.MealId).HasConversion(id => id.Value, value => new MealId(value));

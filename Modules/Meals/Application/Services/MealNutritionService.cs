@@ -31,13 +31,16 @@ public sealed class MealNutritionService(
         UserId userId,
         Meal? legacySource,
         CancellationToken cancellationToken) {
-        var productIds = meal.Items
+        // A selected legacy recipe has to be verified against the full original totals,
+        // including old rows the user did not choose to repeat.
+        IEnumerable<MealItem> inputs = legacySource is null ? meal.Items : meal.Items.Concat(legacySource.Items);
+        var productIds = inputs
             .Where(i => i.ProductId.HasValue && !i.HasNutritionSnapshot)
             .Select(i => i.ProductId!.Value)
             .Distinct()
             .ToList();
 
-        var recipeIds = meal.Items
+        var recipeIds = inputs
             .Where(i => i.RecipeId.HasValue && !i.HasNutritionSnapshot)
             .Select(i => i.RecipeId!.Value)
             .Distinct()
@@ -49,7 +52,7 @@ public sealed class MealNutritionService(
             return Result.Failure<MealNutritionSummary>(ProductErrors.NotAccessible(missingProduct.Value));
         }
 
-        foreach (MealItem item in meal.Items) {
+        foreach (MealItem item in inputs) {
             if (!item.HasNutritionSnapshot && item.ProductId is { } id &&
                 !products[id].MatchesMeasurement(item.SnapshotProductRevision, item.SnapshotUnit)) {
                 return Result.Failure<MealNutritionSummary>(ProductErrors.MeasurementConflict);

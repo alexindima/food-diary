@@ -78,28 +78,16 @@ public sealed class RepeatMealDayCommandHandler(
                 : zone.GetUtcOffset(destination);
             var targetUtc = new DateTime(destination.Ticks - offset.Ticks, DateTimeKind.Utc);
             Result<Meal> copy = await MealRepeater.CreateAsync(
-                source, targetUtc, source.MealType, item.Servings, nutrition, cancellationToken);
+                source, targetUtc, source.MealType, item.Servings, nutrition, selection: null,
+                item.AllowDuplicate ? [] : existing, cancellationToken);
             if (copy.IsFailure) {
-                return Result.Failure<RepeatedMealDayModel>(copy.Error);
-            }
-            // A target recorded before recipe snapshots has no serving revision either.
-            if (!item.AllowDuplicate && existing.Length > 0 &&
-                (existing.Any(new MealComposition(copy.Value).Matches) ||
-                    (source.Items.Any(i => i.IsRecipe && !i.HasNutritionSnapshot) &&
-                     existing.Any(new MealComposition(source, item.Servings).Matches)))) {
-                return Result.Failure<RepeatedMealDayModel>(MealErrors.Changed());
+                // Preserve the repeat-day contract: any unexpected target requires a refreshed preview.
+                return Result.Failure<RepeatedMealDayModel>(copy.Error == MealErrors.Duplicate() ? MealErrors.Changed() : copy.Error);
             }
             copies.Add(copy.Value);
         }
 
-        foreach (Meal meal in copies) {
-            await writes.AddAsync(meal, cancellationToken);
-        }
-        await achievements.EnqueueAsync(owner, cancellationToken);
-        DateTime expires = clock.GetUtcNow().UtcDateTime.AddSeconds(30);
-        var receipt = new MealDayUndoReceipt(expires,
-            [.. copies.Select(meal => new MealDayUndoEntry(meal.Id, meal.GetEditRevision()))]);
-        return Result.Success(new RepeatedMealDayModel(undo.Protect(owner, receipt), expires, copies.Count));
+        return await MealRepeater.StoreWithUndoAsync(owner, copies, writes, achievements, undo, clock, cancellationToken);
 
         bool Matches(Guid id, string revision, DateOnly date) =>
             meals.TryGetValue(id, out Meal? meal) && meal.UserId == owner &&

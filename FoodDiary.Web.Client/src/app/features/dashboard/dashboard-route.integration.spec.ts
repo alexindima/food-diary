@@ -1270,8 +1270,10 @@ describe('Dashboard independent meal recognition drafts', () => {
         typeComposerText(other, otherDraft);
 
         const review = await reviewDashboardAiMealAsync(harness, http, submitting);
-        button(review, 'MEAL_LIST.VOICE_CREATE_MEAL').click();
-        const write = http.expectOne(request => request.method === 'POST' && request.url.endsWith('/meals'));
+        button(review, 'AI_REVIEW.SAVE').click();
+        const write = http.expectOne(
+            request => request.method === 'POST' && /\/meals\/recognitions\/[\da-f-]+\/confirm$/iu.test(request.url),
+        );
         expect(write.request.body).toMatchObject({ aiSessions: [{ source: 'Text' }] });
         expect(composerInput(other).value).toBe(otherDraft);
         redraw(harness);
@@ -1287,7 +1289,7 @@ describe('Dashboard independent meal recognition drafts', () => {
         expect(composerInput(other).value).toBe(otherDraft);
         expect(composerInput(submitting).value).toBe('');
         expect(submitting.querySelector('fd-ai-photo-result')).toBeNull();
-        http.expectNone(request => request.method === 'POST' && request.url.endsWith('/meals'));
+        http.expectNone(request => request.method === 'POST' && /\/meals\/recognitions\/[\da-f-]+\/confirm$/iu.test(request.url));
     });
 });
 
@@ -1316,8 +1318,8 @@ it('keeps Breakfast open when an earlier Dinner save clears its own draft', asyn
     expect(breakfastButton.getAttribute('aria-expanded')).toBe('false');
     const review = await reviewDashboardAiMealAsync(harness, http, dinner);
 
-    button(review, 'MEAL_LIST.VOICE_CREATE_MEAL').click();
-    const write = http.expectOne(request => request.method === 'POST' && request.url.endsWith('/meals'));
+    button(review, 'AI_REVIEW.SAVE').click();
+    const write = http.expectOne(request => request.method === 'POST' && /\/meals\/recognitions\/[\da-f-]+\/confirm$/iu.test(request.url));
     expect(write.request.body).toMatchObject({ mealType: 'DINNER', aiSessions: [{ source: 'Text' }] });
     expect(breakfastButton.disabled).toBe(false);
     breakfastButton.click();
@@ -1335,7 +1337,7 @@ it('keeps Breakfast open when an earlier Dinner save clears its own draft', asyn
     expect(breakfastInput.value).toBe(breakfastDraft);
     expect(composerInput(dinner).value).toBe('');
     expect(dinner.querySelector('fd-ai-photo-result')).toBeNull();
-    http.expectNone(request => request.method === 'POST' && request.url.endsWith('/meals'));
+    http.expectNone(request => request.method === 'POST' && /\/meals\/recognitions\/[\da-f-]+\/confirm$/iu.test(request.url));
 });
 
 function dashboardMealSlot(harness: RouterTestingHarness, slot: 'BREAKFAST' | 'DINNER'): Element {

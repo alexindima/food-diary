@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
@@ -13,6 +13,10 @@ import type { FoodNutritionResponse } from '../../../../shared/models/ai.data';
     host: { style: 'display: contents' },
 })
 export class AiPhotoProductsHeaderComponent {
+    protected readonly grams = computed(() => {
+        const items = this.nutrition()?.items;
+        return items?.every(item => item.unit === 'g') === true ? items.reduce((total, item) => total + item.amount, 0) : null;
+    });
     public readonly count = input.required<number>();
     public readonly analyzing = input.required<boolean>();
     public readonly nutrition = input.required<FoodNutritionResponse | null>();

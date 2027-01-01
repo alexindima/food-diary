@@ -1,0 +1,90 @@
+@let amount = vm.servings();
+<div class="portion fd-row fd-align-center fd-justify-between fd-gap-card-item">
+    <strong
+        >{{ 'MEAL_REPEAT.SERVINGS' | translate }}
+        <output class="portion__value" [hidden]="presets.includes(amount)"
+            >×{{ amount | localizedNumber: language() : 0 : 2 }}</output
+        ></strong
+    >
+    <div class="portion__scale fd-row fd-align-center">
+        <fd-ui-button
+            size="sm"
+            fill="text"
+            icon="remove"
+            [ariaLabel]="'MEAL_REPEAT.DECREASE' | translate"
+            [disabled]="amount <= step"
+            [disabledReason]="'MEAL_REPEAT.MIN' | translate"
+            (click)="vm.setServings(amount - step)"
+        />
+        @for (preset of presets; track preset) {
+            <button type="button" class="portion__preset" [attr.aria-pressed]="preset === amount" (click)="vm.setServings(preset)">
+                ×{{ preset | localizedNumber: language() : 0 : 2 }}
+            </button>
+        }
+        <fd-ui-button
+            size="sm"
+            fill="text"
+            icon="add"
+            [ariaLabel]="'MEAL_REPEAT.INCREASE' | translate"
+            [disabled]="amount >= max"
+            [disabledReason]="'MEAL_REPEAT.MAX' | translate"
+            (click)="vm.setServings(amount + step)"
+        />
+    </div>
+</div>
+@if (!vm.editable) {
+    <p class="fd-ui-meta-text">{{ 'MEAL_REPEAT.MANUAL' | translate }}</p>
+} @else {
+    <div class="items__title fd-row fd-align-center fd-justify-between">
+        <button class="items__toggle" type="button" [attr.aria-expanded]="vm.expanded()" (click)="toggle()">
+            <strong>{{ 'MEAL_REPEAT.ITEMS' | translate }}</strong>
+            <span class="fd-ui-meta-text">{{
+                'MEAL_REPEAT.COUNT' | translate: { count: vm.selected().length, total: vm.rows().length }
+            }}</span>
+        </button>
+        <fd-ui-button size="sm" fill="text" icon="restart_alt" (click)="vm.reset()">{{ 'MEAL_REPEAT.RESET' | translate }}</fd-ui-button>
+    </div>
+    <div [hidden]="!vm.expanded()">
+        <div class="items__row items__head fd-ui-meta-text" aria-hidden="true">
+            <span>{{ 'MEAL_REPEAT.ITEM' | translate }}</span>
+            <span>{{ 'MEAL_REPEAT.ORIGINAL' | translate }}</span>
+            <span>{{ 'MEAL_REPEAT.FINAL' | translate }}</span>
+            <span>{{ 'GENERAL.UNITS.KCAL' | translate }}</span>
+        </div>
+        @for (choice of vm.choices(); track choice.row.id) {
+            @let row = choice.row;
+            @let original = `${(row.amount | localizedNumber: language() : 0 : 3)} ${row.unit}`;
+            @let kcal = choice.calories === null ? '—' : (choice.calories | localizedNumber: language() : 0 : 0);
+            <div class="items__row" [class.items__row--excluded]="!choice.selected">
+                <div class="items__name">
+                    <fd-ui-checkbox [checked]="choice.selected" [label]="row.name" (checkedChange)="vm.select(row.id, $event)" />
+                    <span class="items__mobile fd-ui-meta-text">
+                        <span [hidden]="!choice.changed && choice.selected"
+                            >{{ 'MEAL_REPEAT.ORIGINAL' | translate }} {{ original }} ·
+                        </span>
+                        {{ choice.selected ? `${kcal} ${('GENERAL.UNITS.KCAL' | translate)}` : ('MEAL_REPEAT.EXCLUDED' | translate) }}
+                    </span>
+                </div>
+                <span class="items__original fd-ui-meta-text">{{ original }}</span>
+                @if (choice.selected) {
+                    <fd-ui-input
+                        type="number"
+                        size="sm"
+                        inputMode="decimal"
+                        step="any"
+                        [localizedNumber]="true"
+                        [selectOnFocus]="true"
+                        [ariaLabel]="`${row.name}, ${choice.unit}`"
+                        [suffixText]="choice.unit"
+                        [value]="choice.amount"
+                        [fillColor]="choice.changed ? 'var(--fd-bg-brand-tint-medium)' : null"
+                        (valueChange)="vm.changeAmount(row.id, $event)"
+                    />
+                } @else {
+                    <span class="items__dash">—</span>
+                }
+                <strong class="items__energy">{{ choice.selected ? kcal : '—' }}</strong>
+            </div>
+        }
+    </div>
+}

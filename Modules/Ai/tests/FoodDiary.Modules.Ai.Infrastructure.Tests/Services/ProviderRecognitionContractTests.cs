@@ -93,6 +93,74 @@ public sealed class ProviderRecognitionContractTests {
     }
 
     [Fact]
+    public async Task VisionAndText_ReturnOnlyUsableAlternativesInTheOriginalRequest() {
+        const string payload = """
+            {"items":[{"nameEn":"Egg","nameLocal":"Яйцо","amount":0.05,"unit":"кг","confidence":0.9,"centerX":0.2,"centerY":0.5}],
+             "clarifications":[{"itemIndex":0,"question":"Как приготовлено яйцо?","options":[
+               {"action":"replace","label":"Яичница","nameEn":"Fried egg","nameLocal":"Яичница","amount":0.06,"unit":"kg",
+                "calories":115,"protein":6,"fat":9,"carbs":0.5,"fiber":0,"alcohol":0},
+               {"action":"add","label":"С маслом","nameEn":"Butter","nameLocal":"Масло","amount":5,"unit":"г",
+                "calories":36,"protein":0,"fat":4,"carbs":0,"fiber":0,"alcohol":0},
+               {"action":"delete","label":"Удалить"}]},
+               {"itemIndex":1,"question":"Нет такой строки","options":[]}]}
+            """;
+        foreach (bool photo in new[] { true, false }) {
+            using var transport = new ResponseHandler(payload);
+            using var http = new HttpClient(transport);
+            OpenAiFoodClient client = Client(http);
+            Result<OpenAiFoodClientResponse<FoodVisionModel>> result = photo
+                ? await client.AnalyzeFoodImageAsync("data:image/png;base64,AA==", "ru", description: null, "prompt", CancellationToken.None)
+                : await client.ParseFoodTextAsync("яйцо", "ru", "prompt", CancellationToken.None);
+            Assert.True(result.IsSuccess, result.Error.Message);
+            FoodVisionModel vision = result.Value.Output.Value;
+            FoodVisionItemModel item = Assert.Single(vision.Items);
+            Assert.Equal(50m, item.Amount);
+            Assert.Equal("g", item.Unit);
+            Assert.Equal(0.2m, item.CenterX);
+            Assert.Equal(0.5m, item.CenterY);
+            FoodClarificationModel clarification = Assert.Single(vision.Clarifications!);
+            Assert.Equal(0, clarification.ItemIndex);
+            Assert.Equal("Как приготовлено яйцо?", clarification.Question);
+            Assert.Collection(clarification.Options,
+                replacement => {
+                    Assert.Equal("replace", replacement.Action);
+                    Assert.Equal("Яичница", replacement.Label);
+                    Assert.Equal(60m, replacement.Amount);
+                    Assert.Equal(new FoodNutritionItemModel("Fried egg", 60, "g", 115, 6, 9, 0.5m, 0, 0), replacement.Nutrition);
+                },
+                addition => {
+                    Assert.Equal("add", addition.Action);
+                    Assert.Equal("Масло", addition.NameLocal);
+                    Assert.Equal(new FoodNutritionItemModel("Butter", 5, "g", 36, 0, 4, 0, 0, 0), addition.Nutrition);
+                });
+            Assert.Equal(1, transport.Requests);
+        }
+    }
+
+    [Theory]
+    [InlineData("replace", "Apple", 1, "pcs", 0)]
+    [InlineData("replace", "Oats", 0, "g", 0)]
+    [InlineData("replace", "Oats", 10, "serving", 0)]
+    [InlineData("replace", "Oats", 10, "g", -1)]
+    [InlineData("delete", "Oats", 10, "g", 0)]
+    public async Task InvalidOrRedundantSuggestion_DoesNotInvalidateRecognition(string action, string name, int amount, string unit, int fat) {
+        var option = new { action, label = "Option", nameEn = name, nameLocal = name, amount, unit, calories = 52, protein = 1, fat, carbs = 10, fiber = 1, alcohol = 0 };
+        var payload = new {
+            items = new[] { Item() with { Amount = 1 } },
+            clarifications = new[] {
+                new { itemIndex = -1, question = "Unknown row", options = new[] { option } },
+                new { itemIndex = 0, question = "Alternative?", options = new[] { option } },
+            },
+        };
+        using var transport = new ResponseHandler(JsonSerializer.Serialize(payload));
+        using var http = new HttpClient(transport);
+        Result<OpenAiFoodClientResponse<FoodVisionModel>> result = await Client(http).ParseFoodTextAsync("apple", "en", "prompt", CancellationToken.None);
+        Assert.Equal("Apple", Assert.Single(result.Value.Output.Value.Items).NameEn);
+        Assert.Null(result.Value.Output.Value.Clarifications);
+        Assert.Equal(1, transport.Requests);
+    }
+
+    [Fact]
     public async Task Nutrition_RetainsZerosPrecisionAndProviderTotalsWithoutRecalculatingFromMacros() {
         using var http = new HttpClient(new ResponseHandler(Nutrition));
         Result<OpenAiFoodClientResponse<FoodNutritionModel>> result = await Client(http).CalculateNutritionAsync([Item()], "prompt", CancellationToken.None);

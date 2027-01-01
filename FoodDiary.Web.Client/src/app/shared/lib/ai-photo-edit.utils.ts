@@ -1,6 +1,6 @@
 import type { FoodNutritionItem, FoodNutritionResponse, FoodVisionItem } from '../models/ai.data';
 
-export type AiEditableFoodItem = {
+export type AiEditableFoodItem = Pick<FoodVisionItem, 'centerX' | 'centerY' | 'locationConfidence'> & {
     id: string;
     name: string;
     nameEn: string;
@@ -20,6 +20,9 @@ const AI_PHOTO_UNIT_TRANSLATION_KEYS: Readonly<Record<string, string>> = {
     gram: 'GENERAL.UNITS.G',
     grams: 'GENERAL.UNITS.G',
     gr: 'GENERAL.UNITS.G',
+    г: 'GENERAL.UNITS.G',
+    гр: 'GENERAL.UNITS.G',
+    мл: 'GENERAL.UNITS.ML',
     ml: 'GENERAL.UNITS.ML',
     pcs: 'GENERAL.UNITS.PCS',
     pc: 'GENERAL.UNITS.PCS',
@@ -69,22 +72,92 @@ export function alignAiPhotoNutrition<T extends Pick<FoodVisionItem, 'nameEn' | 
         english: normalizeAiNutritionItemName(item.nameEn),
         local: normalizeAiNutritionItemName(item.nameLocal),
     }));
-    const matched = (nutrition?.items ?? []).flatMap(portion => {
-        const name = normalizeAiNutritionItemName(portion.name);
-        const sameName = (entry: (typeof unmatched)[number]): boolean => entry.english === name || entry.local === name;
-        const exact = unmatched.findIndex(
-            entry =>
-                sameName(entry) &&
-                entry.item.amount === portion.amount &&
-                normalizeAiPhotoUnit(entry.item.unit) === normalizeAiPhotoUnit(portion.unit),
-        );
-        const matchIndex = exact !== -1 ? exact : unmatched.findIndex(sameName);
-        if (matchIndex === -1) {
-            return [];
+    const portions = nutrition?.items ?? [];
+    const matched = new Map<number, { item: T; index: number; nutrition: FoodNutritionItem }>();
+    // Reserve exact amounts before scaling. Otherwise an earlier estimate can take
+    // the matching entry of a second same-named portion.
+    for (const exact of [true, false]) {
+        for (const [order, portion] of portions.entries()) {
+            if (matched.has(order)) {
+                continue;
+            }
+            const name = normalizeAiNutritionItemName(portion.name);
+            const unit = normalizeAiPhotoUnit(portion.unit);
+            const candidates = unmatched.filter(
+                entry =>
+                    name.length > 0 &&
+                    (entry.english === name || entry.local === name) &&
+                    normalizeAiPhotoUnit(entry.item.unit) === unit &&
+                    (!exact || entry.item.amount === portion.amount),
+            );
+            const match = candidates[0];
+            if (match === undefined || (!exact && candidates.length !== 1)) {
+                continue;
+            }
+            unmatched.splice(unmatched.indexOf(match), 1);
+            matched.set(order, { item: match.item, index: match.index, nutrition: portion });
         }
-        return unmatched.splice(matchIndex, 1).map(({ item, index }) => ({ item, index, nutrition: portion }));
-    });
-    return [...matched, ...unmatched.map(({ item, index }) => ({ item, index, nutrition: null }))];
+    }
+    const ordered = Array.from(matched.entries())
+        .sort(([a], [b]) => a - b)
+        .map(([, entry]) => entry);
+    return [...ordered, ...unmatched.map(({ item, index }) => ({ item, index, nutrition: null }))];
+}
+
+function position({ centerX, centerY, locationConfidence }: Partial<FoodVisionItem>): Partial<FoodVisionItem> {
+    return typeof centerX !== 'number' || typeof centerY !== 'number' ? {} : { centerX, centerY, locationConfidence };
+}
+
+const macroKeys = ['calories', 'protein', 'fat', 'carbs', 'fiber', 'alcohol'] as const;
+
+export function sumAiNutrition(items: FoodNutritionItem[], notes?: string | null): FoodNutritionResponse {
+    const result: FoodNutritionResponse = { items, notes, calories: 0, protein: 0, fat: 0, carbs: 0, fiber: 0, alcohol: 0 };
+    for (const item of items) {
+        for (const key of macroKeys) {
+            result[key] += item[key];
+        }
+    }
+    return result;
+}
+
+export function scaleAiPortion(portion: FoodNutritionItem, amount: number): FoodNutritionItem {
+    const result = { ...portion, amount };
+    const ratio = amount / portion.amount;
+    for (const key of macroKeys) {
+        result[key] *= ratio;
+    }
+    return result;
+}
+
+// Older jobs may have a different order or serving size in their second AI response.
+function positiveAmount(amount: number): boolean {
+    return Number.isFinite(amount) && amount > 0;
+}
+
+export function reconcileAiNutrition(
+    results: readonly FoodVisionItem[],
+    nutrition: FoodNutritionResponse | null,
+): FoodNutritionResponse | null {
+    if (nutrition === null || results.length === 0 || results.length !== nutrition.items.length) {
+        return null;
+    }
+    const items: FoodNutritionItem[] = [];
+    for (const { item, nutrition: portion } of alignAiPhotoNutrition(results, nutrition)) {
+        if (
+            portion === null ||
+            !positiveAmount(item.amount) ||
+            !positiveAmount(portion.amount) ||
+            normalizeAiPhotoUnit(item.unit) !== normalizeAiPhotoUnit(portion.unit)
+        ) {
+            return null;
+        }
+        const scaled = scaleAiPortion(portion, item.amount);
+        if (macroKeys.some(key => !Number.isFinite(scaled[key]) || scaled[key] < 0)) {
+            return null;
+        }
+        items.push({ ...scaled, unit: item.unit });
+    }
+    return sumAiNutrition(items, nutrition.notes);
 }
 
 export function buildAiEditableItems(
@@ -109,6 +182,7 @@ export function buildAiEditableItems(
 
         return {
             id: createId(),
+            ...position(item),
             name: localName.length > 0 ? localName : nameEn,
             nameEn,
             nameLocal: localName.length > 0 ? localName : null,
@@ -125,6 +199,7 @@ export function normalizeAiEditableItems(edited: readonly AiEditableFoodItem[]):
         const localName = item.nameLocal?.trim() ?? '';
         return {
             nameEn: item.nameEn.trim().length > 0 ? item.nameEn.trim() : item.name.trim(),
+            ...position(item),
             nameLocal: localName.length > 0 ? localName : null,
             amount: item.amount,
             unit: normalizeAiPhotoUnit(item.unit),

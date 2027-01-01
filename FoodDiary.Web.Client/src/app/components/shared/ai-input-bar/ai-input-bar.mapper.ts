@@ -1,13 +1,12 @@
+import { alignAiPhotoNutrition } from '../../../shared/lib/ai-photo-edit.utils';
 import type { FoodNutritionResponse, FoodVisionItem } from '../../../shared/models/ai.data';
 import type { ImageSelection } from '../../../shared/models/image-upload.data';
 import type { AiInputBarMealDetails, AiInputBarResult, AiInputBarResultItem, AiRecognitionSource } from './ai-input-bar.types';
 
 export function mapNutritionItemsToAiInputBarItems(nutrition: FoodNutritionResponse, matches: FoodVisionItem[]): AiInputBarResultItem[] {
+    const portions = new Map(alignAiPhotoNutrition(matches, nutrition).map(row => [row.nutrition, row.item]));
     return nutrition.items.map(item => {
-        const normalizedName = item.name.trim().toLowerCase();
-        const match = matches.find(
-            result => result.nameEn.trim().toLowerCase() === normalizedName || result.nameLocal?.trim().toLowerCase() === normalizedName,
-        );
+        const match = portions.get(item);
 
         return {
             nameEn: match?.nameEn ?? item.name,
@@ -26,20 +25,20 @@ export function mapNutritionItemsToAiInputBarItems(nutrition: FoodNutritionRespo
     });
 }
 
-export function buildTextAiInputBarResult(params: {
-    source: AiRecognitionSource;
+type RecognitionDetails = {
+    operationId?: string;
     mealType: string | null;
     recognizedAtUtc: string;
-    query: string | null;
     details: AiInputBarMealDetails;
     nutrition: FoodNutritionResponse;
     results: FoodVisionItem[];
-}): AiInputBarResult {
+};
+
+function mealDetails(params: RecognitionDetails): Omit<AiInputBarResult, 'source'> {
     return {
-        source: params.source,
+        operationId: params.operationId,
         mealType: params.mealType,
         recognizedAtUtc: params.recognizedAtUtc,
-        notes: params.query,
         ...(params.details.profileClock === undefined ? {} : { profileClock: params.details.profileClock }),
         date: params.details.date,
         time: params.details.time,
@@ -50,27 +49,20 @@ export function buildTextAiInputBarResult(params: {
     };
 }
 
-export function buildPhotoAiInputBarResult(params: {
-    mealType: string | null;
-    recognizedAtUtc: string;
-    selection: ImageSelection | null;
-    details: AiInputBarMealDetails;
-    nutrition: FoodNutritionResponse;
-    results: FoodVisionItem[];
-}): AiInputBarResult {
+export function buildTextAiInputBarResult(
+    params: RecognitionDetails & { source: AiRecognitionSource; query: string | null },
+): AiInputBarResult {
+    return { ...mealDetails(params), source: params.source, notes: params.query };
+}
+
+export function buildPhotoAiInputBarResult(
+    params: RecognitionDetails & { sourceNotes?: string | null; selection: ImageSelection | null },
+): AiInputBarResult {
     return {
+        ...mealDetails(params),
         source: 'Photo',
-        mealType: params.mealType,
         imageAssetId: params.selection?.assetId ?? null,
         imageUrl: params.selection?.url ?? null,
-        recognizedAtUtc: params.recognizedAtUtc,
-        notes: params.nutrition.notes ?? null,
-        ...(params.details.profileClock === undefined ? {} : { profileClock: params.details.profileClock }),
-        date: params.details.date,
-        time: params.details.time,
-        comment: params.details.comment ?? null,
-        preMealSatietyLevel: params.details.preMealSatietyLevel ?? null,
-        postMealSatietyLevel: params.details.postMealSatietyLevel ?? null,
-        items: mapNutritionItemsToAiInputBarItems(params.nutrition, params.results),
+        notes: params.sourceNotes ?? params.nutrition.notes ?? null,
     };
 }

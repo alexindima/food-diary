@@ -7,6 +7,8 @@ public sealed class MealRecognitionReceipt {
     public Guid OperationId { get; private init; }
     public UserId UserId { get; private init; }
     public Guid RecognitionId { get; private init; }
+    // Null identifies the original job-only contract used by the bot.
+    public string? ConfirmationFingerprint { get; private init; }
     public MealId MealId { get; private init; }
     public uint MealVersion { get; private init; }
     public DateTime MealOccurredAtUtc { get; private init; }
@@ -17,7 +19,7 @@ public sealed class MealRecognitionReceipt {
     private MealRecognitionReceipt() { }
 
     public static MealRecognitionReceipt Create(Guid operationId, UserId userId, Guid recognitionId, MealId mealId,
-        uint mealVersion, DateTime occurredAtUtc, DateTime savedAtUtc, TimeSpan undoWindow) {
+        uint mealVersion, DateTime occurredAtUtc, DateTime savedAtUtc, TimeSpan undoWindow, string? confirmationFingerprint = null) {
         if (operationId == Guid.Empty || userId.Value == Guid.Empty || recognitionId == Guid.Empty || mealId.Value == Guid.Empty || mealVersion == 0) {
             throw new ArgumentException("A recognition receipt requires valid operation, owner, recognition and meal identities.", nameof(operationId));
         }
@@ -26,10 +28,14 @@ public sealed class MealRecognitionReceipt {
         if (undoWindow <= TimeSpan.Zero) {
             throw new ArgumentOutOfRangeException(nameof(undoWindow));
         }
+        if (confirmationFingerprint is not null && (string.IsNullOrWhiteSpace(confirmationFingerprint) || confirmationFingerprint.Length > 80)) {
+            throw new ArgumentException("A bounded confirmation fingerprint is required.", nameof(confirmationFingerprint));
+        }
         return new MealRecognitionReceipt {
             OperationId = operationId,
             UserId = userId,
             RecognitionId = recognitionId,
+            ConfirmationFingerprint = confirmationFingerprint,
             MealId = mealId,
             MealVersion = mealVersion,
             MealOccurredAtUtc = occurredAtUtc,
@@ -38,8 +44,9 @@ public sealed class MealRecognitionReceipt {
         };
     }
 
-    public bool Matches(UserId userId, Guid recognitionId, DateTime occurredAtUtc) =>
-        UserId == userId && RecognitionId == recognitionId && MealOccurredAtUtc == occurredAtUtc;
+    public bool Matches(UserId userId, Guid recognitionId, DateTime occurredAtUtc, string? confirmationFingerprint = null) =>
+        UserId == userId && RecognitionId == recognitionId && MealOccurredAtUtc == occurredAtUtc &&
+        string.Equals(ConfirmationFingerprint, confirmationFingerprint, StringComparison.Ordinal);
 
     public MealRecognitionUndoResult TryUndo(uint? currentMealVersion, DateTime nowUtc) {
         EnsureUtc(nowUtc, nameof(nowUtc));

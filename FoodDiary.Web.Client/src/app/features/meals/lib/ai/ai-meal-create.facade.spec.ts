@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
@@ -35,6 +36,25 @@ const AI_RESULT: AiInputBarResult = {
 };
 
 describe('AiMealCreateFacade', () => {
+    it('undoes the confirmed recognition only once and refreshes the diary', () => {
+        const { facade, action, aiMealCreateService, invalidation } = setupFacade(of(createMeal()));
+        facade.createFromAiResult({ ...AI_RESULT, operationId: 'first' }).subscribe();
+        expect(aiMealCreateService.undo).not.toHaveBeenCalled();
+        action.next();
+        action.next();
+        expect(aiMealCreateService.undo).toHaveBeenCalledExactlyOnceWith('first');
+        expect(invalidation.dashboardVersion()).toBe(2);
+    });
+    it.each([
+        ['Meal.RecognitionConflict', 'AI_REVIEW.ALREADY_SAVED'],
+        ['Meal.RecognitionDeleted', 'AI_REVIEW.DELETED'],
+    ])('keeps edits after %s', (error, key) => {
+        const { facade, toastService } = setupFacade(throwError(() => new HttpErrorResponse({ status: 409, error: { error } })));
+        facade.createFromAiResult({ ...AI_RESULT, operationId: 'first' }).subscribe();
+        expect(toastService.error).toHaveBeenCalledWith(key);
+        expect(facade.clearToken()).toBe(0);
+    });
+
     it('sets saving state and increments clear token only after successful create', () => {
         const meal = createMeal();
         const { facade, aiMealCreateService, invalidation } = setupFacade(of(meal));
@@ -110,15 +130,19 @@ describe('AiMealCreateFacade', () => {
 });
 
 function setupFacade(response$: Observable<Meal>): {
-    aiMealCreateService: { createFromAiResult: ReturnType<typeof vi.fn> };
+    action: Subject<void>;
+    aiMealCreateService: { undo: ReturnType<typeof vi.fn>; createFromAiResult: ReturnType<typeof vi.fn> };
     facade: AiMealCreateFacade;
     invalidation: NutritionDataInvalidationService;
     toastService: { error: ReturnType<typeof vi.fn> };
 } {
+    const action = new Subject<void>();
     const aiMealCreateService = {
+        undo: vi.fn(() => of(undefined)),
         createFromAiResult: vi.fn(() => response$),
     };
     const toastService = {
+        success: vi.fn(() => ({ onAction: (): Observable<void> => action })),
         error: vi.fn(),
     };
 
@@ -133,6 +157,7 @@ function setupFacade(response$: Observable<Meal>): {
     });
 
     return {
+        action,
         aiMealCreateService,
         facade: TestBed.inject(AiMealCreateFacade),
         invalidation: TestBed.inject(NutritionDataInvalidationService),

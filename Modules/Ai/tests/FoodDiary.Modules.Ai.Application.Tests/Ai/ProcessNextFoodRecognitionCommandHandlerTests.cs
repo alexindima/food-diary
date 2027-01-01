@@ -65,7 +65,7 @@ public sealed class ProcessNextFoodRecognitionCommandHandlerTests {
         ISender sender = Substitute.For<ISender>();
         FoodRecognitionJobModel job = Job();
         var vision = new FoodVisionModel([new FoodVisionItemModel("Apple", NameLocal: null, 100, "g", 1)]);
-        var nutrition = new FoodNutritionModel(52, 0, 0, 14, 2, 0, []);
+        var nutrition = new FoodNutritionModel(52, 0, 0, 14, 2, 0, [new FoodNutritionItemModel("Apple", 100, "g", 52, 0, 0, 14, 2, 0)]);
         var claim = new FoodRecognitionClaim(job);
         store.ClaimAsync(Arg.Any<CancellationToken>()).Returns(claim);
         store.SaveVisionAsync(claim, vision, Arg.Any<CancellationToken>()).Returns(returnThis: true);
@@ -86,6 +86,27 @@ public sealed class ProcessNextFoodRecognitionCommandHandlerTests {
         var second = (CalculateFoodNutritionCommand)sender.ReceivedCalls().Last().GetArguments()[0]!;
         Assert.Matches("^[0-9A-F]{64}$", first.RequestId);
         Assert.NotEqual(first.RequestId, second.RequestId, StringComparer.Ordinal);
+    }
+
+    [Fact]
+    public async Task ProcessNextAsync_MismatchedNutritionIsPartialAndRetainsNormalizedImagePositions() {
+        IFoodRecognitionJobStore store = Substitute.For<IFoodRecognitionJobStore>();
+        ISender sender = Substitute.For<ISender>();
+        var claim = new FoodRecognitionClaim(Job());
+        var vision = new FoodVisionModel([new FoodVisionItemModel("Apple", "Яблоко", 0.1m, "кг", 1, 0.2m, 0.75m, 0.9m)]);
+        var other = new FoodNutritionItemModel("Pear", 100, "g", 50, 0, 0, 10, 1, 0);
+        store.ClaimAsync(Arg.Any<CancellationToken>()).Returns(claim);
+        store.SaveVisionAsync(claim, Arg.Any<FoodVisionModel>(), Arg.Any<CancellationToken>()).Returns(returnThis: true);
+        sender.Send(Arg.Any<AnalyzeFoodImageCommand>(), Arg.Any<CancellationToken>()).Returns(Result.Success(vision));
+        sender.Send(Arg.Any<CalculateFoodNutritionCommand>(), Arg.Any<CancellationToken>())
+            .Returns(Result.Success(new FoodNutritionModel(50, 0, 0, 10, 1, 0, [other])));
+
+        await new ProcessNextFoodRecognitionCommandHandler(store, sender).Handle(new ProcessNextFoodRecognitionCommand(), CancellationToken.None);
+
+        FoodVisionItemModel expected = vision.Items[0] with { Amount = 100, Unit = "g" };
+        await store.Received(1).SaveVisionAsync(claim, Arg.Is<FoodVisionModel>(v => v.Items.Single() == expected), CancellationToken.None);
+        await store.Received(1).CompleteAsync(claim, FoodRecognitionCompletion.NutritionFailed("Ai.InvalidResponse"), CancellationToken.None);
+        await sender.Received(1).Send(Arg.Is<CalculateFoodNutritionCommand>(c => c.Items.Single() == expected), CancellationToken.None);
     }
 
     [Fact]

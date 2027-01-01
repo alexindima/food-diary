@@ -38,7 +38,7 @@ internal static class OpenAiRequestFactory {
                 new {
                     role = "user",
                     content = new object[] {
-                        new { type = "input_text", text = requestPrompt + " " + locationHint },
+                        new { type = "input_text", text = requestPrompt + " " + locationHint + ClarificationHint(language) },
                         new { type = "input_image", image_url = imageUrl, detail = "high" },
                     },
                 },
@@ -71,7 +71,8 @@ internal static class OpenAiRequestFactory {
                     content = new object[] {
                         new {
                             type = "input_text",
-                            text = resolvedPrompt + " Set centerX, centerY, and locationConfidence to null because no image was provided.",
+                            text = resolvedPrompt + " Set centerX, centerY, and locationConfidence to null because no image was provided." +
+                                ClarificationHint(language),
                         },
                     },
                 },
@@ -92,7 +93,9 @@ internal static class OpenAiRequestFactory {
         });
         string itemsJson = JsonSerializer.Serialize(new { items = mappedItems });
         bool templateContainsItems = promptTemplate.Contains("{{itemsJson}}", StringComparison.Ordinal);
-        string resolvedPrompt = promptTemplate.Replace("{{itemsJson}}", itemsJson, StringComparison.Ordinal);
+        string resolvedPrompt = promptTemplate.Replace("{{itemsJson}}", itemsJson, StringComparison.Ordinal) +
+            " Return exactly one result per input row in input order. Copy each name, amount and unit exactly, including duplicates. " +
+            "Estimate nutrients for the full specified portion, not per 100 g.";
         string[] promptParts = templateContainsItems
             ? [resolvedPrompt]
             : [resolvedPrompt, itemsJson];
@@ -110,6 +113,15 @@ internal static class OpenAiRequestFactory {
             text = BuildFoodNutritionTextFormat(),
         };
     }
+
+    private static string ClarificationHint(string language) =>
+        " Use g for weight and ml for volume. Keep explicit quantities. Return empty arrays if there is no food or drink. " +
+        "Give a usable best estimate in items. Usually return clarifications: []. Only ask about a genuine ambiguity that " +
+        "significantly changes the nutrition estimate and is not answered by the user. Never ask routine questions or invent extras. " +
+        "Use at most two short questions on distinct zero-based itemIndex values. Offer up to three concrete alternatives per question. " +
+        "Use replace for an alternative whole item and add for a separate missing ingredient. Do not repeat the default or offer a skip option. " +
+        $"Write question, label and option nameLocal in language '{language}', option nameEn in English. " +
+        "Each option includes its full portion and estimated kcal and nutrient grams for that portion only. Do not include alternatives in items.";
 
     public static object BuildFoodVisionTextFormat() =>
         new {
@@ -140,13 +152,55 @@ internal static class OpenAiRequestFactory {
                                 additionalProperties = false,
                             },
                         },
+                        clarifications = BuildClarifications(),
                     },
-                    required = new[] { "items" },
+                    required = new[] { "items", "clarifications" },
                     additionalProperties = false,
                 },
                 strict = true,
             },
         };
+
+    private static object BuildClarifications() => new {
+        type = "array",
+        maxItems = 2,
+        items = new {
+            type = "object",
+            properties = new {
+                itemIndex = new { type = "integer", minimum = 0 },
+                question = new { type = "string" },
+                options = new {
+                    type = "array",
+                    minItems = 1,
+                    maxItems = 3,
+                    items = new {
+                        type = "object",
+                        properties = new {
+                            action = new { type = "string", @enum = new[] { "replace", "add" } },
+                            label = new { type = "string" },
+                            nameEn = new { type = "string" },
+                            nameLocal = new { type = "string" },
+                            amount = new { type = "number" },
+                            unit = new { type = "string", @enum = new[] { "g", "ml", "pcs" } },
+                            calories = new { type = "number", minimum = 0 },
+                            protein = new { type = "number", minimum = 0 },
+                            fat = new { type = "number", minimum = 0 },
+                            carbs = new { type = "number", minimum = 0 },
+                            fiber = new { type = "number", minimum = 0 },
+                            alcohol = new { type = "number", minimum = 0 },
+                        },
+                        required = new[] {
+                            "action", "label", "nameEn", "nameLocal", "amount", "unit",
+                            "calories", "protein", "fat", "carbs", "fiber", "alcohol",
+                        },
+                        additionalProperties = false,
+                    },
+                },
+            },
+            required = new[] { "itemIndex", "question", "options" },
+            additionalProperties = false,
+        },
+    };
 
     public static object BuildFoodNutritionTextFormat() =>
         new {

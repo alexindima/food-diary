@@ -36,6 +36,6 @@ public closed class FoodRecognitionResult {
         ArgumentNullException.ThrowIfNull(job);
         return FoodRecognitionLifecycle.IsPending(FoodRecognitionLifecycle.Decode(job.Status))
             ? new Pending()
-            : Ready.DecodeCompleted(job);
+            : Ready.DecodeCompleted(FoodRecognitionPolicy.ForRead(job));
     }
 }

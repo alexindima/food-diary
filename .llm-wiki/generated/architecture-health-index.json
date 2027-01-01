@@ -8,11 +8,11 @@
     "moduleCycleNodes": 0,
     "backendBusinessModules": 37,
     "moduleHotspotReviewCandidates": 4,
-    "ambiguousBackendContracts": 36,
+    "ambiguousBackendContracts": 38,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 133,
+    "selectorUnreferencedComponents": 132,
     "routedStandaloneComponents": 79,
-    "componentsWithoutDirectSpecs": 333,
+    "componentsWithoutDirectSpecs": 336,
     "criticalSymbolsWithoutTestReferences": 68,
     "explicitDebtMarkers": 14
   },
@@ -525,6 +525,44 @@
       "definitionPaths": [
         "Modules/Admin/Application/Commands/DismissContentReport/DismissContentReportCommand.cs",
         "Modules/ContentReports/Contracts/Commands/DismissContentReport/DismissContentReportCommand.cs"
+      ],
+      "ambiguous": true,
+      "collisionClassification": "ambiguous"
+    },
+    {
+      "name": "FoodClarificationHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "kinds": [
+        "class",
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "FoodDiary.Telegram.Bot/Api/Generated/Model/FoodClarificationHttpResponse.cs",
+        "Modules/Ai/Presentation/Responses/FoodClarificationHttpResponse.cs"
+      ],
+      "ambiguous": true,
+      "collisionClassification": "ambiguous"
+    },
+    {
+      "name": "FoodClarificationOptionHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "kinds": [
+        "class",
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "FoodDiary.Telegram.Bot/Api/Generated/Model/FoodClarificationOptionHttpResponse.cs",
+        "Modules/Ai/Presentation/Responses/FoodClarificationOptionHttpResponse.cs"
       ],
       "ambiguous": true,
       "collisionClassification": "ambiguous"
@@ -1543,14 +1581,6 @@
       "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog.html",
       "specPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog.spec.ts"
-    },
-    {
-      "class": "MealRepeatDialogComponent",
-      "selector": "fd-meal-repeat-dialog",
-      "feature": "meals",
-      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-dialog.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-dialog.html",
-      "specPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-dialog.spec.ts"
     },
     {
       "class": "MealTaskConfirmationComponent",
@@ -8972,6 +9002,19 @@
       "specPath": null
     },
     {
+      "class": "MealRepeatItemsComponent",
+      "selector": "fd-meal-repeat-items",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-items.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-items.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-items.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "MealTaskBannerComponent",
       "selector": "fd-meal-task-banner",
       "feature": "meals",
@@ -11377,6 +11420,35 @@
       "specPath": null
     },
     {
+      "class": "AiClarificationsComponent",
+      "selector": "fd-ai-clarifications",
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-clarifications.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-clarifications.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-clarifications.scss"
+      ],
+      "inputs": [
+        {
+          "name": "questions",
+          "type": "FoodClarification[]",
+          "required": true
+        },
+        {
+          "name": "recognitionId",
+          "type": "string | null",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "answered",
+          "type": "{ step: number; choice: FoodClarificationOption }"
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "AiInputActionBarComponent",
       "selector": "fd-ai-input-action-bar",
       "feature": "shared",
@@ -11484,11 +11556,6 @@
           "required": true
         },
         {
-          "name": "mobileAnnotations",
-          "type": "readonly AiPhotoAnnotation[]",
-          "required": true
-        },
-        {
           "name": "activeAnnotationId",
           "type": "string | null",
           "required": true
@@ -11498,10 +11565,6 @@
         {
           "name": "annotationSelected",
           "type": "string"
-        },
-        {
-          "name": "outsideCardSpaceChanged",
-          "type": "boolean"
         }
       ],
       "specPath": null
@@ -11538,6 +11601,44 @@
         }
       ],
       "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "AiPhotoReviewComponent",
+      "selector": "fd-ai-photo-review",
+      "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-review/ai-photo-review.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-review/ai-photo-review.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-review/ai-photo-review.scss"
+      ],
+      "inputs": [
+        {
+          "name": "imageUrl",
+          "type": "string | null",
+          "required": true
+        },
+        {
+          "name": "isPreparing",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "errorKey",
+          "type": "string | null",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "confirmed",
+          "type": "string"
+        },
+        {
+          "name": "cancelled",
+          "type": ""
+        }
+      ],
       "specPath": null
     },
     {

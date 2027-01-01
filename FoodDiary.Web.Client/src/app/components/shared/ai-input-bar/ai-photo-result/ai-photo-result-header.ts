@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiHintDirective } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
 
 @Component({
     selector: 'fd-ai-photo-result-header',
-    imports: [TranslatePipe, FdUiButtonComponent, FdUiHintDirective],
+    imports: [TranslatePipe, FdUiButtonComponent, FdUiIconComponent, FdUiHintDirective],
     templateUrl: './ai-photo-result-header.html',
     styleUrl: './ai-photo-result-header.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

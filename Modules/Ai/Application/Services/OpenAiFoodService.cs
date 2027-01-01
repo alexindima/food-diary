@@ -131,12 +131,15 @@ public sealed partial class OpenAiFoodService(
             if (contextResult.IsFailure) {
                 return Result.Failure<FoodNutritionModel>(contextResult.Error);
             }
+            if (FoodRecognitionPolicy.NormalizeVision(new FoodVisionModel(items)) is not { Items.Count: > 0 } input) {
+                return Result.Failure<FoodNutritionModel>(AiErrors.InvalidResponse("Food portions are invalid."));
+            }
 
             using IDisposable metrics = ApplicationAiTelemetry.Begin(operation);
             string promptTemplate = promptOverride?.PromptText ?? await sender.Send(
                 new ResolveAiPromptQuery(operation, contextResult.Value.Language), deadline.Token);
             Result<AiProviderTokenBudget> budgetResult = await openAiFoodClient.GetCalculateNutritionTokenBudgetAsync(
-                items,
+                input.Items,
                 promptTemplate,
                 deadline.Token);
             if (budgetResult.IsFailure) {
@@ -149,23 +152,11 @@ public sealed partial class OpenAiFoodService(
             }
 
             Result<OpenAiFoodClientResponse<FoodNutritionModel>> response = await openAiFoodClient.CalculateNutritionAsync(
-                items,
+                input.Items,
                 promptTemplate,
                 deadline.Token);
             Result<FoodNutritionModel> output = await ReconcileAsync(requestId, response, budgetResult.Value);
-            if (output.IsFailure) {
-                return output;
-            }
-
-            FoodNutritionModel nutrition = output.Value;
-            return Result.Success(nutrition with {
-                Items = nutrition.Items
-                    .OrderByDescending(item => item.Calories)
-                    .ThenBy(item => item.Name.Trim(), StringComparer.OrdinalIgnoreCase)
-                    .ThenBy(item => item.Amount)
-                    .ThenBy(item => item.Unit, StringComparer.OrdinalIgnoreCase)
-                    .ToArray(),
-            });
+            return output.IsFailure ? output : FoodNutritionAlignment.Align(input.Items, output.Value);
         } catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && deadline.IsCancellationRequested) {
             return Result.Failure<FoodNutritionModel>(AiErrors.OpenAiFailed("OpenAI operation deadline expired."));
         }

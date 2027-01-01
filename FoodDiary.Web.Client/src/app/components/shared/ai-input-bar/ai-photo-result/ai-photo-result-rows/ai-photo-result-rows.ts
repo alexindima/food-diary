@@ -18,6 +18,10 @@ import type { AiResultRow } from '../ai-photo-result-lib/ai-photo-result.types';
 export class AiPhotoResultRowsComponent {
     protected readonly activeLang = injectCurrentLanguage();
 
+    public readonly editable = input(false);
+    public readonly busy = input(false);
+    public readonly rowItems = input<ReadonlyArray<{ item: { amount: number }; index: number; unit: string }>>([]);
+    public readonly amountChanged = output<{ index: number; amount: number }>();
     public readonly rows = input.required<AiResultRow[]>();
     public readonly activeAnnotationId = input<string | null>(null);
     public readonly rowSelected = output<string>();

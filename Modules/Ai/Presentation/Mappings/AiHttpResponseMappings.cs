@@ -13,9 +13,21 @@ public static class AiHttpResponseMappings {
                 model.Items.ToHttpResponseList(ToHttpModel),
                 model.Notes,
                 model.ProductLabel is { } label ? new ProductLabelHttpResponse(label.Name, label.Brand, label.BaseAmount, label.BaseUnit,
-                    label.Calories, label.Protein, label.Fat, label.Carbs, label.Fiber, label.Alcohol, label.Notes) : null
+                    label.Calories, label.Protein, label.Fat, label.Carbs, label.Fiber, label.Alcohol, label.Notes) : null,
+                model.Clarifications?.ToHttpResponseList(ToHttpResponse)
             );
         }
+    }
+
+    extension(FoodClarificationModel model) {
+        private FoodClarificationHttpResponse ToHttpResponse() =>
+            new(model.ItemIndex, model.Question, model.Options.ToHttpResponseList(ToHttpResponse));
+    }
+
+    extension(FoodClarificationOptionModel model) {
+        private FoodClarificationOptionHttpResponse ToHttpResponse() =>
+            new(model.Action, model.Label, model.NameEn, model.NameLocal, model.Amount, model.Unit,
+                model.Nutrition?.ToHttpResponse());
     }
 
     extension(FoodNutritionModel model) {

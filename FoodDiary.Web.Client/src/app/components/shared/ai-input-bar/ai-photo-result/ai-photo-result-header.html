@@ -1,17 +1,22 @@
 <div class="ai-photo-result__header fd-row fd-gap-card-inline" [class.ai-photo-result__header--photo]="photo()">
+    <fd-ui-icon name="auto_awesome" />
     <h2 class="ai-photo-result__title fd-ui-card-title">
-        <span class="ai-photo-result__full-title">{{ titleKey() | translate }}</span>
-        @if (photo()) {
-            <span class="ai-photo-result__short-title">{{ 'MEAL_MANAGE.PHOTO_AI_DIALOG.SHORT_TITLE' | translate }}</span>
-        }
+        {{ titleKey() | translate }}
     </h2>
     @if (photo() && hasAnnotations()) {
-        <button class="ai-photo-result__annotation-toggle" type="button" (click)="annotationsToggled.emit()">
-            {{
-                (annotationsVisible() ? 'MEAL_MANAGE.PHOTO_AI_DIALOG.HIDE_ANNOTATIONS' : 'MEAL_MANAGE.PHOTO_AI_DIALOG.SHOW_ANNOTATIONS')
-                    | translate
-            }}
-        </button>
+        @let hint =
+            (annotationsVisible() ? 'MEAL_MANAGE.PHOTO_AI_DIALOG.HIDE_ANNOTATIONS' : 'MEAL_MANAGE.PHOTO_AI_DIALOG.SHOW_ANNOTATIONS')
+                | translate;
+        <fd-ui-button
+            class="ai-photo-result__annotation-toggle"
+            variant="secondary"
+            fill="text"
+            size="sm"
+            [icon]="annotationsVisible() ? 'visibility_off' : 'visibility'"
+            [ariaLabel]="hint"
+            [fdUiHint]="hint"
+            (click)="annotationsToggled.emit()"
+        />
     }
     <fd-ui-button
         class="ai-photo-result__dismiss"

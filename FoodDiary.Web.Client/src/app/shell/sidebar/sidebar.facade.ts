@@ -60,10 +60,16 @@ export class SidebarFacade {
             .subscribe(() => {
                 this.resetRequests();
             });
-        toObservable(this.invalidation.mealsVersion)
+        toObservable(this.invalidation.mealProgressVersion)
             .pipe(skip(1), takeUntilDestroyed())
-            .subscribe(() => {
+            .subscribe(version => {
                 this.progressResource.set(undefined);
+                if (version === null) {
+                    this.progressRequest.set(undefined);
+                    this.progressToast?.dismiss();
+                    this.progressToast = null;
+                    return;
+                }
                 if (this.authService.isAuthenticated()) {
                     const date = new Date();
                     this.progressRequest.set({

@@ -8,6 +8,7 @@ import { finalize, of, switchMap, tap, timer } from 'rxjs';
 
 import { injectCurrentLanguage } from '../../../shared/i18n/inject-current-language';
 import { AiFoodFacade } from '../../../shared/lib/ai-food.facade';
+import { reconcileAiNutrition } from '../../../shared/lib/ai-photo-edit.utils';
 import { type FoodRecognitionJob, RECOGNITION_PAGE_SIZE } from '../../../shared/models/food-recognition.data';
 import { acceptCurrentResourceResult } from '../../../shared/state/resource-result';
 
@@ -50,7 +51,7 @@ export class FoodRecognitionHistoryComponent {
             fallbackTitle: this.fallbackTitle(job),
             dateLabel: this.dateFormatter().format(new Date(job.createdOnUtc)),
             photoCount: 1 + (job.additionalImages?.length ?? 0),
-            statusTone: this.statusTone(job),
+            status: this.status(job),
             completed: this.isCompleted(job),
         })),
     );
@@ -121,27 +122,33 @@ export class FoodRecognitionHistoryComponent {
     private title(job: FoodRecognitionJob): string | null {
         const label = job.vision?.productLabel?.name;
         const items = job.vision?.items.map(item => item.nameLocal ?? item.nameEn).join(', ') ?? '';
-        return label ?? (items.length > 0 ? items : null);
+        const description = job.description?.trim() ?? '';
+        return label ?? (items.length > 0 ? items : description.length > 0 ? description : null);
     }
 
     private fallbackTitle(job: FoodRecognitionJob): string {
         if (job.status === 'Succeeded') {
-            return 'AI_RECOGNITION.NAME_UNKNOWN';
+            return job.isProductLabel === true ? 'AI_RECOGNITION.NAME_UNKNOWN' : 'AI_RECOGNITION.NO_FOOD';
         }
         if (job.status === 'Failed') {
             return 'AI_RECOGNITION.STATUS.Failed';
         }
-        return 'AI_RECOGNITION.UNKNOWN_PRODUCT';
+        return job.isProductLabel === true ? 'AI_RECOGNITION.UNKNOWN_PRODUCT' : 'AI_RECOGNITION.MEAL_PHOTO';
     }
 
-    private statusTone(job: FoodRecognitionJob): FdUiStatusBadgeTone {
-        if (job.status === 'Succeeded') {
-            return 'success';
+    private status(job: FoodRecognitionJob): { key: string; tone: FdUiStatusBadgeTone } {
+        if (job.status === 'Queued' || job.status === 'Running') {
+            return { key: `AI_RECOGNITION.STATUS.${job.status}`, tone: 'muted' };
         }
-        if (job.status === 'Failed') {
-            return 'danger';
+        if (job.isProductLabel !== true && job.vision !== null) {
+            if (job.vision.items.length === 0) {
+                return { key: 'AI_RECOGNITION.STATUS.EmptyResult', tone: 'warning' };
+            }
+            if (job.nutritionErrorCode !== null || reconcileAiNutrition(job.vision.items, job.nutrition) === null) {
+                return { key: 'AI_RECOGNITION.STATUS.NutritionFailed', tone: 'warning' };
+            }
         }
-        return 'muted';
+        return { key: `AI_RECOGNITION.STATUS.${job.status}`, tone: job.status === 'Failed' ? 'danger' : 'success' };
     }
 
     protected readonly statusMessage = computed(() => {
