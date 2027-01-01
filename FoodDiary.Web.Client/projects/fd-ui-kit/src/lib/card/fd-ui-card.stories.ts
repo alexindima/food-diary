@@ -7,6 +7,7 @@ import { FdUiCardActionsDirective } from './fd-ui-card-actions.directive';
 import { FdUiCardFooterDirective } from './fd-ui-card-footer.directive';
 import { FdUiCardHeaderDirective } from './fd-ui-card-header.directive';
 import { FdUiCardHeadingComponent } from './fd-ui-card-heading';
+import { FdUiCardSurfaceDirective } from './fd-ui-card-surface.directive';
 
 const meta: Meta<FdUiCardComponent> = {
     title: 'Components/Card',
@@ -20,13 +21,22 @@ const meta: Meta<FdUiCardComponent> = {
                 FdUiCardFooterDirective,
                 FdUiCardHeaderDirective,
                 FdUiCardHeadingComponent,
+                FdUiCardSurfaceDirective,
             ],
         }),
     ],
+    args: {
+        surface: 'default',
+        layout: 'fill',
+        density: 'default',
+    },
     argTypes: {
         title: { control: 'text' },
         meta: { control: 'text' },
         subtle: { control: 'boolean' },
+        surface: { control: 'select', options: ['default', 'widget'] },
+        layout: { control: 'select', options: ['fill', 'stack'] },
+        density: { control: 'select', options: ['default', 'compact', 'relaxed', 'profile'] },
         appearance: {
             control: 'select',
             options: ['default', 'product', 'recipe', 'info', 'general', 'entry'],
@@ -35,8 +45,16 @@ const meta: Meta<FdUiCardComponent> = {
     render: args => ({
         props: args,
         template: `
-            <fd-ui-card [title]="title" [meta]="meta" [subtle]="subtle" [appearance]="appearance">
-                <p style="margin: 0; color: #666;">Card content goes here. This is a flexible container for any content.</p>
+            <fd-ui-card
+                [title]="title"
+                [meta]="meta"
+                [subtle]="subtle"
+                [appearance]="appearance"
+                [surface]="surface"
+                [layout]="layout"
+                [density]="density"
+            >
+                <span>Card content goes here. This is a flexible container for any content.</span>
             </fd-ui-card>
         `,
     }),
@@ -51,6 +69,76 @@ export const Default: Story = {
         meta: 'Today',
         appearance: 'default',
     },
+};
+
+export const Densities: Story = {
+    args: { layout: 'stack' },
+    parameters: { controls: { include: ['surface', 'layout'] } },
+    render: args => ({
+        props: {
+            ...args,
+            densities: [
+                { value: 'default', title: 'Default' },
+                { value: 'compact', title: 'Compact' },
+                { value: 'relaxed', title: 'Relaxed' },
+            ] as const,
+        },
+        template: `
+            <div class="fd-stack fd-gap-page-card">
+                @for (option of densities; track option.value) {
+                    <fd-ui-card [title]="option.title" [density]="option.value" [surface]="surface" [layout]="layout">
+                        <strong>750 ml of water</strong>
+                        <span>Daily goal of 2,000 ml</span>
+                    </fd-ui-card>
+                }
+            </div>
+        `,
+    }),
+};
+
+export const WithSlots: Story = {
+    args: { surface: 'widget', layout: 'stack' },
+    parameters: { controls: { include: ['surface', 'layout', 'density'] } },
+    render: args => ({
+        props: { ...args, water: 750 },
+        template: `
+            <fd-ui-card [surface]="surface" [layout]="layout" [density]="density">
+                <header fdUiCardSlot="header" fdUiCardHeader="actions">
+                    <fd-ui-card-heading title="Hydration" [headingLevel]="2" iconName="water_drop" iconTone="info" />
+                    <fd-ui-button variant="secondary" fill="text" size="xs" (click)="water = 750">Reset</fd-ui-button>
+                </header>
+                <strong aria-live="polite">{{ water }} ml</strong>
+                <span>Daily goal of 2,000 ml</span>
+                <footer fdUiCardSlot="footer" fdUiCardFooter="end" fdUiCardDivider>
+                    <fd-ui-button cardAction="outline" icon="add" iconSize="sm" (click)="water = water + 250">
+                        Add 250 ml
+                    </fd-ui-button>
+                </footer>
+            </fd-ui-card>
+        `,
+    }),
+};
+
+export const NativeSurfaces: Story = {
+    parameters: { controls: { disable: true } },
+    render: () => ({
+        template: `
+            <div class="fd-stack fd-gap-page-card">
+                <section fdUiCardSurface="widget">
+                    <div class="fd-grid fd-gap-card-content" style="padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x)">
+                        <fd-ui-card-heading title="Today's meals" [headingLevel]="2" />
+                        <span>Breakfast and lunch recorded</span>
+                    </div>
+                </section>
+                <article fdUiCardSurface>
+                    <div class="fd-grid fd-gap-card-content" style="padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x)">
+                        <fd-ui-card-heading title="Greek salad" [headingLevel]="2" />
+                        <span>4 ingredients</span>
+                    </div>
+                </article>
+            </div>
+        `,
+    }),
 };
 
 export const Product: Story = {
@@ -119,7 +207,7 @@ export const HeadingWithHelp: Story = {
     render: () => ({
         template: `
             <fd-ui-card>
-                <header fdUiCardHeader="actions" class="fd-gap-card-section">
+                <header fdUiCardSlot="header" fdUiCardHeader="actions" class="fd-gap-card-section">
                     <fd-ui-card-heading
                         title="Hydration"
                         [headingLevel]="2"

@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 
 import { parse } from 'postcss-scss';
+import { compileString } from 'sass';
 import stylelint from 'stylelint';
 
 import { ruleName as actionsRule } from '../../../stylelint-rules/no-card-action-overrides.js';
@@ -59,26 +60,73 @@ test('dashboard and shared widgets include the common surface once', async () =>
     }
 });
 
-test('Stylelint rejects a copy of the current surface while allowing partial, nested and custom styles', async () => {
-    const mixins = parse(await readFile(join(app, '../styles/mixins.scss'), 'utf8'));
-    const surface = mixins.nodes.find(node => node.type === 'atrule' && node.name === 'mixin' && node.params === 'widget-surface');
-    assert.ok(surface);
-    const declarations = surface.nodes
-        .map(node => node.toString())
-        .reverse()
-        .join('; ');
+test('Stylelint rejects copying either shared surface and existing widget mixins keep the widget variant', async () => {
+    const compiled = compileString('@use "utilities"; @use "mixins"; .legacy { @include mixins.widget-surface; }', {
+        loadPaths: [join(app, '../styles')],
+    });
+    const rules = parse(compiled.css).nodes;
+    function declarations(selector) {
+        const surface = rules.find(node => node.selector === selector);
+        assert.ok(surface, selector);
+        return surface.nodes
+            .map(node => node.toString())
+            .reverse()
+            .join('; ');
+    }
+    const widget = declarations('.fd-ui-card-surface--widget');
+    const standard = declarations('.fd-ui-card-surface');
+    assert.equal(declarations('.legacy'), widget);
+    assert.notEqual(standard, widget);
     const code = [
         '.widget { @include mixins.widget-surface; }',
-        `.copy { ${declarations}; }`,
-        `.advice { ${declarations.replace('background:', 'background: var(--illustration),')}; }`,
-        `.nested { ${declarations.replace('border:', '&__child { border:')}; } }`,
+        `.copy { ${widget}; }`,
+        `.standard { ${standard}; }`,
+        `.advice { ${widget.replace('background:', 'background: var(--illustration),')}; }`,
+        `.nested { ${widget.replace('border:', '&__child { border:')}; } }`,
+        `.different { ${standard.replace('--fd-shadow-sm', '--fd-shadow-lg')}; }`,
+        '.partial { border: var(--fd-border-default); border-radius: var(--fd-radius-card); }',
     ].join('\n');
-    for (const file of [widgets[0], widgets.at(-1)]) {
+    for (const file of [
+        widgets[0],
+        widgets.at(-1),
+        '../../projects/fooddiary-admin/src/app/features/admin-features/pages/admin-features.scss',
+    ]) {
         const result = await stylelint.lint({ code, codeFilename: join(app, file) });
         const warnings = result.results[0].warnings.filter(warning => warning.rule === ruleName);
         assert.deepEqual(
             warnings.map(warning => [warning.line, warning.column]),
-            [[2, 1]],
+            [
+                [2, 1],
+                [3, 1],
+            ],
+            file,
+        );
+    }
+});
+
+test('only the card and surface stylesheets own internal selectors, consumers may use public properties and slots', async () => {
+    const code = [
+        '.fd-ui-card__header { display: none; }',
+        ':host ::ng-deep fd-ui-card .fd-ui-card__content { height: auto; }',
+        '.panel.fd-ui-card-surface { border: 0; }',
+        '.fd-ui-card-surface--widget:hover { box-shadow: none; }',
+        '.fd-ui-card { @media (width < 768px) { &__footer { margin: 0; } } }',
+        'fd-ui-card { --fd-card-padding-top: var(--fd-space-card-action-top); }',
+        '.panel [fdUiCardSlot="footer"] { grid-row: 2; }',
+        '[fdUiCardSurface] { display: grid; }',
+        '.fd-ui-card-surface-description, .fd-ui-card-title { color: inherit; }',
+    ].join('\n');
+    for (const [file, expected] of [
+        [widgets[0], [1, 2, 3, 4, 5]],
+        ['../../projects/fooddiary-admin/src/app/features/admin-features/pages/admin-features.scss', [1, 2, 3, 4, 5]],
+        ['../styles/utilities.scss', []],
+        ['../../projects/fd-ui-kit/src/lib/card/fd-ui-card.scss', []],
+    ]) {
+        const result = await stylelint.lint({ code, codeFilename: join(app, file) });
+        const warnings = result.results[0].warnings.filter(item => item.rule === ruleName);
+        assert.deepEqual(
+            warnings.map(item => item.line),
+            expected,
             file,
         );
     }

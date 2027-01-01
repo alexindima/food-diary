@@ -2,6 +2,7 @@
 
 .meal-list {
     --fd-space-card-content-gap: var(--fd-space-card-item-gap);
+    --fd-space-card-compact-gap: var(--fd-space-card-item-gap);
     --fd-radius-card: var(--fd-radius-xl);
     font-size: var(--fd-text-body-sm-size);
     background: transparent;

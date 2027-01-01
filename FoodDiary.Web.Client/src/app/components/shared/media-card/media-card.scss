@@ -1,3 +1,4 @@
+@use 'card-surface';
 @use 'variables' as variables;
 
 :host {
@@ -145,10 +146,7 @@
         column-gap: var(--fd-space-card-section-gap);
         row-gap: var(--media-card-mobile-row-gap, var(--fd-space-card-section-gap));
         padding: 0;
-        border: var(--fd-border-default);
-        border-radius: var(--fd-radius-card);
-        background: var(--fd-bg-card-surface);
-        box-shadow: var(--fd-shadow-sm);
+        @include card-surface.surface;
 
         &:hover {
             box-shadow: var(--fd-shadow-lg);

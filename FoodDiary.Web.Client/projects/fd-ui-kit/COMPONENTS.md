@@ -670,11 +670,23 @@ Use `appearance="filter-chip"` with `size="xs"` for removable active filters: ac
 
 #### `fd-ui-card`
 
-Base container with consistent radius and padding.
+Use `fd-ui-card` for a padded container with a built-in header, a column of content and an optional footer.
 
 **Inputs**
 
-- `subtle?: boolean`
+- `surface` defaults to `default`. Choose `widget` for the dashboard surface.
+- `layout` defaults to `fill`, which uses the available height and distributes content vertically. Use `stack` for a content-sized card with items aligned to the top.
+- `density` controls spacing between sections and between content items. Choose `default`, `compact`, `relaxed` or `profile`.
+- `title`, `meta` and `headerAlign` configure the built-in header. Set `headerAlign` to `start` or `center`.
+- `appearance`, `tone`, `accent` and `subtle` customize the visual treatment.
+
+**Content slots**
+
+Place each slot on a direct child of `fd-ui-card`. Use static attributes. Angular projects the elements by selector, so the slots require no directive imports.
+
+- `fdUiCardSlot="header"` supplies the full header. Omit `title`, `meta` and `fdUiCardActions` when using it.
+- Children without a slot go into the card body in source order.
+- `fdUiCardSlot="footer"` places the footer after the body. Add `fdUiCardFooter` to arrange its actions.
 
 **CSS variables**
 
@@ -685,6 +697,22 @@ Base container with consistent radius and padding.
 - `--fd-card-density-default-padding-bottom`
 - `--fd-card-density-compact-padding-bottom`
 - `--fd-card-density-relaxed-padding-bottom`
+
+#### `fdUiCardSurface` (directive)
+
+Use `FdUiCardSurfaceDirective` when a native element needs to own its grid or other layout. The directive applies only the background, border, shadow and corner radius. The element keeps its semantics. Supply padding and layout separately using shared tokens and utilities.
+
+```html
+<section fdUiCardSurface="widget">
+    <div class="fd-grid fd-gap-card-content" style="padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x)">
+        <fd-ui-card-heading title="Today's meals" [headingLevel]="2" />
+        <span>Breakfast and lunch recorded</span>
+    </div>
+</section>
+<article fdUiCardSurface>
+    <fd-ui-card-heading title="Greek salad" [headingLevel]="2" />
+</article>
+```
 
 #### `fdUiCardFooter` (directive)
 
@@ -706,13 +734,13 @@ Use on a native footer or action group in the card body. The directive preserves
 
 Use inside `fd-ui-card` for actions beside the built-in title and metadata.
 
-#### Custom card headers
+#### Custom card headers and footers
 
-For rich content use a single projected header inside the card. Leave the built-in title, metadata and action slot empty.
+The `WithSlots` story shows a widget with an interactive header and footer. Compare spacing using the `Densities` story and native containers using `NativeSurfaces`.
 
 ```html
-<fd-ui-card>
-    <header fdUiCardHeader="actions" class="fd-gap-card-section">
+<fd-ui-card surface="widget" layout="stack">
+    <header fdUiCardSlot="header" fdUiCardHeader="actions">
         <fd-ui-card-heading
             title="Hydration"
             [headingLevel]="2"
@@ -721,9 +749,13 @@ For rich content use a single projected header inside the card. Leave the built-
             description="Today"
             helpText="Water recorded since midnight."
         />
-        <fd-ui-button size="xs" fill="text" icon="history">History</fd-ui-button>
+        <fd-ui-button size="xs" fill="text" icon="history" (click)="openHistory()">History</fd-ui-button>
     </header>
-    <span>750 ml</span>
+    <strong>{{ water }} ml</strong>
+    <span>Daily goal of 2,000 ml</span>
+    <footer fdUiCardSlot="footer" fdUiCardFooter="end" fdUiCardDivider>
+        <fd-ui-button cardAction="outline" (click)="addWater(250)">Add 250 ml</fd-ui-button>
+    </footer>
 </fd-ui-card>
 ```
 

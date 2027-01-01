@@ -884,9 +884,28 @@ async function checkDiarySummaryAsync(summary: Locator, width: number): Promise<
     await checkBoundsAsync(false);
 }
 
+// These two screens use the default appearance with different body densities.
+async function checkCardDensityAsync(body: Locator, path: string): Promise<void> {
+    const selector =
+        path === '/meals'
+            ? 'fd-diary-summary .fd-ui-card--density-compact'
+            : path === '/shopping-lists'
+              ? '.shopping-list__workspace .fd-ui-card--density-relaxed'
+              : null;
+    if (selector === null) {
+        return;
+    }
+    const card = body.locator(selector);
+    await expect(card).toBeVisible();
+    const gap = await card.evaluate(element => getComputedStyle(element).rowGap);
+    expect(Number.parseFloat(gap)).toBeGreaterThan(0);
+    await expect(card.locator(':scope > .fd-ui-card__content')).toHaveCSS('row-gap', gap);
+}
+
 async function checkLoadedPageAsync(page: Page, scenario: Scenario, viewport: typeof mobileViewport, style: string | null): Promise<void> {
     const body = page.locator('fd-page-body');
     const { path, history } = scenario;
+    await checkCardDensityAsync(body, path);
     await checkRecipePreviewAsync(body, path);
     if (history !== undefined) {
         await checkHistoryAsync(body, viewport.width, style, history);
@@ -912,6 +931,7 @@ async function checkLoadedPageAsync(page: Page, scenario: Scenario, viewport: ty
 }
 
 async function loadingLandmarksAsync(body: Locator, skeleton: Locator, path: string, width: number): Promise<Locator> {
+    await checkCardDensityAsync(body, path);
     await checkRecipePreviewAsync(skeleton, path);
     if (path === '/cycle-tracking') {
         await expect(skeleton.locator('.cycle-tracking__month-tiles fd-skeleton')).toHaveCount(cycleMonthTiles);

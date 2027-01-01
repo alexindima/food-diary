@@ -8,16 +8,16 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3767,
-    "symbols": 1237,
+    "typescriptFiles": 3769,
+    "symbols": 1238,
     "routes": 123,
     "features": 48,
-    "specs": 1155,
+    "specs": 1156,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
       "Component": 770,
-      "Directive": 28,
+      "Directive": 29,
       "Facade": 118,
       "Other": 61,
       "Pipe": 8,
@@ -2301,6 +2301,13 @@
       "line": 18
     },
     {
+      "name": "FdUiCardSurfaceDirective",
+      "role": "Directive",
+      "selector": "[fdUiCardSurface]",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card-surface.directive.ts",
+      "line": 13
+    },
+    {
       "name": "FdUiCardTitleDirective",
       "role": "Directive",
       "selector": "[fdUiCardTitle]",
@@ -2312,7 +2319,7 @@
       "role": "Component",
       "selector": "fd-ui-card",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
-      "line": 20
+      "line": 22
     },
     {
       "name": "FdUiChartLegendComponent",

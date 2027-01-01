@@ -43,6 +43,7 @@ import fdPageContainerStructure from './rules/templates/fd-page-container-struct
 import fdUiButtonAccessibleName from './rules/templates/fd-ui-button-accessible-name.js';
 import fdUiCardActions from './rules/templates/fd-ui-card-actions.js';
 import fdUiCardHeader from './rules/templates/fd-ui-card-header.js';
+import fdUiCardStructure from './rules/templates/fd-ui-card-structure.js';
 import fdUiDisabledReason from './rules/templates/fd-ui-disabled-reason.js';
 import fdUiEmptyState from './rules/templates/fd-ui-empty-state.js';
 import formRequiresFormRoot from './rules/templates/form-requires-form-root.js';
@@ -105,6 +106,7 @@ const localTemplatePlugin = {
         'fd-page-container-structure': fdPageContainerStructure,
         'fd-ui-card-actions': fdUiCardActions,
         'fd-ui-card-header': fdUiCardHeader,
+        'fd-ui-card-structure': fdUiCardStructure,
         'form-requires-form-root': formRequiresFormRoot,
         'fd-ui-disabled-reason': fdUiDisabledReason,
         'fd-ui-empty-state': fdUiEmptyState,

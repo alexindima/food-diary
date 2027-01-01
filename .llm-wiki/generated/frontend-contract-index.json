@@ -3,7 +3,7 @@
   "summary": {
     "components": 782,
     "componentsWithoutDirectSpecs": 333,
-    "inputs": 2731,
+    "inputs": 2733,
     "outputs": 920,
     "apiCalls": 392,
     "templatesWithTranslations": 596,
@@ -9882,6 +9882,16 @@
         {
           "name": "tone",
           "type": "FdUiCardTone",
+          "required": false
+        },
+        {
+          "name": "surface",
+          "type": "FdUiCardSurface",
+          "required": false
+        },
+        {
+          "name": "layout",
+          "type": "FdUiCardLayout",
           "required": false
         },
         {

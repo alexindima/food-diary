@@ -220,7 +220,13 @@ Let the card own its insets. For a heading with a full-height action use `--fd-c
 
 ### Card headers and widget surfaces
 
-Use `fd-ui-card` for standard cards. Its `title`, `meta` and `fdUiCardActions` slot cover simple cases. For custom content, place `fdUiCardHeader` on the existing row and `fdUiCardTitle` on the native heading. Use `fdUiCardTitle="icon"` to align the icon and text with the shared item gap. Use `fd-ui-card-heading` for a title with optional icon, description and help. Set its `headingLevel` to match the document outline. Keep interactive controls outside the title.
+Use `fd-ui-card` for standard cards. Choose `layout="stack"` for natural height and top-aligned content. The default `fill` layout retains the full-height column and distributed content. Use `density` to choose the gaps. Compact and relaxed cards use the same gap between sections and inside the body, including with the default appearance. Appearance, surface and tone control decoration and must not override density.
+
+Use `surface="widget"` for a stronger border and shadow. When a native root must preserve its semantics or its own grid, apply `fdUiCardSurface` or `fdUiCardSurface="widget"` to that element. This directive adds no layout or padding. Do not combine it with `fd-ui-card`. A card already uses this directive internally. Share responsive SCSS surfaces through `card-surface.surface` where the surface only appears at a container breakpoint.
+
+Use static `fdUiCardSlot="header"` and `fdUiCardSlot="footer"` on direct children to place them outside the body. For example, combine `<header fdUiCardSlot="header" fdUiCardHeader="actions">` with `<footer fdUiCardSlot="footer" fdUiCardFooter="end" fdUiCardDivider>`. A custom header replaces the built-in title, meta and actions. Existing rows with only `fdUiCardHeader` or `fdUiCardFooter` remain part of the body.
+
+The built-in `title`, `meta` and `fdUiCardActions` slot cover simple cases. For custom content, place `fdUiCardHeader` on the existing row and `fdUiCardTitle` on the native heading. Use `fdUiCardTitle="icon"` to align the icon and text with the shared item gap. Use `fd-ui-card-heading` for a title with optional icon, description and help. Set its `headingLevel` to match the document outline. Keep interactive controls outside the title.
 
 The default header places actions at the opposite edge. Use `start` to group items at the start. For compact phone cards use `fdUiCardHeader="actions"` for a title and trailing action, or `inline` for adjacent help. Both modes raise the visible content by 6px while keeping the 44px target inside the card. Use `stacked` for the two-line trend header. Keep the same layout on the loading placeholder. The directive owns row alignment and phone offsets. Verify text, icons and action bounds in both styles.
 

@@ -4,22 +4,45 @@ import { hasDeclarations } from './has-declarations.js';
 
 const ruleName = 'food-diary/no-widget-surface-copy';
 const messages = stylelint.utils.ruleMessages(ruleName, {
-    rejected: 'Use `@include mixins.widget-surface;` for the shared widget border, radius, background and shadow.',
+    rejected: 'Use fd-ui-card or fdUiCardSurface for the shared card border, radius, background and shadow.',
+    internal: 'Use the fd-ui-card inputs or public --fd-card-* properties instead of styling internal card classes.',
 });
 
-const surface = new Map([
-    ['border', 'var(--fd-border-strong)'],
-    ['border-radius', 'var(--fd-radius-card)'],
-    ['background', 'var(--fd-bg-card-surface)'],
-    ['box-shadow', 'var(--fd-shadow-lg)'],
-]);
+const surface = (border, shadow) =>
+    new Map([
+        ['border', `var(--fd-border-${border})`],
+        ['border-radius', 'var(--fd-radius-card)'],
+        ['background', 'var(--fd-bg-card-surface)'],
+        ['box-shadow', `var(--fd-shadow-${shadow})`],
+    ]);
+const widget = surface('strong', 'lg');
+const standard = surface('default', 'sm');
+const internal = /\.fd-ui-card(?:__|-surface(?:--widget)?(?![\w-]))/;
+
+function selectsCardPart(rule) {
+    if (internal.test(rule.selector)) {
+        return true;
+    }
+    // Include Sass BEM suffixes such as .fd-ui-card { &__content { ... } }.
+    if (/&(?:__|-surface)/.test(rule.selector)) {
+        for (let ancestor = rule.parent; ancestor; ancestor = ancestor.parent) {
+            if (ancestor.type === 'rule') {
+                return ancestor.selectors.some(selector => internal.test(rule.selector.replaceAll('&', selector)));
+            }
+        }
+    }
+    return false;
+}
 
 const ruleFunction = enabled => (root, result) => {
     if (!enabled) {
         return;
     }
     root.walkRules(rule => {
-        if (hasDeclarations(rule, surface)) {
+        if (selectsCardPart(rule)) {
+            stylelint.utils.report({ ruleName, result, node: rule, message: messages.internal });
+        }
+        if (hasDeclarations(rule, widget) || hasDeclarations(rule, standard)) {
             stylelint.utils.report({ ruleName, result, node: rule, message: messages.rejected });
         }
     });

@@ -1,0 +1,12 @@
+// Consumers own their grid and insets. Only the visual surface is shared.
+@mixin surface($variant: default) {
+    border-radius: var(--fd-radius-card);
+    background: var(--fd-bg-card-surface);
+    @if $variant == widget {
+        border: var(--fd-border-strong);
+        box-shadow: var(--fd-shadow-lg);
+    } @else {
+        border: var(--fd-border-default);
+        box-shadow: var(--fd-shadow-sm);
+    }
+}

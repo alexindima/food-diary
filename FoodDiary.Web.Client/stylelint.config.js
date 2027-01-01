@@ -191,11 +191,11 @@ export default {
     overrides: [
         {
             files: ['src/app/**/*.scss'],
-            rules: { 'food-diary/no-widget-surface-copy': true, 'food-diary/no-card-action-overrides': true },
+            rules: { 'food-diary/no-card-action-overrides': true },
         },
         {
             files: ['src/app/**/*.scss', 'projects/fooddiary-admin/src/app/**/*.scss'],
-            rules: { 'food-diary/no-empty-state-overrides': true },
+            rules: { 'food-diary/no-widget-surface-copy': true, 'food-diary/no-empty-state-overrides': true },
         },
         {
             files: ['projects/fd-ui-kit/src/**/*.stories.{ts,html}'],

@@ -1,4 +1,13 @@
+@use 'card-surface';
 @use 'data-tables';
+
+.fd-ui-card-surface {
+    @include card-surface.surface;
+}
+
+.fd-ui-card-surface--widget {
+    @include card-surface.surface(widget);
+}
 
 .fd-stack {
     display: flex;

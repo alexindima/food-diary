@@ -9,12 +9,12 @@
 }
 
 fd-ui-card {
-    --fd-space-card-content-gap: var(--fd-space-card-item-gap);
+    --fd-space-card-compact-gap: var(--fd-space-card-item-gap);
     --fd-button-font-weight: var(--fd-font-weight-medium);
 
     @media #{variables.$media-phone} {
         --fd-card-padding-top: var(--fd-space-card-action-top);
-        --fd-space-card-content-gap: var(--fd-space-card-heading-gap);
+        --fd-space-card-compact-gap: var(--fd-space-card-heading-gap);
 
         // Only the standalone action has a transparent touch target at the card edge.
         &:not(:has(.nutrition)) {

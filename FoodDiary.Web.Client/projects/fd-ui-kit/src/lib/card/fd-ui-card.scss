@@ -18,10 +18,10 @@
     height: var(--fd-card-height);
     gap: var(--fd-space-card-gap);
     padding: var(--fd-card-padding-top) var(--fd-space-card-padding-x) var(--fd-space-card-padding-y);
-    border: var(--fd-border-default);
-    border-radius: var(--fd-radius-card);
-    background: var(--fd-bg-card-surface);
-    box-shadow: var(--fd-shadow-sm);
+
+    &--layout-stack {
+        height: auto;
+    }
 
     &--subtle {
         box-shadow: var(--fd-shadow-none);
@@ -123,6 +123,15 @@
         height: var(--fd-card-content-height);
     }
 
+    &--layout-stack &__content {
+        height: auto;
+        justify-content: flex-start;
+    }
+
+    &__content:empty {
+        display: none;
+    }
+
     &--density-relaxed &__content {
         gap: var(--fd-space-card-relaxed-gap);
     }
@@ -169,10 +178,6 @@
 
 .fd-ui-card--appearance-entry {
     border-color: var(--fd-color-border-card-entry);
-}
-
-.fd-ui-card--appearance-default .fd-ui-card__content {
-    gap: var(--fd-space-card-content-gap);
 }
 
 @media #{variables.$media-tablet} {

@@ -1,3 +1,4 @@
+@use 'card-surface';
 @use 'variables' as variables;
 
 @mixin host-style($background-image-path, $opacity: 0.05) {
@@ -11,10 +12,7 @@
 }
 
 @mixin widget-surface {
-    border: var(--fd-border-strong);
-    border-radius: var(--fd-radius-card);
-    background: var(--fd-bg-card-surface);
-    box-shadow: var(--fd-shadow-lg);
+    @include card-surface.surface(widget);
 }
 
 // Center a single heading row in the first touch-height band, accounting for the card border.

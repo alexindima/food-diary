@@ -1,4 +1,5 @@
-<div [class]="cardClass()">
+<div [class]="cardClass()" [fdUiCardSurface]="surface()">
+    <ng-content select="[fdUiCardSlot=header]" />
     @if (title() || meta() || headerActions()) {
         <header fdUiCardHeader class="fd-ui-card__header">
             @if (title() || meta()) {
@@ -22,4 +23,5 @@
     <div class="fd-ui-card__content">
         <ng-content />
     </div>
+    <ng-content select="[fdUiCardSlot=footer]" />
 </div>
