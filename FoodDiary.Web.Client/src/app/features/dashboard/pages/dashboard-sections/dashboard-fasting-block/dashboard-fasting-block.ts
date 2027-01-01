@@ -6,12 +6,14 @@ import { DashboardFastingCardComponent } from '../../../components/dashboard-fas
 import { DashboardBlockContentDirective } from '../../dashboard-lib/dashboard-block-host.directive';
 import type { DashboardBlockState, DashboardFastingSession } from '../../dashboard-lib/dashboard-view.types';
 import { DashboardBlockComponent } from '../dashboard-block/dashboard-block';
+import { DashboardFastingSkeletonComponent } from './dashboard-fasting-skeleton';
 
 @Component({
     selector: 'fd-dashboard-fasting-block',
     imports: [
         DashboardBlockContentDirective,
         DashboardBlockComponent,
+        DashboardFastingSkeletonComponent,
         DashboardCardShellComponent,
         DashboardFastingCardComponent,
         FastingPanoramaComponent,

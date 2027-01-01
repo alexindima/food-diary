@@ -1,0 +1,16 @@
+@use '../dashboard-block/skeleton-panel' as skeleton;
+@use '../../../components/hydration-card/hydration-layout' as hydration;
+
+:host {
+    display: block;
+    min-width: 0;
+    container-type: inline-size;
+}
+
+.panel {
+    @include skeleton.panel;
+}
+
+.water {
+    @include hydration.placeholder;
+}

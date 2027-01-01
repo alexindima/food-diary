@@ -1,15 +1,14 @@
 @let block = state();
-@if (block.initialLoading) {
-    @if (loadingTemplate(); as loading) {
-        <ng-container [ngTemplateOutlet]="loading" />
-    } @else {
-        <fd-dashboard-block-skeleton [kind]="block.blockId" [attr.data-skeleton]="block.blockId" />
-    }
-} @else {
-    <div class="preview">
-        <ng-container [ngTemplateOutlet]="content()" />
-    </div>
-}
+<fd-ui-card layout="frame" loadingFeedback="group" [loading]="block.loading">
+    <ng-template fdUiCardSkeleton>
+        <ng-container [ngTemplateOutlet]="loadingTemplate()" />
+    </ng-template>
+    <ng-template fdUiCardContent>
+        <div class="preview">
+            <ng-container [ngTemplateOutlet]="content()" />
+        </div>
+    </ng-template>
+</fd-ui-card>
 @if (block.ariaPressed !== null) {
     <div class="dashboard-edit-choice" aria-hidden="true">
         <div class="choice fd-row fd-align-center fd-gap-card-item">

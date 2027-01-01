@@ -85,17 +85,26 @@ describe('Dashboard page composition', () => {
 
 describe('Dashboard page composition loading', () => {
     it('keeps quick add outside the initial placeholders and preserves existing cards during refresh', async () => {
-        const { facade, fixture, host } = await setupAsync(false, true);
+        const { facade, fixture, host, child } = await setupAsync(false, true);
         const quickAdd = host.querySelector('fd-dashboard-quick-add');
+        const blockState = (): unknown => child('fd-dashboard-summary-block').properties['state'];
+        expect(blockState()).toMatchObject({ loading: 'initial' });
         expect(quickAdd).toBeInstanceOf(HTMLElement);
         expect(host.querySelector('fd-page-skeleton fd-dashboard-summary-block')).not.toBeNull();
-        expect(host.querySelector('fd-page-skeleton fd-dashboard-quick-add, .dashboard__refresh-overlay')).toBeNull();
+        expect(host.querySelector('fd-page-skeleton fd-dashboard-quick-add, .dashboard__grid > fd-ui-loader')).toBeNull();
         facade.hasSnapshot.set(true);
         fixture.detectChanges();
         expect(host.querySelector('fd-dashboard-quick-add')).toBe(quickAdd);
         expect(host.querySelector('fd-page-skeleton')).toBeNull();
         expect(host.querySelector('fd-dashboard-summary-block')).not.toBeNull();
-        expect(host.querySelector('.dashboard__refresh-overlay[role="status"]')).not.toBeNull();
+        expect(host.querySelectorAll('.dashboard__grid > fd-ui-loader')).toHaveLength(1);
+        expect(blockState()).toMatchObject({ loading: 'refreshing' });
+        const summary = host.querySelector('fd-dashboard-summary-block');
+        facade.isLoading.set(false);
+        fixture.detectChanges();
+        expect(blockState()).toMatchObject({ loading: 'idle' });
+        expect(host.querySelector('fd-dashboard-summary-block')).toBe(summary);
+        expect(host.querySelector('.dashboard__grid > fd-ui-loader')).toBeNull();
     });
 
     it.each([true, false])('places exactly one hydration card in the correct column (mobile=%s)', async mobile => {
@@ -653,16 +662,12 @@ class DashboardTestState {
         hydrationHistory: signal(null),
         dailyAdvice: signal(null),
         isHydrationLoading: signal(false),
-        isWeightTrendLoading: signal(false),
         latestWeight: signal<number | null>(null),
         latestWeightDate: signal(null),
         latestWaistDate: signal(null),
-        isWaistTrendLoading: signal(false),
-        isAdviceLoading: signal(false),
         cycle: signal(null),
         cycleHidden: signal(false),
-        isCycleLoading: signal(false),
-        displayedTdeeInsight: signal(null),
+        tdeeInsight: signal(null),
         isApplyingTdeeGoal: signal(false),
         weightTrend: { weightTrendCurrent: signal(null), weightTrendChange: signal(null), weightTrendSeries: signal([]) },
         waistTrend: { waistTrendCurrent: signal(null), waistTrendChange: signal(null), waistTrendSeries: signal([]) },

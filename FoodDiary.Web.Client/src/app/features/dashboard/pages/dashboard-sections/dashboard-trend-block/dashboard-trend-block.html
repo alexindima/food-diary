@@ -21,7 +21,7 @@
                     [currentDate]="currentDate()"
                     [change]="change()"
                     [points]="points()"
-                    [isLoading]="isLoading()"
+                    [isLoading]="state().loading === 'refreshing'"
                 />
             </fd-dashboard-card-shell>
         </ng-template>

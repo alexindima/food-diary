@@ -1,8 +1,12 @@
 @if (shouldRender()) {
+    <ng-template #loading>
+        <fd-dashboard-summary-skeleton data-skeleton="summary" />
+    </ng-template>
     <fd-dashboard-block
         class="dashboard__block dashboard__block--locked compact-day-summary"
         data-tour-id="dashboard-summary"
         [state]="state()"
+        [loadingTemplate]="loading"
         (blockActivated)="blockToggle.emit()"
     >
         <ng-template>

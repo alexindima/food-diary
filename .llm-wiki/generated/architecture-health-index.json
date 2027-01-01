@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 132,
     "routedStandaloneComponents": 79,
-    "componentsWithoutDirectSpecs": 336,
+    "componentsWithoutDirectSpecs": 337,
     "criticalSymbolsWithoutTestReferences": 68,
     "explicitDebtMarkers": 14
   },
@@ -3571,11 +3571,6 @@
           "name": "advice",
           "type": "DashboardDailyAdvice",
           "required": true
-        },
-        {
-          "name": "isLoading",
-          "type": "boolean",
-          "required": true
         }
       ],
       "outputs": [
@@ -3599,25 +3594,6 @@
         {
           "name": "loadingTemplate",
           "type": "TemplateRef<unknown>",
-          "required": false
-        }
-      ],
-      "outputs": [],
-      "specPath": null
-    },
-    {
-      "class": "DashboardBlockSkeletonComponent",
-      "selector": "fd-dashboard-block-skeleton",
-      "feature": "dashboard",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block-skeleton.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block-skeleton.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block-skeleton.scss"
-      ],
-      "inputs": [
-        {
-          "name": "kind",
-          "type": "DashboardBlockId",
           "required": true
         }
       ],
@@ -3671,11 +3647,6 @@
         {
           "name": "referenceDate",
           "type": "Date",
-          "required": true
-        },
-        {
-          "name": "isLoading",
-          "type": "boolean",
           "required": true
         }
       ],
@@ -3799,6 +3770,19 @@
       "specPath": null
     },
     {
+      "class": "DashboardFastingSkeletonComponent",
+      "selector": "fd-dashboard-fasting-skeleton",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-fasting-block/dashboard-fasting-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-fasting-block/dashboard-fasting-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-fasting-block/dashboard-fasting-skeleton.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "DashboardHydrationBlockComponent",
       "selector": "fd-dashboard-hydration-block",
       "feature": "dashboard",
@@ -3857,6 +3841,19 @@
           "type": ""
         }
       ],
+      "specPath": null
+    },
+    {
+      "class": "DashboardHydrationSkeletonComponent",
+      "selector": "fd-dashboard-hydration-skeleton",
+      "feature": "dashboard",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-hydration-block/dashboard-hydration-skeleton.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-hydration-block/dashboard-hydration-skeleton.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-hydration-block/dashboard-hydration-skeleton.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
       "specPath": null
     },
     {
@@ -4179,11 +4176,6 @@
           "name": "isHistorical",
           "type": "",
           "required": false
-        },
-        {
-          "name": "isLoading",
-          "type": "boolean",
-          "required": true
         },
         {
           "name": "isApplyingGoal",

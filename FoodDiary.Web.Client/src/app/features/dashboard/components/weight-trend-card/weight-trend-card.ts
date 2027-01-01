@@ -17,7 +17,6 @@ import {
     FdUiCardHeaderDirective,
     FdUiCardTitleDirective,
     FdUiEmptyStateComponent,
-    FdUiHintDirective,
     FdUiIconComponent,
 } from 'fd-ui-kit';
 
@@ -45,7 +44,6 @@ export type { WeightTrendPoint } from './weight-trend-card.config';
         LocalizedNumberPipe,
         TranslatePipe,
         FdUiButtonComponent,
-        FdUiHintDirective,
         FdUiIconComponent,
         MeasurementChartComponent,
         MeasurementPanelComponent,

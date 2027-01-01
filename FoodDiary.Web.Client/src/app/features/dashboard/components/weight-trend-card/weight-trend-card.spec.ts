@@ -296,7 +296,7 @@ describe('Weight and waist rendered regression states', () => {
 });
 
 describe('Weight and waist measurement actions', () => {
-    it('ignores a stale entry action and disables both controls during loading', async () => {
+    it('protects measurement entry without disabling the history link during refresh', async () => {
         const { fixture } = await setupComponentAsync();
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
@@ -309,8 +309,8 @@ describe('Weight and waist measurement actions', () => {
 
         fixture.detectChanges();
         expect(add.disabled).toBe(true);
-        expect(history.hasAttribute('href')).toBe(false);
-        expect(history.getAttribute('aria-disabled')).toBe('true');
+        expect(history.getAttribute('href')).toBe(`/weight-history?date=${WINDOW_END}`);
+        expect(history.hasAttribute('aria-disabled')).toBe(false);
         expect(host.querySelector('fd-measurement-panel')).toBeNull();
         fixture.componentRef.setInput('isLoading', false);
         fixture.detectChanges();

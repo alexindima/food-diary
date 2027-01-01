@@ -7,7 +7,7 @@
     [attr.aria-label]="(pending ? 'TDEE_CARD.LOADING' : 'TDEE_CARD.TITLE') | translate"
     [attr.aria-busy]="isLoading() || pending"
     [attr.aria-hidden]="pending || null"
-    [attr.inert]="isLoading() || pending ? '' : null"
+    [attr.inert]="pending ? '' : null"
 >
     <div fdUiCardHeader="actions" class="tdee-card__heading">
         <h3 fdUiCardTitle="icon">
@@ -59,6 +59,7 @@
                     [insight]="insight() ?? null"
                     [effectiveTdee]="estimate"
                     [isApplyingGoal]="isApplyingGoal()"
+                    [refreshing]="isLoading()"
                     (applyGoal)="onApplyGoal($event)"
                 />
                 <div class="fd-row fd-align-center fd-justify-between">

@@ -8,18 +8,18 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3788,
-    "symbols": 1246,
+    "typescriptFiles": 3791,
+    "symbols": 1248,
     "routes": 123,
     "features": 48,
-    "specs": 1160,
+    "specs": 1161,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 775,
+      "Component": 776,
       "Directive": 31,
       "Facade": 119,
-      "Other": 61,
+      "Other": 62,
       "Pipe": 8,
       "Service": 251
     }
@@ -694,7 +694,6 @@
         "DashboardBlockComponent",
         "DashboardBlockContentDirective",
         "DashboardBlockHostDirective",
-        "DashboardBlockSkeletonComponent",
         "DashboardCardShellComponent",
         "DashboardComponent",
         "DashboardCycleBlockComponent",
@@ -703,7 +702,9 @@
         "DashboardFacade",
         "DashboardFastingBlockComponent",
         "DashboardFastingCardComponent",
+        "DashboardFastingSkeletonComponent",
         "DashboardHydrationBlockComponent",
+        "DashboardHydrationSkeletonComponent",
         "DashboardLayoutService",
         "DashboardLocalDayFacade",
         "DashboardMealsBlockComponent",
@@ -4588,11 +4589,18 @@
       "line": 15
     },
     {
+      "name": "NutritionTrendSelection",
+      "role": "Other",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-trend-selection.ts",
+      "line": 10
+    },
+    {
       "name": "NutritionWeeklyTrendCardComponent",
       "role": "Component",
       "selector": "fd-nutrition-weekly-trend-card",
       "path": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-weekly-trend-card.ts",
-      "line": 85
+      "line": 83
     },
     {
       "name": "PageBodyComponent",
@@ -5453,7 +5461,7 @@
       "role": "Component",
       "selector": "fd-weight-trend-card",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/weight-trend-card.ts",
-      "line": 57
+      "line": 55
     },
     {
       "name": "DashboardSetupDialogComponent",
@@ -5568,13 +5576,6 @@
       "line": 16
     },
     {
-      "name": "DashboardBlockSkeletonComponent",
-      "role": "Component",
-      "selector": "fd-dashboard-block-skeleton",
-      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block-skeleton.ts",
-      "line": 23
-    },
-    {
       "name": "DashboardBlockComponent",
       "role": "Component",
       "selector": "fd-dashboard-block",
@@ -5607,21 +5608,35 @@
       "role": "Component",
       "selector": "fd-dashboard-fasting-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-fasting-block/dashboard-fasting-block.ts",
-      "line": 23
+      "line": 25
+    },
+    {
+      "name": "DashboardFastingSkeletonComponent",
+      "role": "Component",
+      "selector": "fd-dashboard-fasting-skeleton",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-fasting-block/dashboard-fasting-skeleton.ts",
+      "line": 12
     },
     {
       "name": "DashboardHydrationBlockComponent",
       "role": "Component",
       "selector": "fd-dashboard-hydration-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-hydration-block/dashboard-hydration-block.ts",
-      "line": 17
+      "line": 24
+    },
+    {
+      "name": "DashboardHydrationSkeletonComponent",
+      "role": "Component",
+      "selector": "fd-dashboard-hydration-skeleton",
+      "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-hydration-block/dashboard-hydration-skeleton.ts",
+      "line": 13
     },
     {
       "name": "DashboardMealsBlockComponent",
       "role": "Component",
       "selector": "fd-dashboard-meals-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-meals-block/dashboard-meals-block.ts",
-      "line": 16
+      "line": 17
     },
     {
       "name": "DashboardMealsSkeletonComponent",
@@ -5635,7 +5650,7 @@
       "role": "Component",
       "selector": "fd-dashboard-nutrition-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-nutrition-block/dashboard-nutrition-block.ts",
-      "line": 20
+      "line": 26
     },
     {
       "name": "DashboardNutritionSkeletonComponent",
@@ -5656,7 +5671,7 @@
       "role": "Component",
       "selector": "fd-dashboard-summary-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-summary-block/dashboard-summary-block.ts",
-      "line": 16
+      "line": 23
     },
     {
       "name": "DashboardSummarySkeletonComponent",
@@ -5691,7 +5706,7 @@
       "role": "Component",
       "selector": "fd-dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.ts",
-      "line": 127
+      "line": 135
     },
     {
       "name": "DietologistService",

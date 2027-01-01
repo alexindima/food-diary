@@ -24,6 +24,6 @@
     </div>
     <ng-content select="[fdUiCardSlot=footer]" />
 </div>
-@if (busy()) {
+@if (busy() && loadingFeedback() === 'local') {
     <fd-ui-loader [class.fd-visually-hidden-focusable]="initial()" [class.fd-ui-card__loading]="!initial()" />
 }

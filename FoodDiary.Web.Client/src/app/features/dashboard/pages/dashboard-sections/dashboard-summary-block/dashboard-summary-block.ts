@@ -5,10 +5,17 @@ import { DashboardCardShellComponent } from '../../../components/dashboard-card-
 import { DashboardBlockContentDirective } from '../../dashboard-lib/dashboard-block-host.directive';
 import type { DashboardBlockState, DashboardSummaryData } from '../../dashboard-lib/dashboard-view.types';
 import { DashboardBlockComponent } from '../dashboard-block/dashboard-block';
+import { DashboardSummarySkeletonComponent } from './dashboard-summary-skeleton';
 
 @Component({
     selector: 'fd-dashboard-summary-block',
-    imports: [DashboardBlockContentDirective, DashboardBlockComponent, DashboardCardShellComponent, DayNutritionSummaryComponent],
+    imports: [
+        DashboardBlockContentDirective,
+        DashboardBlockComponent,
+        DashboardSummarySkeletonComponent,
+        DashboardCardShellComponent,
+        DayNutritionSummaryComponent,
+    ],
     templateUrl: './dashboard-summary-block.html',
     styleUrl: '../../dashboard.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

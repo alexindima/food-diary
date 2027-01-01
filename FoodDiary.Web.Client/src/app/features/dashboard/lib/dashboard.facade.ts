@@ -223,7 +223,7 @@ export class DashboardFacade {
     });
     private readonly trendDays = DASHBOARD_TREND_DAYS;
     private readonly snapshotRequest = new RequestStateController<DashboardSnapshot, 'DASHBOARD.LOAD_ERROR'>();
-    private readonly loadedSnapshotDay = signal<number | null>(null);
+    private readonly loadedDay = signal<Pick<DashboardSnapshotLoad['query'], 'date' | 'timeZoneId'> | null>(null);
     private readonly requestedSnapshot = signal<DashboardSnapshotLoad | undefined>(undefined);
     private readonly snapshotResource = rxResource({
         params: this.requestedSnapshot,
@@ -241,20 +241,20 @@ export class DashboardFacade {
         const today = this.localDay.today();
         return this.selectedDate().getTime() === today.getTime();
     });
-    public readonly snapshot = this.snapshotRequest.data;
+    // A retained response is usable only for the same calendar day in the same profile zone.
+    public readonly snapshot = computed(() => {
+        const day = this.loadedDay();
+        return day?.date.getTime() === getDashboardDateUtc(this.selectedDate()).getTime() && day.timeZoneId === this.timeZoneId()
+            ? this.snapshotRequest.data()
+            : null;
+    });
     public readonly requestProvenance = this.snapshotRequest.provenance;
     public readonly isLoading = this.snapshotRequest.isLoading;
-    public readonly hasSnapshot = this.snapshotRequest.hasData;
+    public readonly hasSnapshot = computed(() => this.snapshot() !== null);
     public readonly loadError = this.snapshotRequest.error;
-    private readonly isSnapshotForOtherDay = computed(
-        () => this.hasSnapshot() && this.loadedSnapshotDay() !== getDashboardDateUtc(this.selectedDate()).getTime(),
-    );
     public readonly cycleHidden = computed(() => this.snapshot()?.cycleHidden ?? false);
     public readonly cycle = computed<CycleResponse | null>(() => this.snapshot()?.currentCycle ?? null);
-    // A retained snapshot only contains quick-edit notes for its own calendar week.
-    public readonly isCycleLoading = computed(() => this.isLoading() || this.isSnapshotForOtherDay());
     public readonly tdeeInsight = computed(() => this.snapshot()?.tdeeInsight ?? null);
-    public readonly displayedTdeeInsight = computed(() => (this.isSnapshotForOtherDay() ? undefined : this.tdeeInsight()));
 
     public readonly dailyGoal = computed(() => this.snapshot()?.dailyGoal ?? 0);
     public readonly todayCalories = computed(() => this.snapshot()?.statistics.totalCalories ?? 0);
@@ -299,11 +299,8 @@ export class DashboardFacade {
     private readonly weightTrendPoints = computed(() => this.snapshot()?.weightTrend ?? []);
     private readonly waistTrendPoints = computed(() => this.snapshot()?.waistTrend ?? []);
     public readonly isHydrationLoading = computed(
-        () => this.isLoading() || this.isHydrationMutationPending() || this.historySession().loading(),
+        () => (!this.hasSnapshot() && this.isLoading()) || this.isHydrationMutationPending() || this.historySession().loading(),
     );
-    public readonly isWeightTrendLoading = this.isLoading;
-    public readonly isWaistTrendLoading = this.isLoading;
-    public readonly isAdviceLoading = this.isLoading;
 
     public readonly weightTrend = createWeightTrendSignals(this.weightTrendPoints, this.latestWeight);
     public readonly waistTrend = createWaistTrendSignals(this.waistTrendPoints, this.latestWaist);
@@ -702,7 +699,7 @@ export class DashboardFacade {
         if (refreshHydration) {
             this.isHydrationRefreshing.set(true);
         }
-        const requestId = this.snapshotRequest.begin({ showLoading: showLoader });
+        const requestId = this.snapshotRequest.begin({ showLoading: showLoader || !this.hasSnapshot() });
         const locale = this.getCurrentLocale();
         const query = {
             ...dashboardDayQuery(this.selectedDate(), this.timeZoneId()),
@@ -768,11 +765,11 @@ export class DashboardFacade {
             map(
                 acceptCurrentResourceResult(resource, current, snapshot => {
                     if (snapshot === null) {
-                        this.snapshotRequest.fail(request.requestId, 'DASHBOARD.LOAD_ERROR', { preserveData: !request.showLoader });
+                        this.snapshotRequest.fail(request.requestId, 'DASHBOARD.LOAD_ERROR', { preserveData: this.hasSnapshot() });
                         return;
                     }
                     if (this.snapshotRequest.succeed(request.requestId, snapshot)) {
-                        this.loadedSnapshotDay.set(request.query.date.getTime());
+                        this.loadedDay.set(request.query);
                         this.layout.initializeLayout(snapshot.dashboardLayout ?? null);
                     }
                 }),

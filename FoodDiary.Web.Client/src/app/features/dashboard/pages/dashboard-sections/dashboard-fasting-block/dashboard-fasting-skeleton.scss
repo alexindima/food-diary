@@ -1,0 +1,34 @@
+@use 'mixins' as mixins;
+@use 'variables' as variables;
+@use '../../../components/dashboard-fasting-card/fasting-layout' as layout;
+
+:host {
+    display: block;
+    min-width: 0;
+    container-type: inline-size;
+}
+
+.fasting {
+    @include mixins.widget-surface;
+    display: grid;
+    grid-template-rows: layout.$scene-height minmax(0, 1fr);
+    block-size: layout.$height;
+    overflow: hidden;
+
+    @container (max-width: 480px) {
+        grid-template-rows: layout.$stacked-scene-height minmax(0, 1fr);
+    }
+
+    @media #{variables.$media-phone} {
+        block-size: layout.$phone-height;
+        grid-template-rows: layout.$phone-scene-height minmax(0, 1fr);
+
+        @container (max-width: 480px) {
+            grid-template-rows: layout.$phone-stacked-scene-height minmax(0, 1fr);
+        }
+    }
+}
+
+.progress {
+    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
+}

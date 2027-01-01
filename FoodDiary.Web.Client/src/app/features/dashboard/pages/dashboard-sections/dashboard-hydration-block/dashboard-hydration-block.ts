@@ -6,10 +6,17 @@ import type { HydrationHistoryAction } from '../../../lib/hydration-history';
 import { DashboardBlockContentDirective } from '../../dashboard-lib/dashboard-block-host.directive';
 import type { DashboardBlockState, DashboardHydrationCardState } from '../../dashboard-lib/dashboard-view.types';
 import { DashboardBlockComponent } from '../dashboard-block/dashboard-block';
+import { DashboardHydrationSkeletonComponent } from './dashboard-hydration-skeleton';
 
 @Component({
     selector: 'fd-dashboard-hydration-block',
-    imports: [DashboardBlockContentDirective, DashboardBlockComponent, DashboardCardShellComponent, HydrationCardComponent],
+    imports: [
+        DashboardBlockContentDirective,
+        DashboardBlockComponent,
+        DashboardHydrationSkeletonComponent,
+        DashboardCardShellComponent,
+        HydrationCardComponent,
+    ],
     templateUrl: './dashboard-hydration-block.html',
     styleUrl: '../../dashboard.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

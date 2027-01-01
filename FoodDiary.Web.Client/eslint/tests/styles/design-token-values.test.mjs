@@ -707,6 +707,8 @@ for (const { directory, recursive, checkOffsets } of [
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-block', recursive: false, checkOffsets: true },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-cycle-block', recursive: false },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-edit-hint', recursive: false, checkOffsets: true },
+    { directory: 'features/dashboard/pages/dashboard-sections/dashboard-fasting-block', recursive: false, checkOffsets: true },
+    { directory: 'features/dashboard/pages/dashboard-sections/dashboard-hydration-block', recursive: false, checkOffsets: true },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-meals-block', recursive: false },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-nutrition-block', recursive: false },
     { directory: 'features/dashboard/pages/dashboard-sections/dashboard-summary-block', recursive: false },
@@ -1696,7 +1698,10 @@ test('dashboard spacing keeps the grid, editor switch and meal photo count indep
     const editor = join(block, 'dashboard-block.scss');
     await checkSpacingCases(editor, [thumb], [grid, column, aside, ...rejected]);
     assert.match(await readFile(editor, 'utf8'), /outline-offset:\s*var\(--fd-(?:space-card-[\w-]+|outline-offset)\)/);
-    await checkSpacingCases(join(block, 'dashboard-block-skeleton.scss'), [], [thumb, grid, column, ...rejected]);
+    for (const name of ['hydration', 'fasting']) {
+        const skeleton = join(page, 'dashboard-sections', `dashboard-${name}-block`, `dashboard-${name}-skeleton.scss`);
+        await checkSpacingCases(skeleton, [], [thumb, grid, column, ...rejected]);
+    }
     const photo = join(app, 'components/shared/meal-card/meal-thumbnail/meal-thumbnail');
     await checkSpacingCases(`${photo}.scss`, [offset], [grid, column, thumb, ...rejected]);
     await checkTemplateSpacing(`${photo}.ts`);

@@ -675,10 +675,12 @@ Use `fd-ui-card` for a padded container with a built-in header, a column of cont
 **Inputs**
 
 - `surface` defaults to `default`. Choose `widget` for the dashboard surface.
-- `layout` defaults to `fill`, which uses the available height and distributes content vertically. Use `stack` for a content-sized card with items aligned to the top.
+- `layout` defaults to `fill`, which uses the available height and distributes content vertically. Use `stack` for a content-sized card with items aligned to the top. Choose `frame` when the widget and its skeleton already supply their own surfaces and spacing. The frame adds no visible box.
 - `density` controls spacing between sections and between content items. Choose `default`, `compact`, `relaxed` or `profile`.
 - `title`, `meta` and `headerAlign` configure the built-in header. Set `headerAlign` to `start` or `center`.
 - `appearance`, `tone`, `accent` and `subtle` customize the visual treatment.
+- `loading` defaults to `idle`. Use `initial` or `refreshing` while a request is pending.
+- `loadingFeedback` defaults to `local`. Choose `group` when the parent provides a single accessible loading indicator for a shared request.
 
 **Content slots**
 
@@ -725,7 +727,11 @@ Use the client’s `SkeletonComponent` for `fd-skeleton` or provide your own ine
 | Pending | Available      | `refreshing` | Existing body and a non-blocking spinner   |
 | Settled | Any            | `idle`       | The feature's result, empty state or error |
 
-An empty array, zero or an explicit empty result can all be valid data. A result for a different account, date or filter cannot. The card owns the busy attribute and loading announcement. Keep the same card mounted, retain the matching result during refresh and disable only actions that conflict with the request. Omit `loading` and both templates for static cards. See **Components / Card / Loading** in Storybook.
+An empty array, zero or an explicit empty result can all be valid data. A result for a different account, date or filter cannot. The card sets `aria-busy` and announces loading by default. Keep the same card mounted, retain the matching result during refresh and disable only actions that conflict with the request. Omit `loading` and both templates for static cards. See **Components / Card / Loading** in Storybook.
+
+**Loading a group of cards**
+
+The [dashboard widget frame](../../src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block.html) uses `layout="frame"` and `loadingFeedback="group"` for cards that share one request. Each card still marks itself busy and instantiates only the active body template. The dashboard announces initial loading once and shows one indicator on refresh. Keep the last result for the current day visible during refresh, including a saved empty result.
 
 #### `fdUiCardSurface` (directive)
 

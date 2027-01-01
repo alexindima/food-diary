@@ -8,6 +8,7 @@ import { compileString } from 'sass';
 import stylelint from 'stylelint';
 
 import { ruleName as actionsRule } from '../../../stylelint-rules/no-card-action-overrides.js';
+import { ruleName as overlayRule } from '../../../stylelint-rules/no-dashboard-loading-overlay.js';
 import { ruleName as emptyRule } from '../../../stylelint-rules/no-empty-state-overrides.js';
 import { ruleName } from '../../../stylelint-rules/no-widget-surface-copy.js';
 
@@ -142,10 +143,15 @@ test('card loading geometry is private while feature placeholders can style thei
         '.fd-ui-card-loading, .fd-ui-card--loadingHint { display: grid; }',
         '[fdUiCardSkeleton] .my-placeholder { display: flex; }',
         'fd-ui-card { &--loading-refreshing { color: inherit; } }',
+        '.fd-ui-card--layout-frame { height: auto; }',
+        '.fd-ui-card { &--layout-frame { padding: 0; } }',
+        '.fd-ui-card--layout-frame-description { display: grid; }',
+        'fd-ui-card[layout="frame"] { --fd-card-height: auto; }',
     ].join('\n');
     for (const [file, expected] of [
-        [widgets[0], [1, 2, 3, 4, 5]],
-        ['../../projects/fooddiary-admin/src/app/features/admin-features/pages/admin-features.scss', [1, 2, 3, 4, 5]],
+        [widgets[0], [1, 2, 3, 4, 5, 9, 10]],
+        ['features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block.scss', [1, 2, 3, 4, 5, 9, 10]],
+        ['../../projects/fooddiary-admin/src/app/features/admin-features/pages/admin-features.scss', [1, 2, 3, 4, 5, 9, 10]],
         ['../../projects/fd-ui-kit/src/lib/card/fd-ui-card.scss', []],
     ]) {
         const result = await stylelint.lint({ code, codeFilename: join(app, file) });
@@ -153,6 +159,61 @@ test('card loading geometry is private while feature placeholders can style thei
         assert.deepEqual(
             warnings.map(item => item.line),
             expected,
+            file,
+        );
+    }
+});
+
+test('dashboard styles can target the public card element but not its private root', async () => {
+    const code = [
+        'fd-ui-card { --fd-card-height: auto; }',
+        '.dashboard__card > .fd-ui-card { height: 100%; }',
+        '.dashboard__card { > .fd-ui-card:hover { min-height: 340px; } }',
+        '.fd-ui-card-footer { color: inherit; }',
+        ':host ::ng-deep .body { position: relative; }',
+    ].join('\n');
+    for (const file of ['features/dashboard/pages/dashboard.scss', widgets[0]]) {
+        const result = await stylelint.lint({ code, codeFilename: join(app, file) });
+        const warnings = result.results[0].warnings.filter(item => item.rule === 'selector-disallowed-list');
+        assert.deepEqual(
+            warnings.map(item => item.line),
+            [2, 3, 5],
+            file,
+        );
+    }
+});
+
+test('dashboard refresh cannot cover the page, while editing can still cover a single preview', async () => {
+    const code = [
+        '.dashboard__refresh-overlay { display: grid; }',
+        '.dashboard { &__refresh-overlay fd-ui-loader { position: sticky; } }',
+        '.pending { position: absolute; inset: 0; }',
+        '.veil { inset-inline: 0; position: fixed; inset-block: 0; }',
+        '.mask { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }',
+        '.grid::after { width: 100%; height: 100%; position: absolute; }',
+        '.grid { position: relative; inset: 0; }',
+        '.date-field { position: absolute; width: 0; height: 0; }',
+        '.indicator { position: absolute; .nested { inset: 0; } }',
+    ].join('\n');
+    const expected = [
+        [1, 1],
+        [2, 14],
+        [3, 1],
+        [4, 1],
+        [5, 1],
+        [6, 1],
+    ];
+    for (const [file, positions] of [
+        ['dashboard.scss', expected],
+        ['_dashboard-shell.scss', expected],
+        ['dashboard-sections/dashboard-block/dashboard-block.scss', []],
+    ]) {
+        const codeFilename = join(app, 'features/dashboard/pages', file);
+        const result = await stylelint.lint({ code, codeFilename });
+        const warnings = result.results[0].warnings.filter(item => item.rule === overlayRule);
+        assert.deepEqual(
+            warnings.map(item => [item.line, item.column]),
+            positions,
             file,
         );
     }

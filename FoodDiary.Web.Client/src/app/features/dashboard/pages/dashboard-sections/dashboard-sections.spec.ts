@@ -19,7 +19,7 @@ const sections: Array<{ component: Type<unknown>; content: string; inputs: Recor
     {
         component: DashboardHydrationBlockComponent,
         content: 'fd-hydration-card',
-        inputs: { cardState: { total: 800, goal: 2200 }, canAdd: true },
+        inputs: { isLoading: false, cardState: { total: 800, goal: 2200 }, canAdd: true },
     },
     {
         component: DashboardCycleBlockComponent,
@@ -44,7 +44,6 @@ describe('Dashboard section rendering', () => {
         for (const [key, value] of Object.entries({
             shouldRender: true,
             state: buildDashboardBlockState({ blockId: 'hydration', editing: false, isVisible: true, canToggle: true, ariaLabel: null }),
-            isLoading: false,
             ...inputs,
         })) {
             fixture.componentRef.setInput(key, value);
@@ -53,6 +52,19 @@ describe('Dashboard section rendering', () => {
 
         const host = fixture.nativeElement as HTMLElement;
         expect(host.querySelector(content), 'Dashboard content must exist before scrolling').not.toBeNull();
+        expect(host.querySelector('fd-ui-loader')).toBeNull();
+
+        const live = host.querySelector(content);
+        const state = buildDashboardBlockState({ blockId: 'hydration', editing: false, isVisible: true, canToggle: true, ariaLabel: null });
+        fixture.componentRef.setInput('state', { ...state, loading: 'refreshing' });
+        fixture.detectChanges();
+        expect(host.querySelector(content)).toBe(live);
+        expect(host.querySelector('.fd-ui-card[aria-busy="true"]')).not.toBeNull();
+        expect(host.querySelector('[data-skeleton], fd-ui-loader')).toBeNull();
+        fixture.componentRef.setInput('state', { ...state, loading: 'initial' });
+        fixture.detectChanges();
+        expect(host.querySelector('.preview')).toBeNull();
+        expect(host.querySelector('.fd-ui-card__content[inert] [data-skeleton]')).not.toBeNull();
         expect(host.querySelector('fd-ui-loader')).toBeNull();
 
         fixture.componentRef.setInput('shouldRender', false);
@@ -93,7 +105,6 @@ it.each([DashboardTrendBlockComponent, DashboardTdeeBlockComponent])('only toggl
     };
     for (const [key, value] of Object.entries({
         shouldRender: true,
-        isLoading: false,
         ...sections.find(entry => entry.component === section)?.inputs,
     })) {
         fixture.componentRef.setInput(key, value);

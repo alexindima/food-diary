@@ -127,6 +127,12 @@
         height: var(--fd-card-content-height);
     }
 
+    // The supplied widget owns its surface and layout in both loading states.
+    &--layout-frame,
+    &--layout-frame > &__content {
+        display: contents;
+    }
+
     &--layout-stack &__content {
         height: auto;
         justify-content: flex-start;

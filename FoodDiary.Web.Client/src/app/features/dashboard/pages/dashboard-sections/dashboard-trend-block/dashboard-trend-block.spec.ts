@@ -100,7 +100,6 @@ async function setupAsync(
         current: null,
         change: null,
         points: [],
-        isLoading: false,
     })) {
         fixture.componentRef.setInput(key, value);
     }

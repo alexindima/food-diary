@@ -10,7 +10,7 @@
                     [cycle]="cardState().cycle"
                     [predictions]="cardState().predictions"
                     [referenceDate]="referenceDate()"
-                    [isLoading]="isLoading()"
+                    [isLoading]="state().loading === 'refreshing'"
                     (refresh)="refresh.emit()"
                     (setupAction)="setupAction.emit()"
                 />

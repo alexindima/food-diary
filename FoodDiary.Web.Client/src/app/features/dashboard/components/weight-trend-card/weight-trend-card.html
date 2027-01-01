@@ -31,12 +31,10 @@
             @let historyLabel = 'WEIGHT_TREND_CARD.HISTORY' | translate;
             <a
                 class="weight-trend-card__history fd-inline-center"
-                [routerLink]="isLoading() ? null : actionRoute()"
+                [routerLink]="actionRoute()"
                 [queryParams]="{ date: day() }"
                 [info]="historyOrigin()"
                 [attr.aria-label]="`${historyLabel} · ${name}`"
-                [attr.aria-disabled]="isLoading() ? true : null"
-                [fdUiHint]="isLoading() ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null"
             >
                 {{ historyLabel }}
                 <fd-ui-icon name="chevron_right" size="sm" />

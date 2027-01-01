@@ -1,5 +1,5 @@
 import { formatDate } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import {
@@ -18,6 +18,7 @@ import { merge, startWith } from 'rxjs';
 
 import { resolveTranslateLanguage } from '../../../shared/i18n/translate-language.utils';
 import { NutritionTrendDayComponent } from './nutrition-trend-day';
+import { DEFAULT_TREND_DAYS, NutritionTrendSelection, SHORT_TREND_DAYS } from './nutrition-trend-selection';
 import {
     METRIC_LABEL_KEYS,
     nutrientColor,
@@ -34,8 +35,6 @@ import {
 export type { NutritionInsightMetric, NutritionTrendGoals, NutritionTrendPoint } from './nutrition-trend-view';
 
 const TREND_TICK_COUNT = 5;
-const SHORT_TREND_DAYS = 3;
-const DEFAULT_TREND_DAYS = 7;
 const CALORIE_SCALE_STEP = 500;
 export type NutritionInsightKind =
     'empty' | 'calorie-excess' | 'carb-excess' | 'fat-excess' | 'protein-deficit' | 'fiber-deficit' | 'in-progress' | 'balanced';
@@ -46,7 +45,6 @@ export type NutritionTrendInsight = {
     current?: number;
     goal?: number;
 };
-type TrendRange = typeof SHORT_TREND_DAYS | typeof DEFAULT_TREND_DAYS;
 
 type InsightConfig = {
     titleKey: string;
@@ -84,6 +82,7 @@ const INSIGHT_CONFIG: Record<NutritionInsightKind, InsightConfig> = {
 })
 export class NutritionWeeklyTrendCardComponent {
     private readonly translateService = inject(TranslateService);
+    private readonly selection = inject(NutritionTrendSelection, { optional: true }) ?? new NutritionTrendSelection();
     private readonly translationChange = toSignal(
         merge(this.translateService.onLangChange, this.translateService.onTranslationChange).pipe(startWith(null)),
         { initialValue: null },
@@ -101,7 +100,7 @@ export class NutritionWeeklyTrendCardComponent {
         return date === null ? null : formatDate(date, 'yyyy-MM-dd', 'en-US');
     });
     public readonly nutrientGoals = input<NutritionTrendGoals>({});
-    protected readonly activeNutrient = signal<TrendNutrient | null>(null);
+    protected readonly activeNutrient = this.selection.activeNutrient;
     protected readonly titleKey = computed(() => {
         const key = this.activeNutrient();
         return key === null ? 'NUTRITION_TREND.TITLE' : METRIC_LABEL_KEYS[key];
@@ -156,7 +155,7 @@ export class NutritionWeeklyTrendCardComponent {
     protected toggleNutrient(key: TrendNutrient): void {
         this.activeNutrient.update(active => (active === key ? null : key));
     }
-    protected readonly visibleDays = signal<TrendRange>(DEFAULT_TREND_DAYS);
+    protected readonly visibleDays = this.selection.visibleDays;
     protected readonly rangeOptions: FdUiSegmentedToggleOption[] = [
         { value: String(SHORT_TREND_DAYS), labelKey: 'NUTRITION_TREND.THREE_DAYS' },
         { value: String(DEFAULT_TREND_DAYS), labelKey: 'NUTRITION_TREND.SEVEN_DAYS' },

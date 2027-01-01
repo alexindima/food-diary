@@ -1,5 +1,14 @@
 @if (shouldRender()) {
-    <fd-dashboard-block class="dashboard__block" data-tour-id="dashboard-hydration" [state]="state()" (blockActivated)="blockToggle.emit()">
+    <ng-template #loading>
+        <fd-dashboard-hydration-skeleton data-skeleton="hydration" />
+    </ng-template>
+    <fd-dashboard-block
+        class="dashboard__block"
+        data-tour-id="dashboard-hydration"
+        [state]="state()"
+        [loadingTemplate]="loading"
+        (blockActivated)="blockToggle.emit()"
+    >
         <ng-template>
             <fd-dashboard-card-shell fdDashboardBlockContent [state]="state()" [hoverable]="false">
                 <fd-hydration-card

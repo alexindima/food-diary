@@ -5,10 +5,11 @@ import { MealTimelineComponent } from '../../../components/meal-timeline/meal-ti
 import { DashboardBlockContentDirective } from '../../dashboard-lib/dashboard-block-host.directive';
 import type { DashboardBlockState, DashboardMealPreviewEntry, DashboardMealsPreviewState } from '../../dashboard-lib/dashboard-view.types';
 import { DashboardBlockComponent } from '../dashboard-block/dashboard-block';
+import { DashboardMealsSkeletonComponent } from './dashboard-meals-skeleton';
 
 @Component({
     selector: 'fd-dashboard-meals-block',
-    imports: [DashboardBlockContentDirective, DashboardBlockComponent, MealTimelineComponent],
+    imports: [DashboardBlockContentDirective, DashboardBlockComponent, DashboardMealsSkeletonComponent, MealTimelineComponent],
     templateUrl: './dashboard-meals-block.html',
     styleUrl: '../../dashboard.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

@@ -94,6 +94,7 @@ class DirectiveHostComponent {
     public readonly activated = vi.fn();
     public readonly state = signal<DashboardBlockState>({
         blockId: 'hydration',
+        loading: 'idle',
         compact: false,
         ariaDescription: null,
         hidden: false,

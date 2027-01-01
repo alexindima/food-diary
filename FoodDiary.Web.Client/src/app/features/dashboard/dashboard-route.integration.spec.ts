@@ -769,7 +769,7 @@ describe('Dashboard hydration undo during snapshot retry', () => {
         redraw(harness);
         expect(retry.observed).toBe(true);
         expect(readSnapshot.mock.lastCall?.[0].date).toEqual(requiredItem(readSnapshot.mock.calls, 0)[0].date);
-        expect(element(harness, '.dashboard__refresh-overlay').getAttribute('role')).toBe('status');
+        expect(element(harness, '.dashboard__grid > fd-ui-loader .fd-ui-loader').getAttribute('role')).toBe('status');
         const undo = button(toastRoot, 'HYDRATION_CARD.UNDO');
         expect(undo.disabled).toBe(false);
         undo.click();
@@ -791,7 +791,7 @@ describe('Dashboard hydration undo during snapshot retry', () => {
         restored.next(initial);
         restored.complete();
         redraw(harness);
-        expect(harness.routeNativeElement?.querySelector('.dashboard__refresh-overlay')).toBeNull();
+        expect(harness.routeNativeElement?.querySelector('.dashboard__grid > fd-ui-loader .fd-ui-loader')).toBeNull();
 
         expect(retry.observed).toBe(true);
         const staleTotal = 750;
@@ -863,7 +863,8 @@ describe('Dashboard nutrition trend', () => {
             expect(pending.observed).toBe(true);
         });
         expect(readSnapshot.mock.lastCall?.[0].date.toISOString()).toBe(`${yesterday}T00:00:00.000Z`);
-        expect(element(harness, trendSelector)).toBe(trend);
+        expect(harness.routeNativeElement?.querySelector(trendSelector)).toBeNull();
+        expect(element(harness, 'fd-page-skeleton [data-skeleton="nutrition"]')).toBeTruthy();
         pending.next({ ...snapshot, date: yesterday, dateTo: yesterday, weeklyCalories: [{ date: yesterday, calories: 0 }] });
         pending.complete();
         redraw(harness);
@@ -876,7 +877,7 @@ describe('Dashboard nutrition trend', () => {
         expect(readSnapshot.mock.lastCall?.[0].date.toISOString()).toBe(`${DASHBOARD_DATE}T00:00:00.000Z`);
         expect(today.hidden).toBe(true);
         expect(element(harness, proteinSelector).getAttribute('aria-pressed')).toBe('true');
-        expect(button(trend, 'NUTRITION_TREND.THREE_DAYS').getAttribute('aria-checked')).toBe('true');
+        expect(button(element(harness, trendSelector), 'NUTRITION_TREND.THREE_DAYS').getAttribute('aria-checked')).toBe('true');
     });
 });
 

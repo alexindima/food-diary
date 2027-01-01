@@ -9,10 +9,16 @@ import {
 import { DashboardBlockContentDirective } from '../../dashboard-lib/dashboard-block-host.directive';
 import type { DashboardBlockState } from '../../dashboard-lib/dashboard-view.types';
 import { DashboardBlockComponent } from '../dashboard-block/dashboard-block';
+import { DashboardNutritionSkeletonComponent } from './dashboard-nutrition-skeleton';
 
 @Component({
     selector: 'fd-dashboard-nutrition-block',
-    imports: [NutritionWeeklyTrendCardComponent, DashboardBlockComponent, DashboardBlockContentDirective],
+    imports: [
+        NutritionWeeklyTrendCardComponent,
+        DashboardBlockComponent,
+        DashboardNutritionSkeletonComponent,
+        DashboardBlockContentDirective,
+    ],
     templateUrl: './dashboard-nutrition-block.html',
     styleUrl: '../../dashboard.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

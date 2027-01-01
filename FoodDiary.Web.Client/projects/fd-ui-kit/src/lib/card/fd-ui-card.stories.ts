@@ -41,7 +41,7 @@ const meta: Meta<FdUiCardComponent> = {
         meta: { control: 'text' },
         subtle: { control: 'boolean' },
         surface: { control: 'select', options: ['default', 'widget'] },
-        layout: { control: 'select', options: ['fill', 'stack'] },
+        layout: { control: 'select', options: ['fill', 'stack', 'frame'] },
         density: { control: 'select', options: ['default', 'compact', 'relaxed', 'profile'] },
         appearance: {
             control: 'select',

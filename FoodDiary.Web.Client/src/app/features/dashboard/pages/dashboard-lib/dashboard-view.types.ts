@@ -1,3 +1,5 @@
+import type { FdUiCardLoading } from 'fd-ui-kit';
+
 import type { DayNutritionSummaryData } from '../../../../components/shared/day-nutrition-summary/day-summary.types';
 import type { CyclePredictions, CycleResponse } from '../../../../shared/models/cycle.data';
 import type { DailyAdvice } from '../../../../shared/models/daily-advice.data';
@@ -20,7 +22,7 @@ export type DashboardBlockId =
 
 export type DashboardBlockState = {
     blockId: DashboardBlockId;
-    initialLoading?: boolean;
+    loading: FdUiCardLoading;
     compact: boolean;
     ariaDescription: string | null;
     hidden: boolean;

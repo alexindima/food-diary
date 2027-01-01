@@ -17,7 +17,6 @@ export class DashboardAdviceBlockComponent {
     public readonly shouldRender = input.required<boolean>();
     public readonly state = input.required<DashboardBlockState>();
     public readonly advice = input.required<DashboardDailyAdvice>();
-    public readonly isLoading = input.required<boolean>();
 
     public readonly blockToggle = output();
 }

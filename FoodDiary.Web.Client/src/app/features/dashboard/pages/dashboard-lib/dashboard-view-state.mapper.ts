@@ -27,6 +27,7 @@ export function buildDashboardMealsPreviewState(isToday: boolean): DashboardMeal
 
 type BlockOptions = {
     blockId: DashboardBlockId;
+    loading?: DashboardBlockState['loading'];
     editing: boolean;
     compact?: boolean;
     ariaDescription?: string | null;
@@ -53,6 +54,7 @@ export function buildDashboardBlockState(options: BlockOptions): DashboardBlockS
 
     return {
         blockId: options.blockId,
+        loading: options.loading ?? 'idle',
         ...editAttributes(options),
         hidden: options.editing && !options.isVisible,
         role: isInteractive ? 'button' : null,

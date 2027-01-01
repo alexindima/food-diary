@@ -152,8 +152,12 @@ describe('Dashboard profile time zone', () => {
         const historical = new Date('2026-01-11T00:00:00');
         facade.initialize(historical);
         TestBed.tick();
+        expect(facade.hasSnapshot()).toBe(true);
+        dashboardService.getSnapshot.mockReturnValueOnce(new Subject<DashboardSnapshot>());
         user.set({ timeZoneId: 'Asia/Kolkata' });
         TestBed.tick();
+        expect(facade.hasSnapshot()).toBe(false);
+        expect(facade.isLoading()).toBe(true);
         expect(facade.selectedDate()).toEqual(historical);
         expect(facade.isTodaySelected()).toBe(false);
         expect(dashboardService.getSnapshot).toHaveBeenCalledTimes(2);
@@ -672,18 +676,18 @@ describe('Dashboard energy estimate during loading', () => {
         snapshot.tdeeInsight = ENERGY_ESTIMATE;
         facade.initialize(new Date(TEST_YEAR, 2, SELECTED_DAY));
         TestBed.tick();
-        expect(facade.displayedTdeeInsight()).toBe(ENERGY_ESTIMATE);
+        expect(facade.tdeeInsight()).toBe(ENERGY_ESTIMATE);
 
         const nextDay = new Subject<DashboardSnapshot>();
         dashboardService.getSnapshot.mockReturnValueOnce(nextDay);
         facade.setSelectedDate(new Date(TEST_YEAR, 2, NEXT_DAY));
         TestBed.tick();
-        expect(facade.tdeeInsight()).toBe(ENERGY_ESTIMATE);
-        expect(facade.displayedTdeeInsight()).toBeUndefined();
+        expect(facade.tdeeInsight()).toBeNull();
+        expect(facade.hasSnapshot()).toBe(false);
 
         nextDay.next({ ...snapshot, tdeeInsight: null });
         nextDay.complete();
-        expect(facade.displayedTdeeInsight()).toBeNull();
+        expect(facade.tdeeInsight()).toBeNull();
     });
 
     it('keeps the estimate during a same-day refresh and clears it on a confirmed empty result', () => {
@@ -697,18 +701,60 @@ describe('Dashboard energy estimate during loading', () => {
         facade.reload();
         TestBed.tick();
         expect(facade.isLoading()).toBe(true);
-        expect(facade.displayedTdeeInsight()).toBe(ENERGY_ESTIMATE);
+        expect(facade.tdeeInsight()).toBe(ENERGY_ESTIMATE);
 
         refresh.next({ ...snapshot, tdeeInsight: null });
         refresh.complete();
         expect(facade.isLoading()).toBe(false);
-        expect(facade.displayedTdeeInsight()).toBeNull();
+        expect(facade.tdeeInsight()).toBeNull();
+    });
+});
+
+describe('DashboardFacade retained results', () => {
+    it('preserves a settled result through a failed refresh and retry, including empty fields', () => {
+        const { facade, dashboardService, snapshot } = setupFacade();
+        snapshot.advice = null;
+        facade.initialize();
+        TestBed.tick();
+        const current = facade.snapshot();
+        const refresh = new Subject<DashboardSnapshot>();
+        dashboardService.getSnapshot.mockReturnValueOnce(refresh);
+        facade.reload();
+        TestBed.tick();
+        expect(facade.isLoading()).toBe(true);
+        expect(facade.isHydrationLoading()).toBe(false);
+        expect(facade.snapshot()).toBe(current);
+        refresh.error(new Error('offline'));
+        TestBed.tick();
+        expect(facade.loadError()).toBe('DASHBOARD.LOAD_ERROR');
+        expect(facade.isLoading()).toBe(false);
+        expect(facade.snapshot()).toBe(current);
+        facade.reload();
+        TestBed.tick();
+        expect(facade.loadError()).toBeNull();
+        expect(facade.hasSnapshot()).toBe(true);
+    });
+
+    it('never falls back to a previous day on failure or a silent retry', () => {
+        const { facade, dashboardService } = setupFacade();
+        facade.initialize(new Date(TEST_YEAR, 2, SELECTED_DAY));
+        TestBed.tick();
+        dashboardService.getSnapshot.mockReturnValueOnce(throwError(() => new Error('day offline')));
+        facade.setSelectedDate(new Date(TEST_YEAR, 2, NEXT_DAY));
+        TestBed.tick();
+        expect(facade.loadError()).toBe('DASHBOARD.LOAD_ERROR');
+        expect(facade.snapshot()).toBeNull();
+        dashboardService.getSnapshotSilentlyStrict.mockReturnValueOnce(new Subject<DashboardSnapshot>());
+        facade.reload(false);
+        TestBed.tick();
+        expect(facade.isLoading()).toBe(true);
+        expect(facade.hasSnapshot()).toBe(false);
     });
 });
 
 describe('DashboardFacade loading (2)', () => {
-    it('should retain the current snapshot while a selected date is loading', () => {
-        const { facade, dashboardService, snapshot } = setupFacade();
+    it('hides all previous-day data while loading a different date', () => {
+        const { facade, dashboardService } = setupFacade();
         const reload$ = new Subject<DashboardSnapshot>();
         facade.initialize();
         TestBed.tick();
@@ -718,14 +764,14 @@ describe('DashboardFacade loading (2)', () => {
         TestBed.tick();
 
         expect(facade.isLoading()).toBe(true);
-        expect(facade.hasSnapshot()).toBe(true);
-        expect(facade.snapshot()).toEqual(snapshot);
-        expect(facade.isCycleLoading()).toBe(true);
+        expect(facade.hasSnapshot()).toBe(false);
+        expect(facade.snapshot()).toBeNull();
+        expect(facade.todayCalories()).toBe(0);
 
         reload$.next(createSnapshot(UPDATED_SNAPSHOT_CALORIES));
         reload$.complete();
         expect(facade.isLoading()).toBe(false);
-        expect(facade.isCycleLoading()).toBe(false);
+        expect(facade.hasSnapshot()).toBe(true);
     });
     it('should use normalized fallback locale for snapshot requests', () => {
         const { facade, dashboardService, translateService } = setupFacade();
@@ -803,7 +849,7 @@ describe('DashboardFacade loading (4)', () => {
 
         expect(facade.snapshot()).toEqual(secondSnapshot);
         expect(facade.todayCalories()).toBe(UPDATED_SNAPSHOT_CALORIES);
-        expect(facade.isCycleLoading()).toBe(false);
+        expect(facade.hasSnapshot()).toBe(true);
     });
 });
 
@@ -1178,21 +1224,12 @@ describe('DashboardFacade view data (1)', () => {
         dashboardService.getSnapshot.mockReturnValueOnce(pending);
         facade.initialize();
         TestBed.tick();
-        for (const loading of [
-            facade.isCycleLoading(),
-            facade.isAdviceLoading(),
-            facade.isWeightTrendLoading(),
-            facade.isWaistTrendLoading(),
-            facade.isHydrationLoading(),
-        ]) {
-            expect(loading).toBe(true);
-        }
+        expect(facade.isLoading()).toBe(true);
+        expect(facade.hasSnapshot()).toBe(false);
+        expect(facade.isHydrationLoading()).toBe(true);
         pending.next(createSnapshot());
         pending.complete();
-        expect(facade.isCycleLoading()).toBe(false);
-        expect(facade.isAdviceLoading()).toBe(false);
-        expect(facade.isWeightTrendLoading()).toBe(false);
-        expect(facade.isWaistTrendLoading()).toBe(false);
+        expect(facade.hasSnapshot()).toBe(true);
     });
 });
 

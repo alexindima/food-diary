@@ -5826,9 +5826,8 @@ async function changeAdviceDayAsync(page: Page, card: Locator, current: string):
     });
     try {
         await Promise.all([page.waitForRequest(dashboard), chart.locator('.nutrition-trend__open-day').click()]);
-        await expect(card).toHaveAttribute('aria-busy', 'true');
-        await expect(card.locator('.daily-advice-card__text')).toHaveText(current);
-        await expect(card.locator('.daily-advice-card__category')).toBeVisible();
+        await expect(page.locator('fd-page-skeleton [data-skeleton="advice"] .daily-advice-card__text .fd-skeleton').first()).toBeVisible();
+        await expect(card).not.toContainText(current);
     } finally {
         release();
     }

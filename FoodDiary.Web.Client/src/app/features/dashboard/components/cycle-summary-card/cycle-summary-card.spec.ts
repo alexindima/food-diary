@@ -124,14 +124,14 @@ describe('Cycle summary week', () => {
         expect(root.querySelector('a')?.getAttribute('href')).toBe('/cycle-tracking?date=2026-05-28');
     });
 
-    it('keeps setup actionable, removes private content after a profile is removed and disables actions while loading', async () => {
+    it('keeps setup actionable, removes private content after a profile is removed and keeps the journal available while refreshing', async () => {
         const { root, button, fixture } = await renderAsync();
         const setup = vi.fn();
         fixture.componentInstance.setupAction.subscribe(setup);
         fixture.componentRef.setInput('isLoading', true);
         fixture.detectChanges();
         expect(button('.cycle-summary-card__footer button').disabled).toBe(true);
-        expect(root.querySelector('a')?.hidden).toBe(true);
+        expect(root.querySelector('a')?.hidden).toBe(false);
         fixture.componentRef.setInput('cycle', null);
         fixture.componentRef.setInput('isLoading', false);
         fixture.detectChanges();

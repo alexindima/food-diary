@@ -2,8 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/c
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 
+import { FdUiLoaderComponent } from '../loader/fd-ui-loader';
 import { FdUiCardComponent } from './fd-ui-card';
-import { FdUiCardContentDirective, fdUiCardLoading, FdUiCardSkeletonDirective } from './fd-ui-card-loading';
+import { FdUiCardContentDirective, type FdUiCardLoading, fdUiCardLoading, FdUiCardSkeletonDirective } from './fd-ui-card-loading';
 
 @Component({
     imports: [FdUiCardComponent, FdUiCardContentDirective, FdUiCardSkeletonDirective],
@@ -47,6 +48,29 @@ class CardLoadingHostComponent {
 })
 class PlainCardHostComponent {}
 
+@Component({
+    imports: [FdUiCardComponent, FdUiCardContentDirective, FdUiCardSkeletonDirective, FdUiLoaderComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
+        @if (loading() !== 'idle') {
+            <fd-ui-loader />
+        }
+        <fd-ui-card layout="frame" loadingFeedback="group" [loading]="loading()">
+            <ng-template fdUiCardSkeleton>
+                <span class="placeholder"></span>
+            </ng-template>
+            <ng-template fdUiCardContent>
+                <p>{{ result() }}</p>
+            </ng-template>
+        </fd-ui-card>
+    `,
+})
+class GroupedCardHostComponent {
+    public readonly loading = signal<FdUiCardLoading>('initial');
+    public readonly readResult = vi.fn(() => 'No entries');
+    public readonly result = computed(this.readResult);
+}
+
 function renderCard(amount?: number | null): {
     fixture: ComponentFixture<CardLoadingHostComponent>;
     host: CardLoadingHostComponent;
@@ -82,6 +106,42 @@ describe('FdUiCardComponent loading', () => {
         expect(host.querySelector('header')?.textContent.trim()).toBe('Today');
         expect(host.querySelector('.fd-ui-card__content > p')?.textContent).toBe('Breakfast');
         expect(host.querySelector('[aria-busy="true"], [inert], fd-ui-loader')).toBeNull();
+    });
+
+    it('keeps a lazy frame busy while the group announces each request once', () => {
+        const fixture = TestBed.createComponent(GroupedCardHostComponent);
+        const host = fixture.componentInstance;
+        const root = fixture.nativeElement as HTMLElement;
+        fixture.detectChanges();
+        const frame = root.querySelector('.fd-ui-card--layout-frame');
+        if (frame === null) {
+            throw new Error('Missing card frame');
+        }
+        expect(frame.getAttribute('aria-busy')).toBe('true');
+        expect(frame.querySelector('[inert][aria-hidden="true"] .placeholder')).not.toBeNull();
+        expect(host.readResult).not.toHaveBeenCalled();
+        expect(root.querySelectorAll('[role="status"]')).toHaveLength(1);
+        expect(frame.closest('fd-ui-card')?.querySelector('fd-ui-loader')).toBeNull();
+
+        host.loading.set('idle');
+        fixture.detectChanges();
+        const content = frame.querySelector('p');
+        expect(content?.textContent).toBe('No entries');
+        expect(frame.hasAttribute('aria-busy')).toBe(false);
+        expect(root.querySelector('.placeholder, [inert], [role="status"]')).toBeNull();
+
+        host.loading.set('refreshing');
+        fixture.detectChanges();
+        expect(frame.getAttribute('aria-busy')).toBe('true');
+        expect(frame.querySelector('p')).toBe(content);
+        expect(frame.querySelector('.placeholder, [inert]')).toBeNull();
+        expect(root.querySelectorAll('[role="status"]')).toHaveLength(1);
+        expect(root.querySelectorAll('fd-ui-loader')).toHaveLength(1);
+
+        host.loading.set('idle');
+        fixture.detectChanges();
+        expect(frame.querySelector('p')).toBe(content);
+        expect(root.querySelector('[aria-busy="true"], [role="status"], fd-ui-loader')).toBeNull();
     });
 
     it('renders only the inert skeleton until the first result and keeps the fixed slots mounted', () => {

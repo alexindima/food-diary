@@ -3,6 +3,7 @@ import designTokenValues, { primitiveSpacing } from './stylelint-rules/design-to
 import disableCommentReason from './stylelint-rules/disable-comment-reason.js';
 import noCardActionOverrides from './stylelint-rules/no-card-action-overrides.js';
 import noComponentFileSuffix from './stylelint-rules/no-component-file-suffix.js';
+import noDashboardLoadingOverlay from './stylelint-rules/no-dashboard-loading-overlay.js';
 import noEmptyStateOverrides from './stylelint-rules/no-empty-state-overrides.js';
 import noSassUseAsWildcard from './stylelint-rules/no-sass-use-as-wildcard.js';
 import noWidgetSurfaceCopy from './stylelint-rules/no-widget-surface-copy.js';
@@ -14,6 +15,7 @@ const componentRawColorProperties =
 
 const rawColorValues = [/#[\dA-Fa-f]{3,8}\b/, /\brgba?\(/, /\bhsla?\(/];
 const fdVarFallbackValue = /var\(--fd-[^),]+,\s*/;
+const forbiddenSelectors = [/::ng-deep/];
 const spacingProperties = '/^(?:row-gap$|column-gap$|(?:--(?:[\\w-]+-)?)?(?:gap|padding|margin)(?:-|$))/';
 const disallowedProperties = ['float'];
 const pageLayoutTokens = [
@@ -88,6 +90,7 @@ export default {
         disableCommentReason,
         noCardActionOverrides,
         noComponentFileSuffix,
+        noDashboardLoadingOverlay,
         noEmptyStateOverrides,
         noSassUseAsWildcard,
         noWidgetSurfaceCopy,
@@ -170,7 +173,7 @@ export default {
             },
         ],
         'selector-max-universal': 0,
-        'selector-disallowed-list': [/::ng-deep/],
+        'selector-disallowed-list': forbiddenSelectors,
         'selector-not-notation': null,
         'selector-pseudo-class-no-unknown': [
             true,
@@ -352,6 +355,14 @@ export default {
             ),
         },
         {
+            files: ['src/app/features/dashboard/**/*.scss'],
+            rules: { 'selector-disallowed-list': [...forbiddenSelectors, /\.fd-ui-card(?![\w-])/] },
+        },
+        {
+            files: ['src/app/features/dashboard/pages/*.scss'],
+            rules: { 'food-diary/no-dashboard-loading-overlay': true },
+        },
+        {
             files: ['src/app/features/dashboard/pages/dashboard.scss'],
             rules: cardSpacing(['--fd-space-dashboard-column-gap', '--fd-space-dashboard-aside-gap', '--fd-space-page-card-gap'], true),
         },
@@ -385,6 +396,8 @@ export default {
                 'src/app/features/dashboard/pages/dashboard-sections/dashboard-advice-block/*.scss',
                 'src/app/features/dashboard/pages/dashboard-sections/dashboard-block/*.scss',
                 'src/app/features/dashboard/pages/dashboard-sections/dashboard-edit-hint/*.scss',
+                'src/app/features/dashboard/pages/dashboard-sections/dashboard-fasting-block/*.scss',
+                'src/app/features/dashboard/pages/dashboard-sections/dashboard-hydration-block/*.scss',
                 'src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/*.scss',
                 'src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/*.scss',
             ],

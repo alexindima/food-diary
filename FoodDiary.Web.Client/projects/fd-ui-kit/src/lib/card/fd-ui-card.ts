@@ -12,7 +12,7 @@ export type FdUiCardAppearance = 'default' | 'product' | 'recipe' | 'info' | 'ge
 export type FdUiCardTone = 'default' | 'editor' | 'editor-white' | 'editor-gradient' | 'profile';
 export type FdUiCardDensity = 'default' | 'relaxed' | 'compact' | 'profile';
 export type FdUiCardAccent = 'default' | 'primary' | 'success';
-export type FdUiCardLayout = 'fill' | 'stack';
+export type FdUiCardLayout = 'fill' | 'stack' | 'frame';
 export type FdUiCardHeaderAlign = 'start' | 'center';
 
 @Component({
@@ -37,6 +37,9 @@ export class FdUiCardComponent {
 
     public readonly loading = input<FdUiCardLoading>('idle');
 
+    /** Groups announce one shared request outside the individual cards. */
+    public readonly loadingFeedback = input<'local' | 'group'>('local');
+
     protected readonly content = contentChild(FdUiCardContentDirective, { read: TemplateRef, descendants: false });
     private readonly skeleton = contentChild(FdUiCardSkeletonDirective, { read: TemplateRef, descendants: false });
     protected readonly initial = computed(() => this.loading() === 'initial');
@@ -48,8 +51,8 @@ export class FdUiCardComponent {
 
     protected readonly cardClass = computed(() => {
         const classes = ['fd-ui-card'];
-        if (this.layout() === 'stack') {
-            classes.push('fd-ui-card--layout-stack');
+        if (this.layout() !== 'fill') {
+            classes.push(`fd-ui-card--layout-${this.layout()}`);
         }
         if (this.subtle()) {
             classes.push('fd-ui-card--subtle');

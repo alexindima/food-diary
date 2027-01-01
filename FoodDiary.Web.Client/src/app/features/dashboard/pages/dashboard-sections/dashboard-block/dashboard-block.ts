@@ -1,10 +1,10 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, contentChild, inject, input, TemplateRef } from '@angular/core';
+import { FdUiCardComponent, FdUiCardContentDirective, FdUiCardSkeletonDirective } from 'fd-ui-kit';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
 import { DashboardBlockHostDirective } from '../../dashboard-lib/dashboard-block-host.directive';
 import type { DashboardBlockId } from '../../dashboard-lib/dashboard-view.types';
-import { DashboardBlockSkeletonComponent } from './dashboard-block-skeleton';
 
 const BLOCK_ICONS: Record<DashboardBlockId, string> = {
     summary: 'track_changes',
@@ -21,7 +21,7 @@ const BLOCK_ICONS: Record<DashboardBlockId, string> = {
 
 @Component({
     selector: 'fd-dashboard-block',
-    imports: [FdUiIconComponent, NgTemplateOutlet, DashboardBlockSkeletonComponent],
+    imports: [FdUiIconComponent, NgTemplateOutlet, FdUiCardComponent, FdUiCardContentDirective, FdUiCardSkeletonDirective],
     templateUrl: './dashboard-block.html',
     styleUrl: './dashboard-block.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,7 +34,7 @@ const BLOCK_ICONS: Record<DashboardBlockId, string> = {
 export class DashboardBlockComponent {
     protected readonly state = inject(DashboardBlockHostDirective).state;
 
-    public readonly loadingTemplate = input<TemplateRef<unknown>>();
+    public readonly loadingTemplate = input.required<TemplateRef<unknown>>();
 
     protected readonly content = contentChild.required(TemplateRef);
     protected readonly icon = computed(() => BLOCK_ICONS[this.state().blockId]);

@@ -22,7 +22,6 @@
                     class="cycle-summary-card__journal fd-row fd-align-center"
                     routerLink="/cycle-tracking"
                     [queryParams]="{ date: view.date }"
-                    [hidden]="isLoading()"
                 >
                     {{ 'CYCLE_CARD.JOURNAL' | translate }}
                     <fd-ui-icon name="chevron_right" size="sm" />
@@ -107,7 +106,7 @@
                 [message]="'CYCLE_CARD.NO_DATA_BODY' | translate"
             >
                 <span fdUiEmptyIllustration class="cycle-summary-card__illustration" aria-hidden="true"></span>
-                <fd-ui-button fdUiEmptyAction cardAction="outline" [loading]="isLoading()" (click)="setupAction.emit()">
+                <fd-ui-button fdUiEmptyAction cardAction="outline" (click)="setupAction.emit()">
                     <span class="cycle-summary-card__action fd-row fd-align-center">
                         {{ 'CYCLE_CARD.NO_DATA_ACTION' | translate }}
                         <fd-ui-icon name="chevron_right" size="sm" />

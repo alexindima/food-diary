@@ -11,7 +11,7 @@
                     [expectSetup]="expectSetup()"
                     [dailyGoal]="dailyGoal()"
                     [isHistorical]="isHistorical()"
-                    [isLoading]="isLoading()"
+                    [isLoading]="state().loading === 'refreshing'"
                     [isApplyingGoal]="isApplyingGoal()"
                     (profileAction)="profileAction.emit()"
                     (goalsAction)="goalsAction.emit()"

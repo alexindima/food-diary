@@ -6,9 +6,10 @@ const actions = 'fdUiCardActions';
 const surface = 'fdUiCardSurface';
 const loadingTemplates = new Set(['fdUiCardSkeleton', 'fdUiCardContent']);
 const cardInputs = new Map([
-    ['layout', ['fill', 'stack']],
+    ['layout', ['fill', 'stack', 'frame']],
     ['surface', ['default', 'widget']],
     ['loading', ['idle', 'initial', 'refreshing']],
+    ['loadingFeedback', ['local', 'group']],
 ]);
 const key = attribute => attribute.keySpan?.toString() ?? attribute.name;
 const markerName = attribute => key(attribute).replace(/^attr\./, '');
@@ -115,6 +116,10 @@ function checkLoading(context, card) {
     const inputs = getTemplateAttributes(card);
     const loading = inputs.find(isLoadingInput);
     if (!loading) {
+        const feedback = inputs.find(attribute => key(attribute) === 'loadingFeedback');
+        if (feedback) {
+            context.report({ node: feedback, messageId: 'feedbackWithoutLoading' });
+        }
         return;
     }
     const busy = inputs.find(attribute => markerName(attribute) === 'aria-busy');
@@ -182,6 +187,7 @@ export default {
             loadingPair: 'Provide one ng-template fdUiCardSkeleton and one ng-template fdUiCardContent for a loading card.',
             eagerBody: 'Move the card body into ng-template fdUiCardContent. Keep only header, footer and actions outside.',
             busyConflict: 'Let fd-ui-card manage aria-busy from its loading input.',
+            feedbackWithoutLoading: 'Use loadingFeedback only on an fd-ui-card with a loading input.',
         },
     },
     create(context) {

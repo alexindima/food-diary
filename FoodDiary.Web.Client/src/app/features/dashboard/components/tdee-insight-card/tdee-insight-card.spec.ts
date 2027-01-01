@@ -128,6 +128,11 @@ describe('TdeeInsightCardComponent goal actions', () => {
         fixture.detectChanges();
         click(GOAL);
         expect(host.textContent).toContain('TDEE_CARD.CURRENT_ESTIMATE_NOTICE');
+        fixture.componentRef.setInput('isLoading', true);
+        fixture.detectChanges();
+        expect(button(APPLY).disabled).toBe(true);
+        expect(host.querySelector('.tdee-card')?.hasAttribute('inert')).toBe(false);
+        fixture.componentRef.setInput('isLoading', false);
         fixture.componentRef.setInput('isApplyingGoal', true);
         fixture.detectChanges();
         expect(button(APPLY).disabled).toBe(true);
@@ -152,7 +157,7 @@ describe('TdeeInsightCardComponent goal actions', () => {
         expect(host.querySelector(APPLY)).toBeNull();
     });
 
-    it('provides setup actions without a goal or estimate, and blocks stale actions during a refresh', async () => {
+    it('provides setup actions without a goal or estimate, and keeps the setup panel accessible during a refresh', async () => {
         const { component, host, fixture, click } = await setupComponentAsync(null);
         const setup = vi.fn();
         component.profileAction.subscribe(setup);
@@ -164,7 +169,7 @@ describe('TdeeInsightCardComponent goal actions', () => {
         expect(setup).toHaveBeenCalledTimes(2);
         fixture.componentRef.setInput('isLoading', true);
         fixture.detectChanges();
-        expect(host.querySelector('.tdee-card[aria-busy="true"]')?.hasAttribute('inert')).toBe(true);
+        expect(host.querySelector('.tdee-card[aria-busy="true"]')?.hasAttribute('inert')).toBe(false);
         expect(host.querySelector('fd-tdee-balance')).not.toBeNull();
         expect(host.querySelector('fd-skeleton')).toBeNull();
     });
@@ -200,7 +205,7 @@ describe('TDEE loading states', () => {
             fixture.componentRef.setInput('isLoading', busy);
             fixture.detectChanges();
             expect(host.querySelector('fd-tdee-tracking')).toBe(tracking);
-            expect(host.querySelector('.tdee-card')?.hasAttribute('inert')).toBe(busy);
+            expect(host.querySelector('.tdee-card')?.hasAttribute('inert')).toBe(false);
         }
     });
 });

@@ -1,5 +1,8 @@
 @if (shouldRender()) {
-    <fd-dashboard-block class="dashboard__block" [state]="state()" (blockActivated)="blockToggle.emit()">
+    <ng-template #loading>
+        <fd-dashboard-nutrition-skeleton data-skeleton="nutrition" />
+    </ng-template>
+    <fd-dashboard-block class="dashboard__block" [state]="state()" [loadingTemplate]="loading" (blockActivated)="blockToggle.emit()">
         <ng-template>
             <fd-nutrition-weekly-trend-card
                 fdDashboardBlockContent

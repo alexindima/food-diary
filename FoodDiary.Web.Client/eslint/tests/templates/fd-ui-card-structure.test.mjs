@@ -122,6 +122,16 @@ test('keeps native surfaces distinct from card inputs and allows runtime variant
 const skeleton = '<ng-template fdUiCardSkeleton><span></span></ng-template>';
 const content = '<ng-template fdUiCardContent>{{ result() }}</ng-template>';
 
+test('accepts frame cards and restricts feedback to supported modes on loading cards', () => {
+    for (const feedback of ['loadingFeedback="group"', 'loadingFeedback="local"', '[loadingFeedback]="mode()"']) {
+        check(`<fd-ui-card layout="frame" [loading]="block.loading" ${feedback}>${skeleton}${content}</fd-ui-card>`);
+        check(`<fd-ui-card\n${feedback} />`, [['feedbackWithoutLoading', 2, 1]]);
+    }
+    for (const feedback of ['loadingFeedback="global"', `[loadingFeedback]="grouped() ? 'group' : 'none'"`, '[loadingFeedback]="true"']) {
+        check(`<fd-ui-card [loading]="block.loading"\n${feedback}>${skeleton}${content}</fd-ui-card>`, [['invalidValue', 2, 1]]);
+    }
+});
+
 test('accepts lazy card bodies alongside persistent header, actions and footer slots', () => {
     for (const value of ['loading="idle"', 'loading="initial"', 'loading="refreshing"', '[loading]="state()"']) {
         check(`<fd-ui-card ${value}>

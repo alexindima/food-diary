@@ -39,6 +39,7 @@ import noUnconditionalSmoothScroll from './rules/motion/no-unconditional-smooth-
 import noExpectInSubscribe from './rules/rxjs/no-expect-in-subscribe.js';
 import noNestedSubscribe from './rules/rxjs/no-nested-subscribe.js';
 import actionOrientedEventHandlers from './rules/templates/action-oriented-event-handlers.js';
+import dashboardBlockLoading from './rules/templates/dashboard-block-loading.js';
 import fdPageContainerStructure from './rules/templates/fd-page-container-structure.js';
 import fdUiButtonAccessibleName from './rules/templates/fd-ui-button-accessible-name.js';
 import fdUiCardActions from './rules/templates/fd-ui-card-actions.js';
@@ -103,6 +104,7 @@ const localTemplatePlugin = {
         'no-mojibake': noMojibake,
         'no-component-file-suffix': noComponentFileSuffix,
         'action-oriented-event-handlers': actionOrientedEventHandlers,
+        'dashboard-block-loading': dashboardBlockLoading,
         'fd-page-container-structure': fdPageContainerStructure,
         'fd-ui-card-actions': fdUiCardActions,
         'fd-ui-card-header': fdUiCardHeader,

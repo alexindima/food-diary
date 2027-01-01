@@ -113,10 +113,8 @@
                     [class.dashboard__grid--compact-editor]="layout.isEditingLayout() && compactEditor()"
                     [class.dashboard__grid--single]="!showDashboardAside()"
                 >
-                    @if (isLoading() && !isInitialLoading()) {
-                        <div class="dashboard__refresh-overlay" role="status" [attr.aria-label]="'DASHBOARD.LOADING' | translate">
-                            <fd-ui-loader />
-                        </div>
+                    @if (cardLoading() === 'refreshing') {
+                        <fd-ui-loader class="dashboard__refresh-indicator" />
                     }
                     @let blockStates = dashboardBlockStates();
                     @if (layout.isEditingLayout() && !isInitialLoading()) {
@@ -216,7 +214,6 @@
                             [state]="blockStates.cycle"
                             [cardState]="cycleCardState()"
                             [referenceDate]="selectedDate()"
-                            [isLoading]="isCycleLoading()"
                             (blockToggle)="layout.toggleBlock('cycle')"
                             (refresh)="facade.reload(false)"
                             (setupAction)="openCycleTrackingAsync()"
@@ -232,7 +229,6 @@
                             [change]="weightTrend.weightTrendChange()"
                             [points]="weightTrend.weightTrendSeries()"
                             [targetValue]="desiredWeightKg()"
-                            [isLoading]="isWeightTrendLoading()"
                             (blockToggle)="layout.toggleBlock('weight')"
                         />
 
@@ -254,7 +250,6 @@
                             [change]="waistTrend.waistTrendChange()"
                             [points]="waistTrend.waistTrendSeries()"
                             [targetValue]="desiredWaistCm()"
-                            [isLoading]="isWaistTrendLoading()"
                             (blockToggle)="layout.toggleBlock('waist')"
                         />
 
@@ -265,7 +260,6 @@
                             [insight]="tdeeInsight()"
                             [expectSetup]="expectTdeeSetup()"
                             [dailyGoal]="snapshot()?.dailyGoal ?? null"
-                            [isLoading]="isLoading()"
                             [isApplyingGoal]="facade.isApplyingTdeeGoal()"
                             (blockToggle)="layout.toggleBlock('tdee')"
                             (profileAction)="openProfileAsync()"
@@ -279,7 +273,6 @@
                             [shouldRender]="blockStates.advice.shouldRender"
                             [state]="blockStates.advice"
                             [advice]="dailyAdvice()"
-                            [isLoading]="isAdviceLoading()"
                             (blockToggle)="layout.toggleBlock('advice')"
                         />
                     </div>

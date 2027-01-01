@@ -20,7 +20,6 @@ export class DashboardTdeeBlockComponent {
     public readonly expectSetup = input(false);
     public readonly dailyGoal = input<number | null>(null);
     public readonly isHistorical = input(false);
-    public readonly isLoading = input.required<boolean>();
     public readonly isApplyingGoal = input(false);
 
     public readonly blockToggle = output();

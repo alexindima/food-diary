@@ -5,7 +5,7 @@
     <fd-dashboard-block class="dashboard__block" [loadingTemplate]="loading" [state]="state()" (blockActivated)="blockToggle.emit()">
         <ng-template>
             <fd-dashboard-card-shell fdDashboardBlockContent [state]="state()">
-                <fd-daily-advice-card class="dashboard__card dashboard__card--advice" [advice]="advice()" [isLoading]="isLoading()" />
+                <fd-daily-advice-card class="dashboard__card dashboard__card--advice" [advice]="advice()" [isLoading]="false" />
             </fd-dashboard-card-shell>
         </ng-template>
     </fd-dashboard-block>

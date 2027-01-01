@@ -18,12 +18,13 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiFocusWhenDirective, FdUiHintDirective, FdUiPreventUnloadDirective } from 'fd-ui-kit';
+import { fdUiCardLoading, FdUiFocusWhenDirective, FdUiHintDirective, FdUiPreventUnloadDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDatePickerButtonComponent } from 'fd-ui-kit/date-picker-button/fd-ui-date-picker-button';
 import { FdUiLoaderComponent } from 'fd-ui-kit/loader/fd-ui-loader';
 
 import type { AiInputBarResult } from '../../../components/shared/ai-input-bar/ai-input-bar.types';
+import { NutritionTrendSelection } from '../../../components/shared/nutrition-weekly-trend-card/nutrition-trend-selection';
 import { PageBodyComponent } from '../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../components/shared/page-header/page-header';
 import { PageSkeletonComponent } from '../../../components/shared/page-skeleton/page-skeleton';
@@ -114,7 +115,14 @@ import { DashboardTrendBlockComponent } from './dashboard-sections/dashboard-tre
     ],
     templateUrl: './dashboard.html',
     styleUrl: './dashboard.scss',
-    providers: [AiMealCreateFacade, DashboardLayoutService, DashboardLocalDayFacade, DashboardFacade, DashboardSetupFacade],
+    providers: [
+        AiMealCreateFacade,
+        DashboardLayoutService,
+        DashboardLocalDayFacade,
+        DashboardFacade,
+        DashboardSetupFacade,
+        NutritionTrendSelection,
+    ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         class: 'dashboard-host',
@@ -189,7 +197,8 @@ export class DashboardComponent {
     protected readonly isLoading = this.facade.isLoading;
     protected readonly loadError = this.facade.loadError;
     protected readonly canRenderSnapshot = computed(() => this.hasSnapshot() || this.loadError() === null);
-    protected readonly isInitialLoading = computed(() => this.isLoading() && !this.hasSnapshot());
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.isLoading(), this.hasSnapshot()));
+    protected readonly isInitialLoading = computed(() => this.cardLoading() === 'initial');
     private readonly loadingBlocks = computed(() => this.layout.loadingBlocks(this.userFacade.user()?.dashboardLayout ?? null));
     protected readonly hasSnapshot = this.facade.hasSnapshot;
     protected readonly canOfferWeeklyReview = computed(
@@ -238,12 +247,8 @@ export class DashboardComponent {
     protected readonly lastHydrationUndo = this.facade.lastHydrationUndo;
     protected readonly dailyAdvice = this.facade.dailyAdvice;
     protected readonly isHydrationLoading = this.facade.isHydrationLoading;
-    protected readonly isWeightTrendLoading = this.facade.isWeightTrendLoading;
-    protected readonly isWaistTrendLoading = this.facade.isWaistTrendLoading;
-    protected readonly isAdviceLoading = this.facade.isAdviceLoading;
     protected readonly cycle = this.facade.cycle;
-    protected readonly isCycleLoading = this.facade.isCycleLoading;
-    protected readonly tdeeInsight = this.facade.displayedTdeeInsight;
+    protected readonly tdeeInsight = this.facade.tdeeInsight;
     protected readonly weightTrend = this.facade.weightTrend;
     protected readonly latestWeightDate = this.facade.latestWeightDate;
     protected readonly desiredWeightKg = this.facade.desiredWeightKg;
@@ -341,7 +346,6 @@ export class DashboardComponent {
         const snapshot = this.snapshot();
         return {
             ...this.mealRingData(),
-            // The previous snapshot remains visible while a different day is loading.
             dayKey: formatDateInputValue(parseDateValue(snapshot?.date) ?? this.selectedDate()),
             mealCount: snapshot?.meals.total ?? 0,
             meals: buildDaySummaryMeals(snapshot?.meals.items ?? [], resolveTranslateLanguage(this.translateService), key =>
@@ -359,7 +363,6 @@ export class DashboardComponent {
             options: DashboardBlockStateOptions,
         ): DashboardBlockState & { shouldRender: boolean } => ({
             ...this.buildDashboardBlockState(blockId, editing, options),
-            initialLoading,
             shouldRender: initialLoading ? this.loadingBlocks().includes(blockId) : this.layout.shouldRenderBlock(blockId),
         });
 
@@ -607,6 +610,7 @@ export class DashboardComponent {
     ): DashboardBlockState {
         return buildDashboardBlockState({
             blockId,
+            loading: this.cardLoading(),
             editing,
             compact: editing && this.compactEditor(),
             ariaDescription: editing && options.editingHintKey !== undefined ? this.translateService.instant(options.editingHintKey) : null,

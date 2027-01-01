@@ -17,14 +17,14 @@ const surface = (border, shadow) =>
     ]);
 const widget = surface('strong', 'lg');
 const standard = surface('default', 'sm');
-const internal = /\.fd-ui-card(?:__|--load(?:ing|able)\b|-surface(?:--widget)?(?![\w-]))/;
+const internal = /\.fd-ui-card(?:__|--load(?:ing|able)\b|--layout-frame(?![\w-])|-surface(?:--widget)?(?![\w-]))/;
 
 function selectsCardPart(rule) {
     if (internal.test(rule.selector)) {
         return true;
     }
     // Include Sass BEM suffixes such as .fd-ui-card { &__content { ... } }.
-    if (/&(?:__|--load(?:ing|able)|-surface)/.test(rule.selector)) {
+    if (/&(?:__|--load(?:ing|able)|--layout-frame|-surface)/.test(rule.selector)) {
         for (let ancestor = rule.parent; ancestor; ancestor = ancestor.parent) {
             if (ancestor.type === 'rule') {
                 return ancestor.selectors.some(selector => internal.test(rule.selector.replaceAll('&', selector)));
