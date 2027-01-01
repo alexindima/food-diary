@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 133,
     "routedStandaloneComponents": 79,
-    "componentsWithoutDirectSpecs": 328,
+    "componentsWithoutDirectSpecs": 327,
     "criticalSymbolsWithoutTestReferences": 68,
     "explicitDebtMarkers": 14
   },
@@ -8295,30 +8295,6 @@
       "specPath": null
     },
     {
-      "class": "DiarySummaryComponent",
-      "selector": "fd-diary-summary",
-      "feature": "meals",
-      "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-summary.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-summary.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-summary.scss"
-      ],
-      "inputs": [
-        {
-          "name": "summary",
-          "type": "MealDaySummary",
-          "required": false
-        },
-        {
-          "name": "loading",
-          "type": "boolean",
-          "required": true
-        }
-      ],
-      "outputs": [],
-      "specPath": null
-    },
-    {
       "class": "DiaryTaskPickerComponent",
       "selector": "fd-diary-task-picker",
       "feature": "meals",
@@ -8383,6 +8359,11 @@
         {
           "name": "summary",
           "type": "MealDaySummary",
+          "required": false
+        },
+        {
+          "name": "skeletonTracks",
+          "type": "readonly boolean[]",
           "required": false
         }
       ],

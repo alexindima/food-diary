@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "summary": {
     "components": 776,
-    "componentsWithoutDirectSpecs": 328,
-    "inputs": 2708,
+    "componentsWithoutDirectSpecs": 327,
+    "inputs": 2710,
     "outputs": 910,
     "apiCalls": 391,
     "templatesWithTranslations": 590,
     "translationKeys": 3112,
-    "consumerEdges": 2297,
+    "consumerEdges": 2298,
     "consumedComponents": 562,
     "unconsumedComponents": 212
   },
@@ -15108,10 +15108,15 @@
           "name": "loading",
           "type": "boolean",
           "required": true
+        },
+        {
+          "name": "today",
+          "type": "boolean",
+          "required": true
         }
       ],
       "outputs": [],
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-summary.spec.ts"
     },
     {
       "class": "DiaryTaskPickerComponent",
@@ -15397,6 +15402,11 @@
         {
           "name": "summary",
           "type": "MealDaySummary",
+          "required": false
+        },
+        {
+          "name": "skeletonTracks",
+          "type": "readonly boolean[]",
           "required": false
         }
       ],
@@ -44405,7 +44415,8 @@
       "occurrences": 1,
       "inputsUsed": [
         "loading",
-        "summary"
+        "summary",
+        "today"
       ],
       "outputsHandled": []
     },
@@ -68158,9 +68169,10 @@
       "componentPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-day-macros.ts",
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-summary.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
         "bars",
+        "skeletonTracks",
         "summary"
       ],
       "outputsHandled": []
@@ -73189,10 +73201,24 @@
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-summary.html",
-      "occurrences": 3,
+      "occurrences": 5,
       "inputsUsed": [
         "height",
         "variant",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "meals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-day-macros.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "borderRadius",
+        "height",
         "width"
       ],
       "outputsHandled": []

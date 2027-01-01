@@ -2,12 +2,19 @@
     @let kcal = 'MEAL_LIST.KCAL' | translate;
     @let info = energy();
     @let label = 'MEAL_LIST.SUMMARY' | translate;
-    @if (loading() && !summary()) {
-        <div class="placeholder">
-            <fd-skeleton width="60%" /><fd-skeleton variant="rect" height="var(--fd-size-control-xl)" /><fd-skeleton width="90%" />
+    <h2><fd-ui-icon name="track_changes" />{{ label }}</h2>
+    @if (skeleton(); as shape) {
+        <div class="balance" aria-hidden="true">
+            <fd-skeleton class="ring" variant="circle" height="var(--diary-ring-size)" [hidden]="!shape.ring" />
+            <div class="numbers placeholder">
+                <span class="caption"><fd-skeleton width="5em" height="0.75em" /></span>
+                <strong><fd-skeleton width="3em" height="0.85em" /></strong>
+                <span class="caption"><fd-skeleton width="7em" height="0.75em" /></span>
+                <span class="note" [hidden]="!shape.ring"><fd-skeleton width="9em" height="0.75em" /></span>
+            </div>
         </div>
+        <fd-meal-day-macros class="collapsed" aria-hidden="true" [bars]="true" [skeletonTracks]="shape.tracks" />
     } @else {
-        <h2><fd-ui-icon name="track_changes" />{{ label }}</h2>
         <div class="balance">
             @if (info.percent !== null) {
                 <fd-ui-progress-ring [value]="info.total" [max]="info.goal" [ariaLabel]="label"

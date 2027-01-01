@@ -2,7 +2,13 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { FIXTURE_USER_ID } from '../../src/testing/api-fixtures';
 import { installClientAuthApiAsync } from '../support/auth-flow-fixtures';
-import { createBillingOverview, createClientApiResponse, createDashboardSnapshot, createOwnedRecipe } from '../support/client-api-fixtures';
+import {
+    createBillingOverview,
+    createClientApiResponse,
+    createDashboardSnapshot,
+    createMealsOverview,
+    createOwnedRecipe,
+} from '../support/client-api-fixtures';
 import { fixtureUuid, jsonFixture, OpenApiFixtures } from '../support/openapi-fixtures.mjs';
 import { shoppingOverview } from '../support/shopping-list-fixtures';
 
@@ -31,6 +37,8 @@ const wideFastingColumns = 3;
 const fastingCompactWidthRem = 42;
 const fastingStackedHistoryWidth = 760;
 const dashboardWeekStart = 13;
+const diaryDate = '2026-05-07';
+const diaryMacroCount = 4;
 const lessonId = fixtureUuid('skeleton-lesson');
 const planId = '6f104c24-8a57-5f35-b5d3-63d2c4dc1ba3';
 
@@ -86,7 +94,41 @@ const scenarios: Scenario[] = [
     {
         path: '/meals',
         apiPath: '/meals/overview',
-        sections: [{ selector: 'fd-meal-list-rows', placeholderSelector: '.pending', tolerance: 16, variableHeight: true }],
+        response: {
+            ...createMealsOverview(),
+            datesWithMeals: [diaryDate],
+            daySummaries: [
+                {
+                    date: diaryDate,
+                    mealCount: 2,
+                    totalCalories: 1810,
+                    calorieGoal: 2358,
+                    totalProteins: 116,
+                    proteinGoal: 150,
+                    totalFats: 90,
+                    fatGoal: 95,
+                    totalCarbs: 132,
+                    carbGoal: 200,
+                    totalFiber: 10,
+                    fiberGoal: 28,
+                },
+            ],
+        },
+        sections: [
+            { selector: 'fd-diary-summary', tolerance: 1, horizontalTolerance: 1 },
+            {
+                selector: 'fd-diary-summary fd-ui-progress-ring',
+                placeholderSelector: 'fd-diary-summary .ring',
+                tolerance: 1,
+                horizontalTolerance: 1,
+            },
+            ...Array.from({ length: diaryMacroCount }, (_, index) => ({
+                selector: `fd-diary-summary .nutrient:nth-child(${index + 1}) .track`,
+                tolerance: 1,
+                horizontalTolerance: 1,
+            })),
+            { selector: 'fd-meal-list-rows', placeholderSelector: '.pending', tolerance: 16, variableHeight: true },
+        ],
     },
     {
         path: '/meal-plans',
@@ -575,7 +617,7 @@ function isTrackingScenario(scenario: Scenario): boolean {
 }
 
 function usesRussianTouchLayout(scenario: Scenario): boolean {
-    return isTrackingScenario(scenario) || scenario.apiPath === recipesApiPath;
+    return isTrackingScenario(scenario) || scenario.apiPath === recipesApiPath || scenario.path === '/meals';
 }
 
 async function checkRecipePreviewAsync(root: Locator, path: string): Promise<void> {
@@ -584,17 +626,28 @@ async function checkRecipePreviewAsync(root: Locator, path: string): Promise<voi
     }
 }
 
-async function prepareSessionAsync(page: Page, scenario: Scenario, uiStyle: string | null): Promise<void> {
-    const { path, history } = scenario;
+async function setScenarioTimeAsync(page: Page, { path, history }: Scenario): Promise<void> {
     if (history !== undefined) {
         await page.clock.setFixedTime(new Date(`${history.month}-19T12:00:00Z`));
     }
     if (path === '/dashboard') {
         await page.clock.setFixedTime(new Date('2026-04-19T12:00:00Z'));
     }
+    if (path === '/meals') {
+        await page.clock.setFixedTime(new Date(`${diaryDate}T12:00:00Z`));
+    }
     if (path === fastingPage.path) {
         await page.clock.setFixedTime(new Date('2026-11-19T12:00:00Z'));
     }
+    if (path === '/cycle-tracking') {
+        // Exercise a week spanning two years, when localised captions are longest.
+        await page.clock.setFixedTime(new Date('2027-01-01T12:00:00Z'));
+    }
+}
+
+async function prepareSessionAsync(page: Page, scenario: Scenario, uiStyle: string | null): Promise<void> {
+    const { path } = scenario;
+    await setScenarioTimeAsync(page, scenario);
     const session = await installClientAuthApiAsync(page);
     session.authenticated = true;
     if (uiStyle !== null) {
@@ -605,8 +658,6 @@ async function prepareSessionAsync(page: Page, scenario: Scenario, uiStyle: stri
         session.user.language = 'ru';
     }
     if (path === '/cycle-tracking') {
-        // Exercise a week spanning two years, when localised captions are longest.
-        await page.clock.setFixedTime(new Date('2027-01-01T12:00:00Z'));
         await page.route('**/api/v1/cycles/current/nutrition-summary?*', async route => route.fulfill({ status: 204 }));
     }
     if (path === '/meal-plans') {
@@ -824,12 +875,34 @@ async function checkLoadedPageAsync(page: Page, scenario: Scenario, viewport: ty
     if (path === '/meal-plans') {
         await checkCatalogAsync(page, body, viewport, style);
     }
+    if (path === '/meals') {
+        const summary = body.locator('fd-diary-summary');
+        await expect(summary).not.toHaveAttribute('aria-busy', 'true');
+        await expect(summary.locator('fd-skeleton')).toHaveCount(0);
+        await expect(summary.locator('.track')).toHaveCount(diaryMacroCount);
+    }
     if (path === '/lessons') {
         await checkAcademyAsync(body, viewport.width);
     }
     if (path === '/shopping-lists') {
         await checkShoppingListsAsync(body, viewport.width);
     }
+}
+
+async function loadingLandmarksAsync(body: Locator, skeleton: Locator, path: string, width: number): Promise<Locator> {
+    await checkRecipePreviewAsync(skeleton, path);
+    if (path === '/cycle-tracking') {
+        await expect(skeleton.locator('.cycle-tracking__month-tiles fd-skeleton')).toHaveCount(cycleMonthTiles);
+    }
+    if (path === '/meals') {
+        const summary = body.locator('fd-diary-summary');
+        await expect(summary).toHaveAttribute('aria-busy', 'true');
+        await expect(summary.locator('button')).toHaveCount(0);
+        await expect(summary.locator('.fd-skeleton').first()).toHaveCSS('animation-name', 'none');
+        await expect(summary.locator('h2')).toBeVisible({ visible: width === desktopViewport.width });
+        return body;
+    }
+    return path === '/weekly-check-in' ? body : skeleton;
 }
 
 test.use({ serviceWorkers: 'block', reducedMotion: 'reduce' });
@@ -860,8 +933,7 @@ function scenarioViewports(scenario: Scenario, includeTablet: boolean): typeof v
 
 const layouts = scenarios.flatMap(scenario => {
     const includeTablet =
-        isTrackingScenario(scenario) ||
-        scenario.apiPath === recipesApiPath ||
+        usesRussianTouchLayout(scenario) ||
         scenario.path.startsWith('/lessons') ||
         scenario.path === '/statistics' ||
         scenario.path === '/shopping-lists';
@@ -915,10 +987,7 @@ for (const { scenario, uiStyle, viewport } of layouts) {
                     await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
                 }
                 await checkWidthAsync(page);
-                await checkRecipePreviewAsync(skeleton, scenario.path);
-                if (scenario.path === '/cycle-tracking') {
-                    await expect(skeleton.locator('.cycle-tracking__month-tiles fd-skeleton')).toHaveCount(cycleMonthTiles);
-                }
+                const landmarks = await loadingLandmarksAsync(body, skeleton, scenario.path, viewport.width);
                 if (scenario.path === '/dashboard') {
                     quickAdd = await startMealDraftAsync(body);
                     await checkMeasurementHeadingsAsync(skeleton);
@@ -931,11 +1000,7 @@ for (const { scenario, uiStyle, viewport } of layouts) {
                 for (const section of scenario.sections) {
                     before.push({
                         section,
-                        placeholder: await measurePlaceholderAsync(
-                            scenario.path === '/weekly-check-in' ? body : skeleton,
-                            section,
-                            viewport.width,
-                        ),
+                        placeholder: await measurePlaceholderAsync(landmarks, section, viewport.width),
                     });
                 }
             } finally {

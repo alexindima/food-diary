@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
 
+import { SkeletonComponent } from '../../../../../components/shared/skeleton/skeleton';
 import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../../shared/i18n/localized-number.pipe';
 import type { MealDaySummary } from '../../../../../shared/models/meal.data';
@@ -9,15 +10,16 @@ import type { MealDaySummary } from '../../../../../shared/models/meal.data';
 const PERCENT = 100;
 @Component({
     selector: 'fd-meal-day-macros',
-    imports: [TranslatePipe, FdUiIconComponent, FdUiHintDirective, LocalizedNumberPipe],
+    imports: [TranslatePipe, FdUiIconComponent, FdUiHintDirective, LocalizedNumberPipe, SkeletonComponent],
     templateUrl: './meal-day-macros.html',
     styleUrl: './meal-day-macros.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { '[class.bars]': 'bars()', '[hidden]': 'nutrients().length === 0' },
+    host: { '[class.bars]': 'bars()', '[hidden]': 'nutrients().length === 0 && skeletonTracks().length === 0' },
 })
 export class MealDayMacrosComponent {
     public readonly bars = input(false);
     public readonly summary = input<MealDaySummary>();
+    public readonly skeletonTracks = input<readonly boolean[]>([]);
     protected readonly language = injectCurrentLanguage();
     protected readonly nutrients = computed(() => {
         const day = this.summary();

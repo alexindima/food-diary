@@ -6,12 +6,7 @@
         @if (bars()) {
             <span class="short">{{ item.short | translate }}</span>
         }
-        <strong>
-            @if (item.partial) {
-                ≥
-            }
-            {{ item.total | localizedNumber: language() : 0 : 1 }}</strong
-        >
+        <strong>{{ item.partial ? '≥' : '' }}{{ item.total | localizedNumber: language() : 0 : 1 }}</strong>
         @if (item.goal !== null && item.goal !== undefined) {
             <span class="goal">/ {{ item.goal | localizedNumber: language() : 0 : 1 }}</span>
         }
@@ -20,4 +15,12 @@
             <span class="track"><span [style.width.%]="item.percent"></span></span>
         }
     </span>
+} @empty {
+    @for (withGoal of skeletonTracks(); track $index) {
+        <span class="nutrient">
+            <fd-skeleton class="nutrient-name" width="5em" height="0.75em" />
+            <fd-skeleton class="amount" width="4em" height="0.75em" />
+            <span class="track" [hidden]="!withGoal"><fd-skeleton height="100%" borderRadius="var(--fd-radius-pill)" /></span>
+        </span>
+    }
 }

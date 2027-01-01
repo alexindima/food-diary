@@ -8,11 +8,11 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3741,
+    "typescriptFiles": 3742,
     "symbols": 1224,
     "routes": 123,
     "features": 48,
-    "specs": 1146,
+    "specs": 1147,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
@@ -1325,6 +1325,7 @@
         "FoodDiary.Web.Client/src/app/features/meals/meal-diary-behavior.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/meal-editor-route.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/pages/container/meal-container.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-summary.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-tasks/diary-tasks.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-filters-dialog/meal-list-filters-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-content.spec.ts",
@@ -7097,7 +7098,7 @@
       "role": "Component",
       "selector": "fd-diary-summary",
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-summary.ts",
-      "line": 27
+      "line": 29
     },
     {
       "name": "DiaryTaskPickerComponent",
@@ -7132,7 +7133,7 @@
       "role": "Component",
       "selector": "fd-meal-day-macros",
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-day-macros.ts",
-      "line": 18
+      "line": 19
     },
     {
       "name": "MealListContentComponent",

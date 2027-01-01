@@ -66,6 +66,12 @@ strong {
     margin-inline-end: auto;
     color: var(--fd-color-text);
 }
+.amount {
+    display: grid;
+    align-items: center;
+    min-height: calc(1em * var(--fd-line-height-base));
+    min-width: 0;
+}
 .track {
     flex-basis: 100%;
     height: var(--fd-size-progress-height-md);

@@ -16946,11 +16946,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-summary.ts",
-      "nonBlankLines": 45,
-      "decisionPoints": 3,
+      "nonBlankLines": 63,
+      "decisionPoints": 8,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.4
+      "structuralRiskScore": 13.26
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-tasks/diary-task-picker.ts",
@@ -16994,11 +16994,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-day-macros.ts",
-      "nonBlankLines": 72,
-      "decisionPoints": 4,
+      "nonBlankLines": 74,
+      "decisionPoints": 5,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.44
+      "structuralRiskScore": 8.98
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-content.ts",
