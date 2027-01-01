@@ -1,7 +1,10 @@
-<fd-meal-manage-form
-    [diaryTask]="diaryTask()"
-    [initialDate]="initialDate()"
-    [initialInstant]="initialInstant()"
-    [openManualItem]="manual()"
-    [initialMealType]="initialMealType()"
-/>
+<!-- Angular reuses this route. Recreate the form only after the draft change has been confirmed. -->
+@for (draft of [{ id: draftId() }]; track draft.id) {
+    <fd-meal-manage-form
+        [diaryTask]="diaryTask()"
+        [initialDate]="initialDate()"
+        [initialInstant]="initialInstant()"
+        [openManualItem]="manual()"
+        [initialMealType]="initialMealType()"
+    />
+}

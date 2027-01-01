@@ -97,7 +97,7 @@ describe('NotificationRealtimeService reconciliation', () => {
 
         notifications.notificationsLoading.set(false);
         await vi.advanceTimersByTimeAsync(RECONCILIATION_INTERVAL_MS);
-        expect(notifications.fetchUnreadCount).toHaveBeenCalledExactlyOnceWith({ force: true, badgeOnly: true });
+        expect(notifications.fetchUnreadCount).toHaveBeenCalledExactlyOnceWith({ force: true });
         expect(notifications.refreshNotifications).toHaveBeenCalledOnce();
     });
 });
@@ -150,7 +150,7 @@ describe('NotificationRealtimeService first feed failure recovery', () => {
             items: [{ id: 'recovered', type: 'info', title: 'Recovered', isRead: false, createdAtUtc: '2026-10-22T10:00:00Z' }],
             unreadCount: 1,
         });
-        http.expectNone(`${baseUrl}/unread-count`);
+        http.expectNone(req => req.url === `${baseUrl}/unread-count`);
 
         expect(notifications.notifications().map(item => item.title)).toEqual(['Recovered']);
         expect(notifications.notificationsLoaded()).toBe(true);

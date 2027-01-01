@@ -907,15 +907,16 @@ test.describe('authenticated network audit', () => {
             await expect(page.locator('html')).toHaveAttribute('data-i18n-ready', /^(?:en|ru)$/u);
             await expect(page.locator('main router-outlet + *').last()).toBeVisible();
             await expect(page).toHaveURL(url => url.pathname === routePath);
+            const counterPath = '/api/v1/notifications/unread-count';
+            const counterRequests = (): string[] =>
+                requests
+                    .filter(request => request.method === 'GET' && request.resource.split('?')[0] === counterPath)
+                    .map(request => request.resource);
             await expect
-                .poll(
-                    () => requests.some(request => request.method === 'GET' && request.resource === '/api/v1/notifications/unread-count'),
-                    {
-                        message: `Notification count on ${routePath}`,
-                    },
-                )
-                .toBe(true);
+                .poll(counterRequests, { message: `Notification count on ${routePath}` })
+                .toContain(`${counterPath}?badgeOnly=true`);
             await expect.poll(isSettled).toBe(true);
+            expect.soft(counterRequests(), `Only the initial badge on ${routePath}`).toEqual([`${counterPath}?badgeOnly=true`]);
             expect.soft(notifications.handshakes, `Notification handshakes on ${routePath}`).toBe(1);
             expect
                 .soft(

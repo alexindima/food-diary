@@ -27,6 +27,7 @@ import type { MealHttpResponse } from '../../shared/api/sdk/generated/model/meal
 import { UserService } from '../../shared/api/user.service';
 import { DEVELOPMENT_SCREENS, type DevelopmentScreen } from '../../shared/development/development-tools';
 import { AiMealInputDraftService } from '../../shared/forms/ai-meal-input-draft.service';
+import { editorUnsavedChangesGuard } from '../../shared/forms/editor-unsaved-changes.guard';
 import { LocalizationService } from '../../shared/i18n/localization.service';
 import type { DashboardSnapshot } from '../../shared/models/dashboard.data';
 import type { GoalsResponse } from '../../shared/models/goals.data';
@@ -49,7 +50,9 @@ import { DashboardComponent } from './pages/dashboard';
 import { DashboardQuickAddComponent } from './pages/dashboard-sections/dashboard-quick-add/dashboard-quick-add';
 
 @Component({ template: '<h1>Another page</h1>', changeDetection: ChangeDetectionStrategy.OnPush })
-class OtherPageComponent {}
+class OtherPageComponent {
+    public readonly canLeaveAsync = vi.fn<() => Promise<boolean>>().mockResolvedValue(true);
+}
 
 registerLocaleData(localeRu);
 
@@ -1039,6 +1042,29 @@ describe('Dashboard quick add before the first snapshot', () => {
 });
 
 describe('Personal meal reminder destination', () => {
+    it('asks to leave a draft only once when the reminder redirects to another day', async () => {
+        useDashboardDay();
+        const { router, harness } = await renderDashboardAsync();
+        const checkAccess = vi.fn(() => true);
+        router.resetConfig([
+            { path: 'dashboard', canActivate: [checkAccess], children: dashboardRoutes },
+            {
+                path: 'meals/add',
+                component: OtherPageComponent,
+                canDeactivate: [editorUnsavedChangesGuard],
+                runGuardsAndResolvers: 'paramsOrQueryParamsChange',
+            },
+        ]);
+        const editor = await harness.navigateByUrl('/meals/add?taskId=dinner', OtherPageComponent);
+        await harness.navigateByUrl('/dashboard?intent=log-meal&date=2026-05-17');
+        expect(router.url).toBe('/meals/add?dateFrom=2026-05-17&dateTo=2026-05-17');
+        expect(checkAccess).toHaveBeenCalledOnce();
+        expect(editor.canLeaveAsync).toHaveBeenCalledOnce();
+        editor.canLeaveAsync.mockResolvedValue(false);
+        expect(await router.navigateByUrl('/meals/add?taskId=lunch')).toBe(false);
+        expect(editor.canLeaveAsync).toHaveBeenCalledTimes(2);
+    });
+
     it('uses the profile calendar day when a notification arrives across midnight', async () => {
         useDashboardDay();
         vi.setSystemTime(new Date('2026-05-18T12:15:00Z'));

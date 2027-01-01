@@ -179,7 +179,7 @@ describe('NotificationsDialogComponent invitations', () => {
         );
     });
 
-    it('marks unread invitation as read before navigation', () => {
+    it('marks unread invitation as read before navigation', async () => {
         const { dialogRef, fixture, notificationService, router } = setupNotificationsDialog([createInvitationNotification()]);
 
         const host = fixture.nativeElement as HTMLElement;
@@ -193,6 +193,7 @@ describe('NotificationsDialogComponent invitations', () => {
 
         expect(notificationService.markAsRead).toHaveBeenCalledWith('n1');
         expect(router.navigateByUrl).toHaveBeenCalledWith('/dietologist-invitations/inv-1');
+        await fixture.whenStable();
         expect(dialogRef.close).toHaveBeenCalled();
     });
 });
@@ -360,7 +361,7 @@ describe('Notifications inbox row actions', () => {
         expect(dialogRef.close).not.toHaveBeenCalled();
     });
 
-    it('opens the chosen destination after the read acknowledgment fails', () => {
+    it('opens the chosen destination after the read acknowledgment fails', async () => {
         const notice = createRecommendationNotification();
         const { fixture, dialogRef, notificationService, router } = setupNotificationsDialog([notice]);
         const pending = new Subject<void>();
@@ -375,18 +376,33 @@ describe('Notifications inbox row actions', () => {
         expect(toast).toHaveBeenCalledWith('NOTIFICATIONS.MARK_READ_ERROR');
         expect(notificationService.notifications()[0]?.isRead).toBe(false);
         expect(router.navigateByUrl).toHaveBeenCalledExactlyOnceWith(notice.targetUrl);
+        await fixture.whenStable();
         expect(dialogRef.close).toHaveBeenCalledOnce();
     });
 
-    it('opens the destination of an already-read notification immediately', () => {
+    it('opens the destination of an already-read notification immediately', async () => {
         const notice = { ...createPasswordSetupNotification(), isRead: true };
         const { fixture, dialogRef, notificationService, router } = setupNotificationsDialog([notice]);
         noticeButton(fixture.nativeElement as HTMLElement, '.notifications-dialog__item').click();
 
         expect(router.navigateByUrl).toHaveBeenCalledExactlyOnceWith(notice.targetUrl);
+        await fixture.whenStable();
         expect(dialogRef.close).toHaveBeenCalledOnce();
         expect(notificationService.markAsRead).not.toHaveBeenCalled();
     });
+    it('holds the dialog history entry until an editor redirect settles', async () => {
+        const notice = { ...createRecommendationNotification(), isRead: true };
+        const { fixture, dialogRef, router } = setupNotificationsDialog([notice]);
+        const navigation = new Subject<boolean>();
+        router.navigateByUrl.mockReturnValueOnce(firstValueFrom(navigation));
+        noticeButton(fixture.nativeElement as HTMLElement, '.notifications-dialog__item').click();
+        await fixture.whenStable();
+        expect(dialogRef.close).not.toHaveBeenCalled();
+        navigation.next(true);
+        await fixture.whenStable();
+        expect(dialogRef.close).toHaveBeenCalledOnce();
+    });
+
     it('cancels a pending read acknowledgment if the user dismisses the inbox', () => {
         const { fixture, notificationService, router } = setupNotificationsDialog([createInvitationNotification()]);
         const pending = new Subject<void>();
@@ -402,7 +418,7 @@ describe('Notifications inbox row actions', () => {
 });
 
 describe('Notifications inbox destination ownership', () => {
-    it.each(['success', 'failure'] as const)('ignores the former destination when its acknowledgement ends in %s', outcome => {
+    it.each(['success', 'failure'] as const)('ignores the former destination when its acknowledgement ends in %s', async outcome => {
         const older = createInvitationNotification();
         const newer = createRecommendationNotification();
         const { fixture, dialogRef, notificationService, router } = setupNotificationsDialog([older, newer]);
@@ -429,10 +445,11 @@ describe('Notifications inbox destination ownership', () => {
         newAcknowledgement.next();
         newAcknowledgement.complete();
         expect(router.navigateByUrl).toHaveBeenCalledExactlyOnceWith(newer.targetUrl);
+        await fixture.whenStable();
         expect(dialogRef.close).toHaveBeenCalledOnce();
     });
 
-    it('preserves a pending destination when the next action only marks a targetless row read', () => {
+    it('preserves a pending destination when the next action only marks a targetless row read', async () => {
         const destination = createInvitationNotification();
         const notice = { ...createRecommendationNotification(), targetUrl: null };
         const { fixture, dialogRef, notificationService, router } = setupNotificationsDialog([destination, notice]);
@@ -448,6 +465,7 @@ describe('Notifications inbox destination ownership', () => {
         pending.next();
         pending.complete();
         expect(router.navigateByUrl).toHaveBeenCalledExactlyOnceWith(destination.targetUrl);
+        await fixture.whenStable();
         expect(dialogRef.close).toHaveBeenCalledOnce();
     });
 });

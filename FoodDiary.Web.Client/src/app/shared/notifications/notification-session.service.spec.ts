@@ -13,6 +13,7 @@ import { NotificationService } from './notification.service';
 const FIRST_COUNT = 4;
 const SECOND_COUNT = 7;
 const baseUrl = environment.apiUrls.auth.replace('/auth', '/notifications');
+const badgeUrl = `${baseUrl}/unread-count?badgeOnly=true`;
 let service: NotificationService;
 let http: HttpTestingController;
 let sessions: SessionEventsService;
@@ -47,7 +48,7 @@ describe('NotificationService session isolation', () => {
         service.fetchUnreadCount();
         service.ensureNotificationsLoaded();
         TestBed.tick();
-        http.expectNone(`${baseUrl}/unread-count`);
+        http.expectNone(req => req.url === `${baseUrl}/unread-count`);
         const feed = http.expectOne(`${baseUrl}/overview`);
 
         sessions.notifySessionEnded();
@@ -80,7 +81,7 @@ describe('NotificationService session isolation', () => {
         service.fetchUnreadCount();
         service.refreshNotifications();
         TestBed.tick();
-        http.expectNone(`${baseUrl}/unread-count`);
+        http.expectNone(req => req.url === `${baseUrl}/unread-count`);
         http.expectNone(`${baseUrl}/overview`);
 
         currentFeed.flush({ items: [notification('current')], unreadCount: SECOND_COUNT });
@@ -94,17 +95,17 @@ describe('NotificationService session generations', () => {
     it('invalidates pending results even when the same user signs in again before the effect runs', () => {
         service.fetchUnreadCount();
         TestBed.tick();
-        const previous = http.expectOne(`${baseUrl}/unread-count`);
+        const previous = http.expectOne(badgeUrl);
         sessions.notifySessionEnded();
         sessions.notifyAuthenticated();
         service.fetchUnreadCount();
         TestBed.tick();
-        const current = http.expectOne(`${baseUrl}/unread-count`);
+        const current = http.expectOne(badgeUrl);
 
         expect(previous.cancelled).toBe(true);
         service.fetchUnreadCount();
         TestBed.tick();
-        http.expectNone(`${baseUrl}/unread-count`);
+        http.expectNone(req => req.url === `${baseUrl}/unread-count`);
         expect(service.unreadCount()).toBe(0);
         current.flush({ count: SECOND_COUNT });
         expect(service.unreadCount()).toBe(SECOND_COUNT);
@@ -139,7 +140,7 @@ describe('NotificationService session generations', () => {
         userId.set('user-b');
         service.fetchUnreadCount();
         TestBed.tick();
-        http.expectOne(`${baseUrl}/unread-count`).flush({ count: SECOND_COUNT });
+        http.expectOne(badgeUrl).flush({ count: SECOND_COUNT });
         previous.flush(null);
         expect(service.unreadCount()).toBe(SECOND_COUNT);
     });
@@ -149,7 +150,7 @@ describe('NotificationService background refresh', () => {
     it('keeps the last good count and feed on failure and coalesces refresh requests', async () => {
         service.fetchUnreadCount();
         TestBed.tick();
-        http.expectOne(`${baseUrl}/unread-count`).flush({ count: FIRST_COUNT });
+        http.expectOne(badgeUrl).flush({ count: FIRST_COUNT });
         service.ensureNotificationsLoaded();
         TestBed.tick();
         http.expectOne(`${baseUrl}/overview`).flush({ items: [notification('retained')], unreadCount: FIRST_COUNT });

@@ -275,16 +275,27 @@ export class NotificationsDialogComponent {
         }
     }
 
+    private async openDestinationAsync(target: string): Promise<void> {
+        // Closing the last dialog releases its browser history entry. Let redirects
+        // and draft confirmations settle first so Back cannot undo the new URL.
+        try {
+            if (target.startsWith('/profile?section=')) {
+                await this.router.navigateByUrl(target, { scroll: 'manual' });
+            } else {
+                await this.router.navigateByUrl(target);
+            }
+        } finally {
+            if (!this.destroyRef.destroyed) {
+                this.close();
+            }
+        }
+    }
+
     private acknowledge(pending: readonly NotificationId[], target: string | null): void {
         const destination = target !== null && target.trim().length > 0 ? { target, revision: ++this.navigationRevision } : null;
         const navigate = (): void => {
             if (destination?.revision === this.navigationRevision) {
-                if (destination.target.startsWith('/profile?section=')) {
-                    void this.router.navigateByUrl(destination.target, { scroll: 'manual' });
-                } else {
-                    void this.router.navigateByUrl(destination.target);
-                }
-                this.close();
+                void this.openDestinationAsync(destination.target);
             }
         };
         if (pending.length === 0) {

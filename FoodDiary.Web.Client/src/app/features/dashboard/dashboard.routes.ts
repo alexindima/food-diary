@@ -5,6 +5,7 @@ import { DASHBOARD_CYCLE_PROVIDERS } from '../../composition/dashboard-cycle.pro
 import { DASHBOARD_FASTING_PROVIDERS } from '../../composition/dashboard-fasting.providers';
 import { DASHBOARD_MEASUREMENT_PROVIDERS } from '../../composition/dashboard-measurement.providers';
 import { unsavedChangesGuard } from '../../guards/unsaved-changes.guard';
+import { redirectAfterEditorCheck } from '../../shared/forms/editor-unsaved-changes.guard';
 import { formatDateInputValue } from '../../shared/lib/local-date.utils';
 import { UserFacade } from '../../shared/lib/user.facade';
 import { dateInProfileZone, profileDayFormatter } from '../../shared/platform/profile-calendar-day';
@@ -22,7 +23,7 @@ const resolveMealReminder: CanActivateFn = route => {
     if (day === formatDateInputValue(today)) {
         return true;
     }
-    return inject(Router).createUrlTree(['/meals/add'], {
+    const destination = inject(Router).createUrlTree(['/meals/add'], {
         queryParams: {
             dateFrom: day,
             dateTo: day,
@@ -30,6 +31,7 @@ const resolveMealReminder: CanActivateFn = route => {
             notificationUserId: params.get('notificationUserId'),
         },
     });
+    return redirectAfterEditorCheck(destination);
 };
 
 const routes: Routes = [

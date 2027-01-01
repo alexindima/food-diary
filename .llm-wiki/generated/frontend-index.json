@@ -10443,7 +10443,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 68
+      "line": 67
     },
     {
       "name": "PushNotificationInteractionService",
@@ -11156,7 +11156,7 @@
     {
       "path": "",
       "source": "FoodDiary.Web.Client/src/app/features/dashboard/dashboard.routes.ts",
-      "line": 37
+      "line": 39
     },
     {
       "path": "",
@@ -11211,22 +11211,22 @@
     {
       "path": "",
       "source": "FoodDiary.Web.Client/src/app/features/meals/meals.routes.ts",
-      "line": 12
+      "line": 22
     },
     {
       "path": "",
       "source": "FoodDiary.Web.Client/src/app/features/meals/meals.routes.ts",
-      "line": 16
+      "line": 26
     },
     {
       "path": "add",
       "source": "FoodDiary.Web.Client/src/app/features/meals/meals.routes.ts",
-      "line": 22
+      "line": 32
     },
     {
       "path": ":id/edit",
       "source": "FoodDiary.Web.Client/src/app/features/meals/meals.routes.ts",
-      "line": 28
+      "line": 41
     },
     {
       "path": "",

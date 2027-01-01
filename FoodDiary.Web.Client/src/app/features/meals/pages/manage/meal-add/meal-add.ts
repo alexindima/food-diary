@@ -23,7 +23,10 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MealAddComponent implements UnsavedEditor {
-    private readonly navigationMealType = getStringProperty(inject(Router).currentNavigation()?.extras.state, 'mealType');
+    private readonly router = inject(Router);
+    private readonly navigationMealType = computed(() =>
+        getStringProperty(this.router.lastSuccessfulNavigation()?.extras.state, 'mealType'),
+    );
 
     private readonly zone = injectMealProfileZone();
     private readonly editor = viewChild(MealManageFormComponent);
@@ -33,6 +36,7 @@ export class MealAddComponent implements UnsavedEditor {
     });
     public readonly mealType = input(undefined, { transform: firstQueryValue });
     public readonly diaryTask = input<ClientTask | null>(null);
+    public readonly draftId = input<number>();
     public readonly dateFrom = input(undefined, { transform: firstQueryValue });
     public readonly dateTo = input(undefined, { transform: firstQueryValue });
     public readonly mealAt = input(undefined, { transform: firstQueryValue });
@@ -53,7 +57,7 @@ export class MealAddComponent implements UnsavedEditor {
             : null;
     });
     protected readonly initialMealType = computed(() =>
-        normalizeMealType(this.diaryTask()?.mealType ?? this.navigationMealType ?? this.mealType()),
+        normalizeMealType(this.diaryTask()?.mealType ?? this.navigationMealType() ?? this.mealType()),
     );
 
     // eslint-disable-next-line local/prefer-protected-template-members -- Public editor departure contract used by the router and parent view queries.

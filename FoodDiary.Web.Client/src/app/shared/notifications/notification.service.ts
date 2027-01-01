@@ -38,7 +38,6 @@ export type {
 } from '../models/notification.data';
 
 type FetchUnreadCountOptions = {
-    badgeOnly?: boolean;
     force?: boolean;
     supersedePending?: boolean;
 };
@@ -100,13 +99,13 @@ export class NotificationService {
     private notificationsReloadRequested = false;
     private sessionOwner = this.readSessionOwner();
     private sessionVersion = 0;
-    private readonly unreadCountRequest = signal<{ session: number; countRevision: number; badgeOnly?: boolean } | undefined>(undefined);
+    private readonly unreadCountRequest = signal<{ session: number; countRevision: number } | undefined>(undefined);
     private readonly unreadCountResource = rxResource({
         params: this.unreadCountRequest,
         stream: ({ params, abortSignal }) =>
             this.sdk.client
                 .getNotificationsUnreadCount(
-                    { version: this.sdk.version, badgeOnly: params.badgeOnly },
+                    { version: this.sdk.version, badgeOnly: true },
                     'body',
                     false,
                     sdkRequestOptions(undefined, this.silentLoadingContext),
@@ -189,7 +188,7 @@ export class NotificationService {
         }
 
         this.unreadCountResource.set(undefined);
-        this.unreadCountRequest.set({ session, countRevision: this.unreadCountRevision, badgeOnly: options.badgeOnly });
+        this.unreadCountRequest.set({ session, countRevision: this.unreadCountRevision });
     }
 
     public readState(): NotificationState {
@@ -308,15 +307,25 @@ export class NotificationService {
     }
 
     private isCurrentFeed(page: FeedPage): boolean {
-        if (page.version === undefined || page.version === null) {
+        if (typeof page.version !== 'string') {
             return false;
         }
-        // With unchanged membership, read status only moves in one direction. A read we
-        // already applied locally must not throw away older pages or invalidate their cursor.
-        return (
-            this.feedVersion === page.version ||
-            (this.feedSnapshot() !== undefined && page.snapshot === this.feedSnapshot() && this.lastPageUnread === page.unreadCount)
-        );
+        // Local reads can exhaust the visible rows. Refill from the first page or retire the old cursor.
+        if (this.hasMore() && this.notifications().length === 0) {
+            return false;
+        }
+        if (this.feedVersion === page.version) {
+            return true;
+        }
+        if (this.feedSnapshot() === undefined || page.snapshot !== this.feedSnapshot()) {
+            return false;
+        }
+        // Compare reads within the snapshot's scope. A new item in a different section
+        // can offset a remote read in this one without changing the global total.
+        const { category } = this.feedFilter();
+        return category === null
+            ? this.lastPageUnread === page.unreadCount
+            : page.unreadByCategory?.[category] !== undefined && this.unreadByCategory()[category] === page.unreadByCategory[category];
     }
 
     public ensureNotificationsLoaded(): void {

@@ -205,24 +205,91 @@ function undoTaskCompletion(): void {
     toast.triggerAction(undo.id);
 }
 
+const completedAt = utcInstant('2026-04-16T19:00:00.123456Z');
+
+function taskApi(task: ClientTask): DiaryTasks {
+    return {
+        changed$: EMPTY,
+        getTask: vi.fn(() => of(task)),
+        getDay: vi.fn(() => of([])),
+        complete: vi.fn(() => of<ClientTask>({ ...task, linkedMealId: MEAL_ID, status: 'Completed', statusChangedAtUtc: completedAt })),
+        reopen: vi.fn(() => of(task)),
+    };
+}
+
+describe('Meal editor navigation between diary tasks and reminders', () => {
+    const day = '2026-04-16';
+    const task = dinnerTask(day);
+
+    it('guards the task draft before replacing it with a reminder for another day', { timeout: 30000 }, async () => {
+        const tasks = taskApi(task);
+        const product = { ...createEmptyProductSnapshot(), id: PRODUCT_ID, name: 'Apple', preferredPortionAmount: PRODUCT_AMOUNT };
+        const api = setupEditorRoutes({ tasks, recentProducts: [product] });
+        const router = TestBed.inject(Router);
+        const harness = await RouterTestingHarness.create();
+        const original = `${ADD_URL}?dateFrom=${day}&dateTo=${day}&taskId=${task.id}&mealType=DINNER`;
+        const reminder = `${ADD_URL}?dateFrom=2026-04-15&dateTo=2026-04-15`;
+        await router.navigateByUrl(original, { state: { mealType: 'DINNER' } });
+        harness.detectChanges();
+        const editor = requireEditor(harness, 'fd-meal-add');
+        expect(editor.querySelector('fd-meal-task-banner')?.textContent).toContain(task.title);
+        changeComment(commentInput(editor), 'Keep my dinner');
+        harness.detectChanges();
+
+        const stay = router.navigateByUrl(reminder);
+        await chooseDepartureAsync(harness, 'UNSAVED_CHANGES.STAY');
+        await expect(stay).resolves.toBe(false);
+        expect(router.url).toBe(original);
+        expect(commentInput(editor).value).toBe('Keep my dinner');
+
+        const discard = router.navigateByUrl(reminder);
+        await chooseDepartureAsync(harness, 'UNSAVED_CHANGES.DISCARD');
+        await expect(discard).resolves.toBe(true);
+        harness.detectChanges();
+        expect(router.url).toBe(reminder);
+        expect(editor.querySelector('fd-meal-task-banner')).toBeNull();
+        expect(commentInput(editor).value).toBe('');
+        selectMealEditorTime(editor, '08:15');
+        const recent = editor.querySelector<HTMLButtonElement>('.meal-recent button');
+        assert.isNotNull(recent);
+        recent.click();
+        harness.detectChanges();
+        const date = new Date('2026-04-15T08:15:00');
+        api.create.mockReturnValueOnce(of({ ...savedMeal(), date: utcInstant(date.toISOString()) }));
+        nativeEditorButton(editor, 'MEAL_MANAGE.SAVE_BUTTON').click();
+        await vi.waitFor(() => {
+            expect(api.create).toHaveBeenCalledOnce();
+        });
+        expect(requiredItem(api.create.mock.calls, 0)[0]).toMatchObject({ date, mealType: 'BREAKFAST' });
+        expect(tasks.getTask).toHaveBeenCalledExactlyOnceWith(task.id);
+        expect(tasks.complete).not.toHaveBeenCalled();
+    });
+
+    it.each([ADD_URL, MEAL_URL])('refreshes the task on %s only when its identity changes', async url => {
+        const tasks = taskApi(task);
+        setupEditorRoutes({ tasks });
+        const harness = await RouterTestingHarness.create(url);
+        const withTask = `${url}?taskId=${task.id}`;
+        await harness.navigateByUrl(withTask);
+        const editor = requireEditor(harness, url === ADD_URL ? 'fd-meal-add' : 'fd-meal-edit');
+        expect(editor.querySelector('fd-meal-task-banner')?.textContent).toContain(task.title);
+        const form = editor.querySelector('fd-meal-manage-form');
+        assert.isNotNull(form);
+        await harness.navigateByUrl(`${withTask}&notificationId=other`);
+        expect(editor.querySelector('fd-meal-manage-form')).toBe(form);
+        await harness.navigateByUrl(url);
+        expect(editor.querySelector('fd-meal-task-banner')).toBeNull();
+        expect(tasks.getTask).toHaveBeenCalledExactlyOnceWith(task.id);
+    });
+});
+
 describe('Dietitian task from the meal editor', () => {
     const day = '2026-04-16';
     const task = dinnerTask(day);
     const saved = { ...savedMeal(), date: utcInstant(new Date(`${day}T18:15:00`).toISOString()), imageUrl: '/dinner.png' };
-    const completedAt = utcInstant('2026-04-16T19:00:00.123456Z');
-
-    function taskApi(): DiaryTasks {
-        return {
-            changed$: EMPTY,
-            getTask: vi.fn(() => of(task)),
-            getDay: vi.fn(() => of([])),
-            complete: vi.fn(() => of<ClientTask>({ ...task, linkedMealId: MEAL_ID, status: 'Completed', statusChangedAtUtc: completedAt })),
-            reopen: vi.fn(() => of(task)),
-        };
-    }
 
     it('resolves the task, saves once, then explicitly completes and reopens only that revision', { timeout: 30000 }, async () => {
-        const tasks = taskApi();
+        const tasks = taskApi(task);
         const product = { ...createEmptyProductSnapshot(), id: PRODUCT_ID, name: 'Apple', preferredPortionAmount: PRODUCT_AMOUNT };
         const api = setupEditorRoutes({ tasks, recentProducts: [product] });
         const save = new Subject<Meal>();
@@ -272,7 +339,7 @@ describe('Dietitian task from the meal editor', () => {
     });
 
     it('keeps a meal without the requested photo and leaves the task open', async () => {
-        const tasks = taskApi();
+        const tasks = taskApi(task);
         const api = setupEditorRoutes({ tasks });
         const current = { ...saved, imageUrl: null };
         api.getById.mockReturnValueOnce(of(current));
@@ -322,7 +389,8 @@ describe('Meal editor navigation during activation', () => {
             active: true,
             path: url === ADD_URL ? 'add' : ':id/edit',
             entering: url,
-            formCount: 1,
+            // The keyed add draft mounts on first render, after the outlet's activation event.
+            formCount: url === ADD_URL ? 0 : 1,
         });
         await expect(departure).resolves.toBe(true);
         harness.detectChanges();
