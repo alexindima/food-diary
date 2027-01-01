@@ -3290,11 +3290,11 @@
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteWikiContextSearch.cs",
-      "nonBlankLines": 221,
+      "nonBlankLines": 225,
       "decisionPoints": 36,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 58.42
+      "structuralRiskScore": 58.5
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteWriteGuaranteeReader.cs",

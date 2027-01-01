@@ -416,14 +416,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "af9ccb2685cfbb5029a4eebf5be45dbdaf7a02facbf4138e1c12e82e5b238082",
-          "reviewReason": "Checked changes to line and branch counts and the resulting structural risk scores. The index uses the same metrics and interpretation, and it does not replace test coverage."
+          "sha256": "68880fc21446d3ebaf92abf98d7c3a06509042d95027c45310153ae84633d7ed",
+          "reviewReason": "Reviewed the updated line count and risk score for SqliteWikiContextSearch. Decision points and unreferenced critical symbol counts are unchanged. The documented quality metrics still apply."
         }
       ],
-      "reason": "Checked changes to line and branch counts and the resulting structural risk scores. The index uses the same metrics and interpretation, and it does not replace test coverage.",
+      "reason": "Reviewed the updated line count and risk score for SqliteWikiContextSearch. Decision points and unreferenced critical symbol counts are unchanged. The documented quality metrics still apply.",
       "baseRef": "origin/master",
-      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
-      "reviewedAtUtc": "2026-12-31T23:43:03.8764049Z"
+      "gitHead": "0ee1f00523f7b52d2490e490ebab5ecbfce67baa",
+      "reviewedAtUtc": "2027-01-01T01:44:30.6991036Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -478,8 +478,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "3fdb33e6ef6e2952984527bbc4c0fc5daca716bf240a37eafb32e60b95945a91",
-          "reviewReason": "Compared the runtime topology artifact to master. Only the source fingerprint changed. Service nodes, host connections and deployment paths are identical."
+          "sha256": "22a37a039c9a5c0e01ec9fd167c14bf25c864d0c6c5c0ac688eae70bf6c4547b",
+          "reviewReason": "Verified the regenerated topology against the previous release candidate. The revised flow selector changes only the source fingerprint, with no new hosts, workers or connections."
         },
         {
           "path": "docker-compose.yml",
@@ -502,10 +502,10 @@
           "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
         }
       ],
-      "reason": "Compared the runtime topology artifact to master. Only the source fingerprint changed. Service nodes, host connections and deployment paths are identical.",
+      "reason": "Verified the regenerated topology against the previous release candidate. The revised flow selector changes only the source fingerprint, with no new hosts, workers or connections.",
       "baseRef": "origin/master",
-      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
-      "reviewedAtUtc": "2026-12-31T23:42:58.8617366Z"
+      "gitHead": "0ee1f00523f7b52d2490e490ebab5ecbfce67baa",
+      "reviewedAtUtc": "2027-01-01T01:44:31.2182545Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -1727,8 +1727,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "3fdb33e6ef6e2952984527bbc4c0fc5daca716bf240a37eafb32e60b95945a91",
-          "reviewReason": "Confirmed that the topology changes only its input fingerprint. There is no new service dependency or deployment target requiring a change to runtime review steps."
+          "sha256": "22a37a039c9a5c0e01ec9fd167c14bf25c864d0c6c5c0ac688eae70bf6c4547b",
+          "reviewReason": "Confirmed that the lookup tie breaker is local to the development server. The runtime inventory and its checks for deployment dependencies are unchanged."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1741,10 +1741,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Confirmed that the topology changes only its input fingerprint. There is no new service dependency or deployment target requiring a change to runtime review steps.",
+      "reason": "Confirmed that the lookup tie breaker is local to the development server. The runtime inventory and its checks for deployment dependencies are unchanged.",
       "baseRef": "origin/master",
-      "gitHead": "ec1a8dc59e0ce7f71e4971fdec03a9d2d090b0ba",
-      "reviewedAtUtc": "2026-12-31T23:43:01.3086957Z"
+      "gitHead": "0ee1f00523f7b52d2490e490ebab5ecbfce67baa",
+      "reviewedAtUtc": "2027-01-01T01:44:31.8024893Z"
     },
     {
       "pageId": "workflow-security-review",
