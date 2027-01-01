@@ -1,5 +1,5 @@
 /** @type {import('stylelint').Config} */
-import designTokenValues from './stylelint-rules/design-token-values.js';
+import designTokenValues, { primitiveSpacing } from './stylelint-rules/design-token-values.js';
 import disableCommentReason from './stylelint-rules/disable-comment-reason.js';
 import noComponentFileSuffix from './stylelint-rules/no-component-file-suffix.js';
 import noSassUseAsWildcard from './stylelint-rules/no-sass-use-as-wildcard.js';
@@ -10,7 +10,6 @@ const componentRawColorProperties =
 
 const rawColorValues = [/#[\dA-Fa-f]{3,8}\b/, /\brgba?\(/, /\bhsla?\(/];
 const fdVarFallbackValue = /var\(--fd-[^),]+,\s*/;
-const primitiveSpacing = /--fd-space-(?:micro|2xs|xxs|xs|sm|md|lg|xl|xxl)\b/;
 const spacingProperties = '/^(?:row-gap$|column-gap$|(?:--(?:[\\w-]+-)?)?(?:gap|padding|margin)(?:-|$))/';
 const disallowedProperties = ['float'];
 
@@ -41,6 +40,11 @@ const withoutPrimitiveSpacing = (valueRules, properties = '/^.*$/') => ({
         ...valueRules,
         [properties]: [...(valueRules[properties] ?? []), primitiveSpacing],
     },
+});
+
+// These selectors share geometry, while their siblings still own animation paths, plot coordinates or dial sizes.
+const sharedGeometry = (...selectors) => ({
+    'food-diary/design-token-values': [true, { sharedGeometrySelectors: selectors }],
 });
 
 // Components may use shared card spacing and a short list of geometry variables.
@@ -768,6 +772,49 @@ export default {
         {
             files: ['src/styles/{data-tables,notices,overlays,pills,progress,summary-surfaces,typography}.scss'],
             rules: withoutPrimitiveSpacing(stylesheetValueRules, spacingProperties),
+        },
+        {
+            files: [
+                'src/app/components/shared/meal-card/meal-card.scss',
+                'src/app/features/meals/components/detail/meal-detail/meal-detail.scss',
+                'src/app/features/meals/components/quick-meal-drawer/quick-meal-panel.scss',
+                'src/app/features/meals/pages/list/diary-{summary,week}.scss',
+                'src/app/features/meals/pages/list/meal-list-sections/meal-day-macros.scss',
+                'src/app/features/cycle-tracking/pages/cycle-{calendar,history}-card/*.scss',
+            ],
+            rules: withoutPrimitiveSpacing(componentValueRules),
+        },
+        {
+            files: [
+                'src/styles.scss',
+                'projects/fd-ui-kit/src/lib/bar-chart/fd-ui-bar-chart-{axis,surface}.scss',
+                'projects/fd-ui-kit/src/lib/chart/_reference-label.scss',
+                'projects/fd-ui-kit/src/lib/image-preview-dialog/fd-ui-image-preview-dialog.scss',
+                'projects/fd-ui-kit/src/lib/pie-chart/fd-ui-pie-chart.scss',
+                'projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.scss',
+            ],
+            rules: withoutPrimitiveSpacing(restrictedValueRules),
+        },
+        {
+            files: ['src/app/features/meals/dialogs/photo-recognition-dialog/meal-photo-recognition-dialog.scss'],
+            rules: sharedGeometry('.photo-ai-dialog__annotation-toggle', '.photo-ai-dialog__status'),
+        },
+        {
+            files: ['projects/fd-ui-kit/src/lib/toast/fd-ui-toast-item.scss'],
+            rules: sharedGeometry('.fd-ui-toast-host__progress'),
+        },
+        {
+            files: ['projects/fd-ui-kit/src/lib/trend-chart/fd-ui-trend-chart.scss'],
+            rules: sharedGeometry('.trend__reference-label', '.trend--dense .trend__column--missing .trend__value'),
+        },
+        {
+            files: ['projects/fd-ui-kit/src/lib/line-chart/fd-ui-line-chart.scss'],
+            rules: sharedGeometry('.fd-ui-line-chart__reference-label'),
+        },
+        {
+            // Calendar labels and marker groups are positioned relative to the day cell.
+            files: ['projects/fd-ui-kit/src/lib/calendar/fd-ui-calendar-week.scss'],
+            rules: withoutPrimitiveSpacing(restrictedValueRules, '/^(?!(?:right|bottom)$)/'),
         },
         {
             files: [

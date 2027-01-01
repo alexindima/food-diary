@@ -13,7 +13,7 @@
     display: flex;
     align-items: center;
     margin: var(--fd-space-card-item-gap) auto var(--fd-space-card-section-gap);
-    width: calc(100% - 2 * var(--fd-space-sm));
+    width: calc(100% - 2 * var(--fd-space-card-section-gap));
     max-width: min(60rem, var(--fd-layout-page-content-max-width));
     background: linear-gradient(
         110deg,
@@ -168,7 +168,7 @@
         --draft-expand-width: var(--fd-size-control-sm);
         --draft-inline-padding: var(--fd-space-card-item-gap);
         --draft-undo-gap: var(--fd-space-card-inline-gap);
-        width: calc(100% - 2 * var(--fd-space-xs));
+        width: calc(100% - 2 * var(--fd-space-card-item-gap));
         margin-block: var(--fd-space-card-item-gap);
         &__open {
             display: grid;

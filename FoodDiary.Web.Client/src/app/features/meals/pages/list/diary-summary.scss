@@ -60,8 +60,10 @@ small {
     }
     .placeholder,
     .balance:has(+ fd-meal-day-macros[hidden]) {
-        --diary-macro-height: calc(1.5 * var(--fd-text-helper-size) + var(--fd-space-xxs) + var(--fd-space-xs));
-        min-height: calc(var(--diary-ring-size) + var(--fd-space-card-content-gap) + var(--fd-space-sm) + var(--diary-macro-height));
+        --diary-macro-height: calc(1.5 * var(--fd-text-helper-size) + var(--fd-space-card-inline-gap) + var(--fd-size-progress-height-md));
+        min-height: calc(
+            var(--diary-ring-size) + var(--fd-space-card-content-gap) + var(--fd-space-card-section-gap) + var(--diary-macro-height)
+        );
     }
     h2,
     .caption {

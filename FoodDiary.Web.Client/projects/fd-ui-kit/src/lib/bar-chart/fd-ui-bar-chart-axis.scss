@@ -11,7 +11,7 @@
 .fd-ui-bar-chart__axis-unit,
 .fd-ui-bar-chart__axis-label {
     position: absolute;
-    right: var(--fd-space-sm);
+    right: var(--fd-space-card-section-gap);
     width: max-content;
     max-width: 112px;
     white-space: nowrap;

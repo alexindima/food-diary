@@ -57,6 +57,7 @@
 }
 
 .stamp {
+    --stamp-radius: calc(var(--fd-size-marker-md) / 2);
     position: relative;
     display: flex;
     align-items: center;
@@ -67,18 +68,18 @@
 
 .stamp::after {
     content: '';
-    width: var(--fd-space-xs);
-    height: var(--fd-space-xs);
+    width: var(--fd-size-marker-md);
+    height: var(--fd-size-marker-md);
     border-radius: var(--fd-radius-pill);
     background: var(--fd-color-primary);
-    box-shadow: 0 0 0 var(--fd-space-xxs) var(--fd-bg-brand-soft);
+    box-shadow: 0 0 0 var(--stamp-radius) var(--fd-bg-brand-soft);
 }
 
 .stamp::before {
     content: '';
     position: absolute;
     inset-block: 0;
-    inset-inline-end: var(--fd-space-xxs);
+    inset-inline-end: var(--stamp-radius);
     width: var(--fd-border-width);
     background: var(--fd-color-border);
     z-index: -1;
@@ -258,7 +259,7 @@ fd-meal-thumbnail,
         --media-card-mobile-row-gap: var(--fd-space-card-item-gap);
         --media-card-mobile-nutrients-min-size: 0;
         --entity-card-title-row-gap: var(--fd-space-card-inline-gap);
-        --entity-card-favorite-top: var(--fd-space-xxs);
+        --entity-card-favorite-top: var(--fd-space-card-inline-gap);
         --entity-card-summary-padding-top: 0;
         --nutrient-badges-row-gap: 0;
 

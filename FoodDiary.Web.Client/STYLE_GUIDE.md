@@ -37,6 +37,14 @@ gap: var(--fd-space-card-content-gap, 16px);
 
 Fallbacks hide missing token bugs. If a token is required, define it centrally.
 
+### Shared geometry
+
+Use the same token for a visible element and the space reserved for it. For example, the diary track and its loading height both use `--fd-size-progress-height-md`. Derive header translations from half the corresponding button padding. Keep the chart axis measurement and its labels on the same section gap, including when a page overrides that gap.
+
+Use `--fd-size-marker-sm`, `--fd-size-marker-md` and `--fd-size-marker-lg` for 4, 8 and 12 px data markers. Derive a timeline marker's radius from its diameter. The calendar and its prediction legend share `--fd-bg-calendar-hatch` and supply their own foreground color. Bar and line charts share the reference label layout in `chart/_reference-label.scss`. Use the tight card gap for clearance above and below a reference line.
+
+Keep plot coordinates, viewport bounds, focus offsets and animation distances local when their geometry is independent of card density. Stylelint checks shared geometry separately in components that also contain these calculations.
+
 ## Utility Classes
 
 Use utility classes when the same styling intent appears across components. Utilities are preferred for reusable composition and should keep component SCSS focused on component-specific structure.

@@ -126,11 +126,7 @@
         &:where(:not(.fd-ui-calendar__day--selected):has(.fd-ui-calendar__marker--warning)) {
             color: var(--fd-calendar-grid-hatch-color);
             border: var(--fd-border-width) dashed currentColor;
-            background: repeating-linear-gradient(
-                -45deg,
-                color-mix(in srgb, currentColor 13%, transparent) 0 var(--fd-space-micro),
-                transparent var(--fd-space-micro) var(--fd-space-xs)
-            );
+            background: var(--fd-bg-calendar-hatch);
         }
 
         &:where(:not(.fd-ui-calendar__day--selected):has(.fd-ui-calendar__marker--danger)) {
@@ -156,8 +152,8 @@
     }
 
     .fd-ui-calendar__marker {
-        width: var(--fd-space-xxs);
-        height: var(--fd-space-xxs);
+        width: var(--fd-size-marker-sm);
+        height: var(--fd-size-marker-sm);
         background: var(--fd-calendar-grid-dot-color);
     }
 

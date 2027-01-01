@@ -102,8 +102,8 @@ h2 {
 .legend::before {
     content: '';
     display: inline-block;
-    inline-size: var(--fd-space-sm);
-    block-size: var(--fd-space-sm);
+    inline-size: var(--fd-size-marker-lg);
+    block-size: var(--fd-size-marker-lg);
     margin-inline-end: var(--fd-space-card-item-gap);
     vertical-align: middle;
 }

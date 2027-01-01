@@ -5,6 +5,7 @@ const ruleName = 'food-diary/design-token-values';
 
 const messages = stylelint.utils.ruleMessages(ruleName, {
     spacing: property => `Use --fd-space-* tokens for non-zero ${property} values.`,
+    geometry: property => `Use a shared role token instead of a primitive spacing value for ${property}.`,
     themedSpacing: (property, prefixes) => `Use ${prefixes.map(prefix => `${prefix}*`).join(' or ')} tokens for ${property}.`,
     radius: 'Use --fd-radius-* tokens for border-radius values.',
     repeatedSizing: property => `Use an existing --fd-size-* token or local custom property for repeated ${property} values.`,
@@ -12,6 +13,18 @@ const messages = stylelint.utils.ruleMessages(ruleName, {
     typography: property => `Use --fd-text-* or --fd-font-* tokens for ${property} values.`,
     transitionTime: property => `Use --fd-duration-* or --fd-transition-* tokens for ${property} values.`,
 });
+
+export const primitiveSpacing = /--fd-space-(?:micro|2xs|xxs|xs|sm|md|lg|xl|xxl)\b/;
+
+// Include nested SCSS modifiers and media rules under the same geometry contract.
+const usesSharedGeometry = (declaration, selectors) => {
+    for (let parent = declaration.parent; parent; parent = parent.parent) {
+        if (parent.type === 'rule' && selectors.some(selector => parent.selector.includes(selector))) {
+            return true;
+        }
+    }
+    return false;
+};
 
 const zeroValuePattern = /(?:^|\s|[(,])-?0(?:\.0+)?(?:[%a-z]+)?(?=$|\s|[),])/i;
 const lengthPattern = /(?:^|[\s(,])(?:0?\.\d+|[1-9]\d*(?:\.\d+)?)(?:px|r?em|vh|vw|vmin|vmax|ch|ex|%)\b/i;
@@ -209,6 +222,15 @@ const ruleFunction = (primaryOption, options = {}) => {
         root.walkDecls(declaration => {
             const property = declaration.prop.toLowerCase();
             const value = declaration.value;
+
+            if (
+                options.sharedGeometrySelectors &&
+                primitiveSpacing.test(value) &&
+                usesSharedGeometry(declaration, options.sharedGeometrySelectors)
+            ) {
+                report({ result, declaration, message: messages.geometry(property) });
+                return;
+            }
 
             if ((!options.spacingTokenPrefixes && isCustomProperty(property)) || isSassVariable(property)) {
                 return;

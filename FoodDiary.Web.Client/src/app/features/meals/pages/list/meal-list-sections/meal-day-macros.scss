@@ -68,7 +68,7 @@ strong {
 }
 .track {
     flex-basis: 100%;
-    height: var(--fd-space-xs);
+    height: var(--fd-size-progress-height-md);
     border-radius: var(--fd-radius-pill);
     background: color-mix(in srgb, var(--macro) 13%, transparent);
 }

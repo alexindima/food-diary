@@ -123,7 +123,7 @@
 .fd-ui-segmented-toggle--size-compact .fd-ui-segmented-toggle__item {
     flex: 1 0 auto;
     min-width: var(--fd-segmented-toggle-item-min-width-sm);
-    min-height: calc(var(--fd-size-control-sm) - 2 * var(--fd-space-micro) - 2 * var(--fd-border-width));
+    min-height: calc(var(--fd-size-control-sm) - 2 * var(--fd-space-card-tight-gap) - 2 * var(--fd-border-width));
     padding: 0 var(--fd-space-card-section-gap);
     font-size: var(--fd-text-body-sm-size);
     white-space: nowrap;

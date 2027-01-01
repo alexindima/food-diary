@@ -1,0 +1,10 @@
+@mixin inside {
+    position: absolute;
+    right: var(--fd-space-card-item-gap);
+    width: max-content;
+    max-width: calc(100% - var(--fd-space-card-wide-gap));
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transform: translateY(calc(-100% - var(--fd-space-card-tight-gap)));
+    white-space: nowrap;
+}

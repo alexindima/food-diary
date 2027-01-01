@@ -61,8 +61,8 @@
         font-variant-numeric: tabular-nums;
     }
     &__nutrient-dot {
-        width: var(--fd-space-xs);
-        height: var(--fd-space-xs);
+        width: var(--fd-size-marker-md);
+        height: var(--fd-size-marker-md);
         border-radius: var(--fd-radius-pill);
         flex-shrink: 0;
     }

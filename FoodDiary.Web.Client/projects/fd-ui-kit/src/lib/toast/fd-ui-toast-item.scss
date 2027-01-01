@@ -199,10 +199,10 @@
 .fd-ui-toast-host__progress {
     appearance: none;
     display: block;
-    width: calc(100% - 2 * var(--fd-space-sm));
-    height: var(--fd-space-xxs);
+    width: calc(100% - 2 * var(--fd-space-card-section-gap));
+    height: var(--fd-size-progress-height-sm);
     margin-inline: var(--fd-space-card-section-gap);
-    transform: translateY(calc(-1 * var(--fd-space-xxs)));
+    transform: translateY(calc(-1 * var(--fd-size-progress-height-sm)));
     border: none;
     border-radius: var(--fd-radius-pill);
     overflow: hidden;

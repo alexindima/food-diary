@@ -38,6 +38,16 @@ test('the recipe favourite accent is present in the global CSS', () => {
     assert.match(optimized, /--fd-color-amber-600:\s*#[0-9a-f]{6}/iu);
 });
 
+test('data markers and progress tracks keep their sizes independently of card spacing', () => {
+    const root = declarationsByScope(optimized).get(JSON.stringify([':root']));
+    for (const [size, diameter] of Object.entries({ sm: '4px', md: '8px', lg: '12px' })) {
+        assert.equal(root.get(`--fd-size-marker-${size}`).value, diameter);
+    }
+    assert.equal(root.get('--fd-size-progress-height-sm').value, '4px');
+    assert.equal(root.get('--fd-size-progress-height-md').value, '8px');
+    assert.match(root.get('--fd-bg-calendar-hatch').value, /repeating-linear-gradient\(\s*-45deg,.*currentColor.*2px.*8px\s*\)/iu);
+});
+
 test('the token audit recognises runtime style assignments without accepting reads, removals or tests', () => {
     const source = `
         host.style.setProperty('--fd-hint-arrow-offset', offset);

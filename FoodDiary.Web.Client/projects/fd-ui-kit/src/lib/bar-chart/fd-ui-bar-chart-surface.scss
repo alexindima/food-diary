@@ -1,3 +1,5 @@
+@use '../chart/reference-label';
+
 :host {
     --fd-bar-chart-reference-layer: 2;
 }
@@ -36,29 +38,22 @@
 }
 
 .fd-ui-bar-chart__reference-line span {
-    position: absolute;
+    @include reference-label.inside;
     top: 0;
-    right: var(--fd-space-xs);
-    width: max-content;
-    max-width: calc(100% - var(--fd-space-lg));
-    overflow: hidden;
     padding-inline: var(--fd-space-card-inline-gap);
     background: var(--fd-bg-card-surface);
     border-radius: var(--fd-radius-xs);
     color: var(--fd-bar-chart-reference-color);
     font-style: normal;
-    text-overflow: ellipsis;
-    transform: translateY(calc(-100% - (var(--fd-space-xxs) / 2)));
-    white-space: nowrap;
 }
 
 .fd-ui-bar-chart__reference-line--label-at-top span {
-    transform: translateY(calc(var(--fd-space-xxs) / 2));
+    transform: translateY(var(--fd-space-card-tight-gap));
 }
 
 .fd-ui-bar-chart__reference-line--outside span {
     right: auto;
-    left: calc(100% + var(--fd-space-xs));
+    left: calc(100% + var(--fd-space-card-item-gap));
     max-width: var(--fd-bar-chart-reference-label-space);
     white-space: pre-line;
     transform: translateY(-50%);

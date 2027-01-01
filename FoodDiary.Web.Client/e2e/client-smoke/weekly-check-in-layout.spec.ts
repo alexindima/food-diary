@@ -74,6 +74,11 @@ async function measureChartsAsync(page: Page, loading: boolean): Promise<number[
         heights.push(await chart.evaluate(element => element.getBoundingClientRect().height));
         if (!loading) {
             expect(new Set(await cardInsetsAsync(page)).size, `Weekly card insets at ${width}px`).toBe(1);
+            const axis = chart.locator('fd-ui-bar-chart-axis');
+            const measuredGap = await axis
+                .locator('.fd-ui-bar-chart__axis-sizer')
+                .evaluate(element => getComputedStyle(element).paddingRight);
+            await expect(axis.locator('.fd-ui-bar-chart__axis-label').first()).toHaveCSS('right', measuredGap);
         }
     }
     return heights;

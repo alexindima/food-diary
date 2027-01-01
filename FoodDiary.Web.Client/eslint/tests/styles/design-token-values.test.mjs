@@ -125,8 +125,7 @@ test('meal diary spacing covers shared cards and nested overrides while preservi
         'gap: var(--fd-space-card-group-gap);',
         'margin-top: calc(-1 * var(--fd-space-card-inline-gap));',
         '--fd-space-control-segment-padding-x: var(--fd-space-card-item-gap);',
-        '--diary-macro-height: calc(2rem + var(--fd-space-xs));',
-        'scroll-margin-block-start: var(--fd-space-md);',
+        '--diary-macro-height: calc(2rem + var(--fd-size-progress-height-md));',
     ];
     const rejected = [
         'gap: var(--fd-space-xs);',
@@ -150,6 +149,13 @@ test('meal diary spacing covers shared cards and nested overrides while preservi
     }
     const drawer = join(app, 'features/meals/components/quick-meal-drawer/quick-meal-drawer.scss');
     await checkSpacingCases(drawer, [...allowed, fixed], rejected, rule);
+    const sidebar = join(app, 'features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-sidebar.scss');
+    await checkSpacingCases(
+        sidebar,
+        ['scroll-margin-block-start: calc(var(--fd-page-header-height) + var(--fd-space-md));'],
+        rejected,
+        rule,
+    );
 });
 
 test('UI kit templates and Angular hosts use defined, non-primitive spacing utilities', async () => {
@@ -160,7 +166,7 @@ test('UI kit templates and Angular hosts use defined, non-primitive spacing util
     }
 });
 
-test('shared controls, tour and global styles reject primitive spacing without restricting geometry', async () => {
+test('shared controls, tour and global styles reject primitive spacing while keeping local axis and animation geometry', async () => {
     const rule = 'declaration-property-value-disallowed-list';
     const controls = (await readdir(kit, { recursive: true })).filter(file => file.endsWith('.scss') && file !== 'colors.scss');
     const styles = ['data-tables', 'notices', 'overlays', 'pills', 'progress', 'summary-surfaces', 'typography'];
@@ -169,9 +175,8 @@ test('shared controls, tour and global styles reject primitive spacing without r
         'margin-block: calc(-1 * var(--fd-space-card-tight-gap)) 0;',
         '--fd-button-padding-x: var(--fd-space-card-item-gap);',
         'padding-inline: max(14px, var(--fd-space-card-section-gap));',
-        'transform: translateY(var(--fd-space-xs));',
-        'height: calc(var(--fd-size-control-xs) + var(--fd-space-sm));',
-        '--fd-bar-chart-axis-width: calc(3ch + var(--fd-space-md));',
+        'transform: translateY(var(--fd-space-card-item-gap));',
+        'height: calc(var(--fd-size-control-xs) + var(--fd-space-card-section-gap));',
         '--fd-line-chart-y-axis-gap: var(--fd-space-card-section-gap);',
     ];
     const rejected = [
@@ -198,7 +203,117 @@ test('shared controls, tour and global styles reject primitive spacing without r
     for (const name of styles) {
         await checkSpacingCases(join(app, `../styles/${name}.scss`), [...allowed, 'color: #fff;'], [...rejected, 'position: fixed;'], rule);
     }
+    await checkSpacingCases(
+        join(kit, 'bar-chart/fd-ui-bar-chart.scss'),
+        ['--fd-bar-chart-axis-width: calc(3ch + var(--fd-space-md));'],
+        rejected,
+        rule,
+    );
+    await checkSpacingCases(
+        join(app, '../../projects/fd-tour/src/lib/fd-tour-host.scss'),
+        ['transform: translateY(var(--fd-space-xs));'],
+        rejected,
+        rule,
+    );
     await checkSpacingCases(join(kit, 'colors.scss'), ['--fd-button-gap: var(--fd-space-xxs);'], ['transition: all 1s;'], rule);
+});
+
+test('shared geometry covers marker dimensions, progress tracks, header shifts and chart label calculations', async () => {
+    const rule = 'declaration-property-value-disallowed-list';
+    const allowed = [
+        'inline-size: var(--fd-size-marker-lg);',
+        'height: var(--fd-size-progress-height-sm);',
+        'background: var(--fd-bg-calendar-hatch);',
+        '--title-shift: calc(-1 * var(--fd-space-card-item-gap) / 2);',
+    ];
+    const rejected = [
+        'width: var(--fd-space-xxs);',
+        'min-height: calc(var(--fd-size-control-sm) - 2 * var(--fd-space-micro));',
+        '--diary-macro-height: calc(2rem + var(--fd-space-xs));',
+        '--title-shift: calc(-1 * var(--fd-space-xxs));',
+        'translate: 0 calc(var(--fd-space-sm) / 2);',
+        'transform: translateY(calc(-100% - var(--fd-space-micro)));',
+        'background: repeating-linear-gradient(-45deg, currentColor 0 var(--fd-space-micro), transparent var(--fd-space-micro) var(--fd-space-xs));',
+    ];
+    for (const file of [
+        '../styles.scss',
+        'components/shared/meal-card/meal-card.scss',
+        'features/meals/components/detail/meal-detail/meal-detail.scss',
+        'features/meals/components/quick-meal-drawer/quick-meal-panel.scss',
+        'features/meals/pages/list/diary-summary.scss',
+        'features/meals/pages/list/diary-week.scss',
+        'features/meals/pages/list/meal-list-sections/meal-day-macros.scss',
+        'features/cycle-tracking/pages/cycle-calendar-card/cycle-calendar-card.scss',
+        'features/cycle-tracking/pages/cycle-history-card/cycle-history-card.scss',
+    ]) {
+        await checkSpacingCases(join(app, file), allowed, rejected, rule);
+    }
+    for (const file of [
+        'bar-chart/fd-ui-bar-chart-axis.scss',
+        'bar-chart/fd-ui-bar-chart-surface.scss',
+        'chart/_reference-label.scss',
+        'image-preview-dialog/fd-ui-image-preview-dialog.scss',
+        'pie-chart/fd-ui-pie-chart.scss',
+        'segmented-toggle/fd-ui-segmented-toggle.scss',
+    ]) {
+        await checkSpacingCases(join(kit, file), allowed, [...rejected, 'right: var(--fd-space-sm);'], rule);
+    }
+    await checkSpacingCases(
+        join(kit, 'calendar/fd-ui-calendar-week.scss'),
+        [...allowed, 'right: var(--fd-space-xxs);', 'bottom: var(--fd-space-xs);'],
+        rejected,
+        rule,
+    );
+});
+
+test('shared overlays, progress and chart labels reject primitives without changing nearby local geometry', async () => {
+    for (const [codeFilename, allowed, rejected] of [
+        [
+            join(app, 'features/meals/dialogs/photo-recognition-dialog/meal-photo-recognition-dialog.scss'),
+            [
+                '.photo-ai-dialog__scan-line { right: var(--fd-space-md); }',
+                '@keyframes photo-ai-scan { 0% { top: var(--fd-space-sm); } }',
+                '.photo-ai-dialog__status { top: var(--fd-space-card-section-gap); }',
+            ],
+            ['.photo-ai-dialog__annotation-toggle { right: var(--fd-space-sm); }', '.photo-ai-dialog__status { top: var(--fd-space-sm); }'],
+        ],
+        [
+            join(kit, 'toast/fd-ui-toast-item.scss'),
+            [
+                '.fd-ui-toast-host__dial { height: calc(var(--fd-size-control-xxs) - var(--fd-space-micro)); }',
+                '.fd-ui-toast-host__progress { height: var(--fd-size-progress-height-sm); }',
+            ],
+            ['.fd-ui-toast-host__progress { height: var(--fd-space-xxs); }'],
+        ],
+        [
+            join(kit, 'line-chart/fd-ui-line-chart.scss'),
+            [
+                ':host { --fd-line-chart-x-axis-label-offset: var(--fd-space-sm); }',
+                '.fd-ui-line-chart__reference-label { &--top { transform: translateY(var(--fd-space-card-tight-gap)); } }',
+            ],
+            ['.fd-ui-line-chart__reference-label { &--top { transform: translateY(calc(var(--fd-space-xxs) / 2)); } }'],
+        ],
+        [
+            join(kit, 'trend-chart/fd-ui-trend-chart.scss'),
+            [
+                '.trend__column--missing .trend__value { width: min(65%, var(--fd-space-sm)); }',
+                '.trend--dense .trend__column--missing .trend__value { width: var(--fd-size-marker-sm); }',
+            ],
+            [
+                '.trend__reference-label { inset-inline-end: var(--fd-space-xxs); }',
+                '.trend--dense .trend__column--missing .trend__value { width: var(--fd-space-xxs); }',
+            ],
+        ],
+    ]) {
+        const code = [...allowed, ...rejected].join('\n');
+        const result = await stylelint.lint({ code, codeFilename });
+        const warnings = result.results[0].warnings.filter(warning => warning.rule === ruleName);
+        assert.deepEqual(
+            warnings.map(warning => warning.line),
+            rejected.map((_, index) => allowed.length + index + 1),
+            codeFilename,
+        );
+    }
 });
 
 test('compact nutrition inputs override only shared spacing roles', async () => {

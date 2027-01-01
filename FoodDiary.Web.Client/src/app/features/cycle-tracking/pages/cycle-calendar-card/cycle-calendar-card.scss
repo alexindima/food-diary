@@ -38,25 +38,21 @@
 
     &__period,
     &__prediction {
-        width: var(--fd-space-sm);
-        height: var(--fd-space-sm);
-        border-radius: var(--fd-space-xxs);
+        width: var(--fd-size-marker-lg);
+        height: var(--fd-size-marker-lg);
+        border-radius: var(--fd-radius-xs);
         background: var(--cycle-period-color);
     }
 
     &__prediction {
         color: var(--cycle-period-color);
         border: var(--fd-border-width) dashed currentColor;
-        background: repeating-linear-gradient(
-            -45deg,
-            color-mix(in srgb, currentColor 13%, transparent) 0 var(--fd-space-micro),
-            transparent var(--fd-space-micro) var(--fd-space-xs)
-        );
+        background: var(--fd-bg-calendar-hatch);
     }
 
     &__record {
-        width: var(--fd-space-xs);
-        height: var(--fd-space-xs);
+        width: var(--fd-size-marker-md);
+        height: var(--fd-size-marker-md);
         border-radius: var(--fd-radius-pill);
         background: var(--cycle-record-color);
     }

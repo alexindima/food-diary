@@ -43,6 +43,9 @@ $fd-size-tokens: (
     control-xl: 56px,
     control-xxl: 64px,
     status-dot: 10px,
+    marker-sm: 4px,
+    marker-md: 8px,
+    marker-lg: 12px,
     button-icon-xs: 0.9rem,
     button-icon-sm: 1rem,
     button-icon-lg: 1.3rem,
@@ -1050,6 +1053,11 @@ $fd-theme-design-tokens: (
         --fd-color-dialog-overlay: color-mix(in srgb, #{fd-token(colors, slate-900)} 60%, transparent);
 
         --fd-bg-surface: var(--fd-color-surface);
+        --fd-bg-calendar-hatch: repeating-linear-gradient(
+            -45deg,
+            color-mix(in srgb, currentColor 13%, transparent) 0 2px,
+            transparent 2px 8px
+        );
         --fd-bg-card-surface:
             radial-gradient(ellipse at 50% 43%, color-mix(in srgb, var(--fd-color-text) 2.5%, transparent), transparent 45%),
             linear-gradient(180deg, color-mix(in srgb, var(--fd-color-text) 2%, transparent), transparent 50%), var(--fd-bg-surface);
@@ -1883,6 +1891,9 @@ $fd-theme-design-tokens: (
         --fd-size-control-xl: #{fd-token(size, control-xl)};
         --fd-size-control-xxl: #{fd-token(size, control-xxl)};
         --fd-size-status-dot: #{fd-token(size, status-dot)};
+        --fd-size-marker-sm: #{fd-token(size, marker-sm)};
+        --fd-size-marker-md: #{fd-token(size, marker-md)};
+        --fd-size-marker-lg: #{fd-token(size, marker-lg)};
         --fd-size-button-icon-xs: #{fd-token(size, button-icon-xs)};
         --fd-size-button-icon-sm: #{fd-token(size, button-icon-sm)};
         --fd-size-button-icon-lg: #{fd-token(size, button-icon-lg)};
