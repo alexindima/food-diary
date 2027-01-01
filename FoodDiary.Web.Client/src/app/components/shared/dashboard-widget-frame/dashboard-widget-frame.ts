@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-
-import { DashboardWidgetHeaderComponent } from '../dashboard-widget-header/dashboard-widget-header';
+import { FdUiCardHeaderDirective, FdUiCardHeadingComponent, type FdUiCardIconTone } from 'fd-ui-kit';
 
 @Component({
     selector: 'fd-dashboard-widget-frame',
-    imports: [DashboardWidgetHeaderComponent],
+    imports: [FdUiCardHeaderDirective, FdUiCardHeadingComponent],
     templateUrl: './dashboard-widget-frame.html',
     styleUrl: './dashboard-widget-frame.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -16,5 +15,5 @@ export class DashboardWidgetFrameComponent {
     public readonly description = input<string | null>(null);
     public readonly iconName = input<string | null>(null);
     public readonly iconLabel = input<string | null>(null);
-    public readonly iconTone = input<'neutral' | 'info' | 'success' | 'energy' | 'accent'>('neutral');
+    public readonly iconTone = input<FdUiCardIconTone>('neutral');
 }

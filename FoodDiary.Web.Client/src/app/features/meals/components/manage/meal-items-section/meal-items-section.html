@@ -1,10 +1,7 @@
 <fd-ui-card class="meal-manage__card--items" density="compact">
     <div class="meal-manage__items-section fd-stack">
-        <div
-            class="meal-manage__items-header fd-row fd-align-center fd-justify-between fd-gap-card-item"
-            [class.fd-card-action-heading]="count() > 0"
-        >
-            <h2 class="fd-ui-card-title fd-row fd-align-center fd-gap-card-item">
+        <div class="meal-manage__items-header fd-gap-card-item" [fdUiCardHeader]="count() > 0 ? 'actions' : ''">
+            <h2 fdUiCardTitle="icon">
                 <fd-ui-icon name="restaurant" size="sm" />
                 {{ 'MEAL_COMPOSITION.TITLE' | translate }}
                 <span class="fd-ui-caption fd-ui-text-muted">{{ count() || '' }}</span>

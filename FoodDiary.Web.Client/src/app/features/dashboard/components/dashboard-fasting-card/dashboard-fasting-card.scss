@@ -1,3 +1,4 @@
+@use 'mixins' as mixins;
 @use 'variables' as variables;
 @use './fasting-layout' as layout;
 
@@ -16,10 +17,7 @@
     grid-template-columns: minmax(0, 1fr);
     overflow: hidden;
     block-size: layout.$height;
-    border: var(--fd-border-strong);
-    border-radius: var(--fd-radius-card);
-    background: var(--fd-bg-card-surface);
-    box-shadow: var(--fd-shadow-lg);
+    @include mixins.widget-surface;
     color: var(--fd-color-text);
     font-variant-numeric: tabular-nums;
     &--eating {

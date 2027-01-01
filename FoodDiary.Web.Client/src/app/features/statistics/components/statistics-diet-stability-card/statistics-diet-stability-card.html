@@ -1,8 +1,6 @@
 <fd-ui-card>
-    <div class="nutrients__header">
-        <h2 class="fd-row fd-align-center fd-gap-card-item">
-            <fd-ui-icon name="restaurant" size="sm" />{{ 'STATISTICS.PANELS.NUTRIENTS' | translate }}
-        </h2>
+    <div fdUiCardHeader class="nutrients__header fd-wrap fd-gap-card-inline">
+        <h2 fdUiCardTitle="icon"><fd-ui-icon name="restaurant" size="sm" />{{ 'STATISTICS.PANELS.NUTRIENTS' | translate }}</h2>
         <span>{{ 'STATISTICS.PANELS.AVERAGE_AND_GOAL' | translate }}</span>
     </div>
     @if (loading()) {

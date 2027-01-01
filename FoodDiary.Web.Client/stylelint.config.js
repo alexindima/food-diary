@@ -3,6 +3,7 @@ import designTokenValues, { primitiveSpacing } from './stylelint-rules/design-to
 import disableCommentReason from './stylelint-rules/disable-comment-reason.js';
 import noComponentFileSuffix from './stylelint-rules/no-component-file-suffix.js';
 import noSassUseAsWildcard from './stylelint-rules/no-sass-use-as-wildcard.js';
+import noWidgetSurfaceCopy from './stylelint-rules/no-widget-surface-copy.js';
 import reducedMotion from './stylelint-rules/reduced-motion.js';
 import storybookSpacing, { storySyntax } from './stylelint-rules/storybook-spacing.js';
 
@@ -80,7 +81,15 @@ const cardSpacing = (spacingVariables = [], checkInsets = false, extraPrefixes =
 export default {
     extends: ['stylelint-config-standard-scss'],
     ignoreFiles: ['coverage/**', 'dist/**/*.css', 'dist-admin/**/*.css', 'dist-storybook/**/*.css'],
-    plugins: [designTokenValues, disableCommentReason, noComponentFileSuffix, noSassUseAsWildcard, reducedMotion, storybookSpacing],
+    plugins: [
+        designTokenValues,
+        disableCommentReason,
+        noComponentFileSuffix,
+        noSassUseAsWildcard,
+        noWidgetSurfaceCopy,
+        reducedMotion,
+        storybookSpacing,
+    ],
     rules: {
         'alpha-value-notation': null,
         'at-rule-no-unknown': null,
@@ -176,6 +185,10 @@ export default {
         'declaration-empty-line-before': ['never'],
     },
     overrides: [
+        {
+            files: ['src/app/**/*.scss'],
+            rules: { 'food-diary/no-widget-surface-copy': true },
+        },
         {
             files: ['projects/fd-ui-kit/src/**/*.stories.{ts,html}'],
             customSyntax: storySyntax,
@@ -354,7 +367,7 @@ export default {
         {
             files: [
                 'src/app/components/shared/dashboard-widget-frame/**/*.scss',
-                'src/app/components/shared/dashboard-widget-header/**/*.scss',
+                'projects/fd-ui-kit/src/lib/card/fd-ui-card-heading.scss',
                 'src/app/components/shared/meal-card/meal-thumbnail/*.scss',
                 'src/app/components/shared/weekly-analysis-offer/*.scss',
                 'src/app/features/dashboard/components/cycle-summary-card/**/*.scss',

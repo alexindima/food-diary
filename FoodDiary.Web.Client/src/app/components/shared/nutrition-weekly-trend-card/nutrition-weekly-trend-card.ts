@@ -7,6 +7,8 @@ import {
     FdUiBarChartComponent,
     type FdUiBarChartReferenceLine,
     FdUiButtonComponent,
+    FdUiCardHeaderDirective,
+    FdUiCardHeadingComponent,
     FdUiIconComponent,
     FdUiSegmentedToggleComponent,
     type FdUiSegmentedToggleOption,
@@ -15,7 +17,6 @@ import {
 import { merge, startWith } from 'rxjs';
 
 import { resolveTranslateLanguage } from '../../../shared/i18n/translate-language.utils';
-import { DashboardWidgetHeaderComponent } from '../dashboard-widget-header/dashboard-widget-header';
 import { NutritionTrendDayComponent } from './nutrition-trend-day';
 import {
     METRIC_LABEL_KEYS,
@@ -67,6 +68,8 @@ const INSIGHT_CONFIG: Record<NutritionInsightKind, InsightConfig> = {
 @Component({
     selector: 'fd-nutrition-weekly-trend-card',
     imports: [
+        FdUiCardHeaderDirective,
+        FdUiCardHeadingComponent,
         NutritionTrendDayComponent,
         FdUiButtonComponent,
         FdUiTrendChartComponent,
@@ -74,7 +77,6 @@ const INSIGHT_CONFIG: Record<NutritionInsightKind, InsightConfig> = {
         FdUiIconComponent,
         FdUiSegmentedToggleComponent,
         TranslatePipe,
-        DashboardWidgetHeaderComponent,
     ],
     templateUrl: './nutrition-weekly-trend-card.html',
     styleUrl: './nutrition-weekly-trend-card.scss',

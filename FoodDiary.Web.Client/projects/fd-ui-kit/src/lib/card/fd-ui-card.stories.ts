@@ -4,12 +4,16 @@ import { moduleMetadata } from '@storybook/angular-vite';
 import { FdUiButtonComponent } from '../button/fd-ui-button';
 import { FdUiCardComponent } from './fd-ui-card';
 import { FdUiCardActionsDirective } from './fd-ui-card-actions.directive';
+import { FdUiCardHeaderDirective } from './fd-ui-card-header.directive';
+import { FdUiCardHeadingComponent } from './fd-ui-card-heading';
 
 const meta: Meta<FdUiCardComponent> = {
     title: 'Components/Card',
     component: FdUiCardComponent,
     tags: ['autodocs'],
-    decorators: [moduleMetadata({ imports: [FdUiButtonComponent, FdUiCardActionsDirective] })],
+    decorators: [
+        moduleMetadata({ imports: [FdUiButtonComponent, FdUiCardActionsDirective, FdUiCardHeaderDirective, FdUiCardHeadingComponent] }),
+    ],
     argTypes: {
         title: { control: 'text' },
         meta: { control: 'text' },
@@ -97,6 +101,27 @@ export const WithActions: Story = {
                     <fd-ui-button variant="ghost" size="xs" icon="more_vert" ariaLabel="More options"></fd-ui-button>
                 </ng-container>
                 <p style="margin: 0; color: #666;">Breakfast: 450 kcal</p>
+            </fd-ui-card>
+        `,
+    }),
+};
+
+export const HeadingWithHelp: Story = {
+    render: () => ({
+        template: `
+            <fd-ui-card>
+                <header fdUiCardHeader="actions" class="fd-gap-card-section">
+                    <fd-ui-card-heading
+                        title="Hydration"
+                        [headingLevel]="2"
+                        iconName="water_drop"
+                        iconTone="info"
+                        description="Today"
+                        helpText="Water recorded since midnight."
+                    />
+                    <fd-ui-button variant="secondary" fill="text" size="xs" icon="history">History</fd-ui-button>
+                </header>
+                <span>750 ml</span>
             </fd-ui-card>
         `,
     }),

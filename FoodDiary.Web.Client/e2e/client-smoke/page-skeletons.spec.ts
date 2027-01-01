@@ -696,7 +696,7 @@ async function checkAdvicePlaceholderAsync(skeleton: Locator): Promise<void> {
     const advice = skeleton.locator('[data-skeleton="advice"]');
     const textLines = 3;
     await expect(advice.locator('[role="heading"]')).toHaveText('Daily tip');
-    await expect(advice.locator('.dashboard-widget-header__icon')).toBeVisible();
+    await expect(advice.locator('.fd-ui-card-heading__icon')).toBeVisible();
     await expect(advice.locator('.daily-advice-card__text .fd-skeleton')).toHaveCount(textLines);
     await expect(advice.locator('.daily-advice-card__category .fd-skeleton')).toBeVisible();
 }

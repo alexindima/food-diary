@@ -7,3 +7,10 @@
     min-height: 100%;
     background-color: var(--fd-bg-page);
 }
+
+@mixin widget-surface {
+    border: var(--fd-border-strong);
+    border-radius: var(--fd-radius-card);
+    background: var(--fd-bg-card-surface);
+    box-shadow: var(--fd-shadow-lg);
+}

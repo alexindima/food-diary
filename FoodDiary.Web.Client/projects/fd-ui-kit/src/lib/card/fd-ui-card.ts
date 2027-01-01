@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, contentChild, input } from '@angular/core';
 
 import { FdUiCardActionsDirective } from './fd-ui-card-actions.directive';
+import { FdUiCardHeaderDirective } from './fd-ui-card-header.directive';
+import { FdUiCardTitleDirective } from './fd-ui-card-title.directive';
 
 export type FdUiCardAppearance = 'default' | 'product' | 'recipe' | 'info' | 'general' | 'entry';
 export type FdUiCardTone = 'default' | 'editor' | 'editor-white' | 'editor-gradient' | 'profile';
@@ -10,7 +12,7 @@ export type FdUiCardHeaderAlign = 'start' | 'center';
 
 @Component({
     selector: 'fd-ui-card',
-    imports: [],
+    imports: [FdUiCardHeaderDirective, FdUiCardTitleDirective],
     templateUrl: './fd-ui-card.html',
     styleUrl: './fd-ui-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,6 +1,6 @@
 <form method="post" class="hydration-portion" [formRoot]="form" [attr.aria-busy]="isLoading()" (submit)="submit($event)">
-    <div class="hydration-portion__header fd-card-action-heading fd-row fd-align-center fd-justify-between">
-        <h3 class="hydration-portion__title fd-ui-card-title">{{ 'HYDRATION_CARD.PORTION_TITLE' | translate }}</h3>
+    <div fdUiCardHeader="actions" class="hydration-portion__header">
+        <h3 fdUiCardTitle class="hydration-portion__title">{{ 'HYDRATION_CARD.PORTION_TITLE' | translate }}</h3>
         <fd-ui-button
             class="hydration-portion__close"
             type="button"

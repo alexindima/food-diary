@@ -1,3 +1,4 @@
+@use 'mixins' as mixins;
 @use 'variables' as variables;
 @use './nutrition-trend-layout' as layout;
 
@@ -10,10 +11,7 @@
 .nutrition-trend {
     --legend-inset: calc(var(--fd-space-card-wide-gap) + var(--fd-space-card-item-gap) + var(--fd-space-card-section-gap));
     padding: var(--fd-space-card-wide-gap);
-    border: var(--fd-border-strong);
-    border-radius: var(--fd-radius-card);
-    background: var(--fd-bg-card-surface);
-    box-shadow: var(--fd-shadow-lg);
+    @include mixins.widget-surface;
     color: var(--fd-color-text);
 
     &__range {
@@ -314,7 +312,7 @@ fd-ui-trend-chart {
             margin-bottom: var(--fd-space-card-inline-gap);
         }
 
-        fd-dashboard-widget-header {
+        fd-ui-card-heading {
             grid-area: 1 / 1 / 2 / 3;
         }
 
@@ -323,7 +321,7 @@ fd-ui-trend-chart {
             --back-offset: calc(-1 * var(--fd-space-card-section-gap));
             margin-block: var(--back-offset);
 
-            + fd-dashboard-widget-header {
+            + fd-ui-card-heading {
                 grid-column-start: 2;
             }
         }

@@ -9889,6 +9889,55 @@
       "specPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.spec.ts"
     },
     {
+      "class": "FdUiCardHeadingComponent",
+      "selector": "fd-ui-card-heading",
+      "feature": "fd-ui-kit",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card-heading.ts",
+      "templatePath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card-heading.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card-heading.scss"
+      ],
+      "inputs": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "headingLevel",
+          "type": "number | null",
+          "required": false
+        },
+        {
+          "name": "helpText",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "name": "iconName",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "name": "iconLabel",
+          "type": "string | null",
+          "required": false
+        },
+        {
+          "name": "iconTone",
+          "type": "FdUiCardIconTone",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card-heading.spec.ts"
+    },
+    {
       "class": "FdUiChartLegendComponent",
       "selector": "fd-ui-chart-legend",
       "feature": "fd-ui-kit",
@@ -23783,61 +23832,12 @@
         },
         {
           "name": "iconTone",
-          "type": "'neutral' | 'info' | 'success' | 'energy' | 'accent'",
+          "type": "FdUiCardIconTone",
           "required": false
         }
       ],
       "outputs": [],
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/dashboard-widget-frame/dashboard-widget-frame.spec.ts"
-    },
-    {
-      "class": "DashboardWidgetHeaderComponent",
-      "selector": "fd-dashboard-widget-header",
-      "feature": "shared",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/dashboard-widget-header/dashboard-widget-header.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/components/shared/dashboard-widget-header/dashboard-widget-header.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/components/shared/dashboard-widget-header/dashboard-widget-header.scss"
-      ],
-      "inputs": [
-        {
-          "name": "title",
-          "type": "string",
-          "required": true
-        },
-        {
-          "name": "headingLevel",
-          "type": "number | null",
-          "required": false
-        },
-        {
-          "name": "helpText",
-          "type": "string | null",
-          "required": false
-        },
-        {
-          "name": "description",
-          "type": "string | null",
-          "required": false
-        },
-        {
-          "name": "iconName",
-          "type": "string | null",
-          "required": false
-        },
-        {
-          "name": "iconLabel",
-          "type": "string | null",
-          "required": false
-        },
-        {
-          "name": "iconTone",
-          "type": "'neutral' | 'info' | 'success' | 'energy' | 'accent'",
-          "required": false
-        }
-      ],
-      "outputs": [],
-      "specPath": "FoodDiary.Web.Client/src/app/components/shared/dashboard-widget-header/dashboard-widget-header.spec.ts"
     },
     {
       "class": "DayNutritionSummaryComponent",
@@ -44221,38 +44221,6 @@
       "outputsHandled": []
     },
     {
-      "component": "DashboardWidgetHeaderComponent",
-      "selector": "fd-dashboard-widget-header",
-      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/dashboard-widget-header/dashboard-widget-header.ts",
-      "consumerFeature": "shared",
-      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/dashboard-widget-frame/dashboard-widget-frame.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "description",
-        "headingLevel",
-        "helpText",
-        "iconLabel",
-        "iconName",
-        "iconTone",
-        "title"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "DashboardWidgetHeaderComponent",
-      "selector": "fd-dashboard-widget-header",
-      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/dashboard-widget-header/dashboard-widget-header.ts",
-      "consumerFeature": "shared",
-      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-weekly-trend-card.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "headingLevel",
-        "helpText",
-        "title"
-      ],
-      "outputsHandled": []
-    },
-    {
       "component": "DayExampleComponent",
       "selector": "fd-day-example",
       "componentPath": "FoodDiary.Web.Client/src/app/features/public/pages/seo-landing/examples/day-example.ts",
@@ -45702,6 +45670,23 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "fd-ui-kit",
+      "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card-heading.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaLabel",
+        "fill",
+        "icon",
+        "iconSize",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "fd-ui-kit",
       "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/date-picker-button/fd-ui-date-picker-button.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -46851,23 +46836,6 @@
         "fill",
         "icon",
         "type",
-        "variant"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiButtonComponent",
-      "selector": "fd-ui-button",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
-      "consumerFeature": "shared",
-      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/dashboard-widget-header/dashboard-widget-header.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "ariaLabel",
-        "fill",
-        "icon",
-        "iconSize",
-        "size",
         "variant"
       ],
       "outputsHandled": []
@@ -54372,6 +54340,38 @@
       "outputsHandled": []
     },
     {
+      "component": "FdUiCardHeadingComponent",
+      "selector": "fd-ui-card-heading",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card-heading.ts",
+      "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/dashboard-widget-frame/dashboard-widget-frame.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "description",
+        "headingLevel",
+        "helpText",
+        "iconLabel",
+        "iconName",
+        "iconTone",
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardHeadingComponent",
+      "selector": "fd-ui-card-heading",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card-heading.ts",
+      "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-weekly-trend-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "headingLevel",
+        "helpText",
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "FdUiChartLegendComponent",
       "selector": "fd-ui-chart-legend",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/chart-legend/fd-ui-chart-legend.ts",
@@ -57566,6 +57566,18 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "fd-ui-kit",
+      "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card-heading.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "fd-ui-kit",
       "consumerPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/date-input/fd-ui-date-input.html",
       "occurrences": 2,
       "inputsUsed": [
@@ -57827,18 +57839,6 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-edit-list/ai-photo-edit-list.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "name"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiIconComponent",
-      "selector": "fd-ui-icon",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
-      "consumerFeature": "shared",
-      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/dashboard-widget-header/dashboard-widget-header.html",
       "occurrences": 1,
       "inputsUsed": [
         "name"

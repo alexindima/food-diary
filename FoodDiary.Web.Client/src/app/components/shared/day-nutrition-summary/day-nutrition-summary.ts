@@ -15,7 +15,7 @@ import {
     viewChild,
 } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiCardHeaderDirective, FdUiCardTitleDirective, FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
 
 import { LocalizedNumberPipe } from '../../../shared/i18n/localized-number.pipe';
 import { DaySummaryChartComponent } from './chart/day-summary-chart';
@@ -41,6 +41,8 @@ const METRIC_ICONS = {
 @Component({
     selector: 'fd-day-nutrition-summary',
     imports: [
+        FdUiCardHeaderDirective,
+        FdUiCardTitleDirective,
         DaySummaryChartComponent,
         DaySummaryPulseComponent,
         DaySummaryEmptyComponent,

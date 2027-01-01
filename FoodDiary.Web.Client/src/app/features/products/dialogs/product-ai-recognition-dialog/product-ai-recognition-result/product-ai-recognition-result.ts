@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, model } from '@angular/core';
 import { type FieldTree, FormField } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiCardTitleDirective, FdUiIconComponent } from 'fd-ui-kit';
 import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
 import { FdUiSelectComponent } from 'fd-ui-kit/select/fd-ui-select';
 
@@ -10,7 +10,7 @@ import type { ProductAiRecognitionFormModel } from '../product-ai-recognition-di
 
 @Component({
     selector: 'fd-product-ai-recognition-result',
-    imports: [FormField, TranslatePipe, FdUiIconComponent, FdUiInputComponent, FdUiSelectComponent],
+    imports: [FdUiCardTitleDirective, FormField, TranslatePipe, FdUiIconComponent, FdUiInputComponent, FdUiSelectComponent],
     templateUrl: './product-ai-recognition-result.html',
     styleUrl: '../product-ai-recognition-dialog.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

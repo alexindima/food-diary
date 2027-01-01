@@ -5,7 +5,7 @@
     [class.nutrition-trend--interactive]="interactive()"
     [attr.aria-label]="'NUTRITION_TREND.TITLE' | translate"
 >
-    <div class="nutrition-trend__header fd-row fd-align-center" [class.fd-card-stacked-heading]="interactive()">
+    <div class="nutrition-trend__header" [fdUiCardHeader]="interactive() ? 'stacked' : 'start'">
         <div class="nutrition-trend__back" [hidden]="!activeNutrient()">
             <fd-ui-button
                 class="nutrition-trend__reset"
@@ -19,7 +19,7 @@
                 <span>{{ 'NUTRITION_TREND.COMPOSITION' | translate }}</span>
             </fd-ui-button>
         </div>
-        <fd-dashboard-widget-header
+        <fd-ui-card-heading
             class="fd-min-w-0"
             [title]="titleKey() | translate"
             [headingLevel]="2"

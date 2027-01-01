@@ -2,16 +2,16 @@
     display: block;
 }
 
-.dashboard-widget-header,
-.dashboard-widget-header__title-row {
+.fd-ui-card-heading,
+.fd-ui-card-heading__title-row {
     gap: var(--fd-space-card-item-gap);
 }
 
-.dashboard-widget-header__copy {
+.fd-ui-card-heading__copy {
     gap: var(--fd-space-card-inline-gap);
 }
 
-.dashboard-widget-header__icon {
+.fd-ui-card-heading__icon {
     width: 20px;
     height: 20px;
     color: var(--fd-color-text-muted);
@@ -40,14 +40,13 @@
     }
 }
 
-.dashboard-widget-header__title {
-    margin: 0;
+.fd-ui-card-heading__title {
     color: var(--fd-color-text);
 }
 
-.dashboard-widget-header__description {
+.fd-ui-card-heading__description {
     color: var(--fd-color-text-muted);
 }
-.dashboard-widget-header__help {
+.fd-ui-card-heading__help {
     margin-block: calc(0px - var(--fd-space-card-section-gap));
 }

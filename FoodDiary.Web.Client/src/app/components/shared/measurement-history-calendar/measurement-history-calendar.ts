@@ -10,7 +10,7 @@ import {
     viewChildren,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiHintDirective } from 'fd-ui-kit';
+import { FdUiCardHeaderDirective, FdUiCardTitleDirective, FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
@@ -39,6 +39,8 @@ const DAY_OFFSETS: Readonly<Record<string, number>> = {
 @Component({
     selector: 'fd-measurement-history-calendar',
     imports: [
+        FdUiCardHeaderDirective,
+        FdUiCardTitleDirective,
         CalendarDatePipe,
         FdUiButtonComponent,
         FdUiCardComponent,

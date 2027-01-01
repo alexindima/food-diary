@@ -1,3 +1,4 @@
+@use 'mixins' as mixins;
 @use 'variables' as variables;
 
 :host {
@@ -46,10 +47,7 @@
     position: relative;
     isolation: isolate;
     padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
-    border: var(--fd-border-strong);
-    border-radius: var(--fd-radius-card);
-    background: var(--fd-bg-card-surface);
-    box-shadow: var(--fd-shadow-lg);
+    @include mixins.widget-surface;
     color: var(--ink);
     font-variant-numeric: tabular-nums;
 }
@@ -76,8 +74,6 @@
 }
 
 .heading {
-    display: flex;
-    align-items: center;
     gap: var(--fd-space-card-action-gap);
     min-height: var(--heading-height);
     flex-shrink: 0;

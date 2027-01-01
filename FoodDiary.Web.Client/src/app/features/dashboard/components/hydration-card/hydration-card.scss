@@ -1,3 +1,4 @@
+@use 'mixins' as mixins;
 @use 'variables' as variables;
 @use 'hydration-layout' as layout;
 
@@ -10,11 +11,8 @@
     position: relative;
     width: 100%;
     overflow: hidden;
-    border: var(--fd-border-strong);
-    border-radius: var(--fd-radius-card);
-    background: var(--fd-bg-card-surface);
+    @include mixins.widget-surface;
     color: var(--fd-color-text);
-    box-shadow: var(--fd-shadow-lg);
 
     &--loading {
         opacity: 0.78;

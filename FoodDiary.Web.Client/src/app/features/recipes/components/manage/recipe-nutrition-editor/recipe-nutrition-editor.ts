@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { toSignal } from '@angular/core/rxjs-interop';
 import type { FieldTree } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiCardHeaderDirective, FdUiCardTitleDirective, FdUiIconComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FD_VALIDATION_ERRORS, type FdValidationErrors, resolveSignalFormFieldError } from 'fd-ui-kit/form-error/fd-ui-form-error';
@@ -33,6 +33,8 @@ import { RecipeNutritionBreakdownComponent } from './recipe-nutrition-breakdown'
 @Component({
     selector: 'fd-recipe-nutrition-editor',
     imports: [
+        FdUiCardHeaderDirective,
+        FdUiCardTitleDirective,
         TranslatePipe,
         FdUiIconComponent,
         FdUiButtonComponent,

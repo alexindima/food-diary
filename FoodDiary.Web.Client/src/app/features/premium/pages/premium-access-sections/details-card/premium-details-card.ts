@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCardTitleDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
@@ -10,7 +11,7 @@ import type { PremiumOverviewCardViewModel } from '../../premium-access/premium-
 
 @Component({
     selector: 'fd-premium-details-card',
-    imports: [FdUiCardComponent, FdUiButtonComponent, FdUiIconComponent, TranslatePipe, RouterLink],
+    imports: [FdUiCardTitleDirective, FdUiCardComponent, FdUiButtonComponent, FdUiIconComponent, TranslatePipe, RouterLink],
     templateUrl: './premium-details-card.html',
     styleUrl: './premium-details-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,41 +1,20 @@
-import { getTemplateAttributes, hasTemplateAttribute } from '../../utils/template-attributes.js';
+import { getTemplateAttributes, getTemplateLayoutNames, hasTemplateAttribute } from '../../utils/template-attributes.js';
 
 const allowedPageContainerChildElements = new Set(['fd-page-header', 'fd-page-body']);
 const containerClass = /^fd-(?:page-container|compact-cards|stack|gap-[\w-]+)$/;
 const containerStyle = /^(?:display|flex|flex-direction|gap|row-gap|column-gap|width|max-width|min-height|margin|padding)(?:$|-)/;
 
-// Inspect explicit names and literals only. A signal's value is not known at lint time.
-function layoutNames(value, kind) {
-    if (value?.type === 'Conditional') {
-        return [...layoutNames(value.trueExp, kind), ...layoutNames(value.falseExp, kind)];
-    }
-    if (value?.type === 'LiteralMap') {
-        return value.keys.map(item => item.key);
-    }
-    const text = typeof value === 'string' ? value : value?.value;
-    if (typeof text !== 'string') {
-        return [];
-    }
-    return kind === 'class' ? text.split(/\s+/) : text.split(';').map(item => item.split(':')[0].trim());
-}
-
 function checkContainerLayout(context, attribute) {
-    const [kind, name] = attribute.keySpan
-        .toString()
-        .replace(/^attr\./, '')
-        .split('.');
-    if (kind !== 'class' && kind !== 'style') {
-        return;
-    }
-    const names = name ? [name] : layoutNames(attribute.value?.ast ?? attribute.value, kind);
+    const className = getTemplateLayoutNames(attribute, 'class').find(item => containerClass.test(item));
     const reserved =
-        kind === 'class'
-            ? names.find(item => containerClass.test(item))
-            : names.find(item => containerStyle.test(item.replaceAll(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)));
+        className ??
+        getTemplateLayoutNames(attribute, 'style').find(item =>
+            containerStyle.test(item.replaceAll(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)),
+        );
     if (reserved) {
         context.report({
             node: attribute,
-            messageId: kind === 'class' ? 'containerClass' : 'containerStyle',
+            messageId: className ? 'containerClass' : 'containerStyle',
             data: { name: reserved },
         });
     }

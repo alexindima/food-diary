@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output, resource, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { HTTP_STATUS } from 'fd-api/http-status';
-import { FdUiButtonComponent, FdUiFormErrorComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiCardHeaderDirective, FdUiCardTitleDirective, FdUiFormErrorComponent } from 'fd-ui-kit';
 
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { formatMeasurementDateLabel, measurementDateInputValue } from '../../../../shared/lib/measurement-date.utils';
@@ -11,7 +11,14 @@ import { MeasurementEntryComponent } from './measurement-entry';
 
 @Component({
     selector: 'fd-measurement-panel',
-    imports: [TranslatePipe, FdUiButtonComponent, FdUiFormErrorComponent, MeasurementEntryComponent],
+    imports: [
+        FdUiCardHeaderDirective,
+        FdUiCardTitleDirective,
+        TranslatePipe,
+        FdUiButtonComponent,
+        FdUiFormErrorComponent,
+        MeasurementEntryComponent,
+    ],
     templateUrl: './measurement-panel.html',
     styleUrl: './measurement-panel.scss',
     providers: [DashboardMeasurementFacade],

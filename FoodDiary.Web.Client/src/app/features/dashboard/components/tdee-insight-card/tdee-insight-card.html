@@ -2,8 +2,8 @@
 @let details = panel() === 'details';
 @let estimate = effectiveTdee();
 <section class="tdee-card fd-min-w-0" [attr.aria-label]="'TDEE_CARD.TITLE' | translate" [attr.aria-busy]="isLoading()">
-    <div class="tdee-card__heading fd-card-action-heading fd-row fd-align-center fd-justify-between">
-        <h3 class="fd-ui-card-title fd-row fd-align-center">
+    <div fdUiCardHeader="actions" class="tdee-card__heading">
+        <h3 fdUiCardTitle="icon">
             <fd-ui-icon [name]="headerIcon()" [class.tdee-card__fire]="overview" />
             {{ titleKey() | translate }}
         </h3>

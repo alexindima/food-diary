@@ -12,8 +12,8 @@
             />
         }
         <div class="cycle-summary-card__overview" [attr.inert]="editing() ? '' : null">
-            <header class="fd-card-action-heading fd-row fd-align-center fd-justify-between">
-                <h3 class="cycle-summary-card__heading fd-ui-card-title fd-row fd-align-center">
+            <header fdUiCardHeader="actions">
+                <h3 fdUiCardTitle="icon" class="cycle-summary-card__heading">
                     <fd-ui-icon name="spa" />
                     {{ title }}
                 </h3>
@@ -98,7 +98,7 @@
         </div>
     } @else {
         <div class="cycle-summary-card__setup fd-stack fd-gap-card-content">
-            <h3 class="cycle-summary-card__heading fd-ui-card-title fd-row fd-align-center">
+            <h3 fdUiCardTitle="icon" class="cycle-summary-card__heading">
                 <fd-ui-icon name="spa" />
                 {{ title }}
             </h3>

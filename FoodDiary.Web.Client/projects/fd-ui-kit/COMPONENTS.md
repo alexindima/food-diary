@@ -684,9 +684,34 @@ Base container with consistent radius and padding.
 - `--fd-card-density-compact-padding-bottom`
 - `--fd-card-density-relaxed-padding-bottom`
 
-#### `fd-ui-card-actions` (directive)
+#### `fdUiCardActions` (directive)
 
-Use inside `fd-ui-card` for action rows.
+Use inside `fd-ui-card` for actions beside the built-in title and metadata.
+
+#### Custom card headers
+
+For rich content use a single projected header inside the card. Leave the built-in title, metadata and action slot empty.
+
+```html
+<fd-ui-card>
+    <header fdUiCardHeader="actions" class="fd-gap-card-section">
+        <fd-ui-card-heading
+            title="Hydration"
+            [headingLevel]="2"
+            iconName="water_drop"
+            iconTone="info"
+            description="Today"
+            helpText="Water recorded since midnight."
+        />
+        <fd-ui-button size="xs" fill="text" icon="history">History</fd-ui-button>
+    </header>
+    <span>750 ml</span>
+</fd-ui-card>
+```
+
+- `fdUiCardHeader` keeps the original element. The default separates the title and end controls. Choose `start` for grouped content, `actions` for compact trailing controls, `inline` for nearby help and `stacked` for a two-line header.
+- `fdUiCardTitle` styles a native heading. Use `<h2 fdUiCardTitle="icon"><fd-ui-icon name="insights" /> Trends</h2>` for inline icons.
+- `fd-ui-card-heading` takes a required `title` and optional `headingLevel`, `description`, `helpText`, `iconName`, `iconLabel` and `iconTone`. Set the heading level for document navigation. With no level, the title is plain text. The icon is decorative, and help is a separate focusable button.
 
 #### `fd-ui-entity-card`
 

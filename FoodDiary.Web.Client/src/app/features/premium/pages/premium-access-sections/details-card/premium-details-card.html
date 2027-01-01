@@ -2,7 +2,7 @@
     <h2 class="fd-ui-section-title">{{ 'PREMIUM_PAGE.DETAILS.TITLE' | translate }}</h2>
     @if (reason(); as message) {
         <div class="explanation fd-stack fd-gap-card-item">
-            <h3 class="fd-ui-card-title fd-row fd-align-center fd-gap-card-item">
+            <h3 fdUiCardTitle="icon">
                 <fd-ui-icon [name]="paymentPending() ? 'schedule' : 'info_outline'" />
                 {{ `PREMIUM_PAGE.DETAILS.${message}_TITLE` | translate }}
             </h3>

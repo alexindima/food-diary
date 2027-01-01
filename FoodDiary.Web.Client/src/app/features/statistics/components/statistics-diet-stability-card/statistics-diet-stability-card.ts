@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiCardComponent, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiCardComponent, FdUiCardHeaderDirective, FdUiCardTitleDirective, FdUiIconComponent } from 'fd-ui-kit';
 
 import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
@@ -28,7 +28,7 @@ function nutrientMeter(value: number | null, goal: number | null, language: stri
 
 @Component({
     selector: 'fd-statistics-diet-stability-card',
-    imports: [TranslatePipe, FdUiCardComponent, FdUiIconComponent, SkeletonComponent],
+    imports: [FdUiCardHeaderDirective, FdUiCardTitleDirective, TranslatePipe, FdUiCardComponent, FdUiIconComponent, SkeletonComponent],
     templateUrl: './statistics-diet-stability-card.html',
     styleUrl: './statistics-diet-stability-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

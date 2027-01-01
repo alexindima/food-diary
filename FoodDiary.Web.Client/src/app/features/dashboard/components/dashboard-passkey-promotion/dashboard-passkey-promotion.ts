@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiCardComponent, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiCardComponent, FdUiCardTitleDirective, FdUiIconComponent } from 'fd-ui-kit';
 
 import { PasskeyPromotionFacade } from '../../lib/passkey-promotion.facade';
 
 @Component({
     selector: 'fd-dashboard-passkey-promotion',
-    imports: [TranslatePipe, FdUiButtonComponent, FdUiCardComponent, FdUiIconComponent],
+    imports: [FdUiCardTitleDirective, TranslatePipe, FdUiButtonComponent, FdUiCardComponent, FdUiIconComponent],
     templateUrl: './dashboard-passkey-promotion.html',
     styleUrl: './dashboard-passkey-promotion.scss',
     providers: [PasskeyPromotionFacade],

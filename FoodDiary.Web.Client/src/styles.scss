@@ -80,7 +80,7 @@ body.fd-scroll-lock {
         --title-shift: calc(var(--fd-space-card-item-gap) / -2);
     }
 
-    .fd-card-action-heading > :where(.fd-ui-card-title, fd-dashboard-widget-header, fd-skeleton) {
+    .fd-card-action-heading > :where(.fd-ui-card-title, fd-ui-card-heading, fd-skeleton) {
         translate: 0 var(--title-shift);
     }
 

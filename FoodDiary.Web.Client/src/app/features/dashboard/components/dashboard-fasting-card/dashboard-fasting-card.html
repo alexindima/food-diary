@@ -20,8 +20,8 @@
     } @else {
         <div class="dashboard-fasting-card__scene" [class.dashboard-fasting-card__scene--overtime]="canOpenFasting()">
             <fd-fasting-panorama [minuteOfDay]="minuteOfDay()" [eating]="phase.eating" />
-            <header class="fd-card-action-heading fd-row fd-align-center fd-justify-between">
-                <h3 class="fd-ui-card-title fd-row fd-align-center">
+            <header fdUiCardHeader="actions">
+                <h3 fdUiCardTitle="icon">
                     <fd-ui-icon [name]="phaseIcon()" />
                     {{ phaseTitle() | translate }}
                     <span class="dashboard-fasting-card__protocol">

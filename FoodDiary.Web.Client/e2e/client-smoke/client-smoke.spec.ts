@@ -2117,8 +2117,8 @@ const DASHBOARD_HEADING_SLACK = 4.5;
 async function expectPhoneActionHeadingsAsync(page: Page, inset: number): Promise<void> {
     for (const [selector, title, action] of [
         ['.day-summary', '.overview h2', '.info button'],
-        ['.hydration-card', '.dashboard-widget-header__title', '.hydration-card__history button'],
-        ['.nutrition-trend', '.dashboard-widget-header__title', '.dashboard-widget-header__help button'],
+        ['.hydration-card', '.fd-ui-card-heading__title', '.hydration-card__history button'],
+        ['.nutrition-trend', '.fd-ui-card-heading__title', '.fd-ui-card-heading__help button'],
         ['.weight-trend-card[data-measurement-kind="weight"]', 'h3', '.weight-trend-card__history'],
         ['.weight-trend-card[data-measurement-kind="length"]', 'h3', '.weight-trend-card__history'],
     ] as const) {
@@ -3503,7 +3503,7 @@ async function expectStableHydrationPanelsAsync(page: Page): Promise<void> {
         await document.fonts.ready;
     });
     const { height, y } = await dashboardBoundsAsync(card);
-    const title = await dashboardBoundsAsync(card.locator('.dashboard-widget-header__title'));
+    const title = await dashboardBoundsAsync(card.locator('.fd-ui-card-heading__title'));
     const titleCenter = title.y + title.height / 2 - y;
     const compact = (page.viewportSize()?.width ?? DASHBOARD_DESKTOP_WIDTH) < DASHBOARD_DESKTOP_START;
     if (compact) {
@@ -5864,7 +5864,7 @@ for (const width of [DASHBOARD_MOBILE_WIDTH, DASHBOARD_DESKTOP_WIDTH]) {
                     element.style.setProperty('--fd-space-card-item-gap', '13px');
                 });
                 for (const surface of [card, page.locator('.hydration-card'), page.locator('.nutrition-trend')]) {
-                    await expect(surface.locator('.dashboard-widget-header')).toHaveCSS('column-gap', '13px');
+                    await expect(surface.locator('.fd-ui-card-heading')).toHaveCSS('column-gap', '13px');
                 }
                 await expect(card.locator('.daily-advice-card__category')).toHaveCSS('column-gap', '13px');
             });

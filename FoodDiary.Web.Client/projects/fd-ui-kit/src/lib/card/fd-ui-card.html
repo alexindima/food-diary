@@ -1,10 +1,10 @@
 <div [class]="cardClass()">
     @if (title() || meta() || headerActions()) {
-        <header class="fd-ui-card__header">
+        <header fdUiCardHeader class="fd-ui-card__header">
             @if (title() || meta()) {
                 <div class="fd-ui-card__title-row">
                     @if (title()) {
-                        <p class="fd-ui-card__title">{{ title() }}</p>
+                        <p fdUiCardTitle class="fd-ui-card__title">{{ title() }}</p>
                     }
                     @if (meta()) {
                         <span class="fd-ui-card__meta">{{ meta() }}</span>

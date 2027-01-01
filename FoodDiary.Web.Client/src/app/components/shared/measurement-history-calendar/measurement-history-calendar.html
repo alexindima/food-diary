@@ -1,7 +1,7 @@
 <fd-ui-card>
     <div class="calendar" [attr.aria-busy]="isLoading() || isRefreshing()">
         @if (isLoading()) {
-            <div class="calendar__heading fd-row fd-align-center fd-justify-between">
+            <div fdUiCardHeader class="calendar__heading">
                 <fd-skeleton width="6rem" />
                 <fd-skeleton width="5rem" />
             </div>
@@ -22,8 +22,8 @@
             @let item = summary();
             @let edit = 'MEASUREMENT_HISTORY.EDIT' | translate;
             @let add = 'MEASUREMENT_HISTORY.QUICK_ADD' | translate;
-            <div class="calendar__heading fd-row fd-align-center fd-justify-between fd-gap-card-inline">
-                <h2 class="calendar__title fd-ui-card-title fd-row fd-align-center fd-gap-card-item">
+            <div fdUiCardHeader class="calendar__heading fd-gap-card-inline">
+                <h2 fdUiCardTitle="icon" class="calendar__title">
                     <fd-ui-icon name="calendar_month" />
                     {{ 'MEASUREMENT_HISTORY.CALENDAR_TITLE' | translate }}
                 </h2>

@@ -3,6 +3,7 @@ import { FormField } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import {
     FdUiButtonComponent,
+    FdUiCardTitleDirective,
     FdUiDateInputComponent,
     FdUiDialogComponent,
     FdUiDialogFooterDirective,
@@ -29,6 +30,7 @@ const STEPS = [
 @Component({
     selector: 'fd-dashboard-setup-dialog',
     imports: [
+        FdUiCardTitleDirective,
         TranslatePipe,
         FormField,
         FdUiFormDirective,

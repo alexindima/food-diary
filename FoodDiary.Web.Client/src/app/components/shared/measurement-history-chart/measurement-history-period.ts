@@ -3,6 +3,8 @@ import { type FieldTree, FormField } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
     FdUiButtonComponent,
+    FdUiCardHeaderDirective,
+    FdUiCardTitleDirective,
     FdUiDateRangeInputComponent,
     FdUiIconComponent,
     FdUiMenuComponent,
@@ -29,6 +31,8 @@ const PRIMARY_RANGES = 3;
 @Component({
     selector: 'fd-measurement-history-period',
     imports: [
+        FdUiCardHeaderDirective,
+        FdUiCardTitleDirective,
         FdUiButtonComponent,
         FdUiDateRangeInputComponent,
         FdUiIconComponent,

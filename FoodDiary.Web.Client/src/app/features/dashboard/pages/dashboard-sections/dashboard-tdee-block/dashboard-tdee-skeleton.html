@@ -1,5 +1,5 @@
 <div class="energy" aria-hidden="true" [class.energy--setup]="setup()">
-    <div class="heading fd-row fd-align-center fd-justify-between" [class.fd-card-action-heading]="!setup()">
+    <div class="heading" [fdUiCardHeader]="!setup() ? 'actions' : ''">
         <fd-skeleton width="9rem" height="var(--fd-text-card-title-size)" />
         @if (!setup()) {
             <fd-skeleton width="4rem" height="var(--fd-text-caption-size)" />

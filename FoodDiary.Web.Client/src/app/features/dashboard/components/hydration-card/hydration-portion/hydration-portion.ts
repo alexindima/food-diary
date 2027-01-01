@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { disabled, form, FormField, validate } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCardHeaderDirective, FdUiCardTitleDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiFormDirective } from 'fd-ui-kit/form/fd-ui-form.directive';
 import { FdUiFormErrorComponent } from 'fd-ui-kit/form-error/fd-ui-form-error';
@@ -29,7 +30,15 @@ function parseAmount(text: string): number | null {
 
 @Component({
     selector: 'fd-hydration-portion',
-    imports: [FdUiButtonComponent, FdUiFormDirective, FdUiFormErrorComponent, FormField, TranslatePipe],
+    imports: [
+        FdUiCardHeaderDirective,
+        FdUiCardTitleDirective,
+        FdUiButtonComponent,
+        FdUiFormDirective,
+        FdUiFormErrorComponent,
+        FormField,
+        TranslatePipe,
+    ],
     templateUrl: './hydration-portion.html',
     styleUrl: './hydration-portion.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

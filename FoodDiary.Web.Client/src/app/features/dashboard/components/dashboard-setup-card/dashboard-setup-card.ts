@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiCardComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiCardComponent, FdUiCardTitleDirective } from 'fd-ui-kit';
 
 import { DashboardSetupFacade } from '../../lib/dashboard-setup.facade';
 
@@ -12,7 +12,7 @@ const SETUP_HINTS = {
 
 @Component({
     selector: 'fd-dashboard-setup-card',
-    imports: [TranslatePipe, FdUiButtonComponent, FdUiCardComponent],
+    imports: [FdUiCardTitleDirective, TranslatePipe, FdUiButtonComponent, FdUiCardComponent],
     templateUrl: './dashboard-setup-card.html',
     styleUrl: './dashboard-setup-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

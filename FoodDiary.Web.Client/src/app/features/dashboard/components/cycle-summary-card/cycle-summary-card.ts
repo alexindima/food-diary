@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiCardHeaderDirective, FdUiCardTitleDirective, FdUiIconComponent } from 'fd-ui-kit';
 
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { cycleDateKey } from '../../../../shared/lib/cycle-calendar.utils';
@@ -24,7 +24,15 @@ import { buildCycleWeek } from './cycle-week';
 
 @Component({
     selector: 'fd-cycle-summary-card',
-    imports: [RouterLink, TranslatePipe, FdUiButtonComponent, FdUiIconComponent, CycleQuickCheckComponent],
+    imports: [
+        FdUiCardHeaderDirective,
+        FdUiCardTitleDirective,
+        RouterLink,
+        TranslatePipe,
+        FdUiButtonComponent,
+        FdUiIconComponent,
+        CycleQuickCheckComponent,
+    ],
     templateUrl: './cycle-summary-card.html',
     styleUrl: './cycle-summary-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

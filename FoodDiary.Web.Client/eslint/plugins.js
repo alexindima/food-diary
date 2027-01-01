@@ -41,6 +41,7 @@ import noNestedSubscribe from './rules/rxjs/no-nested-subscribe.js';
 import actionOrientedEventHandlers from './rules/templates/action-oriented-event-handlers.js';
 import fdPageContainerStructure from './rules/templates/fd-page-container-structure.js';
 import fdUiButtonAccessibleName from './rules/templates/fd-ui-button-accessible-name.js';
+import fdUiCardHeader from './rules/templates/fd-ui-card-header.js';
 import fdUiDisabledReason from './rules/templates/fd-ui-disabled-reason.js';
 import formRequiresFormRoot from './rules/templates/form-requires-form-root.js';
 import nativeControlAccessibleName from './rules/templates/native-control-accessible-name.js';
@@ -100,6 +101,7 @@ const localTemplatePlugin = {
         'no-component-file-suffix': noComponentFileSuffix,
         'action-oriented-event-handlers': actionOrientedEventHandlers,
         'fd-page-container-structure': fdPageContainerStructure,
+        'fd-ui-card-header': fdUiCardHeader,
         'form-requires-form-root': formRequiresFormRoot,
         'fd-ui-disabled-reason': fdUiDisabledReason,
         'no-label-wrapped-control': noLabelWrappedControl,

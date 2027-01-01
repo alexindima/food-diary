@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import parser from '@angular-eslint/template-parser';
-import { Linter } from 'eslint';
+import { ESLint, Linter } from 'eslint';
 
 import { createTemplateLinter } from '../../../quality/modern-web-guidance/source.mjs';
 import actionOrientedEventHandlers from '../../rules/templates/action-oriented-event-handlers.js';
 import fdPageContainerStructure from '../../rules/templates/fd-page-container-structure.js';
 import fdUiButtonAccessibleName from '../../rules/templates/fd-ui-button-accessible-name.js';
+import fdUiCardHeader from '../../rules/templates/fd-ui-card-header.js';
 import fdUiDisabledReason from '../../rules/templates/fd-ui-disabled-reason.js';
 import formRequiresFormRoot from '../../rules/templates/form-requires-form-root.js';
 import noLabelWrappedControl from '../../rules/templates/no-label-wrapped-control.js';
@@ -105,6 +106,53 @@ test('reserves page geometry while allowing local variants and nested layouts', 
         [],
     );
     assert.deepEqual(lint(fdPageContainerStructure, '<aside class="fd-compact-cards fd-stack fd-gap-page-card"></aside>'), []);
+});
+
+test('reserves card header layout classes on static and bound attributes', () => {
+    for (const attribute of [
+        'class="custom fd-card-action-heading"',
+        '[class.fd-card-stacked-heading]="interactive()"',
+        `[class]="{ 'fd-card-action-heading': ready() }"`,
+        `[class]="(ready() ? 'fd-card-stacked-heading' : 'loading')"`,
+        `[attr.class]="['fd-card-action-heading', custom()]"`,
+    ]) {
+        const messages = diagnostics(fdUiCardHeader, `<header\n    ${attribute}></header>`);
+        assert.deepEqual(
+            messages.map(m => [m.messageId, m.line, m.column]),
+            [['headerClass', 2, 5]],
+            attribute,
+        );
+    }
+
+    for (const attrs of [
+        'fdUiCardHeader class="fd-row"',
+        'fdUiCardHeader="actions" [class.fd-align-center]="centered()"',
+        '[fdUiCardHeader]="layout()" class="fd-justify-between"',
+    ]) {
+        assert.deepEqual(lint(fdUiCardHeader, `<div ${attrs}></div>`), ['headerClass'], attrs);
+    }
+    assert.deepEqual(lint(fdUiCardHeader, '<h3 fdUiCardTitle class="fd-ui-card-title"></h3>'), ['titleClass']);
+    assert.deepEqual(lint(fdUiCardHeader, '<h2 fdUiCardTitle="icon" class="fd-gap-card-item"></h2>'), ['titleClass']);
+});
+
+test('allows local card variants, title-only styles and independent action rows', () => {
+    const template = `<header [fdUiCardHeader]="layout()" class="custom fd-min-w-0">
+        <h2 fdUiCardTitle="icon" class="custom">Heading</h2>
+        <div fdUiCardTitle class="fd-row"></div>
+        <div class="fd-row fd-align-center fd-justify-between"></div>
+    </header><div class="fd-ui-card-title"></div>`;
+    assert.deepEqual(lint(fdUiCardHeader, template), []);
+});
+
+test('enforces card header ownership in application and UI kit templates', async () => {
+    const eslint = new ESLint();
+    for (const file of [
+        'src/app/features/dashboard/components/hydration-card/hydration-card.html',
+        'projects/fd-ui-kit/src/lib/card/fd-ui-card.html',
+    ]) {
+        const config = await eslint.calculateConfigForFile(file);
+        assert.equal(config.rules['local/fd-ui-card-header'][0], 2, file);
+    }
 });
 
 test('accepts static and bound formRoot on native forms', () => {

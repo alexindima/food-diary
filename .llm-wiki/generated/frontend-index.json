@@ -8,16 +8,16 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3746,
-    "symbols": 1225,
+    "typescriptFiles": 3750,
+    "symbols": 1227,
     "routes": 123,
     "features": 48,
-    "specs": 1148,
+    "specs": 1150,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
       "Component": 764,
-      "Directive": 25,
+      "Directive": 27,
       "Facade": 115,
       "Other": 61,
       "Pipe": 8,
@@ -2272,11 +2272,32 @@
       "line": 6
     },
     {
+      "name": "FdUiCardHeaderDirective",
+      "role": "Directive",
+      "selector": "[fdUiCardHeader]",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card-header.directive.ts",
+      "line": 14
+    },
+    {
+      "name": "FdUiCardHeadingComponent",
+      "role": "Component",
+      "selector": "fd-ui-card-heading",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card-heading.ts",
+      "line": 18
+    },
+    {
+      "name": "FdUiCardTitleDirective",
+      "role": "Directive",
+      "selector": "[fdUiCardTitle]",
+      "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card-title.directive.ts",
+      "line": 11
+    },
+    {
       "name": "FdUiCardComponent",
       "role": "Component",
       "selector": "fd-ui-card",
       "path": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
-      "line": 18
+      "line": 20
     },
     {
       "name": "FdUiChartLegendComponent",
@@ -4194,13 +4215,6 @@
       "role": "Component",
       "selector": "fd-dashboard-widget-frame",
       "path": "FoodDiary.Web.Client/src/app/components/shared/dashboard-widget-frame/dashboard-widget-frame.ts",
-      "line": 12
-    },
-    {
-      "name": "DashboardWidgetHeaderComponent",
-      "role": "Component",
-      "selector": "fd-dashboard-widget-header",
-      "path": "FoodDiary.Web.Client/src/app/components/shared/dashboard-widget-header/dashboard-widget-header.ts",
       "line": 11
     },
     {
@@ -4222,7 +4236,7 @@
       "role": "Component",
       "selector": "fd-day-nutrition-summary",
       "path": "FoodDiary.Web.Client/src/app/components/shared/day-nutrition-summary/day-nutrition-summary.ts",
-      "line": 59
+      "line": 61
     },
     {
       "name": "DaySummaryMetricDirective",
@@ -4404,7 +4418,7 @@
       "role": "Component",
       "selector": "fd-measurement-history-calendar",
       "path": "FoodDiary.Web.Client/src/app/components/shared/measurement-history-calendar/measurement-history-calendar.ts",
-      "line": 55
+      "line": 57
     },
     {
       "name": "MeasurementHistoryChartComponent",
@@ -4418,7 +4432,7 @@
       "role": "Component",
       "selector": "fd-measurement-history-period",
       "path": "FoodDiary.Web.Client/src/app/components/shared/measurement-history-chart/measurement-history-period.ts",
-      "line": 47
+      "line": 51
     },
     {
       "name": "MeasurementHistoryPlotComponent",
@@ -4502,7 +4516,7 @@
       "role": "Component",
       "selector": "fd-nutrition-weekly-trend-card",
       "path": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-weekly-trend-card.ts",
-      "line": 83
+      "line": 85
     },
     {
       "name": "PageBodyComponent",
@@ -5097,7 +5111,7 @@
       "role": "Component",
       "selector": "fd-cycle-history-card",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-history-card/cycle-history-card.ts",
-      "line": 18
+      "line": 27
     },
     {
       "name": "CycleJournalHeroComponent",
@@ -5132,7 +5146,7 @@
       "role": "Component",
       "selector": "fd-cycle-observations-card",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-observations-card/cycle-observations-card.ts",
-      "line": 21
+      "line": 30
     },
     {
       "name": "CyclePeriodEntryComponent",
@@ -5174,14 +5188,14 @@
       "role": "Component",
       "selector": "fd-cycle-quick-check",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-quick-check.ts",
-      "line": 43
+      "line": 47
     },
     {
       "name": "CycleSummaryCardComponent",
       "role": "Component",
       "selector": "fd-cycle-summary-card",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/cycle-summary-card/cycle-summary-card.ts",
-      "line": 32
+      "line": 40
     },
     {
       "name": "DailyAdviceCardComponent",
@@ -5202,7 +5216,7 @@
       "role": "Component",
       "selector": "fd-dashboard-fasting-card",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/dashboard-fasting-card.ts",
-      "line": 42
+      "line": 50
     },
     {
       "name": "FastingPlanComponent",
@@ -5216,7 +5230,7 @@
       "role": "Component",
       "selector": "fd-fasting-quick-check",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/dashboard-fasting-card/fasting-quick-check/fasting-quick-check.ts",
-      "line": 39
+      "line": 52
     },
     {
       "name": "DashboardPasskeyPromotionComponent",
@@ -5258,7 +5272,7 @@
       "role": "Component",
       "selector": "fd-hydration-portion",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-portion/hydration-portion.ts",
-      "line": 37
+      "line": 46
     },
     {
       "name": "MealTimelineDetailsComponent",
@@ -5314,7 +5328,7 @@
       "role": "Component",
       "selector": "fd-tdee-insight-card",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/tdee-insight-card/tdee-insight-card.ts",
-      "line": 45
+      "line": 47
     },
     {
       "name": "TdeeTrackingNoteComponent",
@@ -5349,28 +5363,28 @@
       "role": "Component",
       "selector": "fd-measurement-panel",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/measurement-panel.ts",
-      "line": 21
+      "line": 28
     },
     {
       "name": "WeightTrendCardComponent",
       "role": "Component",
       "selector": "fd-weight-trend-card",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/weight-trend-card/weight-trend-card.ts",
-      "line": 45
+      "line": 47
     },
     {
       "name": "DashboardSetupDialogComponent",
       "role": "Component",
       "selector": "fd-dashboard-setup-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-dialog.ts",
-      "line": 48
+      "line": 50
     },
     {
       "name": "DashboardSetupGoalsComponent",
       "role": "Component",
       "selector": "fd-dashboard-setup-goals",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/dialogs/dashboard-setup-dialog/dashboard-setup-goals.ts",
-      "line": 19
+      "line": 33
     },
     {
       "name": "DashboardLayoutService",
@@ -5496,7 +5510,7 @@
       "role": "Component",
       "selector": "fd-dashboard-cycle-skeleton",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-cycle-block/dashboard-cycle-skeleton.ts",
-      "line": 13
+      "line": 14
     },
     {
       "name": "DashboardEditHintComponent",
@@ -5566,7 +5580,7 @@
       "role": "Component",
       "selector": "fd-dashboard-summary-skeleton",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-summary-block/dashboard-summary-skeleton.ts",
-      "line": 12
+      "line": 13
     },
     {
       "name": "DashboardTdeeBlockComponent",
@@ -5580,14 +5594,14 @@
       "role": "Component",
       "selector": "fd-dashboard-tdee-skeleton",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-tdee-block/dashboard-tdee-skeleton.ts",
-      "line": 13
+      "line": 14
     },
     {
       "name": "DashboardMeasurementSkeletonComponent",
       "role": "Component",
       "selector": "fd-dashboard-measurement-skeleton",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-trend-block/dashboard-measurement-skeleton.ts",
-      "line": 13
+      "line": 14
     },
     {
       "name": "DashboardTrendBlockComponent",
@@ -6308,7 +6322,7 @@
       "role": "Component",
       "selector": "fd-goals-cycling-row",
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-cycling-row.ts",
-      "line": 44
+      "line": 48
     },
     {
       "name": "GoalsEditorComponent",
@@ -6812,7 +6826,7 @@
       "role": "Component",
       "selector": "fd-meal-items-section",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-items-section/meal-items-section.ts",
-      "line": 48
+      "line": 51
     },
     {
       "name": "MealManageFormComponent",
@@ -7407,7 +7421,7 @@
       "role": "Component",
       "selector": "fd-premium-details-card",
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/details-card/premium-details-card.ts",
-      "line": 18
+      "line": 19
     },
     {
       "name": "PremiumOverviewCardComponent",
@@ -8597,7 +8611,7 @@
       "role": "Component",
       "selector": "fd-recipe-nutrition-editor",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-nutrition-editor/recipe-nutrition-editor.ts",
-      "line": 51
+      "line": 53
     },
     {
       "name": "RecipeRecognitionComponent",

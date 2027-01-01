@@ -14,7 +14,13 @@ import {
 } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HTTP_STATUS } from 'fd-api/http-status';
-import { FdUiButtonComponent, FdUiEmojiPickerComponent, FdUiIconComponent } from 'fd-ui-kit';
+import {
+    FdUiButtonComponent,
+    FdUiCardHeaderDirective,
+    FdUiCardTitleDirective,
+    FdUiEmojiPickerComponent,
+    FdUiIconComponent,
+} from 'fd-ui-kit';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 
 import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
@@ -30,7 +36,14 @@ type Metric = (typeof METRICS)[number];
 
 @Component({
     selector: 'fd-fasting-quick-check',
-    imports: [TranslatePipe, FdUiButtonComponent, FdUiIconComponent, FdUiEmojiPickerComponent],
+    imports: [
+        FdUiCardHeaderDirective,
+        FdUiCardTitleDirective,
+        TranslatePipe,
+        FdUiButtonComponent,
+        FdUiIconComponent,
+        FdUiEmojiPickerComponent,
+    ],
     templateUrl: './fasting-quick-check.html',
     styleUrl: './fasting-quick-check.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

@@ -10,7 +10,7 @@ import {
     viewChild,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiCardHeaderDirective, FdUiCardTitleDirective, FdUiIconComponent } from 'fd-ui-kit';
 
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { DEFAULT_CYCLIC_EAT_WINDOW_HOURS } from '../../../../shared/lib/fasting.constants';
@@ -21,7 +21,7 @@ import { fastingStampFormatter } from './dashboard-fasting-timeline';
 
 @Component({
     selector: 'fd-fasting-plan',
-    imports: [TranslatePipe, FdUiButtonComponent, FdUiIconComponent],
+    imports: [FdUiCardHeaderDirective, FdUiCardTitleDirective, TranslatePipe, FdUiButtonComponent, FdUiIconComponent],
     templateUrl: './fasting-plan.html',
     styleUrl: './fasting-plan.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

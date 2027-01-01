@@ -1,7 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { FormField } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiIconComponent, FdUiInputComponent, FdUiSegmentedToggleComponent, type FdUiSegmentedToggleOption } from 'fd-ui-kit';
+import {
+    FdUiCardTitleDirective,
+    FdUiIconComponent,
+    FdUiInputComponent,
+    FdUiSegmentedToggleComponent,
+    type FdUiSegmentedToggleOption,
+} from 'fd-ui-kit';
 
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
@@ -11,7 +17,15 @@ import type { SetupMode } from '../../models/dashboard-setup';
 
 @Component({
     selector: 'fd-dashboard-setup-goals',
-    imports: [FormField, TranslatePipe, LocalizedNumberPipe, FdUiSegmentedToggleComponent, FdUiInputComponent, FdUiIconComponent],
+    imports: [
+        FdUiCardTitleDirective,
+        FormField,
+        TranslatePipe,
+        LocalizedNumberPipe,
+        FdUiSegmentedToggleComponent,
+        FdUiInputComponent,
+        FdUiIconComponent,
+    ],
     templateUrl: './dashboard-setup-goals.html',
     styleUrl: './dashboard-setup-goals.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

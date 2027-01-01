@@ -7,22 +7,10 @@
     font-size: var(--fd-text-helper-size);
 }
 h2 {
-    margin: 0;
     color: var(--fd-color-text);
-    font-size: var(--fd-text-card-title-size);
-    font-weight: var(--fd-text-card-title-weight);
-    line-height: var(--fd-text-card-title-line-height);
 }
 fd-ui-icon {
     color: var(--nutrient, var(--fd-color-primary-500));
-}
-.nutrients__header,
-.nutrients__reading {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--fd-space-card-inline-gap);
 }
 .nutrients {
     display: grid;
@@ -45,6 +33,11 @@ fd-ui-icon {
     }
 }
 .nutrients__reading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--fd-space-card-inline-gap);
     min-height: calc(var(--fd-text-body-nano-size) * var(--fd-text-caption-line-height));
     font-size: var(--fd-text-body-nano-size);
     line-height: var(--fd-text-caption-line-height);

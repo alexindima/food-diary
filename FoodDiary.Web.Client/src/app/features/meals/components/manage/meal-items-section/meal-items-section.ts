@@ -13,6 +13,7 @@ import {
     viewChild,
 } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { FdUiCardHeaderDirective, FdUiCardTitleDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
@@ -33,6 +34,8 @@ export type MealItemRestore = { item: MealItemFormValues; index: number };
 @Component({
     selector: 'fd-meal-items-section',
     imports: [
+        FdUiCardHeaderDirective,
+        FdUiCardTitleDirective,
         TranslatePipe,
         AiInputActionBarComponent,
         MealItemsListComponent,

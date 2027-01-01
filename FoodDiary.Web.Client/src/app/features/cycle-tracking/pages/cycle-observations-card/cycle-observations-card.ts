@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { FdUiCardHeaderDirective, FdUiCardTitleDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiEmptyStateComponent } from 'fd-ui-kit/empty-state/fd-ui-empty-state';
@@ -12,7 +13,15 @@ import { buildWeeklyObservations, nutritionPreview } from './cycle-observations.
 
 @Component({
     selector: 'fd-cycle-observations-card',
-    imports: [TranslatePipe, FdUiButtonComponent, FdUiCardComponent, FdUiEmptyStateComponent, FdUiIconComponent],
+    imports: [
+        FdUiCardHeaderDirective,
+        FdUiCardTitleDirective,
+        TranslatePipe,
+        FdUiButtonComponent,
+        FdUiCardComponent,
+        FdUiEmptyStateComponent,
+        FdUiIconComponent,
+    ],
     templateUrl: './cycle-observations-card.html',
     styleUrl: './cycle-observations-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

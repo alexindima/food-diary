@@ -4,8 +4,8 @@
 @let action = `DASHBOARD.DAY_SUMMARY.${mode}` | translate;
 <section class="day-summary" [attr.aria-label]="'DASHBOARD.DAY_SUMMARY.TITLE' | translate">
     <div class="overview">
-        <div class="heading fd-card-action-heading">
-            <h2 class="fd-ui-card-title">
+        <div fdUiCardHeader="inline" class="heading">
+            <h2 fdUiCardTitle>
                 {{ (atEnd ? 'DASHBOARD.DAY_SUMMARY.TITLE' : 'DASHBOARD.DAY_SUMMARY.AS_OF') | translate: { time: time() } }}
             </h2>
             <fd-ui-button
@@ -69,9 +69,9 @@
         />
     </div>
     <div #side class="day-summary__details" [class.day-summary__details--empty]="!data().meals.length">
-        <div class="heading">
+        <div fdUiCardHeader="start" class="heading">
             <fd-ui-icon [name]="sideIcon()" [style.color]="metric()?.color ?? 'var(--accent)'" />
-            <h3 class="fd-ui-card-title" aria-live="polite">{{ sideTitle() | translate }}</h3>
+            <h3 fdUiCardTitle aria-live="polite">{{ sideTitle() | translate }}</h3>
             <span class="current" [hidden]="!metric()"
                 >· {{ metric()?.value | localizedNumber: language() : 0 : 1 }} {{ metric()?.unit }}</span
             >

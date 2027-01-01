@@ -14,7 +14,7 @@ import {
     viewChild,
 } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiCardHeaderDirective, FdUiCardTitleDirective, FdUiIconComponent } from 'fd-ui-kit';
 
 import { FastingPanoramaComponent } from '../../../../components/shared/fasting-panorama/fasting-panorama';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
@@ -34,7 +34,15 @@ const SECONDS_SUFFIX = -3;
 
 @Component({
     selector: 'fd-dashboard-fasting-card',
-    imports: [TranslatePipe, FdUiIconComponent, FastingPanoramaComponent, FastingPlanComponent, FastingQuickCheckComponent],
+    imports: [
+        FdUiCardHeaderDirective,
+        FdUiCardTitleDirective,
+        TranslatePipe,
+        FdUiIconComponent,
+        FastingPanoramaComponent,
+        FastingPlanComponent,
+        FastingQuickCheckComponent,
+    ],
     templateUrl: './dashboard-fasting-card.html',
     styleUrl: './dashboard-fasting-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

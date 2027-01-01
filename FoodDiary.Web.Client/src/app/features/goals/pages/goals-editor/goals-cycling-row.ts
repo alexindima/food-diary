@@ -4,6 +4,8 @@ import {
     type FdUiBarChartCategory,
     FdUiButtonComponent,
     FdUiCardComponent,
+    FdUiCardHeaderDirective,
+    FdUiCardTitleDirective,
     FdUiFormErrorComponent,
     FdUiHintDirective,
     FdUiIconComponent,
@@ -25,6 +27,8 @@ const CALORIE_STEP = 50;
 @Component({
     selector: 'fd-goals-cycling-row',
     imports: [
+        FdUiCardHeaderDirective,
+        FdUiCardTitleDirective,
         TranslatePipe,
         LocalizedNumberPipe,
         FdUiButtonComponent,

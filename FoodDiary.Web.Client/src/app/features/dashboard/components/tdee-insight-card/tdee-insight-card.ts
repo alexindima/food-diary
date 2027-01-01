@@ -12,7 +12,7 @@ import {
     viewChild,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiCardHeaderDirective, FdUiCardTitleDirective, FdUiIconComponent } from 'fd-ui-kit';
 
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import type { TdeeInsight } from '../../../../shared/models/tdee-insight.data';
@@ -28,6 +28,8 @@ type Panel = 'overview' | 'details' | 'goal';
 @Component({
     selector: 'fd-tdee-insight-card',
     imports: [
+        FdUiCardHeaderDirective,
+        FdUiCardTitleDirective,
         DecimalPipe,
         FdUiButtonComponent,
         FdUiIconComponent,

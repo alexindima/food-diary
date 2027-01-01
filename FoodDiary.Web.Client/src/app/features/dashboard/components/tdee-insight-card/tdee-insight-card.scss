@@ -1,3 +1,4 @@
+@use 'mixins' as mixins;
 @use 'variables' as variables;
 @use './tdee-layout' as layout;
 
@@ -17,10 +18,7 @@
     --energy-rail: color-mix(in srgb, var(--fd-color-text-muted) 14%, transparent);
     --energy-footer: 3.5rem;
     @include layout.card;
-    border-radius: var(--fd-radius-card);
-    border: var(--fd-border-strong);
-    background: var(--fd-bg-card-surface);
-    box-shadow: var(--fd-shadow-lg);
+    @include mixins.widget-surface;
     color: var(--fd-color-text);
     font-variant-numeric: tabular-nums;
     &__heading,

@@ -218,7 +218,13 @@ Below 768px the authenticated app viewport sets the shared page gutter for all p
 
 Let the card own its insets. For a heading with a full-height action use `--fd-card-padding-top: var(--fd-space-card-action-top)` on `fd-ui-card`. Center the title beside the action. Use a single gap at each divider. Avoid stacking wrapper padding, default paragraph margins and a row minimum height. Let short empty states fit their content, reserving a chart height only where a chart needs it. Use the same tokens for skeletons.
 
-In compact phone cards use `fd-card-action-heading` on a single row with a title and a text action. It raises the title and action content together by 6px. The 44px target moves up only 2px and stays inside the card. Use `fd-card-stacked-heading` for the two-line trend header where the help target already reaches the top edge. Keep plain titles at the normal card inset. Verify the visible text, icons and button bounds in both styles.
+### Card headers and widget surfaces
+
+Use `fd-ui-card` for standard cards. Its `title`, `meta` and `fdUiCardActions` slot cover simple cases. For custom content, place `fdUiCardHeader` on the existing row and `fdUiCardTitle` on the native heading. Use `fdUiCardTitle="icon"` to align the icon and text with the shared item gap. Use `fd-ui-card-heading` for a title with optional icon, description and help. Set its `headingLevel` to match the document outline. Keep interactive controls outside the title.
+
+The default header places actions at the opposite edge. Use `start` to group items at the start. For compact phone cards use `fdUiCardHeader="actions"` for a title and trailing action, or `inline` for adjacent help. Both modes raise the visible content by 6px while keeping the 44px target inside the card. Use `stacked` for the two-line trend header. Keep the same layout on the loading placeholder. The directive owns row alignment and phone offsets. Verify text, icons and action bounds in both styles.
+
+When a chart or a multi-panel widget needs its own root, apply `@include mixins.widget-surface;` for the shared strong border, radius, card background and shadow. Keep layout and insets separate. Preserve distinct surfaces such as the daily tip gradient.
 
 For a quieter secondary action, use `appearance="compact-action"` on a solid secondary `fd-ui-button`. Its visible surface starts at 28px and the default target is 44px high. In the two-row phone layout of dashboard meal entry, the manual and history actions use 40px targets with 0.8rem labels. The camera and microphone retain 44px touch targets. Keep the whole button in normal flow, including its focus outline. Avoid overlapping hit areas and invisible extensions over adjacent rows.
 
@@ -261,7 +267,7 @@ Share the overview height and first-measurement layout with the loading template
 
 ### Dashboard cycle
 
-The first dashboard response determines whether cycle tracking is configured. Use the compact setup layout and localized copy to size the initial placeholder. Share the illustration, text spacing and action inset through `_cycle-layout.scss`. Keep the overview in the grid while editing so the card retains its height. Align both headers with `fd-card-action-heading`. On phones, use 36px button surfaces inside 44px targets. The initial quick check should fit without scrolling. Keep scrolling available for longer notes and larger text.
+The first dashboard response determines whether cycle tracking is configured. Use the compact setup layout and localized copy to size the initial placeholder. Share the illustration, text spacing and action inset through `_cycle-layout.scss`. Keep the overview in the grid while editing so the card retains its height. Align both headers with `fdUiCardHeader="actions"`. On phones, use 36px button surfaces inside 44px targets. The initial quick check should fit without scrolling. Keep scrolling available for longer notes and larger text.
 
 ### Meal entry spacing
 

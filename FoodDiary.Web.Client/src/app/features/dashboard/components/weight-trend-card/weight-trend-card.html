@@ -23,8 +23,8 @@
         />
     }
     <div class="weight-trend-card__overview" [attr.inert]="entryOpen() ? '' : null">
-        <div class="fd-card-action-heading fd-row fd-align-center fd-justify-between">
-            <h3 class="weight-trend-card__heading fd-ui-card-title fd-row fd-align-center">
+        <div fdUiCardHeader="actions">
+            <h3 fdUiCardTitle="icon" class="weight-trend-card__heading">
                 <fd-ui-icon [name]="iconName()" />
                 {{ name }}
             </h3>

@@ -628,7 +628,6 @@ for (const { directory, recursive, checkOffsets } of [
     ...sharedSpacingComponents.map(name => ({ directory: `components/shared/${name}`, recursive: true, checkOffsets: true })),
     { directory: 'components/shared/client-task-list', recursive: true, checkOffsets: true },
     { directory: 'components/shared/dashboard-widget-frame', recursive: true },
-    { directory: 'components/shared/dashboard-widget-header', recursive: true },
     { directory: 'components/shared/day-nutrition-summary', recursive: true },
     { directory: 'components/shared/food-recognition-history', recursive: true, checkOffsets: true },
     { directory: 'components/shared/header-actions-overflow', recursive: true, checkOffsets: true },
@@ -1621,9 +1620,9 @@ test('privacy settings limit page and illustration offsets to their respective l
     await checkPageContainer(`${page}.html`);
 });
 
-test('daily advice and widget headers share their icon and divider spacing with the card', async () => {
+test('daily advice and UI kit card headings share their icon and divider spacing with the card', async () => {
     const advice = join(app, 'features/dashboard/components/daily-advice-card/daily-advice-card.scss');
-    const header = join(app, 'components/shared/dashboard-widget-header/dashboard-widget-header.scss');
+    const header = join(kit, 'card/fd-ui-card-heading.scss');
     const icon = 'gap: var(--fd-space-card-item-gap);';
     const primitive = 'gap: var(--fd-space-xs);';
     await checkSpacingCases(
@@ -1636,6 +1635,9 @@ test('daily advice and widget headers share their icon and divider spacing with 
         [icon, 'margin-block: calc(0px - var(--fd-space-card-section-gap));'],
         [
             primitive,
+            'gap: var(--fd-space-page-card-gap);',
+            'padding: 4px;',
+            'inset-inline: var(--fd-space-sm);',
             'margin-block: calc(0px - var(--fd-space-sm));',
             'margin-block: calc(0px - var(--fd-space-card-item-gap));',
             'margin-block: calc(4px - var(--fd-space-card-section-gap));',
