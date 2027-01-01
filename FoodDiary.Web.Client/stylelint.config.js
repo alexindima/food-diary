@@ -429,7 +429,7 @@ export default {
                 'src/app/features/cycle-tracking/**/*.scss',
                 'src/app/features/dashboard/dialogs/dashboard-setup-dialog/**/*.scss',
                 'src/app/features/dietologist/**/*.scss',
-                'src/app/features/explore/dialogs/report-dialog/**/*.scss',
+                'src/app/features/explore/dialogs/{recipe-comments-dialog,report-dialog}/**/*.scss',
                 'src/app/features/fasting/**/*.scss',
                 'src/app/features/gamification/**/*.scss',
                 'src/app/features/goals/**/*.scss',

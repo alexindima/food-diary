@@ -135,7 +135,7 @@
                 <h3 class="fd-ui-card-title">{{ 'NOTIFICATIONS.EMPTY_TITLE' | translate }}</h3>
                 <p class="fd-ui-body-xs">{{ 'NOTIFICATIONS.EMPTY_TEXT' | translate }}</p>
                 <fd-ui-button fill="text" size="sm" (click)="openSettings()">
-                    <span class="fd-inline-center fd-gap-xxs"
+                    <span class="fd-inline-center fd-gap-card-inline"
                         >{{ 'NOTIFICATIONS.SETTINGS' | translate }}<fd-ui-icon name="chevron_right"
                     /></span>
                 </fd-ui-button>
@@ -153,7 +153,7 @@
                     <h3 class="fd-ui-card-title">{{ task.title }}</h3>
                     <p class="fd-ui-body-xs" [hidden]="!task.subtitle">{{ task.subtitle }}</p>
                     <fd-ui-button appearance="compact-action" size="sm" (click)="openTask()">
-                        <span class="fd-inline-center fd-gap-xxs"
+                        <span class="fd-inline-center fd-gap-card-inline"
                             >{{ 'NOTIFICATIONS.TASK_ACTION' | translate }}<fd-ui-icon name="chevron_right"
                         /></span>
                     </fd-ui-button>

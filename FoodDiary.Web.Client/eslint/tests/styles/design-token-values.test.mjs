@@ -643,6 +643,7 @@ test('food recognition and meal details use shared card spacing without profile 
 for (const directory of [
     'components/shared/active-filters',
     'components/shared/nutrient-badges',
+    'features/explore/dialogs/recipe-comments-dialog',
     'features/explore/dialogs/report-dialog',
     'features/products/components/favorite-product-row',
     'features/products/components/list/product-list-filters-dialog',
@@ -678,11 +679,13 @@ for (const directory of [
             if (file.endsWith('.scss')) {
                 const allowed = [
                     'gap: var(--fd-space-card-item-gap);',
+                    'margin: var(--fd-space-card-item-gap) 0 0;',
                     'padding: var(--fd-space-card-inset-y) var(--fd-space-card-inset-x);',
                     'inset-inline-end: var(--fd-space-card-inline-gap);',
                 ];
                 const rejected = [
                     'row-gap: var(--fd-space-page-card-gap);',
+                    'margin: var(--fd-space-xs) 0 0;',
                     'padding: 0 6px;',
                     'inset-block-start: 4px;',
                     '--fd-actions-gap: var(--fd-space-sm);',
