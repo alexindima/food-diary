@@ -416,14 +416,14 @@
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "68880fc21446d3ebaf92abf98d7c3a06509042d95027c45310153ae84633d7ed",
-          "reviewReason": "Reviewed the updated line count and risk score for SqliteWikiContextSearch. Decision points and unreferenced critical symbol counts are unchanged. The documented quality metrics still apply."
+          "sha256": "97bd88686175f0afa781f803532ff485e8513ea117dff9e76881b2cb6ff9b15e",
+          "reviewReason": "Checked both quality metric changes for this release. The cycle caption adds a tested year boundary decision, while flow selection changes the search line count. Index classification and risk interpretation are unchanged."
         }
       ],
-      "reason": "Reviewed the updated line count and risk score for SqliteWikiContextSearch. Decision points and unreferenced critical symbol counts are unchanged. The documented quality metrics still apply.",
+      "reason": "Checked both quality metric changes for this release. The cycle caption adds a tested year boundary decision, while flow selection changes the search line count. Index classification and risk interpretation are unchanged.",
       "baseRef": "origin/master",
-      "gitHead": "0ee1f00523f7b52d2490e490ebab5ecbfce67baa",
-      "reviewedAtUtc": "2027-01-01T01:44:30.6991036Z"
+      "gitHead": "6348333488e5b515f7be7c30a6a1782ac92ba62a",
+      "reviewedAtUtc": "2027-01-01T01:54:41.9064680Z"
     },
     {
       "pageId": "system.repository-catalog",

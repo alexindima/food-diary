@@ -13498,11 +13498,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-observations-card/cycle-observations.mapper.ts",
-      "nonBlankLines": 121,
-      "decisionPoints": 21,
+      "nonBlankLines": 127,
+      "decisionPoints": 22,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 33.92
+      "structuralRiskScore": 35.54
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-period-entry/cycle-period-entry.ts",
