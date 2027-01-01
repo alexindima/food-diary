@@ -167,7 +167,7 @@ public partial class NotificationsFeatureTests {
         repo.Seed(Notification.Create(userId, "info", "{}"));
         var pusher = new RecordingNotificationPusher();
         RecordingPostCommitActionQueue postCommitActionQueue = CreatePostCommitActionQueue();
-        var handler = new MarkAllNotificationsReadCommandHandler(repo, CreateCurrentUserAccessService(CreateUser(userId)), new NotificationClientRefreshService(repo, pusher, CreateNotificationUserContextService(CreateUser(userId))), postCommitActionQueue);
+        var handler = new MarkAllNotificationsReadCommandHandler(repo, CreateNotificationUserContextService(CreateUser(userId)), new NotificationClientRefreshService(repo, pusher, CreateNotificationUserContextService(CreateUser(userId))), postCommitActionQueue);
 
         Result result = await handler.Handle(
             new MarkAllNotificationsReadCommand(userId.Value),
@@ -190,7 +190,7 @@ public partial class NotificationsFeatureTests {
         var repo = new InMemoryNotificationRepository();
         var handler = new MarkAllNotificationsReadCommandHandler(
             repo,
-            CreateCurrentUserAccessService(CreateUser()),
+            CreateNotificationUserContextService(CreateUser()),
             new NotificationClientRefreshService(repo, new RecordingNotificationPusher(), CreateNotificationUserContextService(CreateUser())),
             CreatePostCommitActionQueue());
 
@@ -205,7 +205,7 @@ public partial class NotificationsFeatureTests {
     public async Task MarkAllNotificationsRead_WhenUserDeleted_ReturnsFailure() {
         var userId = UserId.New();
         var repo = new InMemoryNotificationRepository();
-        var handler = new MarkAllNotificationsReadCommandHandler(repo, CreateCurrentUserAccessService(CreateDeletedUser(userId)), new NotificationClientRefreshService(repo, new RecordingNotificationPusher(), CreateNotificationUserContextService(CreateUser(userId))), CreatePostCommitActionQueue());
+        var handler = new MarkAllNotificationsReadCommandHandler(repo, CreateNotificationUserContextService(CreateDeletedUser(userId)), new NotificationClientRefreshService(repo, new RecordingNotificationPusher(), CreateNotificationUserContextService(CreateUser(userId))), CreatePostCommitActionQueue());
 
         Result result = await handler.Handle(
             new MarkAllNotificationsReadCommand(userId.Value),
@@ -214,5 +214,27 @@ public partial class NotificationsFeatureTests {
         ResultAssert.Failure(result);
         Assert.Equal("Authentication.AccountDeleted", result.Error.Code);
         Assert.False(repo.MarkAllReadCalled);
+    }
+
+    [Theory]
+    [InlineData(null, "recipes", "Notifications.InvalidFeedRequest")]
+    [InlineData("1.0", "unknown", "Notifications.InvalidFeedRequest")]
+    [InlineData("1.0", "recipes", "Notifications.FeedChanged")]
+    public async Task MarkAllNotificationsRead_InvalidOrStaleScopeNeverWritesOrNotifiesAsync(
+        string? snapshot, string category, string error) {
+        var owner = UserId.New();
+        var repository = new InMemoryNotificationRepository();
+        repository.Seed(Notification.Create(owner, NotificationTypes.NewComment, "{}"));
+        repository.Seed(Notification.Create(owner, NotificationTypes.NewComment, "{}"));
+        RecordingPostCommitActionQueue actions = CreatePostCommitActionQueue();
+        INotificationUserContextService contexts = CreateNotificationUserContextService(CreateUser(owner));
+        var handler = new MarkAllNotificationsReadCommandHandler(repository, contexts,
+            new NotificationClientRefreshService(repository, new RecordingNotificationPusher(), contexts), actions);
+
+        Result result = await handler.Handle(new MarkAllNotificationsReadCommand(owner.Value, snapshot, category), CancellationToken.None);
+
+        ResultAssert.Failure(result, error);
+        Assert.False(repository.MarkAllReadCalled);
+        Assert.False(actions.HasActions);
     }
 }

@@ -2,7 +2,12 @@ import type { NotificationKind } from './notification-kind';
 import type { UtcInstant } from './semantics/date-value';
 import type { NotificationId } from './semantics/entity-id';
 
+export const NOTIFICATION_CATEGORIES = ['dietitian', 'weekly', 'recipes', 'diary', 'other'] as const;
+export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number];
+export type NotificationFilter = { category: NotificationCategory | null; unreadOnly: boolean };
+
 export type NotificationItem = {
+    category?: NotificationCategory;
     id: NotificationId;
     type: NotificationKind;
     title: string;

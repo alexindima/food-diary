@@ -109,7 +109,7 @@ export class SidebarComponent {
         effect(() => {
             // The reconciliation timer and explicit user actions handle retries after a failed first read.
             if (this.isAuthenticated() && !this.notificationService.notificationsRequested()) {
-                this.notificationService.ensureNotificationsLoaded();
+                this.notificationService.fetchUnreadCount();
             }
         });
 
@@ -219,7 +219,7 @@ export class SidebarComponent {
             if (this.isDestroyed()) {
                 return;
             }
-            const dialog = this.dialogService.open(NotificationsDialogComponent, { preset: 'list' });
+            const dialog = this.dialogService.open(NotificationsDialogComponent, { preset: 'list', size: 'md' });
             const unregisterClose = this.destroyRef.onDestroy(() => {
                 dialog.close();
             });

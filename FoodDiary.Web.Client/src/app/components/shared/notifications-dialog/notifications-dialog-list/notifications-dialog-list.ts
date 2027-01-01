@@ -8,11 +8,11 @@ import type { NotificationViewModel } from '../notifications-dialog-lib/notifica
     selector: 'fd-notifications-dialog-list',
     imports: [NotificationsDialogItemComponent],
     templateUrl: './notifications-dialog-list.html',
-    styleUrl: '../notifications-dialog.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NotificationsDialogListComponent {
     public readonly items = input.required<NotificationViewModel[]>();
 
     public readonly notificationOpen = output<NotificationItem>();
+    public readonly notificationRead = output<NotificationItem>();
 }

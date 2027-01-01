@@ -96,7 +96,7 @@ describe('NotificationRealtimeService connection guards', () => {
         expect(notificationService.ensureNotificationsLoaded).not.toHaveBeenCalled();
     });
 
-    it('connects with SignalR and loads notifications when authenticated token is available', async () => {
+    it('connects with SignalR and loads the badge when authenticated token is available', async () => {
         const { service, notificationService } = setup(true, AUTH_TOKEN);
 
         await waitForAsync(() => signalrMock.connection.start.mock.calls.length > 0);
@@ -111,8 +111,8 @@ describe('NotificationRealtimeService connection guards', () => {
         const options = withUrlCall?.[1] as { accessTokenFactory: () => Promise<string> };
         expect(await options.accessTokenFactory()).toBe(AUTH_TOKEN);
         expect(service.connected()).toBe(true);
-        expect(notificationService.fetchUnreadCount).not.toHaveBeenCalled();
-        expect(notificationService.ensureNotificationsLoaded).toHaveBeenCalledOnce();
+        expect(notificationService.fetchUnreadCount).toHaveBeenCalledOnce();
+        expect(notificationService.ensureNotificationsLoaded).not.toHaveBeenCalled();
     });
 
     it('forwards SignalR hub events to notification service', async () => {
@@ -132,8 +132,8 @@ describe('NotificationRealtimeService connection guards', () => {
         await waitForAsync(() => service.connected());
         signalrMock.triggerReconnected();
 
-        expect(notificationService.fetchUnreadCount).not.toHaveBeenCalled();
-        expect(notificationService.refreshNotifications).toHaveBeenCalledExactlyOnceWith({ supersedePending: true });
+        expect(notificationService.fetchUnreadCount).toHaveBeenLastCalledWith({ force: true, supersedePending: true });
+        expect(notificationService.refreshNotifications).not.toHaveBeenCalled();
         expect(service.connected()).toBe(true);
 
         signalrMock.triggerClose();
@@ -219,7 +219,7 @@ describe('Notification realtime account and credential changes', () => {
             expect(service.connected()).toBe(true);
         });
         expect(signalrMock.connection.start).toHaveBeenCalledOnce();
-        expect(notificationService.ensureNotificationsLoaded).toHaveBeenCalledOnce();
+        expect(notificationService.fetchUnreadCount).toHaveBeenCalledOnce();
     });
 
     it('keeps a new account connected when starting the previous account’s hub fails late', async () => {
@@ -393,7 +393,8 @@ describe('NotificationRealtimeService visibility reconciliation', () => {
         try {
             await waitForAsync(() => service.connected());
             expect(schedule.mock.calls.some(([, delay]) => delay === RECONCILIATION_INTERVAL_MS)).toBe(false);
-            expect(notificationService.ensureNotificationsLoaded).toHaveBeenCalledExactlyOnceWith();
+            expect(notificationService.fetchUnreadCount).toHaveBeenCalledExactlyOnceWith();
+            notificationService.fetchUnreadCount.mockClear();
 
             schedule.mockRestore();
             vi.useFakeTimers();
@@ -502,7 +503,8 @@ describe('NotificationRealtimeService view and refreshed credentials', () => {
             await waitForAsync(() => service.connected());
 
             expect(service.connected()).toBe(true);
-            expect(notificationService.ensureNotificationsLoaded).toHaveBeenCalledExactlyOnceWith();
+            expect(notificationService.fetchUnreadCount).toHaveBeenCalledExactlyOnceWith();
+            notificationService.fetchUnreadCount.mockClear();
             expect(schedule.mock.calls.some(([, delay]) => delay === RECONCILIATION_INTERVAL_MS)).toBe(false);
         } finally {
             schedule.mockRestore();

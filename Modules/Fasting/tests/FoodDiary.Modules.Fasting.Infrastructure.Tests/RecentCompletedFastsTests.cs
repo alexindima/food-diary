@@ -43,8 +43,16 @@ public sealed class RecentCompletedFastsTests(PostgresDatabaseFixture databaseFi
         Assert.Equal(new CompletedFastReadModel(from.AddHours(-24), from), Assert.Single(firstDay));
 
         (IReadOnlyList<FastingOccurrenceReadModel> history, _) = await repository.GetPagedByUserReadModelsAsync(
-            user.Id, 1, 10, from, to, FastingOccurrenceStatus.Completed, CancellationToken.None);
+            user.Id, 1, 10, from, to, FastingOccurrenceStatus.Completed, sessionId: null, CancellationToken.None);
+        (IReadOnlyList<FastingOccurrenceReadModel> selected, int selectedCount) = await repository.GetPagedByUserReadModelsAsync(
+            user.Id, 1, 1, sessionId: interrupted.Id.Value);
+        (IReadOnlyList<FastingOccurrenceReadModel> unauthorized, int unauthorizedCount) = await repository.GetPagedByUserReadModelsAsync(
+            other.Id, 1, 1, sessionId: interrupted.Id.Value);
         Assert.Multiple(
+            () => Assert.Equal(interrupted.Id, Assert.Single(selected).Id),
+            () => Assert.Equal(1, selectedCount),
+            () => Assert.Empty(unauthorized),
+            () => Assert.Equal(0, unauthorizedCount),
             () => Assert.Contains(history, row => row.Kind == FastingOccurrenceKind.EatDay),
             () => Assert.Contains(history, row => row.EndedAtUtc > to),
             () => Assert.DoesNotContain(history, row => row.StartedAtUtc < from),

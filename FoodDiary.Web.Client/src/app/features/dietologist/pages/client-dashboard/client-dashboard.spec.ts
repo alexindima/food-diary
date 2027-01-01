@@ -2310,6 +2310,36 @@ function getLastDashboardPeriod(): { dateFrom: Date; dateTo?: Date } | undefined
     return lastCall?.[1];
 }
 
+describe('Client dashboard task notifications', () => {
+    it('opens the requested task outside the loaded page and ignores an older response after another selection', () => {
+        const { task, firstPage } = createOverviewScenario();
+        const pending = new Subject<ClientTask[]>();
+        dietologistService.getTasksForClient
+            .mockReturnValueOnce(of(firstPage))
+            .mockReturnValueOnce(pending)
+            .mockReturnValueOnce(of([task]));
+        createComponent('client-1');
+        fixture.componentRef.setInput('taskId', 'older');
+        fixture.detectChanges();
+        fixture.componentRef.setInput('taskId', task.id);
+        fixture.detectChanges();
+        pending.next([{ ...task, id: entityId<'client-task'>('older') }]);
+        expect(dietologistService.getTasksForClient).toHaveBeenLastCalledWith('client-1', 1, undefined, task.id);
+        expect(component['tab']()).toBe('tasks');
+        expect(component['selectedTask']()?.id).toBe(task.id);
+        expect(component['tasks']()).toHaveLength(firstPage.length + 1);
+    });
+
+    it('keeps the task list open if the target is gone', () => {
+        createComponent('client-1');
+        fixture.componentRef.setInput('taskId', 'missing');
+        fixture.detectChanges();
+        expect(component['tab']()).toBe('tasks');
+        expect(component['selectedTask']()).toBeNull();
+        expect(toastService.info).toHaveBeenCalledWith('CLIENT_CARD.TASK_MISSING');
+    });
+});
+
 describe('Client dashboard identity and shared data', () => {
     it('does not request data or open an action for an empty route id', () => {
         createComponent('');

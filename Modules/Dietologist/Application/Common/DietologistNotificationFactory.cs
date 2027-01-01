@@ -14,8 +14,8 @@ internal static class DietologistNotificationFactory {
         new(clientUserId, NotificationIntent.NewClientTask(taskId.ToString("D")));
     public static NotificationRequest CreateClientTaskCancelled(UserId clientUserId, Guid taskId) =>
         new(clientUserId, NotificationIntent.ClientTaskCancelled(taskId.ToString("D")));
-    public static NotificationRequest CreateClientTaskChanged(UserId dietologistId, UserId clientUserId) =>
-        new(dietologistId, NotificationIntent.ClientTaskChangedForDietologist(clientUserId.Value.ToString("D")));
+    public static NotificationRequest CreateClientTaskChanged(UserId dietologistId, UserId clientUserId, Guid taskId) =>
+        new(dietologistId, NotificationIntent.ClientTaskChangedForDietologist(clientUserId.Value, taskId));
     public static NotificationRequest CreateClientTaskDueSoon(UserId userId, string referenceId) =>
         new(userId, NotificationIntent.ClientTaskDueSoon(referenceId));
     public static NotificationRequest CreateInvitationReceived(UserId userId, string clientName, string referenceId) =>

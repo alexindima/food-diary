@@ -174,4 +174,7 @@
   <data name="DietologistInvitationDeclined_Body" xml:space="preserve">
     <value>{0} отклонил(а) ваше приглашение. Вы можете отправить новое приглашение в любое время.</value>
   </data>
+  <data name="LegacyNotification_Title" xml:space="preserve">
+    <value>Уведомление Food Diary</value>
+  </data>
 </root>

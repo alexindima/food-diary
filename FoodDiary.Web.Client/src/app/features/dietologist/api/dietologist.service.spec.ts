@@ -407,6 +407,20 @@ describe('DietologistService client overview', () => {
     });
 });
 
+describe('DietologistService notification destinations', () => {
+    it('loads only the selected notification task for the specified client', async () => {
+        const task = makeTaskResponse();
+        const client = entityId<'user'>(task.clientUserId);
+        const pending = firstValueFrom(service.getTasksForClient(client, 1, undefined, entityId<'client-task'>(task.id)));
+        const request = httpMock.expectOne(req => req.url === `${BASE_URL}/clients/${client}/tasks`);
+        expect(request.request.params.get('taskId')).toBe(task.id);
+        expect(request.request.params.get('limit')).toBe('1');
+        request.flush([task]);
+        const loaded = await pending;
+        expect(loaded.at(0)?.id).toBe(task.id);
+    });
+});
+
 describe('DietologistService tasks and templates', () => {
     it('loads task pages on demand and preserves empty optional task fields', async () => {
         const task = makeTaskResponse();

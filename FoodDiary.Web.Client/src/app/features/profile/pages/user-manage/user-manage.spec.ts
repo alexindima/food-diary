@@ -69,6 +69,24 @@ describe('UserManageComponent measurement recovery', () => {
     });
 });
 
+describe('UserManageComponent notification destinations', () => {
+    it.each([
+        ['notifications', 'notifications'],
+        ['dietologist', 'coach'],
+    ])('opens and focuses %s once', async (section, key) => {
+        stubScrollIntoView();
+        await createComponentAsync(null, profileSaveUser());
+        fixture.componentRef.setInput('section', section);
+        fixture.detectChanges();
+        fixture.componentRef.setInput('section', undefined);
+        fixture.detectChanges();
+        const details = (fixture.nativeElement as HTMLElement).querySelector<HTMLDetailsElement>(`[data-profile-settings="${key}"]`);
+        expect(details?.open).toBe(true);
+        expect(document.activeElement).toBe(details?.querySelector('summary'));
+        expect(notificationsFacade.togglePushNotificationsAsync).not.toHaveBeenCalled();
+    });
+});
+
 describe('UserManageComponent fasting reminder deep link', () => {
     it.each([true, false])('opens notifications and focuses the available switch when push is %s', async enabled => {
         stubScrollIntoView();

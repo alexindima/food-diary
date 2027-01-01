@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5868,
-    "symbols": 5857,
+    "sourceFiles": 5876,
+    "symbols": 5865,
     "interfaceImplementationLinks": 272,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2946,
+      "class": 2948,
       "enum": 91,
-      "interface": 536,
-      "record": 2108,
+      "interface": 538,
+      "record": 2112,
       "record class": 5,
       "record struct": 161,
       "struct": 1,
@@ -35,12 +35,12 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 86,
-      "Other": 2639,
+      "Other": 2646,
       "Query": 366,
       "QueryHandler": 273,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
-      "Repository": 110,
+      "Repository": 111,
       "Request": 232,
       "Response": 343,
       "Service": 208,
@@ -16477,7 +16477,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Fasting/Application/Services/FastingNotificationCandidatePlanner.cs",
-      "line": 8
+      "line": 7
     },
     {
       "name": "FastingNotificationFactory",
@@ -26910,6 +26910,20 @@
       "line": 8
     },
     {
+      "name": "INotificationInboxReader",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Notifications/Application.Abstractions/Common/INotificationInboxReader.cs",
+      "line": 6
+    },
+    {
+      "name": "INotificationInboxWriter",
+      "kind": "interface",
+      "role": "Other",
+      "path": "Modules/Notifications/Application.Abstractions/Common/INotificationInboxWriter.cs",
+      "line": 6
+    },
+    {
       "name": "INotificationLookupRepository",
       "kind": "interface",
       "role": "LookupRepository",
@@ -27078,6 +27092,13 @@
       "line": 6
     },
     {
+      "name": "NotificationCategories",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Notifications/Application.Abstractions/Common/NotificationCategories.cs",
+      "line": 6
+    },
+    {
       "name": "NotificationErrors",
       "kind": "class",
       "role": "Other",
@@ -27132,6 +27153,20 @@
       "role": "Other",
       "path": "Modules/Notifications/Application.Abstractions/Common/WebPushSubscriptionData.cs",
       "line": 3
+    },
+    {
+      "name": "NotificationInboxSummary",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Notifications/Application.Abstractions/Models/NotificationInboxSummary.cs",
+      "line": 5
+    },
+    {
+      "name": "NotificationPageCursor",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Notifications/Application.Abstractions/Models/NotificationPageCursor.cs",
+      "line": 5
     },
     {
       "name": "NotificationReadModel",
@@ -27201,7 +27236,7 @@
       "kind": "class",
       "role": "CommandHandler",
       "path": "Modules/Notifications/Application/Commands/MarkAllNotificationsRead/MarkAllNotificationsReadCommandHandler.cs",
-      "line": 13
+      "line": 11
     },
     {
       "name": "MarkNotificationReadCommand",
@@ -27414,6 +27449,13 @@
       "line": 6
     },
     {
+      "name": "NotificationCountModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Notifications/Application/Models/NotificationCountModel.cs",
+      "line": 3
+    },
+    {
       "name": "NotificationModel",
       "kind": "record",
       "role": "Other",
@@ -27530,14 +27572,14 @@
       "kind": "record",
       "role": "Query",
       "path": "Modules/Notifications/Application/Queries/GetUnreadCount/GetUnreadCountQuery.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "GetUnreadCountQueryHandler",
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Notifications/Application/Queries/GetUnreadCount/GetUnreadCountQueryHandler.cs",
-      "line": 9
+      "line": 11
     },
     {
       "name": "GetWebPushConfigurationQuery",
@@ -27671,6 +27713,13 @@
       "role": "Other",
       "path": "Modules/Notifications/Contracts/Common/EmptyNotificationPayload.cs",
       "line": 3
+    },
+    {
+      "name": "FastingCompletionTarget",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Notifications/Contracts/Common/FastingCompletionTarget.cs",
+      "line": 5
     },
     {
       "name": "FastingPhaseNotificationPayload",
@@ -27876,6 +27925,13 @@
       "line": 5
     },
     {
+      "name": "NotificationInboxRepository",
+      "kind": "class",
+      "role": "Repository",
+      "path": "Modules/Notifications/Infrastructure/Persistence/NotificationInboxRepository.cs",
+      "line": 9
+    },
+    {
       "name": "NotificationReadStatusRepository",
       "kind": "class",
       "role": "Repository",
@@ -28055,7 +28111,7 @@
       "kind": "class",
       "role": "Controller",
       "path": "Modules/Notifications/Presentation/Controllers/NotificationOverviewController.cs",
-      "line": 13
+      "line": 15
     },
     {
       "name": "NotificationPushController",
@@ -28104,7 +28160,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Notifications/Presentation/Mappings/NotificationHttpMappings.cs",
-      "line": 22
+      "line": 23
     },
     {
       "name": "NotificationReadStatusHttpRequest",
@@ -28160,7 +28216,7 @@
       "kind": "record",
       "role": "Response",
       "path": "Modules/Notifications/Presentation/Responses/NotificationOverviewHttpResponse.cs",
-      "line": 3
+      "line": 5
     },
     {
       "name": "NotificationReadStatusHttpResponse",

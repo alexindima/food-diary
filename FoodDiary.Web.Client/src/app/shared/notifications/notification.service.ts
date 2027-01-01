@@ -13,6 +13,8 @@ import { createSdkConnection, sdkRequestOptions } from '../api/sdk/sdk-connectio
 import { requireSdkFields, sdkNullableFields } from '../api/sdk/sdk-response';
 import { SessionEventsService } from '../auth/session-events.service';
 import type {
+    NotificationCategory,
+    NotificationFilter,
     NotificationItem,
     NotificationPreferences,
     ScheduledNotificationResponse,
@@ -39,6 +41,17 @@ type FetchUnreadCountOptions = {
     force?: boolean;
     supersedePending?: boolean;
 };
+
+type FeedRequest = NotificationFilter & { session: number; countRevision: number; cursor?: string };
+type FeedPage = {
+    items: NotificationItem[];
+    unreadCount: number;
+    unreadByCategory?: Record<string, number> | null;
+    nextCursor?: string | null;
+    snapshot?: string | null;
+    version?: string | null;
+};
+const DEFAULT_FILTER: NotificationFilter = { category: null, unreadOnly: false };
 
 type NotificationState = {
     unreadCount: number | null;
@@ -69,6 +82,15 @@ export class NotificationService {
     public readonly notificationsLoaded = signal(false);
     public readonly notificationsRequested = signal(false);
     public readonly notificationsChangedVersion = signal(0);
+    public readonly feedFilter = signal(DEFAULT_FILTER);
+    public readonly unreadByCategory = signal<Partial<Record<NotificationCategory, number>>>({});
+    private readonly nextCursor = signal<string | null>(null);
+    public readonly hasMore = computed(() => this.nextCursor() !== null);
+    private readonly feedSnapshot = signal<string | undefined>(undefined);
+    public readonly canMarkAll = computed(() => this.feedSnapshot() !== undefined && !this.notificationsLoading());
+    private seenVersion: string | undefined;
+    private feedVersion: string | undefined;
+    private lastPageUnread: number | undefined;
     private readonly unreadCountLoaded = signal(false);
     private unreadCountRevision = 0;
     private notificationsReloadRequested = false;
@@ -94,38 +116,39 @@ export class NotificationService {
                             this.unreadCountRequest() === params &&
                             this.unreadCountRevision === params.countRevision
                         ) {
+                            this.observeVersion(response.version);
                             this.setServerUnreadCount(response.count);
                         }
                     }),
                 ),
     });
-    private readonly notificationsRequest = signal<{ session: number; countRevision: number } | undefined>(undefined);
+    private readonly notificationsRequest = signal<FeedRequest | undefined>(undefined);
     private readonly notificationsResource = rxResource({
         params: this.notificationsRequest,
         stream: ({ params, abortSignal }) =>
             this.sdk.client
                 .getNotificationsOverview(
-                    { version: this.sdk.version },
+                    {
+                        version: this.sdk.version,
+                        cursor: params.cursor,
+                        unreadOnly: params.unreadOnly || undefined,
+                        category: params.category ?? undefined,
+                    },
                     'body',
                     false,
                     sdkRequestOptions(undefined, this.silentLoadingContext),
                 )
                 .pipe(
                     map(value => requireSdkFields(value, ['items', 'unreadCount'])),
-                    map(({ items, unreadCount }) => ({ items: items.map(notificationFromSdk), unreadCount })),
-                    tap(({ items, unreadCount }) => {
+                    map(response => ({ ...response, items: response.items.map(notificationFromSdk) })),
+                    tap(page => {
                         if (
                             !abortSignal.aborted &&
                             this.notificationsRequest() === params &&
                             this.isCurrentSession(params.session) &&
                             !this.notificationsReloadRequested
                         ) {
-                            this.notifications.set(items);
-                            this.notificationsLoaded.set(true);
-                            // A newer SignalR count can arrive while this snapshot is in flight.
-                            if (this.unreadCountRevision === params.countRevision) {
-                                this.setServerUnreadCount(unreadCount);
-                            }
+                            this.applyPage(page, params);
                         }
                     }),
                     finalize(() => {
@@ -191,6 +214,50 @@ export class NotificationService {
         };
     }
 
+    private applyPage(page: FeedPage, params: FeedRequest): void {
+        const { items, unreadCount, version, nextCursor } = page;
+        const changed = !this.isCurrentFeed(page);
+        if (changed && params.cursor !== undefined) {
+            // A continuation must never splice two different feed revisions.
+            this.notificationsReloadRequested = true;
+            return;
+        }
+        if (params.cursor !== undefined) {
+            const existing = new Set(this.notifications().map(item => item.id));
+            this.notifications.update(previous => [...previous, ...items.filter(item => !existing.has(item.id))]);
+            this.nextCursor.set(nextCursor ?? null);
+        } else if (changed) {
+            this.notifications.set(items);
+            this.nextCursor.set(nextCursor ?? null);
+        }
+        this.applySummary(page);
+        this.notificationsLoaded.set(true);
+        // A newer SignalR count can arrive while this snapshot is in flight.
+        if (this.unreadCountRevision === params.countRevision) {
+            this.observeVersion(version);
+            this.setServerUnreadCount(unreadCount);
+        }
+    }
+
+    private applySummary(page: FeedPage): void {
+        this.feedVersion = page.version ?? undefined;
+        this.lastPageUnread = page.unreadCount;
+        this.feedSnapshot.set(page.snapshot ?? undefined);
+        this.unreadByCategory.set(page.unreadByCategory ?? {});
+    }
+
+    private isCurrentFeed(page: FeedPage): boolean {
+        if (page.version === undefined || page.version === null) {
+            return false;
+        }
+        // With unchanged membership, read status only moves in one direction. A read we
+        // already applied locally must not throw away older pages or invalidate their cursor.
+        return (
+            this.feedVersion === page.version ||
+            (this.feedSnapshot() !== undefined && page.snapshot === this.feedSnapshot() && this.lastPageUnread === page.unreadCount)
+        );
+    }
+
     public ensureNotificationsLoaded(): void {
         this.synchronizeSession();
         if (this.notificationsLoaded() || this.notificationsLoading()) {
@@ -198,6 +265,44 @@ export class NotificationService {
         }
 
         this.loadNotifications();
+    }
+
+    public setFeedFilter(filter: NotificationFilter): void {
+        const current = this.feedFilter();
+        if (current.unreadOnly === filter.unreadOnly && current.category === filter.category) {
+            return;
+        }
+        this.cancelFeed();
+        this.feedFilter.set(filter);
+        this.notifications.set([]);
+        this.loadNotifications();
+    }
+
+    public loadMore(): void {
+        const cursor = this.nextCursor();
+        if (cursor !== null) {
+            this.loadNotifications(cursor);
+        }
+    }
+
+    public releaseNotifications(): void {
+        this.cancelFeed();
+        this.notificationsRequested.set(false);
+        this.notificationsLoaded.set(false);
+        this.notifications.set([]);
+        this.feedFilter.set(DEFAULT_FILTER);
+        this.unreadByCategory.set({});
+    }
+
+    private cancelFeed(): void {
+        this.notificationsRequest.set(undefined);
+        this.notificationsResource.set(undefined);
+        this.notificationsReloadRequested = false;
+        this.notificationsLoading.set(false);
+        this.nextCursor.set(null);
+        this.feedSnapshot.set(undefined);
+        this.feedVersion = undefined;
+        this.lastPageUnread = undefined;
     }
 
     public refreshNotifications(options: { supersedePending?: boolean } = {}): void {
@@ -221,14 +326,32 @@ export class NotificationService {
                 }
                 const serverCountUpdated = this.unreadCountRevision !== countRevision;
                 const notification = this.notifications().find(item => item.id === notificationId);
-                if (!serverCountUpdated && notification?.isRead === false) {
-                    this.unreadCount.update(count => Math.max(0, count - 1));
+                if (notification?.isRead === false) {
+                    this.applyReadCounts(notification.category, serverCountUpdated);
                 }
-
-                this.notifications.update(items => items.map(item => (item.id === notificationId ? { ...item, isRead: true } : item)));
-                this.acknowledgeReadState({ refreshCount: serverCountUpdated });
+                this.notifications.update(items =>
+                    this.feedFilter().unreadOnly
+                        ? items.filter(item => item.id !== notificationId)
+                        : items.map(item => (item.id === notificationId ? { ...item, isRead: true } : item)),
+                );
+                this.acknowledgeReadState({
+                    refreshCount: serverCountUpdated,
+                    refreshFeed: this.feedFilter().unreadOnly && this.notifications().length === 0 && this.hasMore(),
+                });
             }),
         );
+    }
+
+    private applyReadCounts(category: NotificationCategory | undefined, serverCountUpdated: boolean): void {
+        if (this.lastPageUnread !== undefined) {
+            this.lastPageUnread--;
+        }
+        if (!serverCountUpdated) {
+            this.unreadCount.update(count => Math.max(0, count - 1));
+        }
+        if (category !== undefined) {
+            this.unreadByCategory.update(counts => ({ ...counts, [category]: Math.max(0, (counts[category] ?? 0) - 1) }));
+        }
     }
 
     public markAllRead(): Observable<void> {
@@ -236,7 +359,9 @@ export class NotificationService {
         const countRevision = this.unreadCountRevision;
         const originalFeed = this.notifications();
         const originalIds = new Set(originalFeed.map(item => item.id));
-        return this.sdk.client.putNotificationsReadAll({ version: this.sdk.version }).pipe(
+        const { category } = this.feedFilter();
+        const snapshot = this.feedSnapshot();
+        return this.sdk.client.putNotificationsReadAll({ version: this.sdk.version, snapshot, category: category ?? undefined }).pipe(
             tap(() => {
                 if (!this.isCurrentSession(session)) {
                     return;
@@ -244,13 +369,20 @@ export class NotificationService {
                 const feedUpdated = this.notifications() !== originalFeed;
                 const stateUpdated = feedUpdated || this.unreadCountRevision !== countRevision;
                 if (!stateUpdated) {
-                    this.unreadCount.set(0);
+                    const marked = category !== null ? (this.unreadByCategory()[category] ?? 0) : this.unreadCount();
+                    this.unreadCount.update(count => Math.max(0, count - marked));
+                    this.unreadByCategory.update(counts => (category !== null ? { ...counts, [category]: 0 } : {}));
                 }
                 // Notifications that appeared during the request may have arrived after the server marked the old ones read.
                 this.notifications.update(items =>
-                    items.map(item => (originalIds.has(item.id) && !item.isRead ? { ...item, isRead: true } : item)),
+                    items
+                        .map(item => (originalIds.has(item.id) && !item.isRead ? { ...item, isRead: true } : item))
+                        .filter(item => !this.feedFilter().unreadOnly || !item.isRead),
                 );
-                this.acknowledgeReadState({ refreshCount: stateUpdated || this.notificationsLoading(), refreshFeed: feedUpdated });
+                this.acknowledgeReadState({
+                    refreshCount: stateUpdated || this.notificationsLoading(),
+                    refreshFeed: feedUpdated || snapshot !== undefined,
+                });
             }),
         );
     }
@@ -383,7 +515,18 @@ export class NotificationService {
         }
         this.notificationsChangedVersion.update(version => version + 1);
         this.readStateChanged.next();
-        this.refreshNotifications({ supersedePending: true });
+        if (this.notificationsRequested()) {
+            this.refreshNotifications({ supersedePending: true });
+        } else {
+            this.fetchUnreadCount({ force: true, supersedePending: true });
+        }
+    }
+
+    private observeVersion(version: string | null | undefined): void {
+        if (version !== null && version !== undefined && this.seenVersion !== undefined && this.seenVersion !== version) {
+            this.notificationsChangedVersion.update(previous => previous + 1);
+        }
+        this.seenVersion = version ?? undefined;
     }
 
     private setServerUnreadCount(count: number): void {
@@ -396,7 +539,7 @@ export class NotificationService {
     private acknowledgeReadState({ refreshCount, refreshFeed }: { refreshCount: boolean; refreshFeed?: boolean }): void {
         // Reads started before the successful write may still contain the previous unread state.
         // A count received during the write may already include it, so reconcile from the server.
-        if (refreshFeed === true || this.notificationsLoading()) {
+        if ((refreshFeed === true && this.notificationsRequested()) || this.notificationsLoading()) {
             this.refreshNotifications({ supersedePending: true });
         } else if (refreshCount || untracked(this.unreadCountResource.isLoading)) {
             this.fetchUnreadCount({ force: true, supersedePending: true });
@@ -404,7 +547,7 @@ export class NotificationService {
         this.readStateChanged.next();
     }
 
-    private loadNotifications(): void {
+    private loadNotifications(cursor?: string): void {
         const session = this.synchronizeSession();
         if (this.sessionOwner === null || this.notificationsLoading()) {
             return;
@@ -415,7 +558,7 @@ export class NotificationService {
         this.unreadCountResource.set(undefined);
         this.notificationsRequested.set(true);
         this.notificationsLoading.set(true);
-        this.notificationsRequest.set({ session, countRevision: this.unreadCountRevision });
+        this.notificationsRequest.set({ session, countRevision: this.unreadCountRevision, ...this.feedFilter(), cursor });
     }
 
     private readSessionOwner(): string | null {
@@ -440,16 +583,11 @@ export class NotificationService {
         this.sessionVersion++;
         this.unreadCountRequest.set(undefined);
         this.unreadCountResource.set(undefined);
-        this.notificationsRequest.set(undefined);
-        this.notificationsResource.set(undefined);
+        this.releaseNotifications();
+        this.seenVersion = undefined;
         this.unreadCount.set(0);
         this.unreadCountLoaded.set(false);
         this.unreadCountRevision = 0;
-        this.notifications.set([]);
-        this.notificationsLoading.set(false);
-        this.notificationsLoaded.set(false);
-        this.notificationsRequested.set(false);
-        this.notificationsReloadRequested = false;
         this.notificationsChangedVersion.set(0);
     }
 }

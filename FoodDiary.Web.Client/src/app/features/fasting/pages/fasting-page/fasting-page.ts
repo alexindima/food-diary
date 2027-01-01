@@ -9,6 +9,7 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import type { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiInlineAlertComponent, type FdUiInlineAlertSeverity } from 'fd-ui-kit/inline-alert/fd-ui-inline-alert';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { firstValueFrom } from 'rxjs';
 
 import { FastingPanoramaComponent } from '../../../../components/shared/fasting-panorama/fasting-panorama';
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
@@ -25,6 +26,7 @@ import {
     type FastingSession,
     type FastingSessionStatus,
 } from '../../../../shared/models/fasting.data';
+import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
 import {
@@ -112,6 +114,10 @@ export class FastingPageComponent {
     private readonly toastService = inject(FdUiToastService);
     private readonly query = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
     private readonly checkInRequested = computed(() => this.query().get('intent') === 'check-in');
+    private readonly requestedSession = computed(() => {
+        const id = this.query().get('sessionId');
+        return id !== null && id.length > 0 && this.query().get('intent') === 'session-complete' ? entityId<'fasting-session'>(id) : null;
+    });
     private checkInOpen = false;
     protected readonly plan = this.facade.plan;
     protected readonly week = this.facade.week;
@@ -189,6 +195,14 @@ export class FastingPageComponent {
             },
         });
         this.facade.initialize();
+        effect(() => {
+            const id = this.requestedSession();
+            if (id !== null && !this.isLoading() && !this.overviewLoadError()) {
+                untracked(() => {
+                    void this.openNotificationSessionAsync(id);
+                });
+            }
+        });
         effect(() => {
             if (this.checkInRequested() && !this.isLoading() && !this.overviewLoadError()) {
                 untracked(() => {
@@ -285,6 +299,38 @@ export class FastingPageComponent {
                 }
             });
         this.closeDialogOnDestroy(dialog);
+    }
+
+    private async openNotificationSessionAsync(id: FastingSession['id']): Promise<void> {
+        const consumed = await this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { intent: null, sessionId: null },
+            queryParamsHandling: 'merge',
+            preserveFragment: true,
+            replaceUrl: true,
+        });
+        if (!consumed) {
+            return;
+        }
+        const navigation = this.router.lastSuccessfulNavigation();
+        const isCurrent = (): boolean => !this.destroyRef.destroyed && this.router.lastSuccessfulNavigation() === navigation;
+        try {
+            const session = await firstValueFrom(this.facade.findSession(id).pipe(takeUntilDestroyed(this.destroyRef)), {
+                defaultValue: undefined,
+            });
+            if (!isCurrent()) {
+                return;
+            }
+            if (session === undefined) {
+                this.toastService.info(this.translateService.instant('FASTING.PLAN.SESSION_MISSING'));
+                return;
+            }
+            this.openSessionDetails(session);
+        } catch {
+            if (isCurrent()) {
+                this.toastService.error(this.translateService.instant('FASTING.REQUEST_ERROR'));
+            }
+        }
     }
 
     private async consumeCheckInIntentAsync(): Promise<void> {

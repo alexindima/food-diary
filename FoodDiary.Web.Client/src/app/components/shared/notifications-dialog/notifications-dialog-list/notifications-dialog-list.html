@@ -1,5 +1,9 @@
-<div class="notifications-dialog__list fd-grid fd-gap-card-section" role="list" aria-live="polite">
+<div class="notifications-dialog__list fd-stack" role="list" aria-live="polite">
     @for (item of items(); track item.notification.id) {
-        <fd-notifications-dialog-item [item]="item" (notificationOpen)="notificationOpen.emit($event)" />
+        <fd-notifications-dialog-item
+            [item]="item"
+            (notificationOpen)="notificationOpen.emit($event)"
+            (notificationRead)="notificationRead.emit($event)"
+        />
     }
 </div>

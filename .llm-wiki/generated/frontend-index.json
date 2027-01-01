@@ -8,20 +8,20 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3765,
-    "symbols": 1233,
+    "typescriptFiles": 3770,
+    "symbols": 1235,
     "routes": 123,
     "features": 48,
-    "specs": 1157,
+    "specs": 1158,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 774,
+      "Component": 775,
       "Directive": 25,
       "Facade": 116,
       "Other": 60,
       "Pipe": 8,
-      "Service": 249
+      "Service": 250
     }
   },
   "features": [
@@ -886,6 +886,8 @@
         "ExploreInteractionsFacade",
         "ExploreService",
         "LikeService",
+        "RecipeCommentsDialogComponent",
+        "RecipeCommentsDialogService",
         "RecipeReportDialogService",
         "ReportDialogComponent",
         "ReportService"
@@ -898,6 +900,7 @@
         "FoodDiary.Web.Client/src/app/features/explore/api/like.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/explore/api/report.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/explore/contracts/recipe-report-dialog.service.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/explore/dialogs/recipe-comments-dialog/recipe-comments-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/explore/dialogs/report-dialog/report-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/explore/dialogs/report-dialog/report-dialog.tokens.spec.ts",
         "FoodDiary.Web.Client/src/app/features/explore/lib/explore-interactions.facade.spec.ts"
@@ -4485,14 +4488,14 @@
       "role": "Component",
       "selector": "fd-notifications-dialog-list",
       "path": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog-list/notifications-dialog-list.ts",
-      "line": 14
+      "line": 13
     },
     {
       "name": "NotificationsDialogComponent",
       "role": "Component",
       "selector": "fd-notifications-dialog",
       "path": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog.ts",
-      "line": 33
+      "line": 46
     },
     {
       "name": "NutrientBadgesComponent",
@@ -5930,11 +5933,25 @@
       "line": 13
     },
     {
+      "name": "RecipeCommentsDialogService",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/explore/contracts/recipe-comments-dialog.service.ts",
+      "line": 8
+    },
+    {
       "name": "RecipeReportDialogService",
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/explore/contracts/recipe-report-dialog.service.ts",
       "line": 8
+    },
+    {
+      "name": "RecipeCommentsDialogComponent",
+      "role": "Component",
+      "selector": "fd-recipe-comments-dialog",
+      "path": "FoodDiary.Web.Client/src/app/features/explore/dialogs/recipe-comments-dialog/recipe-comments-dialog.ts",
+      "line": 38
     },
     {
       "name": "ReportDialogComponent",
@@ -6221,7 +6238,7 @@
       "role": "Component",
       "selector": "fd-fasting-page",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.ts",
-      "line": 102
+      "line": 104
     },
     {
       "name": "GamificationService",
@@ -8139,7 +8156,7 @@
       "role": "Component",
       "selector": "fd-user-manage",
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.ts",
-      "line": 119
+      "line": 120
     },
     {
       "name": "DietologistPromoComponent",
@@ -8979,14 +8996,14 @@
       "role": "Component",
       "selector": "fd-public-recipe-detail",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-detail/public-detail.ts",
-      "line": 49
+      "line": 50
     },
     {
       "name": "ClientTasksService",
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/api/client-tasks.service.ts",
-      "line": 27
+      "line": 28
     },
     {
       "name": "RecommendationsService",
@@ -9868,7 +9885,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/dietologist.service.ts",
-      "line": 245
+      "line": 246
     },
     {
       "name": "ExercisesSdk",
@@ -9889,7 +9906,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/fasting.service.ts",
-      "line": 108
+      "line": 109
     },
     {
       "name": "FavoriteMealsSdk",
@@ -9987,7 +10004,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/notifications.service.ts",
-      "line": 109
+      "line": 115
     },
     {
       "name": "NutritionAssistantSdk",
@@ -10526,7 +10543,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 53
+      "line": 66
     },
     {
       "name": "PushNotificationInteractionService",
@@ -11417,8 +11434,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 6404,
-      "russianProperties": 6404,
+      "englishProperties": 6437,
+      "russianProperties": 6437,
       "countsMatch": true
     },
     {

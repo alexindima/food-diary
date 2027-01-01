@@ -9,7 +9,11 @@ public static class NotificationTargetUrlResolver {
             NotificationTypes.TestNotification => "/profile",
             NotificationTypes.PasswordSetupSuggested => "/profile?intent=set-password",
             NotificationTypes.FastingCheckInReminder => "/fasting?intent=check-in",
+            NotificationTypes.FastingCompleted when FastingCompletionTarget.Parse(referenceId) is { } completion =>
+                $"/fasting?intent=session-complete&sessionId={completion.OccurrenceId:D}",
             NotificationTypes.FastingCompleted => "/fasting?intent=session-complete",
+            NotificationTypes.NewComment when Guid.TryParseExact(referenceId, "D", out Guid recipeId) && recipeId != Guid.Empty =>
+                $"/explore/{recipeId:D}?section=comments",
             NotificationTypes.FastingWindowStarted => "/fasting?intent=fasting-window",
             NotificationTypes.EatingWindowStarted => "/fasting?intent=eating-window",
             NotificationTypes.NewRecommendation when !string.IsNullOrWhiteSpace(referenceId) =>
@@ -36,13 +40,25 @@ public static class NotificationTargetUrlResolver {
                 string.Create(CultureInfo.InvariantCulture, $"/weekly-check-in?weekStart={reminder.WeekStart:yyyy-MM-dd}"),
             NotificationTypes.WeeklyGoalReminder => "/weekly-check-in",
             NotificationTypes.ClientTaskChangedForDietologist when !string.IsNullOrWhiteSpace(referenceId) =>
-                $"/dietologist/clients/{referenceId}",
+                ResolveChangedTaskUrl(referenceId),
             NotificationTypes.DietologistInvitationReceived when !string.IsNullOrWhiteSpace(referenceId) =>
                 $"/dietologist-invitations/{referenceId}",
-            NotificationTypes.DietologistInvitationAccepted => "/profile",
-            NotificationTypes.DietologistInvitationDeclined => "/profile",
+            NotificationTypes.DietologistInvitationAccepted or NotificationTypes.DietologistInvitationDeclined =>
+                "/profile?section=dietologist",
             _ => null,
         };
+    }
+
+    private static string? ResolveChangedTaskUrl(string referenceId) {
+        string[] parts = referenceId.Split('|', 2);
+        if (!Guid.TryParseExact(parts[0], "D", out Guid clientId) || clientId == Guid.Empty) {
+            return null;
+        }
+        // Older events identify the client only. Open their tasks without guessing which one changed.
+        string tasks = $"/dietologist/clients/{clientId:D}?section=tasks";
+        return parts.Length == 2 && Guid.TryParseExact(parts[1], "D", out Guid taskId) && taskId != Guid.Empty
+            ? $"{tasks}&taskId={taskId:D}"
+            : tasks;
     }
 
     private static string? ResolveDietologistRecommendationCommentUrl(string referenceId) {

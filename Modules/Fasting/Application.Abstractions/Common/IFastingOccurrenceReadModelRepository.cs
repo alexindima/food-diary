@@ -28,5 +28,6 @@ public interface IFastingOccurrenceReadModelRepository {
         DateTime? from = null,
         DateTime? to = null,
         FastingOccurrenceStatus? status = null,
+        Guid? sessionId = null,
         CancellationToken cancellationToken = default);
 }

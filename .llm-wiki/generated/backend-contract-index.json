@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "contracts": 2096,
+    "contracts": 2099,
     "ambiguousContracts": 36,
-    "consumerEdges": 21767,
-    "productionConsumerEdges": 12200,
-    "testConsumerEdges": 9567,
-    "consumedContracts": 2096,
+    "consumerEdges": 21786,
+    "productionConsumerEdges": 12213,
+    "testConsumerEdges": 9573,
+    "consumedContracts": 2099,
     "unconsumedContracts": 0
   },
   "contracts": [
@@ -8617,6 +8617,23 @@
       ],
       "definitionPaths": [
         "Modules/Fasting/Presentation.Contracts/Responses/FastingCheckInHttpResponse.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "FastingCompletionTarget",
+      "roles": [
+        "Other"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/FastingCompletionTarget.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -19485,6 +19502,40 @@
       ],
       "definitionPaths": [
         "Shared/FoodDiary.Mediator/INotificationHandler.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "INotificationInboxReader",
+      "roles": [
+        "Other"
+      ],
+      "kinds": [
+        "interface"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Application.Abstractions/Common/INotificationInboxReader.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "INotificationInboxWriter",
+      "roles": [
+        "Other"
+      ],
+      "kinds": [
+        "interface"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Application.Abstractions/Common/INotificationInboxWriter.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -57381,6 +57432,19 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/Application.Abstractions/Common/IClientTaskReadModelRepository.cs",
       "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "ClientTaskFilter",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Dietologist/Application.Abstractions/Models/ClientTaskFilter.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/Application/Queries/GetClientTasksForDietologist/GetClientTasksForDietologistQueryHandler.cs",
+      "isTest": false,
       "referenceCount": 1
     },
     {
@@ -57395,6 +57459,19 @@
       "consumerPath": "Modules/Dietologist/Application/Queries/GetMyClientTasks/GetMyClientTasksQuery.cs",
       "isTest": false,
       "referenceCount": 1
+    },
+    {
+      "contract": "ClientTaskFilter",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Dietologist/Application.Abstractions/Models/ClientTaskFilter.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/ClientTaskHandlerTests.cs",
+      "isTest": true,
+      "referenceCount": 2
     },
     {
       "contract": "ClientTaskFilter",
@@ -57680,7 +57757,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/ClientTaskHandlerTests.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "ClientTaskReadModel",
@@ -76503,6 +76580,32 @@
       "referenceCount": 1
     },
     {
+      "contract": "FastingCompletionTarget",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/FastingCompletionTarget.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Fasting/Application/Services/FastingNotificationCandidatePlanner.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "FastingCompletionTarget",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/FastingCompletionTarget.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/Application.Abstractions/Common/NotificationTargetUrlResolver.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
       "contract": "FastingDayHttpResponse",
       "roles": [
         "Response"
@@ -87312,7 +87415,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/ClientTaskHandlerTests.cs",
       "isTest": true,
-      "referenceCount": 3
+      "referenceCount": 4
     },
     {
       "contract": "GetClientTasksForDietologistQuery",
@@ -93490,7 +93593,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/NotificationsFeatureTests.Queries.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 4
     },
     {
       "contract": "GetNotificationOverviewQuery",
@@ -112182,7 +112285,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/ClientTaskHandlerTests.cs",
       "isTest": true,
-      "referenceCount": 8
+      "referenceCount": 10
     },
     {
       "contract": "IClientTaskReadModelRepository",
@@ -121463,19 +121566,6 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Meals/Application/Queries/GetPlannedProducts/GetPlannedProductsQueryHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "ICurrentUserAccessService",
-      "roles": [
-        "Service"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Access.Contracts/Common/ICurrentUserAccessService.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Notifications/Application/Commands/MarkAllNotificationsRead/MarkAllNotificationsReadCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -156429,6 +156519,136 @@
       "referenceCount": 1
     },
     {
+      "contract": "INotificationInboxReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Application.Abstractions/Common/INotificationInboxReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/Application/Queries/GetNotificationOverview/GetNotificationOverviewQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "INotificationInboxReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Application.Abstractions/Common/INotificationInboxReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/Application/Queries/GetUnreadCount/GetUnreadCountQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "INotificationInboxReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Application.Abstractions/Common/INotificationInboxReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/Infrastructure/ModuleRegistration.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "INotificationInboxReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Application.Abstractions/Common/INotificationInboxReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/Infrastructure/Persistence/NotificationInboxRepository.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "INotificationInboxReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Application.Abstractions/Common/INotificationInboxReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/NotificationsFeatureTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "INotificationInboxReader",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Application.Abstractions/Common/INotificationInboxReader.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/NotificationsFeatureTests.Queries.cs",
+      "isTest": true,
+      "referenceCount": 6
+    },
+    {
+      "contract": "INotificationInboxWriter",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Application.Abstractions/Common/INotificationInboxWriter.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/Application/Commands/MarkAllNotificationsRead/MarkAllNotificationsReadCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "INotificationInboxWriter",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Application.Abstractions/Common/INotificationInboxWriter.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/Infrastructure/ModuleRegistration.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "INotificationInboxWriter",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Application.Abstractions/Common/INotificationInboxWriter.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/Infrastructure/Persistence/NotificationInboxRepository.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "INotificationInboxWriter",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Application.Abstractions/Common/INotificationInboxWriter.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/NotificationsFeatureTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
       "contract": "INotificationLookupRepository",
       "roles": [
         "LookupRepository"
@@ -156723,33 +156943,7 @@
         "Modules/Notifications/Application.Abstractions/Common/INotificationReadModelRepository.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Notifications/Application/Queries/GetNotificationOverview/GetNotificationOverviewQueryHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "INotificationReadModelRepository",
-      "roles": [
-        "ReadModelRepository"
-      ],
-      "definitionPaths": [
-        "Modules/Notifications/Application.Abstractions/Common/INotificationReadModelRepository.cs"
-      ],
-      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/Application/Queries/GetNotifications/GetNotificationsQueryHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "INotificationReadModelRepository",
-      "roles": [
-        "ReadModelRepository"
-      ],
-      "definitionPaths": [
-        "Modules/Notifications/Application.Abstractions/Common/INotificationReadModelRepository.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Notifications/Application/Queries/GetUnreadCount/GetUnreadCountQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -156791,19 +156985,6 @@
       "consumerPath": "Modules/Identity/tests/FoodDiary.Modules.Identity.Application.Tests/Authentication/AuthenticationCommandHandlerTests.cs",
       "isTest": true,
       "referenceCount": 1
-    },
-    {
-      "contract": "INotificationReadModelRepository",
-      "roles": [
-        "ReadModelRepository"
-      ],
-      "definitionPaths": [
-        "Modules/Notifications/Application.Abstractions/Common/INotificationReadModelRepository.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/NotificationsFeatureTests.Queries.cs",
-      "isTest": true,
-      "referenceCount": 4
     },
     {
       "contract": "INotificationReadModelRepository",
@@ -157347,6 +157528,19 @@
         "Modules/Notifications/Application/Common/INotificationUserContextService.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/Application/Commands/MarkAllNotificationsRead/MarkAllNotificationsReadCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "INotificationUserContextService",
+      "roles": [
+        "Service"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Application/Common/INotificationUserContextService.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/Application/DependencyInjection.cs",
       "isTest": false,
       "referenceCount": 1
@@ -157466,7 +157660,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/NotificationsFeatureTests.ReadCommands.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 3
     },
     {
       "contract": "INotificationWebPushOutbox",
@@ -158271,19 +158465,6 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/Application/Commands/CleanupExpiredNotifications/CleanupExpiredNotificationsCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 1
-    },
-    {
-      "contract": "INotificationWriteRepository",
-      "roles": [
-        "WriteRepository"
-      ],
-      "definitionPaths": [
-        "Modules/Notifications/Application.Abstractions/Common/INotificationWriteRepository.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Notifications/Application/Commands/MarkAllNotificationsRead/MarkAllNotificationsReadCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -215509,6 +215690,19 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IWriteCapability.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/Application.Abstractions/Common/INotificationInboxWriter.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IWriteCapability",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IWriteCapability.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Users/Application/Common/IEmailLoginAccountStore.cs",
       "isTest": false,
       "referenceCount": 1
@@ -220256,7 +220450,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/NotificationsFeatureTests.ReadCommands.cs",
       "isTest": true,
-      "referenceCount": 3
+      "referenceCount": 4
     },
     {
       "contract": "MarkAllNotificationsReadCommand",
@@ -231564,6 +231758,19 @@
         "Modules/Notifications/Application.Abstractions/Common/NotificationErrors.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/Application/Commands/MarkAllNotificationsRead/MarkAllNotificationsReadCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "NotificationErrors",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Application.Abstractions/Common/NotificationErrors.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/Application/Commands/MarkNotificationRead/MarkNotificationReadCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -231593,6 +231800,19 @@
       "consumerPath": "Modules/Notifications/Application/Commands/UpsertWebPushSubscription/UpsertWebPushSubscriptionCommandHandler.cs",
       "isTest": false,
       "referenceCount": 2
+    },
+    {
+      "contract": "NotificationErrors",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Application.Abstractions/Common/NotificationErrors.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/Application/Queries/GetNotificationOverview/GetNotificationOverviewQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
     },
     {
       "contract": "NotificationErrors",
@@ -231670,7 +231890,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Presentation.Tests/NotificationsControllerTests.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 3
     },
     {
       "contract": "NotificationIntent",
@@ -231915,9 +232135,22 @@
         "Modules/Notifications/Presentation/Responses/NotificationOverviewHttpResponse.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/NotificationReadStatusIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 14
+    },
+    {
+      "contract": "NotificationOverviewHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Presentation/Responses/NotificationOverviewHttpResponse.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Presentation.Tests/NotificationsControllerTests.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 3
     },
     {
       "contract": "NotificationPayloads",
@@ -231943,7 +232176,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/Contracts/Common/NotificationIntent.cs",
       "isTest": false,
-      "referenceCount": 13
+      "referenceCount": 14
     },
     {
       "contract": "NotificationPayloads",
@@ -232669,9 +232902,22 @@
         "Modules/Notifications/Contracts/Common/NotificationTypes.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/Application.Abstractions/Common/NotificationCategories.cs",
+      "isTest": false,
+      "referenceCount": 23
+    },
+    {
+      "contract": "NotificationTypes",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/NotificationTypes.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/Application.Abstractions/Common/NotificationTargetUrlResolver.cs",
       "isTest": false,
-      "referenceCount": 26
+      "referenceCount": 28
     },
     {
       "contract": "NotificationTypes",
@@ -232762,7 +233008,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/Contracts/Common/NotificationIntent.cs",
       "isTest": false,
-      "referenceCount": 21
+      "referenceCount": 22
     },
     {
       "contract": "NotificationTypes",
@@ -232801,7 +233047,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/Infrastructure/Resources/NotificationResourceRenderer.cs",
       "isTest": false,
-      "referenceCount": 9
+      "referenceCount": 10
     },
     {
       "contract": "NotificationTypes",
@@ -232880,6 +233126,19 @@
       "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/FastingNotificationReliabilityIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 2
+    },
+    {
+      "contract": "NotificationTypes",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Contracts/Common/NotificationTypes.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/NotificationReadStatusIntegrationTests.cs",
+      "isTest": true,
+      "referenceCount": 7
     },
     {
       "contract": "NotificationTypes",
@@ -233022,7 +233281,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/NotificationContractTests.cs",
       "isTest": true,
-      "referenceCount": 30
+      "referenceCount": 38
     },
     {
       "contract": "NotificationTypes",
@@ -233087,7 +233346,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/NotificationsFeatureTests.Queries.cs",
       "isTest": true,
-      "referenceCount": 11
+      "referenceCount": 19
     },
     {
       "contract": "NotificationTypes",
@@ -233100,7 +233359,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/NotificationsFeatureTests.ReadCommands.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 3
     },
     {
       "contract": "NotificationTypes",
@@ -233217,7 +233476,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Infrastructure.Tests/Services/WebPushNotificationSenderTests.cs",
       "isTest": true,
-      "referenceCount": 64
+      "referenceCount": 67
     },
     {
       "contract": "NotificationTypes",
@@ -273812,9 +274071,22 @@
         "Modules/Notifications/Presentation/Responses/UnreadCountHttpResponse.cs"
       ],
       "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Presentation.Tests/NotificationsControllerTests.cs",
+      "consumerPath": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/NotificationReadStatusIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 2
+    },
+    {
+      "contract": "UnreadCountHttpResponse",
+      "roles": [
+        "Response"
+      ],
+      "definitionPaths": [
+        "Modules/Notifications/Presentation/Responses/UnreadCountHttpResponse.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Presentation.Tests/NotificationsControllerTests.cs",
+      "isTest": true,
+      "referenceCount": 3
     },
     {
       "contract": "UpdateAchievementDefinitionCommand",
@@ -297499,6 +297771,32 @@
         "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/Application.Abstractions/Common/INotificationInboxReader.cs",
+      "isTest": false,
+      "referenceCount": 2
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/Application.Abstractions/Common/INotificationInboxWriter.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/Application.Abstractions/Common/INotificationReadModelRepository.cs",
       "isTest": false,
       "referenceCount": 2
@@ -297682,19 +297980,6 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/Application/Commands/DeliverTestNotification/DeliverTestNotificationCommandHandler.cs",
-      "isTest": false,
-      "referenceCount": 3
-    },
-    {
-      "contract": "UserId",
-      "roles": [
-        "ValueObject"
-      ],
-      "definitionPaths": [
-        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Notifications/Application/Commands/MarkAllNotificationsRead/MarkAllNotificationsReadCommandHandler.cs",
       "isTest": false,
       "referenceCount": 3
     },
@@ -298046,6 +298331,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/Domain/Entities/WebPushSubscription.cs",
+      "isTest": false,
+      "referenceCount": 7
+    },
+    {
+      "contract": "UserId",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Users/Domain.Contracts/ValueObjects/Ids/UserId.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Notifications/Infrastructure/Persistence/NotificationInboxRepository.cs",
       "isTest": false,
       "referenceCount": 7
     },
@@ -304456,7 +304754,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Dietologist/tests/FoodDiary.Modules.Dietologist.Application.Tests/ClientTaskHandlerTests.cs",
       "isTest": true,
-      "referenceCount": 34
+      "referenceCount": 35
     },
     {
       "contract": "UserId",
@@ -307264,7 +307562,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/NotificationsFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 30
+      "referenceCount": 35
     },
     {
       "contract": "UserId",
@@ -307316,7 +307614,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Notifications/tests/FoodDiary.Modules.Notifications.Application.Tests/NotificationsFeatureTests.ReadCommands.cs",
       "isTest": true,
-      "referenceCount": 12
+      "referenceCount": 13
     },
     {
       "contract": "UserId",

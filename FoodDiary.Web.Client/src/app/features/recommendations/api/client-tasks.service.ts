@@ -1,12 +1,13 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { map, type Observable } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
+import { SKIP_GLOBAL_LOADING } from '../../../constants/global-loading-context.tokens';
 import { loadPagedCollection } from '../../../shared/api/load-paged-collection';
 import { ClientTasksSdk } from '../../../shared/api/sdk/generated/api/client-tasks.service';
 import { clientTaskFromSdk } from '../../../shared/api/sdk/recommendation-sdk.mapper';
-import { createSdkConnection } from '../../../shared/api/sdk/sdk-connection';
+import { createSdkConnection, sdkRequestOptions } from '../../../shared/api/sdk/sdk-connection';
 import type { ClientTask, ClientTaskStatus } from '../../../shared/models/dietologist.data';
 import type { UtcInstant } from '../../../shared/models/semantics/date-value';
 import type { ClientTaskId, MealId, RecommendationId } from '../../../shared/models/semantics/entity-id';
@@ -30,9 +31,14 @@ export class ClientTasksService {
     protected readonly baseUrl = environment.apiUrls.clientTasks;
     private readonly sdk = createSdkConnection(ClientTasksSdk, this.baseUrl, this.http);
 
-    public getPage(page: number, filter: TaskFilter, limit = PLAN_PAGE_SIZE): Observable<ClientTask[]> {
+    public getPage(page: number, filter: TaskFilter, limit = PLAN_PAGE_SIZE, options?: { silent: boolean }): Observable<ClientTask[]> {
         return this.sdk.client
-            .getClientTasks({ version: this.sdk.version, page, limit, ...filter })
+            .getClientTasks(
+                { version: this.sdk.version, page, limit, ...filter },
+                'body',
+                false,
+                options?.silent === true ? sdkRequestOptions(undefined, new HttpContext().set(SKIP_GLOBAL_LOADING, true)) : undefined,
+            )
             .pipe(map(values => values.map(clientTaskFromSdk)));
     }
 

@@ -396,7 +396,7 @@ function createComponent(options: SidebarViewportOptions = {}): {
                 useValue: {
                     unreadCount: signal(0),
                     notificationsRequested: signal(false),
-                    ensureNotificationsLoaded: vi.fn(),
+                    fetchUnreadCount: vi.fn(),
                 },
             },
             { provide: UnsavedChangesService, useValue: { getHandler: vi.fn(() => unsavedHandler) } },

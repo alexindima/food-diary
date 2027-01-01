@@ -46,6 +46,7 @@ export interface GetFastingHistoryRequestParams {
     to?: string;
     page?: number;
     limit?: number;
+    sessionId?: string;
 }
 
 export interface GetFastingInsightsRequestParams {
@@ -230,6 +231,7 @@ export class FastingSdk extends BaseService {
         const to = requestParameters?.to;
         const page = requestParameters?.page;
         const limit = requestParameters?.limit;
+        const sessionId = requestParameters?.sessionId;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -240,6 +242,8 @@ export class FastingSdk extends BaseService {
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Page', <any>page, QueryParamStyle.Form, true);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Limit', <any>limit, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'SessionId', <any>sessionId, QueryParamStyle.Form, true);
 
         let localVarHeaders = this.defaultHeaders;
 

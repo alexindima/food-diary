@@ -5,35 +5,22 @@ import { notificationPresentation } from './notification-presentation';
 
 describe('notificationPresentation compatibility', () => {
     it.each([
-        ['DietologistInvitationReceived', 'medical_information', 'DIETOLOGIST_INVITATION'],
-        ['NewRecommendation', 'medical_information', 'RECOMMENDATION'],
-        ['NewRecommendationComment', 'medical_information', 'RECOMMENDATION'],
-        ['NewRecommendationCommentForDietologist', 'medical_information', 'RECOMMENDATION'],
-        ['NewClientTask', 'task_alt', 'TASK'],
-        ['ClientTaskChangedForDietologist', 'task_alt', 'TASK'],
-        ['ClientTaskCancelled', 'task_alt', 'TASK'],
-        ['ClientTaskDueSoon', 'task_alt', 'TASK'],
-        ['PasswordSetupSuggested', 'password', 'PASSWORD_SETUP'],
-    ])('retains the existing accent, icon, badge and action for %s', (code, icon, key) => {
-        const presentation = notificationPresentation(decodeNotificationKind(code));
-        expect(presentation.hasAccentIcon).toBe(true);
-        expect(presentation.icon).toBe(icon);
-        expect(presentation.badgeKey).toBe(`NOTIFICATIONS.${key}_BADGE`);
-        expect(presentation.actionKey).toBe(`NOTIFICATIONS.${key}_ACTION`);
+        ['DietologistInvitationReceived', 'medical_information'],
+        ['NewRecommendation', 'medical_information'],
+        ['NewRecommendationComment', 'medical_information'],
+        ['NewRecommendationCommentForDietologist', 'medical_information'],
+        ['NewClientTask', 'task_alt'],
+        ['ClientTaskChangedForDietologist', 'task_alt'],
+        ['ClientTaskCancelled', 'task_alt'],
+        ['ClientTaskDueSoon', 'task_alt'],
+        ['PasswordSetupSuggested', 'password'],
+        ['FastingCheckInReminder', 'timer'],
+        ['DietologistInvitationAccepted', 'medical_information'],
+        ['NewComment', 'comment'],
+    ])('gives %s an identifiable icon', (code, icon) => {
+        expect(notificationPresentation(decodeNotificationKind(code)).icon).toBe(icon);
     });
-
-    it.each(['FutureNotification', 'constructor', 'FastingCheckInReminder', 'DietologistInvitationAccepted'])(
-        'retains the generic presentation for %s',
-        code => {
-            expect(notificationPresentation(decodeNotificationKind(code))).toEqual({
-                isPasswordSetupSuggestion: false,
-                isDietologistInvitation: false,
-                isDietologistRecommendation: false,
-                hasAccentIcon: false,
-                icon: 'notifications',
-                badgeKey: null,
-                actionKey: null,
-            });
-        },
-    );
+    it.each(['FutureNotification', 'constructor'])('provides a fallback for %s', code => {
+        expect(notificationPresentation(decodeNotificationKind(code))).toEqual({ icon: 'notifications', tone: 'blue' });
+    });
 });

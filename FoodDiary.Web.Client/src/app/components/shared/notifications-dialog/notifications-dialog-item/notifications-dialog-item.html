@@ -1,50 +1,41 @@
-@let itemView = item();
+@let row = item();
+@let notice = row.notification;
 
-<div role="listitem">
+<div role="listitem" class="notifications-dialog__row">
+    <!-- The whole multi-line row opens the destination. A sibling button acknowledges it without navigating. -->
     <button
         type="button"
-        class="notifications-dialog__item fd-grid fd-gap-card-inline"
-        [class.is-read]="itemView.notification.isRead"
-        [class.notifications-dialog__item--without-icon]="!itemView.hasAccentIcon"
-        [class.notifications-dialog__item--dietologist]="itemView.isDietologistInvitation || itemView.isDietologistRecommendation"
-        [class.notifications-dialog__item--security]="itemView.isPasswordSetupSuggestion"
-        [attr.aria-label]="itemView.ariaLabel"
-        (click)="notificationOpen.emit(itemView.notification)"
+        class="notifications-dialog__item fd-grid fd-align-center"
+        [class.is-read]="notice.isRead"
+        [attr.data-tone]="row.tone"
+        [attr.aria-label]="row.ariaLabel"
+        (click)="notificationOpen.emit(notice)"
     >
-        @if (itemView.hasAccentIcon) {
-            <span
-                class="notifications-dialog__item-icon fd-place-center"
-                [class.notifications-dialog__item-icon--dietologist]="
-                    itemView.isDietologistInvitation || itemView.isDietologistRecommendation
-                "
-                [class.notifications-dialog__item-icon--security]="itemView.isPasswordSetupSuggestion"
-            >
-                <fd-ui-icon [name]="itemView.icon" />
-            </span>
-        }
-        <div class="notifications-dialog__item-content fd-grid fd-gap-card-inline">
-            <div class="notifications-dialog__item-head fd-row fd-align-baseline fd-justify-between fd-gap-card-group">
-                <div class="notifications-dialog__item-head-main fd-grid fd-gap-card-inline">
-                    @if (itemView.badgeKey; as badgeKey) {
-                        <span class="notifications-dialog__item-badge fd-ui-pill fd-ui-pill--compact fd-ui-overline">
-                            {{ badgeKey | translate }}
-                        </span>
-                    }
-                    <span class="notifications-dialog__item-title fd-ui-card-title">{{ itemView.notification.title }}</span>
-                </div>
-                <div class="notifications-dialog__item-meta fd-inline-center fd-justify-end fd-gap-card-item">
-                    <span class="notifications-dialog__item-date fd-ui-caption">{{ itemView.dateLabel }}</span>
-                    <span class="notifications-dialog__item-indicator" [class.is-hidden]="itemView.notification.isRead"></span>
-                </div>
-            </div>
-            @if (itemView.notification.body) {
-                <p class="notifications-dialog__item-body fd-ui-body-sm">{{ itemView.notification.body }}</p>
+        <span class="notifications-dialog__item-icon fd-place-center">
+            <fd-ui-icon [name]="row.icon" />
+        </span>
+        <span class="notifications-dialog__item-text fd-stack fd-gap-card-inline">
+            <span class="notifications-dialog__item-title fd-ui-body-sm">{{ notice.title }}</span>
+            @if (notice.body) {
+                <span class="notifications-dialog__item-body fd-ui-body-xs">{{ notice.body }}</span>
             }
-            @if (itemView.actionKey; as actionKey) {
-                <div class="notifications-dialog__item-cta fd-ui-pill fd-ui-pill--compact fd-ui-action-text" aria-hidden="true">
-                    {{ actionKey | translate }}
-                </div>
+        </span>
+        <span class="notifications-dialog__item-meta fd-stack fd-gap-card-inline">
+            <time class="notifications-dialog__item-date fd-ui-helper-text" [attr.datetime]="notice.createdAtUtc">{{ row.dateLabel }}</time>
+            @if (notice.targetUrl) {
+                <fd-ui-icon name="chevron_right" />
             }
-        </div>
+        </span>
     </button>
+    @if (!notice.isRead) {
+        <button
+            type="button"
+            class="notifications-dialog__mark-read fd-inline-center"
+            [attr.aria-label]="'NOTIFICATIONS.MARK_READ' | translate: { title: notice.title }"
+            [attr.title]="'NOTIFICATIONS.MARK_READ' | translate: { title: notice.title }"
+            (click)="notificationRead.emit(notice)"
+        >
+            <fd-ui-icon name="check" />
+        </button>
+    }
 </div>

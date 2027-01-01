@@ -108,7 +108,7 @@ public sealed class ChangeClientTaskStatusCommandHandler(
         }
 
         await notificationWriter.AddAsync(
-            DietologistNotificationFactory.CreateClientTaskChanged(task.DietologistUserId, task.ClientUserId),
+            DietologistNotificationFactory.CreateClientTaskChanged(task.DietologistUserId, task.ClientUserId, task.Id.Value),
             cancellationToken: cancellationToken);
         return Result.Success(task.ToModel(timeProvider.GetUtcNow().UtcDateTime, accessResult.Value.ShareMeals));
     }

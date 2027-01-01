@@ -33,6 +33,7 @@ public sealed class ReadFastingOverviewQueryHandler(IFastingOccurrenceReadModelR
             OverviewHistoryPageSize,
             fromUtc: null,
             toUtc: null,
+            sessionId: null,
             cancellationToken);
 
         return new FastingOverviewModel(

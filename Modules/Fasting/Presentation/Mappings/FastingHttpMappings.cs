@@ -59,7 +59,7 @@ public static class FastingHttpMappings {
 
     extension(GetFastingHistoryHttpQuery query) {
         public GetFastingHistoryQuery ToHistoryQuery(Guid userId) =>
-                new(userId, query.From, query.To, query.Page, query.Limit);
+                new(userId, query.From, query.To, query.Page, query.Limit, query.SessionId);
     }
 
     extension(Guid userId) {

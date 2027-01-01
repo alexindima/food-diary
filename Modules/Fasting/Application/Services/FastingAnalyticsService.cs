@@ -57,9 +57,10 @@ public sealed class FastingAnalyticsService(
         int limit,
         DateTime? fromUtc,
         DateTime? toUtc,
+        Guid? sessionId,
         CancellationToken cancellationToken) =>
         snapshots.ExecuteAsync(SnapshotBudget,
-            token => ReadHistoryAsync(userId, page, limit, fromUtc, toUtc, token), cancellationToken);
+            token => ReadHistoryAsync(userId, page, limit, fromUtc, toUtc, sessionId, token), cancellationToken);
 
     private async Task<PagedResponse<FastingSessionModel>> ReadHistoryAsync(
         UserId userId,
@@ -67,6 +68,7 @@ public sealed class FastingAnalyticsService(
         int limit,
         DateTime? fromUtc,
         DateTime? toUtc,
+        Guid? sessionId,
         CancellationToken cancellationToken) {
         (IReadOnlyList<FastingOccurrenceReadModel> occurrences, int totalItems) = await fastingOccurrenceRepository.GetPagedByUserReadModelsAsync(
             userId,
@@ -74,6 +76,7 @@ public sealed class FastingAnalyticsService(
             limit: limit,
             from: fromUtc,
             to: toUtc,
+            sessionId: sessionId,
             cancellationToken: cancellationToken);
         IReadOnlyDictionary<FastingOccurrenceId, IReadOnlyList<FastingCheckInReadModel>> checkInsByOccurrence = await GetCheckInsByOccurrenceAsync(occurrences.Select(static occurrence => occurrence.Id).ToArray(), cancellationToken);
         return FastingHistoryResponseBuilder.Build(occurrences, checkInsByOccurrence, page, limit, totalItems);

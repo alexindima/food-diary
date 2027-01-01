@@ -10,4 +10,5 @@
 
 export interface UnreadCountHttpResponse {
     count?: number;
+    version?: string;
 }

@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, signal, untracked } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -12,6 +12,7 @@ import { isRecord } from '../../../../shared/lib/unknown-value.utils';
 import { recipeCategoryKey } from '../../../../shared/models/recipe-category';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { BrowserWindowService } from '../../../../shared/platform/browser-window.service';
+import { RecipeCommentsDialogService } from '../../../explore/contracts/recipe-comments-dialog.service';
 import { RecipeReportDialogService } from '../../../explore/contracts/recipe-report-dialog.service';
 import { PublicAuthDialogService } from '../../../public/contracts/auth-dialog';
 import { ShoppingListAddFacade } from '../../../shopping-lists/contracts/shopping-list-add';
@@ -26,7 +27,7 @@ import { recipeIllustration } from '../../lib/recipe-illustration';
 import type { PublicRecipe } from '../../models/public-recipe.data';
 import type { PublicRecipePageData } from '../../resolvers/public-recipe.resolver';
 
-type RecipeAction = { recipe: PublicRecipe; kind: 'save' | 'diary' | 'report' };
+type RecipeAction = { recipe: PublicRecipe; kind: 'save' | 'diary' | 'report' | 'comments' };
 
 @Component({
     selector: 'fd-public-recipe-detail',
@@ -55,6 +56,7 @@ export class PublicRecipeDetailComponent {
     private readonly auth = inject(AuthService);
     private readonly authDialog = inject(PublicAuthDialogService);
     private readonly reportDialog = inject(RecipeReportDialogService);
+    private readonly commentsDialog = inject(RecipeCommentsDialogService);
     private readonly dialogs = inject(FdUiDialogService);
     private readonly browser = inject(BrowserWindowService);
     private readonly translate = inject(TranslateService);
@@ -73,6 +75,7 @@ export class PublicRecipeDetailComponent {
     private closeQrDialog?: () => void;
     private readonly activeAction = signal<RecipeAction | null>(null);
     protected readonly seo = input.required<PublicRecipePageData>();
+    protected readonly section = input<string>();
     protected readonly guest = computed(() => !this.auth.isAuthenticated());
     protected readonly recipe = computed(() => this.seo().recipe);
     protected readonly recipeDetail = computed(() => {
@@ -126,6 +129,14 @@ export class PublicRecipeDetailComponent {
     });
 
     public constructor() {
+        effect(() => {
+            const recipe = this.recipe();
+            if (recipe !== null && this.section() === 'comments' && !this.guest()) {
+                untracked(() => {
+                    void this.openLinkedDiscussionAsync(recipe.id);
+                });
+            }
+        });
         effect(onCleanup => {
             this.servings.set(this.recipe()?.servings ?? 1);
             this.shareUrl.set(null);
@@ -148,6 +159,19 @@ export class PublicRecipeDetailComponent {
                 this.actionMessage.set('PUBLIC_RECIPES.ACTION_ERROR');
             }
         });
+    }
+
+    private async openLinkedDiscussionAsync(recipeId: string): Promise<void> {
+        const consumed = await this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { section: null },
+            queryParamsHandling: 'merge',
+            preserveFragment: true,
+            replaceUrl: true,
+        });
+        if (consumed && !this.destroyRef.destroyed && !this.guest() && this.recipe()?.id === recipeId) {
+            await this.actAsync('comments');
+        }
     }
 
     protected async backToCatalogAsync(): Promise<void> {
@@ -177,20 +201,18 @@ export class PublicRecipeDetailComponent {
                 return;
             }
             this.actionMessage.set(null);
-            if (kind === 'report') {
-                await this.reportDialog.openAsync(entityId<'recipe'>(recipe.id), this.destroyRef, () => this.isCurrentAction(action));
-                return;
-            }
             if (kind === 'save') {
                 await this.facade.saveAsync(recipe);
                 this.publishActionResult(action, 'saved');
-            } else {
+            } else if (kind === 'diary') {
                 // The ingredient counter scales the batch being cooked, not the amount eaten.
                 const result = await this.facade.addToDiaryAsync(recipe.id, 1, {
                     revision: recipe.servingRevision,
                     isCurrent: () => this.isCurrentAction(action),
                 });
                 this.publishActionResult(action, result);
+            } else {
+                await this.openCommunityDialogAsync(action);
             }
         } catch {
             if (this.isCurrentAction(action)) {
@@ -201,6 +223,11 @@ export class PublicRecipeDetailComponent {
                 this.activeAction.set(null);
             }
         }
+    }
+
+    private async openCommunityDialogAsync(action: RecipeAction): Promise<void> {
+        const dialog = action.kind === 'comments' ? this.commentsDialog : this.reportDialog;
+        await dialog.openAsync(entityId<'recipe'>(action.recipe.id), this.destroyRef, () => this.isCurrentAction(action));
     }
 
     private async authenticateForActionAsync(action: RecipeAction): Promise<boolean> {

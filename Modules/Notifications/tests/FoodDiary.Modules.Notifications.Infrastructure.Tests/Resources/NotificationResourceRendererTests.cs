@@ -7,6 +7,18 @@ namespace FoodDiary.Modules.Notifications.Infrastructure.Tests.Resources;
 [ExcludeFromCodeCoverage]
 public sealed class NotificationResourceRendererTests {
     [Theory]
+    [InlineData("en", "Food Diary notification")]
+    [InlineData("ru-RU", "Уведомление Food Diary")]
+    public void RenderFromPayload_ForRetiredType_ShowsLocalizedFallbackWithoutExposingPayload(string locale, string title) {
+        var renderer = new NotificationResourceRenderer();
+
+        NotificationText text = renderer.RenderFromPayload("retired", """{"name":"private"}""", locale);
+
+        Assert.Equal(title, text.Title);
+        Assert.Null(text.Body);
+    }
+
+    [Theory]
     [InlineData("en", "You reached your fasting time goal", "Open the timer to log how you feel or end your fast.")]
     [InlineData("ru-RU", "Вы достигли цели по времени", "Откройте таймер, чтобы отметить самочувствие или завершить голодание.")]
     public void FastingCompleted_DescribesTargetWithoutAnnouncingAPhaseChange(string locale, string title, string body) {

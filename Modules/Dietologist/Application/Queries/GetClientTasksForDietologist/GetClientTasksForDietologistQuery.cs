@@ -9,4 +9,5 @@ public sealed record GetClientTasksForDietologistQuery(
     Guid ClientUserId,
     int Page = 1,
     int Limit = 50,
-    Guid? RecommendationId = null) : IQuery<Result<IReadOnlyList<ClientTaskModel>>>, IUserRequest;
+    Guid? RecommendationId = null,
+    Guid? TaskId = null) : IQuery<Result<IReadOnlyList<ClientTaskModel>>>, IUserRequest;

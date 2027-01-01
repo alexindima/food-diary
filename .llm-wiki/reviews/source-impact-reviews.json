@@ -89,8 +89,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "ffd978bcbce9d2e92753e406b9ff61fe3ac471542a90265b12e997d602fb3784",
-          "reviewReason": "Compared the regenerated user OpenAPI document against the host export. Five forbidden responses now list the JSON representation without redundant text formats. Routes, DTOs, client groups and generation instructions remain current."
+          "sha256": "113ee599300dd26c3ffc4b9c973bf2e9b89a6e79dbba6241b4856d45f8b160e8",
+          "reviewReason": "The regenerated user OpenAPI spec adds optional notification filters, read snapshots, and exact session and client-task query parameters. Existing Angular module boundaries remain accurate. NotificationService uses the generated SDK and lazy client task integration stays in composition."
         },
         {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
@@ -98,10 +98,10 @@
           "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
         }
       ],
-      "reason": "Compared the regenerated user OpenAPI document against the host export. Five forbidden responses now list the JSON representation without redundant text formats. Routes, DTOs, client groups and generation instructions remain current.",
-      "baseRef": "origin/master",
-      "gitHead": "791db45d0613d591d743b2ce23fcacaf9c59e303",
-      "reviewedAtUtc": "2027-01-01T01:21:23.0419947Z"
+      "reason": "The regenerated user OpenAPI spec adds optional notification filters, read snapshots, and exact session and client-task query parameters. Existing Angular module boundaries remain accurate. NotificationService uses the generated SDK and lazy client task integration stays in composition.",
+      "baseRef": "HEAD",
+      "gitHead": "e3fd25eaf2df0eaae307e34d7b88e10fb897c52b",
+      "reviewedAtUtc": "2027-01-01T03:55:00.6463323Z"
     },
     {
       "pageId": "module.mail-services",
@@ -606,11 +606,6 @@
       "pageSha256": "03241401a7a2d3de3aac79eec3210fe001aacd73fdbec31b4f46a76949d631ad",
       "sources": [
         {
-          "path": ".github/workflows/ci-tests.yml",
-          "sha256": "cf25d01fb95338ebefece67895d951bab053a7055ba8c87a68ba9af42acb1b19",
-          "reviewReason": "Combined the approved expectedRevision requirement with the additive cooked weight and incomplete nutrition response fields. Verified the original API baseline. The local diary adds the optional canRemoveFromPlan flag on planned meals and products. It adds no accepted break. Compare the local follow-up against the published API after its coordinated release."
-        },
-        {
           "path": ".llm-wiki/policies/api-compatibility-acceptance.json",
           "sha256": "85a11009668815068747c20de44d98d0608cb797188e11e865bcda1093a2d62e",
           "reviewReason": "Combined the approved expectedRevision requirement with the additive cooked weight and incomplete nutrition response fields. Verified the original API baseline. The local diary adds the optional canRemoveFromPlan flag on planned meals and products. It adds no accepted break. Compare the local follow-up against the published API after its coordinated release."
@@ -622,14 +617,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "cfa9e9a2a2fcf443082f012798a754e2f1a4f39e9fe0d25f5755c82949e9cc41",
-          "reviewReason": "Verified the exported host schema and matching user SDK. The new ClientSummaryHttpResponse fields and optional expectedInvitationIds on BulkCreateRecommendationsHttpRequest are additive. Existing group requests remain valid, and the separate daily calorie completeness flags are preserved. No routes or status codes changed. Both OpenAPI export and snapshot checks passed."
+          "sha256": "41f1a92c0fe2d559a146ac649a6ee29e77043beafe59b89bd1b8ce86c0b86364",
+          "reviewReason": "Compared the snapshot with the prior API. Pagination, category, snapshot, taskId and SessionId are optional. Previously shipped requests retain their defaults. The new 409 is for stale snapshot writes and the caller reloads without replay. No edits to the compatibility procedure are needed."
         }
       ],
-      "reason": "Verified the exported host schema and matching user SDK. The new ClientSummaryHttpResponse fields and optional expectedInvitationIds on BulkCreateRecommendationsHttpRequest are additive. Existing group requests remain valid, and the separate daily calorie completeness flags are preserved. No routes or status codes changed. Both OpenAPI export and snapshot checks passed.",
+      "reason": "Compared the snapshot with the prior API. Pagination, category, snapshot, taskId and SessionId are optional. Previously shipped requests retain their defaults. The new 409 is for stale snapshot writes and the caller reloads without replay. No edits to the compatibility procedure are needed.",
       "baseRef": "HEAD",
-      "gitHead": "be0c18aa9d87a9792cdd64161bbdb1de6a820162",
-      "reviewedAtUtc": "2026-12-31T22:55:30.2547223Z"
+      "gitHead": "e3fd25eaf2df0eaae307e34d7b88e10fb897c52b",
+      "reviewedAtUtc": "2027-01-01T03:55:01.2650348Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

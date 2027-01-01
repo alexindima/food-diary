@@ -56,6 +56,10 @@ export interface GetNotificationsRequestParams {
 
 export interface GetNotificationsOverviewRequestParams {
     version: string;
+    cursor?: string;
+    limit?: number;
+    unreadOnly?: boolean;
+    category?: string;
 }
 
 export interface GetNotificationsPreferencesRequestParams {
@@ -103,6 +107,8 @@ export interface PutNotificationsPushSubscriptionRequestParams {
 
 export interface PutNotificationsReadAllRequestParams {
     version: string;
+    snapshot?: string;
+    category?: string;
 }
 
 @Injectable()
@@ -328,6 +334,20 @@ export class NotificationsSdk extends BaseService {
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling getNotificationsOverview.');
         }
+        const cursor = requestParameters?.cursor;
+        const limit = requestParameters?.limit;
+        const unreadOnly = requestParameters?.unreadOnly;
+        const category = requestParameters?.category;
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'cursor', <any>cursor, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'limit', <any>limit, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'unreadOnly', <any>unreadOnly, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'category', <any>category, QueryParamStyle.Form, true);
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -361,6 +381,7 @@ export class NotificationsSdk extends BaseService {
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<NotificationOverviewHttpResponse>('get', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,
@@ -1118,30 +1139,38 @@ export class NotificationsSdk extends BaseService {
         requestParameters: PutNotificationsReadAllRequestParams,
         observe?: 'body',
         reportProgress?: boolean,
-        options?: { httpHeaderAccept?: 'application/json'; context?: HttpContext; transferCache?: boolean },
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<void>;
     public putNotificationsReadAll(
         requestParameters: PutNotificationsReadAllRequestParams,
         observe?: 'response',
         reportProgress?: boolean,
-        options?: { httpHeaderAccept?: 'application/json'; context?: HttpContext; transferCache?: boolean },
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<HttpResponse<void>>;
     public putNotificationsReadAll(
         requestParameters: PutNotificationsReadAllRequestParams,
         observe?: 'events',
         reportProgress?: boolean,
-        options?: { httpHeaderAccept?: 'application/json'; context?: HttpContext; transferCache?: boolean },
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<HttpEvent<void>>;
     public putNotificationsReadAll(
         requestParameters: PutNotificationsReadAllRequestParams,
         observe: any = 'body',
         reportProgress: boolean = false,
-        options?: { httpHeaderAccept?: 'application/json'; context?: HttpContext; transferCache?: boolean },
+        options?: { httpHeaderAccept?: 'application/json' | 'text/json' | 'text/plain'; context?: HttpContext; transferCache?: boolean },
     ): Observable<any> {
         const version = requestParameters?.version;
         if (version === null || version === undefined) {
             throw new Error('Required parameter version was null or undefined when calling putNotificationsReadAll.');
         }
+        const snapshot = requestParameters?.snapshot;
+        const category = requestParameters?.category;
+
+        let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'snapshot', <any>snapshot, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'category', <any>category, QueryParamStyle.Form, true);
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -1151,7 +1180,7 @@ export class NotificationsSdk extends BaseService {
         // authentication (BrowserSession) required
 
         const localVarHttpHeaderAcceptSelected: string | undefined =
-            options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept(['application/json']);
+            options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept(['application/json', 'text/json', 'text/plain']);
         if (localVarHttpHeaderAcceptSelected !== undefined) {
             localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
         }
@@ -1175,6 +1204,7 @@ export class NotificationsSdk extends BaseService {
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<any>('put', `${basePath}${localVarPath}`, {
             context: localVarHttpContext,
+            params: localVarQueryParameters.toHttpParams(),
             responseType: <any>responseType_,
             ...(withCredentials ? { withCredentials } : {}),
             headers: localVarHeaders,

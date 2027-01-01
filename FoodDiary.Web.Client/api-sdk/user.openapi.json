@@ -6507,6 +6507,9 @@
                         "nullable": true,
                         "type": "string"
                     },
+                    "category": {
+                        "type": "string"
+                    },
                     "createdAtUtc": {
                         "format": "date-time",
                         "type": "string"
@@ -6544,9 +6547,26 @@
                         },
                         "type": "array"
                     },
+                    "nextCursor": {
+                        "nullable": true,
+                        "type": "string"
+                    },
+                    "snapshot": {
+                        "type": "string"
+                    },
+                    "unreadByCategory": {
+                        "additionalProperties": {
+                            "format": "int32",
+                            "type": "integer"
+                        },
+                        "type": "object"
+                    },
                     "unreadCount": {
                         "format": "int32",
                         "type": "integer"
+                    },
+                    "version": {
+                        "type": "string"
                     }
                 },
                 "type": "object"
@@ -10043,6 +10063,9 @@
                     "count": {
                         "format": "int32",
                         "type": "integer"
+                    },
+                    "version": {
+                        "type": "string"
                     }
                 },
                 "type": "object"
@@ -28963,6 +28986,14 @@
                         }
                     },
                     {
+                        "in": "query",
+                        "name": "taskId",
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -33580,6 +33611,14 @@
                             "maximum": 50,
                             "minimum": 1,
                             "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "SessionId",
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
                         }
                     },
                     {
@@ -43220,6 +43259,40 @@
                 "operationId": "getNotificationsOverview",
                 "parameters": [
                     {
+                        "in": "query",
+                        "name": "cursor",
+                        "schema": {
+                            "maxLength": 128,
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "default": 50,
+                            "format": "int32",
+                            "maximum": 50,
+                            "minimum": 1,
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "unreadOnly",
+                        "schema": {
+                            "default": false,
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "category",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -43248,6 +43321,26 @@
                             }
                         },
                         "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
                     },
                     "401": {
                         "content": {
@@ -43954,6 +44047,20 @@
                 "operationId": "putNotificationsReadAll",
                 "parameters": [
                     {
+                        "in": "query",
+                        "name": "snapshot",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "query",
+                        "name": "category",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
                         "in": "path",
                         "name": "version",
                         "required": true,
@@ -43965,6 +44072,26 @@
                 "responses": {
                     "204": {
                         "description": "No Content"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
                     },
                     "401": {
                         "content": {
@@ -43985,6 +44112,26 @@
                             }
                         },
                         "description": "Forbidden"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
                     },
                     "500": {
                         "content": {

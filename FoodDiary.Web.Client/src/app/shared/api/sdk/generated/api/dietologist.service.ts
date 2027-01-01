@@ -132,6 +132,7 @@ export interface GetDietologistClientsByClientUserIdTasksRequestParams {
     page?: number;
     limit?: number;
     recommendationId?: string;
+    taskId?: string;
 }
 
 export interface GetDietologistInvitationByInvitationIdRequestParams {
@@ -1160,6 +1161,7 @@ export class DietologistSdk extends BaseService {
         const page = requestParameters?.page;
         const limit = requestParameters?.limit;
         const recommendationId = requestParameters?.recommendationId;
+        const taskId = requestParameters?.taskId;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -1174,6 +1176,8 @@ export class DietologistSdk extends BaseService {
             QueryParamStyle.Form,
             true,
         );
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'taskId', <any>taskId, QueryParamStyle.Form, true);
 
         let localVarHeaders = this.defaultHeaders;
 

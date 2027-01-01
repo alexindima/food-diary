@@ -1,46 +1,196 @@
-<fd-ui-dialog size="lg" bodyScrollInset="edge" [title]="'NOTIFICATIONS.TITLE' | translate">
-    <div #feed class="notifications-dialog__body" tabindex="-1" [attr.aria-busy]="isFetching()">
-        <p role="alert" class="fd-ui-error-text" [hidden]="!markAllReadError()">{{ 'NOTIFICATIONS.MARK_ALL_READ_ERROR' | translate }}</p>
-        @if (loadFailed()) {
-            <fd-ui-inline-alert
-                class="notifications-dialog__load-error"
-                role="alert"
-                severity="danger"
-                [message]="'ERRORS.LOAD_FAILED_MESSAGE' | translate"
-                [primaryActionLabel]="'ERRORS.RETRY' | translate"
-                (primaryAction)="retryLoad()"
-            />
-        }
-        @if (isLoading()) {
-            <div class="notifications-dialog__state fd-place-center fd-gap-card-section" role="status" aria-live="polite">
-                <fd-ui-icon name="hourglass_top" />
-                <p class="fd-ui-body-sm">{{ 'COMMON.LOADING' | translate }}</p>
-            </div>
-        } @else if (notifications().length > 0) {
-            <fd-notifications-dialog-list [items]="notificationItems()" (notificationOpen)="openNotification($event)" />
-        } @else if (!loadFailed()) {
-            <div
-                class="notifications-dialog__state notifications-dialog__state--empty fd-place-center fd-gap-card-section"
-                role="status"
-                aria-live="polite"
-            >
-                <fd-ui-icon name="notifications_none" />
-                <p class="notifications-dialog__state-title fd-ui-card-title">{{ 'NOTIFICATIONS.EMPTY_TITLE' | translate }}</p>
-                <p class="notifications-dialog__state-text fd-ui-body-sm">{{ 'NOTIFICATIONS.EMPTY_TEXT' | translate }}</p>
-            </div>
-        }
-    </div>
+@let section = selectedSection();
+@let task = featuredTask();
+@let noRows = days().length === 0 && !task;
+@let empty = noRows && !unreadOnly() && !section;
+@let showSections = !isLoading() && (!empty || hasMore() || isFetching());
 
-    <div fdUiDialogFooter class="notifications-dialog__footer fd-ui-actions fd-ui-actions--end">
+<fd-ui-dialog size="md" bodyScrollInset="edge">
+    <header fdUiDialogHeader class="notifications-dialog__header fd-row fd-gap-card-inline">
+        <h2 class="fd-ui-section-title">{{ 'NOTIFICATIONS.TITLE' | translate }}</h2>
         <fd-ui-button
-            variant="secondary"
-            fill="outline"
-            [disabled]="!hasUnreadNotifications() || isMarkingAllRead()"
-            [disabledReason]="!hasUnreadNotifications() ? ('DISABLED_HINTS.NO_UNREAD_NOTIFICATIONS' | translate) : null"
-            [loading]="isMarkingAllRead()"
-            (click)="markAllAsRead()"
+            class="notifications-dialog__filter"
+            size="sm"
+            fill="text"
+            fdUiMenuAlign="end"
+            [variant]="section ? 'primary' : 'secondary'"
+            [ariaLabel]="'NOTIFICATIONS.SECTIONS' | translate"
+            [hidden]="!showSections"
+            [fdUiMenuTrigger]="categories"
         >
-            {{ 'NOTIFICATIONS.MARK_ALL_READ' | translate }}
+            <span class="fd-inline-center fd-gap-card-item">
+                <fd-ui-icon name="tune" />
+                <span class="notifications-dialog__filter-label">{{ 'NOTIFICATIONS.SECTIONS' | translate }}</span>
+            </span>
         </fd-ui-button>
+        <fd-ui-menu #categories>
+            @for (option of sections(); track option.key) {
+                @let selected = option.key === (section?.key ?? null);
+                <fd-ui-menu-item
+                    class="notifications-dialog__option"
+                    [class.is-selected]="selected"
+                    (itemClick)="selectSection(option.key)"
+                >
+                    <span class="notifications-dialog__option-icon fd-place-center" [attr.data-section]="option.key">
+                        <fd-ui-icon [name]="option.icon" />
+                    </span>
+                    <span class="notifications-dialog__option-label fd-ui-body-xs">{{ option.labelKey | translate }}</span>
+                    <span class="notifications-dialog__count" [hidden]="!option.unreadCount">{{ option.unreadCount }}</span>
+                    <fd-ui-icon name="check" [hidden]="!selected" />
+                </fd-ui-menu-item>
+            }
+        </fd-ui-menu>
+        <fd-ui-button
+            appearance="muted-icon"
+            variant="secondary"
+            fill="text"
+            icon="settings"
+            [ariaLabel]="'NOTIFICATIONS.SETTINGS' | translate"
+            (click)="openSettings()"
+        />
+        <span class="notifications-dialog__divider" aria-hidden="true"></span>
+        <fd-ui-button
+            appearance="plain-icon"
+            variant="secondary"
+            fill="text"
+            icon="close"
+            [ariaLabel]="'COMMON.CLOSE' | translate"
+            (click)="close()"
+        />
+    </header>
+
+    <div #feed class="notifications-dialog__body" tabindex="-1" [attr.aria-busy]="isFetching()">
+        <div class="notifications-dialog__tools fd-row fd-wrap fd-justify-between fd-gap-card-inline" [hidden]="!showSections">
+            <!-- The segmented control has no per-option counter slot. Keep the badge inside the pressed button. -->
+            <div class="notifications-dialog__tabs fd-inline-center" role="group" [attr.aria-label]="'NOTIFICATIONS.TITLE' | translate">
+                <button type="button" [attr.aria-pressed]="!unreadOnly()" (click)="setUnreadOnly(false)">
+                    {{ 'NOTIFICATIONS.ALL' | translate }}
+                </button>
+                <button type="button" [attr.aria-pressed]="unreadOnly()" (click)="setUnreadOnly(true)">
+                    {{ 'NOTIFICATIONS.NEW' | translate }}
+                    <span class="notifications-dialog__count" [hidden]="!unreadCount()">{{ unreadCount() }}</span>
+                </button>
+            </div>
+            <fd-ui-button
+                class="notifications-dialog__mark-all"
+                size="sm"
+                fill="text"
+                icon="done"
+                iconSize="sm"
+                [hidden]="!unreadCount()"
+                [loading]="isMarkingAllRead()"
+                [disabled]="!canMarkAll()"
+                [disabledReason]="(loadFailed() ? 'ERRORS.LOAD_FAILED_MESSAGE' : 'COMMON.LOADING') | translate"
+                (click)="markAllAsRead()"
+            >
+                {{ (section ? 'NOTIFICATIONS.MARK_SECTION_READ' : 'NOTIFICATIONS.MARK_ALL_READ') | translate }}
+            </fd-ui-button>
+        </div>
+        <fd-ui-button
+            class="notifications-dialog__chip"
+            appearance="filter-chip"
+            size="xs"
+            [hidden]="!section"
+            [ariaLabel]="'NOTIFICATIONS.CLEAR_SECTION' | translate"
+            (click)="selectSection(null)"
+        >
+            <span class="fd-inline-center fd-gap-card-inline">
+                {{ section?.labelKey ?? 'NOTIFICATIONS.SECTIONS' | translate }}<fd-ui-icon name="close" />
+            </span>
+        </fd-ui-button>
+
+        @if (isLoading() || (isFetching() && noRows)) {
+            <fd-page-skeleton class="notifications-dialog__state">
+                <div class="fd-row fd-justify-between fd-gap-card-section" [hidden]="showSections">
+                    <fd-skeleton height="var(--fd-size-control-compact)" width="8em" borderRadius="var(--fd-radius-button)" />
+                    <fd-skeleton width="6em" />
+                </div>
+                <div class="notifications-dialog__day fd-row fd-gap-card-item"><fd-skeleton width="4em" height="0.8em" /></div>
+                @for (width of ['50%', '44%', '59%', '40%', '55%']; track width) {
+                    <div class="notifications-dialog__placeholder fd-row fd-gap-card-section">
+                        <fd-skeleton
+                            width="var(--fd-size-control-md)"
+                            height="var(--fd-size-control-md)"
+                            borderRadius="var(--fd-radius-input)"
+                        />
+                        <div class="fd-stack fd-gap-card-item">
+                            <fd-skeleton height="0.9em" [width]="width" />
+                            <fd-skeleton width="85%" height="0.75em" />
+                        </div>
+                        <fd-skeleton width="2.5em" height="0.75em" />
+                    </div>
+                }
+            </fd-page-skeleton>
+        } @else if (noRows && loadFailed()) {
+            <div class="notifications-dialog__state notifications-dialog__notice fd-stack fd-align-center fd-gap-card-item" role="alert">
+                <fd-ui-icon class="notifications-dialog__symbol" name="error_outline" />
+                <p class="fd-ui-body-sm">{{ 'ERRORS.LOAD_FAILED_MESSAGE' | translate }}</p>
+                <fd-ui-button size="sm" [loading]="isFetching()" (click)="retryLoad()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
+            </div>
+        } @else if (empty && !hasMore()) {
+            <div
+                class="notifications-dialog__state notifications-dialog__state--empty notifications-dialog__notice fd-stack fd-align-center fd-gap-card-item"
+                role="status"
+            >
+                <fd-ui-icon class="notifications-dialog__symbol" name="notifications_none" />
+                <h3 class="fd-ui-card-title">{{ 'NOTIFICATIONS.EMPTY_TITLE' | translate }}</h3>
+                <p class="fd-ui-body-xs">{{ 'NOTIFICATIONS.EMPTY_TEXT' | translate }}</p>
+                <fd-ui-button fill="text" size="sm" (click)="openSettings()">
+                    <span class="fd-inline-center fd-gap-xxs"
+                        >{{ 'NOTIFICATIONS.SETTINGS' | translate }}<fd-ui-icon name="chevron_right"
+                    /></span>
+                </fd-ui-button>
+            </div>
+        } @else {
+            @if (task) {
+                <div class="notifications-dialog__feature fd-grid fd-gap-card-inline">
+                    <span class="notifications-dialog__deadline fd-inline-center fd-gap-card-inline fd-ui-caption">
+                        <fd-ui-icon name="schedule" />
+                        {{ task.deadline }}
+                        <span class="notifications-dialog__unread" [hidden]="task.isRead">
+                            <span class="fd-visually-hidden-focusable">{{ 'NOTIFICATIONS.UNREAD' | translate }}</span>
+                        </span>
+                    </span>
+                    <h3 class="fd-ui-card-title">{{ task.title }}</h3>
+                    <p class="fd-ui-body-xs" [hidden]="!task.subtitle">{{ task.subtitle }}</p>
+                    <fd-ui-button appearance="compact-action" size="sm" (click)="openTask()">
+                        <span class="fd-inline-center fd-gap-xxs"
+                            >{{ 'NOTIFICATIONS.TASK_ACTION' | translate }}<fd-ui-icon name="chevron_right"
+                        /></span>
+                    </fd-ui-button>
+                </div>
+            }
+            @for (day of days(); track day.key) {
+                <h3 class="notifications-dialog__day fd-row fd-gap-card-item fd-ui-caption">{{ day.label }}</h3>
+                <fd-notifications-dialog-list
+                    [items]="day.items"
+                    (notificationOpen)="openNotification($event)"
+                    (notificationRead)="markAsRead($event)"
+                />
+            } @empty {
+                <div
+                    class="notifications-dialog__state notifications-dialog__notice fd-stack fd-align-center fd-gap-card-item"
+                    role="status"
+                    [hidden]="task !== null || hasMore()"
+                >
+                    <fd-ui-icon class="notifications-dialog__symbol" name="check_circle" />
+                    <h3 class="fd-ui-card-title">
+                        {{ (unreadOnly() ? 'NOTIFICATIONS.ALL_READ_TITLE' : 'NOTIFICATIONS.SECTION_EMPTY') | translate }}
+                    </h3>
+                    <p class="fd-ui-body-xs" [hidden]="!unreadOnly()">{{ 'NOTIFICATIONS.ALL_READ_TEXT' | translate }}</p>
+                    <fd-ui-button fill="text" size="sm" (click)="unreadOnly() ? setUnreadOnly(false) : selectSection(null)">
+                        {{ 'NOTIFICATIONS.SHOW_ALL' | translate }}
+                    </fd-ui-button>
+                </div>
+            }
+            <div class="notifications-dialog__more fd-center fd-wrap fd-gap-card-item" [hidden]="!hasMore() && !loadFailed()">
+                <p role="alert" class="fd-ui-body-xs" [hidden]="!loadFailed()">{{ 'ERRORS.LOAD_FAILED_MESSAGE' | translate }}</p>
+                <fd-ui-button fill="text" size="sm" [loading]="isFetching()" (click)="loadFailed() ? retryLoad() : loadMore()">
+                    <span class="fd-inline-center fd-gap-card-inline">
+                        {{ (loadFailed() ? 'ERRORS.RETRY' : 'NOTIFICATIONS.LOAD_MORE') | translate }}
+                        <fd-ui-icon [name]="loadFailed() ? 'refresh' : 'expand_more'" />
+                    </span>
+                </fd-ui-button>
+            </div>
+        }
     </div>
 </fd-ui-dialog>

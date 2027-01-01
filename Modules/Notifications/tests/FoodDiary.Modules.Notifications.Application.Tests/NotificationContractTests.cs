@@ -55,6 +55,14 @@ public sealed class NotificationContractTests {
     [InlineData(NotificationTypes.PasswordSetupSuggested, null, "/profile?intent=set-password")]
     [InlineData(NotificationTypes.FastingCheckInReminder, null, "/fasting?intent=check-in")]
     [InlineData(NotificationTypes.FastingCompleted, null, "/fasting?intent=session-complete")]
+    [InlineData(NotificationTypes.FastingCompleted, "fasting-completed:bad", "/fasting?intent=session-complete")]
+    [InlineData(NotificationTypes.FastingCompleted, "fasting-completed:11111111-1111-1111-1111-111111111111:bad", "/fasting?intent=session-complete")]
+    [InlineData(NotificationTypes.FastingCompleted, "fasting-completed:11111111-1111-1111-1111-111111111111",
+        "/fasting?intent=session-complete&sessionId=11111111-1111-1111-1111-111111111111")]
+    [InlineData(NotificationTypes.FastingCompleted, "fasting-completed:11111111-1111-1111-1111-111111111111:2",
+        "/fasting?intent=session-complete&sessionId=11111111-1111-1111-1111-111111111111")]
+    [InlineData(NotificationTypes.NewComment, "invalid", null)]
+    [InlineData(NotificationTypes.NewComment, "11111111-1111-1111-1111-111111111111", "/explore/11111111-1111-1111-1111-111111111111?section=comments")]
     [InlineData(NotificationTypes.FastingWindowStarted, null, "/fasting?intent=fasting-window")]
     [InlineData(NotificationTypes.EatingWindowStarted, null, "/fasting?intent=eating-window")]
     [InlineData(NotificationTypes.NewRecommendation, null, "/recommendations")]
@@ -69,7 +77,11 @@ public sealed class NotificationContractTests {
     [InlineData(NotificationTypes.WeeklyGoalReminder, null, "/weekly-check-in")]
     [InlineData(NotificationTypes.WeeklyGoalReminder, "legacy-goal-id", "/weekly-check-in")]
     [InlineData(NotificationTypes.ClientTaskChangedForDietologist, null, null)]
-    [InlineData(NotificationTypes.ClientTaskChangedForDietologist, "client-id", "/dietologist/clients/client-id")]
+    [InlineData(NotificationTypes.ClientTaskChangedForDietologist, "invalid", null)]
+    [InlineData(NotificationTypes.ClientTaskChangedForDietologist, "22222222-2222-2222-2222-222222222222",
+        "/dietologist/clients/22222222-2222-2222-2222-222222222222?section=tasks")]
+    [InlineData(NotificationTypes.ClientTaskChangedForDietologist, "22222222-2222-2222-2222-222222222222|11111111-1111-1111-1111-111111111111",
+        "/dietologist/clients/22222222-2222-2222-2222-222222222222?section=tasks&taskId=11111111-1111-1111-1111-111111111111")]
     [InlineData(NotificationTypes.NewRecommendationCommentForDietologist, "bad", null)]
     [InlineData(NotificationTypes.NewRecommendationCommentForDietologist, null, null)]
     [InlineData(NotificationTypes.NewRecommendationCommentForDietologist, "bad|also-bad", null)]
@@ -80,8 +92,8 @@ public sealed class NotificationContractTests {
         "/dietologist/clients/00000000-0000-0000-0000-000000000001?recommendationId=00000000-0000-0000-0000-000000000002")]
     [InlineData(NotificationTypes.DietologistInvitationReceived, "invitation-id", "/dietologist-invitations/invitation-id")]
     [InlineData(NotificationTypes.DietologistInvitationReceived, null, null)]
-    [InlineData(NotificationTypes.DietologistInvitationAccepted, null, "/profile")]
-    [InlineData(NotificationTypes.DietologistInvitationDeclined, null, "/profile")]
+    [InlineData(NotificationTypes.DietologistInvitationAccepted, null, "/profile?section=dietologist")]
+    [InlineData(NotificationTypes.DietologistInvitationDeclined, null, "/profile?section=dietologist")]
     [InlineData("Unknown", null, null)]
     public void NotificationTargetUrlResolver_Resolve_ReturnsExpectedUrl(
         string notificationType,

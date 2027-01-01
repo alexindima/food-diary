@@ -245,6 +245,17 @@ describe('FastingService overview', () => {
 });
 
 describe('FastingService history', () => {
+    it('requests only the linked session when opening a completion notification', async () => {
+        const sessionId = entityId<'fasting-session'>('older');
+        const pending = firstValueFrom(service.getHistory({ sessionId, page: 1, limit: 1 }));
+        const request = httpMock.expectOne(req => req.url === `${BASE_URL}/history`);
+        expect(request.request.params.get('sessionId')).toBe(sessionId);
+        expect(request.request.params.get('limit')).toBe('1');
+        request.flush({ data: [], page: 1, limit: 1, totalPages: 0, totalItems: 0 });
+        const loaded = await pending;
+        expect(loaded.data).toEqual([]);
+    });
+
     it('propagates history failures instead of reporting an empty final page', () => {
         const next = vi.fn();
         const error = vi.fn();

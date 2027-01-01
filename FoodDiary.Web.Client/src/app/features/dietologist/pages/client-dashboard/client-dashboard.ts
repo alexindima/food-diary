@@ -202,6 +202,9 @@ export class ClientDashboardComponent {
     public readonly recommendationId = input<string | null, string | string[] | undefined>(null, {
         transform: value => (Array.isArray(value) ? value[0] : value) ?? null,
     });
+    public readonly taskId = input<string | null, string | string[] | undefined>(null, {
+        transform: value => (Array.isArray(value) ? value[0] : value) ?? null,
+    });
 
     protected readonly locale = injectCurrentLanguage();
     private readonly templateNameInput = viewChild<FdUiInputComponent>('templateNameInput');
@@ -885,6 +888,63 @@ export class ClientDashboardComponent {
         this.tab.set('tasks');
         this.selectedTaskId.set(task.id);
     }
+
+    private watchNotificationTask(): void {
+        effect(() => {
+            const client = this.client();
+            const taskId = this.taskId();
+            if (
+                client !== null &&
+                taskId !== null &&
+                taskId.length > 0 &&
+                this.routeClientId() === client.userId &&
+                this.recommendationId() === null
+            ) {
+                untracked(() => {
+                    this.openNotificationTask(client, taskId);
+                });
+            }
+        });
+    }
+
+    private openNotificationTask(client: ClientSummary, id: string): void {
+        this.selectTab('tasks');
+        this.selectedTaskId.set(id);
+        void this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { taskId: null },
+            queryParamsHandling: 'merge',
+            replaceUrl: true,
+        });
+        this.dietologistFacade
+            .getTasksForClient(client.userId, 1, undefined, entityId<'client-task'>(id))
+            .pipe(
+                takeUntil(this.tasksRequest),
+                takeUntil(this.detailRetry),
+                takeUntil(this.clientChanged),
+                takeUntilDestroyed(this.destroyRef),
+            )
+            .subscribe({
+                next: items => {
+                    if (this.selectedTaskId() !== id || this.client() !== client || this.tab() !== 'tasks') {
+                        return;
+                    }
+                    const task = items.find(item => item.id === id && item.clientUserId === client.userId);
+                    if (task === undefined) {
+                        this.selectedTaskId.set(null);
+                        this.toastService.info(this.translateService.instant('CLIENT_CARD.TASK_MISSING'));
+                        return;
+                    }
+                    this.showTask(task);
+                },
+                error: (error: unknown) => {
+                    if (this.selectedTaskId() === id && !this.accessLost(error)) {
+                        this.selectedTaskId.set(null);
+                        this.sectionFailure();
+                    }
+                },
+            });
+    }
     protected showDiscussion(id: string): void {
         this.tab.set('recommendations');
         this.openDiscussionId.set(id);
@@ -1023,6 +1083,7 @@ export class ClientDashboardComponent {
                 });
             }
         });
+        this.watchNotificationTask();
         effect(() => {
             const error = this.dashboardResource.error();
             if (error !== undefined) {

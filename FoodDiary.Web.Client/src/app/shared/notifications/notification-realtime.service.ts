@@ -178,7 +178,11 @@ export class NotificationRealtimeService {
             if (!this.isCurrentConnection(connection, userId)) {
                 return;
             }
-            this.notificationService.refreshNotifications({ supersedePending: true });
+            if (this.notificationService.notificationsRequested()) {
+                this.notificationService.refreshNotifications({ supersedePending: true });
+            } else {
+                this.notificationService.fetchUnreadCount({ force: true, supersedePending: true });
+            }
             this.connectedSignal.set(true);
         });
 
@@ -198,7 +202,7 @@ export class NotificationRealtimeService {
                 return;
             }
             this.connectedSignal.set(true);
-            this.notificationService.ensureNotificationsLoaded();
+            this.notificationService.fetchUnreadCount();
         } catch (error) {
             this.handleConnectionFailure(error, connection, userId);
         } finally {

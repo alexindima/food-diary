@@ -10,6 +10,7 @@
 
 export interface NotificationHttpResponse {
     body?: string | null;
+    category?: string;
     createdAtUtc?: string;
     id?: string;
     isRead?: boolean;

@@ -36,7 +36,8 @@ public sealed class NotificationResourceRenderer : INotificationTextRenderer {
             NotificationTypes.DietologistInvitationReceived => RenderDietologistInvitationReceived(payloadJson, locale),
             NotificationTypes.DietologistInvitationAccepted => RenderDietologistInvitationDecision(NotificationTypes.DietologistInvitationAccepted, payloadJson, locale),
             NotificationTypes.DietologistInvitationDeclined => RenderDietologistInvitationDecision(NotificationTypes.DietologistInvitationDeclined, payloadJson, locale),
-            _ => Render(type, locale),
+            _ when NotificationTypes.IsKnown(type) => Render(type, locale),
+            _ => new NotificationText(GetRequired("LegacyNotification_Title", ResolveCulture(locale)), Body: null),
         };
     }
 

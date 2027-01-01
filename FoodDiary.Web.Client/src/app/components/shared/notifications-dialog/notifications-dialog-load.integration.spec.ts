@@ -58,12 +58,12 @@ it.each([false, true])('allows in-place recovery from a failed notification requ
     http.expectOne(FEED_REQUEST).flush(null, { status: HttpStatusCode.ServiceUnavailable, statusText: 'Unavailable' });
     await vi.waitFor(() => {
         fixture.detectChanges();
-        expect(host.querySelector('fd-ui-inline-alert[role="alert"]')?.textContent ?? '').toContain('ERRORS.LOAD_FAILED_MESSAGE');
+        expect(host.querySelector('[role="alert"]:not([hidden])')?.textContent ?? '').toContain('ERRORS.LOAD_FAILED_MESSAGE');
     });
     expect(host.querySelector('.notifications-dialog__state--empty')).toBeNull();
     expect(host.textContent.includes(SAVED_ITEM.title)).toBe(cached);
 
-    const retry = host.querySelector<HTMLButtonElement>('fd-ui-inline-alert button');
+    const retry = host.querySelector<HTMLButtonElement>('[role="alert"] button, .notifications-dialog__more button');
     if (retry === null) {
         throw new Error('Expected the notification retry action');
     }
@@ -76,7 +76,7 @@ it.each([false, true])('allows in-place recovery from a failed notification requ
     await vi.waitFor(() => {
         fixture.detectChanges();
         expect(host.querySelector('.notifications-dialog__state--empty')?.textContent ?? '').toContain('NOTIFICATIONS.EMPTY_TITLE');
-        expect(host.querySelector('fd-ui-inline-alert')).toBeNull();
+        expect(host.querySelector('[role="alert"]')).toBeNull();
     });
     expect(document.activeElement).toBe(host.querySelector('.notifications-dialog__body'));
 });

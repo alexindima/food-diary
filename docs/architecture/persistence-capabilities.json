@@ -1238,7 +1238,17 @@
         "tracked:WebPushSubscription"
       ],
       "reason": "Creates the owned context and supplies owner sets. The worker retains its shared scope guard and checks pending personal reminders through a read-only eligibility port. Replay and purge retain shared transaction coordination.",
-      "technicalSourceSha256": "7f6c9c6baa5b8435f85298eed164e92c341b64cf90ad8adfb153824cdba84af1"
+      "technicalSourceSha256": "ef4d1865786b7ed7dd803364fd75d31e3c529d0b35a33853adfe3d4985518a35"
+    },
+    "Modules/Notifications/Infrastructure/Persistence/NotificationInboxRepository.cs": {
+      "module": "Notifications",
+      "capabilities": [
+        "context:Database",
+        "entity:Notification",
+        "tracked:Notification"
+      ],
+      "reason": "Reads no-tracking owner notification pages and bounded aggregate counters. Parameterized SQL compares visible owner membership and marks only unread rows in scope in one statement. No direct commit, tracker manipulation or second connection.",
+      "technicalSourceSha256": "07c6c3931ba0ce951a3a0310db4a673f8b7326d25fbe5d6fd781ebbd7d14a9c7"
     },
     "Modules/Notifications/Infrastructure/Persistence/NotificationReadStatusRepository.cs": {
       "module": "Notifications",

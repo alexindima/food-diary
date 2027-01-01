@@ -30,7 +30,13 @@ import { FeatureAccessService } from '../shared/api/feature-access.service';
 import { type PlanLookup, READ_SUBSCRIPTION_PLAN } from '../shared/auth/subscription-plan.service';
 import type { ClientTask } from '../shared/models/dietologist.data';
 import { entityId } from '../shared/models/semantics/entity-id';
+import { NEXT_NOTIFICATION_TASK, type NextNotificationTask } from '../shared/notifications/notification-task';
 import { lazyFeatureAction } from './lazy-feature-action';
+
+async function loadClientTasksAsync(): Promise<Type<ClientTasksService>> {
+    const { ClientTasksService } = await import('../features/recommendations/api/client-tasks.service');
+    return ClientTasksService;
+}
 
 async function loadGoalsAsync(): Promise<Type<GoalsService>> {
     const { GoalsService } = await import('../features/goals/api/goals.service');
@@ -55,28 +61,30 @@ function provideFeatureActions<T, A>(provide: InjectionToken<A>, load: () => Pro
 // Bind capabilities to their owning implementation only at the composition root.
 export const FEATURE_ACTION_PROVIDERS: Provider[] = [
     provideFeatureActions(
-        DIARY_TASKS,
-        async (): Promise<Type<ClientTasksService>> => {
-            const { ClientTasksService } = await import('../features/recommendations/api/client-tasks.service');
-            return ClientTasksService;
-        },
-        (run): DiaryTasks => {
-            // The undo toast can outlive the diary. Emit successful changes only, without replaying prior users' tasks.
-            const changed = new Subject<ClientTask>();
-            const publish = tap<ClientTask>(task => {
-                changed.next(task);
-            });
-            return {
-                changed$: changed.asObservable(),
-                getDay: diaryDate => run(service => service.getMyTasks({ diaryDate, archived: false })),
-                getTask: taskId => run(service => service.getPage(1, { taskId, archived: false }, 1)).pipe(map(tasks => tasks[0] ?? null)),
-                complete: (id, mealId, expectedStatusChangedAtUtc) =>
-                    run(service => service.changeStatus(id, 'Completed', { mealId, expectedStatusChangedAtUtc })).pipe(publish),
-                reopen: (id, expectedStatusChangedAtUtc) =>
-                    run(service => service.changeStatus(id, 'Open', { expectedStatusChangedAtUtc })).pipe(publish),
-            };
-        },
+        NEXT_NOTIFICATION_TASK,
+        loadClientTasksAsync,
+        (run): NextNotificationTask =>
+            (fromUtc, toUtc) =>
+                run(service => service.getPage(1, { archived: false, openOnly: true, fromUtc, toUtc }, 1, { silent: true })).pipe(
+                    map(tasks => tasks[0] ?? null),
+                ),
     ),
+    provideFeatureActions(DIARY_TASKS, loadClientTasksAsync, (run): DiaryTasks => {
+        // The undo toast can outlive the diary. Emit successful changes only, without replaying prior users' tasks.
+        const changed = new Subject<ClientTask>();
+        const publish = tap<ClientTask>(task => {
+            changed.next(task);
+        });
+        return {
+            changed$: changed.asObservable(),
+            getDay: diaryDate => run(service => service.getMyTasks({ diaryDate, archived: false })),
+            getTask: taskId => run(service => service.getPage(1, { taskId, archived: false }, 1)).pipe(map(tasks => tasks[0] ?? null)),
+            complete: (id, mealId, expectedStatusChangedAtUtc) =>
+                run(service => service.changeStatus(id, 'Completed', { mealId, expectedStatusChangedAtUtc })).pipe(publish),
+            reopen: (id, expectedStatusChangedAtUtc) =>
+                run(service => service.changeStatus(id, 'Open', { expectedStatusChangedAtUtc })).pipe(publish),
+        };
+    }),
     {
         provide: ASSISTANT_AVAILABLE,
         useFactory: (): Signal<boolean> => inject(FeatureAccessService).enabled(ASSISTANT_FEATURE),

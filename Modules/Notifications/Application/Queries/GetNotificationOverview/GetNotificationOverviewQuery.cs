@@ -4,4 +4,9 @@ using FoodDiary.Results;
 
 namespace FoodDiary.Modules.Notifications.Application.Queries.GetNotificationOverview;
 
-public sealed record GetNotificationOverviewQuery(Guid? UserId) : IQuery<Result<NotificationOverviewModel>>, IUserRequest;
+public sealed record GetNotificationOverviewQuery(
+    Guid? UserId,
+    string? Cursor = null,
+    int PageSize = 50,
+    bool UnreadOnly = false,
+    string? Category = null) : IQuery<Result<NotificationOverviewModel>>, IUserRequest;

@@ -20,5 +20,6 @@ public interface IFastingAnalyticsService {
         int limit,
         DateTime? fromUtc,
         DateTime? toUtc,
+        Guid? sessionId,
         CancellationToken cancellationToken);
 }

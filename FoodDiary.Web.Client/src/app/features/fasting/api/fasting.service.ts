@@ -137,6 +137,7 @@ export class FastingService {
         return this.sdk.client
             .getFastingHistory({
                 version: this.sdk.version,
+                sessionId: query.sessionId,
                 from: query.from,
                 to: query.to,
                 page: query.page ?? 1,

@@ -49,7 +49,7 @@ public partial class NotificationsFeatureTests {
     private static RecordingPostCommitActionQueue CreatePostCommitActionQueue() => new();
 
     [ExcludeFromCodeCoverage]
-    private sealed class InMemoryNotificationRepository : INotificationRepository {
+    private sealed class InMemoryNotificationRepository : INotificationRepository, INotificationInboxReader, INotificationInboxWriter {
         private readonly List<Notification> _notifications = [];
         public IReadOnlyList<Notification> Notifications => _notifications;
         public bool MarkAllReadCalled { get; private set; }
@@ -64,6 +64,42 @@ public partial class NotificationsFeatureTests {
         public CancellationToken DeleteExpiredBatchCancellationToken { get; private set; }
 
         public void Seed(Notification notification) => _notifications.Add(notification);
+
+        private IEnumerable<Notification> Visible(UserId userId, string? excludedType) =>
+            _notifications.Where(n => n.UserId == userId && !string.Equals(n.Type, excludedType, StringComparison.Ordinal));
+
+        public Task<NotificationInboxSummary> GetSummaryAsync(UserId owner, string? excludedType, CancellationToken cancellationToken) {
+            var counts = NotificationCategories.All.ToDictionary(key => key, _ => 0, StringComparer.Ordinal);
+            Notification[] visible = [.. Visible(owner, excludedType)];
+            foreach (Notification item in visible.Where(item => !item.IsRead)) {
+                counts[NotificationCategories.Resolve(item.Type)]++;
+            }
+            return Task.FromResult(new NotificationInboxSummary(visible.Length, 0, counts));
+        }
+
+        public Task<IReadOnlyList<NotificationReadModel>> GetPageAsync(
+            UserId owner, string? excludedType, string? category, bool unreadOnly, NotificationPageCursor? cursor,
+            int limit, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<NotificationReadModel>>([.. Visible(owner, excludedType)
+                .Where(n => (!unreadOnly || !n.IsRead) &&
+                    (category is null || string.Equals(NotificationCategories.Resolve(n.Type), category, StringComparison.Ordinal)) &&
+                    (cursor is null || n.CreatedOnUtc < cursor.CreatedAtUtc ||
+                        (n.CreatedOnUtc == cursor.CreatedAtUtc && n.Id.Value.CompareTo(cursor.Id) < 0)))
+                .OrderByDescending(n => n.CreatedOnUtc).ThenByDescending(n => n.Id.Value).Take(limit).Select(ToReadModel)]);
+
+        public async Task<bool> TryMarkReadAsync(
+            UserId owner, string? excludedType, string? category, string? snapshot, CancellationToken cancellationToken) {
+            NotificationInboxSummary current = await GetSummaryAsync(owner, excludedType, cancellationToken);
+            if (snapshot is not null && !string.Equals(snapshot, current.Snapshot, StringComparison.Ordinal)) {
+                return false;
+            }
+            MarkAllReadCalled = true;
+            foreach (Notification item in Visible(owner, excludedType).Where(n =>
+                category is null || string.Equals(category, NotificationCategories.Resolve(n.Type), StringComparison.Ordinal))) {
+                item.MarkAsRead();
+            }
+            return true;
+        }
 
         public Task<Notification?> GetByIdAsync(NotificationId id, bool asTracking = false, CancellationToken ct = default) =>
             Task.FromResult(_notifications.FirstOrDefault(n => n.Id == id));

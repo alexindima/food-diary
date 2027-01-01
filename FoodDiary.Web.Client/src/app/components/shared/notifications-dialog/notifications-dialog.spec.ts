@@ -1,21 +1,26 @@
-import { signal } from '@angular/core';
+import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
+import { computed, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
-import { EMPTY, firstValueFrom, of, Subject } from 'rxjs';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { firstValueFrom, of, Subject } from 'rxjs';
 import { assert, describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
+import { MS_PER_MINUTE } from '../../../shared/lib/time.constants';
+import type { ClientTask } from '../../../shared/models/dietologist.data';
 import { decodeNotificationKind } from '../../../shared/models/notification-kind';
 import { utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
 import { type NotificationItem, NotificationService } from '../../../shared/notifications/notification.service';
+import { NEXT_NOTIFICATION_TASK } from '../../../shared/notifications/notification-task';
 import { NotificationsDialogComponent } from './notifications-dialog';
 
 type NotificationsDialogComponentTestApi = NotificationsDialogComponent & {
-    notificationItems: () => Array<{ icon: string }>;
+    days: () => Array<{ items: Array<{ icon: string }> }>;
 };
 type NotificationsDialogTestContext = {
     component: NotificationsDialogComponent;
@@ -24,6 +29,7 @@ type NotificationsDialogTestContext = {
     notificationService: {
         ensureNotificationsLoaded: ReturnType<typeof vi.fn>;
         markAllRead: ReturnType<typeof vi.fn>;
+        refreshNotifications: ReturnType<typeof vi.fn>;
         markAsRead: ReturnType<typeof vi.fn>;
         notifications: ReturnType<typeof signal<NotificationItem[]>>;
         notificationsLoading: ReturnType<typeof signal<boolean>>;
@@ -33,11 +39,19 @@ type NotificationsDialogTestContext = {
     router: { navigateByUrl: ReturnType<typeof vi.fn> };
 };
 
-function setupNotificationsDialog(notifications: NotificationItem[]): NotificationsDialogTestContext {
+function setupNotificationsDialog(notifications: NotificationItem[], task: ClientTask | null = null): NotificationsDialogTestContext {
     const dialogRef = { close: vi.fn() };
-    const router = { events: EMPTY, navigateByUrl: vi.fn().mockResolvedValue(true) };
+    const rows = signal(notifications);
     const notificationService = {
-        notifications: signal(notifications),
+        unreadByCategory: signal({}),
+        feedFilter: signal({ category: null, unreadOnly: false }),
+        notificationsChangedVersion: signal(0),
+        canMarkAll: signal(true),
+        hasMore: signal(false),
+        releaseNotifications: vi.fn(),
+        refreshNotifications: vi.fn(),
+        notifications: rows,
+        unreadCount: computed(() => rows().filter(item => !item.isRead).length),
         notificationsLoading: signal(false),
         notificationsLoaded: signal(true),
         hasNotificationsLoadError: signal(false),
@@ -50,12 +64,14 @@ function setupNotificationsDialog(notifications: NotificationItem[]): Notificati
         imports: [NotificationsDialogComponent],
         providers: [
             provideTranslateTesting(),
+            { provide: NEXT_NOTIFICATION_TASK, useValue: vi.fn(() => of(task)) },
             { provide: FdUiDialogRef, useValue: dialogRef },
             { provide: NotificationService, useValue: notificationService },
-            { provide: Router, useValue: router },
+            provideRouter([]),
         ],
     });
 
+    const router = { navigateByUrl: vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true) };
     const fixture = TestBed.createComponent(NotificationsDialogComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -82,7 +98,7 @@ describe('NotificationsDialogComponent background reconciliation', () => {
 
         expect(host.querySelector('.notifications-dialog__item')).toBe(originalCard);
         expect(host.querySelector('.notifications-dialog__state')).toBeNull();
-        expect(host.querySelector('fd-ui-inline-alert[role="alert"]')).not.toBeNull();
+        expect(host.querySelector('[role="alert"]')).not.toBeNull();
     });
 
     it('shows initial loading until the first feed load completes', () => {
@@ -116,7 +132,9 @@ describe('NotificationsDialogComponent delivery check', () => {
             referenceId: 'test-notification:TestNotification:123',
         };
         const { component, fixture, notificationService, router } = setupNotificationsDialog([notification]);
-        expect(requiredItem((component as NotificationsDialogComponentTestApi).notificationItems(), 0).icon).toBe('notifications_active');
+        expect(requiredItem(requiredItem((component as NotificationsDialogComponentTestApi).days(), 0).items, 0).icon).toBe(
+            'notifications_active',
+        );
         const card = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.notifications-dialog__item');
         assert(card instanceof HTMLButtonElement);
         expect(card.textContent).toContain(notification.title);
@@ -136,7 +154,9 @@ describe('NotificationsDialogComponent invitations', () => {
             referenceId: 'inv-1',
         };
         const { component, fixture, notificationService, router } = setupNotificationsDialog([notification]);
-        expect(requiredItem((component as NotificationsDialogComponentTestApi).notificationItems(), 0).icon).toBe('notifications');
+        expect(requiredItem(requiredItem((component as NotificationsDialogComponentTestApi).days(), 0).items, 0).icon).toBe(
+            'notifications',
+        );
         const host = fixture.nativeElement as HTMLElement;
         host.querySelector<HTMLButtonElement>('.notifications-dialog__item')?.click();
         expect(notificationService.markAsRead).toHaveBeenCalledWith('n1');
@@ -147,11 +167,12 @@ describe('NotificationsDialogComponent invitations', () => {
         const { component, fixture } = setupNotificationsDialog([createInvitationNotification()]);
 
         const host = fixture.nativeElement as HTMLElement;
-        const card = host.querySelector('.notifications-dialog__item--dietologist');
+        const card = host.querySelector('.notifications-dialog__item[data-tone="teal"]');
         expect(card).toBeTruthy();
-        expect(host.textContent).toContain('NOTIFICATIONS.DIETOLOGIST_INVITATION_BADGE');
-        expect(host.textContent).toContain('NOTIFICATIONS.DIETOLOGIST_INVITATION_ACTION');
-        expect(requiredItem((component as NotificationsDialogComponentTestApi).notificationItems(), 0).icon).toBe('medical_information');
+        expect(card?.getAttribute('aria-label')).toContain('NOTIFICATIONS.UNREAD');
+        expect(requiredItem(requiredItem((component as NotificationsDialogComponentTestApi).days(), 0).items, 0).icon).toBe(
+            'medical_information',
+        );
     });
 
     it('marks unread invitation as read before navigation', () => {
@@ -177,11 +198,10 @@ describe('NotificationsDialogComponent password reminders', () => {
         const { component, fixture } = setupNotificationsDialog([createPasswordSetupNotification()]);
 
         const host = fixture.nativeElement as HTMLElement;
-        const card = host.querySelector('.notifications-dialog__item--security');
+        const card = host.querySelector('.notifications-dialog__item[data-tone="amber"]');
         expect(card).toBeTruthy();
-        expect(host.textContent).toContain('NOTIFICATIONS.PASSWORD_SETUP_BADGE');
-        expect(host.textContent).toContain('NOTIFICATIONS.PASSWORD_SETUP_ACTION');
-        expect(requiredItem((component as NotificationsDialogComponentTestApi).notificationItems(), 0).icon).toBe('password');
+        expect(card?.getAttribute('aria-label')).toContain('NOTIFICATIONS.UNREAD');
+        expect(requiredItem(requiredItem((component as NotificationsDialogComponentTestApi).days(), 0).items, 0).icon).toBe('password');
     });
 });
 
@@ -190,11 +210,12 @@ describe('NotificationsDialogComponent recommendations', () => {
         const { component, fixture } = setupNotificationsDialog([createRecommendationNotification()]);
 
         const host = fixture.nativeElement as HTMLElement;
-        const card = host.querySelector('.notifications-dialog__item--dietologist');
+        const card = host.querySelector('.notifications-dialog__item[data-tone="teal"]');
         expect(card).toBeTruthy();
-        expect(host.textContent).toContain('NOTIFICATIONS.RECOMMENDATION_BADGE');
-        expect(host.textContent).toContain('NOTIFICATIONS.RECOMMENDATION_ACTION');
-        expect(requiredItem((component as NotificationsDialogComponentTestApi).notificationItems(), 0).icon).toBe('medical_information');
+        expect(card?.getAttribute('aria-label')).toContain('NOTIFICATIONS.UNREAD');
+        expect(requiredItem(requiredItem((component as NotificationsDialogComponentTestApi).days(), 0).items, 0).icon).toBe(
+            'medical_information',
+        );
     });
 });
 
@@ -203,7 +224,8 @@ describe('Notifications inbox bulk acknowledgment', () => {
         const items = [createInvitationNotification(), createRecommendationNotification()];
         const { fixture, notificationService } = setupNotificationsDialog(items);
         const host = fixture.nativeElement as HTMLElement;
-        const bulkRead = noticeButton(host, '.notifications-dialog__footer button');
+        const bulkRead = noticeButton(host, '.notifications-dialog__mark-all button');
+        const toast = vi.spyOn(TestBed.inject(FdUiToastService), 'error');
         const firstAttempt = new Subject<void>();
         const retry = new Subject<void>();
         notificationService.markAllRead.mockReturnValueOnce(firstAttempt).mockReturnValueOnce(retry);
@@ -218,7 +240,7 @@ describe('Notifications inbox bulk acknowledgment', () => {
         expect(bulkRead.disabled).toBe(true);
         firstAttempt.error(new Error('Read status unavailable'));
         fixture.detectChanges();
-        expect(host.querySelector('[role="alert"]:not([hidden])')?.textContent).toContain('NOTIFICATIONS.MARK_ALL_READ_ERROR');
+        expect(toast).toHaveBeenCalledWith('NOTIFICATIONS.MARK_ALL_READ_ERROR');
         expect(host.querySelectorAll('.notifications-dialog__item:not(.is-read)')).toHaveLength(items.length);
         expect(bulkRead.disabled).toBe(false);
 
@@ -233,11 +255,60 @@ describe('Notifications inbox bulk acknowledgment', () => {
         retry.complete();
         fixture.detectChanges();
         expect(host.querySelectorAll('.notifications-dialog__item.is-read')).toHaveLength(items.length);
-        expect(bulkRead.disabled).toBe(true);
+        expect(bulkRead.closest('fd-ui-button')?.hasAttribute('hidden')).toBe(true);
+    });
+});
+
+describe('Notifications inbox task and snapshot', () => {
+    it('shows one active task without repeating its notice, and keeps it after read', () => {
+        const task: ClientTask = {
+            title: 'Add a photo',
+            id: entityId<'client-task'>('t1'),
+            clientUserId: entityId<'user'>('client'),
+            dietologistUserId: entityId<'user'>('dietitian'),
+            status: 'Open',
+            isOverdue: false,
+            createdAtUtc: utcInstant(new Date().toISOString()),
+            dueAtUtc: utcInstant(new Date(Date.now() + MS_PER_MINUTE).toISOString()),
+            statusChangedAtUtc: null,
+            details: null,
+        };
+        const notification = {
+            ...createRecommendationNotification(),
+            type: decodeNotificationKind('NewClientTask'),
+            targetUrl: '/recommendations?taskId=t1',
+        };
+        const { fixture, notificationService, router } = setupNotificationsDialog([notification], task);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('.notifications-dialog__feature')?.textContent).toContain(task.title);
+        expect(host.querySelector('.notifications-dialog__item')).toBeNull();
+        notificationService.notifications.set([{ ...notification, isRead: true }]);
+        fixture.detectChanges();
+        noticeButton(host, '.notifications-dialog__feature button').click();
+        expect(router.navigateByUrl).toHaveBeenCalledWith(notification.targetUrl);
+        expect(notificationService.markAsRead).not.toHaveBeenCalled();
+    });
+    it('reloads a stale bulk snapshot without automatically repeating the write', () => {
+        const { fixture, notificationService } = setupNotificationsDialog([createRecommendationNotification()]);
+        const toast = vi.spyOn(TestBed.inject(FdUiToastService), 'error');
+        const pending = new Subject<void>();
+        notificationService.markAllRead.mockReturnValueOnce(pending);
+        noticeButton(fixture.nativeElement as HTMLElement, '.notifications-dialog__mark-all button').click();
+        pending.error(new HttpErrorResponse({ status: HttpStatusCode.Conflict }));
+        expect(toast).toHaveBeenCalledWith('NOTIFICATIONS.FEED_CHANGED');
+        expect(notificationService.refreshNotifications).toHaveBeenCalledWith({ supersedePending: true });
+        expect(notificationService.markAllRead).toHaveBeenCalledOnce();
     });
 });
 
 describe('Notifications inbox row actions', () => {
+    it('lets the profile scroll to notification settings without resetting the viewport', () => {
+        const { fixture, router } = setupNotificationsDialog([]);
+        noticeButton(fixture.nativeElement as HTMLElement, '.notifications-dialog__header fd-ui-button[icon="settings"] button').click();
+        expect(router.navigateByUrl).toHaveBeenCalledExactlyOnceWith('/profile?section=notifications', { scroll: 'manual' });
+    });
+
     it.each([null, '  '])('acknowledges a notice without navigating when its destination is %s', targetUrl => {
         const notice = { ...createRecommendationNotification(), targetUrl };
         const { fixture, dialogRef, notificationService, router } = setupNotificationsDialog([notice]);
@@ -259,6 +330,7 @@ describe('Notifications inbox row actions', () => {
         const notice = createRecommendationNotification();
         const { fixture, dialogRef, notificationService, router } = setupNotificationsDialog([notice]);
         const pending = new Subject<void>();
+        const toast = vi.spyOn(TestBed.inject(FdUiToastService), 'error');
         notificationService.markAsRead.mockReturnValueOnce(pending);
         noticeButton(fixture.nativeElement as HTMLElement, '.notifications-dialog__item').click();
         expect(notificationService.markAsRead).toHaveBeenCalledExactlyOnceWith(notice.id);
@@ -266,6 +338,8 @@ describe('Notifications inbox row actions', () => {
         expect(dialogRef.close).not.toHaveBeenCalled();
 
         pending.error(new Error('Read acknowledgment unavailable'));
+        expect(toast).toHaveBeenCalledWith('NOTIFICATIONS.MARK_READ_ERROR');
+        expect(notificationService.notifications()[0]?.isRead).toBe(false);
         expect(router.navigateByUrl).toHaveBeenCalledExactlyOnceWith(notice.targetUrl);
         expect(dialogRef.close).toHaveBeenCalledOnce();
     });
@@ -360,7 +434,7 @@ describe('Notifications inbox locale', () => {
         const date = originalRow.querySelector('.notifications-dialog__item-date');
         const originalDate = date?.textContent.trim();
         expect(originalDate).toBe(formatNoticeTimestamp(entry.createdAtUtc, 'en-US'));
-        expect(originalRow.getAttribute('aria-label')).toBe('New recommendation. Review the new suggestion.');
+        expect(originalRow.getAttribute('aria-label')).toContain('New recommendation. Review the new suggestion.');
 
         await firstValueFrom(translate.use('ru'));
         fixture.detectChanges();
@@ -390,9 +464,6 @@ function noticeButton(root: HTMLElement, selector: string): HTMLButtonElement {
 
 function formatNoticeTimestamp(value: string, locale: string): string {
     return new Intl.DateTimeFormat(locale, {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
         hour: '2-digit',
         minute: '2-digit',
     }).format(new Date(value));

@@ -41,9 +41,9 @@ internal sealed class ClientTaskReadService(ICompositionReadContext context) : I
         UserId dietologistUserId, UserId clientUserId, int page, int limit, CancellationToken cancellationToken = default) =>
         ReadAsync(clientUserId, dietologistUserId, page, limit, filter: null, cancellationToken);
 
-    public Task<IReadOnlyList<ClientTaskReadModel>> GetForRecommendationAsync(
-        UserId dietologistUserId, UserId clientUserId, Guid recommendationId, int page, int limit, CancellationToken cancellationToken) =>
-        ReadAsync(clientUserId, dietologistUserId, page, limit, new ClientTaskFilter(RecommendationId: recommendationId), cancellationToken);
+    public Task<IReadOnlyList<ClientTaskReadModel>> GetFilteredForDietologistAsync(
+        UserId dietologistUserId, UserId clientUserId, ClientTaskFilter filter, int page, int limit, CancellationToken cancellationToken) =>
+        ReadAsync(clientUserId, dietologistUserId, page, limit, filter, cancellationToken);
 
     private async Task<IReadOnlyList<ClientTaskReadModel>> ReadAsync(
         UserId clientId, UserId? dietologistId, int page, int limit, ClientTaskFilter? filter,

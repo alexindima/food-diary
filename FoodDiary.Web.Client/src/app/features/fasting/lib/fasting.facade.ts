@@ -2,7 +2,7 @@ import { computed, DestroyRef, effect, inject, Injectable, signal, untracked, ty
 import { rxResource } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { type Observable, tap } from 'rxjs';
+import { map, type Observable, tap } from 'rxjs';
 
 import { FrontendObservabilityService } from '../../../services/frontend-observability.service';
 import { UserService } from '../../../shared/api/user.service';
@@ -250,6 +250,12 @@ export class FastingFacade {
         this.cancelOverviewRefresh();
         this.requestError.set(null);
         this.initialOverviewRequest.update(version => (version ?? 0) + 1);
+    }
+
+    public findSession(sessionId: FastingSession['id']): Observable<FastingSession | undefined> {
+        return this.fastingService
+            .getHistory({ sessionId, page: 1, limit: 1 })
+            .pipe(map(page => page.data.find(session => session.id === sessionId)));
     }
 
     public loadMoreHistory(): void {

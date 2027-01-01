@@ -1,4 +1,9 @@
-import type { NotificationItem, NotificationPreferences, WebPushSubscriptionItem } from '../../models/notification.data';
+import {
+    NOTIFICATION_CATEGORIES,
+    type NotificationItem,
+    type NotificationPreferences,
+    type WebPushSubscriptionItem,
+} from '../../models/notification.data';
 import { decodeNotificationKind } from '../../models/notification-kind';
 import { utcInstant } from '../../models/semantics/date-value';
 import { entityId } from '../../models/semantics/entity-id';
@@ -15,6 +20,7 @@ export function notificationFromSdk(response: NotificationHttpResponse): Notific
     ]);
     return {
         ...value,
+        category: response.category === undefined ? undefined : (NOTIFICATION_CATEGORIES.find(key => key === response.category) ?? 'other'),
         id: entityId<'notification'>(value.id),
         type: decodeNotificationKind(value.type),
         createdAtUtc: utcInstant(value.createdAtUtc),

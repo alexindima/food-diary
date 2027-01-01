@@ -138,8 +138,8 @@ public static class DietologistHttpMappings {
                 new(userId, clientUserId);
 
         public GetClientTasksForDietologistQuery ToClientTasksQuery(
-            Guid userId, int page = 1, int limit = 50, Guid? recommendationId = null) =>
-                new(userId, clientUserId, page, limit, recommendationId);
+            Guid userId, int page = 1, int limit = 50, Guid? recommendationId = null, Guid? taskId = null) =>
+                new(userId, clientUserId, page, limit, recommendationId, taskId);
 
         public GetRecommendationsForClientQuery ToRecommendationsForClientQuery(
         Guid userId, int page = 1, int limit = 50, Guid? recommendationId = null) =>

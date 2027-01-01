@@ -33,6 +33,8 @@ public static class ModuleRegistration {
                 provider.GetRequiredService<NotificationsDbContext>().Notifications,
                 provider.GetRequiredService<TimeProvider>()));
         services.AddScoped<INotificationRepository>(static provider => provider.GetRequiredService<NotificationRepository>());
+        services.AddScoped<INotificationInboxReader, NotificationInboxRepository>();
+        services.AddScoped<INotificationInboxWriter, NotificationInboxRepository>();
         services.AddScoped<IPersonalReminderHistory>(static provider => provider.GetRequiredService<NotificationRepository>());
         services.AddScoped<INotificationReadRepository>(static provider => provider.GetRequiredService<INotificationRepository>());
         services.AddScoped<INotificationLookupRepository>(static provider => provider.GetRequiredService<INotificationRepository>());

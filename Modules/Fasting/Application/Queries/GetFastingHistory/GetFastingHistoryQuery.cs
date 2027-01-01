@@ -10,4 +10,5 @@ public record GetFastingHistoryQuery(
     DateTime? From,
     DateTime? To,
     int Page,
-    int Limit) : IQuery<Result<PagedResponse<FastingSessionModel>>>, IUserRequest;
+    int Limit,
+    Guid? SessionId = null) : IQuery<Result<PagedResponse<FastingSessionModel>>>, IUserRequest;

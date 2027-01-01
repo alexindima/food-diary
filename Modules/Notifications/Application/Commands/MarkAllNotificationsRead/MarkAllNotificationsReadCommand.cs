@@ -3,4 +3,5 @@ using FoodDiary.Results;
 
 namespace FoodDiary.Modules.Notifications.Application.Commands.MarkAllNotificationsRead;
 
-public record MarkAllNotificationsReadCommand(Guid? UserId) : ICommand<Result>, IUserRequest;
+public record MarkAllNotificationsReadCommand(Guid? UserId, string? Snapshot = null, string? Category = null)
+    : ICommand<Result>, IUserRequest;

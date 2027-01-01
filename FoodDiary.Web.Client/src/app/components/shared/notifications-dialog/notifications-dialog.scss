@@ -1,198 +1,299 @@
 @use 'variables' as variables;
 
-.notifications-dialog__body {
-    min-height: 18rem;
+.notifications-dialog__header {
+    h2 {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    fd-ui-button {
+        flex-shrink: 0;
+    }
 }
 
-.notifications-dialog__load-error {
-    margin-block-end: var(--fd-space-card-section-gap);
-}
-
-.notifications-dialog__state {
-    min-height: 16rem;
-    text-align: center;
-    color: var(--fd-color-text-muted);
+.notifications-dialog__filter {
+    --fd-button-font-size: var(--fd-text-caption-size);
+    --fd-button-min-width: var(--fd-size-control-compact);
 
     fd-ui-icon {
-        font-size: var(--fd-size-icon-xxl);
-        width: var(--fd-size-icon-xxl);
-        height: var(--fd-size-icon-xxl);
-        color: var(--fd-color-primary-600);
+        font-size: var(--fd-size-icon-md);
+    }
+
+    &[aria-expanded='true'] {
+        background: var(--fd-bg-brand-tint);
+        border-radius: var(--fd-radius-button);
     }
 }
 
-.notifications-dialog__state-title,
-.notifications-dialog__state-text {
-    margin: 0;
+.notifications-dialog__divider {
+    width: var(--fd-border-width);
+    height: var(--fd-size-icon-md);
+    background-color: var(--fd-color-border);
 }
 
-.notifications-dialog__state-title {
-    color: var(--fd-color-text);
-}
+.notifications-dialog__option {
+    display: block;
+    min-width: min(16rem, 76vw);
 
-.notifications-dialog__list {
-    padding-right: var(--fd-space-card-wide-gap);
-}
+    &.is-selected {
+        background: var(--fd-bg-brand-tint);
+        color: var(--fd-color-primary);
+        border-radius: var(--fd-radius-menu-item);
 
-.notifications-dialog__item {
-    width: 100%;
-    grid-template-columns: 1fr;
-    align-items: start;
-    padding: var(--fd-space-inline-alert-notice-padding);
-    border-radius: var(--fd-radius-card);
-    border: var(--fd-border-width) solid transparent;
-    background: var(--fd-bg-notification-default);
-    box-shadow: var(--fd-shadow-ring-inset-brand);
-    color: var(--fd-color-text);
-    text-align: left;
-    cursor: pointer;
-    @media (prefers-reduced-motion: no-preference) {
-        transition:
-            transform 0.15s ease,
-            box-shadow 0.2s ease,
-            border-color 0.2s ease;
-    }
-
-    &:hover {
-        transform: translateY(-1px);
-        box-shadow: var(--fd-shadow-notification-hover);
-    }
-
-    &.is-read {
-        background: var(--fd-bg-surface);
-        box-shadow: var(--fd-shadow-ring-inset-border-strong);
-    }
-
-    &--without-icon {
-        gap: var(--fd-space-card-inline-gap);
-    }
-
-    &--dietologist {
-        background: var(--fd-bg-notification-dietologist);
-        box-shadow: var(--fd-shadow-ring-inset-teal);
-
-        &:hover {
-            box-shadow: var(--fd-shadow-notification-dietologist-hover);
+        .notifications-dialog__option-label {
+            color: inherit;
+            font-weight: var(--fd-font-weight-semibold);
         }
     }
 
-    &--security {
-        background: var(--fd-bg-notification-security);
-        box-shadow: var(--fd-shadow-ring-inset-amber);
-
-        &:hover {
-            box-shadow: var(--fd-shadow-notification-security-hover);
-        }
+    fd-ui-icon[hidden] {
+        display: none;
     }
 }
 
-.notifications-dialog__item-indicator {
-    width: 0.625rem;
-    height: 0.625rem;
-    border-radius: var(--fd-radius-pill);
-    background: var(--fd-bg-danger);
-    box-shadow: var(--fd-shadow-ring-danger);
-    flex-shrink: 0;
+.notifications-dialog__option-icon {
+    width: var(--fd-size-control-sm);
+    height: var(--fd-size-control-sm);
+    flex: none;
+    font-size: var(--fd-size-icon-md);
+    border-radius: var(--fd-radius-md);
+    color: var(--fd-color-primary);
+    background: color-mix(in srgb, currentColor 10%, transparent);
 
-    &.is-hidden {
-        opacity: 0;
-    }
-}
-
-.notifications-dialog__item-content {
-    min-width: 0;
-}
-
-.notifications-dialog__item-meta {
-    flex-shrink: 0;
-}
-
-.notifications-dialog__item-head-main {
-    min-width: 0;
-}
-
-.notifications-dialog__item-title {
-    color: var(--fd-color-text-strong);
-}
-
-.notifications-dialog__item-date {
-    flex-shrink: 0;
-    color: var(--fd-color-text-muted);
-}
-
-.notifications-dialog__item-body {
-    margin: 0;
-    color: var(--fd-color-text-muted);
-}
-
-.notifications-dialog__item-icon {
-    width: var(--fd-size-icon-hero);
-    height: var(--fd-size-icon-hero);
-    border-radius: var(--fd-radius-input);
-    background: var(--fd-bg-brand-tint-medium);
-    color: var(--fd-color-primary-600);
-
-    fd-ui-icon {
-        font-size: var(--fd-text-title-compact-size);
-        width: var(--fd-text-title-compact-size);
-        height: var(--fd-text-title-compact-size);
-    }
-
-    &--dietologist {
-        background: var(--fd-bg-notification-icon-dietologist);
+    &[data-section='dietitian'] {
         color: var(--fd-color-teal-700);
     }
 
-    &--security {
-        background: var(--fd-bg-notification-icon-security);
-        color: var(--fd-palette-warning-800);
+    &[data-section='weekly'] {
+        color: var(--fd-color-purple-500);
+    }
+
+    &[data-section='diary'] {
+        color: var(--fd-color-amber-600);
     }
 }
 
-.notifications-dialog__item-badge {
-    width: fit-content;
-    max-width: 100%;
-    --fd-pill-min-height: var(--fd-size-pill-height-tiny);
-    --fd-pill-padding-inline: calc(var(--fd-space-card-item-gap) + var(--fd-space-card-tight-gap));
-    --fd-pill-bg: var(--fd-bg-category-teal);
-    --fd-pill-border: transparent;
-    --fd-pill-color: var(--fd-color-teal-700);
+.notifications-dialog__option-label {
+    flex: 1;
+    min-width: 0;
+    color: var(--fd-color-text);
 }
 
-.notifications-dialog__item-cta {
-    margin-top: var(--fd-space-card-inline-gap);
-    width: fit-content;
-    --fd-pill-min-height: var(--fd-size-control-xs);
-    --fd-pill-padding-inline: calc(var(--fd-space-card-item-gap) + var(--fd-space-card-tight-gap));
-    --fd-pill-bg: var(--fd-bg-category-teal);
-    --fd-pill-border: transparent;
-    --fd-pill-color: var(--fd-color-teal-700);
+.notifications-dialog__count {
+    min-width: var(--fd-size-icon-md);
+    padding: 0 var(--fd-space-card-inline-gap);
+    border-radius: var(--fd-radius-pill);
+    font-size: var(--fd-text-helper-size);
+    font-weight: var(--fd-font-weight-semibold);
+    line-height: var(--fd-size-icon-md);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    color: var(--fd-color-on-brand);
+    background: var(--fd-color-primary-700);
 }
 
-.notifications-dialog__footer {
-    padding: 0 var(--fd-space-card-wide-gap);
+.notifications-dialog__body {
+    --fd-button-font-size: var(--fd-text-caption-size);
+    --fd-button-gap: var(--fd-space-card-inline-gap);
+
+    p {
+        margin: 0;
+        color: var(--fd-color-text-muted);
+    }
+
+    h3 {
+        color: var(--fd-color-text);
+    }
+
+    [hidden] {
+        display: none;
+    }
 }
 
-@media #{variables.$media-phablet} {
-    .notifications-dialog__item-head {
-        flex-direction: column;
+.notifications-dialog__tabs {
+    border-radius: var(--fd-radius-input);
+    background: var(--fd-bg-surface-inset);
+    padding: var(--fd-space-card-inline-gap);
+    gap: var(--fd-space-card-tight-gap);
+
+    button {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
         gap: var(--fd-space-card-inline-gap);
+        min-height: var(--fd-size-control-sm);
+        padding: 0 var(--fd-space-card-group-gap);
+        background: transparent;
+        border: none;
+        border-radius: var(--fd-radius-button);
+        color: var(--fd-color-text-muted);
+        font-family: inherit;
+        font-size: var(--fd-text-caption-size);
+        font-weight: var(--fd-font-weight-semibold);
+        cursor: pointer;
+
+        &:hover {
+            color: var(--fd-color-primary);
+            background: var(--fd-bg-brand-tint);
+        }
+
+        &[aria-pressed='true'] {
+            color: var(--fd-color-primary);
+            background: var(--fd-bg-surface-raised);
+            box-shadow: var(--fd-shadow-sm);
+        }
+    }
+}
+
+.notifications-dialog__chip {
+    margin-block-start: var(--fd-space-card-item-gap);
+}
+
+.notifications-dialog__feature {
+    --illustration-width: min(31%, 9.5rem);
+    grid-template-columns: minmax(0, 1fr) var(--illustration-width);
+    justify-items: start;
+    margin-block-start: var(--fd-space-card-section-gap);
+    padding: var(--fd-space-card-group-gap);
+    background:
+        url('/assets/images/notification-task.svg') right bottom / var(--illustration-width) auto no-repeat,
+        linear-gradient(108deg, var(--fd-bg-brand-tint-subtle), var(--fd-bg-brand-tint-strong));
+    box-shadow: var(--fd-shadow-ring-inset-brand);
+    border-radius: var(--fd-radius-xl);
+    overflow-wrap: anywhere;
+
+    > .notifications-dialog__deadline,
+    > h3,
+    > p,
+    > fd-ui-button {
+        grid-column: 1;
     }
 
-    .notifications-dialog__item {
-        grid-template-columns: 1fr;
+    fd-ui-button {
+        margin-block-start: var(--fd-space-card-item-gap);
+        --fd-button-compact-padding-x: var(--fd-space-card-section-gap);
+        --fd-button-white-space: normal;
     }
+}
 
-    .notifications-dialog__item-meta {
-        justify-content: flex-start;
+.notifications-dialog__deadline {
+    color: var(--fd-color-primary);
+    font-weight: var(--fd-font-weight-semibold);
+
+    fd-ui-icon {
+        font-size: var(--fd-size-icon-sm);
     }
+}
 
-    .notifications-dialog__item-icon {
+.notifications-dialog__unread {
+    width: var(--fd-size-radio-dot);
+    height: var(--fd-size-radio-dot);
+    margin-inline-start: var(--fd-space-card-inline-gap);
+    border-radius: var(--fd-radius-pill);
+    background: var(--fd-color-primary);
+}
+
+.notifications-dialog__body .notifications-dialog__day {
+    margin: var(--fd-space-card-section-gap) 0 var(--fd-space-card-inline-gap);
+    color: var(--fd-color-text-muted);
+    font-weight: var(--fd-font-weight-semibold);
+
+    &::after {
+        content: '';
+        flex: 1;
+        border-block-start: var(--fd-border-muted);
+    }
+}
+
+.notifications-dialog__placeholder {
+    padding-block: var(--fd-space-card-section-gap);
+
+    div {
+        flex: 1;
+    }
+}
+
+.notifications-dialog__notice {
+    min-height: var(--fd-size-section-state-min-height);
+    justify-content: center;
+    padding-block: var(--fd-space-card-wide-gap);
+    text-align: center;
+
+    p {
+        max-width: 24rem;
+    }
+}
+
+.notifications-dialog__symbol {
+    width: var(--fd-size-control-xl);
+    height: var(--fd-size-control-xl);
+    border-radius: var(--fd-radius-xl);
+    color: var(--fd-color-primary);
+    background: var(--fd-bg-brand-tint);
+    font-size: var(--fd-size-icon-xl);
+}
+
+.notifications-dialog__more {
+    margin-block-start: var(--fd-space-card-item-gap);
+    padding-block-start: var(--fd-space-card-item-gap);
+    border-block-start: var(--fd-border-muted);
+}
+
+@media #{variables.$media-compact} {
+    .notifications-dialog__filter-label {
         display: none;
     }
 
-    .notifications-dialog__footer {
-        display: grid;
-        grid-template-columns: 1fr;
+    .notifications-dialog__tabs button {
+        padding-inline: var(--fd-space-card-item-gap);
+    }
+
+    .notifications-dialog__feature {
+        --illustration-width: min(31%, 6.75rem);
+
+        > .notifications-dialog__deadline {
+            grid-column: 1 / -1;
+        }
+
+        h3 {
+            font-size: var(--fd-text-body-sm-size);
+        }
+    }
+}
+
+@media #{variables.$media-sm} {
+    .notifications-dialog__header {
+        gap: 0;
+    }
+
+    .notifications-dialog__mark-all {
+        --fd-button-font-size: var(--fd-text-body-nano-size);
+    }
+}
+
+@media #{variables.$media-xs} {
+    .notifications-dialog__feature > h3 {
+        grid-column: 1 / -1;
+    }
+
+    .notifications-dialog__header h2 {
+        font-size: var(--fd-text-body-size);
+    }
+
+    .notifications-dialog__divider {
+        display: none;
+    }
+
+    .notifications-dialog__tabs button {
+        padding-inline: var(--fd-space-card-action-gap);
+        font-size: var(--fd-text-body-nano-size);
+    }
+}
+
+@media (any-pointer: coarse) {
+    .notifications-dialog__tabs button {
+        min-height: var(--fd-size-control-touch);
+        min-width: var(--fd-size-control-touch);
     }
 }

@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 786,
+    "components": 787,
     "componentsWithoutDirectSpecs": 329,
-    "inputs": 2740,
-    "outputs": 926,
+    "inputs": 2742,
+    "outputs": 928,
     "apiCalls": 390,
-    "templatesWithTranslations": 598,
-    "translationKeys": 3120,
-    "consumerEdges": 2304,
+    "templatesWithTranslations": 600,
+    "translationKeys": 3133,
+    "consumerEdges": 2311,
     "consumedComponents": 564,
-    "unconsumedComponents": 220
+    "unconsumedComponents": 221
   },
   "components": [
     {
@@ -6298,6 +6298,11 @@
           "name": "recommendationId",
           "type": "string | null, string | string[] | undefined",
           "required": false
+        },
+        {
+          "name": "taskId",
+          "type": "string | null, string | string[] | undefined",
+          "required": false
         }
       ],
       "outputs": [],
@@ -7601,6 +7606,19 @@
       "inputs": [],
       "outputs": [],
       "specPath": null
+    },
+    {
+      "class": "RecipeCommentsDialogComponent",
+      "selector": "fd-recipe-comments-dialog",
+      "feature": "explore",
+      "path": "FoodDiary.Web.Client/src/app/features/explore/dialogs/recipe-comments-dialog/recipe-comments-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/explore/dialogs/recipe-comments-dialog/recipe-comments-dialog.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/explore/dialogs/recipe-comments-dialog/recipe-comments-dialog.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": "FoodDiary.Web.Client/src/app/features/explore/dialogs/recipe-comments-dialog/recipe-comments-dialog.spec.ts"
     },
     {
       "class": "ReportDialogComponent",
@@ -21542,6 +21560,11 @@
           "name": "seo",
           "type": "PublicRecipePageData",
           "required": true
+        },
+        {
+          "name": "section",
+          "type": "string",
+          "required": false
         }
       ],
       "outputs": [],
@@ -25830,7 +25853,7 @@
       "path": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog-item/notifications-dialog-item.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog-item/notifications-dialog-item.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog.scss"
+        "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog-item/notifications-dialog-item.scss"
       ],
       "inputs": [
         {
@@ -25843,6 +25866,10 @@
         {
           "name": "notificationOpen",
           "type": "NotificationItem"
+        },
+        {
+          "name": "notificationRead",
+          "type": "NotificationItem"
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog-item/notifications-dialog-item.spec.ts"
@@ -25853,9 +25880,7 @@
       "feature": "shared",
       "path": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog-list/notifications-dialog-list.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog-list/notifications-dialog-list.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog.scss"
-      ],
+      "stylePaths": [],
       "inputs": [
         {
           "name": "items",
@@ -25866,6 +25891,10 @@
       "outputs": [
         {
           "name": "notificationOpen",
+          "type": "NotificationItem"
+        },
+        {
+          "name": "notificationRead",
           "type": "NotificationItem"
         }
       ],
@@ -29922,7 +29951,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/clients/{clientUserId}/tasks",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 199,
+      "line": 200,
       "publicMethod": "createTask",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -29934,7 +29963,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/clients/tasks/{taskId}/cancel",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 209,
+      "line": 210,
       "publicMethod": "cancelTask",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -29946,7 +29975,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/recommendation-templates",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 220,
+      "line": 221,
       "publicMethod": "searchRecommendationTemplates",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -29958,7 +29987,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/recommendation-templates",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 228,
+      "line": 229,
       "publicMethod": "createRecommendationTemplate",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -29970,7 +29999,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/recommendation-templates/{templateId}",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 240,
+      "line": 241,
       "publicMethod": "updateRecommendationTemplate",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -29982,7 +30011,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/recommendation-templates/{templateId}",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 250,
+      "line": 251,
       "publicMethod": "archiveRecommendationTemplate",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -29994,7 +30023,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/recommendations/bulk",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 259,
+      "line": 260,
       "publicMethod": "bulkCreateRecommendations",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -30006,7 +30035,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/invite",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 273,
+      "line": 274,
       "publicMethod": "invite",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -30018,7 +30047,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/invitations/{invitationId}/accept-current-user",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 277,
+      "line": 278,
       "publicMethod": "acceptInvitationForCurrentUser",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -30030,7 +30059,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/invitations/{invitationId}/decline-current-user",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 281,
+      "line": 282,
       "publicMethod": "declineInvitationForCurrentUser",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -30042,7 +30071,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/permissions",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 289,
+      "line": 290,
       "publicMethod": "updatePermissions",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -30054,7 +30083,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/dietologist/relationship",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/api/dietologist.service.ts",
-      "line": 297,
+      "line": 298,
       "publicMethod": "revokeRelationship",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.dietologist",
@@ -30078,7 +30107,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes/{recipeId}/comments",
       "path": "FoodDiary.Web.Client/src/app/features/explore/api/comment.service.ts",
-      "line": 34,
+      "line": 32,
       "publicMethod": "createComment",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -30090,7 +30119,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes/{recipeId}/comments/{commentId}",
       "path": "FoodDiary.Web.Client/src/app/features/explore/api/comment.service.ts",
-      "line": 47,
+      "line": 45,
       "publicMethod": "updateComment",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -30102,7 +30131,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes/{recipeId}/comments/{commentId}",
       "path": "FoodDiary.Web.Client/src/app/features/explore/api/comment.service.ts",
-      "line": 61,
+      "line": 59,
       "publicMethod": "deleteComment",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -31386,7 +31415,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/client-tasks",
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/api/client-tasks.service.ts",
-      "line": 34,
+      "line": 35,
       "publicMethod": "getPage",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.clientTasks",
@@ -31398,7 +31427,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/client-tasks/{taskId}/status",
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/api/client-tasks.service.ts",
-      "line": 48,
+      "line": 54,
       "publicMethod": "changeStatus",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.clientTasks",
@@ -32418,7 +32447,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/unread-count",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 81,
+      "line": 103,
       "publicMethod": null,
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -32430,7 +32459,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/overview",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 106,
+      "line": 129,
       "publicMethod": null,
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -32442,7 +32471,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/{notificationId}/read",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 217,
+      "line": 322,
       "publicMethod": "markAsRead",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -32454,7 +32483,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/read-all",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 239,
+      "line": 364,
       "publicMethod": "markAllRead",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -32466,7 +32495,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/test/schedule",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 259,
+      "line": 391,
       "publicMethod": "scheduleTestNotification",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -32478,7 +32507,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/read-status",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 265,
+      "line": 397,
       "publicMethod": "getReadNotificationIds",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -32490,7 +32519,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/preferences",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 286,
+      "line": 418,
       "publicMethod": "getNotificationPreferences",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -32502,7 +32531,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/preferences",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 290,
+      "line": 422,
       "publicMethod": "updateNotificationPreferences",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -32514,7 +32543,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/push/subscriptions",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 296,
+      "line": 428,
       "publicMethod": "getWebPushSubscriptions",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -32526,7 +32555,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/push/config",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 302,
+      "line": 434,
       "publicMethod": "getWebPushConfiguration",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -32538,7 +32567,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/push/subscription",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 312,
+      "line": 444,
       "publicMethod": "upsertWebPushSubscription",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -32550,7 +32579,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/push/subscription",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 335,
+      "line": 467,
       "publicMethod": "removeWebPushSubscription",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -35613,6 +35642,18 @@
         "DIETOLOGIST_INVITATION.SUCCESS_ACCEPT",
         "DIETOLOGIST_INVITATION.SUCCESS_DECLINE",
         "DIETOLOGIST_INVITATION.TITLE"
+      ]
+    },
+    {
+      "feature": "explore",
+      "path": "FoodDiary.Web.Client/src/app/features/explore/dialogs/recipe-comments-dialog/recipe-comments-dialog.html",
+      "keys": [
+        "COMMENTS.AUTHOR",
+        "COMMENTS.POST",
+        "COMMENTS.RETRY",
+        "COMMENTS.TITLE",
+        "COMMENTS.WRITE_PLACEHOLDER",
+        "COMMENTS.YOU"
       ]
     },
     {
@@ -39182,6 +39223,7 @@
       "feature": "recipes",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-detail/public-detail.html",
       "keys": [
+        "COMMENTS.TITLE",
         "PUBLIC_RECIPES.ADD_DIARY",
         "PUBLIC_RECIPES.AUTHOR",
         "PUBLIC_RECIPES.CATALOG",
@@ -39744,17 +39786,30 @@
     },
     {
       "feature": "shared",
+      "path": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog-item/notifications-dialog-item.html",
+      "keys": [
+        "NOTIFICATIONS.MARK_READ"
+      ]
+    },
+    {
+      "feature": "shared",
       "path": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog.html",
       "keys": [
-        "COMMON.LOADING",
-        "DISABLED_HINTS.NO_UNREAD_NOTIFICATIONS",
+        "COMMON.CLOSE",
         "ERRORS.LOAD_FAILED_MESSAGE",
         "ERRORS.RETRY",
+        "NOTIFICATIONS.ALL",
+        "NOTIFICATIONS.ALL_READ_TEXT",
+        "NOTIFICATIONS.CLEAR_SECTION",
         "NOTIFICATIONS.EMPTY_TEXT",
         "NOTIFICATIONS.EMPTY_TITLE",
-        "NOTIFICATIONS.MARK_ALL_READ",
-        "NOTIFICATIONS.MARK_ALL_READ_ERROR",
-        "NOTIFICATIONS.TITLE"
+        "NOTIFICATIONS.NEW",
+        "NOTIFICATIONS.SECTIONS",
+        "NOTIFICATIONS.SETTINGS",
+        "NOTIFICATIONS.SHOW_ALL",
+        "NOTIFICATIONS.TASK_ACTION",
+        "NOTIFICATIONS.TITLE",
+        "NOTIFICATIONS.UNREAD"
       ]
     },
     {
@@ -47666,12 +47721,17 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog.html",
-      "occurrences": 1,
+      "occurrences": 10,
       "inputsUsed": [
+        "appearance",
+        "ariaLabel",
         "disabled",
         "disabledReason",
         "fill",
+        "icon",
+        "iconSize",
         "loading",
+        "size",
         "variant"
       ],
       "outputsHandled": []
@@ -49194,6 +49254,21 @@
         "fill",
         "loading",
         "type",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "explore",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/explore/dialogs/recipe-comments-dialog/recipe-comments-dialog.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "disabled",
+        "disabledReason",
+        "loading",
         "variant"
       ],
       "outputsHandled": []
@@ -52636,7 +52711,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-detail/public-detail.html",
-      "occurrences": 8,
+      "occurrences": 9,
       "inputsUsed": [
         "ariaHasPopup",
         "ariaLabel",
@@ -56138,8 +56213,7 @@
       "occurrences": 1,
       "inputsUsed": [
         "bodyScrollInset",
-        "size",
-        "title"
+        "size"
       ],
       "outputsHandled": []
     },
@@ -56246,6 +56320,19 @@
       "occurrences": 1,
       "inputsUsed": [
         "size",
+        "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiDialogComponent",
+      "selector": "fd-ui-dialog",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
+      "consumerFeature": "explore",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/explore/dialogs/recipe-comments-dialog/recipe-comments-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "bodyScrollInset",
         "title"
       ],
       "outputsHandled": []
@@ -58532,7 +58619,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog-item/notifications-dialog-item.html",
-      "occurrences": 1,
+      "occurrences": 3,
       "inputsUsed": [
         "name"
       ],
@@ -58544,7 +58631,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog.html",
-      "occurrences": 2,
+      "occurrences": 11,
       "inputsUsed": [
         "name"
       ],
@@ -61476,22 +61563,6 @@
       "selector": "fd-ui-inline-alert",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/inline-alert/fd-ui-inline-alert.ts",
       "consumerFeature": "shared",
-      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "message",
-        "primaryActionLabel",
-        "severity"
-      ],
-      "outputsHandled": [
-        "primaryAction"
-      ]
-    },
-    {
-      "component": "FdUiInlineAlertComponent",
-      "selector": "fd-ui-inline-alert",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/inline-alert/fd-ui-inline-alert.ts",
-      "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/pwa-install-actions/pwa-install-actions.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -63810,6 +63881,16 @@
       "component": "FdUiMenuComponent",
       "selector": "fd-ui-menu",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu.ts",
+      "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiMenuComponent",
+      "selector": "fd-ui-menu",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu.ts",
       "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-episode-history/cycle-episode-history.html",
       "occurrences": 1,
@@ -64012,6 +64093,18 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu-item.ts",
       "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/measurement-history-chart/measurement-history-period.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": [
+        "itemClick"
+      ]
+    },
+    {
+      "component": "FdUiMenuItemComponent",
+      "selector": "fd-ui-menu-item",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu-item.ts",
+      "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog.html",
       "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": [
@@ -67225,6 +67318,19 @@
       "selector": "fd-ui-textarea",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/textarea/fd-ui-textarea.ts",
       "consumerFeature": "explore",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/explore/dialogs/recipe-comments-dialog/recipe-comments-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "label",
+        "rows"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiTextareaComponent",
+      "selector": "fd-ui-textarea",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/textarea/fd-ui-textarea.ts",
+      "consumerFeature": "explore",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/explore/dialogs/report-dialog/report-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -69878,7 +69984,8 @@
         "item"
       ],
       "outputsHandled": [
-        "notificationOpen"
+        "notificationOpen",
+        "notificationRead"
       ]
     },
     {
@@ -69892,7 +69999,8 @@
         "items"
       ],
       "outputsHandled": [
-        "notificationOpen"
+        "notificationOpen",
+        "notificationRead"
       ]
     },
     {
@@ -70824,6 +70932,16 @@
         "compactActions",
         "title"
       ],
+      "outputsHandled": []
+    },
+    {
+      "component": "PageSkeletonComponent",
+      "selector": "fd-page-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
+      "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [],
       "outputsHandled": []
     },
     {
@@ -73317,6 +73435,20 @@
       "selector": "fd-skeleton",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
       "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog.html",
+      "occurrences": 7,
+      "inputsUsed": [
+        "borderRadius",
+        "height",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton-card/skeleton-card.html",
       "occurrences": 4,
       "inputsUsed": [
@@ -73581,6 +73713,20 @@
       "inputsUsed": [
         "height",
         "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "explore",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/explore/dialogs/recipe-comments-dialog/recipe-comments-dialog.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "height",
+        "variant",
+        "width"
       ],
       "outputsHandled": []
     },

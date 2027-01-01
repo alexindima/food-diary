@@ -560,7 +560,8 @@ public sealed class ClientTaskHandlerTests {
             () => Assert.Equal(ClientTaskStatus.Open, reopened.Value.Status),
             () => Assert.True(reopened.Value.IsOverdue));
         await notifications.Received(2).AddAsync(
-            Arg.Is<NotificationRequest>(notification => notification != null && notification.UserId == dietologistId),
+            Arg.Is<NotificationRequest>(notification => notification != null && notification.UserId == dietologistId &&
+                notification.ReferenceId == $"{client.Id.Value:D}|{task.Id.Value:D}"),
             false,
             Arg.Any<CancellationToken>());
     }
@@ -769,7 +770,7 @@ public sealed class ClientTaskHandlerTests {
         var clientId = UserId.New();
         var advice = Guid.NewGuid();
         IClientTaskReadModelRepository tasks = Substitute.For<IClientTaskReadModelRepository>();
-        tasks.GetForRecommendationAsync(dietologist.Id, clientId, advice, 2, 12, Arg.Any<CancellationToken>())
+        tasks.GetFilteredForDietologistAsync(dietologist.Id, clientId, new ClientTaskFilter(RecommendationId: advice), 2, 12, Arg.Any<CancellationToken>())
             .Returns([CreateReadModel(dietologist.Id, clientId, ClientTaskStatus.Open, null) with { RecommendationId = advice }]);
         var handler = new GetClientTasksForDietologistQueryHandler(
             tasks, CreateActiveInvitationRepository(dietologist.Id, clientId), CreateUserContext(dietologist), new FixedTimeProvider(UtcNow));
@@ -779,6 +780,24 @@ public sealed class ClientTaskHandlerTests {
 
         ResultAssert.Success(result);
         Assert.Equal(advice, Assert.Single(result.Value).RecommendationId);
+    }
+
+    [Fact]
+    public async Task GetClientTasksForDietologist_LooksUpNotificationTaskForCurrentPair() {
+        var dietologist = User.Create("task@example.test", "hash");
+        var clientId = UserId.New();
+        ClientTaskReadModel task = CreateReadModel(dietologist.Id, clientId, ClientTaskStatus.Completed, UtcNow);
+        IClientTaskReadModelRepository tasks = Substitute.For<IClientTaskReadModelRepository>();
+        tasks.GetFilteredForDietologistAsync(dietologist.Id, clientId, new ClientTaskFilter(TaskId: task.Id), 1, 1, Arg.Any<CancellationToken>())
+            .Returns([task]);
+        var handler = new GetClientTasksForDietologistQueryHandler(
+            tasks, CreateActiveInvitationRepository(dietologist.Id, clientId), CreateUserContext(dietologist), new FixedTimeProvider(UtcNow));
+
+        Result<IReadOnlyList<ClientTaskModel>> result = await handler.Handle(
+            new GetClientTasksForDietologistQuery(dietologist.Id.Value, clientId.Value, Limit: 1, TaskId: task.Id), CancellationToken.None);
+
+        ResultAssert.Success(result);
+        Assert.Equal(task.Id, Assert.Single(result.Value).Id);
     }
 
     [Fact]

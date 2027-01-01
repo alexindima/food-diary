@@ -1,5 +1,6 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import {
+    afterRenderEffect,
     ChangeDetectionStrategy,
     Component,
     computed,
@@ -287,6 +288,7 @@ export class UserManageComponent {
         this.watchGoogleLinkResult();
         this.watchUserProfile();
         this.watchPasswordSetupDialog();
+        this.watchNotificationDestination();
         this.watchTourSection();
 
         this.watchNotificationRelationshipRefresh();
@@ -646,6 +648,37 @@ export class UserManageComponent {
 
     protected startUserManageTour(): void {
         this.tourService.start(this.localizedTour.build(USER_MANAGE_TOUR), { force: true });
+    }
+
+    private watchNotificationDestination(): void {
+        afterRenderEffect(() => {
+            const section = this.section();
+            if (
+                (section !== 'notifications' && section !== 'dietologist') ||
+                !this.hasLoadedProfile() ||
+                this.intent() === 'set-password'
+            ) {
+                return;
+            }
+            const key = section === 'dietologist' ? 'coach' : 'notifications';
+            const details = this.userFormElement()?.nativeElement.querySelector<HTMLDetailsElement>(
+                `details[data-profile-settings="${key}"]`,
+            );
+            if (details === undefined || details === null) {
+                return;
+            }
+            this.renderer.setProperty(details, 'open', true);
+            details.querySelector('summary')?.focus({ preventScroll: true });
+            details.scrollIntoView({ block: 'start', behavior: 'instant' });
+            void this.router.navigate([], {
+                relativeTo: this.route,
+                queryParams: { section: null },
+                queryParamsHandling: 'merge',
+                preserveFragment: true,
+                replaceUrl: true,
+                scroll: 'manual',
+            });
+        });
     }
 
     private watchTourSection(): void {

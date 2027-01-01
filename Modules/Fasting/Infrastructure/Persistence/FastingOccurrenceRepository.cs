@@ -256,10 +256,15 @@ public sealed class FastingOccurrenceRepository(DbSet<FastingOccurrence> entries
         DateTime? from = null,
         DateTime? to = null,
         FastingOccurrenceStatus? status = null,
+        Guid? sessionId = null,
         CancellationToken cancellationToken = default) {
         int normalizedPage = PaginationPolicy.NormalizePage(page);
         int normalizedLimit = PaginationPolicy.NormalizePageSize(limit, defaultPageSize: 1, maxPageSize: 50);
         IQueryable<FastingOccurrence> query = BuildByUserQuery(userId, from, to, status);
+        if (sessionId is { } id) {
+            var occurrenceId = new FastingOccurrenceId(id);
+            query = query.Where(occurrence => occurrence.Id == occurrenceId);
+        }
         int totalItems = await query.CountAsync(cancellationToken);
         List<FastingOccurrenceReadModel> items = await query
             .OrderByDescending(occurrence => occurrence.StartedAtUtc)

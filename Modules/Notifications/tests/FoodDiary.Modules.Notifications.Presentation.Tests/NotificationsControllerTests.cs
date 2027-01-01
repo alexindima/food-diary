@@ -23,6 +23,21 @@ namespace FoodDiary.Modules.Notifications.Presentation.Tests;
 [ExcludeFromCodeCoverage]
 public sealed class NotificationsControllerTests {
     [Fact]
+    public void OriginalNotificationContracts_DoNotRequireInboxMetadata() {
+        var item = new NotificationHttpResponse(Guid.NewGuid(), "legacy", "Title", Body: null, TargetUrl: null,
+            ReferenceId: null, IsRead: false, CreatedAtUtc: DateTime.UtcNow);
+        var overview = new NotificationOverviewHttpResponse([item], 1);
+        var count = new UnreadCountHttpResponse(1);
+
+        Assert.Equal("other", Assert.Single(overview.Items).Category);
+        Assert.Empty(overview.UnreadByCategory);
+        Assert.Null(overview.NextCursor);
+        Assert.Empty(overview.Version);
+        Assert.Empty(overview.Snapshot);
+        Assert.Empty(count.Version);
+    }
+
+    [Fact]
     public async Task GetReadStatus_UsesCurrentUserAndReturnsOnlyConfirmedReadIdsAsync() {
         Guid[] ids = [Guid.NewGuid(), Guid.NewGuid()];
         IRequest<Result<IReadOnlyList<Guid>>>? sentRequest = null;
@@ -45,7 +60,7 @@ public sealed class NotificationsControllerTests {
         var item = new NotificationModel(Guid.NewGuid(), "info", "First", Body: null, TargetUrl: null, ReferenceId: null,
             IsRead: false, CreatedAtUtc: DateTime.UtcNow);
         NotificationModel older = item with { Id = Guid.NewGuid(), Title = "Second", IsRead = true };
-        var overview = new NotificationOverviewModel([item, older], 7);
+        var overview = new NotificationOverviewModel([item, older], 7, new Dictionary<string, int>(StringComparer.Ordinal) { ["other"] = 7 }, "next", "v1", "s1");
         IRequest<Result<NotificationOverviewModel>>? sent = null;
         ISender sender = SubstituteSender.Create(Result.Success(overview), request => sent = request);
         var userId = Guid.NewGuid();
@@ -53,13 +68,22 @@ public sealed class NotificationsControllerTests {
         var controller = new NotificationOverviewController(sender) {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
         };
-        IActionResult result = await controller.GetNotificationOverview(userId);
+        IActionResult result = await controller.GetNotificationOverview(userId, "cursor", 15, unreadOnly: true, category: "other");
 
         OkObjectResult ok = Assert.IsType<OkObjectResult>(result);
         NotificationOverviewHttpResponse response = Assert.IsType<NotificationOverviewHttpResponse>(ok.Value);
         GetNotificationOverviewQuery query = Assert.IsType<GetNotificationOverviewQuery>(sent);
         Assert.Multiple(
             () => Assert.Equal(userId, query.UserId),
+            () => Assert.Equal("cursor", query.Cursor),
+            () => Assert.Equal(15, query.PageSize),
+            () => Assert.True(query.UnreadOnly),
+            () => Assert.Equal("other", query.Category),
+            () => Assert.Equal("other", response.Items[0].Category),
+            () => Assert.Equal(7, response.UnreadByCategory["other"]),
+            () => Assert.Equal("next", response.NextCursor),
+            () => Assert.Equal("v1", response.Version),
+            () => Assert.Equal("s1", response.Snapshot),
             () => Assert.Equal(new[] { item.Id, older.Id }, response.Items.Select(row => row.Id)),
             () => Assert.Equal(overview.UnreadCount, response.UnreadCount));
     }
@@ -92,8 +116,8 @@ public sealed class NotificationsControllerTests {
 
     [Fact]
     public async Task GetUnreadCount_SendsQueryAndReturnsCountResponse() {
-        IRequest<Result<int>>? sentRequest = null;
-        ISender sender = SubstituteSender.Create(Result.Success(7), request => sentRequest = request);
+        IRequest<Result<NotificationCountModel>>? sentRequest = null;
+        ISender sender = SubstituteSender.Create(Result.Success(new NotificationCountModel(7, "v2")), request => sentRequest = request);
         NotificationsController controller = CreateController(sender);
         var userId = Guid.NewGuid();
 
@@ -102,6 +126,7 @@ public sealed class NotificationsControllerTests {
         OkObjectResult ok = Assert.IsType<OkObjectResult>(result);
         UnreadCountHttpResponse response = Assert.IsType<UnreadCountHttpResponse>(ok.Value);
         Assert.Equal(7, response.Count);
+        Assert.Equal("v2", response.Version);
         GetUnreadCountQuery query = Assert.IsType<GetUnreadCountQuery>(sentRequest);
         Assert.Equal(userId, query.UserId);
     }

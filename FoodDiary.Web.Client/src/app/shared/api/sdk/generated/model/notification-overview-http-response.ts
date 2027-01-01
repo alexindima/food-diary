@@ -11,5 +11,9 @@ import { NotificationHttpResponse } from './notification-http-response';
 
 export interface NotificationOverviewHttpResponse {
     items?: Array<NotificationHttpResponse>;
+    nextCursor?: string | null;
+    snapshot?: string;
+    unreadByCategory?: { [key: string]: number };
     unreadCount?: number;
+    version?: string;
 }

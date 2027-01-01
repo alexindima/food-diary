@@ -35,8 +35,8 @@ public interface IClientTaskReadModelRepository {
         CancellationToken cancellationToken = default) =>
         throw new NotSupportedException();
 
-    Task<IReadOnlyList<ClientTaskReadModel>> GetForRecommendationAsync(
-        UserId dietologistUserId, UserId clientUserId, Guid recommendationId, int page, int limit, CancellationToken cancellationToken) =>
+    Task<IReadOnlyList<ClientTaskReadModel>> GetFilteredForDietologistAsync(
+        UserId dietologistUserId, UserId clientUserId, ClientTaskFilter filter, int page, int limit, CancellationToken cancellationToken) =>
         throw new NotSupportedException();
 
     async Task<IReadOnlyList<ClientTaskReadModel>> GetByDietologistAndClientAsync(

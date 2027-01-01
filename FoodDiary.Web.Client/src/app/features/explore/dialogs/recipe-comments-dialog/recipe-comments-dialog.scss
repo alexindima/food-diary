@@ -1,0 +1,14 @@
+@use '../../../../shared/dialogs/item-select-dialog/picker-dialog';
+
+fd-ui-dialog {
+    @include picker-dialog.compact;
+}
+
+article {
+    overflow-wrap: anywhere;
+
+    p {
+        margin: var(--fd-space-xs) 0 0;
+        white-space: pre-wrap;
+    }
+}

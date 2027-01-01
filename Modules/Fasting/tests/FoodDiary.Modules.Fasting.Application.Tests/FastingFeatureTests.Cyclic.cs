@@ -83,7 +83,7 @@ public partial class FastingFeatureTests {
 
         FastingAnalyticsService analytics = Analytics(rows, new InMemoryFastingCheckInRepository());
         PagedResponse<FastingSessionModel> history = await analytics.GetHistoryAsync(
-            owner, 1, 10, fromUtc: null, toUtc: null, CancellationToken.None);
+            owner, 1, 10, fromUtc: null, toUtc: null, sessionId: null, CancellationToken.None);
         Assert.Equal(["Active", "Completed", "Completed", "Completed"], history.Data.Select(row => row.Status), StringComparer.Ordinal);
         Assert.Equal(["FastDay", "EatDay", "EatDay", "FastDay"], history.Data.Select(row => row.OccurrenceKind), StringComparer.Ordinal);
         (FastingStatsModel stats, IReadOnlyList<FastingDayModel> week) = await analytics.GetStatsAsync(owner, thirdEnd, CancellationToken.None);

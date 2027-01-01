@@ -1,4 +1,3 @@
-using FoodDiary.Modules.Users.Access.Contracts.Common.Validation;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Results;
@@ -6,31 +5,35 @@ using FoodDiary.Modules.Notifications.Application.Common;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
-using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 
 namespace FoodDiary.Modules.Notifications.Application.Commands.MarkAllNotificationsRead;
 
 public sealed class MarkAllNotificationsReadCommandHandler(
-    INotificationWriteRepository notificationWriteRepository,
-    ICurrentUserAccessService currentUserAccessService,
+    INotificationInboxWriter notifications,
+    INotificationUserContextService userContexts,
     INotificationClientRefreshService notificationClientRefreshService,
     IPostCommitActionQueue postCommitActionQueue)
     : ICommandHandler<MarkAllNotificationsReadCommand, Result> {
     public async Task<Result> Handle(MarkAllNotificationsReadCommand command, CancellationToken cancellationToken) {
-        Result<UserId> userIdResult = await CurrentUserAccessResolver.ResolveAsync(
-            command.UserId,
-            currentUserAccessService,
-            cancellationToken);
-        if (userIdResult.IsFailure) {
-            return UserIdParser.ToFailure(userIdResult);
+        if (!NotificationCategories.IsValid(command.Category) || command.Snapshot is { Length: > 64 } ||
+            (command.Category is not null && string.IsNullOrWhiteSpace(command.Snapshot))) {
+            return Result.Failure(NotificationErrors.InvalidFeedRequest);
+        }
+        Result<NotificationUserContext> resolved = await CurrentUserAccessResolver.ResolveAsync(
+            command.UserId, userContexts.GetAsync, static context => context.UserId.Value, cancellationToken);
+        if (resolved.IsFailure) {
+            return Result.Failure(resolved.Error);
         }
 
-        UserId userId = userIdResult.Value;
-        await notificationWriteRepository.MarkAllReadAsync(userId, cancellationToken);
+        NotificationUserContext context = resolved.Value;
+        if (!await notifications.TryMarkReadAsync(
+            context.UserId, context.ExcludedType, command.Category, command.Snapshot, cancellationToken)) {
+            return Result.Failure(NotificationErrors.FeedChanged);
+        }
         NotificationPostCommitActions.EnqueueUnreadCountPush(
             postCommitActionQueue,
             notificationClientRefreshService,
-            userId);
+            context.UserId);
         return Result.Success();
     }
 }

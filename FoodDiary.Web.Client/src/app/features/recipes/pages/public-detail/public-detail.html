@@ -92,6 +92,15 @@
                             <fd-ui-button
                                 variant="secondary"
                                 fill="text"
+                                ariaHasPopup="dialog"
+                                [hidden]="guest()"
+                                [loading]="busy()"
+                                (click)="actAsync('comments')"
+                                >{{ 'COMMENTS.TITLE' | translate }}</fd-ui-button
+                            >
+                            <fd-ui-button
+                                variant="secondary"
+                                fill="text"
                                 icon="flag"
                                 ariaHasPopup="dialog"
                                 [loading]="busy()"

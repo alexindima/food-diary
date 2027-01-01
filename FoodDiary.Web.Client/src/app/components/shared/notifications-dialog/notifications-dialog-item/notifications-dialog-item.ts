@@ -9,11 +9,12 @@ import type { NotificationViewModel } from '../notifications-dialog-lib/notifica
     selector: 'fd-notifications-dialog-item',
     imports: [TranslatePipe, FdUiIconComponent],
     templateUrl: './notifications-dialog-item.html',
-    styleUrl: '../notifications-dialog.scss',
+    styleUrl: './notifications-dialog-item.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NotificationsDialogItemComponent {
     public readonly item = input.required<NotificationViewModel>();
 
     public readonly notificationOpen = output<NotificationItem>();
+    public readonly notificationRead = output<NotificationItem>();
 }

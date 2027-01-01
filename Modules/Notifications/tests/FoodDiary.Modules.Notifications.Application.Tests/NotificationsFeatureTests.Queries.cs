@@ -29,7 +29,7 @@ public partial class NotificationsFeatureTests {
         INotificationUserContextService contexts = Substitute.For<INotificationUserContextService>();
         contexts.GetAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>())
             .Returns(Result.Success(new NotificationUserContext(UserId.New(), HasPassword: true, Language: "en")));
-        INotificationReadModelRepository repository = Substitute.For<INotificationReadModelRepository>();
+        INotificationInboxReader repository = Substitute.For<INotificationInboxReader>();
         var handler = new GetNotificationOverviewQueryHandler(
             contexts, repository, new RecordingNotificationTextRenderer(), new OverviewSnapshot());
 
@@ -38,6 +38,52 @@ public partial class NotificationsFeatureTests {
 
         ResultAssert.Failure(result, "Authentication.InvalidToken");
         Assert.Empty(repository.ReceivedCalls());
+    }
+
+    [Theory]
+    [InlineData("not.a-guid", 20, null)]
+    [InlineData("9223372036854775807.67dd74b24daa48fdaab1055999dd3000", 20, null)]
+    [InlineData(null, 51, null)]
+    [InlineData(null, 0, null)]
+    [InlineData(null, 20, "unsupported")]
+    public async Task GetNotificationOverview_RejectsInvalidPageBeforeReadingAsync(string? cursor, int size, string? category) {
+        INotificationInboxReader repository = Substitute.For<INotificationInboxReader>();
+        var handler = new GetNotificationOverviewQueryHandler(
+            CreateNotificationUserContextService(CreateUser()), repository, new RecordingNotificationTextRenderer(), new OverviewSnapshot());
+
+        Result<NotificationOverviewModel> result = await handler.Handle(
+            new GetNotificationOverviewQuery(Guid.NewGuid(), cursor, size, Category: category), CancellationToken.None);
+
+        ResultAssert.Failure(result, "Notifications.InvalidFeedRequest");
+        Assert.Empty(repository.ReceivedCalls());
+    }
+
+    [Fact]
+    public async Task GetNotificationOverview_ScopesPagingButKeepsCountsForEverySectionAsync() {
+        User user = CreateUser();
+        var repository = new InMemoryNotificationRepository();
+        foreach (string type in new[] {
+            NotificationTypes.NewClientTask, NotificationTypes.NewComment, NotificationTypes.WeeklyCheckIn,
+            NotificationTypes.NewRecommendation, NotificationTypes.MealReminder, NotificationTypes.Achievement,
+        }) {
+            repository.Seed(Notification.Create(user.Id, type, "{}"));
+        }
+        var handler = new GetNotificationOverviewQueryHandler(
+            CreateNotificationUserContextService(user), repository, new RecordingNotificationTextRenderer(), new OverviewSnapshot());
+        var request = new GetNotificationOverviewQuery(user.Id.Value, PageSize: 1, UnreadOnly: true, Category: "dietitian");
+        NotificationOverviewModel first = (await handler.Handle(request, CancellationToken.None)).Value;
+        Assert.NotNull(first.NextCursor);
+
+        NotificationOverviewModel last = (await handler.Handle(request with { Cursor = first.NextCursor }, CancellationToken.None)).Value;
+
+        Assert.Null(last.NextCursor);
+        Assert.Equal(6, last.UnreadCount);
+        Assert.Equal(2, first.UnreadByCategory["dietitian"]);
+        foreach (string section in new[] { "weekly", "recipes", "diary", "other" }) {
+            Assert.Equal(1, first.UnreadByCategory[section]);
+        }
+        Assert.Equal(new[] { NotificationTypes.NewClientTask, NotificationTypes.NewRecommendation },
+            new[] { Assert.Single(first.Items).Type, Assert.Single(last.Items).Type }.Order(StringComparer.Ordinal), StringComparer.Ordinal);
     }
 
     [Theory]
@@ -75,10 +121,10 @@ public partial class NotificationsFeatureTests {
         INotificationUserContextService contexts = Substitute.For<INotificationUserContextService>();
         contexts.GetAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>())
             .Returns(Result.Success(new NotificationUserContext(UserId.New(), HasPassword: false, Language: "en")));
-        INotificationReadModelRepository repository = Substitute.For<INotificationReadModelRepository>();
+        INotificationInboxReader repository = Substitute.For<INotificationInboxReader>();
         var handler = new GetUnreadCountQueryHandler(repository, contexts);
 
-        Result<int> result = await handler.Handle(new GetUnreadCountQuery(Guid.NewGuid()), CancellationToken.None);
+        Result<NotificationCountModel> result = await handler.Handle(new GetUnreadCountQuery(Guid.NewGuid()), CancellationToken.None);
 
         ResultAssert.Failure(result, "Authentication.InvalidToken");
         Assert.Empty(repository.ReceivedCalls());
@@ -94,12 +140,12 @@ public partial class NotificationsFeatureTests {
         var handler = new GetUnreadCountQueryHandler(
             repo,
             CreateNotificationUserContextService(CreateUser(userId)));
-        Result<int> result = await handler.Handle(
+        Result<NotificationCountModel> result = await handler.Handle(
             new GetUnreadCountQuery(userId.Value),
             CancellationToken.None);
 
         ResultAssert.Success(result);
-        Assert.Equal(2, result.Value);
+        Assert.Equal(2, result.Value.Count);
     }
 
     [Fact]
@@ -108,7 +154,7 @@ public partial class NotificationsFeatureTests {
             new InMemoryNotificationRepository(),
             CreateNotificationUserContextService(CreateUser()));
 
-        Result<int> result = await handler.Handle(new GetUnreadCountQuery(UserId: null), CancellationToken.None);
+        Result<NotificationCountModel> result = await handler.Handle(new GetUnreadCountQuery(UserId: null), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Authentication.InvalidToken", result.Error.Code);
@@ -125,12 +171,12 @@ public partial class NotificationsFeatureTests {
             repo,
             CreateNotificationUserContextService(user));
 
-        Result<int> result = await handler.Handle(
+        Result<NotificationCountModel> result = await handler.Handle(
             new GetUnreadCountQuery(userId.Value),
             CancellationToken.None);
 
         ResultAssert.Success(result);
-        Assert.Equal(1, result.Value);
+        Assert.Equal(1, result.Value.Count);
     }
 
     [Fact]
@@ -142,7 +188,7 @@ public partial class NotificationsFeatureTests {
             repo,
             CreateNotificationUserContextService(CreateDeletedUser(userId)));
 
-        Result<int> result = await handler.Handle(
+        Result<NotificationCountModel> result = await handler.Handle(
             new GetUnreadCountQuery(userId.Value),
             CancellationToken.None);
 
@@ -236,7 +282,7 @@ public partial class NotificationsFeatureTests {
             new InMemoryNotificationRepository(),
             contextService);
 
-        Result<int> result = await handler.Handle(new GetUnreadCountQuery(userId.Value), CancellationToken.None);
+        Result<NotificationCountModel> result = await handler.Handle(new GetUnreadCountQuery(userId.Value), CancellationToken.None);
 
         ResultAssert.Failure(result);
         Assert.Equal("Authentication.InvalidToken", result.Error.Code);

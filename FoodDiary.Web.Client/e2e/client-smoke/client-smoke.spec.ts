@@ -908,9 +908,12 @@ test.describe('authenticated network audit', () => {
             await expect(page.locator('main router-outlet + *').last()).toBeVisible();
             await expect(page).toHaveURL(url => url.pathname === routePath);
             await expect
-                .poll(() => requests.some(request => request.method === 'GET' && request.resource === '/api/v1/notifications/overview'), {
-                    message: `Notification overview on ${routePath}`,
-                })
+                .poll(
+                    () => requests.some(request => request.method === 'GET' && request.resource === '/api/v1/notifications/unread-count'),
+                    {
+                        message: `Notification count on ${routePath}`,
+                    },
+                )
                 .toBe(true);
             await expect.poll(isSettled).toBe(true);
             expect.soft(notifications.handshakes, `Notification handshakes on ${routePath}`).toBe(1);
@@ -919,7 +922,7 @@ test.describe('authenticated network audit', () => {
                     requests.filter(
                         request =>
                             request.method === 'GET' &&
-                            ['/api/v1/notifications', '/api/v1/notifications/unread-count'].includes(request.resource),
+                            ['/api/v1/notifications', '/api/v1/notifications/overview'].includes(request.resource),
                     ),
                     `Separate notification reads on ${routePath}`,
                 )

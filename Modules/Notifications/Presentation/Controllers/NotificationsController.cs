@@ -25,7 +25,7 @@ public sealed class NotificationsController(ISender mediator) : AuthorizedContro
     [HttpGet("unread-count")]
     [ProducesResponseType<UnreadCountHttpResponse>(StatusCodes.Status200OK)]
     public Task<IActionResult> GetUnreadCount([FromCurrentUser] Guid userId) =>
-        HandleOk(userId.ToUnreadCountQuery(), static value => new UnreadCountHttpResponse(value));
+        HandleOk(userId.ToUnreadCountQuery(), static value => new UnreadCountHttpResponse(value.Count, value.Version));
 
     [HttpPost("read-status")]
     [ProducesResponseType<NotificationReadStatusHttpResponse>(StatusCodes.Status200OK)]
@@ -41,8 +41,13 @@ public sealed class NotificationsController(ISender mediator) : AuthorizedContro
 
     [HttpPut("read-all")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    public Task<IActionResult> MarkAllAsRead([FromCurrentUser] Guid userId) =>
-        HandleNoContent(userId.ToMarkAllReadCommand());
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> MarkAllAsRead(
+        [FromCurrentUser] Guid userId,
+        [FromQuery] string? snapshot = null,
+        [FromQuery] string? category = null) =>
+        HandleNoContent(userId.ToMarkAllReadCommand(snapshot, category));
 
     [HttpPost("test/schedule")]
     [ProducesResponseType<ScheduledNotificationHttpResponse>(StatusCodes.Status202Accepted)]

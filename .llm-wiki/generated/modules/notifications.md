@@ -86,14 +86,14 @@ Source: `Modules/Notifications/Presentation/Controllers/NotificationsController.
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: Notification, WebPushSubscription, NotificationWebPushOutboxMessage
-- Public contract files: 37
+- Public contract files: 42
 - Observed external consumer groups: 9
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 37
-- Interfaces: 24
+- Public contract types: 42
+- Interfaces: 26
 - DTO/read-model/projection types: 2
 - Enums: 0
 - Exported repository-shaped contracts: 10
@@ -103,9 +103,12 @@ Source: `Modules/Notifications/Presentation/Controllers/NotificationsController.
 - `IWebPushNotificationSender` references `Notification` in `Modules/Notifications/Application.Abstractions/Common/IWebPushNotificationSender.cs`
 - `IWebPushSubscriptionReadRepository` references `WebPushSubscription` in `Modules/Notifications/Application.Abstractions/Common/IWebPushSubscriptionReadRepository.cs`
 - `IWebPushSubscriptionWriteRepository` references `WebPushSubscription` in `Modules/Notifications/Application.Abstractions/Common/IWebPushSubscriptionWriteRepository.cs`
+- `class NotificationCategories`
 - `class NotificationErrors`
 - `class NotificationTargetUrlResolver`
 - `class WebPushDeliveryLimits`
+- `interface INotificationInboxReader`
+- `interface INotificationInboxWriter`
 - `interface INotificationLookupRepository`
 - `interface INotificationPusher`
 - `interface INotificationReadModelRepository`
@@ -130,10 +133,7 @@ Source: `Modules/Notifications/Presentation/Controllers/NotificationsController.
 - `interface IWebPushSubscriptionReadRepository`
 - `interface IWebPushSubscriptionRepository`
 - `interface IWebPushSubscriptionWriteRepository`
-- `record NotificationReadModel`
-- `record NotificationText`
-- `record PersonalReminderSchedule`
-- ... 7 more type(s)
+- ... 12 more type(s)
 
 ## Focused Tests
 

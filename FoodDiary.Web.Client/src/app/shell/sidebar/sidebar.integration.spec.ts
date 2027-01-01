@@ -95,6 +95,12 @@ async function setupSidebarAsync(options: SidebarOptions = {}): Promise<SidebarI
         notificationsRequested: signal(false),
         ensureNotificationsLoaded: vi.fn(),
         notifications: signal<NotificationItem[]>([]),
+        unreadByCategory: signal({}),
+        feedFilter: signal({ category: null, unreadOnly: false }),
+        notificationsChangedVersion: signal(0),
+        canMarkAll: signal(true),
+        hasMore: signal(false),
+        releaseNotifications: vi.fn(),
         notificationsLoading: signal(false),
         notificationsLoaded: signal(true),
         hasNotificationsLoadError: signal(false),
@@ -235,8 +241,8 @@ describe('rendered sidebar account status', () => {
 
         expect(role.textContent).toBe('SIDEBAR.STATUS_USER');
         expect(plan.textContent).toBe('SIDEBAR.PLAN_FREE');
-        expect(notifications.fetchUnreadCount).not.toHaveBeenCalled();
-        expect(notifications.ensureNotificationsLoaded).toHaveBeenCalledOnce();
+        expect(notifications.ensureNotificationsLoaded).not.toHaveBeenCalled();
+        expect(notifications.fetchUnreadCount).toHaveBeenCalledOnce();
 
         auth.isDietologist.set(true);
         auth.isPremium.set(true);
@@ -252,39 +258,39 @@ describe('rendered sidebar account status', () => {
         expect(desktopElement(fixture, '.fd-ui-sidebar__brand-notifications-dot').getAttribute('aria-hidden')).toBe('true');
     });
 
-    it('requests an overview only when the current account still needs its initial read', async () => {
+    it('requests a count only when the current account still needs its initial read', async () => {
         const { fixture, auth, notifications } = await setupSidebarAsync();
         notifications.notificationsRequested.set(true);
         auth.isAuthenticated.set(false);
         fixture.detectChanges();
         auth.isAuthenticated.set(true);
         fixture.detectChanges();
-        expect(notifications.ensureNotificationsLoaded).toHaveBeenCalledOnce();
+        expect(notifications.fetchUnreadCount).toHaveBeenCalledOnce();
 
         notifications.notificationsRequested.set(false);
         fixture.detectChanges();
-        expect(notifications.ensureNotificationsLoaded).toHaveBeenCalledTimes(2);
-        expect(notifications.fetchUnreadCount).not.toHaveBeenCalled();
+        expect(notifications.fetchUnreadCount).toHaveBeenCalledTimes(2);
+        expect(notifications.ensureNotificationsLoaded).not.toHaveBeenCalled();
     });
 
     it('stops issuing notification reads while the mounted sidebar loses its session', async () => {
         const { fixture, auth, notifications } = await setupSidebarAsync();
         const clearAccount = vi.spyOn(TestBed.inject(UserService), 'clearUser');
-        expect(notifications.fetchUnreadCount).not.toHaveBeenCalled();
-        expect(notifications.ensureNotificationsLoaded).toHaveBeenCalledOnce();
+        expect(notifications.ensureNotificationsLoaded).not.toHaveBeenCalled();
+        expect(notifications.fetchUnreadCount).toHaveBeenCalledOnce();
 
         auth.isAuthenticated.set(false);
         fixture.detectChanges();
 
         expect(clearAccount).toHaveBeenCalledOnce();
-        expect(notifications.fetchUnreadCount).not.toHaveBeenCalled();
-        expect(notifications.ensureNotificationsLoaded).toHaveBeenCalledOnce();
+        expect(notifications.ensureNotificationsLoaded).not.toHaveBeenCalled();
+        expect(notifications.fetchUnreadCount).toHaveBeenCalledOnce();
 
         auth.isAuthenticated.set(true);
         fixture.detectChanges();
 
-        expect(notifications.fetchUnreadCount).not.toHaveBeenCalled();
-        expect(notifications.ensureNotificationsLoaded).toHaveBeenCalledTimes(2);
+        expect(notifications.ensureNotificationsLoaded).not.toHaveBeenCalled();
+        expect(notifications.fetchUnreadCount).toHaveBeenCalledTimes(2);
     });
 });
 
@@ -379,7 +385,7 @@ describe('rendered sidebar menu and notification overlay', () => {
         const { fixture, open } = await setupSidebarAsync();
         desktopElement(fixture, 'button[aria-label="NOTIFICATIONS.TITLE"]').click();
         await vi.dynamicImportSettled();
-        expect(open).toHaveBeenCalledExactlyOnceWith(expect.any(Function), { preset: 'list' });
+        expect(open).toHaveBeenCalledExactlyOnceWith(expect.any(Function), { preset: 'list', size: 'md' });
     });
 
     it('does not open notifications after the sidebar is destroyed during the lazy load', async () => {
@@ -544,7 +550,7 @@ describe('Notifications from the desktop sidebar', () => {
         expect(bell.querySelector(unreadDot)).not.toBeNull();
 
         const inbox = await showSidebarInboxAsync(fixture, bell);
-        const card = inbox.querySelector<HTMLButtonElement>('button[aria-label="Set a backup password"]');
+        const card = inbox.querySelector<HTMLButtonElement>('button[aria-label^="Set a backup password"]');
         if (card === null) {
             throw new Error('Expected the sidebar notice to show in the inbox');
         }
@@ -562,7 +568,7 @@ describe('Notifications from the desktop sidebar', () => {
         const reopened = await showSidebarInboxAsync(fixture, bell);
         const bulk = new Subject<void>();
         notifications.markAllRead.mockReturnValueOnce(bulk);
-        const markAll = reopened.querySelector<HTMLButtonElement>('.notifications-dialog__footer button');
+        const markAll = reopened.querySelector<HTMLButtonElement>('.notifications-dialog__mark-all button');
         if (markAll === null) {
             throw new Error('Expected the inbox bulk acknowledgment action');
         }
@@ -607,7 +613,7 @@ describe('Sidebar inbox navigation ownership', () => {
         notifications.markAsRead.mockReturnValueOnce(acknowledgment);
         const bell = desktopElement(fixture, 'button[aria-label="NOTIFICATIONS.TITLE"]');
         const inbox = await showSidebarInboxAsync(fixture, bell);
-        const card = inbox.querySelector<HTMLButtonElement>('button[aria-label="Set a backup password"]');
+        const card = inbox.querySelector<HTMLButtonElement>('button[aria-label^="Set a backup password"]');
         if (card === null) {
             throw new Error('Expected the unread password reminder');
         }
@@ -647,13 +653,14 @@ it('dismisses the notification inbox and releases its pending request when the s
             createdAtUtc: utcInstant('2026-05-18T12:00:00Z'),
         },
     ]);
+    notifications.unreadCount.set(1);
     const pending = new Subject<void>();
     notifications.markAllRead.mockReturnValueOnce(pending);
 
     try {
         const bell = desktopElement(fixture, 'button[aria-label="NOTIFICATIONS.TITLE"]');
         const inbox = await showSidebarInboxAsync(fixture, bell);
-        const markAll = inbox.querySelector<HTMLButtonElement>('.notifications-dialog__footer button');
+        const markAll = inbox.querySelector<HTMLButtonElement>('.notifications-dialog__mark-all button');
         if (markAll === null) {
             throw new Error('Expected the inbox mark-all-read control');
         }
@@ -681,7 +688,7 @@ describe('Repeated sidebar notification actions', () => {
         const inbox = await showSidebarInboxAsync(fixture, bell);
         expect(document.querySelectorAll(inboxSelector)).toHaveLength(1);
 
-        const close = inbox.querySelector<HTMLButtonElement>('.fd-ui-dialog__close-button');
+        const close = inbox.querySelector<HTMLButtonElement>('button[aria-label="COMMON.CLOSE"]');
         if (close === null) {
             throw new Error('Expected the rendered notification inbox close action');
         }

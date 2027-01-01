@@ -201,7 +201,13 @@ public partial class FastingFeatureTests {
             DateTime? from = null,
             DateTime? to = null,
             FastingOccurrenceStatus? status = null,
+            Guid? sessionId = null,
             CancellationToken ct = default) {
+            if (sessionId is not null) {
+                var matches = (await GetByUserReadModelsAsync(userId, from, to, status, ct).ConfigureAwait(false))
+                    .Where(item => item.Id.Value == sessionId).ToList();
+                return (matches.Skip((page - 1) * limit).Take(limit).ToList(), matches.Count);
+            }
             (IReadOnlyList<FastingOccurrence> items, int totalItems) = await GetPagedByUserAsync(userId, page, limit, from, to, status, ct).ConfigureAwait(false);
             return ([.. items.Select(ToReadModel)], totalItems);
         }
@@ -282,6 +288,7 @@ public partial class FastingFeatureTests {
             DateTime? from = null,
             DateTime? to = null,
             FastingOccurrenceStatus? status = null,
+            Guid? sessionId = null,
             CancellationToken ct = default) =>
             throw new NotSupportedException();
 
@@ -341,6 +348,7 @@ public partial class FastingFeatureTests {
             int limit,
             DateTime? fromUtc,
             DateTime? toUtc,
+            Guid? sessionId,
             CancellationToken cancellationToken) {
             FromUtc = fromUtc.GetValueOrDefault();
             ToUtc = toUtc.GetValueOrDefault();

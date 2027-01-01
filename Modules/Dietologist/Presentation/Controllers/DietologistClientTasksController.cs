@@ -23,8 +23,9 @@ public sealed class DietologistClientTasksController(ISender mediator) : Authori
         Guid clientUserId,
         [FromCurrentUser] Guid userId,
         [FromQuery] OffsetPaginationHttpQuery? query = null,
-        [FromQuery] Guid? recommendationId = null) =>
-        HandleOk(clientUserId.ToClientTasksQuery(userId, query?.Page ?? 1, query?.Limit ?? 50, recommendationId),
+        [FromQuery] Guid? recommendationId = null,
+        [FromQuery] Guid? taskId = null) =>
+        HandleOk(clientUserId.ToClientTasksQuery(userId, query?.Page ?? 1, query?.Limit ?? 50, recommendationId, taskId),
             static value => value.Select(task => task.ToHttpResponse()).ToList());
 
     [HttpPost("{clientUserId:guid}/tasks")]

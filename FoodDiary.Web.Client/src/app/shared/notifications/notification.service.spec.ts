@@ -224,6 +224,116 @@ describe('NotificationService loading', () => {
     });
 });
 
+const firstNotice = { ...notificationForSession('First'), type: 'MealReminder', category: 'diary' };
+const firstOverview = {
+    items: [firstNotice],
+    unreadCount: 2,
+    unreadByCategory: { diary: 1, other: 1 },
+    nextCursor: 'page-2',
+    version: 'v1',
+    snapshot: 's1',
+};
+describe('Notification inbox pages', () => {
+    it('pages the active selection, coalesces clicks and never appends a stale filter', () => {
+        service.ensureNotificationsLoaded();
+        TestBed.tick();
+        httpMock.expectOne(`${baseUrl}/overview`).flush(firstOverview);
+        service.loadMore();
+        service.loadMore();
+        TestBed.tick();
+        const pending = httpMock.expectOne(request => request.params.get('cursor') === 'page-2');
+        service.setFeedFilter({ category: 'diary', unreadOnly: true });
+        TestBed.tick();
+        expect(pending.cancelled).toBe(true);
+        const scoped = httpMock.expectOne(
+            request => request.params.get('category') === 'diary' && request.params.get('unreadOnly') === 'true',
+        );
+        expect(scoped.request.params.has('cursor')).toBe(false);
+        scoped.flush({ ...firstOverview, items: [{ ...firstNotice, id: 'old' }] });
+        service.loadMore();
+        TestBed.tick();
+        httpMock
+            .expectOne(request => request.params.get('cursor') === 'page-2' && request.params.get('category') === 'diary')
+            .flush({
+                ...firstOverview,
+                items: [firstNotice],
+                nextCursor: null,
+            });
+        expect(service.notifications().map(row => row.id)).toEqual(['old', firstNotice.id]);
+        expect(service.hasMore()).toBe(false);
+        service.refreshNotifications();
+        TestBed.tick();
+        httpMock.expectOne(request => request.params.get('category') === 'diary').flush(firstOverview);
+        expect(service.notifications().map(row => row.id)).toEqual(['old', firstNotice.id]);
+        expect(service.hasMore()).toBe(false);
+    });
+    it('sends the exact snapshot and category, preserving other unread notifications', () => {
+        service.setFeedFilter({ category: 'diary', unreadOnly: true });
+        TestBed.tick();
+        httpMock.expectOne(request => request.url.endsWith('/overview')).flush(firstOverview);
+        service.markAllRead().subscribe();
+        const mark = httpMock.expectOne(request => request.url.endsWith('/read-all'));
+        expect(mark.request.params.get('category')).toBe('diary');
+        expect(mark.request.params.get('snapshot')).toBe('s1');
+        mark.flush(null);
+        expect(service.unreadCount()).toBe(1);
+        expect(service.unreadByCategory()).toEqual({ diary: 0, other: 1 });
+        expect(service.notifications()).toHaveLength(0);
+        TestBed.tick();
+        httpMock
+            .expectOne(request => request.params.get('category') === 'diary')
+            .flush({
+                ...firstOverview,
+                items: [],
+                version: 'v2',
+                unreadByCategory: { diary: 0, other: 1 },
+                unreadCount: 1,
+                nextCursor: null,
+            });
+    });
+});
+
+describe('Notification inbox lifecycle', () => {
+    it('retains the page cursor after a successful single read', () => {
+        service.ensureNotificationsLoaded();
+        TestBed.tick();
+        httpMock.expectOne(`${baseUrl}/overview`).flush(firstOverview);
+        service.markAsRead(firstNotice.id).subscribe();
+        httpMock.expectOne(request => request.method === 'PUT').flush(null);
+        service.loadMore();
+        TestBed.tick();
+        httpMock
+            .expectOne(request => request.params.get('cursor') === 'page-2')
+            .flush({
+                ...firstOverview,
+                items: [{ ...firstNotice, id: 'older' }],
+                version: 'v2',
+                unreadCount: 1,
+                nextCursor: null,
+            });
+        expect(service.notifications().map(row => [row.id, row.isRead])).toEqual([
+            [firstNotice.id, true],
+            ['older', false],
+        ]);
+    });
+    it('uses only the badge endpoint on a closed inbox and detects changes at the same count', () => {
+        service.ensureNotificationsLoaded();
+        TestBed.tick();
+        httpMock.expectOne(`${baseUrl}/overview`).flush(firstOverview);
+        service.releaseNotifications();
+        service.fetchUnreadCount({ force: true });
+        TestBed.tick();
+        httpMock.expectOne(`${baseUrl}/unread-count`).flush({ count: 2, version: 'v2' });
+        expect(service.notificationsChangedVersion()).toBe(1);
+        service.notifyNotificationsChanged();
+        TestBed.tick();
+        httpMock.expectOne(`${baseUrl}/unread-count`).flush({ count: 2, version: 'v2' });
+        expect(service.notificationsRequested()).toBe(false);
+        expect(service.notifications()).toHaveLength(0);
+        httpMock.expectNone(`${baseUrl}/overview`);
+    });
+});
+
 describe('NotificationService loading errors', () => {
     it('should reset unread count when unauthenticated', () => {
         authService.isAuthenticated.mockReturnValue(false);
@@ -411,6 +521,7 @@ describe('NotificationService mutation session ownership', () => {
     it('clears all loaded state and ignores in-flight results after logout', () => {
         service.notifications.set([notificationForSession('Old session')]);
         service.notificationsLoaded.set(true);
+        service.notificationsRequested.set(true);
         service.updateCount(UNREAD_COUNT_INITIAL);
         service.notifyNotificationsChanged();
         service.fetchUnreadCount({ force: true });
@@ -610,6 +721,7 @@ describe('NotificationService new notifications during a bulk read', () => {
         const other = { ...original, id: entityId<'notification'>('n2'), title: 'Another previous notification' };
         const newest = { ...original, id: entityId<'notification'>('n3'), title: 'Just arrived' };
         const previous = [original, other];
+        service.notificationsRequested.set(true);
         service.notifications.set(previous);
         service.updateCount(previous.length);
 
@@ -887,9 +999,9 @@ describe('NotificationService settings endpoints', () => {
         TestBed.tick();
 
         expect(service.notificationsChangedVersion()).toBe(1);
-        const req = httpMock.expectOne(`${baseUrl}/overview`);
+        const req = httpMock.expectOne(`${baseUrl}/unread-count`);
         expect(req.request.method).toBe('GET');
-        req.flush({ items: [], unreadCount: 0 });
+        req.flush({ count: 0, version: 'initial' });
     });
 });
 

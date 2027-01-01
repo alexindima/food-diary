@@ -1,4 +1,3 @@
-using System.Globalization;
 using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Modules.Fasting.Domain.Entities.Tracking.Fasting;
@@ -46,9 +45,6 @@ internal static class FastingNotificationCandidatePlanner {
             referenceId);
     }
 
-    // Preserve deduplication of the original target across deployments.
     public static string CompletionReference(Guid occurrenceId, int durationRevision) =>
-        durationRevision == 0
-            ? $"fasting-completed:{occurrenceId}"
-            : string.Create(CultureInfo.InvariantCulture, $"fasting-completed:{occurrenceId}:{durationRevision}");
+        new FastingCompletionTarget(occurrenceId, durationRevision).ToReference();
 }

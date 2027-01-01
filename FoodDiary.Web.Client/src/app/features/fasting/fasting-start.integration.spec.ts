@@ -5,7 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { NEVER, Subject } from 'rxjs';
+import { NEVER, of, Subject } from 'rxjs';
 import { afterEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
@@ -80,6 +80,7 @@ type StartFixture = {
     harness: RouterTestingHarness;
     loadAsync: (entry: FastingSession) => Promise<void>;
     start: Mock<FastingService['start']>;
+    getHistory: Mock<FastingService['getHistory']>;
     toast: Record<'error' | 'info' | 'success', Mock>;
 };
 
@@ -92,12 +93,13 @@ async function openRouteAsync(url = '/fasting'): Promise<StartFixture> {
     );
     const response = new Subject<FastingOverview>();
     const start = vi.fn<FastingService['start']>().mockReturnValue(NEVER);
+    const getHistory = vi.fn<FastingService['getHistory']>();
     const toast = { error: vi.fn(), info: vi.fn(), success: vi.fn() };
     TestBed.configureTestingModule({
         providers: [
             provideRouter([{ path: 'fasting', children: fastingRoutes }]),
             provideTranslateTesting(),
-            { provide: FastingService, useValue: { getOverview: (): Subject<FastingOverview> => response, start } },
+            { provide: FastingService, useValue: { getOverview: (): Subject<FastingOverview> => response, start, getHistory } },
             { provide: UserService, useValue: { user: signal({ timeZoneId: 'Europe/Moscow' }) } },
             { provide: LocalizationService, useValue: { getCurrentLanguage: (): string => 'en' } },
             { provide: FrontendObservabilityService, useValue: { recordFastingLifecycleEvent: vi.fn() } },
@@ -113,7 +115,7 @@ async function openRouteAsync(url = '/fasting'): Promise<StartFixture> {
         await harness.fixture.whenStable();
         harness.detectChanges();
     };
-    return { harness, loadAsync, start, toast };
+    return { harness, loadAsync, start, getHistory, toast };
 }
 
 function click(selector: string | RouterTestingHarness, label: string): void {
@@ -216,6 +218,24 @@ describe('Fasting check-in links', () => {
         expect(router.url).toBe(CHECK_IN_URL);
         expect(document.querySelector(CHECK_IN)).toBeNull();
         expect(toast.info).not.toHaveBeenCalled();
+    });
+
+    it('opens the linked older session without replacing the overview or replaying the notification', async () => {
+        const { loadAsync, getHistory } = await openRouteAsync('/fasting?intent=session-complete&sessionId=older&source=push');
+        const id = entityId<'fasting-session'>('older');
+        getHistory.mockReturnValue(of(overview(session({ id, notes: 'Earlier session' })).history));
+        await loadAsync(session());
+        expect(getHistory).toHaveBeenCalledExactlyOnceWith({ sessionId: id, page: 1, limit: 1 });
+        expect(document.querySelector('fd-fasting-session-details-dialog')?.textContent).toContain('Earlier session');
+        expect(TestBed.inject(Router).url).toBe('/fasting?source=push');
+    });
+
+    it('never substitutes the most recent session for a missing one', async () => {
+        const { loadAsync, getHistory, toast } = await openRouteAsync('/fasting?intent=session-complete&sessionId=missing');
+        getHistory.mockReturnValue(of(overview(session()).history));
+        await loadAsync(session());
+        expect(toast.info).toHaveBeenCalledExactlyOnceWith('FASTING.PLAN.SESSION_MISSING');
+        expect(document.querySelector('fd-fasting-session-details-dialog')).toBeNull();
     });
 
     it('waits for the active session and consumes only the check-in intent once', async () => {

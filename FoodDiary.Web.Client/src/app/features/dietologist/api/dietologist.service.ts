@@ -182,14 +182,15 @@ export class DietologistService {
         ).pipe(map(recommendationFromSdk));
     }
 
-    public getTasksForClient(clientUserId: UserId, page = 1, recommendationId?: string): Observable<ClientTask[]> {
+    public getTasksForClient(clientUserId: UserId, page = 1, recommendationId?: string, taskId?: ClientTaskId): Observable<ClientTask[]> {
         return this.sdk.client
             .getDietologistClientsByClientUserIdTasks({
                 version: this.sdk.version,
                 clientUserId,
                 page,
-                limit: CLIENT_SECTION_PAGE_SIZE,
+                limit: taskId === undefined ? CLIENT_SECTION_PAGE_SIZE : 1,
                 recommendationId,
+                taskId,
             })
             .pipe(map(values => values.map(clientTaskFromSdk)));
     }

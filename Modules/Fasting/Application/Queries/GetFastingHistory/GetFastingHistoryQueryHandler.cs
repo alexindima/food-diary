@@ -30,6 +30,7 @@ public sealed class GetFastingHistoryQueryHandler(
             PaginationPolicy.NormalizePageSize(query.Limit, defaultPageSize: 1, maxPageSize: 50),
             NormalizeUtc(query.From),
             NormalizeUtc(query.To),
+            query.SessionId,
             cancellationToken));
     }
 

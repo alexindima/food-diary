@@ -8,4 +8,5 @@ public sealed record NotificationHttpResponse(
     string? TargetUrl,
     string? ReferenceId,
     bool IsRead,
-    DateTime CreatedAtUtc);
+    DateTime CreatedAtUtc,
+    string Category = "other");

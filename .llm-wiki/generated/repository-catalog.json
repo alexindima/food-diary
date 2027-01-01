@@ -17486,12 +17486,12 @@
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/dietologist/clients/{clientUserId:guid}/tasks",
-            "line": 30
+            "line": 31
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/dietologist/clients/tasks/{taskId:guid}/cancel",
-            "line": 43
+            "line": 44
           }
         ]
       },
@@ -18699,7 +18699,7 @@
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/notifications/overview",
-            "line": 14
+            "line": 16
           }
         ]
       },
@@ -18763,17 +18763,17 @@
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/notifications/test/schedule",
-            "line": 47
+            "line": 52
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/notifications/preferences",
-            "line": 57
+            "line": 62
           },
           {
             "verb": "PUT",
             "route": "/api/v{version:apiVersion}/notifications/preferences",
-            "line": 63
+            "line": 68
           }
         ]
       },

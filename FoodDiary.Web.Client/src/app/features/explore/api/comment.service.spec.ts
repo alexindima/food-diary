@@ -44,13 +44,12 @@ describe('CommentService', () => {
         await expect(pending).resolves.toEqual(page);
     });
 
-    it('returns empty page on comments load failure', async () => {
+    it('propagates a load failure so the discussion can retry instead of claiming it is empty', async () => {
         const pending = firstValueFrom(service.getComments(entityId<'recipe'>('recipe-1'), PAGE, LIMIT));
 
         const req = httpMock.expectOne(`${BASE_URL}/recipe-1/comments?page=${PAGE}&limit=${LIMIT}`);
         req.flush('Server Error', { status: HttpStatusCode.InternalServerError, statusText: 'Server Error' });
-        const result = await pending;
-        expect(result.data).toEqual([]);
+        await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.InternalServerError });
     });
 
     it('creates, updates, and deletes comments', async () => {

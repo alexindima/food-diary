@@ -1,0 +1,42 @@
+<fd-ui-dialog bodyScrollInset="edge" [title]="'COMMENTS.TITLE' | translate">
+    <div class="fd-stack fd-gap-card-item" [attr.aria-busy]="loading()">
+        @for (comment of comments(); track comment.id) {
+            <article>
+                <div class="fd-row fd-wrap fd-gap-card-item">
+                    <strong>{{
+                        comment.isOwnedByCurrentUser
+                            ? ('COMMENTS.YOU' | translate)
+                            : comment.authorFirstName || ('COMMENTS.AUTHOR' | translate)
+                    }}</strong>
+                    <time class="fd-ui-body-sm fd-ui-text-muted" [attr.datetime]="comment.createdAtUtc">{{
+                        comment.createdAtUtc | userDateTime: 'short'
+                    }}</time>
+                </div>
+                <p>{{ comment.text }}</p>
+            </article>
+        } @empty {
+            @if (loading()) {
+                <fd-skeleton width="40%" height="1em" />
+                <fd-skeleton height="3em" variant="rect" />
+            } @else {
+                <span role="status">{{ (failed() ? 'PUBLIC_RECIPES.ACTION_ERROR' : 'COMMENTS.NO_COMMENTS') | translate }}</span>
+            }
+        }
+        @if (showLoadButton()) {
+            <fd-ui-button variant="secondary" [loading]="loading()" (click)="loadNext()">{{ loadLabel() | translate }}</fd-ui-button>
+        }
+    </div>
+    <div fdUiDialogFooter class="fd-stack fd-gap-card-item">
+        <fd-ui-textarea [formField]="form.text" [label]="'COMMENTS.WRITE_PLACEHOLDER' | translate" [rows]="2" />
+        <div class="fd-row fd-justify-end">
+            <fd-ui-button
+                variant="primary"
+                [loading]="submitting() || loading()"
+                [disabled]="failed()"
+                [disabledReason]="'COMMENTS.RETRY' | translate"
+                (click)="submit()"
+                >{{ 'COMMENTS.POST' | translate }}</fd-ui-button
+            >
+        </div>
+    </div>
+</fd-ui-dialog>

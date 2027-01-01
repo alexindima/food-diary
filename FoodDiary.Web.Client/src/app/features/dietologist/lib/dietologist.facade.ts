@@ -74,7 +74,10 @@ export class DietologistFacade {
         return this.dietologistService.createRecommendation(clientUserId, request);
     }
 
-    public getTasksForClient(clientUserId: UserId, page = 1, recommendationId?: string): Observable<ClientTask[]> {
+    public getTasksForClient(clientUserId: UserId, page = 1, recommendationId?: string, taskId?: ClientTaskId): Observable<ClientTask[]> {
+        if (taskId !== undefined) {
+            return this.dietologistService.getTasksForClient(clientUserId, page, recommendationId, taskId);
+        }
         return recommendationId === undefined
             ? this.dietologistService.getTasksForClient(clientUserId, page)
             : this.dietologistService.getTasksForClient(clientUserId, page, recommendationId);

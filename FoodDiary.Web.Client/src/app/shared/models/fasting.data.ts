@@ -123,6 +123,7 @@ export type UpdateFastingCheckInPayload = {
 };
 
 export type FastingHistoryQuery = {
+    sessionId?: FastingSessionId;
     from?: string;
     to?: string;
     page?: number;

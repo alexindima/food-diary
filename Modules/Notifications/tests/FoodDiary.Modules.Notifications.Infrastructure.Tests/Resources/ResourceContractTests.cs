@@ -29,12 +29,13 @@ public sealed partial class ResourceContractTests {
     }
 
     [Fact]
-    public void NotificationResources_CoverEveryNotificationType() {
+    public void NotificationResources_CoverEveryNotificationTypeAndLegacyFallback() {
         IReadOnlyDictionary<string, string> resources = LoadResources(CultureInfo.InvariantCulture);
         string[] notificationTypes = [.. typeof(NotificationTypes)
             .GetFields(BindingFlags.Public | BindingFlags.Static)
             .Where(static field => field.IsLiteral && field.FieldType == typeof(string))
             .Select(static field => (string)field.GetRawConstantValue()!)
+            .Append("LegacyNotification")
             .Order(StringComparer.Ordinal)];
         string[] resourceTypes = [.. resources.Keys
             .Select(static key => key[..key.AsSpan().LastIndexOf('_')])

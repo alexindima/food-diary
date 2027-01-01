@@ -174,4 +174,7 @@
   <data name="Achievement_Body" xml:space="preserve">
     <value>You kept your streak going. Check your new badge.</value>
   </data>
+  <data name="LegacyNotification_Title" xml:space="preserve">
+    <value>Food Diary notification</value>
+  </data>
 </root>

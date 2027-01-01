@@ -10,7 +10,7 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 36,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 141,
+    "selectorUnreferencedComponents": 142,
     "routedStandaloneComponents": 79,
     "componentsWithoutDirectSpecs": 329,
     "criticalSymbolsWithoutTestReferences": 67,
@@ -1159,6 +1159,14 @@
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/roster-settings.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/roster-settings.html",
       "specPath": null
+    },
+    {
+      "class": "RecipeCommentsDialogComponent",
+      "selector": "fd-recipe-comments-dialog",
+      "feature": "explore",
+      "path": "FoodDiary.Web.Client/src/app/features/explore/dialogs/recipe-comments-dialog/recipe-comments-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/explore/dialogs/recipe-comments-dialog/recipe-comments-dialog.html",
+      "specPath": "FoodDiary.Web.Client/src/app/features/explore/dialogs/recipe-comments-dialog/recipe-comments-dialog.spec.ts"
     },
     {
       "class": "ReportDialogComponent",

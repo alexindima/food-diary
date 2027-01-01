@@ -34,6 +34,8 @@ public sealed record NotificationIntent {
     }
     public static NotificationIntent NewClientTask(string? referenceId = null) => new(NotificationTypes.NewClientTask, NotificationPayloads.Empty(), referenceId);
     public static NotificationIntent ClientTaskChangedForDietologist(string clientUserId) => new(NotificationTypes.ClientTaskChangedForDietologist, NotificationPayloads.Empty(), clientUserId);
+    public static NotificationIntent ClientTaskChangedForDietologist(Guid clientUserId, Guid taskId) =>
+        new(NotificationTypes.ClientTaskChangedForDietologist, NotificationPayloads.Empty(), $"{clientUserId:D}|{taskId:D}");
     public static NotificationIntent ClientTaskCancelled(string? referenceId = null) => new(NotificationTypes.ClientTaskCancelled, NotificationPayloads.Empty(), referenceId);
     public static NotificationIntent ClientTaskDueSoon(string referenceId) =>
         new(NotificationTypes.ClientTaskDueSoon, NotificationPayloads.Empty(), referenceId);

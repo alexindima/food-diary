@@ -548,6 +548,17 @@ describe('public recipe account actions', () => {
 });
 
 describe('Public recipe reports', () => {
+    it('consumes a comment notification once and opens the correct recipe discussion', async () => {
+        authenticated.set(true);
+        const open = vi.fn().mockReturnValue({ afterClosed: () => of(undefined), close: vi.fn() });
+        TestBed.overrideProvider(FdUiDialogService, { useValue: { open } });
+        const harness = await RouterTestingHarness.create('/explore/recipe?section=comments&page=2');
+        await harness.fixture.whenStable();
+        await vi.dynamicImportSettled();
+        expect(TestBed.inject(Router).url).toBe('/explore/recipe?page=2');
+        expect(open).toHaveBeenCalledExactlyOnceWith(expect.any(Function), { preset: 'form', data: { recipeId: 'recipe' } });
+    });
+
     it('opens the recipe report action for a guest and asks for sign-in on the same recipe', async () => {
         const open = vi.fn();
         TestBed.overrideProvider(FdUiDialogService, { useValue: { open } });
