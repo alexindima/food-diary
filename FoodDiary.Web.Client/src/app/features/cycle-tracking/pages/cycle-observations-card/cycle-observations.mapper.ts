@@ -58,7 +58,13 @@ function previewDays(logs: Map<string, Set<string>>, locale: string): DayPreview
 function weeklyRange(today: Date, locale: string): { first: string; last: string; period: string } {
     const last = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()));
     const first = new Date(last.getTime() - (WEEK_LENGTH - 1) * MS_PER_DAY);
-    const formatter = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' });
+    // Intl adds both years for a week across New Year. Keep both dates on the compact caption line.
+    const formatter = new Intl.DateTimeFormat(
+        locale,
+        first.getUTCFullYear() === last.getUTCFullYear()
+            ? { day: 'numeric', month: 'long', timeZone: 'UTC' }
+            : { day: '2-digit', month: '2-digit', year: '2-digit', timeZone: 'UTC' },
+    );
     return {
         first: first.toISOString().slice(0, DATE_LENGTH),
         last: last.toISOString().slice(0, DATE_LENGTH),

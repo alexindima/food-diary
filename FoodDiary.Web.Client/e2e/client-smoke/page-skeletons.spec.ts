@@ -605,6 +605,8 @@ async function prepareSessionAsync(page: Page, scenario: Scenario, uiStyle: stri
         session.user.language = 'ru';
     }
     if (path === '/cycle-tracking') {
+        // Exercise a week spanning two years, when localised captions are longest.
+        await page.clock.setFixedTime(new Date('2027-01-01T12:00:00Z'));
         await page.route('**/api/v1/cycles/current/nutrition-summary?*', async route => route.fulfill({ status: 204 }));
     }
     if (path === '/meal-plans') {

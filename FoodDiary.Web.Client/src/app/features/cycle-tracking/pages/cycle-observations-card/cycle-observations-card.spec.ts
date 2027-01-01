@@ -45,6 +45,16 @@ function render(values: object): { fixture: ComponentFixture<CycleObservationsCa
 }
 
 describe('CycleObservationsCardComponent weekly frequencies', () => {
+    it('keeps both years in a compact New Year range and uses the month name within a year', () => {
+        const { fixture, root } = render(empty);
+        const caption = root.querySelector('header .fd-ui-caption');
+        expect(caption?.textContent).toMatch(/26\.12\.26.*01\.01\.27/u);
+
+        fixture.componentRef.setInput('today', new Date('2027-01-10T00:00:00'));
+        fixture.detectChanges();
+        expect(caption?.textContent).toMatch(/4.*10 января/u);
+    });
+
     it('shows up to three frequency bars without dropping the nutrition action', () => {
         const dates = ['2026-12-26', '2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01'];
         const { root } = render({
