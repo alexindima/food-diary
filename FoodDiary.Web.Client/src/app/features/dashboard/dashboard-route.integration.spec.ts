@@ -1039,16 +1039,36 @@ describe('Dashboard quick add before the first snapshot', () => {
 });
 
 describe('Personal meal reminder destination', () => {
+    it('uses the profile calendar day when a notification arrives across midnight', async () => {
+        useDashboardDay();
+        vi.setSystemTime(new Date('2026-05-18T12:15:00Z'));
+        const account = { ...savedUser(), timeZoneId: 'Pacific/Kiritimati' };
+        const { router, readSnapshot } = await renderDashboardAsync(makeSnapshot(), account, {
+            startUrl: '/dashboard?intent=log-meal&date=2026-05-18',
+        });
+        expect(router.url).toBe('/meals/add?dateFrom=2026-05-18&dateTo=2026-05-18');
+        expect(readSnapshot).not.toHaveBeenCalled();
+    });
+
+    it('opens an older reminder in the editor with the original date and push receipt, even from the dashboard', async () => {
+        useDashboardDay();
+        const { router, harness } = await renderDashboardAsync();
+        const day = '2026-05-17';
+        const receipt = 'notificationId=11111111-1111-1111-1111-111111111111&notificationUserId=user-a';
+        await harness.navigateByUrl(`/dashboard?intent=log-meal&date=${day}&${receipt}`);
+        expect(router.url).toBe(`/meals/add?dateFrom=${day}&dateTo=${day}&${receipt}`);
+    });
+
     it.each([true, false])('focuses the available meal entry action once (premium=%s)', async premium => {
         useDashboardDay();
         const { router, harness, readSnapshot } = await renderDashboardAsync(makeSnapshot(), null, {
-            startUrl: '/dashboard?intent=log-meal&campaign=diary',
+            startUrl: `/dashboard?intent=log-meal&campaign=diary&date=${DASHBOARD_DATE}`,
             realMealComposer: premium,
         });
         await harness.fixture.whenStable();
         const selector = premium ? '.ai-input-bar__input' : '.ai-input-action-bar__manual button';
         expect(document.activeElement).toBe(element(harness, `fd-dashboard-quick-add ${selector}`));
-        expect(router.url).toBe('/dashboard?campaign=diary');
+        expect(router.url).toBe(`/dashboard?campaign=diary&date=${DASHBOARD_DATE}`);
         expect(readSnapshot).toHaveBeenCalledTimes(1);
     });
 });

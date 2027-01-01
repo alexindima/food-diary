@@ -55,7 +55,7 @@ public sealed class CreateRecipeCommentCommandHandler(
 
         var notification = new NotificationRequest(
             recipe.OwnerId,
-            NotificationIntent.NewComment(recipe.Id.Value.ToString()));
+            NotificationIntent.NewComment(recipe.Id.Value, comment.Id.Value));
         await notificationWriter.AddAsync(notification, cancellationToken: cancellationToken);
 
         return Result.Success(new RecipeCommentModel(

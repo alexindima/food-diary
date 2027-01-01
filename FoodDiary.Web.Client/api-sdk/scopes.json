@@ -438,6 +438,7 @@
             "GET /api/v{version}/notifications": "getNotifications",
             "GET /api/v{version}/notifications/overview": "getNotificationsOverview",
             "GET /api/v{version}/notifications/unread-count": "getNotificationsUnreadCount",
+            "GET /api/v{version}/notifications/tasks/{taskId}/unread": "getNotificationsTaskUnread",
             "POST /api/v{version}/notifications/read-status": "postNotificationsReadStatus",
             "PUT /api/v{version}/notifications/{notificationId}/read": "putNotificationsByNotificationIdRead",
             "PUT /api/v{version}/notifications/read-all": "putNotificationsReadAll",

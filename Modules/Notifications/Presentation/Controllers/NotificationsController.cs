@@ -24,8 +24,8 @@ public sealed class NotificationsController(ISender mediator) : AuthorizedContro
 
     [HttpGet("unread-count")]
     [ProducesResponseType<UnreadCountHttpResponse>(StatusCodes.Status200OK)]
-    public Task<IActionResult> GetUnreadCount([FromCurrentUser] Guid userId) =>
-        HandleOk(userId.ToUnreadCountQuery(), static value => new UnreadCountHttpResponse(value.Count, value.Version));
+    public Task<IActionResult> GetUnreadCount([FromCurrentUser] Guid userId, [FromQuery] bool badgeOnly = false) =>
+        HandleOk(userId.ToUnreadCountQuery(badgeOnly), static value => new UnreadCountHttpResponse(value.Count, value.Version));
 
     [HttpPost("read-status")]
     [ProducesResponseType<NotificationReadStatusHttpResponse>(StatusCodes.Status200OK)]

@@ -4,7 +4,7 @@ import { userFixture } from '../../src/testing/api-fixtures';
 import { installClientAuthApiAsync } from '../support/auth-flow-fixtures';
 import { fixtureUuid, jsonFixture, OpenApiFixtures } from '../support/openapi-fixtures.mjs';
 
-type SessionFixture = Record<string, unknown> & { startedAtUtc: string };
+type SessionFixture = Record<string, unknown> & { id: string; startedAtUtc: string };
 
 const MODE_COUNT = 3;
 const CHECK_IN_SCALE_COUNT = 3;
@@ -543,7 +543,7 @@ test('fasting push link opens check-in once after the session arrives', async ({
     await page.route('**/api/v1/fasting/overview*', async route =>
         route.fulfill(jsonFixture(contract, 'GET', route.request().url(), overview(active))),
     );
-    await page.goto('/fasting?intent=check-in&source=push');
+    await page.goto(`/fasting?intent=check-in&sessionId=${active.id}&source=push`);
     await expect(page.locator('fd-fasting-check-in-dialog')).toBeVisible();
     await expect(page).toHaveURL(/fasting\?source=push/);
     await page.reload();

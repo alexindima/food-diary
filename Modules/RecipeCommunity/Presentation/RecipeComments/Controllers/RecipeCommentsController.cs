@@ -19,8 +19,9 @@ public sealed class RecipeCommentsController(ISender mediator) : AuthorizedContr
     public Task<IActionResult> GetPage(
         [FromCurrentUser] Guid userId,
         Guid recipeId,
-        [FromQuery] OffsetPaginationHttpQuery pagination) =>
-        HandleOk(RecipeCommentHttpMappings.ToQuery(userId, recipeId, pagination.Page, pagination.Limit),
+        [FromQuery] OffsetPaginationHttpQuery pagination,
+        [FromQuery] Guid? pinnedCommentId = null) =>
+        HandleOk(RecipeCommentHttpMappings.ToQuery(userId, recipeId, pagination.Page, pagination.Limit, pinnedCommentId),
             static value => value.ToHttpResponse());
 
     [HttpPost]

@@ -8,6 +8,7 @@ using FoodDiary.Modules.Notifications.Application.Queries.GetNotifications;
 using FoodDiary.Modules.Notifications.Application.Queries.GetNotificationOverview;
 using FoodDiary.Modules.Notifications.Application.Queries.GetUnreadCount;
 using FoodDiary.Modules.Notifications.Application.Queries.GetNotificationReadStatus;
+using FoodDiary.Modules.Notifications.Application.Queries.GetUnreadTaskNotifications;
 using FoodDiary.Modules.Notifications.Application.Queries.GetWebPushConfiguration;
 using FoodDiary.Modules.Notifications.Application.Queries.GetWebPushSubscriptions;
 using FoodDiary.Modules.Notifications.Application.Commands.MarkNotificationRead;
@@ -27,9 +28,10 @@ public static class NotificationHttpMappings {
 
     extension(Guid id) {
         public GetNotificationsQuery ToNotificationsQuery() => new(id);
+        public GetUnreadTaskNotificationsQuery ToUnreadTaskNotificationsQuery(Guid taskId) => new(id, taskId);
         public GetNotificationOverviewQuery ToNotificationOverviewQuery(string? cursor, int pageSize, bool unreadOnly, string? category) =>
             new(id, cursor, pageSize, unreadOnly, category);
-        public GetUnreadCountQuery ToUnreadCountQuery() => new(id);
+        public GetUnreadCountQuery ToUnreadCountQuery(bool badgeOnly = false) => new(id, badgeOnly);
         public MarkNotificationReadCommand ToMarkReadCommand(Guid userId) => new(userId, id);
         public MarkAllNotificationsReadCommand ToMarkAllReadCommand(string? snapshot = null, string? category = null) =>
             new(id, snapshot, category);

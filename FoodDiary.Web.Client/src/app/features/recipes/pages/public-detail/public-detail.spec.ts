@@ -548,6 +548,23 @@ describe('public recipe account actions', () => {
 });
 
 describe('Public recipe reports', () => {
+    it('preserves the linked comment across URL cleanup and clears only the discussion parameters', async () => {
+        authenticated.set(true);
+        const open = vi.fn().mockReturnValue({ afterClosed: () => of(undefined), close: vi.fn() });
+        TestBed.overrideProvider(FdUiDialogService, { useValue: { open } });
+        const pinnedCommentId = '12345678-aaaa-bbbb-cccc-000000000001';
+        const harness = await RouterTestingHarness.create(
+            `/explore/recipe?section=comments&commentId=${pinnedCommentId.toUpperCase()}&page=2`,
+        );
+        await harness.fixture.whenStable();
+        await vi.dynamicImportSettled();
+        expect(TestBed.inject(Router).url).toBe('/explore/recipe?page=2');
+        expect(open).toHaveBeenCalledExactlyOnceWith(expect.any(Function), {
+            preset: 'form',
+            data: { recipeId: 'recipe', pinnedCommentId },
+        });
+    });
+
     it('consumes a comment notification once and opens the correct recipe discussion', async () => {
         authenticated.set(true);
         const open = vi.fn().mockReturnValue({ afterClosed: () => of(undefined), close: vi.fn() });

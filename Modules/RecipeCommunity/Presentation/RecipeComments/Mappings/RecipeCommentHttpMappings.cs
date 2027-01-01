@@ -11,8 +11,8 @@ using FoodDiary.Presentation.Api.Responses;
 namespace FoodDiary.Modules.RecipeCommunity.Presentation.RecipeComments.Mappings;
 
 public static class RecipeCommentHttpMappings {
-    public static GetRecipeCommentsQuery ToQuery(Guid userId, Guid recipeId, int page, int limit) =>
-        new(userId, recipeId, page, limit);
+    public static GetRecipeCommentsQuery ToQuery(Guid userId, Guid recipeId, int page, int limit, Guid? pinnedCommentId = null) =>
+        new(userId, recipeId, page, limit, pinnedCommentId);
 
     extension(CreateRecipeCommentHttpRequest request) {
         public CreateRecipeCommentCommand ToCommand(

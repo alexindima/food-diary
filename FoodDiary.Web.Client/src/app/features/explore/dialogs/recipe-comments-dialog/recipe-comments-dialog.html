@@ -1,8 +1,11 @@
 <fd-ui-dialog bodyScrollInset="edge" [title]="'COMMENTS.TITLE' | translate">
     <div class="fd-stack fd-gap-card-item" [attr.aria-busy]="loading()">
+        <span role="status" class="fd-ui-body-sm fd-ui-text-muted" [hidden]="!missingTarget()">{{ 'COMMENTS.MISSING' | translate }}</span>
         @for (comment of comments(); track comment.id) {
-            <article>
+            @let pinned = comment.id === pinnedCommentId;
+            <article [class.is-pinned]="pinned">
                 <div class="fd-row fd-wrap fd-gap-card-item">
+                    <span class="fd-ui-caption" [hidden]="!pinned">{{ 'COMMENTS.PINNED' | translate }}</span>
                     <strong>{{
                         comment.isOwnedByCurrentUser
                             ? ('COMMENTS.YOU' | translate)
@@ -19,14 +22,16 @@
                 <fd-skeleton width="40%" height="1em" />
                 <fd-skeleton height="3em" variant="rect" />
             } @else {
-                <span role="status">{{ (failed() ? 'PUBLIC_RECIPES.ACTION_ERROR' : 'COMMENTS.NO_COMMENTS') | translate }}</span>
+                <span role="status" [hidden]="missingTarget()">{{
+                    (failed() ? 'PUBLIC_RECIPES.ACTION_ERROR' : 'COMMENTS.NO_COMMENTS') | translate
+                }}</span>
             }
         }
         @if (showLoadButton()) {
             <fd-ui-button variant="secondary" [loading]="loading()" (click)="loadNext()">{{ loadLabel() | translate }}</fd-ui-button>
         }
     </div>
-    <div fdUiDialogFooter class="fd-stack fd-gap-card-item">
+    <div fdUiDialogFooter class="recipe-comments__composer fd-stack fd-gap-card-item">
         <fd-ui-textarea [formField]="form.text" [label]="'COMMENTS.WRITE_PLACEHOLDER' | translate" [rows]="2" />
         <div class="fd-row fd-justify-end">
             <fd-ui-button

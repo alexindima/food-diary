@@ -8,5 +8,11 @@ public interface INotificationInboxReader {
         UserId owner, string? excludedType, string? category, bool unreadOnly, NotificationPageCursor? cursor,
         int limit, CancellationToken cancellationToken);
 
-    Task<NotificationInboxSummary> GetSummaryAsync(UserId owner, string? excludedType, CancellationToken cancellationToken);
+    Task<NotificationInboxSummary> GetSummaryAsync(
+        UserId owner, string? excludedType, string? category, CancellationToken cancellationToken);
+
+    Task<NotificationBadgeSummary> GetUnreadBadgeAsync(UserId owner, string? excludedType, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Guid>> GetUnreadTaskIdsAsync(
+        UserId owner, string? excludedType, Guid taskId, CancellationToken cancellationToken);
 }

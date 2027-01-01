@@ -3,6 +3,23 @@
 :host {
     --notification-icon: var(--fd-size-control-touch);
     display: block;
+    position: relative;
+}
+
+.notifications-dialog__reveal {
+    position: absolute;
+    inset-block: var(--fd-space-card-inline-gap);
+    inset-inline-end: 0;
+    overflow: hidden;
+    border-radius: var(--fd-radius-input);
+    background: var(--fd-bg-brand-tint);
+    color: var(--fd-color-primary);
+    pointer-events: none;
+
+    &.is-ready {
+        background: var(--fd-color-primary);
+        color: var(--fd-color-on-brand);
+    }
 }
 
 :host(:not(:first-child)) :where(.notifications-dialog__row)::before {
@@ -34,6 +51,8 @@
 }
 
 .notifications-dialog__item {
+    touch-action: pan-y pinch-zoom;
+    scroll-margin-block-start: calc(var(--fd-size-control-touch) + var(--fd-space-card-section-gap));
     width: 100%;
     grid-column: 1 / -1;
     grid-row: 1;
@@ -66,7 +85,7 @@
 
     .is-read & {
         color: var(--fd-color-text-muted);
-        background: var(--fd-bg-surface-inset);
+        background: color-mix(in srgb, currentColor 10%, transparent);
     }
 }
 

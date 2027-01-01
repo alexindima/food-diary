@@ -58,6 +58,15 @@ it('reads the current reaction and applies the requested replacement state', asy
     await expect(toggled).resolves.toEqual({ isLiked: true, totalLikes: 1 });
 });
 
+it('requests the same pinned comment on a later page', async () => {
+    const reading = firstValueFrom(facade.getComments(recipeId, page, limit, commentId));
+    const request = http.expectOne(candidate => candidate.method === 'GET' && candidate.url === `${recipeUrl}/comments`);
+    expect(request.request.params.get('pinnedCommentId')).toBe(commentId);
+    expect(request.request.params.get('page')).toBe(String(page));
+    request.flush(emptyPage);
+    await expect(reading).resolves.toEqual(emptyPage);
+});
+
 it('keeps comment reads and mutations scoped to the same recipe and comment', async () => {
     const url = `${recipeUrl}/comments`;
     const reading = firstValueFrom(facade.getComments(recipeId, page, limit));

@@ -9,4 +9,5 @@ public record GetRecipeCommentsQuery(
     Guid? UserId,
     Guid RecipeId,
     int Page,
-    int Limit) : IQuery<Result<PagedResponse<RecipeCommentModel>>>, IUserRequest;
+    int Limit,
+    Guid? PinnedCommentId = null) : IQuery<Result<PagedResponse<RecipeCommentModel>>>, IUserRequest;

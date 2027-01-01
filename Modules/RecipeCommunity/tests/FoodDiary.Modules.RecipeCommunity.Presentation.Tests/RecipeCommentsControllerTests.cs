@@ -29,7 +29,8 @@ public sealed class RecipeCommentsControllerTests {
         var userId = Guid.NewGuid();
         var recipeId = Guid.NewGuid();
 
-        IActionResult result = await controller.GetPage(userId, recipeId, new OffsetPaginationHttpQuery(Page: 2, Limit: 10));
+        IActionResult result = await controller.GetPage(
+            userId, recipeId, new OffsetPaginationHttpQuery(Page: 2, Limit: 10), pinnedCommentId: comment.Id);
 
         OkObjectResult ok = Assert.IsType<OkObjectResult>(result);
         PagedHttpResponse<RecipeCommentHttpResponse> response = Assert.IsType<PagedHttpResponse<RecipeCommentHttpResponse>>(ok.Value);
@@ -38,6 +39,7 @@ public sealed class RecipeCommentsControllerTests {
         GetRecipeCommentsQuery query = Assert.IsType<GetRecipeCommentsQuery>(sentRequest);
         Assert.Equal(userId, query.UserId);
         Assert.Equal(recipeId, query.RecipeId);
+        Assert.Equal(comment.Id, query.PinnedCommentId);
         Assert.Equal(2, query.Page);
         Assert.Equal(10, query.Limit);
     }

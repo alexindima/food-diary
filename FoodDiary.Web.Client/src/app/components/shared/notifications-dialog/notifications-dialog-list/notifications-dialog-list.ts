@@ -15,4 +15,5 @@ export class NotificationsDialogListComponent {
 
     public readonly notificationOpen = output<NotificationItem>();
     public readonly notificationRead = output<NotificationItem>();
+    public readonly notificationSwipe = output<NotificationItem>();
 }

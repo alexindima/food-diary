@@ -6,6 +6,10 @@ public sealed record NotificationInboxSummary(int Total, long Membership, IReadO
     public int UnreadCount => UnreadByCategory.Values.Sum();
 
     // A read does not change membership, so individual reads do not invalidate subsequent bulk reads.
-    public string Snapshot => string.Create(CultureInfo.InvariantCulture, $"{Total}.{Membership}");
-    public string Version => string.Create(CultureInfo.InvariantCulture, $"{Snapshot}.{UnreadCount}");
+    public string? CategorySnapshot { get; init; }
+    public string Snapshot => CategorySnapshot ?? string.Create(CultureInfo.InvariantCulture, $"{Total}.{Membership}");
+    public string Version => string.Create(CultureInfo.InvariantCulture, $"{Total}.{Membership}.{UnreadCount}");
+
+    public static string ForCategory(string category, int total, long membership) =>
+        string.Create(CultureInfo.InvariantCulture, $"{category}.{total}.{membership}");
 }

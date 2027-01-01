@@ -114,14 +114,16 @@ public sealed class NotificationsControllerTests {
         Assert.Equal(userId, query.UserId);
     }
 
-    [Fact]
-    public async Task GetUnreadCount_SendsQueryAndReturnsCountResponse() {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task GetUnreadCount_SendsQueryAndReturnsCountResponse(bool badgeOnly) {
         IRequest<Result<NotificationCountModel>>? sentRequest = null;
         ISender sender = SubstituteSender.Create(Result.Success(new NotificationCountModel(7, "v2")), request => sentRequest = request);
         NotificationsController controller = CreateController(sender);
         var userId = Guid.NewGuid();
 
-        IActionResult result = await controller.GetUnreadCount(userId);
+        IActionResult result = await controller.GetUnreadCount(userId, badgeOnly);
 
         OkObjectResult ok = Assert.IsType<OkObjectResult>(result);
         UnreadCountHttpResponse response = Assert.IsType<UnreadCountHttpResponse>(ok.Value);
@@ -129,6 +131,7 @@ public sealed class NotificationsControllerTests {
         Assert.Equal("v2", response.Version);
         GetUnreadCountQuery query = Assert.IsType<GetUnreadCountQuery>(sentRequest);
         Assert.Equal(userId, query.UserId);
+        Assert.Equal(badgeOnly, query.BadgeOnly);
     }
 
     [Fact]

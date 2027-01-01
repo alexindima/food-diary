@@ -48,9 +48,46 @@ it('distinguishes a failed load from an empty discussion and retries the same pa
     expect(host.textContent).not.toContain('COMMENTS.NO_COMMENTS');
     fixture.componentInstance['loadNext']();
     fixture.detectChanges();
-    expect(getComments).toHaveBeenLastCalledWith(recipeId, 1, firstPage.limit);
+    expect(getComments).toHaveBeenLastCalledWith(recipeId, 1, firstPage.limit, undefined);
     expect(host.textContent).toContain('Ann');
     expect(host.textContent).toContain('Hello');
+});
+
+it('highlights a notification target once and preserves its position through replies and paging', () => {
+    TestBed.overrideProvider(FD_UI_DIALOG_DATA, { useValue: { recipeId, pinnedCommentId: comment.id } });
+    const fixture = TestBed.createComponent(RecipeCommentsDialogComponent);
+    const component = fixture.componentInstance;
+    const host = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    expect(getComments).toHaveBeenCalledExactlyOnceWith(recipeId, 1, firstPage.limit, comment.id);
+    expect(host.querySelector('article.is-pinned')?.textContent).toContain('COMMENTS.PINNED');
+    createComment.mockReturnValueOnce(of({ ...comment, id: entityId<'recipe-comment'>('reply'), text: 'Thanks!' }));
+    component['draft'].set({ text: 'Thanks!' });
+    component['submit']();
+    getComments.mockReturnValueOnce(
+        of({ ...firstPage, page: 2, data: [comment, { ...comment, id: entityId<'recipe-comment'>('older') }] }),
+    );
+    component['loadNext']();
+    fixture.detectChanges();
+    expect(getComments).toHaveBeenLastCalledWith(recipeId, 2, firstPage.limit, comment.id);
+    expect(host.querySelectorAll('article.is-pinned')).toHaveLength(1);
+    expect(component['comments']().map(item => item.id)).toEqual(['first', 'reply', 'older']);
+});
+
+it('explains an unavailable target after a successful read without marking another comment', () => {
+    const missing = entityId<'recipe-comment'>('removed');
+    TestBed.overrideProvider(FD_UI_DIALOG_DATA, { useValue: { recipeId, pinnedCommentId: missing } });
+    getComments.mockReturnValueOnce(throwError(() => new Error('offline')));
+    const fixture = TestBed.createComponent(RecipeCommentsDialogComponent);
+    const host = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    expect(host.querySelector('[role=status]:not([hidden])')?.textContent).toContain('PUBLIC_RECIPES.ACTION_ERROR');
+    fixture.componentInstance['loadNext']();
+    fixture.detectChanges();
+    expect(getComments).toHaveBeenLastCalledWith(recipeId, 1, firstPage.limit, missing);
+    expect(host.querySelector('[role=status]:not([hidden])')?.textContent).toContain('COMMENTS.MISSING');
+    expect(host.querySelector('article')?.textContent).toContain('Hello');
+    expect(host.querySelector('article.is-pinned')).toBeNull();
 });
 
 it('submits one trimmed reply and keeps comments unique when the next page overlaps', () => {

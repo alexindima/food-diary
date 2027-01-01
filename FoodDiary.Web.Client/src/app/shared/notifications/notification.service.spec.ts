@@ -234,6 +234,56 @@ const firstOverview = {
     snapshot: 's1',
 };
 describe('Notification inbox pages', () => {
+    it('retries the failed continuation and retains the same depth after bulk and remote reads', async () => {
+        service.ensureNotificationsLoaded();
+        TestBed.tick();
+        httpMock.expectOne(`${baseUrl}/overview`).flush(firstOverview);
+        const next = (): ReturnType<typeof httpMock.expectOne> => httpMock.expectOne(req => req.params.get('cursor') === 'page-2');
+        service.loadMore();
+        TestBed.tick();
+        next().flush({}, { status: 503, statusText: 'Unavailable' });
+        await waitForAsyncTasksAsync();
+        TestBed.tick();
+        expect(service.hasNotificationsLoadError()).toBe(true);
+        service.refreshNotifications({ retry: true });
+        TestBed.tick();
+        const older = { ...firstNotice, id: 'older', category: 'other' };
+        next().flush({ ...firstOverview, items: [older], nextCursor: null });
+        service.refreshNotifications();
+        TestBed.tick();
+        const partial = { ...firstOverview, version: 'v2', unreadCount: 1, unreadByCategory: { diary: 1, other: 0 } };
+        httpMock.expectOne(`${baseUrl}/overview`).flush(partial);
+        expect(service.notifications()).toHaveLength(2);
+        next().flush({ ...partial, items: [{ ...older, isRead: true }], nextCursor: null });
+        expect(service.notifications().map(item => item.isRead)).toEqual([false, true]);
+        service.markAllRead().subscribe();
+        httpMock.expectOne(req => req.method === 'PUT').flush(null);
+        TestBed.tick();
+        httpMock
+            .expectOne(`${baseUrl}/overview`)
+            .flush({ ...firstOverview, version: 'v3', unreadCount: 0, items: [{ ...firstNotice, isRead: true }] });
+        expect(service.notifications().map(item => [item.id, item.isRead])).toEqual([
+            [firstNotice.id, true],
+            ['older', true],
+        ]);
+        expect(service.hasMore()).toBe(false);
+    });
+
+    it('tracks a separate lightweight badge revision without treating opening the feed as an arrival', async () => {
+        service.ensureNotificationsLoaded();
+        TestBed.tick();
+        httpMock.expectOne(`${baseUrl}/overview`).flush(firstOverview);
+        service.releaseNotifications();
+        for (const version of ['badge.2.1', 'badge.2.1', 'badge.2.2']) {
+            service.fetchUnreadCount({ force: true, badgeOnly: true });
+            TestBed.tick();
+            httpMock.expectOne(req => req.params.get('badgeOnly') === 'true').flush({ count: 2, version });
+            await waitForAsyncTasksAsync();
+        }
+        expect(service.notificationsChangedVersion()).toBe(1);
+    });
+});
+describe('Notification inbox selection', () => {
     it('pages the active selection, coalesces clicks and never appends a stale filter', () => {
         service.ensureNotificationsLoaded();
         TestBed.tick();

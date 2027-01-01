@@ -4,4 +4,4 @@ using FoodDiary.Results;
 
 namespace FoodDiary.Modules.Notifications.Application.Queries.GetUnreadCount;
 
-public record GetUnreadCountQuery(Guid? UserId) : IQuery<Result<NotificationCountModel>>, IUserRequest;
+public record GetUnreadCountQuery(Guid? UserId, bool BadgeOnly = false) : IQuery<Result<NotificationCountModel>>, IUserRequest;

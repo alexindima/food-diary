@@ -21,6 +21,42 @@ async function setupNotificationsDialogItemAsync(): Promise<ComponentFixture<Not
 }
 
 describe('NotificationsDialogItemComponent', () => {
+    it('reads only after a deliberate left swipe and suppresses its compatibility click', async () => {
+        const fixture = await setupNotificationsDialogItemAsync();
+        fixture.detectChanges();
+        const item = fixture.componentInstance;
+        const opened = vi.fn();
+        const swiped = vi.fn();
+        item.notificationOpen.subscribe(opened);
+        item.notificationSwipe.subscribe(swiped);
+        const pointer = (clientX: number, clientY: number): PointerEvent =>
+            new PointerEvent('pointermove', {
+                pointerId: 1,
+                isPrimary: true,
+                pointerType: 'touch',
+                clientX,
+                clientY,
+            });
+        const startX = 150;
+        const endX = 70;
+        const scrollY = 100;
+        item['start'](pointer(startX, 0));
+        item['move'](pointer(startX, scrollY));
+        item['finish'](pointer(endX, scrollY));
+        item['start'](pointer(startX, 0));
+        item['move'](pointer(endX, 0));
+        item['cancel']();
+        item['finish'](pointer(endX, 0));
+        expect(swiped).not.toHaveBeenCalled();
+        item['start'](pointer(startX, 0));
+        item['finish'](pointer(endX, 0));
+        item['open'](new MouseEvent('click', { detail: 1 }));
+        expect(swiped).toHaveBeenCalledExactlyOnceWith(createNotificationViewModel().notification);
+        expect(opened).not.toHaveBeenCalled();
+        item['open'](new MouseEvent('click', { detail: 0 }));
+        expect(opened).toHaveBeenCalledOnce();
+    });
+
     it('emits notification when opened', async () => {
         const fixture = await setupNotificationsDialogItemAsync();
         const component = fixture.componentInstance;

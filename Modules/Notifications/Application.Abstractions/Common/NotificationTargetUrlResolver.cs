@@ -8,12 +8,13 @@ public static class NotificationTargetUrlResolver {
         return notificationType switch {
             NotificationTypes.TestNotification => "/profile",
             NotificationTypes.PasswordSetupSuggested => "/profile?intent=set-password",
-            NotificationTypes.FastingCheckInReminder => "/fasting?intent=check-in",
+            NotificationTypes.FastingCheckInReminder when FastingCheckInTarget.Parse(referenceId) is { } reminderSession =>
+                $"/fasting?intent=check-in&sessionId={reminderSession.OccurrenceId:D}",
+            NotificationTypes.FastingCheckInReminder => "/fasting",
             NotificationTypes.FastingCompleted when FastingCompletionTarget.Parse(referenceId) is { } completion =>
                 $"/fasting?intent=session-complete&sessionId={completion.OccurrenceId:D}",
             NotificationTypes.FastingCompleted => "/fasting?intent=session-complete",
-            NotificationTypes.NewComment when Guid.TryParseExact(referenceId, "D", out Guid recipeId) && recipeId != Guid.Empty =>
-                $"/explore/{recipeId:D}?section=comments",
+            NotificationTypes.NewComment when !string.IsNullOrWhiteSpace(referenceId) => ResolveRecipeCommentUrl(referenceId),
             NotificationTypes.FastingWindowStarted => "/fasting?intent=fasting-window",
             NotificationTypes.EatingWindowStarted => "/fasting?intent=eating-window",
             NotificationTypes.NewRecommendation when !string.IsNullOrWhiteSpace(referenceId) =>
@@ -31,7 +32,10 @@ public static class NotificationTargetUrlResolver {
                 $"/recommendations?taskId={taskId:D}",
             NotificationTypes.NewClientTask or NotificationTypes.ClientTaskCancelled or NotificationTypes.ClientTaskDueSoon =>
                 "/recommendations",
-            NotificationTypes.MealReminder => "/dashboard?intent=log-meal",
+            NotificationTypes.MealReminder when DateOnly.TryParseExact(
+                referenceId, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly day) =>
+                string.Create(CultureInfo.InvariantCulture, $"/dashboard?intent=log-meal&date={day:yyyy-MM-dd}"),
+            NotificationTypes.MealReminder => "/dashboard",
             NotificationTypes.WeightReminder => "/weight-history",
             NotificationTypes.WeeklyNutritionAnalysisReady when
                 Guid.TryParseExact(referenceId, "D", out Guid reportId) && reportId != Guid.Empty =>
@@ -47,6 +51,17 @@ public static class NotificationTargetUrlResolver {
                 "/profile?section=dietologist",
             _ => null,
         };
+    }
+
+    private static string? ResolveRecipeCommentUrl(string referenceId) {
+        string[] parts = referenceId.Split('|', 2);
+        if (!Guid.TryParseExact(parts[0], "D", out Guid recipeId) || recipeId == Guid.Empty) {
+            return null;
+        }
+        string discussion = $"/explore/{recipeId:D}?section=comments";
+        return parts.Length == 2 && Guid.TryParseExact(parts[1], "D", out Guid commentId) && commentId != Guid.Empty
+            ? $"{discussion}&commentId={commentId:D}"
+            : discussion;
     }
 
     private static string? ResolveChangedTaskUrl(string referenceId) {

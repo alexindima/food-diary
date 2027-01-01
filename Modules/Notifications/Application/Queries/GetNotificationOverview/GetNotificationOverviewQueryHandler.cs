@@ -40,7 +40,7 @@ public sealed class GetNotificationOverviewQueryHandler(
             context.UserId, context.ExcludedType, query.Category, query.UnreadOnly, cursor, query.PageSize + 1, cancellationToken);
         NotificationInboxSummary summary = items.Count == 0 && cursor is null && !query.UnreadOnly && query.Category is null
             ? new NotificationInboxSummary(0, 0, NotificationCategories.All.ToDictionary(key => key, _ => 0, StringComparer.Ordinal))
-            : await notifications.GetSummaryAsync(context.UserId, context.ExcludedType, cancellationToken);
+            : await notifications.GetSummaryAsync(context.UserId, context.ExcludedType, query.Category, cancellationToken);
         string? nextCursor = null;
         if (items.Count > query.PageSize) {
             items = [.. items.Take(query.PageSize)];

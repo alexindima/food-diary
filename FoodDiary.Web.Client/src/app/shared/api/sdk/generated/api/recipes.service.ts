@@ -82,6 +82,7 @@ export interface GetRecipesByRecipeIdCommentsRequestParams {
     version: string;
     page?: number;
     limit?: number;
+    pinnedCommentId?: string;
 }
 
 export interface GetRecipesByRecipeIdLikesRequestParams {
@@ -637,12 +638,21 @@ export class RecipesSdk extends BaseService {
         }
         const page = requestParameters?.page;
         const limit = requestParameters?.limit;
+        const pinnedCommentId = requestParameters?.pinnedCommentId;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Page', <any>page, QueryParamStyle.Form, true);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Limit', <any>limit, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'pinnedCommentId',
+            <any>pinnedCommentId,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 

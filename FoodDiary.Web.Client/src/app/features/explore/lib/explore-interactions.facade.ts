@@ -19,8 +19,13 @@ export class ExploreInteractionsFacade {
     private readonly likeService = inject(LikeService);
     private readonly reportService = inject(ReportService);
 
-    public getComments(recipeId: RecipeId, page: number, limit: number): Observable<PageOf<RecipeComment>> {
-        return this.commentService.getComments(recipeId, page, limit);
+    public getComments(
+        recipeId: RecipeId,
+        page: number,
+        limit: number,
+        pinnedCommentId?: RecipeCommentId,
+    ): Observable<PageOf<RecipeComment>> {
+        return this.commentService.getComments(recipeId, page, limit, pinnedCommentId);
     }
 
     public createComment(recipeId: RecipeId, dto: CreateCommentDto): Observable<RecipeComment> {

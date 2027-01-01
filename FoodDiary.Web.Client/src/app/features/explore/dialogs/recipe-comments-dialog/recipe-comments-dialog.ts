@@ -12,7 +12,7 @@ import { finalize } from 'rxjs';
 
 import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
 import { UserDateTimePipe } from '../../../../shared/i18n/user-date-time.pipe';
-import type { RecipeId } from '../../../../shared/models/semantics/entity-id';
+import type { RecipeCommentId, RecipeId } from '../../../../shared/models/semantics/entity-id';
 import { ExploreInteractionsFacade } from '../../lib/explore-interactions.facade';
 import type { RecipeComment } from '../../models/comment.data';
 
@@ -36,7 +36,7 @@ const MAX_LENGTH = 2000;
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecipeCommentsDialogComponent {
-    private readonly recipeId = inject<{ recipeId: RecipeId }>(FD_UI_DIALOG_DATA).recipeId;
+    private readonly data = inject<{ recipeId: RecipeId; pinnedCommentId?: RecipeCommentId }>(FD_UI_DIALOG_DATA);
     private readonly facade = inject(ExploreInteractionsFacade);
     private readonly destroyRef = inject(DestroyRef);
     private readonly toast = inject(FdUiToastService);
@@ -44,6 +44,8 @@ export class RecipeCommentsDialogComponent {
     private readonly draft = signal({ text: '' });
     private nextPage = 1;
 
+    protected readonly pinnedCommentId = this.data.pinnedCommentId;
+    protected readonly missingTarget = signal(false);
     protected readonly comments = signal<RecipeComment[]>([]);
     protected readonly loading = signal(false);
     protected readonly submitting = signal(false);
@@ -68,7 +70,7 @@ export class RecipeCommentsDialogComponent {
         this.loading.set(true);
         this.failed.set(false);
         this.facade
-            .getComments(this.recipeId, this.nextPage, PAGE_SIZE)
+            .getComments(this.data.recipeId, this.nextPage, PAGE_SIZE, this.pinnedCommentId)
             .pipe(
                 takeUntilDestroyed(this.destroyRef),
                 finalize(() => {
@@ -77,6 +79,9 @@ export class RecipeCommentsDialogComponent {
             )
             .subscribe({
                 next: page => {
+                    if (page.page === 1 && this.pinnedCommentId !== undefined) {
+                        this.missingTarget.set(!page.data.some(comment => comment.id === this.pinnedCommentId));
+                    }
                     this.nextPage = page.page + 1;
                     this.hasMore.set(page.page < page.totalPages);
                     this.comments.update(current => {
@@ -98,7 +103,7 @@ export class RecipeCommentsDialogComponent {
         }
         this.submitting.set(true);
         this.facade
-            .createComment(this.recipeId, { text })
+            .createComment(this.data.recipeId, { text })
             .pipe(
                 takeUntilDestroyed(this.destroyRef),
                 finalize(() => {
@@ -107,7 +112,10 @@ export class RecipeCommentsDialogComponent {
             )
             .subscribe({
                 next: comment => {
-                    this.comments.update(current => [comment, ...current]);
+                    this.comments.update(current => {
+                        const [first, ...rest] = current;
+                        return first !== undefined && first.id === this.pinnedCommentId ? [first, comment, ...rest] : [comment, ...current];
+                    });
                     this.form().reset({ text: '' });
                 },
                 error: () => {

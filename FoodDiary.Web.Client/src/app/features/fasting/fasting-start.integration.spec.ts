@@ -25,7 +25,7 @@ const AFTER_MIDNIGHT = '2026-12-30T21:01:00Z';
 const CHECK_IN = 'fd-fasting-check-in-dialog';
 const START = 'fd-fasting-start-dialog';
 const CONFIRM = 'fd-fasting-safety-dialog';
-const CHECK_IN_URL = '/fasting?intent=check-in&source=push#details';
+const CHECK_IN_URL = '/fasting?intent=check-in&sessionId=legacy-cycle&source=push#details';
 
 function session(overrides: Partial<FastingSession> = {}): FastingSession {
     return {
@@ -249,11 +249,26 @@ describe('Fasting check-in links', () => {
         expect(document.querySelector(CHECK_IN)).toBeNull();
     });
 
-    it('consumes an expired reminder without opening an unusable form', async () => {
-        const { loadAsync, toast } = await openRouteAsync(CHECK_IN_URL);
-        await loadAsync(session());
+    it.each([true, false])('opens only the original session for an expired reminder (new fast active=%s)', async active => {
+        const { loadAsync, getHistory } = await openRouteAsync(CHECK_IN_URL);
+        getHistory.mockReturnValue(of(overview(session({ notes: 'Original session' })).history));
+        await loadAsync(
+            active
+                ? session({ id: entityId<'fasting-session'>('new'), status: 'Active', endedAtUtc: null, isCompleted: false })
+                : session(),
+        );
+        expect(getHistory).toHaveBeenCalledExactlyOnceWith({ sessionId: 'legacy-cycle', page: 1, limit: 1 });
         expect(document.querySelector(CHECK_IN)).toBeNull();
-        expect(toast.info).toHaveBeenCalledExactlyOnceWith('FASTING.PLAN.NO_ACTIVE_SESSION');
+        expect(document.querySelector('fd-fasting-session-details-dialog')?.textContent).toContain('Original session');
         expect(TestBed.inject(Router).url).toBe('/fasting?source=push#details');
+    });
+
+    it('does not attach a legacy push without a session id to the active fast', async () => {
+        const { loadAsync, toast, getHistory } = await openRouteAsync('/fasting?intent=check-in&source=push');
+        await loadAsync(session({ status: 'Active', endedAtUtc: null, isCompleted: false }));
+        expect(getHistory).not.toHaveBeenCalled();
+        expect(document.querySelector(CHECK_IN)).toBeNull();
+        expect(toast.info).toHaveBeenCalledExactlyOnceWith('FASTING.PLAN.SESSION_MISSING');
+        expect(TestBed.inject(Router).url).toBe('/fasting?source=push');
     });
 });

@@ -4,8 +4,25 @@ fd-ui-dialog {
     @include picker-dialog.compact;
 }
 
+.recipe-comments__composer {
+    flex: 1;
+    min-width: 0;
+}
+
 article {
     overflow-wrap: anywhere;
+
+    &.is-pinned {
+        border-inline-start: var(--fd-border-width-strong) solid var(--fd-color-primary);
+        background: var(--fd-bg-brand-tint);
+        padding: var(--fd-space-card-item-gap);
+        border-radius: var(--fd-radius-input);
+
+        .fd-ui-caption {
+            color: var(--fd-color-primary);
+            font-weight: var(--fd-font-weight-semibold);
+        }
+    }
 
     p {
         margin: var(--fd-space-card-item-gap) 0 0;

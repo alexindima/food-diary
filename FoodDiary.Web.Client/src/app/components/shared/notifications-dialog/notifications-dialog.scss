@@ -111,9 +111,19 @@
     }
 }
 
+.notifications-dialog__tools {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background: var(--fd-bg-dialog);
+    box-shadow:
+        0 calc(-1 * var(--fd-space-card-inline-gap)) 0 var(--fd-bg-dialog),
+        0 var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap) var(--fd-bg-dialog);
+}
+
 .notifications-dialog__tabs {
     border-radius: var(--fd-radius-input);
-    background: var(--fd-bg-surface-inset);
+    background: color-mix(in srgb, var(--fd-color-text-muted) 10%, transparent);
     padding: var(--fd-space-card-inline-gap);
     gap: var(--fd-space-card-tight-gap);
 

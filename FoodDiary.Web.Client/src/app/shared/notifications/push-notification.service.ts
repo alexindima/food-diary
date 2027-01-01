@@ -8,7 +8,7 @@ import { firstValueFrom, timeout } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { SessionEventsService } from '../auth/session-events.service';
 import { LocalizationService } from '../i18n/localization.service';
-import { getStringProperty } from '../lib/unknown-value.utils';
+import { getRecordProperty, getStringProperty } from '../lib/unknown-value.utils';
 import { BrowserNotificationCapabilityService } from './browser-notification-capability.service';
 import { BrowserPushSubscriptionService } from './browser-push-subscription.service';
 import { NotificationService } from './notification.service';
@@ -135,8 +135,19 @@ export class PushNotificationService {
         });
 
         this.swPush.notificationClicks.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(event => {
-            const targetUrl = getStringProperty(event.notification.data, 'targetUrl') ?? getStringProperty(event.notification.data, 'url');
-            if (targetUrl !== undefined && targetUrl.length > 0) {
+            // Angular broadcasts the click to every window after the worker has handled the selected action.
+            // Only the foreground tab may navigate a legacy notification without a worker action.
+            const data: unknown = event.notification.data;
+            const actions = getRecordProperty(data, 'onActionClick');
+            const actionName = getStringProperty(event, 'action') ?? '';
+            const action = getRecordProperty(actions, actionName === '' ? 'default' : actionName);
+            const targetUrl = getStringProperty(data, 'targetUrl') ?? getStringProperty(data, 'url');
+            if (
+                targetUrl !== undefined &&
+                targetUrl.length > 0 &&
+                getStringProperty(action, 'operation') === undefined &&
+                this.document.hasFocus()
+            ) {
                 void this.router.navigateByUrl(this.browserNotifications.toAppUrl(targetUrl));
             }
 

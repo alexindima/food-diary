@@ -57,6 +57,7 @@ Source: `Modules/Notifications/Presentation/Controllers/AdminNotificationsContro
 Source: `Modules/Notifications/Presentation/Controllers/NotificationOverviewController.cs`
 
 - `GET /api/v{version:apiVersion}/notifications/overview`
+- `GET /api/v{version:apiVersion}/notifications/tasks/{taskId:guid}/unread`
 
 ### NotificationPushController
 
@@ -86,13 +87,13 @@ Source: `Modules/Notifications/Presentation/Controllers/NotificationsController.
 - Physical isolation: module-root
 - Architecture guardrails: project-reference-matrix
 - Declared owned entities: Notification, WebPushSubscription, NotificationWebPushOutboxMessage
-- Public contract files: 42
+- Public contract files: 43
 - Observed external consumer groups: 9
 - Foreign repositories acquired: guarded where enforcement is explicit; otherwise not inferred from this page
 
 ## Public Surface
 
-- Public contract types: 42
+- Public contract types: 43
 - Interfaces: 26
 - DTO/read-model/projection types: 2
 - Enums: 0
@@ -133,7 +134,7 @@ Source: `Modules/Notifications/Presentation/Controllers/NotificationsController.
 - `interface IWebPushSubscriptionReadRepository`
 - `interface IWebPushSubscriptionRepository`
 - `interface IWebPushSubscriptionWriteRepository`
-- ... 12 more type(s)
+- ... 13 more type(s)
 
 ## Focused Tests
 

@@ -41,6 +41,23 @@ afterEach(() => {
 });
 
 describe('toast progress', () => {
+    it('keeps the same actionable toast in the innermost host and returns it to the page on close', () => {
+        const page = TestBed.createComponent(FdUiToastHostComponent);
+        const dialog = TestBed.createComponent(FdUiToastHostComponent);
+        const ref = service.success('Read', { duration: 0, action: 'Undo' });
+        page.detectChanges();
+        dialog.detectChanges();
+        expect((page.nativeElement as HTMLElement).textContent).not.toContain('Undo');
+        expect((dialog.nativeElement as HTMLElement).textContent).toContain('Undo');
+        dialog.destroy();
+        page.detectChanges();
+        const dismissed = vi.fn();
+        ref.afterDismissed().subscribe(dismissed);
+        element(page.nativeElement as HTMLElement, '.fd-ui-toast-host__action').click();
+        vi.advanceTimersByTime(EXIT_ANIMATION_MS);
+        expect(dismissed).toHaveBeenCalledWith({ dismissedByAction: true });
+    });
+
     it('renders accessible goal progress and preserves the actual total above the goal', () => {
         const fixture = TestBed.createComponent(FdUiToastHostComponent);
         service.success('Today: 2300 / 2000 kcal', { duration: 0, progress: { value: 2300, max: 2000, label: 'Daily calorie goal' } });

@@ -15,6 +15,38 @@ namespace FoodDiary.Web.Api.IntegrationTests;
 public sealed class NotificationReadStatusIntegrationTests(TestAuthApiWebApplicationFactory factory)
     : IClassFixture<TestAuthApiWebApplicationFactory> {
     [RequiresDockerFact]
+    public async Task Inbox_TaskUnreadFindsOlderNoticesForThisOwnerOnlyAsync() {
+        await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
+        FoodDiaryDbContext context = scope.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
+        var user = User.Create($"task-notices-{Guid.NewGuid():N}@example.com", "hash");
+        var other = User.Create($"task-other-{Guid.NewGuid():N}@example.com", "hash");
+        var taskId = Guid.NewGuid();
+        var reminder = new ClientTaskReminderTarget(taskId, Guid.NewGuid(), DateTime.UtcNow.AddHours(2), StatusChangedAtUtc: null);
+        var assigned = Notification.Create(user.Id, NotificationTypes.NewClientTask, "{}", taskId.ToString("D"));
+        var due = Notification.Create(user.Id, NotificationTypes.ClientTaskDueSoon, "{}", reminder.ToReference());
+        var read = Notification.Create(user.Id, NotificationTypes.ClientTaskDueSoon, "{}", reminder.ToReference());
+        read.MarkAsRead();
+        context.Users.AddRange(user, other);
+        context.Notifications.AddRange(assigned, due, read,
+            Notification.Create(other.Id, NotificationTypes.NewClientTask, "{}", taskId.ToString("D")),
+            Notification.Create(user.Id, NotificationTypes.NewClientTask, "{}", Guid.NewGuid().ToString("D")));
+        using (DomainTime.Override(new FixedTimeProvider(DateTimeOffset.UtcNow.AddMinutes(1)))) {
+            for (int i = 0; i < 51; i++) {
+                context.Notifications.Add(Notification.Create(user.Id, NotificationTypes.MealReminder, "{}"));
+            }
+        }
+        await context.SaveChangesAsync();
+
+        using HttpClient browser = CreateClient(user.Id.Value);
+        string path = $"/api/v1/notifications/tasks/{taskId:D}/unread";
+        Guid[] ids = (await browser.GetFromJsonAsync<Guid[]>(path))!;
+        Assert.Equal(new[] { assigned.Id.Value, due.Id.Value }.Order(), ids.Order());
+        using HttpResponseMessage marked = await browser.PutAsync($"/api/v1/notifications/{assigned.Id.Value:D}/read", content: null);
+        Assert.Equal(HttpStatusCode.NoContent, marked.StatusCode);
+        Assert.Equal(due.Id.Value, Assert.Single((await browser.GetFromJsonAsync<Guid[]>(path))!));
+    }
+
+    [RequiresDockerFact]
     public async Task Inbox_PagesTiedDatesAndFiltersBeforeLimitingWithoutChangingGlobalCountsAsync() {
         await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
         FoodDiaryDbContext context = scope.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
@@ -77,7 +109,13 @@ public sealed class NotificationReadStatusIntegrationTests(TestAuthApiWebApplica
         using HttpClient browser = CreateClient(user.Id.Value);
         const string overview = "/api/v1/notifications/overview";
         const string bulk = "/api/v1/notifications/read-all";
+        const string badge = "/api/v1/notifications/unread-count?badgeOnly=true";
         NotificationOverviewHttpResponse before = (await browser.GetFromJsonAsync<NotificationOverviewHttpResponse>(overview))!;
+        NotificationOverviewHttpResponse scopedBefore = (await browser.GetFromJsonAsync<NotificationOverviewHttpResponse>(
+            $"{overview}?category=recipes&unreadOnly=true"))!;
+        UnreadCountHttpResponse initialBadge = (await browser.GetFromJsonAsync<UnreadCountHttpResponse>(badge))!;
+        Assert.Equal(2, initialBadge.Count);
+        Assert.StartsWith("badge.2.", initialBadge.Version, StringComparison.Ordinal);
         Assert.Equal(2, before.UnreadCount);
         Assert.Equal(1, before.UnreadByCategory["other"]);
         using (DomainTime.Override(new FixedTimeProvider(DateTimeOffset.UtcNow.AddDays(-5)))) {
@@ -86,6 +124,8 @@ public sealed class NotificationReadStatusIntegrationTests(TestAuthApiWebApplica
         await context.SaveChangesAsync();
         using HttpResponseMessage rejected = await browser.PutAsync($"{bulk}?snapshot={before.Snapshot}&category=recipes", content: null);
         Assert.Equal(HttpStatusCode.Conflict, rejected.StatusCode);
+        using HttpResponseMessage rejectedScoped = await browser.PutAsync($"{bulk}?snapshot={scopedBefore.Snapshot}&category=recipes", content: null);
+        Assert.Equal(HttpStatusCode.Conflict, rejectedScoped.StatusCode);
         NotificationOverviewHttpResponse current = (await browser.GetFromJsonAsync<NotificationOverviewHttpResponse>(overview))!;
         Assert.Equal(3, current.UnreadCount);
         Assert.NotEqual(before.Version, current.Version, StringComparer.Ordinal);
@@ -98,10 +138,29 @@ public sealed class NotificationReadStatusIntegrationTests(TestAuthApiWebApplica
             $"{overview}?category=other"))!;
         Assert.Equal(legacy.Id.Value, Assert.Single(otherCategory.Items).Id);
         Assert.Equal(otherCategory.Version, count.Version);
-        using HttpResponseMessage remaining = await browser.PutAsync($"{bulk}?snapshot={current.Snapshot}&category=other", content: null);
+
+        // The old section snapshot remains valid after an unrelated arrival, but cannot apply to another scope.
+        var fresh = Notification.Create(user.Id, NotificationTypes.NewComment, "{}");
+        context.Notifications.Add(fresh);
+        await context.SaveChangesAsync();
+        UnreadCountHttpResponse replaced = (await browser.GetFromJsonAsync<UnreadCountHttpResponse>(badge))!;
+        Assert.Equal(initialBadge.Count, replaced.Count);
+        Assert.NotEqual(initialBadge.Version, replaced.Version, StringComparer.Ordinal);
+        using HttpResponseMessage crossScope = await browser.PutAsync($"{bulk}?snapshot={otherCategory.Snapshot}&category=recipes", content: null);
+        Assert.Equal(HttpStatusCode.Conflict, crossScope.StatusCode);
+        using HttpResponseMessage global = await browser.PutAsync($"{bulk}?snapshot={otherCategory.Snapshot}", content: null);
+        Assert.Equal(HttpStatusCode.Conflict, global.StatusCode);
+        using HttpResponseMessage remaining = await browser.PutAsync($"{bulk}?snapshot={otherCategory.Snapshot}&category=other", content: null);
         Assert.Equal(HttpStatusCode.NoContent, remaining.StatusCode);
         Assert.Equal(3, await context.Notifications.CountAsync(item => item.UserId == user.Id && item.IsRead));
-        Assert.False(await context.Notifications.AnyAsync(item => item.IsRead && (item.Id == hidden.Id || item.Id == foreign.Id)));
+        Assert.False(await context.Notifications.AnyAsync(item => item.IsRead && (item.Id == hidden.Id || item.Id == foreign.Id || item.Id == fresh.Id)));
+        using HttpResponseMessage last = await browser.PutAsync($"{bulk}?snapshot={current.Snapshot}&category=recipes", content: null);
+        Assert.Equal(HttpStatusCode.Conflict, last.StatusCode);
+        using HttpResponseMessage lastRead = await browser.PutAsync($"/api/v1/notifications/{fresh.Id.Value}/read", content: null);
+        Assert.Equal(HttpStatusCode.NoContent, lastRead.StatusCode);
+        UnreadCountHttpResponse empty = (await browser.GetFromJsonAsync<UnreadCountHttpResponse>(badge))!;
+        Assert.Equal(0, empty.Count);
+        Assert.Equal("badge.0.0", empty.Version, StringComparer.Ordinal);
     }
 
     [RequiresDockerFact]

@@ -31,6 +31,9 @@ type NotificationsDialogTestContext = {
         markAllRead: ReturnType<typeof vi.fn>;
         refreshNotifications: ReturnType<typeof vi.fn>;
         markAsRead: ReturnType<typeof vi.fn>;
+        unreadTaskNotifications: ReturnType<typeof vi.fn>;
+        hasMore: ReturnType<typeof signal<boolean>>;
+        unreadByCategory: ReturnType<typeof signal<{ dietitian?: number }>>;
         notifications: ReturnType<typeof signal<NotificationItem[]>>;
         notificationsLoading: ReturnType<typeof signal<boolean>>;
         notificationsLoaded: ReturnType<typeof signal<boolean>>;
@@ -57,6 +60,7 @@ function setupNotificationsDialog(notifications: NotificationItem[], task: Clien
         hasNotificationsLoadError: signal(false),
         ensureNotificationsLoaded: vi.fn(),
         markAsRead: vi.fn().mockReturnValue(of(void 0)),
+        unreadTaskNotifications: vi.fn().mockReturnValue(of([])),
         markAllRead: vi.fn().mockReturnValue(of(void 0)),
     };
 
@@ -248,7 +252,8 @@ describe('Notifications inbox bulk acknowledgment', () => {
         expect(notificationService.markAllRead).toHaveBeenCalledTimes(2);
         expect(retry.observed).toBe(true);
         fixture.detectChanges();
-        expect(host.querySelector('[role="alert"]:not([hidden])')).toBeNull();
+        expect(host.querySelector('fd-ui-toast-item[role="alert"]')?.textContent).toContain('NOTIFICATIONS.MARK_ALL_READ_ERROR');
+        expect(host.querySelector('fd-ui-dialog [role="alert"]:not([hidden])')).toBeNull();
         expect(bulkRead.disabled).toBe(true);
         notificationService.notifications.set(items.map(item => ({ ...item, isRead: true })));
         retry.next();
@@ -260,6 +265,35 @@ describe('Notifications inbox bulk acknowledgment', () => {
 });
 
 describe('Notifications inbox task and snapshot', () => {
+    it('acknowledges both the visible reminder and a linked notice beyond page one', () => {
+        const task: ClientTask = {
+            title: 'Add a photo',
+            id: entityId<'client-task'>('t1'),
+            clientUserId: entityId<'user'>('client'),
+            dietologistUserId: entityId<'user'>('dietitian'),
+            status: 'Open',
+            isOverdue: false,
+            createdAtUtc: utcInstant(new Date().toISOString()),
+            dueAtUtc: utcInstant(new Date(Date.now() + MS_PER_MINUTE).toISOString()),
+            statusChangedAtUtc: null,
+            details: null,
+        };
+        const notice = {
+            ...createRecommendationNotification(),
+            type: decodeNotificationKind('ClientTaskDueSoon'),
+            targetUrl: '/recommendations?taskId=t1',
+        };
+        const { fixture, notificationService, router } = setupNotificationsDialog([notice], task);
+        notificationService.hasMore.set(true);
+        notificationService.unreadByCategory.set({ dietitian: 2 });
+        notificationService.unreadTaskNotifications.mockReturnValue(of([notice.id, 'out-of-view']));
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        noticeButton(host, '.notifications-dialog__feature button').click();
+        expect(notificationService.markAsRead.mock.calls).toEqual([[notice.id], ['out-of-view']]);
+        expect(router.navigateByUrl).toHaveBeenCalledWith(notice.targetUrl);
+    });
+
     it('shows one active task without repeating its notice, and keeps it after read', () => {
         const task: ClientTask = {
             title: 'Add a photo',

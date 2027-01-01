@@ -89,8 +89,8 @@
         },
         {
           "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "113ee599300dd26c3ffc4b9c973bf2e9b89a6e79dbba6241b4856d45f8b160e8",
-          "reviewReason": "The regenerated user OpenAPI spec adds optional notification filters, read snapshots, and exact session and client-task query parameters. Existing Angular module boundaries remain accurate. NotificationService uses the generated SDK and lazy client task integration stays in composition."
+          "sha256": "764870239b1c9e471470315108325d218b46c84559c370b7bd89cd360cbf9c43",
+          "reviewReason": "Checked the regenerated API snapshot and scoped user SDK. The optional badgeOnly and pinnedCommentId parameters and task unread lookup preserve existing feed requests, and both workflow pages still describe the same export and compatibility process."
         },
         {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
@@ -98,10 +98,10 @@
           "reviewReason": "The catalog adapter passes the optional favoritesOnly and repeatPortionsOnly parameters through the generated user client. Products still use the shared HttpClient pipeline and the mapper retains nullable amounts. The SDK workflow and feature boundaries remain accurate."
         }
       ],
-      "reason": "The regenerated user OpenAPI spec adds optional notification filters, read snapshots, and exact session and client-task query parameters. Existing Angular module boundaries remain accurate. NotificationService uses the generated SDK and lazy client task integration stays in composition.",
+      "reason": "Checked the regenerated API snapshot and scoped user SDK. The optional badgeOnly and pinnedCommentId parameters and task unread lookup preserve existing feed requests, and both workflow pages still describe the same export and compatibility process.",
       "baseRef": "HEAD",
-      "gitHead": "e3fd25eaf2df0eaae307e34d7b88e10fb897c52b",
-      "reviewedAtUtc": "2027-01-01T03:55:00.6463323Z"
+      "gitHead": "8d8bf0a6c8086a56f1532edf9d09b8e8385e0beb",
+      "reviewedAtUtc": "2027-01-01T04:38:47.0488198Z"
     },
     {
       "pageId": "module.mail-services",
@@ -617,14 +617,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "41f1a92c0fe2d559a146ac649a6ee29e77043beafe59b89bd1b8ce86c0b86364",
-          "reviewReason": "Compared the snapshot with the prior API. Pagination, category, snapshot, taskId and SessionId are optional. Previously shipped requests retain their defaults. The new 409 is for stale snapshot writes and the caller reloads without replay. No edits to the compatibility procedure are needed."
+          "sha256": "0713180cfc125b081d95651aadc587f6e337c73eb65ebf30467efa11900aba31",
+          "reviewReason": "Checked the regenerated API snapshot and scoped user SDK. The optional badgeOnly and pinnedCommentId parameters and task unread lookup preserve existing feed requests, and both workflow pages still describe the same export and compatibility process."
         }
       ],
-      "reason": "Compared the snapshot with the prior API. Pagination, category, snapshot, taskId and SessionId are optional. Previously shipped requests retain their defaults. The new 409 is for stale snapshot writes and the caller reloads without replay. No edits to the compatibility procedure are needed.",
+      "reason": "Checked the regenerated API snapshot and scoped user SDK. The optional badgeOnly and pinnedCommentId parameters and task unread lookup preserve existing feed requests, and both workflow pages still describe the same export and compatibility process.",
       "baseRef": "HEAD",
-      "gitHead": "e3fd25eaf2df0eaae307e34d7b88e10fb897c52b",
-      "reviewedAtUtc": "2027-01-01T03:55:01.2650348Z"
+      "gitHead": "8d8bf0a6c8086a56f1532edf9d09b8e8385e0beb",
+      "reviewedAtUtc": "2027-01-01T04:38:47.2820699Z"
     },
     {
       "pageId": "workflow-architecture-health-review",

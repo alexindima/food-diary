@@ -49,6 +49,7 @@ public sealed record NotificationIntent {
     public static NotificationIntent InvitationDeclined(DietologistInvitationDecisionNotificationPayload payload, string referenceId) =>
         new(NotificationTypes.DietologistInvitationDeclined, NotificationPayloadSerializer.Serialize(payload), referenceId);
     public static NotificationIntent NewComment(string? referenceId = null) => new(NotificationTypes.NewComment, NotificationPayloads.Empty(), referenceId);
+    public static NotificationIntent NewComment(Guid recipeId, Guid commentId) => NewComment($"{recipeId:D}|{commentId:D}");
     public static NotificationIntent FastingCompleted(FastingPhaseNotificationPayload payload, string referenceId) =>
         new(NotificationTypes.FastingCompleted, NotificationPayloadSerializer.Serialize(payload), referenceId);
     public static NotificationIntent EatingWindowStarted(FastingPhaseNotificationPayload payload, string referenceId) =>

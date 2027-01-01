@@ -1247,8 +1247,8 @@
         "entity:Notification",
         "tracked:Notification"
       ],
-      "reason": "Reads no-tracking owner notification pages and bounded aggregate counters. Parameterized SQL compares visible owner membership and marks only unread rows in scope in one statement. No direct commit, tracker manipulation or second connection.",
-      "technicalSourceSha256": "07c6c3931ba0ce951a3a0310db4a673f8b7326d25fbe5d6fd781ebbd7d14a9c7"
+      "reason": "Reads owner-scoped inbox pages, unread task notification IDs and aggregate counts without tracking. The badge query reads only visible unread rows. A single statement checks global or category membership and marks matching unread rows. No direct commit or second connection.",
+      "technicalSourceSha256": "5436279a362c679b1303fca7256cdd29c0936c3aa778913f6e57e1b867d26ce4"
     },
     "Modules/Notifications/Infrastructure/Persistence/NotificationReadStatusRepository.cs": {
       "module": "Notifications",

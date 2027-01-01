@@ -22,7 +22,8 @@ let sessionEvents: SessionEventsService;
 let subscription$: Subject<PushSubscription | null>;
 let subscriptionChanges$: Subject<{ oldSubscription: PushSubscription | null; newSubscription: PushSubscription | null }>;
 type NotificationClick = {
-    notification: { tag?: string; data?: { targetUrl?: string; url?: string; notificationId?: string; userId?: string } };
+    action?: string;
+    notification: { tag?: string; data?: Record<string, unknown> };
 };
 let notificationClicks$: Subject<NotificationClick>;
 let swPush: {
@@ -2072,6 +2073,35 @@ describe('PushNotificationService revoked permission session ownership', () => {
 });
 
 describe('PushNotificationService notification clicks', () => {
+    let focused = true;
+    beforeEach(() => {
+        focused = true;
+        vi.spyOn(document, 'hasFocus').mockImplementation(() => focused);
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it.each([true, false])('leaves click navigation to the worker but records the receipt (focused=%s)', async active => {
+        focused = active;
+        const notificationId = '11111111-1111-1111-1111-111111111111';
+        const targetUrl = '/fasting?intent=check-in&sessionId=earlier';
+        const onActionClick = { default: { operation: 'navigateLastFocusedOrOpen', url: targetUrl } };
+        notificationClicks$.next({ action: '', notification: { data: { targetUrl, notificationId, userId: 'user-a', onActionClick } } });
+        await vi.waitFor(() => {
+            expect(notificationService.markAsRead).toHaveBeenCalledExactlyOnceWith(notificationId);
+        });
+        expect(router.navigateByUrl).not.toHaveBeenCalled();
+    });
+
+    it('does not redirect background tabs for a legacy push without worker navigation', () => {
+        focused = false;
+        notificationClicks$.next({ notification: { data: { url: '/profile' } } });
+        expect(router.navigateByUrl).not.toHaveBeenCalled();
+        expect(notificationService.notifyNotificationsChanged).toHaveBeenCalledOnce();
+    });
+
     it('acknowledges the clicked notification before refreshing its unread count', async () => {
         const notificationId = '11111111-1111-1111-1111-111111111111';
         notificationClicks$.next({ notification: { data: { targetUrl: '/fasting', notificationId, userId: 'user-a' } } });

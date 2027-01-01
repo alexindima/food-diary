@@ -1,4 +1,5 @@
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.RecipeCommunity.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Modules.Notifications.Contracts.Common;
@@ -44,7 +45,7 @@ public class RecipeCommentsFeatureTests {
             () => Assert.Equal("Delicious!", result.Value.Text),
             () => Assert.True(result.Value.IsOwnedByCurrentUser),
             () => Assert.Equal(ownerId, notification.UserId),
-            () => Assert.Equal(recipeId.Value.ToString(), notification.ReferenceId));
+            () => Assert.Equal($"{recipeId.Value:D}|{result.Value.Id:D}", notification.ReferenceId));
     }
 
     [Fact]
@@ -320,6 +321,40 @@ public class RecipeCommentsFeatureTests {
     }
 
     [Fact]
+    public async Task GetRecipeComments_PinsOldCommentWithinRecipeAcrossPagesAndFallsBackForMissingTargets() {
+        var userId = UserId.New();
+        var recipeId = RecipeId.New();
+        var repo = new InMemoryRecipeCommentRepository();
+        RecipeComment[] newer = [.. Enumerable.Range(1, 23).Select(i =>
+            RecipeComment.Create(userId, recipeId, FormattableString.Invariant($"Comment {i}")))];
+        foreach (RecipeComment comment in newer) {
+            repo.Seed(comment);
+        }
+        var target = RecipeComment.Create(userId, recipeId, "Original");
+        var unrelated = RecipeComment.Create(userId, RecipeId.New(), "Unrelated");
+        repo.Seed(target);
+        repo.Seed(unrelated);
+        GetRecipeCommentsQueryHandler handler = CreateRecipeCommentsHandler(repo);
+        var query = new GetRecipeCommentsQuery(userId.Value, recipeId.Value, 1, 20, target.Id.Value);
+
+        Result<PagedResponse<RecipeCommentModel>> first = await handler.Handle(query, CancellationToken.None);
+        Result<PagedResponse<RecipeCommentModel>> second = await handler.Handle(query with { Page = 2 }, CancellationToken.None);
+        Result<PagedResponse<RecipeCommentModel>> missing = await handler.Handle(
+            query with { PinnedCommentId = unrelated.Id.Value }, CancellationToken.None);
+
+        ResultAssert.Success(first);
+        ResultAssert.Success(second);
+        ResultAssert.Success(missing);
+        Assert.Multiple(
+            () => Assert.Equal(24, first.Value.TotalItems),
+            () => Assert.Equal(target.Id.Value, first.Value.Data[0].Id),
+            () => Assert.Equal(newer.Select(comment => comment.Id.Value),
+                first.Value.Data.Skip(1).Concat(second.Value.Data).Select(comment => comment.Id)),
+            () => Assert.Equal(newer[0].Id.Value, missing.Value.Data[0].Id),
+            () => Assert.DoesNotContain(missing.Value.Data, comment => comment.Id == unrelated.Id.Value));
+    }
+
+    [Fact]
     public async Task GetRecipeComments_WithExtremePaging_BoundsLimitAndPreventsOffsetOverflow() {
         var userId = UserId.New();
         var recipeId = RecipeId.New();
@@ -428,10 +463,12 @@ public class RecipeCommentsFeatureTests {
             RecipeId recipeId,
             int page,
             int limit,
+            RecipeCommentId? pinnedCommentId = null,
             CancellationToken ct = default) {
             ReadModelRequestCount++;
             var matching = _comments.Where(c => c.RecipeId == recipeId).ToList();
             var items = matching
+                .OrderByDescending(comment => comment.Id == pinnedCommentId)
                 .Skip((page - 1) * limit)
                 .Take(limit)
                 .Select(comment => new RecipeCommentReadModel(
@@ -467,7 +504,13 @@ public class RecipeCommentsFeatureTests {
         new(
             commentRepository,
             recipeAccessService ?? new StubRecipeAccessService(UserId.New()),
-            CreateCurrentUserAccessService());
+            CreateCurrentUserAccessService(),
+            new TestReadSnapshot());
+
+    private sealed class TestReadSnapshot : IReadSnapshotExecutor {
+        public Task<T> ExecuteAsync<T>(ReadSnapshotBudget budget, Func<CancellationToken, Task<T>> operation,
+            CancellationToken cancellationToken = default) => operation(cancellationToken);
+    }
 
     private static ICurrentUserAccessService CreateCurrentUserAccessService(Error? accessError = null) {
         ICurrentUserAccessService service = Substitute.For<ICurrentUserAccessService>();

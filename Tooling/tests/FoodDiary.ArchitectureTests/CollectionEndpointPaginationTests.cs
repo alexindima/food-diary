@@ -194,6 +194,8 @@ public sealed class CollectionEndpointPaginationTests {
             "Modules/MealPlanning/Presentation/MealPlans/Controllers/MealPlanShoppingListsController.cs#PreviewShoppingList",
             "Modules/Notifications/Presentation/Controllers/NotificationPushController.cs#GetWebPushSubscriptions",
             "Modules/Notifications/Presentation/Controllers/NotificationsController.cs#GetNotifications",
+            // Only unread IDs for one task owned by the caller, newest 50 at most (NotificationInboxRepository.GetUnreadTaskIdsAsync).
+            "Modules/Notifications/Presentation/Controllers/NotificationOverviewController.cs#GetUnreadTaskNotifications",
             // Catalog exports reject totals above 5000 and read public projections in pages of 100.
             // Boundary coverage: ExportCatalogProductsQueryTests and ExportCatalogRecipesQueryTests.
             "Modules/Products/Presentation/Controllers/AdminCatalogProductsController.cs#Export",

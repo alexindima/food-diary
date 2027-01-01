@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5876,
-    "symbols": 5865,
+    "sourceFiles": 5880,
+    "symbols": 5869,
     "interfaceImplementationLinks": 272,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2948,
+      "class": 2949,
       "enum": 91,
       "interface": 538,
-      "record": 2112,
+      "record": 2115,
       "record class": 5,
       "record struct": 161,
       "struct": 1,
@@ -35,9 +35,9 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 86,
-      "Other": 2646,
-      "Query": 366,
-      "QueryHandler": 273,
+      "Other": 2648,
+      "Query": 367,
+      "QueryHandler": 274,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
       "Repository": 111,
@@ -27155,6 +27155,13 @@
       "line": 3
     },
     {
+      "name": "NotificationBadgeSummary",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Notifications/Application.Abstractions/Models/NotificationBadgeSummary.cs",
+      "line": 5
+    },
+    {
       "name": "NotificationInboxSummary",
       "kind": "record",
       "role": "Other",
@@ -27582,6 +27589,20 @@
       "line": 11
     },
     {
+      "name": "GetUnreadTaskNotificationsQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Notifications/Application/Queries/GetUnreadTaskNotifications/GetUnreadTaskNotificationsQuery.cs",
+      "line": 6
+    },
+    {
+      "name": "GetUnreadTaskNotificationsQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Notifications/Application/Queries/GetUnreadTaskNotifications/GetUnreadTaskNotificationsQueryHandler.cs",
+      "line": 9
+    },
+    {
       "name": "GetWebPushConfigurationQuery",
       "kind": "record",
       "role": "Query",
@@ -27713,6 +27734,13 @@
       "role": "Other",
       "path": "Modules/Notifications/Contracts/Common/EmptyNotificationPayload.cs",
       "line": 3
+    },
+    {
+      "name": "FastingCheckInTarget",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Notifications/Contracts/Common/FastingCheckInTarget.cs",
+      "line": 5
     },
     {
       "name": "FastingCompletionTarget",
@@ -27929,7 +27957,7 @@
       "kind": "class",
       "role": "Repository",
       "path": "Modules/Notifications/Infrastructure/Persistence/NotificationInboxRepository.cs",
-      "line": 9
+      "line": 10
     },
     {
       "name": "NotificationReadStatusRepository",
@@ -28160,7 +28188,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Notifications/Presentation/Mappings/NotificationHttpMappings.cs",
-      "line": 23
+      "line": 24
     },
     {
       "name": "NotificationReadStatusHttpRequest",
@@ -29623,7 +29651,7 @@
       "kind": "interface",
       "role": "ReadModelRepository",
       "path": "Modules/RecipeCommunity/Application.Abstractions/RecipeComments/Common/IRecipeCommentReadModelRepository.cs",
-      "line": 6
+      "line": 7
     },
     {
       "name": "IRecipeCommentReadRepository",
@@ -29756,7 +29784,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/RecipeCommunity/Application/RecipeComments/Queries/GetRecipeComments/GetRecipeCommentsQueryHandler.cs",
-      "line": 16
+      "line": 18
     },
     {
       "name": "ToggleRecipeLikeCommand",

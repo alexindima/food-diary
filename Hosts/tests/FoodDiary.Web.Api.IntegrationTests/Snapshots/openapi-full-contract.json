@@ -19586,6 +19586,62 @@
       ]
     },
     {
+      "Path": "/api/v{version}/notifications/tasks/{taskid}/unread",
+      "Operations": [
+        {
+          "Method": "get",
+          "HasRequestBody": false,
+          "ResponseCodes": [
+            "200",
+            "400",
+            "401",
+            "500"
+          ],
+          "SuccessResponses": [
+            {
+              "StatusCode": "200",
+              "MediaType": "application/json",
+              "Type": "array",
+              "Nullable": false,
+              "ItemType": "string",
+              "ItemFormat": "uuid"
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/json",
+              "Type": "array",
+              "Nullable": false,
+              "ItemType": "string",
+              "ItemFormat": "uuid"
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/plain",
+              "Type": "array",
+              "Nullable": false,
+              "ItemType": "string",
+              "ItemFormat": "uuid"
+            }
+          ],
+          "PathParameters": [
+            {
+              "Name": "taskId",
+              "Location": "path",
+              "Required": true,
+              "Type": "string",
+              "Format": "uuid"
+            },
+            {
+              "Name": "version",
+              "Location": "path",
+              "Required": true,
+              "Type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "Path": "/api/v{version}/notifications/test/schedule",
       "Operations": [
         {
@@ -19693,6 +19749,15 @@
               "MediaType": "text/plain",
               "Reference": "#/components/schemas/UnreadCountHttpResponse",
               "Nullable": false
+            }
+          ],
+          "QueryParameters": [
+            {
+              "Name": "badgeOnly",
+              "Location": "query",
+              "Required": false,
+              "Type": "boolean",
+              "Default": "false"
             }
           ],
           "PathParameters": [
@@ -21914,6 +21979,13 @@
               "Default": "1",
               "Minimum": 1,
               "Maximum": 10000
+            },
+            {
+              "Name": "pinnedCommentId",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "Format": "uuid"
             }
           ],
           "PathParameters": [

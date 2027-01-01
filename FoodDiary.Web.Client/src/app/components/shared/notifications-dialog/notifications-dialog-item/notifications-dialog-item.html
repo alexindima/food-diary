@@ -1,7 +1,17 @@
 @let row = item();
 @let notice = row.notification;
 
-<div role="listitem" class="notifications-dialog__row">
+@if (offset()) {
+    <div
+        class="notifications-dialog__reveal fd-place-center"
+        aria-hidden="true"
+        [class.is-ready]="offset() >= threshold"
+        [style.width.px]="offset()"
+    >
+        <fd-ui-icon name="done" />
+    </div>
+}
+<div role="listitem" class="notifications-dialog__row" [style.translate]="offset() ? -offset() + 'px' : null">
     <!-- The whole multi-line row opens the destination. A sibling button acknowledges it without navigating. -->
     <button
         type="button"
@@ -9,7 +19,11 @@
         [class.is-read]="notice.isRead"
         [attr.data-tone]="row.tone"
         [attr.aria-label]="row.ariaLabel"
-        (click)="notificationOpen.emit(notice)"
+        (pointerdown)="start($event)"
+        (pointermove)="move($event)"
+        (pointerup)="finish($event)"
+        (pointercancel)="cancel()"
+        (click)="open($event)"
     >
         <span class="notifications-dialog__item-icon fd-place-center">
             <fd-ui-icon [name]="row.icon" />

@@ -152,7 +152,7 @@
                     </span>
                     <h3 class="fd-ui-card-title">{{ task.title }}</h3>
                     <p class="fd-ui-body-xs" [hidden]="!task.subtitle">{{ task.subtitle }}</p>
-                    <fd-ui-button appearance="compact-action" size="sm" (click)="openTask()">
+                    <fd-ui-button appearance="compact-action" size="sm" [loading]="resolvingTask()" (click)="openTask()">
                         <span class="fd-inline-center fd-gap-card-inline"
                             >{{ 'NOTIFICATIONS.TASK_ACTION' | translate }}<fd-ui-icon name="chevron_right"
                         /></span>
@@ -165,6 +165,7 @@
                     [items]="day.items"
                     (notificationOpen)="openNotification($event)"
                     (notificationRead)="markAsRead($event)"
+                    (notificationSwipe)="swipeRead($event)"
                 />
             } @empty {
                 <div
@@ -194,3 +195,4 @@
         }
     </div>
 </fd-ui-dialog>
+<fd-ui-toast-host [closeLabel]="'COMMON.CLOSE_NOTIFICATION' | translate" />

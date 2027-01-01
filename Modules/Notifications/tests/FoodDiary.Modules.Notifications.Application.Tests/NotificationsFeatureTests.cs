@@ -4,6 +4,7 @@ using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Models;
 using FoodDiary.Modules.Notifications.Application.Common;
 using FoodDiary.Modules.Notifications.Application.Services;
+using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Audit.Contracts.Common.Abstractions.Audit;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Users.Application.Abstractions.Common;
@@ -68,13 +69,28 @@ public partial class NotificationsFeatureTests {
         private IEnumerable<Notification> Visible(UserId userId, string? excludedType) =>
             _notifications.Where(n => n.UserId == userId && !string.Equals(n.Type, excludedType, StringComparison.Ordinal));
 
-        public Task<NotificationInboxSummary> GetSummaryAsync(UserId owner, string? excludedType, CancellationToken cancellationToken) {
+        public Task<IReadOnlyList<Guid>> GetUnreadTaskIdsAsync(
+            UserId owner, string? excludedType, Guid taskId, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<Guid>>([.. Visible(owner, excludedType)
+                .Where(n => !n.IsRead &&
+                    ((n.Type is NotificationTypes.NewClientTask && string.Equals(n.ReferenceId, taskId.ToString("D"), StringComparison.Ordinal)) ||
+                     (n.Type is NotificationTypes.ClientTaskDueSoon && ClientTaskReminderTarget.Parse(n.ReferenceId)?.TaskId == taskId)))
+                .OrderByDescending(n => n.CreatedOnUtc).ThenByDescending(n => n.Id.Value).Take(50).Select(n => n.Id.Value)]);
+
+        public Task<NotificationBadgeSummary> GetUnreadBadgeAsync(UserId owner, string? excludedType, CancellationToken cancellationToken) =>
+            Task.FromResult(new NotificationBadgeSummary(Visible(owner, excludedType).Count(n => !n.IsRead), 0));
+
+        public Task<NotificationInboxSummary> GetSummaryAsync(
+            UserId owner, string? excludedType, string? category, CancellationToken cancellationToken) {
             var counts = NotificationCategories.All.ToDictionary(key => key, _ => 0, StringComparer.Ordinal);
             Notification[] visible = [.. Visible(owner, excludedType)];
             foreach (Notification item in visible.Where(item => !item.IsRead)) {
                 counts[NotificationCategories.Resolve(item.Type)]++;
             }
-            return Task.FromResult(new NotificationInboxSummary(visible.Length, 0, counts));
+            return Task.FromResult(new NotificationInboxSummary(visible.Length, 0, counts) {
+                CategorySnapshot = category is null ? null : NotificationInboxSummary.ForCategory(
+                    category, visible.Count(n => string.Equals(NotificationCategories.Resolve(n.Type), category, StringComparison.Ordinal)), 0),
+            });
         }
 
         public Task<IReadOnlyList<NotificationReadModel>> GetPageAsync(
@@ -89,7 +105,8 @@ public partial class NotificationsFeatureTests {
 
         public async Task<bool> TryMarkReadAsync(
             UserId owner, string? excludedType, string? category, string? snapshot, CancellationToken cancellationToken) {
-            NotificationInboxSummary current = await GetSummaryAsync(owner, excludedType, cancellationToken);
+            string? scope = category is not null && snapshot?.StartsWith(category + ".", StringComparison.Ordinal) == true ? category : null;
+            NotificationInboxSummary current = await GetSummaryAsync(owner, excludedType, scope, cancellationToken);
             if (snapshot is not null && !string.Equals(snapshot, current.Snapshot, StringComparison.Ordinal)) {
                 return false;
             }

@@ -10,7 +10,7 @@ import { PageBodyComponent } from '../../../../components/shared/page-body/page-
 import { AuthService } from '../../../../services/auth.service';
 import { isRecord } from '../../../../shared/lib/unknown-value.utils';
 import { recipeCategoryKey } from '../../../../shared/models/recipe-category';
-import { entityId } from '../../../../shared/models/semantics/entity-id';
+import { entityId, type RecipeCommentId } from '../../../../shared/models/semantics/entity-id';
 import { BrowserWindowService } from '../../../../shared/platform/browser-window.service';
 import { RecipeCommentsDialogService } from '../../../explore/contracts/recipe-comments-dialog.service';
 import { RecipeReportDialogService } from '../../../explore/contracts/recipe-report-dialog.service';
@@ -76,6 +76,7 @@ export class PublicRecipeDetailComponent {
     private readonly activeAction = signal<RecipeAction | null>(null);
     protected readonly seo = input.required<PublicRecipePageData>();
     protected readonly section = input<string>();
+    protected readonly commentId = input<string>();
     protected readonly guest = computed(() => !this.auth.isAuthenticated());
     protected readonly recipe = computed(() => this.seo().recipe);
     protected readonly recipeDetail = computed(() => {
@@ -132,8 +133,9 @@ export class PublicRecipeDetailComponent {
         effect(() => {
             const recipe = this.recipe();
             if (recipe !== null && this.section() === 'comments' && !this.guest()) {
+                const commentId = this.commentId();
                 untracked(() => {
-                    void this.openLinkedDiscussionAsync(recipe.id);
+                    void this.openLinkedDiscussionAsync(recipe.id, commentId);
                 });
             }
         });
@@ -161,16 +163,20 @@ export class PublicRecipeDetailComponent {
         });
     }
 
-    private async openLinkedDiscussionAsync(recipeId: string): Promise<void> {
+    private async openLinkedDiscussionAsync(recipeId: string, commentId: string | undefined): Promise<void> {
         const consumed = await this.router.navigate([], {
             relativeTo: this.route,
-            queryParams: { section: null },
+            queryParams: { section: null, commentId: null },
             queryParamsHandling: 'merge',
             preserveFragment: true,
             replaceUrl: true,
         });
         if (consumed && !this.destroyRef.destroyed && !this.guest() && this.recipe()?.id === recipeId) {
-            await this.actAsync('comments');
+            const pinned =
+                typeof commentId === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu.test(commentId)
+                    ? entityId<'recipe-comment'>(commentId.toLowerCase())
+                    : undefined;
+            await this.actAsync('comments', pinned);
         }
     }
 
@@ -189,7 +195,7 @@ export class PublicRecipeDetailComponent {
         await this.router.navigate([catalog], { queryParamsHandling: 'preserve' });
     }
 
-    protected async actAsync(kind: RecipeAction['kind']): Promise<void> {
+    protected async actAsync(kind: RecipeAction['kind'], pinnedCommentId?: RecipeCommentId): Promise<void> {
         const recipe = this.recipe();
         if (recipe === null || this.busy()) {
             return;
@@ -212,7 +218,7 @@ export class PublicRecipeDetailComponent {
                 });
                 this.publishActionResult(action, result);
             } else {
-                await this.openCommunityDialogAsync(action);
+                await this.openCommunityDialogAsync(action, pinnedCommentId);
             }
         } catch {
             if (this.isCurrentAction(action)) {
@@ -225,9 +231,14 @@ export class PublicRecipeDetailComponent {
         }
     }
 
-    private async openCommunityDialogAsync(action: RecipeAction): Promise<void> {
-        const dialog = action.kind === 'comments' ? this.commentsDialog : this.reportDialog;
-        await dialog.openAsync(entityId<'recipe'>(action.recipe.id), this.destroyRef, () => this.isCurrentAction(action));
+    private async openCommunityDialogAsync(action: RecipeAction, pinnedCommentId?: RecipeCommentId): Promise<void> {
+        const recipeId = entityId<'recipe'>(action.recipe.id);
+        const isCurrent = (): boolean => this.isCurrentAction(action);
+        if (action.kind === 'comments') {
+            await this.commentsDialog.openAsync(recipeId, this.destroyRef, isCurrent, pinnedCommentId);
+        } else {
+            await this.reportDialog.openAsync(recipeId, this.destroyRef, isCurrent);
+        }
     }
 
     private async authenticateForActionAsync(action: RecipeAction): Promise<boolean> {

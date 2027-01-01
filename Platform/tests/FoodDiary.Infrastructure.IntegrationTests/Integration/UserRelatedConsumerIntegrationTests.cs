@@ -64,6 +64,36 @@ public sealed class UserRelatedConsumerIntegrationTests(PostgresDatabaseFixture 
     }
 
     [RequiresDockerFact]
+    public async Task CommentPage_PinsAnOlderCommentOnceBeforePagingAndRejectsTargetsOutsideTheRecipe() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var user = User.Create("comment-pin@example.test", "hash");
+        var recipe = Recipe.Create(user.Id, "Recipe", servings: 1);
+        var other = Recipe.Create(user.Id, "Other", servings: 1);
+        context.Users.Add(user);
+        context.Recipes.AddRange(recipe, other);
+        var unrelated = RecipeComment.Create(user.Id, other.Id, "Unrelated");
+        context.RecipeComments.Add(unrelated);
+        context.RecipeComments.AddRange(Enumerable.Range(1, 23).Select(i =>
+            RecipeComment.Create(user.Id, recipe.Id, FormattableString.Invariant($"Comment {i}"))));
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+        var repository = new RecipeCommentRepository(context.RecipeComments, new UserRelatedDataReadService(context.Users));
+        var original = await repository.GetPagedReadModelsByRecipeAsync(recipe.Id, 1, 30);
+        var target = new RecipeCommentId(original.Items[^1].Id);
+
+        var first = await repository.GetPagedReadModelsByRecipeAsync(recipe.Id, 1, 20, target);
+        var second = await repository.GetPagedReadModelsByRecipeAsync(recipe.Id, 2, 20, target);
+        var missing = await repository.GetPagedReadModelsByRecipeAsync(recipe.Id, 1, 20, unrelated.Id);
+
+        Assert.Multiple(
+            () => Assert.Equal(23, first.Total),
+            () => Assert.Equal(target.Value, first.Items[0].Id),
+            () => Assert.Equal(original.Items.SkipLast(1), first.Items.Skip(1).Concat(second.Items)),
+            () => Assert.Equal(original.Items.Take(20), missing.Items),
+            () => Assert.Empty(context.ChangeTracker.Entries()));
+    }
+
+    [RequiresDockerFact]
     public async Task FastingActive_BatchesDistinctUsersAndKeepsOrderingPlanAndMissingUserSemantics() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var user = User.Create("fasting-batch@example.com", "hash");
@@ -142,6 +172,6 @@ public sealed class UserRelatedConsumerIntegrationTests(PostgresDatabaseFixture 
         Assert.Empty(users.ReceivedCalls());
         var comments = new RecipeCommentRepository(context.RecipeComments, new UserRelatedDataReadService(context.Users));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => comments.GetPagedReadModelsByRecipeAsync(
-            RecipeId.New(), 1, 10, cancelled.Token));
+            RecipeId.New(), 1, 10, cancellationToken: cancelled.Token));
     }
 }

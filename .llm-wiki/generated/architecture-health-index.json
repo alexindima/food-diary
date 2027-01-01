@@ -13,7 +13,7 @@
     "selectorUnreferencedComponents": 142,
     "routedStandaloneComponents": 79,
     "componentsWithoutDirectSpecs": 329,
-    "criticalSymbolsWithoutTestReferences": 67,
+    "criticalSymbolsWithoutTestReferences": 68,
     "explicitDebtMarkers": 14
   },
   "projectDependencyViolations": [],
@@ -12688,6 +12688,16 @@
       "role": "QueryHandler",
       "path": "Modules/Identity/Application/Authentication/Queries/GetPasskeys/GetPasskeysQueryHandler.cs",
       "line": 8,
+      "testReferenceCount": 0,
+      "testReferences": [],
+      "coverageKind": "none",
+      "coveredThrough": []
+    },
+    {
+      "name": "GetUnreadTaskNotificationsQueryHandler",
+      "role": "QueryHandler",
+      "path": "Modules/Notifications/Application/Queries/GetUnreadTaskNotifications/GetUnreadTaskNotificationsQueryHandler.cs",
+      "line": 9,
       "testReferenceCount": 0,
       "testReferences": [],
       "coverageKind": "none",

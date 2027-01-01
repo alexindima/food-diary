@@ -109,7 +109,7 @@ export class NotificationRealtimeService {
 
         // SignalR is a hint: jobs and other API replicas can commit without reaching this connection.
         if (!refreshFeed) {
-            this.notificationService.fetchUnreadCount({ force: true });
+            this.notificationService.fetchUnreadCount({ force: true, badgeOnly: true });
         } else if (!this.notificationService.notificationsLoading()) {
             this.notificationService.refreshNotifications();
         }

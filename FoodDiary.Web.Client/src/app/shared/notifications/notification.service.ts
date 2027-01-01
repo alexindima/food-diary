@@ -1,7 +1,7 @@
 import { HttpClient, HttpContext, HttpHeaders } from '@angular/common/http';
 import { computed, DestroyRef, effect, inject, Service, signal, untracked } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { finalize, map, merge, type Observable, of, shareReplay, Subject, switchMap, tap } from 'rxjs';
+import { EMPTY, expand, finalize, map, merge, type Observable, of, reduce, shareReplay, Subject, switchMap, tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { SKIP_GLOBAL_LOADING } from '../../constants/global-loading-context.tokens';
@@ -24,7 +24,7 @@ import type {
     WebPushSubscriptionItem,
     WebPushSubscriptionRequest,
 } from '../models/notification.data';
-import type { NotificationId } from '../models/semantics/entity-id';
+import { type ClientTaskId, entityId, type NotificationId } from '../models/semantics/entity-id';
 import { parsePushNotificationId } from './push-notification-reference';
 export type {
     NotificationItem,
@@ -38,12 +38,14 @@ export type {
 } from '../models/notification.data';
 
 type FetchUnreadCountOptions = {
+    badgeOnly?: boolean;
     force?: boolean;
     supersedePending?: boolean;
 };
 
 type FeedRequest = NotificationFilter & { session: number; countRevision: number; cursor?: string };
 type FeedPage = {
+    depth?: number;
     items: NotificationItem[];
     unreadCount: number;
     unreadByCategory?: Record<string, number> | null;
@@ -89,6 +91,8 @@ export class NotificationService {
     private readonly feedSnapshot = signal<string | undefined>(undefined);
     public readonly canMarkAll = computed(() => this.feedSnapshot() !== undefined && !this.notificationsLoading());
     private seenVersion: string | undefined;
+    private seenBadgeVersion: string | undefined;
+    private pageDepth = 1;
     private feedVersion: string | undefined;
     private lastPageUnread: number | undefined;
     private readonly unreadCountLoaded = signal(false);
@@ -96,13 +100,13 @@ export class NotificationService {
     private notificationsReloadRequested = false;
     private sessionOwner = this.readSessionOwner();
     private sessionVersion = 0;
-    private readonly unreadCountRequest = signal<{ session: number; countRevision: number } | undefined>(undefined);
+    private readonly unreadCountRequest = signal<{ session: number; countRevision: number; badgeOnly?: boolean } | undefined>(undefined);
     private readonly unreadCountResource = rxResource({
         params: this.unreadCountRequest,
         stream: ({ params, abortSignal }) =>
             this.sdk.client
                 .getNotificationsUnreadCount(
-                    { version: this.sdk.version },
+                    { version: this.sdk.version, badgeOnly: params.badgeOnly },
                     'body',
                     false,
                     sdkRequestOptions(undefined, this.silentLoadingContext),
@@ -126,42 +130,28 @@ export class NotificationService {
     private readonly notificationsResource = rxResource({
         params: this.notificationsRequest,
         stream: ({ params, abortSignal }) =>
-            this.sdk.client
-                .getNotificationsOverview(
-                    {
-                        version: this.sdk.version,
-                        cursor: params.cursor,
-                        unreadOnly: params.unreadOnly || undefined,
-                        category: params.category ?? undefined,
-                    },
-                    'body',
-                    false,
-                    sdkRequestOptions(undefined, this.silentLoadingContext),
-                )
-                .pipe(
-                    map(value => requireSdkFields(value, ['items', 'unreadCount'])),
-                    map(response => ({ ...response, items: response.items.map(notificationFromSdk) })),
-                    tap(page => {
-                        if (
-                            !abortSignal.aborted &&
-                            this.notificationsRequest() === params &&
-                            this.isCurrentSession(params.session) &&
-                            !this.notificationsReloadRequested
-                        ) {
-                            this.applyPage(page, params);
+            this.requestFeed(params).pipe(
+                tap(page => {
+                    if (
+                        !abortSignal.aborted &&
+                        this.notificationsRequest() === params &&
+                        this.isCurrentSession(params.session) &&
+                        !this.notificationsReloadRequested
+                    ) {
+                        this.applyPage(page, params);
+                    }
+                }),
+                finalize(() => {
+                    if (!abortSignal.aborted && this.notificationsRequest() === params && this.isCurrentSession(params.session)) {
+                        this.notificationsLoading.set(false);
+                        // Wait for the current response, then honor a queued refresh before accepting any rows.
+                        if (this.notificationsReloadRequested) {
+                            this.notificationsReloadRequested = false;
+                            this.loadNotifications();
                         }
-                    }),
-                    finalize(() => {
-                        if (!abortSignal.aborted && this.notificationsRequest() === params && this.isCurrentSession(params.session)) {
-                            this.notificationsLoading.set(false);
-                            // Wait for the current response, then honor a queued refresh before accepting any rows.
-                            if (this.notificationsReloadRequested) {
-                                this.notificationsReloadRequested = false;
-                                this.loadNotifications();
-                            }
-                        }
-                    }),
-                ),
+                    }
+                }),
+            ),
     });
     public readonly hasNotificationsLoadError = computed(() => this.notificationsResource.error() !== undefined);
 
@@ -199,7 +189,7 @@ export class NotificationService {
         }
 
         this.unreadCountResource.set(undefined);
-        this.unreadCountRequest.set({ session, countRevision: this.unreadCountRevision });
+        this.unreadCountRequest.set({ session, countRevision: this.unreadCountRevision, badgeOnly: options.badgeOnly });
     }
 
     public readState(): NotificationState {
@@ -214,6 +204,75 @@ export class NotificationService {
         };
     }
 
+    public unreadTaskNotifications(taskId: ClientTaskId): Observable<NotificationId[]> {
+        return this.sdk.client
+            .getNotificationsTaskUnread(
+                { version: this.sdk.version, taskId },
+                'body',
+                false,
+                sdkRequestOptions(undefined, this.silentLoadingContext),
+            )
+            .pipe(map(ids => ids.map(id => entityId<'notification'>(id))));
+    }
+
+    private requestPage(params: FeedRequest, cursor?: string): Observable<FeedPage> {
+        return this.sdk.client
+            .getNotificationsOverview(
+                {
+                    version: this.sdk.version,
+                    cursor,
+                    unreadOnly: params.unreadOnly || undefined,
+                    category: params.category ?? undefined,
+                },
+                'body',
+                false,
+                sdkRequestOptions(undefined, this.silentLoadingContext),
+            )
+            .pipe(
+                map(value => requireSdkFields(value, ['items', 'unreadCount'])),
+                map(response => ({ ...response, items: response.items.map(notificationFromSdk) })),
+            );
+    }
+
+    private requestFeed(params: FeedRequest): Observable<FeedPage> {
+        // Refresh only pages the reader has already opened. Keep the old rows visible
+        // until the entire replacement has been checked against one server version.
+        const depth = this.pageDepth;
+        return this.requestPage(params, params.cursor).pipe(
+            switchMap(first => {
+                if (
+                    depth === 1 ||
+                    params.cursor !== undefined ||
+                    first.version === null ||
+                    first.version === undefined ||
+                    this.isCurrentFeed(first)
+                ) {
+                    return of(first);
+                }
+                const accumulator: FeedPage = { ...first, items: [] };
+                return of(first).pipe(
+                    expand((page, index) => {
+                        if (page.version !== first.version) {
+                            this.notificationsReloadRequested = true;
+                        }
+                        return !this.notificationsReloadRequested &&
+                            page.nextCursor !== null &&
+                            page.nextCursor !== undefined &&
+                            index + 1 < depth
+                            ? this.requestPage(params, page.nextCursor)
+                            : EMPTY;
+                    }),
+                    reduce((previous, page): FeedPage => {
+                        previous.items.push(...page.items);
+                        previous.nextCursor = page.nextCursor;
+                        previous.depth = (previous.depth ?? 0) + 1;
+                        return previous;
+                    }, accumulator),
+                );
+            }),
+        );
+    }
+
     private applyPage(page: FeedPage, params: FeedRequest): void {
         const { items, unreadCount, version, nextCursor } = page;
         const changed = !this.isCurrentFeed(page);
@@ -223,10 +282,12 @@ export class NotificationService {
             return;
         }
         if (params.cursor !== undefined) {
+            this.pageDepth++;
             const existing = new Set(this.notifications().map(item => item.id));
             this.notifications.update(previous => [...previous, ...items.filter(item => !existing.has(item.id))]);
             this.nextCursor.set(nextCursor ?? null);
         } else if (changed) {
+            this.pageDepth = page.depth ?? 1;
             this.notifications.set(items);
             this.nextCursor.set(nextCursor ?? null);
         }
@@ -295,6 +356,7 @@ export class NotificationService {
     }
 
     private cancelFeed(): void {
+        this.pageDepth = 1;
         this.notificationsRequest.set(undefined);
         this.notificationsResource.set(undefined);
         this.notificationsReloadRequested = false;
@@ -305,7 +367,7 @@ export class NotificationService {
         this.lastPageUnread = undefined;
     }
 
-    public refreshNotifications(options: { supersedePending?: boolean } = {}): void {
+    public refreshNotifications(options: { supersedePending?: boolean; retry?: boolean } = {}): void {
         this.synchronizeSession();
         if (this.notificationsLoading()) {
             if (options.supersedePending === true) {
@@ -313,7 +375,9 @@ export class NotificationService {
             }
             return;
         }
-        this.loadNotifications();
+        this.loadNotifications(
+            options.retry === true && this.hasNotificationsLoadError() ? this.notificationsRequest()?.cursor : undefined,
+        );
     }
 
     public markAsRead(notificationId: NotificationId): Observable<void> {
@@ -335,7 +399,7 @@ export class NotificationService {
                         : items.map(item => (item.id === notificationId ? { ...item, isRead: true } : item)),
                 );
                 this.acknowledgeReadState({
-                    refreshCount: serverCountUpdated,
+                    refreshCount: serverCountUpdated || (notification === undefined && this.unreadCountLoaded()),
                     refreshFeed: this.feedFilter().unreadOnly && this.notifications().length === 0 && this.hasMore(),
                 });
             }),
@@ -370,6 +434,9 @@ export class NotificationService {
                 const stateUpdated = feedUpdated || this.unreadCountRevision !== countRevision;
                 if (!stateUpdated) {
                     const marked = category !== null ? (this.unreadByCategory()[category] ?? 0) : this.unreadCount();
+                    if (this.lastPageUnread !== undefined) {
+                        this.lastPageUnread = Math.max(0, this.lastPageUnread - marked);
+                    }
                     this.unreadCount.update(count => Math.max(0, count - marked));
                     this.unreadByCategory.update(counts => (category !== null ? { ...counts, [category]: 0 } : {}));
                 }
@@ -523,6 +590,13 @@ export class NotificationService {
     }
 
     private observeVersion(version: string | null | undefined): void {
+        if (version?.startsWith('badge.') === true) {
+            if (this.seenBadgeVersion !== undefined && version !== this.seenBadgeVersion) {
+                this.notificationsChangedVersion.update(previous => previous + 1);
+            }
+            this.seenBadgeVersion = version;
+            return;
+        }
         if (version !== null && version !== undefined && this.seenVersion !== undefined && this.seenVersion !== version) {
             this.notificationsChangedVersion.update(previous => previous + 1);
         }
@@ -585,6 +659,7 @@ export class NotificationService {
         this.unreadCountResource.set(undefined);
         this.releaseNotifications();
         this.seenVersion = undefined;
+        this.seenBadgeVersion = undefined;
         this.unreadCount.set(0);
         this.unreadCountLoaded.set(false);
         this.unreadCountRevision = 0;

@@ -53,7 +53,12 @@ public sealed class NotificationContractTests {
 
     [Theory]
     [InlineData(NotificationTypes.PasswordSetupSuggested, null, "/profile?intent=set-password")]
-    [InlineData(NotificationTypes.FastingCheckInReminder, null, "/fasting?intent=check-in")]
+    [InlineData(NotificationTypes.FastingCheckInReminder, null, "/fasting")]
+    [InlineData(NotificationTypes.FastingCheckInReminder, "fasting-check-in-reminder:bad:2", "/fasting")]
+    [InlineData(NotificationTypes.FastingCheckInReminder, "fasting-check-in-reminder:00000000-0000-0000-0000-000000000000:2", "/fasting")]
+    [InlineData(NotificationTypes.FastingCheckInReminder, "fasting-check-in-reminder:11111111-1111-1111-1111-111111111111:-1", "/fasting")]
+    [InlineData(NotificationTypes.FastingCheckInReminder, "fasting-check-in-reminder:11111111-1111-1111-1111-111111111111:8",
+        "/fasting?intent=check-in&sessionId=11111111-1111-1111-1111-111111111111")]
     [InlineData(NotificationTypes.FastingCompleted, null, "/fasting?intent=session-complete")]
     [InlineData(NotificationTypes.FastingCompleted, "fasting-completed:bad", "/fasting?intent=session-complete")]
     [InlineData(NotificationTypes.FastingCompleted, "fasting-completed:11111111-1111-1111-1111-111111111111:bad", "/fasting?intent=session-complete")]
@@ -62,6 +67,11 @@ public sealed class NotificationContractTests {
     [InlineData(NotificationTypes.FastingCompleted, "fasting-completed:11111111-1111-1111-1111-111111111111:2",
         "/fasting?intent=session-complete&sessionId=11111111-1111-1111-1111-111111111111")]
     [InlineData(NotificationTypes.NewComment, "invalid", null)]
+    [InlineData(NotificationTypes.NewComment, "00000000-0000-0000-0000-000000000000|11111111-1111-1111-1111-111111111111", null)]
+    [InlineData(NotificationTypes.NewComment, "11111111-1111-1111-1111-111111111111|bad&target=1",
+        "/explore/11111111-1111-1111-1111-111111111111?section=comments")]
+    [InlineData(NotificationTypes.NewComment, "11111111-1111-1111-1111-111111111111|22222222-2222-2222-2222-222222222222",
+        "/explore/11111111-1111-1111-1111-111111111111?section=comments&commentId=22222222-2222-2222-2222-222222222222")]
     [InlineData(NotificationTypes.NewComment, "11111111-1111-1111-1111-111111111111", "/explore/11111111-1111-1111-1111-111111111111?section=comments")]
     [InlineData(NotificationTypes.FastingWindowStarted, null, "/fasting?intent=fasting-window")]
     [InlineData(NotificationTypes.EatingWindowStarted, null, "/fasting?intent=eating-window")]
@@ -72,7 +82,9 @@ public sealed class NotificationContractTests {
     [InlineData(NotificationTypes.NewClientTask, null, "/recommendations")]
     [InlineData(NotificationTypes.ClientTaskCancelled, null, "/recommendations")]
     [InlineData(NotificationTypes.ClientTaskDueSoon, null, "/recommendations")]
-    [InlineData(NotificationTypes.MealReminder, "2026-12-25", "/dashboard?intent=log-meal")]
+    [InlineData(NotificationTypes.MealReminder, "2026-12-25", "/dashboard?intent=log-meal&date=2026-12-25")]
+    [InlineData(NotificationTypes.MealReminder, "2026-02-29", "/dashboard")]
+    [InlineData(NotificationTypes.MealReminder, null, "/dashboard")]
     [InlineData(NotificationTypes.WeightReminder, "2026-12-21", "/weight-history")]
     [InlineData(NotificationTypes.WeeklyGoalReminder, null, "/weekly-check-in")]
     [InlineData(NotificationTypes.WeeklyGoalReminder, "legacy-goal-id", "/weekly-check-in")]

@@ -97,7 +97,7 @@ describe('NotificationRealtimeService reconciliation', () => {
 
         notifications.notificationsLoading.set(false);
         await vi.advanceTimersByTimeAsync(RECONCILIATION_INTERVAL_MS);
-        expect(notifications.fetchUnreadCount).toHaveBeenCalledExactlyOnceWith({ force: true });
+        expect(notifications.fetchUnreadCount).toHaveBeenCalledExactlyOnceWith({ force: true, badgeOnly: true });
         expect(notifications.refreshNotifications).toHaveBeenCalledOnce();
     });
 });

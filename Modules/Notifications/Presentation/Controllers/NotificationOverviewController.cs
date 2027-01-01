@@ -10,10 +10,10 @@ using Microsoft.AspNetCore.Mvc;
 namespace FoodDiary.Modules.Notifications.Presentation.Controllers;
 
 [ApiController]
-[Route("api/v{version:apiVersion}/notifications/overview")]
+[Route("api/v{version:apiVersion}/notifications")]
 [Tags("Notifications")]
 public sealed class NotificationOverviewController(ISender mediator) : AuthorizedController(mediator) {
-    [HttpGet]
+    [HttpGet("overview")]
     [ProducesResponseType<NotificationOverviewHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     public Task<IActionResult> GetNotificationOverview(
@@ -23,4 +23,10 @@ public sealed class NotificationOverviewController(ISender mediator) : Authorize
         [FromQuery] bool unreadOnly = false,
         [FromQuery] string? category = null) =>
         HandleOk(userId.ToNotificationOverviewQuery(cursor, limit, unreadOnly, category), static value => value.ToHttpResponse());
+
+    [HttpGet("tasks/{taskId:guid}/unread")]
+    [ProducesResponseType<List<Guid>>(StatusCodes.Status200OK)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    public Task<IActionResult> GetUnreadTaskNotifications(Guid taskId, [FromCurrentUser] Guid userId) =>
+        HandleOk(userId.ToUnreadTaskNotificationsQuery(taskId), static ids => ids.ToList());
 }

@@ -20,8 +20,14 @@ export class CommentService {
     protected readonly baseUrl = environment.apiUrls.recipes;
     private readonly sdk = createSdkConnection(RecipesSdk, this.baseUrl, this.http);
 
-    public getComments(recipeId: RecipeId, page: number, limit: number): Observable<PageOf<RecipeComment>> {
-        return this.sdk.client.getRecipesByRecipeIdComments({ version: this.sdk.version, recipeId, page, limit }).pipe(
+    public getComments(
+        recipeId: RecipeId,
+        page: number,
+        limit: number,
+        pinnedCommentId?: RecipeCommentId,
+    ): Observable<PageOf<RecipeComment>> {
+        const request = { version: this.sdk.version, recipeId, page, limit, pinnedCommentId };
+        return this.sdk.client.getRecipesByRecipeIdComments(request).pipe(
             map(value => sdkPage(value, commentFromSdk)),
             catchError((error: unknown) => rethrowApiError('Get comments error', error)),
         );

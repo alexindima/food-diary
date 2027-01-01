@@ -3,12 +3,12 @@
   "summary": {
     "components": 787,
     "componentsWithoutDirectSpecs": 329,
-    "inputs": 2742,
-    "outputs": 928,
-    "apiCalls": 390,
+    "inputs": 2743,
+    "outputs": 930,
+    "apiCalls": 391,
     "templatesWithTranslations": 600,
-    "translationKeys": 3133,
-    "consumerEdges": 2311,
+    "translationKeys": 3135,
+    "consumerEdges": 2312,
     "consumedComponents": 564,
     "unconsumedComponents": 221
   },
@@ -21565,6 +21565,11 @@
           "name": "section",
           "type": "string",
           "required": false
+        },
+        {
+          "name": "commentId",
+          "type": "string",
+          "required": false
         }
       ],
       "outputs": [],
@@ -25870,6 +25875,10 @@
         {
           "name": "notificationRead",
           "type": "NotificationItem"
+        },
+        {
+          "name": "notificationSwipe",
+          "type": "NotificationItem"
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog-item/notifications-dialog-item.spec.ts"
@@ -25895,6 +25904,10 @@
         },
         {
           "name": "notificationRead",
+          "type": "NotificationItem"
+        },
+        {
+          "name": "notificationSwipe",
           "type": "NotificationItem"
         }
       ],
@@ -29577,18 +29590,6 @@
       "feature": "auth",
       "method": "POST",
       "responseType": null,
-      "urlExpression": "/api/v{version}/auth/telegram/mini-app/begin",
-      "path": "FoodDiary.Web.Client/src/app/features/auth/api/telegram-auth.service.ts",
-      "line": 102,
-      "publicMethod": "beginMiniApp",
-      "transport": "GeneratedApiClient",
-      "baseUrlExpression": "`${environment.apiUrls.auth}/telegram`",
-      "resolvedUrlExpression": "/api/v{version}/auth/telegram/mini-app/begin"
-    },
-    {
-      "feature": "auth",
-      "method": "POST",
-      "responseType": null,
       "urlExpression": "/api/v{version}/auth/telegram/mini-app/begin-link",
       "path": "FoodDiary.Web.Client/src/app/features/auth/api/telegram-auth.service.ts",
       "line": 102,
@@ -29596,6 +29597,18 @@
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth}/telegram`",
       "resolvedUrlExpression": "/api/v{version}/auth/telegram/mini-app/begin-link"
+    },
+    {
+      "feature": "auth",
+      "method": "POST",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/auth/telegram/mini-app/begin",
+      "path": "FoodDiary.Web.Client/src/app/features/auth/api/telegram-auth.service.ts",
+      "line": 102,
+      "publicMethod": "beginMiniApp",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": "`${environment.apiUrls.auth}/telegram`",
+      "resolvedUrlExpression": "/api/v{version}/auth/telegram/mini-app/begin"
     },
     {
       "feature": "auth",
@@ -30095,7 +30108,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes/{recipeId}/comments",
       "path": "FoodDiary.Web.Client/src/app/features/explore/api/comment.service.ts",
-      "line": 24,
+      "line": 30,
       "publicMethod": "getComments",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -30107,7 +30120,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes/{recipeId}/comments",
       "path": "FoodDiary.Web.Client/src/app/features/explore/api/comment.service.ts",
-      "line": 32,
+      "line": 38,
       "publicMethod": "createComment",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -30119,7 +30132,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes/{recipeId}/comments/{commentId}",
       "path": "FoodDiary.Web.Client/src/app/features/explore/api/comment.service.ts",
-      "line": 45,
+      "line": 51,
       "publicMethod": "updateComment",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -30131,7 +30144,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes/{recipeId}/comments/{commentId}",
       "path": "FoodDiary.Web.Client/src/app/features/explore/api/comment.service.ts",
-      "line": 59,
+      "line": 65,
       "publicMethod": "deleteComment",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -32447,7 +32460,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/unread-count",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 103,
+      "line": 107,
       "publicMethod": null,
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -32457,10 +32470,22 @@
       "feature": "shell",
       "method": "GET",
       "responseType": null,
+      "urlExpression": "/api/v{version}/notifications/tasks/{taskId}/unread",
+      "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
+      "line": 208,
+      "publicMethod": "unreadTaskNotifications",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
+      "resolvedUrlExpression": "/api/v{version}/notifications/tasks/{taskId}/unread"
+    },
+    {
+      "feature": "shell",
+      "method": "GET",
+      "responseType": null,
       "urlExpression": "/api/v{version}/notifications/overview",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 129,
-      "publicMethod": null,
+      "line": 219,
+      "publicMethod": "requestPage",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
       "resolvedUrlExpression": "/api/v{version}/notifications/overview"
@@ -32471,7 +32496,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/{notificationId}/read",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 322,
+      "line": 386,
       "publicMethod": "markAsRead",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -32483,7 +32508,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/read-all",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 364,
+      "line": 428,
       "publicMethod": "markAllRead",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -32495,7 +32520,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/test/schedule",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 391,
+      "line": 458,
       "publicMethod": "scheduleTestNotification",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -32507,7 +32532,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/read-status",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 397,
+      "line": 464,
       "publicMethod": "getReadNotificationIds",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -32519,7 +32544,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/preferences",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 418,
+      "line": 485,
       "publicMethod": "getNotificationPreferences",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -32531,7 +32556,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/preferences",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 422,
+      "line": 489,
       "publicMethod": "updateNotificationPreferences",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -32543,7 +32568,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/push/subscriptions",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 428,
+      "line": 495,
       "publicMethod": "getWebPushSubscriptions",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -32555,7 +32580,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/push/config",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 434,
+      "line": 501,
       "publicMethod": "getWebPushConfiguration",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -32567,7 +32592,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/push/subscription",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 444,
+      "line": 511,
       "publicMethod": "upsertWebPushSubscription",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -32579,7 +32604,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/notifications/push/subscription",
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
-      "line": 467,
+      "line": 534,
       "publicMethod": "removeWebPushSubscription",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.auth.replace('/auth', '/notifications')",
@@ -35649,6 +35674,8 @@
       "path": "FoodDiary.Web.Client/src/app/features/explore/dialogs/recipe-comments-dialog/recipe-comments-dialog.html",
       "keys": [
         "COMMENTS.AUTHOR",
+        "COMMENTS.MISSING",
+        "COMMENTS.PINNED",
         "COMMENTS.POST",
         "COMMENTS.RETRY",
         "COMMENTS.TITLE",
@@ -39796,6 +39823,7 @@
       "path": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog.html",
       "keys": [
         "COMMON.CLOSE",
+        "COMMON.CLOSE_NOTIFICATION",
         "ERRORS.LOAD_FAILED_MESSAGE",
         "ERRORS.RETRY",
         "NOTIFICATIONS.ALL",
@@ -58619,7 +58647,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog-item/notifications-dialog-item.html",
-      "occurrences": 3,
+      "occurrences": 4,
       "inputsUsed": [
         "name"
       ],
@@ -67649,6 +67677,18 @@
       "component": "FdUiToastHostComponent",
       "selector": "fd-ui-toast-host",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast-host.ts",
+      "consumerFeature": "shared",
+      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/notifications-dialog/notifications-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "closeLabel"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiToastHostComponent",
+      "selector": "fd-ui-toast-host",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/toast/fd-ui-toast-host.ts",
       "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/dialogs/cycle-journal-dialog/cycle-journal-dialog.html",
       "occurrences": 1,
@@ -69985,7 +70025,8 @@
       ],
       "outputsHandled": [
         "notificationOpen",
-        "notificationRead"
+        "notificationRead",
+        "notificationSwipe"
       ]
     },
     {
@@ -70000,7 +70041,8 @@
       ],
       "outputsHandled": [
         "notificationOpen",
-        "notificationRead"
+        "notificationRead",
+        "notificationSwipe"
       ]
     },
     {

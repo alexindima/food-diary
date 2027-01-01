@@ -57,6 +57,7 @@ internal sealed class RecipeCommentRepository(DbSet<RecipeComment> entries, IUse
         RecipeId recipeId,
         int page,
         int limit,
+        RecipeCommentId? pinnedCommentId = null,
         CancellationToken cancellationToken = default) {
         int pageNumber = PaginationPolicy.NormalizePage(page);
         int pageSize = PaginationPolicy.NormalizePageSize(limit, defaultPageSize: 1);
@@ -66,8 +67,11 @@ internal sealed class RecipeCommentRepository(DbSet<RecipeComment> entries, IUse
 
         int total = await query.CountAsync(cancellationToken);
 
-        var pageItems = await query
-            .OrderByDescending(c => c.CreatedOnUtc)
+        // Pin within the accessible recipe before paging, so the original slot never repeats it.
+        IOrderedQueryable<RecipeComment> ordered = pinnedCommentId is { } target
+            ? query.OrderByDescending(c => c.Id == target).ThenByDescending(c => c.CreatedOnUtc)
+            : query.OrderByDescending(c => c.CreatedOnUtc);
+        var pageItems = await ordered
             .ThenByDescending(c => c.Id)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)

@@ -9,6 +9,7 @@ import { FdUiDialogComponent } from 'fd-ui-kit/dialog/fd-ui-dialog';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiMenuComponent, FdUiMenuItemComponent, FdUiMenuTriggerDirective } from 'fd-ui-kit/menu';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { FdUiToastHostComponent } from 'fd-ui-kit/toast/fd-ui-toast-host';
 import { catchError, filter, finalize, forkJoin, interval, map, of, switchMap } from 'rxjs';
 
 import { formatDateInputValue } from '../../../shared/lib/local-date.utils';
@@ -16,7 +17,9 @@ import { resolveAppLocale } from '../../../shared/lib/locale.constants';
 import { MS_PER_DAY, MS_PER_MINUTE } from '../../../shared/lib/time.constants';
 import type { NotificationCategory, NotificationItem } from '../../../shared/models/notification.data';
 import { utcInstant } from '../../../shared/models/semantics/date-value';
+import type { NotificationId } from '../../../shared/models/semantics/entity-id';
 import { NotificationService } from '../../../shared/notifications/notification.service';
+import { NotificationSwipeService } from '../../../shared/notifications/notification-swipe.service';
 import { NEXT_NOTIFICATION_TASK } from '../../../shared/notifications/notification-task';
 import { CurrentLocalDayService } from '../../../shared/platform/current-local-day.service';
 import { PageSkeletonComponent } from '../page-skeleton/page-skeleton';
@@ -32,6 +35,7 @@ import { NotificationsDialogListComponent } from './notifications-dialog-list/no
         FdUiIconComponent,
         FdUiDialogHeaderDirective,
         FdUiDialogComponent,
+        FdUiToastHostComponent,
         FdUiMenuComponent,
         FdUiMenuItemComponent,
         FdUiMenuTriggerDirective,
@@ -47,6 +51,7 @@ export class NotificationsDialogComponent {
     private readonly destroyRef = inject(DestroyRef);
     private readonly dialogRef = inject<FdUiDialogRef<NotificationsDialogComponent, void>>(FdUiDialogRef);
     private readonly service = inject(NotificationService);
+    private readonly swipe = inject(NotificationSwipeService);
     private readonly translate = inject(TranslateService);
     private readonly router = inject(Router);
     private readonly toast = inject(FdUiToastService);
@@ -66,12 +71,25 @@ export class NotificationsDialogComponent {
     protected readonly hasMore = this.service.hasMore;
     protected readonly canMarkAll = this.service.canMarkAll;
     protected readonly unreadOnly = computed(() => this.service.feedFilter().unreadOnly);
-    protected readonly sections = computed(() => notificationSections(this.service.unreadCount(), this.service.unreadByCategory()));
+    private readonly visibleCounts = computed(() => {
+        const counts = { ...this.service.unreadByCategory() };
+        let total = this.service.unreadCount();
+        for (const row of this.service.notifications()) {
+            if (!row.isRead && this.swipe.pending().has(row.id)) {
+                total = Math.max(0, total - 1);
+                if (row.category !== undefined) {
+                    counts[row.category] = Math.max(0, (counts[row.category] ?? 0) - 1);
+                }
+            }
+        }
+        return { counts, total };
+    });
+    protected readonly sections = computed(() => notificationSections(this.visibleCounts().total, this.visibleCounts().counts));
     protected readonly selectedSection = computed(() => {
         const key = this.service.feedFilter().category;
         return key !== null ? (this.sections().find(option => option.key === key) ?? null) : null;
     });
-    protected readonly unreadCount = computed(() => this.selectedSection()?.unreadCount ?? this.service.unreadCount());
+    protected readonly unreadCount = computed(() => this.selectedSection()?.unreadCount ?? this.visibleCounts().total);
 
     private readonly now = toSignal(interval(MS_PER_MINUTE).pipe(map(() => Date.now())), { initialValue: Date.now() });
     private readonly taskWindow = computed(() =>
@@ -104,6 +122,41 @@ export class NotificationsDialogComponent {
         }
         return task;
     });
+    private readonly taskLookup = computed(
+        () => {
+            const task = this.openTaskForSection();
+            return task !== null && this.hasMore() && (this.service.unreadByCategory().dietitian ?? 0) > 0
+                ? { id: task.id, revision: this.service.notificationsChangedVersion() }
+                : null;
+        },
+        { equal: (a, b) => a?.id === b?.id && a?.revision === b?.revision },
+    );
+    private readonly linked = toSignal(
+        toObservable(this.taskLookup).pipe(
+            switchMap(lookup =>
+                lookup === null
+                    ? of(null)
+                    : this.service.unreadTaskNotifications(lookup.id).pipe(
+                          map(ids => ({ lookup, ids })),
+                          catchError(() => of({ lookup, ids: null })),
+                      ),
+            ),
+        ),
+    );
+    private unreadForTask(matching: NotificationItem[]): NotificationId[] {
+        const linked = this.linked();
+        const pending = new Set(matching.filter(item => !item.isRead).map(item => item.id));
+        if (linked?.lookup === this.taskLookup()) {
+            for (const id of linked.ids ?? []) {
+                if (!matching.some(item => item.id === id && item.isRead)) {
+                    pending.add(id);
+                }
+            }
+        }
+        return [...pending];
+    }
+
+    protected readonly resolvingTask = computed(() => this.taskLookup() !== null && this.linked()?.lookup !== this.taskLookup());
     protected readonly featuredTask = computed(() => {
         const task = this.openTaskForSection();
         if (task === null || task.dueAtUtc === null) {
@@ -117,7 +170,8 @@ export class NotificationsDialogComponent {
         const matching = this.service
             .notifications()
             .filter(item => item.targetUrl === target && (item.type.code === 'NewClientTask' || item.type.code === 'ClientTaskDueSoon'));
-        const isRead = matching.every(item => item.isRead);
+        const pending = this.unreadForTask(matching);
+        const isRead = pending.length === 0;
         if (isRead && this.unreadOnly()) {
             return null;
         }
@@ -127,6 +181,7 @@ export class NotificationsDialogComponent {
         const name = [task.dietologistFirstName, task.dietologistLastName].filter(Boolean).join(' ');
         return {
             matching,
+            pending,
             target,
             isRead,
             title: task.title,
@@ -139,7 +194,11 @@ export class NotificationsDialogComponent {
     });
     protected readonly days = computed(() => {
         const matching = this.featuredTask()?.matching;
-        const items = this.service.notifications().filter(item => matching?.includes(item) !== true);
+        const staged = this.swipe.pending();
+        const items = this.service
+            .notifications()
+            .filter(item => matching?.includes(item) !== true && !(this.unreadOnly() && staged.has(item.id)))
+            .map(item => (staged.has(item.id) ? { ...item, isRead: true } : item));
         return notificationDays(items, this.today(), this.locale(), {
             today: this.translate.instant('NOTIFICATIONS.TODAY'),
             yesterday: this.translate.instant('NOTIFICATIONS.YESTERDAY'),
@@ -165,7 +224,7 @@ export class NotificationsDialogComponent {
 
     protected retryLoad(): void {
         this.feed()?.nativeElement.focus();
-        this.service.refreshNotifications();
+        this.service.refreshNotifications({ retry: true });
     }
 
     protected selectSection(category: NotificationCategory | null): void {
@@ -190,24 +249,33 @@ export class NotificationsDialogComponent {
 
     protected openTask(): void {
         const task = this.featuredTask();
-        if (task !== null) {
-            this.acknowledge(task.matching, task.target);
+        if (task !== null && !this.resolvingTask()) {
+            if (this.linked()?.ids === null && this.taskLookup() !== null) {
+                this.toast.error(this.translate.instant('NOTIFICATIONS.MARK_READ_ERROR'));
+            }
+            this.acknowledge(task.pending, task.target);
         }
     }
 
     protected openNotification(notification: NotificationItem): void {
-        this.acknowledge([notification], notification.targetUrl);
+        this.acknowledge(notification.isRead ? [] : [notification.id], notification.targetUrl);
     }
 
     protected markAsRead(notification: NotificationItem): void {
-        this.acknowledge([notification], null);
+        this.acknowledge([notification.id], null);
     }
 
     private isUpcoming(date: Date): boolean {
         return Number.isFinite(date.getTime()) && date.getTime() >= this.now() && date.getTime() < this.now() + MS_PER_DAY;
     }
 
-    private acknowledge(items: readonly NotificationItem[], target: string | null): void {
+    protected swipeRead(notification: NotificationItem): void {
+        if (!notification.isRead) {
+            this.swipe.stage(notification.id);
+        }
+    }
+
+    private acknowledge(pending: readonly NotificationId[], target: string | null): void {
         const destination = target !== null && target.trim().length > 0 ? { target, revision: ++this.navigationRevision } : null;
         const navigate = (): void => {
             if (destination?.revision === this.navigationRevision) {
@@ -219,14 +287,13 @@ export class NotificationsDialogComponent {
                 this.close();
             }
         };
-        const pending = items.filter(item => !item.isRead);
         if (pending.length === 0) {
             navigate();
             return;
         }
         forkJoin(
-            pending.map(item =>
-                this.service.markAsRead(item.id).pipe(
+            pending.map(id =>
+                this.service.markAsRead(id).pipe(
                     map(() => true),
                     catchError(() => of(false)),
                 ),

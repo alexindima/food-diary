@@ -20,7 +20,7 @@
     "extractedApplicationModules": 37,
     "backendBusinessModules": 37,
     "controllers": 129,
-    "endpoints": 447,
+    "endpoints": 448,
     "agentGuides": 304,
     "documentationPages": 268
   },
@@ -18694,12 +18694,17 @@
       {
         "name": "NotificationOverviewController",
         "path": "Modules/Notifications/Presentation/Controllers/NotificationOverviewController.cs",
-        "routePrefix": "api/v{version:apiVersion}/notifications/overview",
+        "routePrefix": "api/v{version:apiVersion}/notifications",
         "endpoints": [
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/notifications/overview",
             "line": 16
+          },
+          {
+            "verb": "GET",
+            "route": "/api/v{version:apiVersion}/notifications/tasks/{taskId:guid}/unread",
+            "line": 27
           }
         ]
       },
@@ -18900,17 +18905,17 @@
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/recipes/{recipeId:guid}/comments",
-            "line": 26
+            "line": 27
           },
           {
             "verb": "PATCH",
             "route": "/api/v{version:apiVersion}/recipes/{recipeId:guid}/comments/{commentId:guid}",
-            "line": 37
+            "line": 38
           },
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/recipes/{recipeId:guid}/comments/{commentId:guid}",
-            "line": 47
+            "line": 48
           }
         ]
       },

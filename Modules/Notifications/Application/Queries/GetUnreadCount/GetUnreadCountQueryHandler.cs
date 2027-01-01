@@ -19,8 +19,15 @@ public sealed class GetUnreadCountQueryHandler(
             return Result.Failure<NotificationCountModel>(contextResult.Error);
         }
 
+        NotificationUserContext context = contextResult.Value;
+        if (query.BadgeOnly) {
+            NotificationBadgeSummary badge = await notifications.GetUnreadBadgeAsync(
+                context.UserId, context.ExcludedType, cancellationToken);
+            return Result.Success(new NotificationCountModel(badge.Count, badge.Version));
+        }
+
         NotificationInboxSummary summary = await notifications.GetSummaryAsync(
-            contextResult.Value.UserId, contextResult.Value.ExcludedType, cancellationToken);
+            context.UserId, context.ExcludedType, category: null, cancellationToken);
         return Result.Success(new NotificationCountModel(summary.UnreadCount, summary.Version));
     }
 }

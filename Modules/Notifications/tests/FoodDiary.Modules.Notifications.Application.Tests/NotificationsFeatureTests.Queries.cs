@@ -1,6 +1,7 @@
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Notifications.Application.Queries.GetNotificationOverview;
 using FoodDiary.Modules.Notifications.Application.Abstractions.Common;
+using FoodDiary.Modules.Notifications.Application.Abstractions.Models;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
 using FoodDiary.Modules.Notifications.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
@@ -77,6 +78,8 @@ public partial class NotificationsFeatureTests {
         NotificationOverviewModel last = (await handler.Handle(request with { Cursor = first.NextCursor }, CancellationToken.None)).Value;
 
         Assert.Null(last.NextCursor);
+        Assert.Equal("dietitian.2.0", first.Snapshot);
+        Assert.Equal(first.Snapshot, last.Snapshot);
         Assert.Equal(6, last.UnreadCount);
         Assert.Equal(2, first.UnreadByCategory["dietitian"]);
         foreach (string section in new[] { "weekly", "recipes", "diary", "other" }) {
@@ -116,18 +119,36 @@ public partial class NotificationsFeatureTests {
             () => Assert.All(result.Value.Items, item => Assert.Equal(NotificationTypes.FastingCompleted, item.Type)));
     }
 
-    [Fact]
-    public async Task GetUnreadCount_WhenContextHasDifferentOwner_DoesNotReadFeed() {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task GetUnreadCount_WhenContextHasDifferentOwner_DoesNotReadFeed(bool badgeOnly) {
         INotificationUserContextService contexts = Substitute.For<INotificationUserContextService>();
         contexts.GetAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>())
             .Returns(Result.Success(new NotificationUserContext(UserId.New(), HasPassword: false, Language: "en")));
         INotificationInboxReader repository = Substitute.For<INotificationInboxReader>();
         var handler = new GetUnreadCountQueryHandler(repository, contexts);
 
-        Result<NotificationCountModel> result = await handler.Handle(new GetUnreadCountQuery(Guid.NewGuid()), CancellationToken.None);
+        Result<NotificationCountModel> result = await handler.Handle(new GetUnreadCountQuery(Guid.NewGuid(), badgeOnly), CancellationToken.None);
 
         ResultAssert.Failure(result, "Authentication.InvalidToken");
         Assert.Empty(repository.ReceivedCalls());
+    }
+
+    [Fact]
+    public async Task GetUnreadCount_BadgeSkipsHistoryAndRespectsVisibilityAsync() {
+        User user = CreateUser();
+        INotificationInboxReader repository = Substitute.For<INotificationInboxReader>();
+        repository.GetUnreadBadgeAsync(user.Id, NotificationTypes.PasswordSetupSuggested, CancellationToken.None)
+            .Returns(new NotificationBadgeSummary(2, -57));
+        var handler = new GetUnreadCountQueryHandler(repository, CreateNotificationUserContextService(user));
+
+        Result<NotificationCountModel> result = await handler.Handle(
+            new GetUnreadCountQuery(user.Id.Value, BadgeOnly: true), CancellationToken.None);
+
+        ResultAssert.Success(result);
+        Assert.Equal(new NotificationCountModel(2, "badge.2.-57"), result.Value);
+        Assert.Single(repository.ReceivedCalls());
     }
 
     [Fact]

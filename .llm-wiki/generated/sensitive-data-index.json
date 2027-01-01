@@ -6,12 +6,12 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2173,
+    "candidateFields": 2174,
     "credential": 203,
     "identity": 241,
     "health": 1053,
     "financial": 225,
-    "privateContent": 451,
+    "privateContent": 452,
     "boundaryFiles": 288,
     "potentialLoggingLeads": 8,
     "externalTransferLeads": 4
@@ -14555,6 +14555,13 @@
       "type": "Guid",
       "path": "Modules/RecipeCommunity/Application/RecipeComments/Commands/UpdateRecipeComment/UpdateRecipeCommentCommand.cs",
       "line": 10
+    },
+    {
+      "category": "privateContent",
+      "name": "PinnedCommentId",
+      "type": "Guid?",
+      "path": "Modules/RecipeCommunity/Application/RecipeComments/Queries/GetRecipeComments/GetRecipeCommentsQuery.cs",
+      "line": 13
     },
     {
       "category": "privateContent",

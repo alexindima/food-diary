@@ -113,11 +113,6 @@ export class FastingPageComponent {
     private readonly localizationService = inject(LocalizationService);
     private readonly toastService = inject(FdUiToastService);
     private readonly query = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
-    private readonly checkInRequested = computed(() => this.query().get('intent') === 'check-in');
-    private readonly requestedSession = computed(() => {
-        const id = this.query().get('sessionId');
-        return id !== null && id.length > 0 && this.query().get('intent') === 'session-complete' ? entityId<'fasting-session'>(id) : null;
-    });
     private checkInOpen = false;
     protected readonly plan = this.facade.plan;
     protected readonly week = this.facade.week;
@@ -196,19 +191,16 @@ export class FastingPageComponent {
         });
         this.facade.initialize();
         effect(() => {
-            const id = this.requestedSession();
-            if (id !== null && !this.isLoading() && !this.overviewLoadError()) {
-                untracked(() => {
-                    void this.openNotificationSessionAsync(id);
-                });
+            const query = this.query();
+            const intent = query.get('intent');
+            if ((intent !== 'session-complete' && intent !== 'check-in') || this.isLoading() || this.overviewLoadError()) {
+                return;
             }
-        });
-        effect(() => {
-            if (this.checkInRequested() && !this.isLoading() && !this.overviewLoadError()) {
-                untracked(() => {
-                    void this.consumeCheckInIntentAsync();
-                });
-            }
+            const rawId = query.get('sessionId');
+            const id = rawId !== null && rawId.length > 0 ? entityId<'fasting-session'>(rawId) : null;
+            untracked(() => {
+                void this.openNotificationSessionAsync(id, intent === 'check-in');
+            });
         });
         effect(() => {
             if (this.isActive()) {
@@ -301,7 +293,8 @@ export class FastingPageComponent {
         this.closeDialogOnDestroy(dialog);
     }
 
-    private async openNotificationSessionAsync(id: FastingSession['id']): Promise<void> {
+    private async openNotificationSessionAsync(id: FastingSession['id'] | null, checkIn: boolean): Promise<void> {
+        // Consume the link before the dialog adds its own history entry. Never guess which session a reminder belongs to.
         const consumed = await this.router.navigate([], {
             relativeTo: this.route,
             queryParams: { intent: null, sessionId: null },
@@ -309,9 +302,23 @@ export class FastingPageComponent {
             preserveFragment: true,
             replaceUrl: true,
         });
-        if (!consumed) {
+        if (!consumed || this.destroyRef.destroyed) {
             return;
         }
+        if (id === null) {
+            if (checkIn) {
+                this.toastService.info(this.translateService.instant('FASTING.PLAN.SESSION_MISSING'));
+            }
+            return;
+        }
+        if (checkIn && this.isActive() && this.currentSession()?.id === id) {
+            this.openCheckInForm();
+            return;
+        }
+        await this.openLinkedSessionDetailsAsync(id);
+    }
+
+    private async openLinkedSessionDetailsAsync(id: FastingSession['id']): Promise<void> {
         const navigation = this.router.lastSuccessfulNavigation();
         const isCurrent = (): boolean => !this.destroyRef.destroyed && this.router.lastSuccessfulNavigation() === navigation;
         try {
@@ -330,26 +337,6 @@ export class FastingPageComponent {
             if (isCurrent()) {
                 this.toastService.error(this.translateService.instant('FASTING.REQUEST_ERROR'));
             }
-        }
-    }
-
-    private async consumeCheckInIntentAsync(): Promise<void> {
-        const sessionId = this.currentSession()?.id;
-        // The dialog adds a history entry. Remove the one-time intent before opening it so Back can't replay the action.
-        const consumed = await this.router.navigate([], {
-            relativeTo: this.route,
-            queryParams: { intent: null },
-            queryParamsHandling: 'merge',
-            preserveFragment: true,
-            replaceUrl: true,
-        });
-        if (!consumed || this.destroyRef.destroyed) {
-            return;
-        }
-        if (this.isActive() && this.currentSession()?.id === sessionId) {
-            this.openCheckInForm();
-        } else {
-            this.toastService.info(this.translateService.instant('FASTING.PLAN.NO_ACTIVE_SESSION'));
         }
     }
 
