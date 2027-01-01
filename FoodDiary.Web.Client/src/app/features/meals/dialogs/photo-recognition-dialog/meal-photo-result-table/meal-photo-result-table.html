@@ -1,5 +1,5 @@
 <div class="photo-ai-dialog__table">
-    <div class="photo-ai-dialog__table-head fd-grid fd-gap-xs fd-align-center">
+    <div class="photo-ai-dialog__table-head fd-grid fd-gap-card-item fd-align-center">
         <div class="photo-ai-dialog__cell photo-ai-dialog__cell--name fd-ui-stat-label">
             {{ 'MEAL_MANAGE.PHOTO_AI_DIALOG.NAME_LABEL' | translate }}
         </div>
@@ -9,7 +9,7 @@
     </div>
     <div class="photo-ai-dialog__table-body fd-stack">
         @for (itemView of resultViews(); track itemView.item) {
-            <div class="photo-ai-dialog__table-row fd-grid fd-gap-xs fd-align-center">
+            <div class="photo-ai-dialog__table-row fd-grid fd-gap-card-item fd-align-center">
                 <div class="photo-ai-dialog__cell photo-ai-dialog__cell--name fd-ui-body-sm">{{ itemView.displayName }}</div>
                 <div class="photo-ai-dialog__cell photo-ai-dialog__cell--amount fd-ui-stat-value">
                     {{ itemView.amount | localizedNumber: locale() : 0 : 20 }}

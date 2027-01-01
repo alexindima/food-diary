@@ -21,17 +21,17 @@
         >
             <span class="caption fd-row fd-align-center">
                 <img alt="" width="48" height="48" [src]="image()" (error)="image.set(meal.placeholder)" />
-                <span class="description fd-stack fd-gap-xxs">
-                    <span class="title fd-row fd-align-center fd-wrap fd-gap-xxs">
+                <span class="description fd-stack fd-gap-card-inline">
+                    <span class="title fd-row fd-align-center fd-wrap fd-gap-card-inline">
                         <strong>{{ type }}</strong>
-                        <span class="fd-row fd-align-center fd-gap-xxs">
+                        <span class="fd-row fd-align-center fd-gap-card-inline">
                             {{ meal.time }}
                             <fd-ui-icon [hidden]="!meal.parts.length" [name]="expanded() ? 'expand_less' : 'expand_more'" />
                         </span>
                     </span>
                     <span class="dish">{{ meal.description }}</span>
                     @if (state) {
-                        <span [class]="`fd-row fd-align-center fd-gap-xxs ${state.tone}`">
+                        <span [class]="`fd-row fd-align-center fd-gap-card-inline ${state.tone}`">
                             <fd-ui-icon [name]="state.icon" />{{ state.key | translate: { type } }}
                         </span>
                     }
@@ -72,7 +72,7 @@
 </div>
 <ul [id]="detailsId()" [hidden]="!expanded()">
     @for (part of meal.parts; track $index) {
-        <li class="fd-row fd-gap-xs fd-justify-between">
+        <li class="fd-row fd-gap-card-item fd-justify-between">
             <span>{{ part.name }}</span><strong>{{ part.amount | localizedNumber: language() : 0 : 2 }} {{ part.unit }}</strong>
         </li>
     }

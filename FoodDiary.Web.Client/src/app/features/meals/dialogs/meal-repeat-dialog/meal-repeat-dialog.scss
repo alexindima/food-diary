@@ -36,7 +36,7 @@
     }
 
     &__totals {
-        padding: var(--fd-space-sm) var(--fd-space-md);
+        padding: var(--fd-space-card-section-gap) var(--fd-space-card-group-gap);
         background: var(--fd-bg-brand-tint);
         border-radius: var(--fd-radius-md);
         font-size: var(--fd-text-body-sm-size);

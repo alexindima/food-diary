@@ -31,7 +31,7 @@
         />
         <div class="footer">
             <fd-ui-button size="sm" fill="text" [ariaLabel]="'MEAL_LIST.OPEN_DAY' | translate" (click)="daySelected.emit(day.date)">
-                <span class="long-action fd-row fd-align-center fd-gap-xxs">
+                <span class="long-action fd-row fd-align-center fd-gap-card-inline">
                     {{ 'MEAL_LIST.OPEN_DAY' | translate }}<fd-ui-icon size="sm" name="chevron_right" />
                 </span>
                 <span class="short-action">{{ 'MEAL_LIST.OPEN_DAY_SHORT' | translate }}</span>
@@ -40,7 +40,7 @@
                 'MEAL_LIST.ADD' | translate
             }}</fd-ui-button>
             <fd-ui-button size="sm" fill="text" [ariaLabel]="'MEAL_LIST.REPEAT_DAY.TITLE' | translate" (click)="dayRepeated.emit(day.date)">
-                <span class="long-action fd-row fd-align-center fd-gap-xxs">
+                <span class="long-action fd-row fd-align-center fd-gap-card-inline">
                     <fd-ui-icon size="sm" name="content_copy" />{{ 'MEAL_LIST.REPEAT_DAY.TITLE' | translate }}
                 </span>
                 <span class="short-action">{{ 'MEAL_LIST.REPEAT_DAY.TITLE' | translate }}</span>

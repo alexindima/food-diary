@@ -8,8 +8,8 @@
 .row {
     grid-template-columns: var(--repeat-columns);
     column-gap: var(--repeat-gap);
-    row-gap: var(--fd-space-xxs);
-    padding-block: var(--fd-space-sm);
+    row-gap: var(--fd-space-card-inline-gap);
+    padding-block: var(--fd-space-card-section-gap);
 }
 .meal,
 .caption {
@@ -90,7 +90,7 @@
 }
 ul {
     margin: 0;
-    padding: 0 0 var(--fd-space-sm) calc(var(--fd-size-checkbox-control) + var(--repeat-gap));
+    padding: 0 0 var(--fd-space-card-section-gap) calc(var(--fd-size-checkbox-control) + var(--repeat-gap));
     color: var(--fd-color-text-muted);
     font-size: var(--fd-text-helper-size);
 

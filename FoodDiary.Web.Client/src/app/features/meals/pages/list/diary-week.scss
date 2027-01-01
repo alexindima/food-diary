@@ -6,7 +6,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.5fr) auto;
     align-items: center;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
 }
 .date {
     display: flex;
@@ -32,9 +32,9 @@
         flex-wrap: nowrap;
     }
     .week fd-ui-button {
-        --fd-button-padding-x: var(--fd-space-xxs);
+        --fd-button-padding-x: var(--fd-space-card-inline-gap);
         --fd-button-font-size: var(--fd-text-body-sm-size);
-        --fd-button-gap: var(--fd-space-xxs);
+        --fd-button-gap: var(--fd-space-card-inline-gap);
     }
 }
 .title::first-letter,
@@ -44,18 +44,18 @@
 .days {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
 }
 .day {
     display: grid;
     justify-items: center;
     align-content: center;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
     background: transparent;
     color: var(--fd-color-text-muted);
     border: 0;
     border-radius: var(--fd-radius-lg);
-    padding: var(--fd-space-xxs) 0;
+    padding: var(--fd-space-card-inline-gap) 0;
     cursor: pointer;
     font-family: inherit;
     font-size: var(--fd-text-helper-size);
@@ -92,7 +92,7 @@
 fd-ui-calendar {
     display: block;
     max-width: 25rem;
-    margin: var(--fd-space-md) auto 0;
+    margin: var(--fd-space-card-group-gap) auto 0;
 }
 @container (width < 800px) {
     .week {

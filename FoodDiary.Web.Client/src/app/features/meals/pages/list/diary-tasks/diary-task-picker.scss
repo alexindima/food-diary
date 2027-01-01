@@ -7,11 +7,11 @@ fd-ui-button + fd-ui-button {
 }
 .choice {
     display: grid;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
     min-width: 0;
     text-align: start;
     font-size: var(--fd-text-body-sm-size);
-    padding-block: var(--fd-space-xs);
+    padding-block: var(--fd-space-card-item-gap);
 }
 .items {
     overflow: hidden;

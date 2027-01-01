@@ -8,7 +8,7 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
 }
 
 h2 {
@@ -22,10 +22,10 @@ h2 {
     align-items: center;
     justify-content: center;
     flex-direction: column;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
     color: var(--fd-color-text-muted);
     text-align: center;
-    padding-block: var(--fd-space-md);
+    padding-block: var(--fd-space-card-group-gap);
 }
 
 .meal-list__empty-state strong {
@@ -42,7 +42,7 @@ h2 {
         font-size: var(--fd-text-body-sm-size);
     }
     .head fd-ui-button {
-        --fd-button-padding-x: var(--fd-space-xs);
+        --fd-button-padding-x: var(--fd-space-card-item-gap);
         --fd-button-font-size: var(--fd-text-helper-size);
     }
 }

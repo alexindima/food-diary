@@ -1,19 +1,19 @@
 <fd-ui-dialog-shell size="sm" [title]="'MEAL_REPEAT.TITLE' | translate">
-    <form method="post" class="fd-stack fd-gap-md" [formRoot]="form" (submit)="save()">
-        <div class="fd-row fd-align-center fd-gap-sm">
+    <form method="post" class="fd-stack fd-gap-card-group" [formRoot]="form" (submit)="save()">
+        <div class="fd-row fd-align-center fd-gap-card-section">
             <img class="repeat__image" alt="" width="60" height="60" [src]="image()" (error)="image.set(placeholder)" />
-            <div class="repeat__composition fd-stack fd-gap-xxs">
+            <div class="repeat__composition fd-stack fd-gap-card-inline">
                 <strong class="fd-ui-card-title">{{ preview().name }}</strong>
                 <span class="fd-ui-meta-text">{{ preview().quantity }}</span>
             </div>
         </div>
-        <div class="repeat__fields fd-grid fd-gap-sm">
+        <div class="repeat__fields fd-grid fd-gap-card-section">
             <fd-ui-date-input [formField]="form.date" [showRequiredIndicator]="false" [label]="'MEAL_DETAILS.DATE' | translate" />
             <fd-ui-select [formField]="form.mealType" [label]="'MEAL_LIST.REPEAT_TYPE' | translate" [options]="mealTypes()" />
         </div>
         <div class="fd-row fd-align-center fd-justify-between">
             <strong>{{ 'MEAL_REPEAT.SERVINGS' | translate }}</strong>
-            <div class="fd-row fd-align-center fd-gap-xs">
+            <div class="fd-row fd-align-center fd-gap-card-item">
                 <fd-ui-button
                     size="sm"
                     variant="secondary"
@@ -36,9 +36,13 @@
             </div>
         </div>
         @let totals = nutrition();
-        <div class="repeat__totals fd-row fd-wrap fd-align-center fd-justify-between fd-gap-xs" aria-live="polite" aria-atomic="true">
+        <div
+            class="repeat__totals fd-row fd-wrap fd-align-center fd-justify-between fd-gap-card-item"
+            aria-live="polite"
+            aria-atomic="true"
+        >
             <strong>{{ (totals.calories | localizedNumber: language()) || '—' }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong>
-            <span class="fd-row fd-wrap fd-gap-sm">
+            <span class="fd-row fd-wrap fd-gap-card-section">
                 @for (macro of totals.macros; track macro.label) {
                     <span>
                         <span class="fd-visually-hidden-focusable">{{ `GENERAL.NUTRIENTS.${macro.label}` | translate }}</span>

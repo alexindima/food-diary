@@ -1,7 +1,7 @@
 :host {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--fd-space-xxs) var(--fd-space-md);
+    gap: var(--fd-space-card-inline-gap) var(--fd-space-card-group-gap);
     font-size: var(--fd-text-body-sm-size);
     color: var(--fd-color-text-muted);
     font-variant-numeric: tabular-nums;
@@ -9,7 +9,7 @@
 
 .nutrient {
     display: inline-flex;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
     align-items: center;
     white-space: nowrap;
 }
@@ -39,7 +39,7 @@ strong {
     :host {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        column-gap: var(--fd-space-xs);
+        column-gap: var(--fd-space-card-item-gap);
     }
     .nutrient {
         white-space: normal;
@@ -52,7 +52,7 @@ strong {
 :host(.bars) {
     display: grid;
     grid-template-columns: 1fr;
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-card-group-gap);
 }
 :host([hidden]) {
     display: none;
@@ -81,7 +81,7 @@ strong {
 @media (max-width: 1100px) {
     :host(.bars.collapsed) {
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
         font-size: var(--fd-text-helper-size);
     }
     :host(.collapsed) .short {
@@ -93,7 +93,7 @@ strong {
         display: none;
     }
     :host(.collapsed) .nutrient {
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
         font-size: var(--fd-text-helper-size);
     }
 }

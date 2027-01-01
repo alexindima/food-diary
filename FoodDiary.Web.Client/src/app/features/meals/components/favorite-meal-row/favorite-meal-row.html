@@ -1,6 +1,6 @@
 @if (removed()) {
     <div class="favorite-row__undo">
-        <div class="favorite-row__undo-copy fd-stack fd-gap-xs" role="status" aria-live="polite">
+        <div class="favorite-row__undo-copy fd-stack fd-gap-card-item" role="status" aria-live="polite">
             <span>{{ undoMessageKey() | translate }}</span>
             <span class="favorite-row__composition fd-ui-meta-text"
                 >{{ name() || (typeKey() | translate) }} &middot; {{ composition() }}</span
@@ -29,7 +29,7 @@
             <img class="favorite-row__image favorite-row__image--placeholder" alt="" width="64" height="64" [src]="placeholder()" />
         }
     </div>
-    <div class="favorite-row__content fd-stack fd-gap-xs">
+    <div class="favorite-row__content fd-stack fd-gap-card-item">
         <div class="favorite-row__heading">
             <strong>{{ name() || (typeKey() | translate) }}</strong>
             <span class="favorite-row__calories"

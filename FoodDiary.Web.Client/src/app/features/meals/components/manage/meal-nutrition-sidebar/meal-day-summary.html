@@ -1,4 +1,4 @@
-<div class="heading fd-row fd-gap-xs fd-wrap">
+<div class="heading fd-row fd-gap-card-item fd-wrap">
     <fd-ui-icon name="track_changes" size="sm" />
     <strong>{{ preview()?.caption ?? 'MEAL_NUTRITION.LEFT' | translate }}</strong>
     @if (preview(); as day) {
@@ -10,7 +10,7 @@
         <span class="logged" [style.width.%]="day.loggedPercent"></span>
         <span class="meal" [style.width.%]="day.mealPercent"></span>
     </div>
-    <div class="legend fd-row fd-wrap fd-gap-xxs">
+    <div class="legend fd-row fd-wrap fd-gap-card-inline">
         <span class="logged">{{ 'MEAL_NUTRITION.LOGGED' | translate }}</span>
         <span class="meal">{{ mealLabel() | translate }}</span>
         <span>{{ 'MEAL_NUTRITION.GOAL' | translate: { amount: (day.goal | localizedNumber: language()) } }}</span>

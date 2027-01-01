@@ -1,9 +1,9 @@
 <fd-ui-dialog-shell size="sm" [title]="'MEAL_LIST.DIARY_TASKS.CHOOSE' | translate" [subtitle]="data.task.title">
     @for (row of choices(); track row.meal.id) {
         <fd-ui-button variant="secondary" fill="text" [fullWidth]="true" [stretchContent]="true" (click)="ref.close(row.meal)">
-            <span class="fd-row fd-align-center fd-gap-xs fd-justify-between">
+            <span class="fd-row fd-align-center fd-gap-card-item fd-justify-between">
                 <span class="choice">
-                    <span class="fd-row fd-align-center fd-gap-xs">
+                    <span class="fd-row fd-align-center fd-gap-card-item">
                         <strong>{{ row.time }}</strong>
                         <span
                             >{{ row.partial ? '≥' : '' }}{{ row.meal.totalCalories | localizedNumber: language() }}

@@ -107,6 +107,53 @@ test('admin spacing rules preserve the billing overlay and global viewport excep
     await checkSpacingCases(join(admin, 'styles.scss'), [...allowed, fixed, ...viewport], rejected, rule);
 });
 
+test('active meal diary templates and Angular hosts use shared spacing utilities', async () => {
+    // The old planned-meals section is disconnected. The active plan lives in meal-plans/components/diary-plan.
+    const legacyPlan = join(app, 'features/meals/pages/list/meal-list-sections/meal-list-planned/meal-list-planned.html');
+    for (const directory of ['features/meals', 'features/meal-plans/components/diary-plan', 'components/shared/meal-card']) {
+        const root = join(app, directory);
+        for (const file of await readdir(root, { recursive: true })) {
+            const filename = join(root, file);
+            if (filename !== legacyPlan && /\.(?:html|ts)$/.test(file) && !/\.(?:spec|stories)\./.test(file)) {
+                await checkTemplateSpacing(filename);
+            }
+        }
+    }
+});
+
+test('meal diary spacing covers shared cards and nested overrides while preserving drawer geometry', async () => {
+    const rule = 'declaration-property-value-disallowed-list';
+    const allowed = [
+        'gap: var(--fd-space-card-group-gap);',
+        'margin-top: calc(-1 * var(--fd-space-card-inline-gap));',
+        '--fd-space-control-segment-padding-x: var(--fd-space-card-item-gap);',
+        '--diary-macro-height: calc(2rem + var(--fd-space-xs));',
+        'scroll-margin-block-start: var(--fd-space-md);',
+    ];
+    const rejected = [
+        'gap: var(--fd-space-xs);',
+        'padding: var(--fd-space-card-section-gap) var(--fd-space-md);',
+        '--draft-undo-gap: var(--fd-space-xxs);',
+        '--nutrient-badges-help-margin-block: var(--fd-space-sm);',
+        '--fd-space-control-segment-padding-x: var(--fd-space-xxs);',
+        '--media-card-mobile-row-gap: var(--fd-space-sm);',
+        'width: 100vw;',
+        'height: 100vh;',
+        'color: #fff;',
+    ];
+    const fixed = 'position: fixed;';
+    for (const file of [
+        'components/shared/meal-card/meal-card.scss',
+        'features/meal-plans/components/diary-plan/diary-plan-item.scss',
+        'features/meals/pages/list/meal-list-sections/meal-list-content/_meal-list-section.scss',
+        'features/meals/components/quick-meal-drawer/quick-meal-panel.scss',
+    ]) {
+        await checkSpacingCases(join(app, file), allowed, [...rejected, fixed], rule);
+    }
+    const drawer = join(app, 'features/meals/components/quick-meal-drawer/quick-meal-drawer.scss');
+    await checkSpacingCases(drawer, [...allowed, fixed], rejected, rule);
+});
+
 test('UI kit templates and Angular hosts use defined, non-primitive spacing utilities', async () => {
     for (const file of await readdir(kit, { recursive: true })) {
         if (/\.(?:html|ts)$/.test(file) && !/\.(?:spec|stories)\./.test(file)) {

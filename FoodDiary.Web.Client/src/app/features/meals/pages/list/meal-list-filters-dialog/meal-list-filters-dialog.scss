@@ -1,11 +1,11 @@
 .meal-list-filters-dialog {
     &__date-range {
         display: block;
-        margin-bottom: var(--fd-space-md);
+        margin-bottom: var(--fd-space-card-group-gap);
     }
 
     &__section {
-        margin-bottom: var(--fd-space-md);
+        margin-bottom: var(--fd-space-card-group-gap);
     }
 
     &__section-title {
@@ -25,7 +25,7 @@
     &__footer {
         display: flex;
         justify-content: flex-end;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
         flex-wrap: wrap;
     }
 }

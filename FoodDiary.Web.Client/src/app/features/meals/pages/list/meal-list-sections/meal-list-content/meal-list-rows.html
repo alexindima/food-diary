@@ -15,7 +15,7 @@
             (favoriteToggle)="mealFavoriteToggle.emit(meal)"
         >
             @if (row.linked) {
-                <span fdMealStatus class="task-link fd-row fd-align-center fd-gap-xxs">
+                <span fdMealStatus class="task-link fd-row fd-align-center fd-gap-card-inline">
                     <fd-ui-icon name="check_circle" size="sm" />
                     {{ 'MEAL_LIST.DIARY_TASKS.COMPLETE' | translate }}
                 </span>

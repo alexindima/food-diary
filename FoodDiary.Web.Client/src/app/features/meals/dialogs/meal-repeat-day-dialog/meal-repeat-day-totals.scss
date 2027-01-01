@@ -1,9 +1,9 @@
 :host {
     display: grid;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
     border-radius: var(--fd-radius-xl);
     background: var(--fd-bg-brand-tint);
-    padding: var(--fd-space-md);
+    padding: var(--fd-space-card-group-gap);
     font-size: var(--fd-text-helper-size);
     font-variant-numeric: tabular-nums;
 }

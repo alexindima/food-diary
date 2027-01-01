@@ -31,15 +31,15 @@
         }
     }
     &__content {
-        padding-block: var(--fd-space-md) var(--fd-space-xs);
-        gap: var(--fd-space-md);
+        padding-block: var(--fd-space-card-group-gap) var(--fd-space-card-item-gap);
+        gap: var(--fd-space-card-group-gap);
     }
     &__media {
         grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-        gap: var(--fd-space-md);
+        gap: var(--fd-space-card-group-gap);
         @media #{variables.$media-phone} {
             grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-            gap: var(--fd-space-sm);
+            gap: var(--fd-space-card-section-gap);
         }
     }
     &__image {

@@ -3,7 +3,7 @@
     [title]="'MEAL_MANAGE.PHOTO_AI_DIALOG.TITLE' | translate"
     [subtitle]="'MEAL_MANAGE.PHOTO_AI_DIALOG.SUBTITLE' | translate"
 >
-    <div class="photo-ai-dialog fd-stack fd-gap-lg">
+    <div class="photo-ai-dialog fd-stack fd-gap-card-wide">
         <div [hidden]="isEditMode()">
             <fd-food-recognition-history (recognitionSelected)="onResumeRecognitionAsync($event)" />
         </div>
@@ -26,7 +26,7 @@
                 </div>
             }
             @if (results().length) {
-                <div class="photo-ai-dialog__results fd-stack fd-gap-sm">
+                <div class="photo-ai-dialog__results fd-stack fd-gap-card-section">
                     <fd-meal-photo-result-actions
                         [hasSelectionAsset]="hasSelectionAsset()"
                         [isEditing]="editor.isEditing()"

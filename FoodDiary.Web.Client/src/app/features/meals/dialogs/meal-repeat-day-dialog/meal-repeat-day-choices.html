@@ -1,11 +1,11 @@
 @if (message(); as text) {
-    <div role="status" class="hint fd-row fd-gap-xs fd-align-center" [class.warning]="day.hasDuplicateSelected()">
+    <div role="status" class="hint fd-row fd-gap-card-item fd-align-center" [class.warning]="day.hasDuplicateSelected()">
         <fd-ui-icon [name]="day.hasDuplicateSelected() ? 'warning_amber' : 'info_outline'" />
         <span>{{ text | translate }}</span>
     </div>
 }
 <div class="columns fd-grid fd-align-center">
-    <div class="fd-row fd-align-center fd-gap-xs">
+    <div class="fd-row fd-align-center fd-gap-card-item">
         <!-- fd-ui-checkbox only represents checked/unchecked. Bulk selection needs a native mixed state. -->
         <input
             #all

@@ -26,10 +26,10 @@
     &__date-fields:not([hidden]) {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
         width: min(100%, 480px);
         align-self: end;
-        padding-top: var(--fd-space-xs);
+        padding-top: var(--fd-space-card-item-gap);
         @media #{variables.$media-xs} {
             grid-template-columns: minmax(0, 1fr);
         }
@@ -39,7 +39,7 @@
         --fd-segmented-toggle-active-background: var(--fd-bg-surface);
         --fd-segmented-toggle-active-color: var(--fd-color-primary);
         --fd-segmented-toggle-active-shadow: var(--fd-shadow-sm);
-        --fd-segmented-toggle-padding-inline: var(--fd-space-micro);
+        --fd-segmented-toggle-padding-inline: var(--fd-space-card-tight-gap);
     }
 
     &__grid {
@@ -52,11 +52,11 @@
         min-width: 0;
     }
     &__summary {
-        gap: var(--fd-space-md);
+        gap: var(--fd-space-card-group-gap);
     }
     &__footer-actions {
         grid-template-columns: auto minmax(0, 1fr);
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
     }
     &__mobile-date,
     &__mobile-total {
@@ -116,13 +116,13 @@
             inset-inline: 0;
             bottom: var(--fd-layout-shell-current-mobile-viewport-bottom-padding);
             z-index: 3;
-            padding: var(--fd-space-xs) var(--fd-layout-page-horizontal-padding);
+            padding: var(--fd-space-card-item-gap) var(--fd-layout-page-horizontal-padding);
             background: var(--fd-page-header-mobile-background);
             backdrop-filter: var(--fd-surface-backdrop-filter);
             border-top: var(--fd-border-muted);
         }
         &__summary {
-            padding-bottom: calc(var(--fd-size-control-xxl) + var(--fd-space-md));
+            padding-bottom: calc(var(--fd-size-control-xxl) + var(--fd-space-card-group-gap));
         }
         &__footer-actions {
             grid-template-columns: minmax(0, 1fr) auto;

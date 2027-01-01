@@ -2,7 +2,7 @@
     display: block;
     min-width: 0;
     container-type: inline-size;
-    --fd-space-card-padding-x: var(--fd-space-md);
+    --fd-space-card-padding-x: var(--fd-space-card-group-gap);
 }
 
 :host([hidden]),
@@ -37,7 +37,7 @@ h2 {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
     min-height: var(--fd-size-control-xxl);
 }
 
@@ -51,7 +51,7 @@ h3 {
 }
 
 .hint {
-    margin-top: var(--fd-space-xxs);
+    margin-top: var(--fd-space-card-inline-gap);
     font-size: var(--fd-text-helper-size);
     color: var(--fd-color-text-muted);
 }
@@ -79,7 +79,7 @@ h3 {
 
 .more {
     display: grid;
-    padding-top: var(--fd-space-xxs);
+    padding-top: var(--fd-space-card-inline-gap);
     border-top: var(--fd-border-default);
 }
 

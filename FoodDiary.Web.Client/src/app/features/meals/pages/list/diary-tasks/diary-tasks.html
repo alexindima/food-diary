@@ -3,7 +3,7 @@
     @let action = view.action;
     @let done = task.status === 'Completed';
     <fd-ui-card density="compact">
-        <div class="heading fd-row fd-align-center fd-gap-xs">
+        <div class="heading fd-row fd-align-center fd-gap-card-item">
             <fd-ui-icon name="task_alt" />
             <h2>{{ 'MEAL_LIST.DIARY_TASKS.TITLE' | translate }}</h2>
             <span class="count">{{ 'MEAL_LIST.DIARY_TASKS.PROGRESS' | translate: { done: completed(), total: tasks().length } }}</span>
@@ -11,7 +11,7 @@
         <div class="task" [class.done]="done">
             <div>
                 <h3>{{ task.title }}</h3>
-                <span class="hint fd-row fd-align-center fd-gap-xxs">
+                <span class="hint fd-row fd-align-center fd-gap-card-inline">
                     <fd-ui-icon size="sm" [name]="done ? 'check_circle' : 'schedule'" />
                     {{ action.hint | translate: { count: action.choices?.length, time: action.time } }}
                 </span>
@@ -22,7 +22,7 @@
                 <img ngSrc="assets/images/diary-task.svg" width="86" height="60" alt="" priority />
             }
         </div>
-        <div class="actions fd-row fd-align-center fd-gap-xxs">
+        <div class="actions fd-row fd-align-center fd-gap-card-inline">
             <fd-ui-button
                 appearance="brand-action"
                 iconSize="sm"
@@ -33,7 +33,7 @@
                 >{{ action.label | translate }}</fd-ui-button
             >
             <fd-ui-button fill="text" size="sm" [hidden]="done && !task.linkedMealId && !task.recommendationId" (click)="openAdvice(task)">
-                <span class="fd-row fd-align-center fd-gap-xxs">
+                <span class="fd-row fd-align-center fd-gap-card-inline">
                     <fd-ui-icon size="sm" [name]="task.recommendationId ? 'message' : 'info_outline'" />
                     {{ (task.recommendationId ? 'RECOMMENDATIONS.PLAN.DISCUSS' : 'RECOMMENDATIONS.PLAN.DETAILS') | translate }}
                 </span>
@@ -50,7 +50,7 @@
                     [ariaExpanded]="expanded()"
                     (click)="expanded.set(!expanded())"
                 >
-                    <span class="toggle fd-row fd-align-center fd-gap-xs">
+                    <span class="toggle fd-row fd-align-center fd-gap-card-item">
                         <span class="option">{{ moreLabel() | translate: { count: view.others.length } }}</span>
                         <fd-ui-icon size="sm" [name]="expanded() ? 'expand_less' : 'expand_more'" />
                     </span>
@@ -65,7 +65,7 @@
                             [stretchContent]="true"
                             (click)="choose(other)"
                         >
-                            <span class="fd-row fd-align-center fd-gap-xs">
+                            <span class="fd-row fd-align-center fd-gap-card-item">
                                 <fd-ui-icon
                                     size="sm"
                                     [class.checked]="other.status === 'Completed'"

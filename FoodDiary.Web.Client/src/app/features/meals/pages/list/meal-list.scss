@@ -1,7 +1,7 @@
 @use 'variables' as variables;
 
 .meal-list {
-    --fd-space-card-content-gap: var(--fd-space-xs);
+    --fd-space-card-content-gap: var(--fd-space-card-item-gap);
     --fd-radius-card: var(--fd-radius-xl);
     margin: 0 auto;
     box-sizing: border-box;
@@ -16,7 +16,7 @@
         flex: none;
         display: flex;
         align-items: center;
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
     }
     &__ai-placeholder {
         --diary-control: var(--fd-size-control-md);
@@ -51,8 +51,8 @@
         justify-content: center;
         min-width: var(--fd-size-icon-md);
         height: var(--fd-size-icon-md);
-        margin-inline-start: var(--fd-space-xxs);
-        padding-inline: var(--fd-space-xxs);
+        margin-inline-start: var(--fd-space-card-inline-gap);
+        padding-inline: var(--fd-space-card-inline-gap);
         border-radius: var(--fd-radius-pill);
         background: var(--fd-bg-surface-muted);
         font-size: var(--fd-text-helper-size);

@@ -21,15 +21,15 @@
 .quick {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--fd-space-xs);
-    padding-block: var(--fd-space-xxs) var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
+    padding-block: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
 }
 
 .quick fd-ui-button {
     width: 100%;
     min-width: 0;
     --fd-button-width: 100%;
-    --fd-button-padding-x: var(--fd-space-xs);
+    --fd-button-padding-x: var(--fd-space-card-item-gap);
 }
 
 .pending {
@@ -39,8 +39,8 @@
 .row {
     display: flex;
     align-items: center;
-    gap: var(--fd-space-sm);
-    padding-block: var(--fd-space-md);
+    gap: var(--fd-space-card-section-gap);
+    padding-block: var(--fd-space-card-group-gap);
     min-height: 110px;
 }
 
@@ -64,14 +64,14 @@
     }
 
     .quick {
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
         grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr) minmax(0, 0.88fr) minmax(0, 1.12fr);
-        padding-block: var(--fd-space-xxs) var(--fd-space-xs);
+        padding-block: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
     }
     .quick fd-ui-button {
-        --fd-button-gap: var(--fd-space-micro);
-        --fd-button-padding-x: var(--fd-space-micro);
-        --fd-button-compact-padding-x: var(--fd-space-micro);
+        --fd-button-gap: var(--fd-space-card-tight-gap);
+        --fd-button-padding-x: var(--fd-space-card-tight-gap);
+        --fd-button-compact-padding-x: var(--fd-space-card-tight-gap);
         --fd-button-font-size: var(--fd-text-helper-size);
     }
     .row {

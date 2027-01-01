@@ -1,7 +1,7 @@
 <fd-ui-card density="compact">
     <div class="head">
         <h2>{{ 'MEAL_LIST.MEALS' | translate }}</h2>
-        <div class="day-actions fd-row fd-align-center fd-gap-xxs">
+        <div class="day-actions fd-row fd-align-center fd-gap-card-inline">
             @if (entries().length > 1 && !isLoading()) {
                 @let nextOrder = (descending() ? 'MEAL_LIST.SORT_EARLY' : 'MEAL_LIST.SORT_LATE') | translate;
                 <fd-ui-button

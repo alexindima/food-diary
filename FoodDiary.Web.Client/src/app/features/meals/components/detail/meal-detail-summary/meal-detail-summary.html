@@ -4,7 +4,7 @@
     (itemPreviewExpandedToggle)="itemPreviewExpandedToggle.emit()"
 />
 
-<section class="meal-detail__overview fd-stack fd-gap-sm">
+<section class="meal-detail__overview fd-stack fd-gap-card-section">
     <strong class="meal-detail__hero-value">
         {{ calories() | localizedNumber: translateService.currentLang() ?? 'en' }} {{ 'GENERAL.UNITS.KCAL' | translate }}
     </strong>
@@ -34,8 +34,8 @@
     </div>
 </section>
 
-<div class="meal-detail__summary fd-grid fd-gap-sm">
-    <section class="meal-detail__surface meal-detail__surface--satiety fd-stack fd-gap-xs">
+<div class="meal-detail__summary fd-grid fd-gap-card-section">
+    <section class="meal-detail__surface meal-detail__surface--satiety fd-stack fd-gap-card-item">
         <span class="meal-detail__surface-label fd-ui-meta-text">{{ 'MEAL_DETAIL.SUMMARY.HUNGER_BEFORE' | translate }}</span>
         <span class="meal-detail__satiety-value">
             <span class="meal-detail__satiety-emoji" aria-hidden="true">{{ preMealSatietyMeta().emoji }}</span>
@@ -46,7 +46,7 @@
         <span class="meal-detail__satiety-description fd-ui-body-sm">{{ preMealSatietyMeta().description }}</span>
     </section>
 
-    <section class="meal-detail__surface meal-detail__surface--satiety fd-stack fd-gap-xs">
+    <section class="meal-detail__surface meal-detail__surface--satiety fd-stack fd-gap-card-item">
         <span class="meal-detail__surface-label fd-ui-meta-text">{{ 'MEAL_DETAIL.SUMMARY.SATIETY_AFTER' | translate }}</span>
         <span class="meal-detail__satiety-value">
             <span class="meal-detail__satiety-emoji" aria-hidden="true">{{ postMealSatietyMeta().emoji }}</span>
@@ -59,7 +59,7 @@
 </div>
 
 @if (meal().comment) {
-    <section class="meal-detail__surface meal-detail__surface--comment fd-stack fd-gap-xs">
+    <section class="meal-detail__surface meal-detail__surface--comment fd-stack fd-gap-card-item">
         <span class="meal-detail__surface-label fd-ui-meta-text">{{ 'MEAL_DETAIL.SUMMARY.COMMENT' | translate }}</span>
         <span class="meal-detail__surface-value fd-ui-body-sm"> {{ meal().comment }} </span>
     </section>

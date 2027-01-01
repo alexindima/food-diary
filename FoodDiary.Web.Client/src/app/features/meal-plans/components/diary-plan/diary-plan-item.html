@@ -4,8 +4,8 @@
 @let disabled = 'DISABLED_HINTS.OPERATION_BUSY' | translate;
 @let kcal = 'GENERAL.UNITS.KCAL' | translate;
 <fd-ui-card>
-    <div class="fd-row fd-align-center fd-justify-between fd-gap-xxs">
-        <strong class="heading fd-row fd-align-center fd-gap-xs fd-ui-body-sm">
+    <div class="fd-row fd-align-center fd-justify-between fd-gap-card-inline">
+        <strong class="heading fd-row fd-align-center fd-gap-card-item fd-ui-body-sm">
             <fd-ui-icon name="calendar_today" size="sm" />
             {{ 'MEAL_PLANS.DIARY.TITLE' | translate: { meal: title } }}
         </strong>
@@ -23,13 +23,13 @@
         </fd-ui-button>
     </div>
     <div class="body">
-        <div class="dish fd-row fd-align-center fd-gap-xs">
+        <div class="dish fd-row fd-align-center fd-gap-card-item">
             @if (row.image; as image) {
                 <img class="picture" alt="" width="56" height="56" [ngSrc]="image" />
             } @else {
                 <span class="picture"><fd-ui-icon name="restaurant" size="lg" /></span>
             }
-            <div class="details fd-stack fd-gap-xxs">
+            <div class="details fd-stack fd-gap-card-inline">
                 <strong class="fd-ui-body-sm">{{ name }}</strong>
                 <span class="fd-ui-caption"
                     >{{ (row.source.calories | localizedNumber: language()) || '—' }} {{ kcal }} ·
@@ -57,7 +57,7 @@
             "
             (click)="preview.emit()"
         >
-            <span class="desktop fd-row fd-align-center fd-gap-xxs">
+            <span class="desktop fd-row fd-align-center fd-gap-card-inline">
                 <fd-ui-icon size="sm" [name]="row.readonly ? 'visibility' : 'check'" />
                 {{ (row.readonly ? 'MEAL_PLANS.DIARY.VIEW' : 'MEAL_PLANS.DIARY.LOG_MEAL') | translate: { meal: (title | lowercase) } }}
             </span>

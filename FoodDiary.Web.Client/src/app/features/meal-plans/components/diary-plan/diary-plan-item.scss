@@ -4,9 +4,9 @@
     display: block;
     min-width: 0;
     --fd-bg-card-surface: var(--fd-bg-surface-brand);
-    --fd-space-card-padding-x: var(--fd-space-md);
-    --fd-space-card-padding-y: var(--fd-space-sm);
-    --fd-space-card-content-gap: var(--fd-space-xs);
+    --fd-space-card-padding-x: var(--fd-space-card-group-gap);
+    --fd-space-card-padding-y: var(--fd-space-card-section-gap);
+    --fd-space-card-content-gap: var(--fd-space-card-item-gap);
 }
 
 .heading,
@@ -24,7 +24,7 @@
 
 .body {
     display: grid;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
 }
 
 .dish,
@@ -51,14 +51,14 @@
 
 @media #{variables.$media-phone} {
     :host {
-        --fd-space-card-padding-y: var(--fd-space-xs);
-        --fd-space-card-content-gap: var(--fd-space-xxs);
+        --fd-space-card-padding-y: var(--fd-space-card-item-gap);
+        --fd-space-card-content-gap: var(--fd-space-card-inline-gap);
     }
 
     .body {
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
     }
 
     .picture {
@@ -79,6 +79,6 @@
     }
 
     .record {
-        --fd-button-compact-padding-x: var(--fd-space-xs);
+        --fd-button-compact-padding-x: var(--fd-space-card-item-gap);
     }
 }

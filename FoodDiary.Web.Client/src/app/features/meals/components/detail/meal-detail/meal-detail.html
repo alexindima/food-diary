@@ -41,7 +41,7 @@
         </div>
     </header>
 
-    <div class="meal-detail fd-stack fd-gap-lg">
+    <div class="meal-detail fd-stack fd-gap-card-wide">
         <fd-meal-detail-summary
             [meal]="meal"
             [macroSummaryBlocks]="macroSummaryBlocks()"
@@ -53,7 +53,7 @@
         />
     </div>
 
-    <div fdUiDialogFooter class="meal-detail__footer fd-stack fd-gap-sm">
+    <div fdUiDialogFooter class="meal-detail__footer fd-stack fd-gap-card-section">
         <div class="meal-detail__actions fd-ui-actions fd-ui-actions--end">
             <fd-ui-button size="md" variant="secondary" icon="replay" (click)="onRepeat()">
                 {{ 'MEAL_DETAIL.REPEAT_BUTTON' | translate }}

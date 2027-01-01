@@ -1,11 +1,11 @@
 @let kcal = 'GENERAL.UNITS.KCAL' | translate;
 @let current = total();
-<div class="sum fd-row fd-wrap fd-align-center fd-justify-between fd-gap-xs">
-    <div class="added fd-row fd-align-center fd-gap-xs">
+<div class="sum fd-row fd-wrap fd-align-center fd-justify-between fd-gap-card-item">
+    <div class="added fd-row fd-align-center fd-gap-card-item">
         {{ 'MEAL_LIST.REPEAT_DAY.ADDED' | translate }}
         <strong>{{ (summary().calories | localizedNumber: language()) || '—' }} {{ kcal }}</strong>
     </div>
-    <div class="nutrients fd-row fd-wrap fd-justify-between fd-gap-xs">
+    <div class="nutrients fd-row fd-wrap fd-justify-between fd-gap-card-item">
         @for (item of nutrients(); track item.key) {
             <span>
                 <span class="fd-visually-hidden-focusable">{{ `GENERAL.NUTRIENTS.${item.key}` | translate }}</span>
@@ -21,7 +21,7 @@
         <span class="addition" [style.width.%]="bar.added"></span>
         <span class="excess" [style.width.%]="bar.over"></span>
     </div>
-    <div class="balance fd-row fd-wrap fd-align-center fd-justify-between fd-gap-xxs">
+    <div class="balance fd-row fd-wrap fd-align-center fd-justify-between fd-gap-card-inline">
         <span>
             <span class="prefix">{{ 'MEAL_LIST.REPEAT_DAY.NEXT' | translate }} </span>
             {{ current | localizedNumber: language() }} {{ 'MEAL_LIST.OF' | translate }} {{ bar.goal | localizedNumber: language() }}

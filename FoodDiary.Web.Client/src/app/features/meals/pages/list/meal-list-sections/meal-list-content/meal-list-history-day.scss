@@ -7,7 +7,7 @@
 .day-head {
     display: flex;
     align-items: center;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
     justify-content: space-between;
 }
 
@@ -47,19 +47,19 @@
 }
 
 .day-head[aria-expanded='true'] {
-    margin-bottom: var(--fd-space-sm);
+    margin-bottom: var(--fd-space-card-section-gap);
 }
 
 .totals {
     container-name: meal-day;
     container-type: inline-size;
-    padding-bottom: var(--fd-space-sm);
+    padding-bottom: var(--fd-space-card-section-gap);
 }
 
 .footer {
     flex-wrap: wrap;
     border-top: var(--fd-border-default);
-    padding-top: var(--fd-space-xs);
+    padding-top: var(--fd-space-card-item-gap);
 }
 
 .short-action {
@@ -77,9 +77,9 @@
     .footer {
         display: grid;
         grid-template-columns: 0.9fr 1.1fr 1.35fr;
-        gap: var(--fd-space-xxs);
-        --fd-button-text-padding-x: var(--fd-space-xxs);
-        --fd-button-gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
+        --fd-button-text-padding-x: var(--fd-space-card-inline-gap);
+        --fd-button-gap: var(--fd-space-card-inline-gap);
         --fd-button-font-size: var(--fd-text-helper-size);
     }
     .footer fd-ui-button {

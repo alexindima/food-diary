@@ -1,6 +1,6 @@
 @if (plan.error()) {
     <fd-ui-card>
-        <div class="fd-row fd-align-center fd-justify-between fd-gap-xs">
+        <div class="fd-row fd-align-center fd-justify-between fd-gap-card-item">
             <span role="alert" class="fd-ui-body-sm">{{ 'MEAL_PLANS.DIARY.LOAD_ERROR' | translate }}</span>
             <fd-ui-button size="sm" fill="text" (click)="plan.retry()">{{ 'MEAL_PLANS.DIARY.RETRY' | translate }}</fd-ui-button>
         </div>
@@ -38,7 +38,7 @@
         </fd-ui-button>
     }
     @if (plan.skippedCount()) {
-        <div class="fd-row fd-align-center fd-justify-between fd-gap-xs">
+        <div class="fd-row fd-align-center fd-justify-between fd-gap-card-item">
             <span class="fd-ui-caption">{{ 'MEAL_PLANS.DIARY.SKIPPED' | translate: { count: plan.skippedCount() } }}</span>
             <fd-ui-button size="sm" fill="text" icon="undo" (click)="plan.restore()">{{
                 'MEAL_PLANS.DIARY.RESTORE' | translate

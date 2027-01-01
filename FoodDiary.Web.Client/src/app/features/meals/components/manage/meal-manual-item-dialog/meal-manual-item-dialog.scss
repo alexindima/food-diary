@@ -3,7 +3,7 @@
 
     &__section {
         display: grid;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
     }
 
     &__label {
@@ -22,8 +22,8 @@
         align-items: center;
         width: 100%;
         min-height: var(--fd-size-control-lg);
-        padding: var(--fd-space-sm) var(--fd-space-md);
-        gap: var(--fd-space-sm);
+        padding: var(--fd-space-card-section-gap) var(--fd-space-card-group-gap);
+        gap: var(--fd-space-card-section-gap);
         border: var(--fd-border-muted);
         border-radius: var(--fd-radius-md);
         background: var(--fd-bg-surface);
@@ -60,7 +60,7 @@
     &__source-content {
         display: grid;
         min-width: 0;
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
     }
 
     &__source-name,

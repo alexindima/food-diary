@@ -18,7 +18,7 @@
     top: var(--fd-space-sm);
     right: var(--fd-space-sm);
     z-index: 5;
-    padding: var(--fd-space-xs) var(--fd-space-sm);
+    padding: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
     border: var(--fd-border-width) solid var(--fd-color-border-control-radio);
     border-radius: var(--fd-radius-pill);
     background: var(--fd-bg-dialog);
@@ -80,7 +80,7 @@
 .photo-ai-dialog__annotation-card {
     position: absolute;
     width: min(12rem, 42%);
-    padding: var(--fd-space-xs) var(--fd-space-sm);
+    padding: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
     border: var(--fd-border-width) solid var(--fd-color-border-control-radio);
     border-radius: var(--fd-radius-md);
     background: var(--fd-color-surface-raised);
@@ -92,7 +92,7 @@
 .photo-ai-dialog__annotation-title,
 .photo-ai-dialog__annotation-nutrition {
     display: flex;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
     overflow: hidden;
     white-space: nowrap;
 }
@@ -104,9 +104,9 @@
 }
 
 .photo-ai-dialog__annotation-nutrition {
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
     align-items: baseline;
-    margin-top: var(--fd-space-xs);
+    margin-top: var(--fd-space-card-item-gap);
 }
 
 .photo-ai-dialog__annotation-nutrition strong {
@@ -199,7 +199,7 @@
 }
 
 .photo-ai-dialog__edit-list {
-    padding: var(--fd-space-sm);
+    padding: var(--fd-space-card-section-gap);
     border-radius: var(--photo-ai-card-radius);
     border: var(--fd-border-width) solid var(--photo-ai-border);
     background: var(--photo-ai-surface);
@@ -207,7 +207,7 @@
 
 .photo-ai-dialog__edit-row {
     grid-template-columns: 28px minmax(0, 2fr) minmax(0, 0.8fr) minmax(0, 0.7fr) minmax(0, 1fr) 28px;
-    padding: var(--fd-space-xs) var(--fd-space-sm);
+    padding: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
     border-radius: var(--photo-ai-field-radius);
     border: var(--fd-border-width) solid var(--photo-ai-border);
     background: var(--photo-ai-surface-muted);
@@ -225,7 +225,7 @@
     height: var(--fd-size-control-toolbar);
     border-radius: var(--fd-radius-input);
     border: var(--fd-border-width) solid var(--photo-ai-border);
-    padding: 0 var(--fd-space-sm);
+    padding: 0 var(--fd-space-card-section-gap);
     background: var(--fd-bg-dialog);
 }
 
@@ -257,7 +257,7 @@
 }
 
 .photo-ai-dialog__edit-add {
-    margin-top: var(--fd-space-xs);
+    margin-top: var(--fd-space-card-item-gap);
     --fd-button-height: var(--fd-size-control-md-plus);
     --fd-button-height-explicit: var(--fd-size-control-md-plus);
     --fd-button-border-radius: var(--fd-radius-pill);
@@ -267,7 +267,7 @@
 }
 
 .photo-ai-dialog__title-actions {
-    padding-left: var(--fd-space-xxs);
+    padding-left: var(--fd-space-card-inline-gap);
     margin-left: auto;
 }
 
@@ -314,11 +314,11 @@
 .photo-ai-dialog__table-head {
     background: var(--photo-ai-surface-muted);
     color: var(--fd-color-text-muted);
-    padding: var(--fd-space-xs) var(--fd-space-md);
+    padding: var(--fd-space-card-item-gap) var(--fd-space-card-group-gap);
 }
 
 .photo-ai-dialog__table-row {
-    padding: var(--fd-space-sm) var(--fd-space-md);
+    padding: var(--fd-space-card-section-gap) var(--fd-space-card-group-gap);
     color: var(--fd-color-text);
     border-top: var(--fd-border-width) solid var(--photo-ai-border);
 }
@@ -347,7 +347,7 @@
 
 .photo-ai-dialog__nutrition-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--fd-space-xs) var(--fd-space-sm);
+    gap: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
 }
 
 .photo-ai-dialog__nutrition-label {
@@ -361,13 +361,13 @@
 
 .photo-ai-dialog__nutrition-loading {
     margin-top: var(--fd-space-card-profile-gap);
-    padding: var(--fd-space-sm) var(--fd-space-md);
+    padding: var(--fd-space-card-section-gap) var(--fd-space-card-group-gap);
     border-radius: var(--fd-radius-input);
     border: var(--fd-border-dashed);
     background: var(--fd-bg-nutrition-loading);
     display: flex;
     align-items: center;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
 }
 
 .photo-ai-dialog__nutrition-bar {
@@ -401,7 +401,7 @@
 }
 
 .photo-ai-dialog__nutrition-error {
-    margin-top: var(--fd-space-sm);
+    margin-top: var(--fd-space-card-section-gap);
 }
 
 @keyframes nutrition-progress {
@@ -422,13 +422,13 @@
 }
 
 .photo-ai-dialog__actions {
-    --fd-actions-gap: var(--fd-space-sm);
+    --fd-actions-gap: var(--fd-space-card-section-gap);
 }
 
 @media #{variables.$media-phablet} {
     .photo-ai-dialog__annotation-card {
         width: min(10rem, 48%);
-        padding: var(--fd-space-xs);
+        padding: var(--fd-space-card-item-gap);
     }
 
     .photo-ai-dialog__annotation-nutrition span {

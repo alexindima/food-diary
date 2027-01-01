@@ -1,14 +1,14 @@
 @if (shouldRender()) {
     @if (isInline()) {
-        <div class="quick-meal quick-meal--inline fd-grid fd-gap-sm" role="region" [attr.aria-labelledby]="titleId">
-            <div class="fd-row fd-justify-between fd-gap-xs">
+        <div class="quick-meal quick-meal--inline fd-grid fd-gap-card-section" role="region" [attr.aria-labelledby]="titleId">
+            <div class="fd-row fd-justify-between fd-gap-card-item">
                 <div>
                     <div class="fd-ui-card-title" [id]="titleId">{{ 'QUICK_MEAL.TITLE' | translate }}</div>
                     <div class="fd-ui-body-sm fd-ui-text-muted" aria-live="polite">
                         {{ items().length }} {{ itemsLabelKey() | translate }}
                     </div>
                 </div>
-                <div class="fd-row fd-gap-xs">
+                <div class="fd-row fd-gap-card-item">
                     <fd-ui-button
                         class="quick-meal__header-action"
                         variant="secondary"
@@ -83,7 +83,7 @@
 }
 
 <ng-template #body>
-    <fieldset class="quick-meal__details fd-grid fd-gap-sm" [disabled]="isSaving()" [attr.aria-busy]="isSaving()">
+    <fieldset class="quick-meal__details fd-grid fd-gap-card-section" [disabled]="isSaving()" [attr.aria-busy]="isSaving()">
         <div class="quick-meal__meta-fields">
             <fd-ui-select
                 [label]="'HEADER.MEAL' | translate"

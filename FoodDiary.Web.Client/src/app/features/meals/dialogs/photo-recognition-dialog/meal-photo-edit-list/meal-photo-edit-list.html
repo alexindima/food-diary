@@ -1,11 +1,11 @@
-<div class="photo-ai-dialog__edit-list fd-stack fd-gap-xs" cdkDropList (cdkDropListDropped)="onDrop($event)">
+<div class="photo-ai-dialog__edit-list fd-stack fd-gap-card-item" cdkDropList (cdkDropListDropped)="onDrop($event)">
     @for (item of items(); track item.id; let i = $index) {
         @let error = itemErrors()[i] ?? null;
-        <div class="photo-ai-dialog__edit-row fd-grid fd-gap-xs fd-align-center" cdkDrag>
+        <div class="photo-ai-dialog__edit-row fd-grid fd-gap-card-item fd-align-center" cdkDrag>
             <div class="photo-ai-dialog__edit-handle fd-inline-center" cdkDragHandle>
                 <fd-ui-icon name="drag_indicator" />
             </div>
-            <div class="fd-stack fd-gap-xxs fd-min-w-0">
+            <div class="fd-stack fd-gap-card-inline fd-min-w-0">
                 <label class="fd-ui-caption" [attr.for]="`saved-ai-${item.id}-name`">{{
                     'MEAL_MANAGE.PHOTO_AI_DIALOG.FIELD_NAME' | translate: { row: i + 1 }
                 }}</label>
@@ -19,7 +19,7 @@
                     (input)="updateItem(i, 'name', nameInput.value)"
                 />
             </div>
-            <div class="fd-stack fd-gap-xxs fd-min-w-0">
+            <div class="fd-stack fd-gap-card-inline fd-min-w-0">
                 <label class="fd-ui-caption" [attr.for]="`saved-ai-${item.id}-amount`">{{
                     'MEAL_MANAGE.PHOTO_AI_DIALOG.FIELD_AMOUNT' | translate: { row: i + 1 }
                 }}</label>
@@ -34,7 +34,7 @@
                     (input)="updateItem(i, 'amount', amountInput.value)"
                 />
             </div>
-            <div class="fd-stack fd-gap-xxs fd-min-w-0">
+            <div class="fd-stack fd-gap-card-inline fd-min-w-0">
                 <label class="fd-ui-caption" [attr.for]="`saved-ai-${item.id}-unit`">{{
                     'MEAL_MANAGE.PHOTO_AI_DIALOG.FIELD_UNIT' | translate: { row: i + 1 }
                 }}</label>
@@ -50,7 +50,7 @@
                     }
                 </select>
             </div>
-            <div class="photo-ai-dialog__edit-field--resolution fd-stack fd-gap-xxs fd-min-w-0">
+            <div class="photo-ai-dialog__edit-field--resolution fd-stack fd-gap-card-inline fd-min-w-0">
                 <label class="fd-ui-caption" [attr.for]="`saved-ai-${item.id}-resolution`">{{
                     'MEAL_MANAGE.PHOTO_AI_DIALOG.FIELD_RESOLUTION' | translate: { row: i + 1 }
                 }}</label>

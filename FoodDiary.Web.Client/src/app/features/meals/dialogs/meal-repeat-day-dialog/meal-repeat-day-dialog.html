@@ -1,7 +1,7 @@
 <fd-ui-dialog-shell size="md" [title]="'MEAL_LIST.REPEAT_DAY.TITLE' | translate" [disableClose]="day.saving()">
-    <div class="content fd-stack fd-gap-sm">
+    <div class="content fd-stack fd-gap-card-section">
         @let relative = labels();
-        <div class="dates fd-grid fd-align-center fd-gap-xs">
+        <div class="dates fd-grid fd-align-center fd-gap-card-item">
             <fd-ui-date-input
                 [label]="'MEAL_LIST.REPEAT_DAY.FROM' | translate"
                 [todayLabel]="relative?.today"
@@ -21,7 +21,7 @@
             />
         </div>
         @if (day.errorKey(); as error) {
-            <div role="alert" class="error fd-row fd-wrap fd-align-center fd-gap-xs">
+            <div role="alert" class="error fd-row fd-wrap fd-align-center fd-gap-card-item">
                 <span>{{ error | translate }}</span>
                 <fd-ui-button size="sm" fill="text" [hidden]="!day.canRetry()" (click)="day.retry()">{{
                     'MEAL_LIST.REPEAT_DAY.RETRY' | translate
@@ -29,7 +29,7 @@
             </div>
         }
         @if (day.loading()) {
-            <div class="fd-stack fd-gap-sm" role="status" [attr.aria-label]="'COMMON.LOADING' | translate">
+            <div class="fd-stack fd-gap-card-section" role="status" [attr.aria-label]="'COMMON.LOADING' | translate">
                 <fd-skeleton width="36%" />
                 <fd-skeleton variant="rect" height="var(--fd-size-control-xxl)" />
                 <fd-skeleton variant="rect" height="var(--fd-size-control-xxl)" />
@@ -38,7 +38,7 @@
             </div>
         } @else if (day.rows().length > 0) {
             @if (day.showFilterHint()) {
-                <div class="filter-hint fd-row fd-gap-xs fd-ui-body-sm">
+                <div class="filter-hint fd-row fd-gap-card-item fd-ui-body-sm">
                     <fd-ui-icon name="info_outline" size="sm" />
                     <span>{{ 'MEAL_LIST.REPEAT_DAY.FILTER_HINT' | translate }}</span>
                 </div>
@@ -49,7 +49,7 @@
             <p role="status">{{ (day.sourceDate() ? 'MEAL_LIST.REPEAT_DAY.EMPTY' : 'MEAL_LIST.REPEAT_DAY.PICK_SOURCE') | translate }}</p>
         }
     </div>
-    <div fdUiDialogFooter class="actions fd-row fd-align-center fd-gap-xs">
+    <div fdUiDialogFooter class="actions fd-row fd-align-center fd-gap-card-item">
         <fd-ui-button
             variant="secondary"
             fill="outline"

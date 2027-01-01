@@ -1,12 +1,12 @@
 @if (!isNutritionLoading()) {
     @if (items().length) {
-        <div class="photo-ai-dialog__nutrition fd-stack fd-gap-xs">
+        <div class="photo-ai-dialog__nutrition fd-stack fd-gap-card-item">
             <div class="photo-ai-dialog__nutrition-title fd-ui-card-title">
                 {{ 'MEAL_MANAGE.PHOTO_AI_DIALOG.NUTRITION_TITLE' | translate }}
             </div>
             <div class="photo-ai-dialog__nutrition-grid fd-grid">
                 @for (macro of items(); track macro.key) {
-                    <div class="photo-ai-dialog__nutrition-item fd-stack fd-gap-xxs">
+                    <div class="photo-ai-dialog__nutrition-item fd-stack fd-gap-card-inline">
                         <span class="photo-ai-dialog__nutrition-label fd-ui-stat-label"> {{ macro.labelKey | translate }} </span>
                         <span class="photo-ai-dialog__nutrition-value fd-ui-stat-value">
                             {{ macro.value | number: macro.numberFormat : locale() }} {{ macro.unitKey | translate }}

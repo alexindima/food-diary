@@ -1,4 +1,4 @@
-<div class="meal-manage__ai-summary-listing fd-stack fd-gap-sm">
+<div class="meal-manage__ai-summary-listing fd-stack fd-gap-card-section">
     @for (row of aiSessionRows(); track row.session) {
         <div class="meal-manage__ai-summary fd-stack fd-gap-card-item">
             <div class="meal-manage__ai-summary-header fd-row fd-gap-card-item fd-justify-between fd-align-start">
@@ -9,12 +9,12 @@
                         <fd-ui-icon name="auto_awesome" size="md" />
                     }
                 </div>
-                <div class="meal-manage__ai-summary-heading fd-stack fd-gap-xxs">
+                <div class="meal-manage__ai-summary-heading fd-stack fd-gap-card-inline">
                     <div class="meal-manage__ai-summary-title fd-ui-body-sm">
                         {{ 'MEAL_MANAGE.ITEMS_AI_SUMMARY' | translate: { count: row.itemCount } }}
                     </div>
-                    <div class="meal-manage__ai-summary-stats fd-stack fd-gap-xxs fd-ui-caption fd-ui-text-muted">
-                        <div class="meal-manage__ai-summary-calories fd-row fd-gap-xxs fd-align-baseline">
+                    <div class="meal-manage__ai-summary-stats fd-stack fd-gap-card-inline fd-ui-caption fd-ui-text-muted">
+                        <div class="meal-manage__ai-summary-calories fd-row fd-gap-card-inline fd-align-baseline">
                             <span class="meal-manage__ai-summary-label"> {{ 'GENERAL.NUTRIENTS.CALORIES' | translate }}: </span>
                             <span>{{ row.caloriesLabel }}</span>
                         </div>
@@ -52,10 +52,10 @@
                     />
                 </div>
             </div>
-            <div class="meal-manage__ai-summary-body fd-row fd-gap-md">
+            <div class="meal-manage__ai-summary-body fd-row fd-gap-card-group">
                 <div class="meal-manage__ai-summary-list fd-stack fd-gap-card-inline fd-ui-body-sm">
                     @for (aiItem of row.visibleItems; track $index) {
-                        <div class="meal-manage__ai-summary-row fd-row fd-gap-md fd-justify-between">
+                        <div class="meal-manage__ai-summary-row fd-row fd-gap-card-group fd-justify-between">
                             <span class="meal-manage__ai-summary-name"> {{ aiItem.nameLabel }} </span>
                             <span class="meal-manage__ai-summary-amount"> {{ aiItem.amountLabel }} </span>
                         </div>

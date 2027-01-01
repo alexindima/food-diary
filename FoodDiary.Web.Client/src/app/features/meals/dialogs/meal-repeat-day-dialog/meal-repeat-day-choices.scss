@@ -3,11 +3,11 @@
     --repeat-portions: 7.25rem;
     --repeat-energy: 5.25rem;
     --repeat-columns: minmax(0, 1fr) var(--repeat-portions) var(--repeat-energy);
-    --repeat-gap: var(--fd-space-sm);
+    --repeat-gap: var(--fd-space-card-section-gap);
 }
 .hint {
-    margin-bottom: var(--fd-space-xs);
-    padding: var(--fd-space-xs) var(--fd-space-sm);
+    margin-bottom: var(--fd-space-card-item-gap);
+    padding: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
     background: var(--fd-bg-brand-tint);
     border-radius: var(--fd-radius-lg);
     font-size: var(--fd-text-helper-size);
@@ -36,7 +36,7 @@
     }
     label {
         text-align: start;
-        padding-block: var(--fd-space-xs);
+        padding-block: var(--fd-space-card-item-gap);
         cursor: pointer;
     }
     input {
@@ -51,7 +51,7 @@
     :host {
         --repeat-columns: minmax(0, 1fr) var(--repeat-portions);
         --repeat-portions: 6.75rem;
-        --repeat-gap: var(--fd-space-xs);
+        --repeat-gap: var(--fd-space-card-item-gap);
     }
     .calories {
         display: none;

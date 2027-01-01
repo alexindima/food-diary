@@ -36,7 +36,7 @@
     @media #{variables.$media-phone} {
         flex-wrap: nowrap;
         overflow-x: auto;
-        padding: var(--fd-space-xxs);
+        padding: var(--fd-space-card-inline-gap);
         scrollbar-width: none;
         > span,
         > fd-ui-button {

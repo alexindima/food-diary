@@ -24,15 +24,15 @@
 
 @container repeat-day (width < 410px) {
     .dates {
-        gap: var(--fd-space-xxs);
-        --fd-space-control-segment-padding-x: var(--fd-space-xs);
+        gap: var(--fd-space-card-inline-gap);
+        --fd-space-control-segment-padding-x: var(--fd-space-card-item-gap);
     }
 }
 
 @container repeat-day (width < 316px) {
     .dates {
         grid-template-columns: 1fr;
-        gap: var(--fd-space-md);
+        gap: var(--fd-space-card-group-gap);
 
         fd-ui-icon {
             display: none;
@@ -49,7 +49,7 @@
         flex: 1;
         --fd-button-width: 100%;
         --fd-button-white-space: normal;
-        --fd-button-padding-x: var(--fd-space-xs);
+        --fd-button-padding-x: var(--fd-space-card-item-gap);
     }
 }
 

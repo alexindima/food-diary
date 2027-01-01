@@ -1,5 +1,5 @@
 <fd-ui-card #nutritionCard class="nutrition-card" [class.expanded]="expanded()">
-    <div #heading class="heading fd-row fd-gap-xs">
+    <div #heading class="heading fd-row fd-gap-card-item">
         <fd-ui-icon name="local_fire_department" size="sm" />
         <h2>{{ 'MEAL_NUTRITION.TITLE' | translate }}</h2>
         <fd-ui-button
@@ -10,7 +10,7 @@
             [fdUiMenuTrigger]="modeMenu"
             [ariaLabel]="`${('MEAL_MANAGE.NUTRITION_MODE.ARIA' | translate)} · ${(modeLabel() | translate)}`"
         >
-            <span class="mode fd-row fd-gap-xxs">{{ modeLabel() | translate }} <fd-ui-icon name="expand_more" size="sm" /></span>
+            <span class="mode fd-row fd-gap-card-inline">{{ modeLabel() | translate }} <fd-ui-icon name="expand_more" size="sm" /></span>
         </fd-ui-button>
         <fd-ui-menu #modeMenu="fdUiMenu">
             @for (option of nutritionModeOptions(); track option.value) {
@@ -27,13 +27,13 @@
                 <strong>{{ (totals().calories | localizedNumber: language()) || '—' }}</strong>
                 <span [hidden]="totals().calories === null">{{ 'GENERAL.UNITS.KCAL' | translate }}</span>
             </div>
-            <div class="segments fd-row fd-gap-micro" aria-hidden="true">
+            <div class="segments fd-row fd-gap-card-tight" aria-hidden="true">
                 @for (segment of macroBarState().segments; track segment.key) {
                     <span [class]="segment.key" [style.width.%]="segment.percent"></span>
                 }
             </div>
             @for (macro of macros; track macro.key) {
-                <div [class]="`macro fd-row fd-gap-xs ${macro.key}`">
+                <div [class]="`macro fd-row fd-gap-card-item ${macro.key}`">
                     {{ macro.label | translate }}
                     <strong
                         >{{ (totals()[macro.key] | localizedNumber: language() : 0 : 1) || '—' }}
@@ -74,7 +74,7 @@
     [ariaExpanded]="expanded()"
     (click)="toggleDetails()"
 >
-    <span class="day-row fd-row fd-gap-xs">
+    <span class="day-row fd-row fd-gap-card-item">
         <fd-ui-icon name="track_changes" size="sm" />
         {{ preview()?.caption ?? 'MEAL_NUTRITION.LEFT' | translate }}
         <strong

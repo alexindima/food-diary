@@ -711,7 +711,6 @@ export default {
                 'src/app/components/shared/ai-input-bar/ai-input-bar.scss',
                 'src/app/components/shared/image-upload-field/image-upload-field.scss',
                 'src/app/features/dashboard/pages/_dashboard-shell.scss',
-                'src/app/features/meals/components/quick-meal-drawer/quick-meal-drawer.scss',
             ],
             rules: { 'declaration-property-value-disallowed-list': fixedPositionValueRules },
         },
@@ -741,11 +740,19 @@ export default {
         },
         // Apply after the general stylesheet and public-page overrides to preserve their geometry rules.
         {
-            files: ['projects/fooddiary-admin/src/**/*.{css,scss}'],
+            files: [
+                'projects/fooddiary-admin/src/**/*.{css,scss}',
+                'src/app/components/shared/meal-card/**/*.{css,scss}',
+                'src/app/features/meal-plans/components/diary-plan/**/*.{css,scss}',
+                'src/app/features/meals/**/*.{css,scss}',
+            ],
             rules: withoutPrimitiveSpacing(componentValueRules, spacingProperties),
         },
         {
-            files: ['projects/fooddiary-admin/src/app/features/admin-billing/pages/admin-billing.scss'],
+            files: [
+                'projects/fooddiary-admin/src/app/features/admin-billing/pages/admin-billing.scss',
+                'src/app/features/meals/components/quick-meal-drawer/quick-meal-drawer.scss',
+            ],
             rules: withoutPrimitiveSpacing(fixedPositionValueRules, spacingProperties),
         },
         {
