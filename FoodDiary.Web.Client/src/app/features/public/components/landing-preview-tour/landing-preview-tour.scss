@@ -4,7 +4,7 @@
 }
 .landing-preview {
     &__body {
-        padding-top: var(--fd-space-lg);
+        padding-top: var(--fd-space-card-wide-gap);
 
         h2 {
             margin: 0;
@@ -28,7 +28,7 @@
         // Keep the day chart visible while the reader selects a later meal.
         @media (min-width: 1180px) and (min-height: 720px) {
             position: sticky;
-            top: var(--fd-space-md);
+            top: var(--fd-space-card-group-gap);
         }
     }
 

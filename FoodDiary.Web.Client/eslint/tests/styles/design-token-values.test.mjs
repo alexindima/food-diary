@@ -3,6 +3,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 
+import { parse } from 'postcss-scss';
 import stylelint from 'stylelint';
 
 import { ruleName } from '../../../stylelint-rules/design-token-values.js';
@@ -40,6 +41,7 @@ const utilities = await readFile(join(app, '../styles/utilities.scss'), 'utf8');
 const gapUtilities = new Set(Array.from(utilities.matchAll(/^\.(fd-gap-[\w-]+)\s*\{/gm), ([, name]) => name));
 const tokens = await readFile(join(app, '../styles/design-tokens.scss'), 'utf8');
 const cardSpacing = new Set(Array.from(tokens.matchAll(/(--fd-space-card-[\w-]+):/g), ([, name]) => name));
+const primitiveSpacing = /(?:\bfd-gap-|--fd-space-)(?:micro|2xs|xxs|xs|sm|md|lg|xl|xxl)\b/;
 
 async function lintSpacing(codeFilename, declarations, rule = ruleName) {
     const result = await stylelint.lint({
@@ -53,7 +55,7 @@ async function checkTemplateSpacing(filename) {
     const source = await readFile(filename, 'utf8');
     // fd-ui-input reads the primitive directly for its unit. Permit one remapping, never a primitive read.
     const template = filename === labelStyles ? source.replace(labelUnitGap, '') : source;
-    assert.doesNotMatch(template, /(?:\bfd-gap-|--fd-space-)(?:micro|2xs|xxs|xs|sm|md|lg|xl|xxl)\b/);
+    assert.doesNotMatch(template, primitiveSpacing, filename);
     for (const [name] of template.matchAll(/\bfd-gap-[\w-]+/g)) {
         assert.ok(gapUtilities.has(name), `${filename} uses an undefined spacing utility: ${name}`);
     }
@@ -68,6 +70,68 @@ async function checkSpacingCases(filename, allowed, rejected, rule = ruleName) {
         filename,
     );
 }
+
+test('public pages, guest recipes and preview controls keep primitive spacing out of templates and Angular hosts', async () => {
+    for (const directory of [
+        'features/public',
+        'features/recipes/pages/public-catalog',
+        'features/recipes/pages/public-detail',
+        'components/shared/appearance-dialog',
+        'components/shared/meals-preview',
+    ]) {
+        const root = join(app, directory);
+        for (const file of await readdir(root, { recursive: true })) {
+            if (file.endsWith('.html') || (file.endsWith('.ts') && !file.endsWith('.spec.ts'))) {
+                await checkTemplateSpacing(join(root, file));
+            }
+        }
+    }
+});
+
+test('public legal typography uses shared spacing for projected and translated content', async () => {
+    const typography = parse(await readFile(join(app, '../styles/typography.scss'), 'utf8'));
+    const legal = typography.nodes.find(node => node.type === 'rule' && node.selector === '.fd-legal-content');
+    assert.ok(legal);
+    assert.doesNotMatch(legal.toString(), primitiveSpacing);
+});
+
+test('public spacing rejects primitives inside offsets, custom properties and responsive calculations', async () => {
+    const rule = 'declaration-property-value-disallowed-list';
+    const allowed = [
+        'padding-block: clamp(var(--fd-space-card-wide-gap), 5vw, calc(2 * var(--fd-landing-section-gap)));',
+        'gap: var(--fd-landing-group-gap);',
+        'inset-inline-start: var(--fd-space-card-item-gap);',
+    ];
+    const rejected = [
+        'padding-block: clamp(var(--fd-space-card-wide-gap), 5vw, calc(2 * var(--fd-space-xxl)));',
+        'gap: var(--fd-space-xl);',
+        'margin: 0 var(--fd-space-lg);',
+        '--preview-offset: calc(var(--fd-space-md) + 1%);',
+        'inset-inline-end: var(--fd-space-sm);',
+        'right: var(--fd-space-xs);',
+        'width: var(--fd-space-xxs);',
+        'height: var(--fd-space-2xs);',
+        'box-shadow: 0 0 0 var(--fd-space-micro) currentColor;',
+        'gap: var(--fd-space-card-item-gap, 4px);',
+    ];
+    // Only public pages have the full-screen layout exception.
+    const fullScreen = ['position: fixed;', 'width: 100vw;', 'height: 100vh;'];
+    await checkSpacingCases(
+        join(app, 'features/public/pages/seo-landing/examples/day-example.scss'),
+        [...allowed, ...fullScreen],
+        rejected,
+        rule,
+    );
+    for (const file of [
+        '../styles/_public-showcase.scss',
+        'features/recipes/pages/public-catalog/_catalog-guest.scss',
+        'features/recipes/pages/public-detail/_detail-guest.scss',
+        'components/shared/appearance-dialog/appearance-dialog.scss',
+        'components/shared/meals-preview/meals-preview.scss',
+    ]) {
+        await checkSpacingCases(join(app, file), allowed, [...rejected, ...fullScreen], rule);
+    }
+});
 
 test('shared spacing exceptions stay local to the component that owns them', async () => {
     const exceptions = new Map([

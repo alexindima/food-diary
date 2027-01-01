@@ -29,7 +29,7 @@ section {
 }
 
 h2 {
-    margin: var(--fd-space-micro) 0 0;
+    margin: var(--fd-space-card-tight-gap) 0 0;
     font-size: var(--fd-text-metric-md-size);
     line-height: var(--fd-text-title-md-line-height);
     font-weight: var(--fd-text-title-md-weight);
@@ -51,7 +51,7 @@ output {
 
 ul {
     list-style: none;
-    margin: var(--fd-space-md) 0 0;
+    margin: var(--fd-space-card-group-gap) 0 0;
     padding: 0;
 }
 
@@ -61,7 +61,7 @@ li,
 }
 
 .meal {
-    padding-block: var(--fd-space-sm);
+    padding-block: var(--fd-space-card-section-gap);
 }
 
 .photo {
@@ -87,14 +87,14 @@ li,
 
 strong {
     display: block;
-    margin-top: var(--fd-space-xxs);
+    margin-top: var(--fd-space-card-inline-gap);
     font-weight: var(--fd-text-action-weight);
 }
 
 .groceries {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
-    column-gap: var(--fd-space-lg);
+    column-gap: var(--fd-space-card-wide-gap);
     min-height: 19rem;
     align-content: start;
 
@@ -107,7 +107,7 @@ strong {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
 
     b {
         font-size: var(--fd-text-body-tiny-size);
@@ -116,7 +116,7 @@ strong {
 }
 
 .remaining {
-    margin: var(--fd-space-sm) 0;
+    margin: var(--fd-space-card-section-gap) 0;
     color: var(--fd-color-primary-700);
     font-weight: var(--fd-text-action-weight);
     font-size: var(--fd-text-body-sm-size);
@@ -131,8 +131,8 @@ strong {
 }
 
 .demo-footer {
-    padding-top: var(--fd-space-md);
-    gap: var(--fd-space-sm);
+    padding-top: var(--fd-space-card-group-gap);
+    gap: var(--fd-space-card-section-gap);
     .demo-caption {
         flex: 1 1 12rem;
     }

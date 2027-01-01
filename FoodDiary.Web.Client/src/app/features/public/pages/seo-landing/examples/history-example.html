@@ -3,7 +3,7 @@
 } @else {
     @let kg = 'SEO_PAGE.KG' | translate;
     @if (!compare()) {
-        <div class="summary fd-row fd-justify-between fd-gap-xs">
+        <div class="summary fd-row fd-justify-between fd-gap-card-item">
             <p>
                 {{ 'SEO_PAGE.JUNE' | translate: { day: summary.firstDay }
                 }}<b>{{ summary.first | number: '1.1-1' : language() }} {{ kg }}</b>
@@ -21,7 +21,7 @@
             @let unit = data.unit | translate;
             @let reading = data.reading | number: '1.1-1' : language();
             <div class="series" [class.waist]="data.metric === 'waist'">
-                <p class="reading fd-row fd-wrap fd-align-center fd-justify-between fd-gap-xs" aria-live="polite" aria-atomic="true">
+                <p class="reading fd-row fd-wrap fd-align-center fd-justify-between fd-gap-card-item" aria-live="polite" aria-atomic="true">
                     <span>{{ data.label | translate }} · {{ 'SEO_PAGE.JUNE' | translate: { day: dayOfMonth() } }}</span>
                     <b [class.missing]="reading === null">{{ reading ? `${reading} ${unit}` : ('SEO_PAGE.NO_READING' | translate) }}</b>
                 </p>

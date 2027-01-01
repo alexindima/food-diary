@@ -9,7 +9,7 @@
             <nav class="document-topics" aria-labelledby="document-topics">
                 <h2 id="document-topics" tabindex="-1">{{ 'LEGAL_READER.TOPIC_TITLE' | translate }}</h2>
                 @for (topic of shortcuts(); track topic.href) {
-                    <a class="fd-row fd-align-center fd-justify-between fd-gap-md" [href]="topic.href">
+                    <a class="fd-row fd-align-center fd-justify-between fd-gap-card-group" [href]="topic.href">
                         {{ topic.label | translate }}
                         <fd-ui-icon name="expand_more" size="sm" />
                     </a>
@@ -28,7 +28,7 @@
         </nav>
         <div class="fd-legal-content">
             <ng-content />
-            <div class="document-actions fd-row fd-wrap fd-gap-md">
+            <div class="document-actions fd-row fd-wrap fd-gap-card-group">
                 <a [href]="contents">{{ 'LEGAL_READER.TOP' | translate }}</a>
                 <a [routerLink]="contact">{{ 'LEGAL_READER.CONTACT' | translate }}</a>
                 @if (page() !== 'PRIVACY_POLICY') {

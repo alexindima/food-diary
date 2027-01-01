@@ -1,7 +1,7 @@
 @let example = `${guideKey()}.EXAMPLE`;
 @let scenario = `${guideKey()}.SCENARIO`;
 <section class="example">
-    <div class="fd-stack fd-gap-md">
+    <div class="fd-stack fd-gap-card-group">
         <h2>{{ `${example}.TITLE` | translate }}</h2>
         <p>{{ `${example}.TEXT` | translate }}</p>
         <strong>{{ `${example}.FORMULA` | translate }}</strong>
@@ -42,17 +42,17 @@
     </div>
 </section>
 <section>
-    <div class="fd-stack fd-align-start fd-gap-md">
+    <div class="fd-stack fd-align-start fd-gap-card-group">
         <h2>{{ `${scenario}.TITLE` | translate }}</h2>
         <p>{{ `${scenario}.TEXT` | translate }}</p>
-        <a class="fd-inline-center fd-gap-xs" [routerLink]="related()">
+        <a class="fd-inline-center fd-gap-card-item" [routerLink]="related()">
             <span>{{ `${scenario}.LINK` | translate }}</span>
             <fd-ui-icon name="chevron_right" size="sm" />
         </a>
     </div>
-    <div class="fd-stack fd-gap-lg">
+    <div class="fd-stack fd-gap-card-wide">
         @for (check of checks; track check) {
-            <div class="fd-stack fd-gap-sm">
+            <div class="fd-stack fd-gap-card-section">
                 <h3>{{ `${scenario}.${check}.TITLE` | translate }}</h3>
                 <p>{{ `${scenario}.${check}.TEXT` | translate }}</p>
             </div>

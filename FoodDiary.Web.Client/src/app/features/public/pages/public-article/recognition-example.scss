@@ -1,11 +1,11 @@
 :host {
     display: grid;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
 }
 output {
     background: var(--fd-bg-brand-tint);
     color: var(--fd-color-primary-800);
-    padding: var(--fd-space-sm);
+    padding: var(--fd-space-card-section-gap);
     border-radius: var(--fd-radius-md);
     font-weight: var(--fd-text-action-weight);
 }
@@ -27,17 +27,17 @@ output b {
     color: var(--fd-color-text-muted);
 }
 .detail p {
-    margin: var(--fd-space-xxs) 0 0;
+    margin: var(--fd-space-card-inline-gap) 0 0;
 }
 .recognized {
     display: grid;
-    gap: var(--fd-space-xxs);
-    padding-top: var(--fd-space-sm);
+    gap: var(--fd-space-card-inline-gap);
+    padding-top: var(--fd-space-card-section-gap);
     border-top: var(--fd-border-muted);
     span {
         display: flex;
         justify-content: space-between;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
     }
     b {
         color: var(--fd-color-text);

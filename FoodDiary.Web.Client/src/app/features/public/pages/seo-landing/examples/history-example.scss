@@ -1,7 +1,7 @@
 .measurements {
     display: grid;
-    gap: var(--fd-space-md);
-    margin-block: var(--fd-space-md) var(--fd-space-xs);
+    gap: var(--fd-space-card-group-gap);
+    margin-block: var(--fd-space-card-group-gap) var(--fd-space-card-item-gap);
 }
 
 p {
@@ -40,9 +40,9 @@ b {
 
 .reading {
     min-height: var(--fd-size-control-md);
-    margin-bottom: var(--fd-space-xs);
+    margin-bottom: var(--fd-space-card-item-gap);
     border-top: var(--fd-border-muted);
-    padding-top: var(--fd-space-sm);
+    padding-top: var(--fd-space-card-section-gap);
 }
 
 .paired :first-child > .reading {

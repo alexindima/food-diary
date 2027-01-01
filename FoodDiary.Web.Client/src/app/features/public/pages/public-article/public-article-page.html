@@ -10,30 +10,33 @@
                 </h1>
                 <p class="lead">{{ `${key}.DESCRIPTION` | translate }}</p>
                 @if (key === 'PUBLIC_PAGES.CONTACT') {
-                    <div class="subjects fd-row fd-wrap fd-gap-sm">
+                    <div class="subjects fd-row fd-wrap fd-gap-card-section">
                         @for (subject of subjects; track subject.title) {
-                            <a class="fd-inline-center fd-gap-xs" [href]="`mailto:${supportEmail}?subject=${(subject.title | translate)}`">
+                            <a
+                                class="fd-inline-center fd-gap-card-item"
+                                [href]="`mailto:${supportEmail}?subject=${(subject.title | translate)}`"
+                            >
                                 {{ subject.label | translate }}<fd-ui-icon name="chevron_right" size="sm" />
                             </a>
                         }
                     </div>
-                    <a class="email fd-inline-center fd-gap-sm" [href]="`mailto:${supportEmail}`">
+                    <a class="email fd-inline-center fd-gap-card-section" [href]="`mailto:${supportEmail}`">
                         <fd-ui-icon name="mail" size="lg" />
                         <span>{{ supportEmail }}</span>
                     </a>
-                    <div class="copy-email fd-row fd-align-center fd-gap-sm fd-wrap">
+                    <div class="copy-email fd-row fd-align-center fd-gap-card-section fd-wrap">
                         <fd-ui-button variant="secondary" fill="outline" icon="content_copy" (click)="copyEmailAsync()">{{
                             'PUBLIC_PAGES.CONTACT.COPY' | translate
                         }}</fd-ui-button>
                         <span role="status">{{ feedback() | translate }}</span>
                     </div>
                 } @else {
-                    <div class="start fd-row fd-align-center fd-wrap fd-gap-md">
+                    <div class="start fd-row fd-align-center fd-wrap fd-gap-card-group">
                         <fd-ui-button variant="primary" size="lg" fdPublicAuth="register">
                             {{ `${key}.ACTION` | translate }}
                         </fd-ui-button>
                         <a
-                            class="steps-link fd-inline-center fd-gap-xs"
+                            class="steps-link fd-inline-center fd-gap-card-item"
                             [hidden]="key !== 'PUBLIC_PAGES.DIARY_GUIDE'"
                             [attr.href]="key === 'PUBLIC_PAGES.DIARY_GUIDE' ? stepsLink : null"
                         >
@@ -94,7 +97,7 @@
             </section>
         }
         <fd-public-article-reading [publicPageKey]="key" />
-        <aside class="next fd-row fd-wrap fd-align-center fd-justify-between fd-gap-md">
+        <aside class="next fd-row fd-wrap fd-align-center fd-justify-between fd-gap-card-group">
             <p>{{ `${key}.NEXT` | translate }}</p>
             <a [routerLink]="nextPath()">
                 {{ `${key}.LINK` | translate }}

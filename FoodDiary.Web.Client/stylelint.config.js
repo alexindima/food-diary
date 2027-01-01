@@ -11,20 +11,34 @@ const componentRawColorProperties =
 const rawColorValues = [/#[\dA-Fa-f]{3,8}\b/, /\brgba?\(/, /\bhsla?\(/];
 const fdVarFallbackValue = /var\(--fd-[^),]+,\s*/;
 
-const restrictedValueRules = {
+const baseValueRules = {
     '/^.*$/': [fdVarFallbackValue],
     animation: [/\ball\b/],
     transition: [/\ball\b/],
+};
+
+const restrictedValueRules = {
+    ...baseValueRules,
     'z-index': [/^[1-9]\d{2,}$/],
     [componentRawColorProperties]: rawColorValues,
 };
 
-const componentValueRules = {
-    ...restrictedValueRules,
+const viewportValueRules = {
     height: [/100vh/],
     position: [/fixed/],
     width: [/100vw/],
 };
+
+const componentValueRules = { ...restrictedValueRules, ...viewportValueRules };
+const stylesheetValueRules = { ...baseValueRules, ...viewportValueRules };
+
+// Physical offsets, responsive calculations and custom geometry properties also consume spacing.
+const withoutPrimitiveSpacing = valueRules => ({
+    'declaration-property-value-disallowed-list': {
+        ...valueRules,
+        '/^.*$/': [...valueRules['/^.*$/'], /--fd-space-(?:micro|2xs|xxs|xs|sm|md|lg|xl|xxl)\b/],
+    },
+});
 
 // Components may use shared card spacing and a short list of geometry variables.
 // Keep these exact names scoped to the owner so other widgets cannot reuse them.
@@ -185,11 +199,7 @@ export default {
             ],
             rules: {
                 ...cardSpacing([], true),
-                // Physical offsets, size calculations and custom geometry properties also consume spacing.
-                'declaration-property-value-disallowed-list': {
-                    ...componentValueRules,
-                    '/^.*$/': [fdVarFallbackValue, /--fd-space-(?:micro|2xs|xxs|xs|sm|md|lg|xl|xxl)\b/],
-                },
+                ...withoutPrimitiveSpacing(componentValueRules),
             },
         },
         {
@@ -686,14 +696,7 @@ export default {
         {
             files: ['src/styles/**/*.scss', 'projects/fd-ui-kit/src/lib/colors.scss'],
             rules: {
-                'declaration-property-value-disallowed-list': {
-                    '/^.*$/': [fdVarFallbackValue],
-                    animation: restrictedValueRules.animation,
-                    height: [/100vh/],
-                    position: [/fixed/],
-                    transition: restrictedValueRules.transition,
-                    width: [/100vw/],
-                },
+                'declaration-property-value-disallowed-list': stylesheetValueRules,
                 'food-diary/design-token-values': null,
                 'selector-max-specificity': null,
                 'selector-max-universal': null,
@@ -739,6 +742,22 @@ export default {
                 'selector-max-type': null,
                 'selector-max-universal': null,
             },
+        },
+        // Apply after the general stylesheet and public-page overrides to preserve their geometry rules.
+        {
+            files: ['src/app/features/public/**/*.scss'],
+            rules: withoutPrimitiveSpacing(restrictedValueRules),
+        },
+        {
+            files: ['src/styles/_public-showcase.scss'],
+            rules: withoutPrimitiveSpacing(stylesheetValueRules),
+        },
+        {
+            files: [
+                'src/app/features/recipes/pages/public-{catalog,detail}/**/*.scss',
+                'src/app/components/shared/{appearance-dialog,meals-preview}/**/*.scss',
+            ],
+            rules: withoutPrimitiveSpacing(componentValueRules),
         },
     ],
 };

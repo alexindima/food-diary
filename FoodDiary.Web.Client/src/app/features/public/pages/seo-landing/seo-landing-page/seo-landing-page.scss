@@ -13,7 +13,7 @@
 .example {
     min-width: 0;
     border-radius: var(--fd-radius-card);
-    scroll-margin-block: var(--fd-space-xxl);
+    scroll-margin-block: var(--fd-landing-section-gap);
 }
 .copy {
     min-width: 0;
@@ -29,15 +29,15 @@ h1 {
     @include showcase.lead;
 }
 .seo-landing__actions {
-    margin-top: var(--fd-space-xl);
+    margin-top: var(--fd-landing-group-gap);
 }
 .note {
-    margin: var(--fd-space-sm) 0 0;
+    margin: var(--fd-space-card-section-gap) 0 0;
     color: var(--fd-color-text-muted);
     font-size: var(--fd-text-caption-size);
 }
 @media (max-width: 800px) {
     .seo-landing__actions {
-        margin-top: var(--fd-space-lg);
+        margin-top: var(--fd-space-card-wide-gap);
     }
 }

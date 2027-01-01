@@ -17,7 +17,7 @@ h2 {
     display: grid;
     align-items: center;
     background: var(--fd-bg-brand-tint-subtle);
-    padding: var(--fd-space-sm) var(--fd-space-md);
+    padding: var(--fd-space-card-section-gap) var(--fd-space-card-group-gap);
     border-radius: var(--fd-radius-lg);
     min-height: var(--fd-size-control-xl);
 
@@ -38,10 +38,10 @@ b {
 .inputs {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--fd-space-md) var(--fd-space-sm);
+    gap: var(--fd-space-card-group-gap) var(--fd-space-card-section-gap);
 }
 fd-ui-segmented-toggle {
-    --fd-segmented-toggle-padding-inline: var(--fd-space-xxs);
+    --fd-segmented-toggle-padding-inline: var(--fd-space-card-inline-gap);
 }
 small {
     font-size: var(--fd-text-body-sm-size);

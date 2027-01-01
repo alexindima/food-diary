@@ -1,5 +1,5 @@
 .photos {
-    margin-top: var(--fd-space-md);
+    margin-top: var(--fd-space-card-group-gap);
 }
 .photo {
     flex: 1;
@@ -12,7 +12,7 @@ img {
     object-fit: cover;
 }
 .row {
-    margin-bottom: var(--fd-space-md);
+    margin-bottom: var(--fd-space-card-group-gap);
 }
 strong {
     font-size: var(--fd-text-title-xs-size);

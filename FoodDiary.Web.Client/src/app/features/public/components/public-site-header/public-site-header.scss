@@ -5,9 +5,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-card-group-gap);
     margin: 0 auto;
-    padding: var(--fd-space-sm) var(--fd-space-md);
+    padding: var(--fd-space-card-section-gap) var(--fd-space-card-group-gap);
     color: var(--fd-color-text);
 
     a {
@@ -25,7 +25,7 @@
     &__links,
     &__languages {
         display: flex;
-        gap: var(--fd-space-md);
+        gap: var(--fd-space-card-group-gap);
         white-space: nowrap;
     }
     &__install-error {
@@ -45,20 +45,20 @@
     }
 
     @media #{variables.$media-mobile} {
-        gap: var(--fd-space-xs);
-        padding-inline: var(--fd-space-sm);
+        gap: var(--fd-space-card-item-gap);
+        padding-inline: var(--fd-space-card-section-gap);
 
         &__languages {
-            gap: var(--fd-space-xs);
+            gap: var(--fd-space-card-item-gap);
         }
     }
 
     @media #{variables.$media-xs} {
-        gap: var(--fd-space-xxs);
-        padding-inline: var(--fd-space-xs);
+        gap: var(--fd-space-card-inline-gap);
+        padding-inline: var(--fd-space-card-item-gap);
 
         &__languages {
-            gap: var(--fd-space-xxs);
+            gap: var(--fd-space-card-inline-gap);
         }
     }
 }
@@ -70,7 +70,7 @@
 
     .public-header {
         @include showcase.container;
-        min-height: calc(var(--fd-size-control-xxl) + var(--fd-space-md));
+        min-height: calc(var(--fd-size-control-xxl) + var(--fd-space-card-group-gap));
         padding-inline: 0;
         font-size: var(--fd-text-body-sm-size);
         font-weight: var(--fd-font-weight-medium);
@@ -79,7 +79,7 @@
     .public-header__brand {
         display: inline-flex;
         align-items: center;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
         font-size: var(--fd-text-metric-md-size);
         font-weight: var(--fd-text-metric-md-weight);
         letter-spacing: var(--fd-letter-spacing-tight-lg);
@@ -94,10 +94,10 @@
     }
     .public-header__links {
         margin-right: auto;
-        gap: var(--fd-space-lg);
+        gap: var(--fd-space-card-wide-gap);
     }
     .public-header__languages {
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
         font-size: var(--fd-text-body-xs-size);
 
         a {
@@ -120,18 +120,18 @@
     }
     a:hover {
         color: var(--fd-color-primary-700);
-        text-underline-offset: var(--fd-space-xxs);
+        text-underline-offset: var(--fd-space-card-inline-gap);
     }
 
     @media (min-width: 1101px) {
         .public-header__brand {
-            margin-right: var(--fd-space-xxl);
+            margin-right: var(--fd-landing-section-gap);
         }
     }
     @media (min-width: 1101px) and (max-width: 1280px) {
         .public-header,
         .public-header__links {
-            gap: var(--fd-space-sm);
+            gap: var(--fd-space-card-section-gap);
         }
         .public-header__brand {
             margin-right: 0;
@@ -140,7 +140,7 @@
     @media #{variables.$media-tablet} {
         .public-header {
             min-height: var(--fd-size-control-xxl);
-            padding-block: var(--fd-space-xs);
+            padding-block: var(--fd-space-card-item-gap);
         }
 
         .public-header__brand {
@@ -152,7 +152,7 @@
     }
     @media #{variables.$media-sm} {
         .public-header {
-            gap: var(--fd-space-xxs);
+            gap: var(--fd-space-card-inline-gap);
         }
 
         .public-header__brand {

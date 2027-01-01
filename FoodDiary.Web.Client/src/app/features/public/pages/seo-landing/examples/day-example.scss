@@ -6,8 +6,8 @@ p {
 li {
     display: flex;
     align-items: center;
-    gap: var(--fd-space-md);
-    padding-block: var(--fd-space-sm);
+    gap: var(--fd-space-card-group-gap);
+    padding-block: var(--fd-space-card-section-gap);
     border-top: var(--fd-border-muted);
 }
 p {
@@ -17,12 +17,12 @@ p {
 .total {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--fd-space-xs);
-    margin: var(--fd-space-sm) 0;
+    gap: var(--fd-space-card-item-gap);
+    margin: var(--fd-space-card-section-gap) 0;
     font-variant-numeric: tabular-nums;
 }
 .total > div {
-    padding: var(--fd-space-sm) var(--fd-space-md);
+    padding: var(--fd-space-card-section-gap) var(--fd-space-card-group-gap);
     border-radius: var(--fd-radius-md);
     background: var(--fd-bg-brand-tint-subtle);
 }
@@ -33,7 +33,7 @@ dt {
 dd {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--fd-space-xxs) var(--fd-space-xs);
+    gap: var(--fd-space-card-inline-gap) var(--fd-space-card-item-gap);
     align-items: baseline;
     margin: 0;
     font-weight: var(--fd-text-title-md-weight);
@@ -48,15 +48,15 @@ small,
     font-size: var(--fd-text-caption-size);
 }
 .comparison {
-    margin-bottom: var(--fd-space-sm);
+    margin-bottom: var(--fd-space-card-section-gap);
 }
 .legend > div:not(:first-child) dt::before {
     content: '';
     display: inline-block;
-    width: var(--fd-space-xs);
+    width: var(--fd-space-card-item-gap);
     aspect-ratio: 1;
     border-radius: var(--fd-radius-pill);
-    margin-inline-end: var(--fd-space-xxs);
+    margin-inline-end: var(--fd-space-card-inline-gap);
 }
 .legend > div:nth-child(2) dt::before {
     background: var(--fd-color-nutrition-plot-proteins);
@@ -68,10 +68,10 @@ small,
     background: var(--fd-color-nutrition-plot-carbs);
 }
 fd-ui-segmented-toggle {
-    margin-block: var(--fd-space-xs);
+    margin-block: var(--fd-space-card-item-gap);
 }
 .compact li {
-    padding-block: var(--fd-space-xs);
+    padding-block: var(--fd-space-card-item-gap);
 }
 .timeline {
     --time-width: var(--fd-size-control-xxl);
@@ -99,25 +99,25 @@ fd-ui-segmented-toggle {
     inset-block-end: 50%;
 }
 .timeline li::after {
-    width: var(--fd-space-xs);
+    width: var(--fd-space-card-item-gap);
     aspect-ratio: 1;
     border-radius: var(--fd-radius-pill);
     background: var(--fd-color-primary-400);
 }
 .timeline .changed::after {
     background: var(--fd-color-primary-700);
-    outline: var(--fd-space-xxs) solid var(--fd-bg-brand-tint);
+    outline: var(--fd-space-card-inline-gap) solid var(--fd-bg-brand-tint);
 }
 
 @media (max-width: 480px) {
     li {
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
     }
     p {
         font-size: var(--fd-text-helper-size);
     }
     .total > div {
-        padding: var(--fd-space-xs) var(--fd-space-sm);
+        padding: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
     }
     dd {
         font-size: var(--fd-text-body-sm-size);

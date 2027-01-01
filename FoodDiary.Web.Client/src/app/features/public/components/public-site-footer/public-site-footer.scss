@@ -4,21 +4,21 @@
 .public-footer {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--fd-space-lg);
+    gap: var(--fd-space-card-wide-gap);
     margin: 0 auto;
-    padding: var(--fd-space-xl) var(--fd-space-md);
+    padding: var(--fd-landing-group-gap) var(--fd-space-card-group-gap);
     border-top: var(--fd-border-muted);
     color: var(--fd-color-text-muted);
     font-size: var(--fd-text-body-sm-size);
     overflow-wrap: anywhere;
 
     p {
-        margin: var(--fd-space-xs) 0 0;
+        margin: var(--fd-space-card-item-gap) 0 0;
     }
     nav {
         display: flex;
         flex-wrap: wrap;
-        gap: var(--fd-space-md);
+        gap: var(--fd-space-card-group-gap);
     }
     a {
         color: var(--fd-color-primary-700);
@@ -34,8 +34,8 @@
     .public-footer {
         @include showcase.container;
         grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-        gap: var(--fd-space-sm) var(--fd-space-xl);
-        padding: var(--fd-space-xxl) 0;
+        gap: var(--fd-space-card-section-gap) var(--fd-landing-group-gap);
+        padding: var(--fd-landing-section-gap) 0;
         border: 0;
         line-height: var(--fd-text-body-sm-line-height);
 
@@ -52,7 +52,7 @@
             grid-template: repeat(3, auto) / repeat(3, minmax(0, 1fr));
             align-content: start;
             justify-items: start;
-            gap: var(--fd-space-sm) var(--fd-space-lg);
+            gap: var(--fd-space-card-section-gap) var(--fd-space-card-wide-gap);
         }
         nav fd-ui-button {
             grid-area: 4 / 1 / 5 / -1;
@@ -64,7 +64,7 @@
         a:where(:hover) {
             color: var(--fd-color-primary-700);
             text-decoration: underline;
-            text-underline-offset: var(--fd-space-xxs);
+            text-underline-offset: var(--fd-space-card-inline-gap);
         }
 
         @media #{variables.$media-desktop-sm} {
@@ -72,7 +72,7 @@
 
             nav {
                 grid-area: auto;
-                margin-block: var(--fd-space-sm);
+                margin-block: var(--fd-space-card-section-gap);
             }
         }
         @media #{variables.$media-phablet} {
@@ -80,7 +80,7 @@
                 grid-auto-flow: row;
                 grid-template: auto / minmax(0, 0.88fr) minmax(0, 1.12fr);
                 font-size: var(--fd-text-body-xs-size);
-                column-gap: var(--fd-space-xs);
+                column-gap: var(--fd-space-card-item-gap);
 
                 fd-ui-button {
                     grid-area: auto / 1 / auto / -1;

@@ -1,7 +1,7 @@
 @use 'public-showcase' as showcase;
 
 .recipe-shortcuts {
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-card-group-gap);
 }
 .recipe-shortcuts a {
     font-size: var(--fd-text-body-sm-size);
@@ -20,7 +20,7 @@
         .recipe-back {
             @include showcase.container;
             margin-top: 0;
-            padding-block: var(--fd-space-xs);
+            padding-block: var(--fd-space-card-item-gap);
         }
 
         .recipe-hero,
@@ -37,7 +37,7 @@
         }
 
         fd-public-recipe-gallery {
-            padding: var(--fd-space-sm);
+            padding: var(--fd-space-card-section-gap);
             background: var(--fd-bg-surface);
             border: var(--fd-border-muted);
             box-shadow: var(--fd-shadow-lg);
@@ -50,7 +50,7 @@
 
         .recipe-summary h1,
         .recipe-unavailable h1 {
-            margin: var(--fd-space-md) 0;
+            margin: var(--fd-space-card-group-gap) 0;
             font-size: clamp(var(--fd-text-metric-lg-size), 3.4vw, 3.25rem);
             letter-spacing: -0.04em;
             line-height: 1.1;
@@ -75,7 +75,7 @@
         }
 
         .recipe-actions {
-            gap: var(--fd-space-sm);
+            gap: var(--fd-space-card-section-gap);
         }
 
         .recipe-share-actions {
@@ -87,14 +87,14 @@
             font-size: var(--fd-text-body-sm-size);
         }
         .recipe-facts {
-            gap: var(--fd-space-xs) var(--fd-space-lg);
+            gap: var(--fd-space-card-item-gap) var(--fd-space-card-wide-gap);
         }
         .recipe-fact {
-            gap: var(--fd-space-xs);
+            gap: var(--fd-space-card-item-gap);
         }
         .recipe-guest-hint {
             color: var(--fd-color-text-muted);
-            margin: var(--fd-space-sm) 0 0;
+            margin: var(--fd-space-card-section-gap) 0 0;
             font-size: var(--fd-text-body-sm-size);
             line-height: var(--fd-text-body-line-height);
             text-wrap: pretty;
@@ -107,12 +107,12 @@
         .recipe-body {
             @include showcase.container;
             grid-template-columns: minmax(0, 1fr);
-            padding-block: var(--fd-space-xl) var(--fd-space-xxl);
+            padding-block: var(--fd-landing-group-gap) var(--fd-landing-section-gap);
             max-width: 60rem;
         }
 
         .recipe-unavailable {
-            padding: var(--fd-landing-section-space) var(--fd-space-lg);
+            padding: var(--fd-landing-section-space) var(--fd-space-card-wide-gap);
         }
 
         .recipe-unavailable fd-ui-icon {
@@ -121,14 +121,14 @@
 
         .recipe-unavailable p {
             @include showcase.lead;
-            margin: 0 auto var(--fd-space-lg);
+            margin: 0 auto var(--fd-space-card-wide-gap);
         }
 
         @media (max-width: 900px) {
             .recipe-intro {
                 grid-template-columns: minmax(0, 1fr);
-                gap: var(--fd-space-sm);
-                padding-block: var(--fd-space-lg);
+                gap: var(--fd-space-card-section-gap);
+                padding-block: var(--fd-space-card-wide-gap);
             }
 
             .recipe-summary {
@@ -146,7 +146,7 @@
             }
             .recipe-shortcuts {
                 order: -1;
-                gap: var(--fd-space-sm) var(--fd-space-lg);
+                gap: var(--fd-space-card-section-gap) var(--fd-space-card-wide-gap);
                 a {
                     min-height: var(--fd-size-control-md);
                     display: inline-flex;
@@ -154,7 +154,7 @@
                 }
             }
             .recipe-actions {
-                margin-top: var(--fd-space-sm);
+                margin-top: var(--fd-space-card-section-gap);
             }
             fd-public-recipe-gallery {
                 width: 100%;

@@ -2,7 +2,7 @@
 .landing-steps {
     @include showcase.container;
     display: flex;
-    gap: var(--fd-space-lg);
+    gap: var(--fd-space-card-wide-gap);
     justify-content: space-between;
     align-items: center;
     padding-block: var(--fd-landing-section-space);
@@ -13,7 +13,7 @@
         line-height: 1.15;
     }
     p {
-        margin: var(--fd-space-sm) 0 0;
+        margin: var(--fd-space-card-section-gap) 0 0;
         color: var(--fd-color-text-muted);
         max-width: 36rem;
     }

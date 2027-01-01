@@ -45,7 +45,7 @@ tfoot {
 
 a {
     font-weight: var(--fd-text-action-weight);
-    text-underline-offset: var(--fd-space-xxs);
+    text-underline-offset: var(--fd-space-card-inline-gap);
     min-height: var(--fd-size-control-touch);
     text-decoration: none;
 
@@ -61,7 +61,7 @@ a {
 .breakdown {
     background: var(--fd-bg-brand-tint-subtle);
     border-radius: var(--fd-radius-xl);
-    padding: var(--fd-space-xl);
+    padding: var(--fd-landing-group-gap);
 }
 
 caption {
@@ -69,7 +69,7 @@ caption {
     font-size: var(--fd-text-title-md-size);
     font-weight: var(--fd-text-title-md-weight);
     line-height: var(--fd-text-title-md-line-height);
-    margin-bottom: var(--fd-space-md);
+    margin-bottom: var(--fd-space-card-group-gap);
 }
 
 .fd-data-table {
@@ -98,8 +98,8 @@ caption {
 @media (max-width: 800px) {
     section {
         grid-template-columns: minmax(0, 1fr);
-        gap: var(--fd-space-lg);
-        padding-block: var(--fd-space-xxl);
+        gap: var(--fd-space-card-wide-gap);
+        padding-block: var(--fd-landing-section-gap);
     }
 
     p {
@@ -109,7 +109,7 @@ caption {
 
 @media (max-width: 1010px) {
     .breakdown {
-        padding: var(--fd-space-md);
+        padding: var(--fd-space-card-group-gap);
     }
 
     .fd-data-table {

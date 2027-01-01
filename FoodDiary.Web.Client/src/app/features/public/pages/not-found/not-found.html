@@ -4,7 +4,7 @@
             <p class="not-found__eyebrow">{{ 'NOT_FOUND.LABEL' | translate }}</p>
             <h1 id="not-found-title">{{ 'NOT_FOUND.TITLE' | translate }}</h1>
             <p class="not-found__description">{{ 'NOT_FOUND.DESCRIPTION' | translate }}</p>
-            <div class="not-found__actions fd-row fd-wrap fd-gap-sm">
+            <div class="not-found__actions fd-row fd-wrap fd-gap-card-section">
                 <a class="home-link" [routerLink]="homePath()">{{ 'NOT_FOUND.GO_HOME' | translate }}</a>
                 <a [routerLink]="diaryPath()">{{ 'NOT_FOUND.VIEW_FOOD_DIARY' | translate }}</a>
             </div>
@@ -12,7 +12,7 @@
         <nav aria-labelledby="suggestions">
             <h2 id="suggestions">{{ 'NOT_FOUND.SUGGESTIONS' | translate }}</h2>
             @for (item of suggestions(); track item.path) {
-                <a class="fd-row fd-align-center fd-gap-md" [routerLink]="item.path">
+                <a class="fd-row fd-align-center fd-gap-card-group" [routerLink]="item.path">
                     <span class="thumbnail">
                         <img alt="" fill priority sizes="(max-width: 800px) 14vw, 6vw" [ngSrc]="item.image" />
                     </span>

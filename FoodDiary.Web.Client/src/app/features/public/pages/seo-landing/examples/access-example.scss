@@ -5,7 +5,7 @@
 .presets {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
 }
 fd-ui-button {
     --fd-button-white-space: normal;
@@ -14,8 +14,8 @@ fd-ui-button {
 .fields {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--fd-space-sm) var(--fd-space-xs);
-    margin-top: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap) var(--fd-space-card-item-gap);
+    margin-top: var(--fd-space-card-section-gap);
 }
 fd-ui-checkbox {
     font-size: var(--fd-text-body-sm-size);
@@ -27,8 +27,8 @@ p {
     color: var(--fd-color-primary-800);
     font-weight: var(--fd-text-action-weight);
     border-radius: var(--fd-radius-md);
-    margin: var(--fd-space-md) 0 0;
-    padding: var(--fd-space-sm);
+    margin: var(--fd-space-card-group-gap) 0 0;
+    padding: var(--fd-space-card-section-gap);
 }
 @container (max-width: 23rem) {
     .presets {
@@ -38,6 +38,6 @@ p {
 @container (max-width: 18rem) {
     .fields {
         grid-template-columns: minmax(0, 1fr);
-        gap: var(--fd-space-xxs);
+        gap: var(--fd-space-card-inline-gap);
     }
 }

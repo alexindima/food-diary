@@ -2,7 +2,7 @@
 
 :host {
     display: block;
-    padding-block: var(--fd-space-lg);
+    padding-block: var(--fd-space-card-wide-gap);
 }
 
 .landing-preview {
@@ -14,7 +14,7 @@
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.25fr) auto;
         align-items: center;
-        gap: var(--fd-space-xl);
+        gap: var(--fd-landing-group-gap);
         list-style: none;
         padding: var(--fd-landing-surface-padding);
         border: var(--fd-border-strong);
@@ -69,16 +69,16 @@ fd-ui-progress-ring {
 .metrics {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-card-group-gap);
 }
 .metric {
     display: grid;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
     overflow-wrap: anywhere;
 }
 .track {
     border-radius: var(--fd-radius-pill);
-    height: var(--fd-space-xxs);
+    height: var(--fd-space-card-inline-gap);
     overflow: hidden;
     background: var(--fd-color-border-summary-track);
 }
@@ -90,7 +90,7 @@ fd-ui-progress-ring {
 @media (max-width: 1130px) {
     .landing-preview__toggle {
         grid-template-columns: 1fr auto auto;
-        gap: var(--fd-space-md);
+        gap: var(--fd-space-card-group-gap);
     }
     .metrics {
         grid-column: 1/-1;
@@ -103,8 +103,8 @@ fd-ui-progress-ring {
 @media (max-width: 700px) {
     .landing-preview__toggle {
         grid-template-columns: 1fr auto;
-        padding: var(--fd-space-md);
-        gap: var(--fd-space-sm);
+        padding: var(--fd-space-card-group-gap);
+        gap: var(--fd-space-card-section-gap);
     }
     .landing-preview__arrow {
         grid-column: 2;
@@ -116,7 +116,7 @@ fd-ui-progress-ring {
         grid-column: 1/-1;
     }
     .metrics {
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
         font-size: var(--fd-text-caption-size);
         grid-template-columns: repeat(3, 1fr) 1.2fr;
     }

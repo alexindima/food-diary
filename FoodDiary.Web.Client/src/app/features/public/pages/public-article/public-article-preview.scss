@@ -22,23 +22,23 @@ dd {
 }
 
 h2 {
-    margin: var(--fd-space-xxs) 0 var(--fd-space-md);
+    margin: var(--fd-space-card-inline-gap) 0 var(--fd-space-card-group-gap);
     font-size: var(--fd-text-metric-md-size);
     letter-spacing: var(--fd-letter-spacing-tight-lg);
     line-height: var(--fd-text-title-md-line-height);
 }
 
 dl {
-    margin: var(--fd-space-lg) 0 var(--fd-space-md);
+    margin: var(--fd-space-card-wide-gap) 0 var(--fd-space-card-group-gap);
 
     div {
         display: flex;
         flex-wrap: wrap;
         justify-content: space-between;
         align-items: center;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
         background: var(--fd-bg-brand-tint-subtle);
-        padding: var(--fd-space-md);
+        padding: var(--fd-space-card-group-gap);
         border-radius: var(--fd-radius-md);
     }
 }
@@ -51,7 +51,7 @@ dd {
 }
 
 a {
-    padding-block: var(--fd-space-md);
+    padding-block: var(--fd-space-card-group-gap);
     border-top: var(--fd-border-muted);
     color: var(--fd-color-primary-700);
     text-decoration: none;
@@ -77,7 +77,7 @@ strong {
     font-size: var(--fd-text-title-xs-size);
     font-weight: var(--fd-text-action-weight);
     line-height: var(--fd-text-title-xs-line-height);
-    margin-bottom: var(--fd-space-xxs);
+    margin-bottom: var(--fd-space-card-inline-gap);
 }
 
 .symbol,
@@ -112,7 +112,7 @@ strong {
 }
 
 fd-ui-segmented-toggle {
-    --fd-segmented-toggle-padding-inline: var(--fd-space-xxs);
+    --fd-segmented-toggle-padding-inline: var(--fd-space-card-inline-gap);
 }
 
 .detail {
@@ -142,7 +142,7 @@ fd-ui-segmented-toggle {
     }
 
     a {
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
     }
 
     strong {
@@ -157,7 +157,7 @@ fd-ui-segmented-toggle {
 .availability {
     color: color-mix(in srgb, var(--fd-color-teal-700) 80%, var(--fd-color-text));
     font-weight: var(--fd-text-action-weight);
-    margin-bottom: var(--fd-space-sm);
+    margin-bottom: var(--fd-space-card-section-gap);
 }
 
 .availability + h2 {

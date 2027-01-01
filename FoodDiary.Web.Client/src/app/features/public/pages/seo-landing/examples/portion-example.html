@@ -1,6 +1,6 @@
 @let meal = food();
 @let error = invalid() ? ('SEO_PAGE.WEIGHT_HINT' | translate) : null;
-<div class="row fd-row fd-align-center fd-justify-between fd-wrap fd-gap-xs">
+<div class="row fd-row fd-align-center fd-justify-between fd-wrap fd-gap-card-item">
     <strong>{{ meal.name | translate }}</strong>
     @if (recipe() === 'yogurt') {
         <fd-ui-checkbox [id]="granolaId" [checked]="withGranola()" (checkedChange)="withGranola.set($event)">{{
@@ -53,7 +53,7 @@
         <fd-portion-result [meal]="meal" [recipe]="recipe()" [portions]="portions()" [withGranola]="withGranola()" />
     }
 </div>
-<div class="photos fd-row fd-gap-xs">
+<div class="photos fd-row fd-gap-card-item">
     @for (photo of photos(); track photo) {
         <div class="photo"><img alt="" fill priority sizes="(max-width: 800px) 90vw, 40vw" [ngSrc]="photo" /></div>
     }

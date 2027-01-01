@@ -39,14 +39,14 @@ h1 {
     @include showcase.card;
 
     h2 {
-        scroll-margin-block-start: var(--fd-space-xl);
-        margin: 0 0 var(--fd-space-sm);
+        scroll-margin-block-start: var(--fd-landing-group-gap);
+        margin: 0 0 var(--fd-space-card-section-gap);
         font-size: var(--fd-text-title-md-size);
         letter-spacing: var(--fd-letter-spacing-tight);
     }
 
     a {
-        padding-block: var(--fd-space-md);
+        padding-block: var(--fd-space-card-group-gap);
         border-top: var(--fd-border-muted);
         color: var(--fd-color-primary-700);
         font-weight: var(--fd-text-action-weight);
@@ -55,7 +55,7 @@ h1 {
 
 a {
     text-decoration: none;
-    text-underline-offset: var(--fd-space-xxs);
+    text-underline-offset: var(--fd-space-card-inline-gap);
 
     &:hover {
         text-decoration: underline;
@@ -73,17 +73,17 @@ a {
 
 .documents {
     position: sticky;
-    top: var(--fd-space-xl);
+    top: var(--fd-landing-group-gap);
 
     h2 {
-        margin: 0 0 var(--fd-space-sm);
+        margin: 0 0 var(--fd-space-card-section-gap);
         font-size: var(--fd-text-title-xs-size);
     }
 
     a {
         border-inline-start: var(--fd-border-muted);
         color: var(--fd-color-text-muted);
-        padding: var(--fd-space-sm) var(--fd-space-md);
+        padding: var(--fd-space-card-section-gap) var(--fd-space-card-group-gap);
 
         &:where([aria-current='page']) {
             border-inline-start: var(--fd-border-width-strong) solid currentcolor;
@@ -109,14 +109,14 @@ a {
     }
 
     .document-body {
-        gap: var(--fd-space-xl);
-        padding-block: var(--fd-space-xxl);
+        gap: var(--fd-landing-group-gap);
+        padding-block: var(--fd-landing-section-gap);
     }
 
     .documents {
         position: static;
         grid-row: 2;
-        padding-top: var(--fd-space-lg);
+        padding-top: var(--fd-space-card-wide-gap);
         border-top: var(--fd-border-muted);
     }
 
@@ -127,8 +127,8 @@ a {
 
 .document-actions {
     border-top: var(--fd-border-muted);
-    margin-top: var(--fd-space-xl);
-    padding-top: var(--fd-space-lg);
+    margin-top: var(--fd-landing-group-gap);
+    padding-top: var(--fd-space-card-wide-gap);
     a {
         color: var(--fd-color-primary-700);
         text-underline-offset: 0.2em;

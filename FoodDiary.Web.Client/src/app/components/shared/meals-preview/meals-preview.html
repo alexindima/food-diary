@@ -1,9 +1,9 @@
-<section class="meals-preview fd-stack fd-gap-xxs">
+<section class="meals-preview fd-stack fd-gap-card-inline">
     <div class="meals-preview__header fd-row fd-wrap fd-align-center fd-justify-between fd-gap-card-header">
         <h2 class="meals-preview__title fd-ui-title-md">{{ titleText() || (titleKey() | translate) }}</h2>
         @if (showViewAll()) {
             <fd-ui-button class="meals-preview__view-all" variant="primary" fill="text" size="sm" (click)="viewAll.emit()">
-                <span class="fd-row fd-align-center fd-gap-xs">
+                <span class="fd-row fd-align-center fd-gap-card-item">
                     {{ viewAllKey() | translate }}
                     <fd-ui-icon name="arrow_forward" size="sm" />
                 </span>

@@ -1,9 +1,9 @@
-<div class="landing-preview__body fd-stack fd-gap-lg">
-    <div class="landing-preview__grid fd-grid fd-align-start fd-gap-lg">
+<div class="landing-preview__body fd-stack fd-gap-card-wide">
+    <div class="landing-preview__grid fd-grid fd-align-start fd-gap-card-wide">
         <div #summaryBlock class="landing-preview__summary fd-min-w-0">
             <fd-day-nutrition-summary #summary [data]="preview().heroSummaryCard" [interactive]="true" [demo]="true" />
         </div>
-        <div class="landing-preview__meals fd-stack fd-min-w-0 fd-gap-sm">
+        <div class="landing-preview__meals fd-stack fd-min-w-0 fd-gap-card-section">
             <fd-meals-preview
                 titleKey="MEALS_PREVIEW.TITLE"
                 viewAllKey="MEALS_PREVIEW.VIEW_ALL"
@@ -25,13 +25,13 @@
         (details)="navigateToAuthAsync('register')"
     />
 
-    <section class="fd-stack fd-gap-md">
-        <div class="fd-stack fd-gap-xxs">
+    <section class="fd-stack fd-gap-card-group">
+        <div class="fd-stack fd-gap-card-inline">
             <h2 class="fd-ui-title-md">{{ 'LANDING_PREVIEW_TOUR.TOUR.TITLE' | translate }}</h2>
             <p class="landing-preview__hint">{{ 'LANDING_PREVIEW_TOUR.TOUR.SUBTITLE' | translate }}</p>
         </div>
-        <div class="landing-preview__grid fd-grid fd-align-start fd-gap-lg">
-            <div class="fd-stack fd-min-w-0 fd-gap-sm">
+        <div class="landing-preview__grid fd-grid fd-align-start fd-gap-card-wide">
+            <div class="fd-stack fd-min-w-0 fd-gap-card-section">
                 @for (product of preview().previewProducts; track product.id) {
                     <fd-product-card
                         [product]="product"
@@ -49,7 +49,7 @@
                     />
                 }
             </div>
-            <div #draftBlock class="landing-tour-block__draft fd-stack fd-min-w-0 fd-gap-sm">
+            <div #draftBlock class="landing-tour-block__draft fd-stack fd-min-w-0 fd-gap-card-section">
                 <fd-quick-meal-drawer layout="inline" [forceShow]="true" [allowEditAndSave]="false" />
                 <p class="landing-preview__hint fd-ui-body-sm">{{ 'LANDING_PREVIEW_TOUR.TOUR.DRAWER_HINT' | translate }}</p>
             </div>

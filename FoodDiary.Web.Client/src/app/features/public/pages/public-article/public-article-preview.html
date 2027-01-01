@@ -15,7 +15,7 @@
     } @else if (example.kind === 'directory') {
         <nav aria-labelledby="article-preview">
             @for (link of links(); track link.path) {
-                <a class="fd-row fd-align-center fd-gap-md" [routerLink]="link.path">
+                <a class="fd-row fd-align-center fd-gap-card-group" [routerLink]="link.path">
                     @if (link.photo; as photo) {
                         <span class="thumbnail"
                             ><img
@@ -39,7 +39,7 @@
             }
         </nav>
     } @else {
-        <div class="fd-stack fd-gap-md">
+        <div class="fd-stack fd-gap-card-group">
             <fd-ui-segmented-toggle
                 appearance="soft"
                 [ariaLabel]="`${key}.CHOICES` | translate"

@@ -25,7 +25,7 @@ p {
 }
 .label {
     @include showcase.label;
-    margin-bottom: var(--fd-space-md);
+    margin-bottom: var(--fd-space-card-group-gap);
 }
 h2 {
     max-width: 22ch;
@@ -35,7 +35,7 @@ h2 {
     text-wrap: balance;
 }
 h2 + p {
-    margin-top: var(--fd-space-md);
+    margin-top: var(--fd-space-card-group-gap);
     max-width: 27rem;
     font-size: var(--fd-text-body-lg-size);
 }
@@ -48,14 +48,14 @@ summary {
 }
 h3 + p,
 details p {
-    margin-top: var(--fd-space-xs);
+    margin-top: var(--fd-space-card-item-gap);
 }
 ol {
     list-style: none;
     counter-reset: step;
     padding: 0;
     display: grid;
-    gap: var(--fd-space-lg);
+    gap: var(--fd-space-card-wide-gap);
 }
 li {
     padding-inline-start: var(--fd-size-control-xl);
@@ -79,7 +79,7 @@ details + details {
     border-top: var(--fd-border-muted);
 }
 details {
-    padding-block: var(--fd-space-md);
+    padding-block: var(--fd-space-card-group-gap);
 }
 details:first-child {
     padding-top: 0;
@@ -88,7 +88,7 @@ summary {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-card-group-gap);
     cursor: pointer;
     list-style: none;
     &::-webkit-details-marker {
@@ -103,7 +103,7 @@ details[open] summary::after {
     content: '−';
 }
 .actions {
-    margin-top: var(--fd-space-lg);
+    margin-top: var(--fd-space-card-wide-gap);
 }
 a {
     color: var(--fd-color-primary-700);
@@ -112,11 +112,11 @@ a {
 .links {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-    column-gap: var(--fd-space-lg);
-    margin-top: var(--fd-space-sm);
+    column-gap: var(--fd-space-card-wide-gap);
+    margin-top: var(--fd-space-card-section-gap);
     a {
         border-bottom: var(--fd-border-muted);
-        padding-block: var(--fd-space-sm);
+        padding-block: var(--fd-space-card-section-gap);
         text-decoration: none;
         &:hover {
             text-decoration: underline;
@@ -125,14 +125,14 @@ a {
 }
 .disclaimer {
     @include showcase.container;
-    padding-block: var(--fd-space-lg);
+    padding-block: var(--fd-space-card-wide-gap);
     font-size: var(--fd-text-body-sm-size);
 }
 @media (max-width: 800px) {
     .split {
         grid-template-columns: minmax(0, 1fr);
-        gap: var(--fd-space-lg);
-        padding-block: var(--fd-space-xxl);
+        gap: var(--fd-space-card-wide-gap);
+        padding-block: var(--fd-landing-section-gap);
     }
     h2 {
         max-width: none;

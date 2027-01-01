@@ -1,11 +1,11 @@
 @let resultView = result();
-<section class="fd-stack fd-gap-md" aria-labelledby="calculator-title">
+<section class="fd-stack fd-gap-card-group" aria-labelledby="calculator-title">
     <h2 id="calculator-title">{{ 'PUBLIC_PAGES.RECIPE_GUIDE.MATH.TITLE' | translate }}</h2>
     <div class="summary" aria-live="polite" aria-atomic="true">
         @if (resultView.error; as error) {
             <p>{{ error | translate: { limit: resultView.limit } }}</p>
         } @else {
-            <output class="fd-row fd-wrap fd-align-center fd-justify-between fd-gap-xs">
+            <output class="fd-row fd-wrap fd-align-center fd-justify-between fd-gap-card-item">
                 <span>{{ resultView.calories }} × {{ resultView.serving }} ÷ {{ resultView.cooked }} ≈</span>
                 <b>{{ resultView.total }} {{ 'SEO_PAGE.KCAL' | translate }}</b>
             </output>

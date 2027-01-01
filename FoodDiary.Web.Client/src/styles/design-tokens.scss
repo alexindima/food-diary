@@ -1796,6 +1796,8 @@ $fd-theme-design-tokens: (
         --fd-layout-shell-mobile-nav-height: #{fd-token(layout-shell, mobile-nav-height)};
         --fd-layout-shell-mobile-sheet-bottom: #{fd-token(layout-shell, mobile-sheet-bottom)};
         --fd-landing-container-max-width: 1180px;
+        --fd-landing-group-gap: var(--fd-space-xl);
+        --fd-landing-section-gap: var(--fd-space-xxl);
         --fd-landing-inline-padding: clamp(var(--fd-space-sm), 4vw, var(--fd-space-lg));
         --fd-landing-section-space: clamp(
             calc(var(--fd-space-xxl) + var(--fd-space-xs)),

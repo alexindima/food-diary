@@ -2,13 +2,13 @@ nav {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
 }
 
 a {
     display: grid;
     place-items: center;
-    padding-inline: var(--fd-space-xs);
+    padding-inline: var(--fd-space-card-item-gap);
     min-width: var(--fd-size-control-md);
     min-height: var(--fd-size-control-md);
     border: var(--fd-border-muted);

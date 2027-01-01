@@ -1,11 +1,11 @@
 <!-- Native disclosure retains the loaded diary and its draft when closed. -->
 <details #panel class="landing-preview" (toggle)="panel.open && expanded.emit()">
     <summary class="landing-preview__toggle">
-        <span class="lead fd-stack fd-gap-xxs">
+        <span class="lead fd-stack fd-gap-card-inline">
             <span class="fd-ui-title-md">{{ 'LANDING_PREVIEW_TOUR.PREVIEW.TITLE' | translate }}</span>
             <span class="hint fd-ui-body-sm">{{ 'LANDING_PREVIEW_TOUR.PREVIEW.SUBTITLE' | translate }}</span>
         </span>
-        <span class="energy fd-row fd-align-center fd-gap-sm">
+        <span class="energy fd-row fd-align-center fd-gap-card-section">
             <fd-ui-progress-ring [value]="day.dailyConsumed" [max]="day.dailyGoal" [ariaLabel]="'LANDING_HERO.SAMPLE.KCAL' | translate">
                 <fd-ui-icon name="restaurant_menu" size="md" />
             </fd-ui-progress-ring>

@@ -16,12 +16,12 @@ h2 {
     font-size: var(--fd-text-metric-md-size);
     line-height: 1.2;
     letter-spacing: -0.035em;
-    margin: var(--fd-space-xxs) 0 var(--fd-space-md);
+    margin: var(--fd-space-card-inline-gap) 0 var(--fd-space-card-group-gap);
 }
 .hint {
     border-top: var(--fd-border-muted);
-    margin-top: var(--fd-space-md);
-    padding-top: var(--fd-space-md);
+    margin-top: var(--fd-space-card-group-gap);
+    padding-top: var(--fd-space-card-group-gap);
 }
 @media (max-width: 800px) {
     h2 {

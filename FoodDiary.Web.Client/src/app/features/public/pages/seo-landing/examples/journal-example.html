@@ -12,12 +12,12 @@
 />
 <div aria-live="polite">
     @if (week()) {
-        <div class="weight fd-row fd-wrap fd-justify-between fd-gap-xs">
+        <div class="weight fd-row fd-wrap fd-justify-between fd-gap-card-item">
             <span>{{ 'SEO_PAGE.JUNE' | translate: { day: dayOfMonth() } }} · {{ 'SEO_PAGE.WEIGHT' | translate }}</span>
             <b>{{ day.weight | number: '1.1-1' : language() }} {{ 'SEO_PAGE.KG' | translate }}</b>
         </div>
     }
-    <div class="entry fd-row fd-align-center fd-gap-sm">
+    <div class="entry fd-row fd-align-center fd-gap-card-section">
         <div class="photo"><img fill priority alt="" sizes="(max-width: 800px) 23vw, 8vw" [ngSrc]="day.food.photo" /></div>
         <div>
             <p>{{ 'SEO_PAGE.DINNER' | translate }} · 19:30</p>
@@ -31,7 +31,7 @@
     @if (week()) {
         @let prior = comparison();
         <div class="comparison">
-            <div class="fd-row fd-wrap fd-justify-between fd-gap-xs">
+            <div class="fd-row fd-wrap fd-justify-between fd-gap-card-item">
                 <span>{{ 'SEO_PAGE.COMPARE_DATE' | translate: { date: ('SEO_PAGE.JUNE' | translate: { day: prior.day }) } }}</span>
                 <b>{{ prior.weight | number: '1.1-1' : language() }} {{ 'SEO_PAGE.KG' | translate }}</b>
             </div>

@@ -32,13 +32,13 @@
     }
 
     &__actions {
-        margin-top: var(--fd-space-lg);
+        margin-top: var(--fd-space-card-wide-gap);
 
         a {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding-inline: var(--fd-space-md);
+            padding-inline: var(--fd-space-card-group-gap);
             min-height: var(--fd-size-control-lg);
             border-radius: var(--fd-radius-lg);
             border: var(--fd-border-muted);
@@ -46,7 +46,7 @@
             color: var(--fd-color-text);
             font-weight: var(--fd-text-action-weight);
             text-decoration: none;
-            text-underline-offset: var(--fd-space-xxs);
+            text-underline-offset: var(--fd-space-card-inline-gap);
         }
 
         .home-link {
@@ -65,13 +65,13 @@ nav {
     @include showcase.card;
 
     h2 {
-        margin: 0 0 var(--fd-space-md);
+        margin: 0 0 var(--fd-space-card-group-gap);
         font-size: var(--fd-text-title-md-size);
         letter-spacing: var(--fd-letter-spacing-tight);
     }
 
     a {
-        padding-block: var(--fd-space-sm);
+        padding-block: var(--fd-space-card-section-gap);
         border-top: var(--fd-border-muted);
         text-decoration: none;
         color: var(--fd-color-text);
@@ -81,7 +81,7 @@ nav {
     a:hover {
         color: var(--fd-color-primary-700);
         text-decoration: underline;
-        text-underline-offset: var(--fd-space-xxs);
+        text-underline-offset: var(--fd-space-card-inline-gap);
     }
 }
 

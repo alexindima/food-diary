@@ -1,5 +1,5 @@
 <section aria-labelledby="planner-example">
-    <div class="demo-heading fd-row fd-align-center fd-justify-between fd-gap-xs">
+    <div class="demo-heading fd-row fd-align-center fd-justify-between fd-gap-card-item">
         <div>
             <p class="demo-caption">{{ (shopping() ? 'MEAL_PLANNER_PAGE.DEMO.TITLE' : 'MEAL_PLANNER_PAGE.DEMO.EXAMPLE') | translate }}</p>
             <h2 id="planner-example" aria-live="polite">
@@ -52,7 +52,7 @@
         <ul>
             @for (meal of meals(); track meal.day) {
                 @let day = `MEAL_PLANNER_PAGE.DEMO.DAYS.${meal.day}` | translate;
-                <li class="meal fd-row fd-align-center fd-gap-md">
+                <li class="meal fd-row fd-align-center fd-gap-card-group">
                     <div class="photo">
                         <img fill priority sizes="(max-width: 800px) 16vw, 7vw" alt="" [ngSrc]="meal.image" />
                     </div>
@@ -71,7 +71,7 @@
             }
         </ul>
     }
-    <div class="demo-footer fd-row fd-justify-between fd-align-center fd-gap-xs">
+    <div class="demo-footer fd-row fd-justify-between fd-align-center fd-gap-card-item">
         <p class="demo-caption">
             {{ (shopping() ? 'MEAL_PLANNER_PAGE.DEMO.UPDATE_HINT' : 'MEAL_PLANNER_PAGE.DEMO.SWAP_HINT') | translate }}
         </p>

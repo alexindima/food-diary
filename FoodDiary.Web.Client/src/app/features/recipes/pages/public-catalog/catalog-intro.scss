@@ -21,7 +21,7 @@
 
     h1 {
         @include showcase.title;
-        margin-block: var(--fd-space-sm);
+        margin-block: var(--fd-space-card-section-gap);
         color: var(--fd-color-primary-700);
     }
 
@@ -31,14 +31,14 @@
 
     &__finder {
         @include showcase.card;
-        padding: var(--fd-space-md);
+        padding: var(--fd-space-card-group-gap);
     }
 
     &__photos {
         display: grid;
         grid-template-columns: 1fr 1.3fr 1fr;
-        gap: var(--fd-space-xs);
-        margin-top: var(--fd-space-md);
+        gap: var(--fd-space-card-item-gap);
+        margin-top: var(--fd-space-card-group-gap);
 
         div {
             position: relative;
@@ -53,19 +53,19 @@
 
     @media (max-width: 800px) {
         &__grid {
-            padding-block: var(--fd-space-lg);
-            gap: var(--fd-space-md);
+            padding-block: var(--fd-space-card-wide-gap);
+            gap: var(--fd-space-card-group-gap);
         }
 
         &__photos {
-            margin-top: var(--fd-space-sm);
+            margin-top: var(--fd-space-card-section-gap);
             div {
                 height: clamp(3.5rem, 15vw, 5rem);
             }
         }
 
         &__finder {
-            padding: var(--fd-space-sm);
+            padding: var(--fd-space-card-section-gap);
         }
     }
 }

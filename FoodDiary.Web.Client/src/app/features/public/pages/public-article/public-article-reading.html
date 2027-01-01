@@ -3,7 +3,7 @@
     <div>
         <h2 id="guide-steps" tabindex="-1">{{ `${key}.SECTION_TITLE` | translate }}</h2>
         @if (guide()) {
-            <p class="byline fd-row fd-gap-sm fd-wrap">
+            <p class="byline fd-row fd-gap-card-section fd-wrap">
                 <a rel="author" [routerLink]="about">{{ `${key}.AUTHOR` | translate }}</a>
                 <time [attr.datetime]="modified">{{ `${key}.UPDATED` | translate: { date: modifiedLabel } }}</time>
             </p>
@@ -22,7 +22,7 @@
                 </h3>
                 <p>{{ `${section}.TEXT` | translate }}</p>
                 @if (section === 'PUBLIC_PAGES.DIARY_GUIDE.SECTIONS.SECOND') {
-                    <a class="fd-inline-center fd-gap-xs" [routerLink]="calculator">
+                    <a class="fd-inline-center fd-gap-card-item" [routerLink]="calculator">
                         {{ 'PUBLIC_PAGES.DIARY_GUIDE.CALCULATOR_LINK' | translate }}
                         <fd-ui-icon name="chevron_right" size="sm" />
                     </a>
@@ -34,7 +34,7 @@
 @if (guide(); as guideKey) {
     <fd-public-guide-example [guideKey]="guideKey" />
 } @else if (key === 'PUBLIC_PAGES.ABOUT') {
-    <div class="fd-row fd-align-center fd-gap-lg fd-wrap">
+    <div class="fd-row fd-align-center fd-gap-card-wide fd-wrap">
         <a [routerLink]="terms">{{ 'PUBLIC_PAGES.ABOUT.TERMS' | translate }}</a>
         <a [routerLink]="privacy">{{ 'PUBLIC_PAGES.ABOUT.PRIVACY' | translate }}</a>
     </div>

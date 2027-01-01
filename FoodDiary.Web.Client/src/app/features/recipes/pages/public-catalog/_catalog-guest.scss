@@ -9,12 +9,12 @@ fd-public-catalog-intro .catalog-search {
     --fd-page-header-gap: 0;
     --fd-page-container-padding: 0;
     --fd-layout-page-horizontal-padding: 0;
-    --fd-layout-page-section-spacing: var(--fd-space-lg);
+    --fd-layout-page-section-spacing: var(--fd-space-card-wide-gap);
 
     fd-page-body {
         @include showcase.container;
         display: block;
-        padding-block: var(--fd-space-xl) var(--fd-space-xxl);
+        padding-block: var(--fd-landing-group-gap) var(--fd-landing-section-gap);
     }
     .chip {
         min-height: var(--fd-size-control-md);
@@ -24,17 +24,17 @@ fd-public-catalog-intro .catalog-search {
     }
 
     @media (max-width: 800px) {
-        --fd-layout-page-section-spacing: var(--fd-space-md);
+        --fd-layout-page-section-spacing: var(--fd-space-card-group-gap);
         fd-page-body {
-            padding-block-start: var(--fd-space-md);
+            padding-block-start: var(--fd-space-card-group-gap);
         }
     }
     @media #{variables.$media-compact} {
         .catalog-quick {
-            margin-top: var(--fd-space-xs);
+            margin-top: var(--fd-space-card-item-gap);
         }
         .catalog-panel {
-            padding: var(--fd-space-md);
+            padding: var(--fd-space-card-group-gap);
         }
     }
     @media (max-width: 380px) {

@@ -6,7 +6,7 @@
         @include showcase.container;
         display: grid;
         grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.35fr);
-        gap: var(--fd-space-lg);
+        gap: var(--fd-space-card-wide-gap);
         align-items: start;
         @media (max-width: 800px) {
             grid-template-columns: minmax(0, 1fr);
@@ -27,11 +27,11 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: var(--fd-space-md);
+        gap: var(--fd-space-card-group-gap);
         cursor: pointer;
         font-weight: var(--fd-text-action-weight);
         list-style: none;
-        padding-block: var(--fd-space-md);
+        padding-block: var(--fd-space-card-group-gap);
         &::-webkit-details-marker {
             display: none;
         }
@@ -45,16 +45,16 @@
         content: '−';
     }
     &__answer {
-        margin: 0 0 var(--fd-space-md);
+        margin: 0 0 var(--fd-space-card-group-gap);
         color: var(--fd-color-text-muted);
     }
     &__guides {
         container: landing-guides / inline-size;
         grid-column: 1/-1;
-        padding-top: var(--fd-space-xxl);
+        padding-top: var(--fd-landing-section-gap);
 
         h3 {
-            margin: 0 0 var(--fd-space-xs);
+            margin: 0 0 var(--fd-space-card-item-gap);
             font-size: var(--fd-text-title-sm-size);
             line-height: var(--fd-text-title-sm-line-height);
             letter-spacing: var(--fd-letter-spacing-tight-lg);
@@ -63,12 +63,12 @@
     &__guides-grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: var(--fd-space-lg);
-        margin-top: var(--fd-space-lg);
+        gap: var(--fd-space-card-wide-gap);
+        margin-top: var(--fd-space-card-wide-gap);
 
         @container landing-guides (max-width: 54rem) {
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            column-gap: var(--fd-space-md);
+            column-gap: var(--fd-space-card-group-gap);
             font-size: var(--fd-text-body-sm-size);
         }
         @media (max-width: 480px) {
@@ -85,10 +85,10 @@
         align-items: center;
         min-height: var(--fd-size-control-md);
         width: fit-content;
-        padding-block: var(--fd-space-xs);
+        padding-block: var(--fd-space-card-item-gap);
         color: var(--fd-color-primary-700);
         text-decoration: none;
-        text-underline-offset: var(--fd-space-xxs);
+        text-underline-offset: var(--fd-space-card-inline-gap);
 
         &:hover,
         &:focus-visible {

@@ -20,7 +20,7 @@ small {
 .sum {
     background: var(--fd-bg-brand-tint);
     color: var(--fd-color-primary-800);
-    padding: var(--fd-space-sm);
+    padding: var(--fd-space-card-section-gap);
     border-radius: var(--fd-radius-md);
 }
 .sum :is(dt, small) {
@@ -34,24 +34,24 @@ li {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
 }
 .comparison > div + div {
-    margin-top: var(--fd-space-xs);
+    margin-top: var(--fd-space-card-item-gap);
 }
 .batch {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-bottom: var(--fd-space-sm);
+    margin-bottom: var(--fd-space-card-section-gap);
 }
 .batch > div {
-    padding: var(--fd-space-sm);
+    padding: var(--fd-space-card-section-gap);
 }
 .batch dd {
     font-size: var(--fd-text-title-xs-size);
 }
 li {
-    padding-block: var(--fd-space-xxs);
+    padding-block: var(--fd-space-card-inline-gap);
     border-bottom: var(--fd-border-muted);
 }
 li b {

@@ -3,7 +3,7 @@
     @include showcase.surface;
     &__grid {
         @include showcase.grid;
-        padding-block: var(--fd-space-xxl);
+        padding-block: var(--fd-landing-section-gap);
     }
     &__copy {
         // Keep the heading anchored as the server streams the meal totals in the other column.
@@ -23,8 +23,8 @@
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: var(--fd-space-sm) var(--fd-space-lg);
-        margin: var(--fd-space-xl) 0 var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap) var(--fd-space-card-wide-gap);
+        margin: var(--fd-landing-group-gap) 0 var(--fd-space-card-section-gap);
         a {
             color: var(--fd-color-primary-700);
             font-size: var(--fd-text-action-size);
@@ -47,10 +47,10 @@
     @include showcase.card;
     container: landing-sample / inline-size;
     display: grid;
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-card-group-gap);
     grid-template-columns: minmax(0, 1fr);
     fd-ui-segmented-toggle {
-        --fd-segmented-toggle-padding-inline: var(--fd-space-xxs);
+        --fd-segmented-toggle-padding-inline: var(--fd-space-card-inline-gap);
     }
     h2,
     h3,
@@ -80,7 +80,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: var(--fd-space-xs);
+        gap: var(--fd-space-card-item-gap);
     }
     &__adjust {
         border: var(--fd-border-muted);
@@ -93,7 +93,7 @@
     }
     &__totals {
         border-block-start: var(--fd-border-muted);
-        padding-top: var(--fd-space-md);
+        padding-top: var(--fd-space-card-group-gap);
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
         div {
@@ -124,10 +124,10 @@
         padding-block-start: 0;
     }
     .hero__actions {
-        margin-top: var(--fd-space-lg);
+        margin-top: var(--fd-space-card-wide-gap);
     }
     .sample {
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
     }
     .sample__photo {
         height: clamp(7rem, 32vw, 12rem);
@@ -156,6 +156,6 @@
     }
     .sample__totals {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        row-gap: var(--fd-space-xs);
+        row-gap: var(--fd-space-card-item-gap);
     }
 }
