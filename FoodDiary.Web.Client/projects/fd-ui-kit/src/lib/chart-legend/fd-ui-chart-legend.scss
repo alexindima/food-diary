@@ -1,9 +1,9 @@
 :host {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
-    gap: var(--fd-space-xs) var(--fd-space-md);
+    gap: var(--fd-space-card-item-gap) var(--fd-space-card-group-gap);
     min-width: 0;
-    padding-top: var(--fd-space-xs);
+    padding-top: var(--fd-space-card-item-gap);
     color: var(--fd-color-text-muted);
     font-size: var(--fd-text-caption-size);
     line-height: var(--fd-text-caption-line-height);
@@ -17,7 +17,7 @@
     display: flex;
     align-items: center;
     min-width: 0;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
 }
 
 .fd-ui-chart-legend__item i {

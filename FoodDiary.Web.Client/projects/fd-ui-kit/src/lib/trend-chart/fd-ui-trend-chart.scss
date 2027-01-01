@@ -189,7 +189,7 @@
     bottom: calc(var(--label-level) + var(--label-offset));
     left: 50%;
     border-radius: var(--fd-radius-xs);
-    padding-inline: var(--fd-space-micro);
+    padding-inline: var(--fd-space-card-tight-gap);
     background: var(--fd-bg-surface);
     font-weight: var(--fd-font-weight-medium);
     white-space: nowrap;
@@ -209,7 +209,7 @@
     inset: auto 0 var(--fd-trend-chart-date-inset);
     display: grid;
     justify-items: center;
-    gap: var(--fd-space-micro);
+    gap: var(--fd-space-card-tight-gap);
 }
 
 .trend__date strong {
@@ -278,7 +278,7 @@
 }
 .trend--dense {
     --footer: calc(var(--fd-size-control-xs) + var(--fd-space-sm));
-    padding-inline-end: var(--fd-space-md);
+    padding-inline-end: var(--fd-space-card-group-gap);
     .trend__bar,
     .trend__comparison-bar {
         border-radius: var(--fd-radius-xs) var(--fd-radius-xs) 1px 1px;

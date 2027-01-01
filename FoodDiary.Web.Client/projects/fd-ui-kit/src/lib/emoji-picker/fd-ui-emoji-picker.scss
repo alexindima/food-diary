@@ -28,7 +28,7 @@
 
 // Keep five-point scales on one line while preserving the button height.
 .fd-ui-emoji-picker:has(> :where(:nth-child(5):last-child)):not(.fd-ui-emoji-picker--with-labels, .fd-ui-emoji-picker--with-descriptions) {
-    --fd-emoji-picker-gap: var(--fd-space-xxs);
+    --fd-emoji-picker-gap: var(--fd-space-card-inline-gap);
 
     .fd-ui-emoji-picker__option {
         width: min(var(--fd-emoji-picker-option-width), calc((100% - 4 * var(--fd-emoji-picker-gap)) / 5));
@@ -49,7 +49,7 @@
     width: auto;
     min-width: 90px;
     min-height: 72px;
-    padding-inline: var(--fd-space-sm);
+    padding-inline: var(--fd-space-card-section-gap);
 }
 
 .fd-ui-emoji-picker__option {

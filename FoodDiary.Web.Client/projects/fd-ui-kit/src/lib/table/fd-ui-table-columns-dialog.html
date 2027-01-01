@@ -1,16 +1,16 @@
 <fd-ui-dialog [title]="data.title | translate">
-    <div class="fd-grid fd-gap-xs">
+    <div class="fd-grid fd-gap-card-item">
         @for (column of columns(); track column.id) {
             @let definition = data.definitions[column.id];
             @let label = definition.label | translate;
-            <div class="fd-row fd-align-center fd-justify-between fd-gap-sm">
+            <div class="fd-row fd-align-center fd-justify-between fd-gap-card-section">
                 <fd-ui-checkbox
                     [label]="label"
                     [checked]="column.visible"
                     [disabled]="definition.required === true"
                     (checkedChange)="setVisible(column.id, $event)"
                 />
-                <div class="fd-row fd-gap-xs">
+                <div class="fd-row fd-gap-card-item">
                     <fd-ui-button
                         size="sm"
                         variant="ghost"

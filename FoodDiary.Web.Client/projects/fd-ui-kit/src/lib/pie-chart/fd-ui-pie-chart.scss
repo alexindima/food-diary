@@ -7,7 +7,7 @@
     display: grid;
     grid-template-columns: minmax(148px, var(--fd-pie-chart-max-size)) minmax(0, 1fr);
     align-items: center;
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-card-group-gap);
     min-width: 0;
 }
 
@@ -83,7 +83,7 @@
 
 .fd-ui-pie-chart__legend {
     display: grid;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
     min-width: 0;
 }
 
@@ -91,7 +91,7 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
     color: var(--fd-color-text);
     cursor: help;
     font-size: var(--fd-text-body-sm-size);

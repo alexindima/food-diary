@@ -42,7 +42,7 @@
     width: max-content;
     max-width: calc(100% - var(--fd-space-lg));
     overflow: hidden;
-    padding-inline: var(--fd-space-xxs);
+    padding-inline: var(--fd-space-card-inline-gap);
     background: var(--fd-bg-card-surface);
     border-radius: var(--fd-radius-xs);
     color: var(--fd-bar-chart-reference-color);

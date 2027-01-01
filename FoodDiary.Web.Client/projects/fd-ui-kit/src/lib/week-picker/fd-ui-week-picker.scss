@@ -6,7 +6,7 @@
     display: grid;
     grid-template-columns: auto minmax(0, 18rem) auto;
     justify-content: center;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
 }
 
 .fd-ui-week-picker__trigger {
@@ -17,7 +17,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
 }
 
 .fd-ui-week-picker__trigger-copy {
@@ -41,9 +41,9 @@
 
 .fd-ui-week-picker__panel {
     display: grid;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
     width: min(26rem, calc(100vw - var(--fd-space-lg)));
-    padding: var(--fd-space-md);
+    padding: var(--fd-space-card-group-gap);
     border: var(--fd-surface-popover-border);
     border-radius: var(--fd-radius-panel);
     background: var(--fd-bg-surface-raised);
@@ -52,7 +52,7 @@
 
 .fd-ui-week-picker__panel-title {
     margin: 0;
-    padding-bottom: var(--fd-space-sm);
+    padding-bottom: var(--fd-space-card-section-gap);
     border-bottom: var(--fd-border-default);
     color: var(--fd-color-text-strong);
     font-size: var(--fd-text-card-title-size);
@@ -67,6 +67,6 @@
 
     .fd-ui-week-picker__panel {
         width: calc(100vw - var(--fd-space-md));
-        padding: var(--fd-space-sm);
+        padding: var(--fd-space-card-section-gap);
     }
 }

@@ -747,15 +747,8 @@ export default {
         },
         // Apply after the general stylesheet and public-page overrides to preserve their geometry rules.
         {
-            // Shared controls still use the base scale for geometry, independently of layout spacing.
-            files: [
-                'src/styles.scss',
-                'projects/fd-tour/src/lib/fd-tour-host.scss',
-                'projects/fd-ui-kit/src/lib/{autocomplete,checkbox,dropdown,input,*-input,radio,select,textarea}/*.scss',
-                'projects/fd-ui-kit/src/lib/{button,image-preview-dialog,segmented-toggle}/*.scss',
-                'projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.scss',
-                'projects/fd-ui-kit/src/lib/toast/fd-ui-toast-item.scss',
-            ],
+            // Shared controls may use the base scale for geometry. colors.scss defines the token aliases.
+            files: ['src/styles.scss', 'projects/fd-tour/src/lib/fd-tour-host.scss', 'projects/fd-ui-kit/src/lib/**/!(colors).scss'],
             rules: withoutPrimitiveSpacing(restrictedValueRules, spacingProperties),
         },
         {

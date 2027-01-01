@@ -52,7 +52,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
     min-width: 0;
 }
 
@@ -81,7 +81,7 @@
 .fd-ui-calendar--month-grid {
     height: 100%;
     grid-template-rows: auto auto 1fr;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
 
     fd-ui-button {
         --fd-color-text: var(--fd-color-primary-700);

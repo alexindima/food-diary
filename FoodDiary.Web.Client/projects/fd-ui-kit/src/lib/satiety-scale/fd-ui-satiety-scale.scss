@@ -19,7 +19,7 @@
 
     &__required {
         color: var(--fd-color-danger);
-        margin-left: var(--fd-space-xxs);
+        margin-left: var(--fd-space-card-inline-gap);
     }
 
     &__hint {
@@ -145,7 +145,7 @@
     &__error {
         color: var(--fd-color-red-600);
         font-size: var(--fd-text-caption-size);
-        margin-top: var(--fd-space-xxs);
+        margin-top: var(--fd-space-card-inline-gap);
     }
 
     &__option--selected &__indicator {

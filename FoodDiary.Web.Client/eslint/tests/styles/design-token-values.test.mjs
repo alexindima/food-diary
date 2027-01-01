@@ -9,6 +9,7 @@ import stylelint from 'stylelint';
 import { ruleName } from '../../../stylelint-rules/design-token-values.js';
 
 const app = resolve(import.meta.dirname, '../../../src/app');
+const kit = join(app, '../../projects/fd-ui-kit/src/lib');
 const inputBar = join(app, 'components/shared/ai-input-bar');
 const mealResultDirectories = [
     'components/shared/ai-input-bar/ai-photo-result',
@@ -68,26 +69,17 @@ async function checkSpacingCases(filename, allowed, rejected, rule = ruleName) {
     );
 }
 
+test('UI kit templates and Angular hosts use defined, non-primitive spacing utilities', async () => {
+    for (const file of await readdir(kit, { recursive: true })) {
+        if (/\.(?:html|ts)$/.test(file) && !/\.(?:spec|stories)\./.test(file)) {
+            await checkTemplateSpacing(join(kit, file));
+        }
+    }
+});
+
 test('shared controls, tour and global styles reject primitive spacing without restricting geometry', async () => {
     const rule = 'declaration-property-value-disallowed-list';
-    const kit = join(app, '../../projects/fd-ui-kit/src/lib');
-    const controls = [
-        'autocomplete',
-        'button',
-        'checkbox',
-        'date-input',
-        'date-range-input',
-        'datetime-input',
-        'dialog',
-        'dropdown',
-        'image-preview-dialog',
-        'input',
-        'nutrient-input',
-        'segmented-toggle',
-        'select',
-        'textarea',
-        'time-input',
-    ];
+    const controls = (await readdir(kit, { recursive: true })).filter(file => file.endsWith('.scss') && file !== 'colors.scss');
     const styles = ['data-tables', 'notices', 'overlays', 'pills', 'progress', 'summary-surfaces', 'typography'];
     const allowed = [
         'gap: var(--fd-space-card-section-gap);',
@@ -96,6 +88,8 @@ test('shared controls, tour and global styles reject primitive spacing without r
         'padding-inline: max(14px, var(--fd-space-card-section-gap));',
         'transform: translateY(var(--fd-space-xs));',
         'height: calc(var(--fd-size-control-xs) + var(--fd-space-sm));',
+        '--fd-bar-chart-axis-width: calc(3ch + var(--fd-space-md));',
+        '--fd-line-chart-y-axis-gap: var(--fd-space-card-section-gap);',
     ];
     const rejected = [
         'gap: var(--fd-space-xs);',
@@ -106,24 +100,22 @@ test('shared controls, tour and global styles reject primitive spacing without r
         'margin: var(--fd-space-xl) 0 auto;',
         '--fd-button-padding-x: calc(var(--fd-space-md) / 2);',
         '--fd-nutrient-label-text-gap: var(--fd-space-lg);',
+        '--fd-line-chart-y-axis-gap: var(--fd-space-sm);',
+        'gap: var(--fd-space-xs) var(--fd-space-card-group-gap);',
         '--dialog-margin: var(--fd-space-xxl);',
         'padding: var(--fd-space-card-item-gap, 4px);',
     ];
     for (const file of [
         join(app, '../styles.scss'),
         join(app, '../../projects/fd-tour/src/lib/fd-tour-host.scss'),
-        ...controls.map(name => join(kit, name, `fd-ui-${name}.scss`)),
-        join(kit, 'radio/fd-ui-radio-group.scss'),
-        join(kit, 'toast/fd-ui-toast-item.scss'),
+        ...controls.map(file => join(kit, file)),
     ]) {
         await checkSpacingCases(file, [...allowed, 'position: fixed;'], [...rejected, 'color: #fff;'], rule);
     }
     for (const name of styles) {
         await checkSpacingCases(join(app, `../styles/${name}.scss`), [...allowed, 'color: #fff;'], [...rejected, 'position: fixed;'], rule);
     }
-    for (const file of ['calendar/fd-ui-calendar-week.scss', 'trend-chart/fd-ui-trend-chart.scss', 'colors.scss']) {
-        await checkSpacingCases(join(kit, file), ['gap: var(--fd-space-xs);'], ['transition: all 1s;'], rule);
-    }
+    await checkSpacingCases(join(kit, 'colors.scss'), ['--fd-button-gap: var(--fd-space-xxs);'], ['transition: all 1s;'], rule);
 });
 
 test('compact nutrition inputs override only shared spacing roles', async () => {

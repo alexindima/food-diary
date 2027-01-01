@@ -18,7 +18,7 @@
 
 .fd-ui-bar-chart__categorical-bar--grouped {
     display: grid;
-    gap: var(--fd-space-xxs);
+    gap: var(--fd-space-card-inline-gap);
     align-items: end;
     width: var(--fd-bar-chart-group-width);
     overflow: visible;

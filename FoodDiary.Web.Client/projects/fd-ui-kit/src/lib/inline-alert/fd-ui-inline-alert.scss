@@ -120,6 +120,6 @@
     .fd-ui-inline-alert__dismiss {
         grid-column: 2;
         justify-self: end;
-        margin-top: calc(var(--fd-space-sm) / -2);
+        margin-top: calc(var(--fd-space-card-section-gap) / -2);
     }
 }

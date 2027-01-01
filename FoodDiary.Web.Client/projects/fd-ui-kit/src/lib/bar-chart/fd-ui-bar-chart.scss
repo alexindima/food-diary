@@ -56,7 +56,7 @@
     inset: 0;
     z-index: 1;
     display: grid;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
     align-items: end;
 }
 
@@ -64,7 +64,7 @@
     display: grid;
     grid-column: 2;
     grid-row: 2;
-    gap: var(--fd-space-sm);
+    gap: var(--fd-space-card-section-gap);
     min-width: 0;
 }
 
@@ -84,7 +84,7 @@
     max-width: 8ch;
     justify-self: center;
     overflow: hidden;
-    padding-top: var(--fd-space-xs);
+    padding-top: var(--fd-space-card-item-gap);
     color: var(--fd-color-text-muted);
     font-size: var(--fd-text-caption-size);
     line-height: var(--fd-text-caption-line-height);
