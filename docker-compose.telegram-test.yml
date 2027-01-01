@@ -8,7 +8,7 @@ x-runtime: &runtime
     DOTNET_ENVIRONMENT: TelegramTest
     ASPNETCORE_ENVIRONMENT: TelegramTest
     AllowedHosts: "localhost;127.0.0.1;[::1];api;telegram-test.fooddiary.club"
-    ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=fooddiary_telegram_test;Username=fooddiary_test;Password=${FD_TEST_DB_PASSWORD:?Set FD_TEST_DB_PASSWORD}
+    ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=fooddiary_telegram_test;Username=fooddiary_test;Password=${FD_TEST_DB_PASSWORD:?Set FD_TEST_DB_PASSWORD};GSS Encryption Mode=Disable
     ConnectionStrings__Redis: redis:6379,abortConnect=false
     DataProtection__ApplicationName: FoodDiary.TelegramTest
     DataProtection__KeyRingPath: /var/lib/fooddiary/data-protection-keys
@@ -61,7 +61,7 @@ services:
     command: [update]
     environment:
       DOTNET_ENVIRONMENT: TelegramTest
-      ConnectionStrings__DefaultConnection: Host=mail-postgres;Port=5432;Database=fooddiary_mail_test;Username=fooddiary_mail_test;Password=${FD_TEST_MAIL_DB_PASSWORD:?Set FD_TEST_MAIL_DB_PASSWORD}
+      ConnectionStrings__DefaultConnection: Host=mail-postgres;Port=5432;Database=fooddiary_mail_test;Username=fooddiary_mail_test;Password=${FD_TEST_MAIL_DB_PASSWORD:?Set FD_TEST_MAIL_DB_PASSWORD};GSS Encryption Mode=Disable
     depends_on:
       mail-postgres:
         condition: service_healthy
@@ -76,7 +76,7 @@ services:
     environment:
       DOTNET_ENVIRONMENT: TelegramTest
       ASPNETCORE_ENVIRONMENT: TelegramTest
-      ConnectionStrings__DefaultConnection: Host=mail-postgres;Port=5432;Database=fooddiary_mail_test;Username=fooddiary_mail_test;Password=${FD_TEST_MAIL_DB_PASSWORD:?Set FD_TEST_MAIL_DB_PASSWORD}
+      ConnectionStrings__DefaultConnection: Host=mail-postgres;Port=5432;Database=fooddiary_mail_test;Username=fooddiary_mail_test;Password=${FD_TEST_MAIL_DB_PASSWORD:?Set FD_TEST_MAIL_DB_PASSWORD};GSS Encryption Mode=Disable
       MailRelay__RequireApiKey: "true"
       MailRelay__ApiKey: ${FD_TEST_MAIL_KEY:?Set FD_TEST_MAIL_KEY}
       MailRelayBroker__Backend: PostgresPolling

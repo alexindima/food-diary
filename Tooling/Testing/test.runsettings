@@ -2,5 +2,8 @@
 <RunSettings>
   <RunConfiguration>
     <MaxCpuCount>0</MaxCpuCount>
+    <EnvironmentVariables>
+      <PGGSSENCMODE>disable</PGGSSENCMODE>
+    </EnvironmentVariables>
   </RunConfiguration>
 </RunSettings>

@@ -105,7 +105,7 @@ dotnet run --project Services/MailRelay/FoodDiary.MailRelay.Initializer -- updat
 For local development, keep the database connection string in WebApi user secrets:
 
 ```powershell
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Database=fooddiary_mailrelay;Username=postgres;Password=..." --project Services/MailRelay/FoodDiary.MailRelay.WebApi
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Database=fooddiary_mailrelay;Username=postgres;Password=...;GSS Encryption Mode=Disable" --project Services/MailRelay/FoodDiary.MailRelay.WebApi
 ```
 
 The project launch profile sets `Development`, so `dotnet run --project Services/MailRelay/FoodDiary.MailRelay.WebApi` reads user secrets. If running the built `.exe` directly from `bin`, set `ASPNETCORE_ENVIRONMENT=Development` or pass the connection string through environment variables.

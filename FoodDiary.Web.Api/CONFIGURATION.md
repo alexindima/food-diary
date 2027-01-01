@@ -22,7 +22,7 @@ The project already has a `UserSecretsId`, so local secrets should normally go i
 Example commands:
 
 ```powershell
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Database=fooddiary;Username=postgres;Password=your-local-password" --project FoodDiary.Web.Api
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Database=fooddiary;Username=postgres;Password=your-local-password;GSS Encryption Mode=Disable" --project FoodDiary.Web.Api
 dotnet user-secrets set "ConnectionStrings:Redis" "localhost:6379,abortConnect=false" --project FoodDiary.Web.Api
 dotnet user-secrets set "Jwt:SecretKey" "your-32-character-or-longer-secret-key" --project FoodDiary.Web.Api
 dotnet user-secrets set "OpenAi:ApiKey" "your-openai-api-key" --project FoodDiary.Web.Api

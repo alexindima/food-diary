@@ -483,13 +483,13 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "22a37a039c9a5c0e01ec9fd167c14bf25c864d0c6c5c0ac688eae70bf6c4547b",
-          "reviewReason": "Verified the regenerated topology against the previous release candidate. The revised flow selector changes only the source fingerprint, with no new hosts, workers or connections."
+          "sha256": "321177619c6df9ebcd8c671797c472f305938c436865bd75cd34df34932be7ef",
+          "reviewReason": "Npgsql connection values and the MailInbox TCP readiness probe disable GSS. MailInbox still verifies its server and root certificate. Service names, environment keys, mounts, ports, jobs and dependencies remain unchanged. Checked rendered Compose and the generated topology records."
         },
         {
           "path": "docker-compose.yml",
-          "sha256": "13c26e3d3e77b2e68d4e2de5b5f08d47d281c10afc1ac3ea706e4b0c2611f4ea",
-          "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
+          "sha256": "3816c388eb16019561c19dc46f79263853d89c78b72b11ce1b20acae685e7bac",
+          "reviewReason": "Npgsql connection values and the MailInbox TCP readiness probe disable GSS. MailInbox still verifies its server and root certificate. Service names, environment keys, mounts, ports, jobs and dependencies remain unchanged. Checked rendered Compose and the generated topology records."
         },
         {
           "path": "docs/backend/BLUE_GREEN_DEPLOYMENT.md",
@@ -507,10 +507,10 @@
           "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
         }
       ],
-      "reason": "Verified the regenerated topology against the previous release candidate. The revised flow selector changes only the source fingerprint, with no new hosts, workers or connections.",
-      "baseRef": "origin/master",
-      "gitHead": "0ee1f00523f7b52d2490e490ebab5ecbfce67baa",
-      "reviewedAtUtc": "2027-01-01T01:44:31.2182545Z"
+      "reason": "Npgsql connection values and the MailInbox TCP readiness probe disable GSS. MailInbox still verifies its server and root certificate. Service names, environment keys, mounts, ports, jobs and dependencies remain unchanged. Checked rendered Compose and the generated topology records.",
+      "baseRef": "HEAD",
+      "gitHead": "fb375fafde899bb6ff4eb848d99373d8cd5c3e07",
+      "reviewedAtUtc": "2027-01-01T20:31:56.5231096Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -591,8 +591,8 @@
         },
         {
           "path": "scripts/ai/task-runtime.mjs",
-          "sha256": "01d0ad42dd4c9ef26a98599cecf036aa982cfdda17e512c4ca910501813d6b51",
-          "reviewReason": "Task runtime settings permit only the localhost alias for WebAuthn in isolated test runs. Checkout ownership, reservation, port binding and shutdown stay unchanged."
+          "sha256": "ccecf84af98c328f6d7bad1a364b413ca3cc09fe8bacf194aa59aa599d28cd73",
+          "reviewReason": "Only the generated isolated database connection now sets GSS Encryption Mode to Disable. Runtime discovery, ownership checks and redaction are unchanged. All thirteen task-runtime tests pass."
         },
         {
           "path": "scripts/ai/verify-nutrition-mutation.mjs",
@@ -600,10 +600,10 @@
           "reviewReason": "The recipe maintenance route on lines 316 to 318 still runs verify-nutrition-mutation.mjs after restoring the local tool. That alias ran the recipe profile alone and detected all 74 nutrition changes. The new commands in AI_DEVELOPMENT.md extend the available checks to exercises and TDEE without changing task classification."
         }
       ],
-      "reason": "Reviewed concurrent publication checks, moving the publication test into the short guard checkout, ordinal shifts, test subjects and the read-only CLI overlay. Recovery requires a fresh Git check and a stable result while the existing writer and verification rules remain in force.",
-      "baseRef": "9eb6e16b86",
-      "gitHead": "e4e28fedc244d3a440016004059cbfa9071c677e",
-      "reviewedAtUtc": "2026-12-31T19:56:10.0016024Z"
+      "reason": "Only the generated isolated database connection now sets GSS Encryption Mode to Disable. Runtime discovery, ownership checks and redaction are unchanged. All thirteen task-runtime tests pass.",
+      "baseRef": "HEAD",
+      "gitHead": "fb375fafde899bb6ff4eb848d99373d8cd5c3e07",
+      "reviewedAtUtc": "2027-01-01T20:17:49.9717788Z"
     },
     {
       "pageId": "workflow-api-compatibility",
@@ -1727,8 +1727,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "22a37a039c9a5c0e01ec9fd167c14bf25c864d0c6c5c0ac688eae70bf6c4547b",
-          "reviewReason": "Confirmed that the lookup tie breaker is local to the development server. The runtime inventory and its checks for deployment dependencies are unchanged."
+          "sha256": "321177619c6df9ebcd8c671797c472f305938c436865bd75cd34df34932be7ef",
+          "reviewReason": "Rebuilt topology following the connection settings edit. Only freshness metadata differs from the previous inventory. Topology queries, client boundaries and runtime impact review steps remain unchanged."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1741,10 +1741,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Confirmed that the lookup tie breaker is local to the development server. The runtime inventory and its checks for deployment dependencies are unchanged.",
-      "baseRef": "origin/master",
-      "gitHead": "0ee1f00523f7b52d2490e490ebab5ecbfce67baa",
-      "reviewedAtUtc": "2027-01-01T01:44:31.8024893Z"
+      "reason": "Rebuilt topology following the connection settings edit. Only freshness metadata differs from the previous inventory. Topology queries, client boundaries and runtime impact review steps remain unchanged.",
+      "baseRef": "HEAD",
+      "gitHead": "fb375fafde899bb6ff4eb848d99373d8cd5c3e07",
+      "reviewedAtUtc": "2027-01-01T20:31:58.9879812Z"
     },
     {
       "pageId": "workflow-security-review",

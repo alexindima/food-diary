@@ -191,6 +191,11 @@ test("owned settings clear credentials while retaining non-secret password-reset
             "Host=127.0.0.1;",
         ),
     );
+    assert.ok(
+        configuration.ConnectionStrings.DefaultConnection.split(";").includes(
+            "GSS Encryption Mode=Disable",
+        ),
+    );
     assert.deepEqual(configuration.Cors.Origins, ["http://127.0.0.1:51002"]);
 });
 

@@ -467,7 +467,7 @@ export function safeSettings(root, directory, ports, id) {
     const frontendUrl = `http://127.0.0.1:${ports.frontend}`;
     settings.urls = apiUrl;
     settings.ConnectionStrings = {
-        DefaultConnection: `Host=127.0.0.1;Port=${ports.postgres};Database=fooddiary_task;Username=postgres;Password=${password};Include Error Detail=false`,
+        DefaultConnection: `Host=127.0.0.1;Port=${ports.postgres};Database=fooddiary_task;Username=postgres;Password=${password};GSS Encryption Mode=Disable;Include Error Detail=false`,
         Redis: `127.0.0.1:${ports.redis}`,
     };
     settings.Jwt.SecretKey = randomBytes(48).toString("base64url");

@@ -58,7 +58,7 @@ In the PowerShell terminal that will run migrations and the API, replace `<local
 
 ```powershell
 $env:DOTNET_ENVIRONMENT = 'Development'
-$env:ConnectionStrings__DefaultConnection = 'Host=localhost;Port=5432;Database=fooddiary;Username=postgres;Password=<local-password>'
+$env:ConnectionStrings__DefaultConnection = 'Host=localhost;Port=5432;Database=fooddiary;Username=postgres;Password=<local-password>;GSS Encryption Mode=Disable'
 $jwtKeyBytes = [byte[]]::new(48)
 [System.Security.Cryptography.RandomNumberGenerator]::Fill($jwtKeyBytes)
 $env:Jwt__SecretKey = [Convert]::ToBase64String($jwtKeyBytes)

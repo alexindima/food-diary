@@ -33,7 +33,7 @@ services:
     env_file:
       - .env
     environment:
-      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-fooddiary};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD};Application Name=fooddiary-db-init
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-fooddiary};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD};GSS Encryption Mode=Disable;Application Name=fooddiary-db-init
       InitialAdmin__Email: ${InitialAdmin__Email:-admin@fooddiary.club}
       InitialAdmin__Password: ${InitialAdmin__Password:-}
       MailRelayClient__BaseUrl: http://mail-relay:5088
@@ -82,7 +82,7 @@ services:
       - path: .env.mailrelay-init
         required: false
     environment:
-      ConnectionStrings__DefaultConnection: Host=mailrelay-postgres;Port=5432;Database=${MAIL_RELAY_POSTGRES_DB:-fooddiary_mailrelay};Username=${MAIL_RELAY_POSTGRES_USER:-postgres};Password=${MAIL_RELAY_POSTGRES_PASSWORD:?Set MAIL_RELAY_POSTGRES_PASSWORD}
+      ConnectionStrings__DefaultConnection: Host=mailrelay-postgres;Port=5432;Database=${MAIL_RELAY_POSTGRES_DB:-fooddiary_mailrelay};Username=${MAIL_RELAY_POSTGRES_USER:-postgres};Password=${MAIL_RELAY_POSTGRES_PASSWORD:?Set MAIL_RELAY_POSTGRES_PASSWORD};GSS Encryption Mode=Disable
     depends_on:
       mailrelay-postgres:
         condition: service_healthy
@@ -131,7 +131,7 @@ services:
       - -c
       - hba_file=/etc/postgresql/mailinbox-pg_hba.conf
     healthcheck:
-      test: ["CMD-SHELL", "PGPASSWORD=\"$${POSTGRES_PASSWORD}\" psql \"host=mailinbox-postgres port=5432 dbname=$${POSTGRES_DB} user=$${POSTGRES_USER} sslmode=verify-full sslrootcert=/run/postgresql-tls/ca.crt\" -v ON_ERROR_STOP=1 -c 'select 1' >/dev/null"]
+      test: ["CMD-SHELL", "PGPASSWORD=\"$${POSTGRES_PASSWORD}\" psql \"host=mailinbox-postgres port=5432 dbname=$${POSTGRES_DB} user=$${POSTGRES_USER} gssencmode=disable sslmode=verify-full sslrootcert=/run/postgresql-tls/ca.crt\" -v ON_ERROR_STOP=1 -c 'select 1' >/dev/null"]
       interval: 180s
       timeout: 10s
       retries: 5
@@ -155,7 +155,7 @@ services:
     tmpfs:
       - /tmp:size=32m,mode=1777,nosuid,nodev
     environment:
-      ConnectionStrings__DefaultConnection: Host=mailinbox-postgres;Port=5432;Database=${MAIL_INBOX_POSTGRES_DB:-fooddiary_mailinbox};Username=${MAIL_INBOX_POSTGRES_USER:-postgres};Password=${MAIL_INBOX_POSTGRES_PASSWORD:?Set MAIL_INBOX_POSTGRES_PASSWORD};SSL Mode=VerifyFull;Root Certificate=/run/mailinbox-postgres-ca/ca.crt
+      ConnectionStrings__DefaultConnection: Host=mailinbox-postgres;Port=5432;Database=${MAIL_INBOX_POSTGRES_DB:-fooddiary_mailinbox};Username=${MAIL_INBOX_POSTGRES_USER:-postgres};Password=${MAIL_INBOX_POSTGRES_PASSWORD:?Set MAIL_INBOX_POSTGRES_PASSWORD};GSS Encryption Mode=Disable;SSL Mode=VerifyFull;Root Certificate=/run/mailinbox-postgres-ca/ca.crt
       MailInboxRuntimeDatabase__ProvisionRole: "true"
       MailInboxRuntimeDatabase__RoleName: ${MAIL_INBOX_POSTGRES_RUNTIME_USER:-mailinbox_runtime}
       MailInboxRuntimeDatabase__Password: ${MAIL_INBOX_POSTGRES_RUNTIME_PASSWORD:?Set MAIL_INBOX_POSTGRES_RUNTIME_PASSWORD}
@@ -339,7 +339,7 @@ services:
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
-      ConnectionStrings__DefaultConnection: Host=mailrelay-postgres;Port=5432;Database=${MAIL_RELAY_POSTGRES_DB:-fooddiary_mailrelay};Username=${MAIL_RELAY_POSTGRES_USER:-postgres};Password=${MAIL_RELAY_POSTGRES_PASSWORD:?Set MAIL_RELAY_POSTGRES_PASSWORD}
+      ConnectionStrings__DefaultConnection: Host=mailrelay-postgres;Port=5432;Database=${MAIL_RELAY_POSTGRES_DB:-fooddiary_mailrelay};Username=${MAIL_RELAY_POSTGRES_USER:-postgres};Password=${MAIL_RELAY_POSTGRES_PASSWORD:?Set MAIL_RELAY_POSTGRES_PASSWORD};GSS Encryption Mode=Disable
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
       MailRelay__ApiKey: ${MailRelay__ApiKey:-}
       MailRelay__RequireMailgunWebhookSignature: ${MailRelay__RequireMailgunWebhookSignature:-false}
@@ -385,7 +385,7 @@ services:
       - "${MAIL_INBOX_HOST_BIND:-127.0.0.1}:${MAIL_INBOX_PORT:-5098}:5098"
       - "${MAIL_INBOX_SMTP_HOST_BIND:-0.0.0.0}:${MAIL_INBOX_SMTP_PORT:-2525}:2525"
     environment:
-      ConnectionStrings__DefaultConnection: Host=mailinbox-postgres;Port=5432;Database=${MAIL_INBOX_POSTGRES_DB:-fooddiary_mailinbox};Username=${MAIL_INBOX_POSTGRES_RUNTIME_USER:-mailinbox_runtime};Password=${MAIL_INBOX_POSTGRES_RUNTIME_PASSWORD:?Set MAIL_INBOX_POSTGRES_RUNTIME_PASSWORD};SSL Mode=VerifyFull;Root Certificate=/run/mailinbox-postgres-ca/ca.crt
+      ConnectionStrings__DefaultConnection: Host=mailinbox-postgres;Port=5432;Database=${MAIL_INBOX_POSTGRES_DB:-fooddiary_mailinbox};Username=${MAIL_INBOX_POSTGRES_RUNTIME_USER:-mailinbox_runtime};Password=${MAIL_INBOX_POSTGRES_RUNTIME_PASSWORD:?Set MAIL_INBOX_POSTGRES_RUNTIME_PASSWORD};GSS Encryption Mode=Disable;SSL Mode=VerifyFull;Root Certificate=/run/mailinbox-postgres-ca/ca.crt
       MailInboxRuntimeDatabase__RoleName: ${MAIL_INBOX_POSTGRES_RUNTIME_USER:-mailinbox_runtime}
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
       ASPNETCORE_URLS: https://+:5098

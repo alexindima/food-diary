@@ -29,5 +29,5 @@ The last source wins.
 For local development, store the MailRelay database connection string in this project:
 
 ```bash
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Database=fooddiary_mailrelay;Username=postgres;Password=..." --project Services/MailRelay/FoodDiary.MailRelay.Initializer
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Database=fooddiary_mailrelay;Username=postgres;Password=...;GSS Encryption Mode=Disable" --project Services/MailRelay/FoodDiary.MailRelay.Initializer
 ```

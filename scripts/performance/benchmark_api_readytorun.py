@@ -122,7 +122,7 @@ def sql(state, statement):
 def environment(state, database):
     return {
         "ASPNETCORE_ENVIRONMENT": "Production",
-        "ConnectionStrings__DefaultConnection": f"Host=postgres;Database={database};Username=postgres;Password={state['dbPassword']}",
+        "ConnectionStrings__DefaultConnection": f"Host=postgres;Database={database};Username=postgres;Password={state['dbPassword']};GSS Encryption Mode=Disable",
         "ConnectionStrings__Redis": "redis:6379,abortConnect=false",
         "Jwt__SecretKey": state["jwtKey"],
         "Jwt__Issuer": "FoodDiary.ReadyToRun.Benchmark",
@@ -237,7 +237,7 @@ service:
     env = os.environ.copy()
     for key, value in environment(state, state["fixtureDb"]).items():
         env["FOODDIARY_" + key] = value
-    env["FOODDIARY_ConnectionStrings__DefaultConnection"] = f"Host=127.0.0.1;Port={port(state['postgres'],5432)};Database={state['fixtureDb']};Username=postgres;Password={state['dbPassword']}"
+    env["FOODDIARY_ConnectionStrings__DefaultConnection"] = f"Host=127.0.0.1;Port={port(state['postgres'],5432)};Database={state['fixtureDb']};Username=postgres;Password={state['dbPassword']};GSS Encryption Mode=Disable"
     env["FOODDIARY_ConnectionStrings__Redis"] = ""
     env["FOODDIARY_InitialAdmin__Email"] = state["email"]
     env["FOODDIARY_InitialAdmin__Password"] = state["accountPassword"]

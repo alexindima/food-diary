@@ -20,7 +20,7 @@ services:
     image: ${BUGTRIAGE_IMAGE_REF:?Required}
     command: ["--initialize"]
     environment:
-      ConnectionStrings__BugTriage: Host=bugtriage-postgres;Database=fooddiary_bugtriage;Username=bugtriage_owner;Password=${BUGTRIAGE_OWNER_PASSWORD:?Required}
+      ConnectionStrings__BugTriage: Host=bugtriage-postgres;Database=fooddiary_bugtriage;Username=bugtriage_owner;Password=${BUGTRIAGE_OWNER_PASSWORD:?Required};GSS Encryption Mode=Disable
     networks:
       - database
     depends_on:
@@ -39,7 +39,7 @@ services:
       - "127.0.0.1:5099:5099"
     environment:
       URLS: http://+:5099
-      ConnectionStrings__BugTriage: Host=bugtriage-postgres;Database=fooddiary_bugtriage;Username=bugtriage_runtime;Password=${BUGTRIAGE_RUNTIME_PASSWORD:?Required}
+      ConnectionStrings__BugTriage: Host=bugtriage-postgres;Database=fooddiary_bugtriage;Username=bugtriage_runtime;Password=${BUGTRIAGE_RUNTIME_PASSWORD:?Required};GSS Encryption Mode=Disable
       MailInboxClient__BaseUrl: https://mail.fooddiary.club:5098
       MailInboxClient__MetadataApiKey: ${MAIL_INBOX_METADATA_API_KEY:?Required}
       MailInboxClient__ContentApiKey: ${MAIL_INBOX_CONTENT_API_KEY:?Required}
