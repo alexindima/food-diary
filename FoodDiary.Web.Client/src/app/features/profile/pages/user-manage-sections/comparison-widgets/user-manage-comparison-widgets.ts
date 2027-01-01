@@ -99,6 +99,7 @@ export class UserManageComparisonWidgetsComponent {
     public readonly activityLevelOptions = input.required<Array<FdUiSelectOption<ActivityLevelOption | null>>>();
     public readonly currentWeight = input.required<number | null | undefined>();
     public readonly currentWaist = input.required<number | null>();
+    public readonly weightLoading = input(false);
     public readonly hasWeightLoadError = input(false);
     public readonly hasWaistLoadError = input(false);
 

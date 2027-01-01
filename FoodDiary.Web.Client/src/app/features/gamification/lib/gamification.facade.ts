@@ -15,6 +15,7 @@ export class GamificationFacade {
 
     public readonly isLoading = this.dataResource.isLoading;
     public readonly hasError = computed(() => this.dataResource.error() !== undefined);
+    public readonly hasProgress = computed(() => this.dataResource.hasValue());
     public readonly data = computed(() => (this.dataResource.hasValue() ? this.dataResource.value() : null));
 
     public readonly currentStreak = computed(() => this.data()?.currentStreak ?? 0);

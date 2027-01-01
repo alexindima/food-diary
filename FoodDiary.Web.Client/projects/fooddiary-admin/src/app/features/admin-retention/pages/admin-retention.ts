@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { rxResource } from '@angular/core/rxjs-interop';
 import { convertToParamMap } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiCardComponent } from 'fd-ui-kit';
+import { FdUiCardComponent, FdUiCardContentDirective, fdUiCardLoading, FdUiCardSkeletonDirective } from 'fd-ui-kit';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
 import { AdminCalendarDatePipe } from '../../../shared/i18n/admin-calendar-date.pipe';
@@ -26,6 +26,8 @@ const PERCENT_SCALE = 100;
         AdminUtcDateTimePipe,
         TranslatePipe,
         FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         AdminPeriodControlComponent,
         AdminLoadErrorComponent,
     ],
@@ -115,6 +117,7 @@ export class AdminRetentionComponent {
         }));
     });
     protected readonly loading = this.reportResource.isLoading;
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.loading(), this.report() !== null));
     protected readonly failed = computed(() => this.reportResource.error() !== undefined);
 
     protected retry(): void {

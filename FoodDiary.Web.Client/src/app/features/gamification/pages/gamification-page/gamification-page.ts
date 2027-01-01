@@ -1,7 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
+import {
+    FdUiCardComponent,
+    FdUiCardContentDirective,
+    fdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    FdUiHintDirective,
+    FdUiIconComponent,
+} from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
@@ -20,6 +27,9 @@ import { GAMIFICATION_TOUR } from './gamification-tour';
     selector: 'fd-gamification-page',
     imports: [
         TranslatePipe,
+        FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         FdUiHintDirective,
         FdUiButtonComponent,
         FdUiIconComponent,
@@ -40,8 +50,8 @@ export class GamificationPageComponent {
     private readonly tourService = inject(FdTourService);
     private readonly localizedTour = inject(LocalizedTourDefinitionService);
 
-    protected readonly isLoading = this.facade.isLoading;
-    protected readonly hasError = this.facade.hasError;
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.facade.isLoading(), this.facade.hasProgress()));
+    protected readonly hasError = computed(() => !this.facade.isLoading() && this.facade.hasError());
     protected readonly currentStreak = this.facade.currentStreak;
     protected readonly longestStreak = this.facade.longestStreak;
     protected readonly totalMealsLogged = this.facade.totalMealsLogged;
@@ -49,7 +59,7 @@ export class GamificationPageComponent {
     protected readonly collection = computed(() =>
         buildBadgeCollection(this.facade.badges(), this.currentStreak(), this.totalMealsLogged(), this.language()),
     );
-    protected readonly showSummary = computed(() => !this.isLoading() && !this.hasError() && this.collection().total > 0);
+    protected readonly showSummary = computed(() => this.cardLoading() !== 'initial' && !this.hasError() && this.collection().total > 0);
 
     public constructor() {
         this.facade.initialize();

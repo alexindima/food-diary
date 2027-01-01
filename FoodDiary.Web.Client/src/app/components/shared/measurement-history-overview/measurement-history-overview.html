@@ -1,8 +1,12 @@
 @let copy = labels();
 @let bodyIndex = index();
-<fd-ui-card class="overview">
-    <section class="overview__content" [class.overview__content--waist]="metric() === 'waist'" [attr.aria-label]="copy.summary | translate">
-        @if (isLoading()) {
+<fd-ui-card class="overview" loadingFeedback="group" [loading]="loading()">
+    <ng-template fdUiCardSkeleton>
+        <section
+            class="overview__content"
+            [class.overview__content--waist]="metric() === 'waist'"
+            [attr.aria-label]="copy.summary | translate"
+        >
             @for (placeholder of ['latest', 'goal', 'index']; track placeholder) {
                 <div class="overview__metric" aria-hidden="true">
                     <fd-skeleton width="78%" />
@@ -10,7 +14,14 @@
                     <fd-skeleton width="70%" height="var(--fd-text-caption-size)" />
                 </div>
             }
-        } @else {
+        </section>
+    </ng-template>
+    <ng-template fdUiCardContent>
+        <section
+            class="overview__content"
+            [class.overview__content--waist]="metric() === 'waist'"
+            [attr.aria-label]="copy.summary | translate"
+        >
             @let unit = unitKey() | translate;
             @let noMeasurements = copy.noMeasurements | translate;
             <div class="overview__metric">
@@ -102,6 +113,6 @@
                     </span>
                 </ng-template>
             </div>
-        }
-    </section>
+        </section>
+    </ng-template>
 </fd-ui-card>

@@ -102,6 +102,7 @@ describe('MealPlansListPageComponent', () => {
 type FacadeStub = {
     dietTypeFilter: ReturnType<typeof signal<DietType | null>>;
     plans: ReturnType<typeof signal<MealPlanSummary[]>>;
+    hasResult: ReturnType<typeof signal<boolean>>;
     isLoading: ReturnType<typeof signal<boolean>>;
     loadPlans: ReturnType<typeof vi.fn<(dietType: DietType | null) => void>>;
 };
@@ -145,6 +146,7 @@ function createFacadeStub(plans: MealPlanSummary[] = []): FacadeStub {
     return {
         dietTypeFilter: signal<DietType | null>(null),
         plans: signal(plans),
+        hasResult: signal(true),
         isLoading: signal(false),
         loadPlans: vi.fn(),
     };

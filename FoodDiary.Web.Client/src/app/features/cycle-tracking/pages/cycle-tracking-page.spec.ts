@@ -182,7 +182,8 @@ describe('Cycle tracking setup', () => {
         fixture.detectChanges();
 
         expect(page.querySelector('fd-page-skeleton')).not.toBeNull();
-        expect(page.querySelector<HTMLElement>('.cycle-tracking__setup-card')?.hidden).toBe(true);
+        expect(page.querySelector('.cycle-tracking__setup-card')).toBeNull();
+        expect(page.querySelector('.fd-ui-card[aria-busy="true"] .fd-ui-card__content[inert] fd-page-skeleton')).not.toBeNull();
 
         pending.error(API_ERROR);
         await stabilizeAsync();
@@ -3632,6 +3633,7 @@ describe('Same-profile cycle reads after journal changes', () => {
         expect(showJournalEntry(host, sameProfilePeriodNote)).toBe(row);
         expect(button('CYCLE_TRACKING.CONFIRM_PERIOD_START', row).disabled).toBe(true);
         expect(host.querySelector('fd-page-skeleton')).toBeNull();
+        expect(host.querySelector('.fd-ui-card[aria-busy="true"] .cycle-tracking__journal')).not.toBeNull();
 
         const acknowledged = { ...cycle.afterFirstClear, menstrualEpisodes: [cycle.confirmedEpisode] };
         change.flush(acknowledged);
@@ -4403,7 +4405,7 @@ describe('Cycle nutrition consent acknowledged by period confirmation', () => {
                 harness.detectChanges();
                 expect(loggedDays()).toBe(String(privateSummary.loggedCycleDays));
             } else {
-                expect(card.textContent).toContain('CYCLE_TRACKING.LOADING');
+                expect(card.querySelector('.fd-ui-card[aria-busy="true"] fd-skeleton')).not.toBeNull();
             }
 
             click('CYCLE_TRACKING.CONFIRM_PERIOD_START', showJournalEntry(host, sameProfilePeriodNote));
@@ -4423,7 +4425,7 @@ describe('Cycle nutrition consent acknowledged by period confirmation', () => {
             expect(showJournalEntry(host, sameProfilePeriodNote).textContent).toContain('CYCLE_TRACKING.PERIOD_START_CONFIRMED');
             expect(card.isConnected).toBe(false);
             card = showJournalPanel(host, 'NUTRITION');
-            expect(card.textContent).not.toContain('CYCLE_TRACKING.LOADING');
+            expect(card.querySelector('fd-skeleton')).toBeNull();
             expect(card.textContent).toContain('CYCLE_TRACKING.NUTRITION_CONSENT_REQUIRED');
             expect(card.textContent).toContain('CYCLE_TRACKING.MANAGE_CONSENTS');
             expect({ obsoleteReadWasCancelled, loggedDays: loggedDays() }).toEqual({

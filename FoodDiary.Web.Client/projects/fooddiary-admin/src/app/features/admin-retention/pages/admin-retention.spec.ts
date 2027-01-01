@@ -110,7 +110,8 @@ describe('Admin retention period transitions', () => {
         getReport.mockReturnValueOnce(pending);
         const page = await harness.navigateByUrl(`${RETENTION_PATH}?period=all`, AdminRetentionComponent);
         expect(pending.observed).toBe(true);
-        expect(host.querySelector('[role="status"]')?.textContent).toContain('ADMIN_COMMON.LOADING');
+        expect(host.querySelector('.fd-ui-card[aria-busy="true"] [inert] .admin-card-placeholder')).not.toBeNull();
+        expect(host.querySelector('fd-ui-loader [role="status"]')).not.toBeNull();
         expect(host.querySelector('table')).toBeNull();
         expect(page['activityRows']()).toEqual([]);
         expect(page['cohortRows']()).toEqual([]);

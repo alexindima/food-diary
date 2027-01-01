@@ -27,26 +27,32 @@
     <fd-page-body>
         @if (hasLoadError()) {
             <fd-error-state (retry)="reload()" />
-        } @else if (isLoadingGoals()) {
-            <fd-page-skeleton>
-                <fd-goals-skeleton />
-            </fd-page-skeleton>
-        } @else {
-            <fd-goals-editor
-                [calories]="calorieTarget()"
-                [macros]="allMacroViewStates()"
-                [presets]="macroPresets"
-                [presetOptions]="macroPresetOptions()"
-                [water]="waterValue()"
-                [currentBody]="currentBody()"
-                [bodyTargets]="bodyTargetDraftValues()"
-                [scaleMacros]="scaleMacrosWithCalories()"
-                [cyclingEnabled]="calorieCyclingEnabled()"
-                [dayCalories]="dayCalories()"
-                [hasSavedWeek]="hasSavedWeek()"
-                [saving]="isSavingGoals()"
-                [saveRequest]="saveGoalsAsync"
-            />
+        }
+        @if (!hasLoadError() || hasLoadedGoals()) {
+            <fd-ui-card layout="frame" [loading]="cardLoading()">
+                <ng-template fdUiCardSkeleton>
+                    <fd-page-skeleton>
+                        <fd-goals-skeleton />
+                    </fd-page-skeleton>
+                </ng-template>
+                <ng-template fdUiCardContent>
+                    <fd-goals-editor
+                        [calories]="calorieTarget()"
+                        [macros]="allMacroViewStates()"
+                        [presets]="macroPresets"
+                        [presetOptions]="macroPresetOptions()"
+                        [water]="waterValue()"
+                        [currentBody]="currentBody()"
+                        [bodyTargets]="bodyTargetDraftValues()"
+                        [scaleMacros]="scaleMacrosWithCalories()"
+                        [cyclingEnabled]="calorieCyclingEnabled()"
+                        [dayCalories]="dayCalories()"
+                        [hasSavedWeek]="hasSavedWeek()"
+                        [saving]="isSavingGoals()"
+                        [saveRequest]="saveGoalsAsync"
+                    />
+                </ng-template>
+            </fd-ui-card>
         }
     </fd-page-body>
 </div>

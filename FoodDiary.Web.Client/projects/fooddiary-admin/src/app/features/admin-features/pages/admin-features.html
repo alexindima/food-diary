@@ -1,11 +1,31 @@
-@if (features.items.error()) {
-    <fd-admin-load-error (retry)="features.reload()" />
-} @else if (features.items.isLoading()) {
-    <p role="status">{{ 'ADMIN_COMMON.LOADING' | translate }}</p>
-} @else {
-    @for (item of features.items.value(); track item.key) {
-        <fd-admin-feature-card [feature]="item" />
-    } @empty {
-        <fd-ui-empty-state icon="flag" [title]="'ADMIN_FEATURES.EMPTY' | translate" [message]="'ADMIN_FEATURES.EMPTY_HINT' | translate" />
-    }
-}
+<fd-ui-card layout="frame" [loading]="cardLoading()">
+    <ng-template fdUiCardSkeleton>
+        <div class="admin-card-stack fd-grid fd-gap-card-group">
+            <fd-ui-card>
+                <span class="admin-card-placeholder"></span>
+                <span class="admin-card-placeholder fd-ui-metric-md"></span>
+            </fd-ui-card>
+            <fd-ui-card>
+                <span class="admin-card-placeholder"></span>
+                <span class="admin-card-placeholder fd-ui-metric-md"></span>
+            </fd-ui-card>
+        </div>
+    </ng-template>
+    <ng-template fdUiCardContent>
+        <div class="admin-card-stack fd-grid fd-gap-card-group">
+            @if (features.items.error()) {
+                <fd-admin-load-error (retry)="features.reload()" />
+            } @else {
+                @for (item of features.items.value(); track item.key) {
+                    <fd-admin-feature-card [feature]="item" />
+                } @empty {
+                    <fd-ui-empty-state
+                        icon="flag"
+                        [title]="'ADMIN_FEATURES.EMPTY' | translate"
+                        [message]="'ADMIN_FEATURES.EMPTY_HINT' | translate"
+                    />
+                }
+            }
+        </div>
+    </ng-template>
+</fd-ui-card>

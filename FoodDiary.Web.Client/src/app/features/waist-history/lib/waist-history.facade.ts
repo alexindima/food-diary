@@ -65,7 +65,7 @@ export class WaistHistoryFacade {
     public readonly latestEntry = signal<WaistEntry | null>(null);
     public readonly isLoading = signal(false);
     private readonly loadedPage = signal(false);
-    public readonly initialLoading = computed(() => !this.loadedPage() && this.isLoading());
+    public readonly hasPage = this.loadedPage.asReadonly();
 
     private readonly calendar = new MeasurementHistoryCalendar(this.todayDate, this.entries, (dateTo, limit) =>
         this.waistEntriesService.getHistoryPage(dateTo, limit),

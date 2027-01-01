@@ -16,6 +16,11 @@ describe('PremiumPlansCardComponent', () => {
         expect(component['showProviderChoices']()).toBe(true);
         expect(host.querySelector('fd-ui-select')).toBeInstanceOf(HTMLElement);
         expect(host.querySelectorAll('[data-testid="premium-checkout"] button')).toHaveLength(1);
+        const button = host.querySelector('[data-testid="premium-checkout"] button');
+        fixture.componentRef.setInput('loading', 'refreshing');
+        fixture.detectChanges();
+        expect(host.querySelector('[data-testid="premium-checkout"] button')).toBe(button);
+        expect(host.querySelector('fd-ui-loader')).toBeNull();
     });
 
     it('disables checkout actions while any plan card is loading', () => {
@@ -90,13 +95,13 @@ const PRICES = {
 describe('Premium checkout selection', () => {
     it('keeps the first-load skeleton inert and shows a single checkout after loading', () => {
         const { fixture } = setupComponent([]);
-        fixture.componentRef.setInput('loading', true);
+        fixture.componentRef.setInput('loading', 'initial');
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
         expect(host.querySelector('fd-skeleton')).toBeInstanceOf(HTMLElement);
         expect(host.querySelector('button')).toBeNull();
         fixture.componentRef.setInput('cards', buildPremiumPlanCards(['paddle'], null));
-        fixture.componentRef.setInput('loading', false);
+        fixture.componentRef.setInput('loading', 'idle');
         fixture.detectChanges();
         expect(host.querySelector('fd-skeleton')).toBeNull();
         expect(host.querySelectorAll('[data-testid="premium-checkout"] button')).toHaveLength(1);

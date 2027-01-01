@@ -357,7 +357,7 @@ describe('Shopping route list creation', () => {
         harness.detectChanges();
         expect(api.getPage).toHaveBeenCalledOnce();
         expect(api.getById).not.toHaveBeenCalled();
-        expect(requiredElement(host, '.shopping-list__workspace').getAttribute('aria-busy')).toBe('true');
+        expect(requiredElement(host, '.shopping-list__content').getAttribute('aria-busy')).toBe('true');
 
         pageRefresh.next(initial.lists.items);
         pageRefresh.complete();
@@ -964,7 +964,7 @@ describe('Shopping whole-list clear', () => {
         harness.detectChanges();
         const content = requiredElement(host, 'fieldset.shopping-list__content');
         expect(content.hasAttribute('disabled')).toBe(true);
-        expect(requiredElement(host, '.shopping-list__workspace').getAttribute('aria-busy')).toBe('true');
+        expect(requiredElement(host, '.shopping-list__content').getAttribute('aria-busy')).toBe('true');
         expect(api.update).toHaveBeenCalledExactlyOnceWith(GROCERIES.id, {
             expectedRevision: FIRST_REVISION,
             name: GROCERIES.name,
@@ -2440,7 +2440,7 @@ describe('Shopping item workspace while deleting the selected list', () => {
         const deleting = new Subject<void>();
         api.deleteById.mockReturnValueOnce(deleting);
         const host = page(harness);
-        const workspace = requiredElement(host, '.shopping-list__workspace');
+        const workspace = requiredElement(host, '.shopping-list__content');
         const name = requiredInput(workspace, '.shopping-list__quick-add-input input');
         const add = nativeButton(workspace, 'SHOPPING_LIST.ADD_ITEM_BUTTON');
         const checkbox = requiredInput(workspace, '.shopping-list__item input[type="checkbox"]');
@@ -3117,7 +3117,7 @@ it('does not open the outgoing item editor from a previously open row menu while
 
     outgoingSave.next(saved);
     outgoingSave.complete();
-    const workspace = requiredElement(host, '.shopping-list__workspace');
+    const workspace = requiredElement(host, '.shopping-list__content');
     await vi.waitFor(() => {
         harness.detectChanges();
         expect(incomingList.observed).toBe(true);
@@ -3125,6 +3125,8 @@ it('does not open the outgoing item editor from a previously open row menu while
     });
     expect(api.getById).toHaveBeenCalledExactlyOnceWith(TRAVEL.id);
     expect(requiredElement(host, '.shopping-list__content').matches(':disabled')).toBe(true);
+    expect(host.querySelectorAll('fd-ui-card > fd-ui-loader')).toHaveLength(1);
+    expect(host.querySelector('fd-shopping-list-skeleton')).toBeNull();
     expect(workspace.textContent).toContain(oldName);
 
     if (outgoingEdit.isConnected) {

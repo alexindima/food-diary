@@ -43,14 +43,14 @@ beforeEach(() => {
 
 describe('CycleCurrentCardComponent', () => {
     it('shows loading state', () => {
-        fixture.componentRef.setInput('isLoading', true);
+        fixture.componentRef.setInput('loading', 'initial');
         fixture.detectChanges();
 
         expect(getText()).toContain('CYCLE_TRACKING.LOADING');
     });
 
     it('derives empty title from missing current cycle', () => {
-        fixture.componentRef.setInput('isLoading', false);
+        fixture.componentRef.setInput('loading', 'idle');
         fixture.componentRef.setInput('current', null);
         fixture.detectChanges();
 
@@ -59,7 +59,7 @@ describe('CycleCurrentCardComponent', () => {
     });
 
     it('renders current cycle and prediction blocks', () => {
-        fixture.componentRef.setInput('isLoading', false);
+        fixture.componentRef.setInput('loading', 'idle');
         fixture.componentRef.setInput('current', {
             cycle: CYCLE,
             trackingStartDateLabel: 'Apr 1, 2026',

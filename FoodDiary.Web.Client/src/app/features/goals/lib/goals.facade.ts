@@ -193,6 +193,8 @@ export class GoalsFacade {
                 }),
             ),
     });
+    private readonly loaded = signal(false);
+    public readonly hasLoadedGoals = this.loaded.asReadonly();
     public readonly isLoadingGoals = computed(() => this.goalsRequest() === undefined || this.goalsResource.isLoading());
     public readonly isSavingGoals = signal(false);
     public readonly hasLoadError = computed(() => this.goalsResource.error() !== undefined);
@@ -270,6 +272,7 @@ export class GoalsFacade {
     }
 
     private applyLoadedGoals(goals: GoalsResponse): void {
+        this.loaded.set(true);
         this.loadedRevision = goals.revision;
         this.calorieTarget.set(goals.dailyCalorieTarget ?? 0);
         this.macroValues.set({

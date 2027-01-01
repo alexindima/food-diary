@@ -84,6 +84,22 @@ describe('FastingPageComponent rendered workflow', () => {
         expect(dialogService.open.mock.lastCall).toMatchObject([FastingProtocolDialogComponent, { data: { plan: DEFAULT_FASTING_PLAN } }]);
     });
 
+    it('keeps the current overview mounted while refreshing in the background', () => {
+        const preview = pageHost().querySelector('fd-fasting-redesign-preview');
+        expect(preview).not.toBeNull();
+        facade.hasOverview.set(true);
+        facade.isRefreshing.set(true);
+        fixture.detectChanges();
+
+        expect(pageHost().querySelector('fd-page-skeleton')).toBeNull();
+        expect(pageHost().querySelector('fd-fasting-redesign-preview')).toBe(preview);
+        expect(pageHost().querySelectorAll('.fd-ui-card[aria-busy="true"]')).toHaveLength(1);
+        facade.isRefreshing.set(false);
+        fixture.detectChanges();
+        expect(pageHost().querySelector('fd-fasting-redesign-preview')).toBe(preview);
+        expect(pageHost().querySelector('.fd-ui-card[aria-busy="true"]')).toBeNull();
+    });
+
     it('starts the page tour from its accessible help button', () => {
         pageHost().querySelector<HTMLButtonElement>('button[aria-label="FASTING.TOUR.START_TOUR"]')?.click();
 
@@ -928,6 +944,8 @@ type FastingFacadeMock = {
     postponeCyclicDay: ReturnType<typeof vi.fn>;
     isPromptVisible: ReturnType<typeof vi.fn>;
     isLoading: ReturnType<typeof signal<boolean>>;
+    isRefreshing: ReturnType<typeof signal<boolean>>;
+    hasOverview: ReturnType<typeof signal<boolean>>;
     overviewLoadError: ReturnType<typeof signal<boolean>>;
     isStarting: ReturnType<typeof signal<boolean>>;
     isEnding: ReturnType<typeof signal<boolean>>;
@@ -1054,6 +1072,8 @@ function createFacadeState(): Omit<FastingFacadeMock, keyof ReturnType<typeof cr
         week: signal(undefined),
         timeZone: signal<string | undefined>('UTC'),
         isLoading: signal(false),
+        isRefreshing: signal(false),
+        hasOverview: signal(false),
         overviewLoadError: signal(false),
         isStarting: signal(false),
         isEnding: signal(false),

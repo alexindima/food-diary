@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCardComponent, FdUiCardContentDirective, type FdUiCardLoading, FdUiCardSkeletonDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
-import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiHintDirective } from 'fd-ui-kit/hint/fd-ui-hint.directive';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
@@ -68,6 +68,8 @@ const DISPLAY_MINIMUM = 0.01;
         CalendarDatePipe,
         FdUiButtonComponent,
         FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         FdUiHintDirective,
         FdUiIconComponent,
         LocalizedNumberPipe,
@@ -81,7 +83,7 @@ const DISPLAY_MINIMUM = 0.01;
 export class MeasurementHistoryOverviewComponent {
     private readonly measurements = inject(MeasurementSystemService);
 
-    public readonly isLoading = input(false);
+    public readonly loading = input<FdUiCardLoading>('idle');
     public readonly metric = input.required<keyof typeof LABELS>();
     public readonly latest = input.required<number | null>();
     public readonly latestDate = input.required<string | null>();

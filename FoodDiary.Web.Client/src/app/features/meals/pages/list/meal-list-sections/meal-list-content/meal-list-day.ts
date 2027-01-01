@@ -1,7 +1,14 @@
 import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiCardComponent, FdUiHintDirective } from 'fd-ui-kit';
+import {
+    FdUiButtonComponent,
+    FdUiCardComponent,
+    FdUiCardContentDirective,
+    type FdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    FdUiHintDirective,
+} from 'fd-ui-kit';
 
 import { PageSkeletonComponent } from '../../../../../../components/shared/page-skeleton/page-skeleton';
 import { SkeletonComponent } from '../../../../../../components/shared/skeleton/skeleton';
@@ -15,6 +22,8 @@ import { MealListRowsComponent } from './meal-list-rows';
 @Component({
     selector: 'fd-meal-list-day',
     imports: [
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         TranslatePipe,
         CalendarDatePipe,
         FdUiButtonComponent,
@@ -33,7 +42,7 @@ export class MealListDayComponent {
     public readonly entries = input.required<readonly Meal[]>();
     public readonly timeZoneId = input<string>();
     public readonly descending = input.required<boolean>();
-    public readonly isLoading = input.required<boolean>();
+    public readonly loading = input.required<FdUiCardLoading>();
     public readonly favoriteLoadingIds = input.required<ReadonlySet<string>>();
     public readonly mealTypeAdd = output<string>();
     public readonly sortToggle = output();

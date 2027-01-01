@@ -190,7 +190,8 @@ it('retries an initial list failure and switches the report window from the rend
         expect(router.url).toBe(`${PATH}?period=7`);
     });
     harness.detectChanges();
-    expect(element.querySelector('[role="status"]')?.textContent).toContain('ADMIN_COMMON.LOADING');
+    expect(element.querySelector('.fd-ui-card[aria-busy="true"] [inert] .admin-card-placeholder')).not.toBeNull();
+    expect(element.querySelector('fd-ui-loader [role="status"]')).not.toBeNull();
     expect(element.querySelector('.dmarc-table')).toBeNull();
     expect(page?.['sourceRows']()).toEqual([]);
     expect(Date.parse(flushList(http, []))).toBeGreaterThan(Date.parse(previousStart));

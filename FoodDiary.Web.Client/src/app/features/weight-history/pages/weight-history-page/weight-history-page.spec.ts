@@ -204,7 +204,7 @@ describe('Weight history page retry actions', () => {
         fixture.detectChanges();
         expect(load.mock.calls.map(([filters]) => filters)).toEqual([failedFilters, failedFilters]);
         expect(banner.isConnected).toBe(false);
-        expect(root.querySelector('fd-measurement-history-chart .trend')?.getAttribute('aria-busy')).toBe('true');
+        expect(root.querySelector('fd-measurement-history-chart .trend .fd-ui-card')?.getAttribute('aria-busy')).toBe('true');
         expect(root.querySelector('fd-measurement-history-calendar')?.textContent).toContain(String(ENTRY.weightKg));
 
         const today = calendarDate(formatDateInputValue(context.facade.todayDate()));
@@ -220,6 +220,29 @@ describe('Weight history page retry actions', () => {
 });
 
 describe('Weight history page composition', () => {
+    it('shares one refresh indicator and preserves an empty chart and calendar', () => {
+        const { fixture, facade } = context;
+        const root = fixture.nativeElement as HTMLElement;
+        facade.entries.set([]);
+        fixture.detectChanges();
+        const empty = root.querySelector('fd-measurement-history-chart .empty-state');
+        const calendar = root.querySelector('fd-measurement-history-calendar .calendar');
+        expect(empty).not.toBeNull();
+        expect(calendar).not.toBeNull();
+
+        facade.isLoading.set(true);
+        fixture.detectChanges();
+        expect(root.querySelectorAll('fd-page-body fd-ui-loader')).toHaveLength(1);
+        expect(root.querySelector('fd-page-skeleton')).toBeNull();
+        expect(root.querySelector('fd-measurement-history-chart .empty-state')).toBe(empty);
+        expect(root.querySelector('fd-measurement-history-calendar .calendar')).toBe(calendar);
+
+        facade.isLoading.set(false);
+        fixture.detectChanges();
+        expect(root.querySelector('fd-page-body fd-ui-loader')).toBeNull();
+        expect(root.querySelector('fd-measurement-history-calendar .calendar')).toBe(calendar);
+    });
+
     it('keeps the calendar present without entries and opens a fresh add draft after choosing a past date', () => {
         const { fixture, facade, closed } = context;
         facade.entries.set([]);

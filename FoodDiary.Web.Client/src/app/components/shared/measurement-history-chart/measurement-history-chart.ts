@@ -2,8 +2,14 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import type { FieldTree } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiCardComponent, FdUiIconComponent } from 'fd-ui-kit';
-import { FdUiLoaderComponent } from 'fd-ui-kit/loader/fd-ui-loader';
+import {
+    FdUiButtonComponent,
+    FdUiCardComponent,
+    FdUiCardContentDirective,
+    type FdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    FdUiIconComponent,
+} from 'fd-ui-kit';
 
 import { CalendarDatePipe } from '../../../shared/i18n/calendar-date.pipe';
 import { injectCurrentLanguage } from '../../../shared/i18n/inject-current-language';
@@ -27,9 +33,10 @@ const FRACTION_DIGITS = 2;
     selector: 'fd-measurement-history-chart',
     imports: [
         FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         FdUiButtonComponent,
         FdUiIconComponent,
-        FdUiLoaderComponent,
         LocalizedNumberPipe,
         CalendarDatePipe,
         NgTemplateOutlet,
@@ -49,8 +56,8 @@ export class MeasurementHistoryChartComponent {
     public readonly metric = input.required<'weight' | 'waist'>();
     public readonly latestValue = input<number | null>(null);
     public readonly latestDate = input<string | null>(null);
-    public readonly isLoading = input.required<boolean>();
-    public readonly isRefreshing = input(false);
+    public readonly loading = input<FdUiCardLoading>('idle');
+    public readonly loadingFeedback = input<'local' | 'group'>('local');
     public readonly hasError = input(false);
     public readonly period = input.required<MeasurementChartPeriod | null>();
     public readonly chartPoints = input.required<readonly MeasurementChartPoint[]>();

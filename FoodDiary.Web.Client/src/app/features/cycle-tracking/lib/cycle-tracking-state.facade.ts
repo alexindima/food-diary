@@ -58,6 +58,7 @@ export class CycleTrackingStateFacade {
             ),
     });
     public readonly isLoading = this.cycleLoad.isLoading;
+    public readonly hasProfileResult = this.cycleLoad.hasData;
 
     public readonly loadError = computed(() => this.cycleLoad.error() ?? this.refreshError());
 
@@ -118,6 +119,7 @@ export class CycleTrackingStateFacade {
     public readonly editingEpisodeId = signal<MenstrualEpisodeId | null>(null);
 
     public readonly isLoadingNutritionSummary = this.nutritionLoad.isLoading;
+    public readonly hasNutritionResult = computed(() => this.nutritionLoad.provenance().lastAppliedQueryRevision > 0);
 
     public readonly cycle = this.cycleValue.asReadonly();
 
@@ -219,13 +221,15 @@ export class CycleTrackingStateFacade {
             return;
         }
 
+        const from = calendarDate(range.dateFrom);
+        const to = calendarDate(range.dateTo);
+        const zone = this.timeZone();
+        const previous = this.requestedNutrition();
+        if (previous?.from !== from || previous.to !== to || previous.zone !== zone || this.nutritionLoad.error() !== null) {
+            this.nutritionLoad.reset();
+        }
         this.nutritionResource.set(undefined);
-        this.requestedNutrition.set({
-            id: this.nutritionLoad.begin(),
-            from: calendarDate(range.dateFrom),
-            to: calendarDate(range.dateTo),
-            zone: this.timeZone(),
-        });
+        this.requestedNutrition.set({ id: this.nutritionLoad.begin(), from, to, zone });
     }
 
     private resetNutritionSummary(): void {

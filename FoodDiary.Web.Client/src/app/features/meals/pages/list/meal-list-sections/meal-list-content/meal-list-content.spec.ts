@@ -323,7 +323,7 @@ function setComponentInputs(
     };
 
     fixture.componentRef.setInput('errorKey', inputs.errorKey);
-    fixture.componentRef.setInput('isLoading', inputs.isLoading);
+    fixture.componentRef.setInput('loading', inputs.isLoading ? 'initial' : 'idle');
     fixture.componentRef.setInput('emptyState', inputs.emptyState);
     fixture.componentRef.setInput('plannedGroups', inputs.plannedGroups);
     fixture.componentRef.setInput('groups', inputs.groups);

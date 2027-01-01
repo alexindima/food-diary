@@ -24,56 +24,59 @@
     </fd-page-header>
 
     <fd-page-body>
-        @if (isLoading()) {
-            <fd-fasting-page-skeleton />
-        } @else if (overviewLoadError()) {
-            <fd-ui-inline-alert
-                role="alert"
-                severity="danger"
-                [message]="'FASTING.OVERVIEW_LOAD_ERROR' | translate"
-                [primaryActionLabel]="'ERRORS.RETRY' | translate"
-                (primaryAction)="retryOverview()"
-            />
-        } @else if (!plan() && !isActive()) {
-            <div class="mode-selection fd-stack fd-gap-page-card">
-                <div class="welcome" data-tour-id="fasting-timer">
-                    <fd-fasting-panorama [minuteOfDay]="minute()" />
-                    <div>
-                        <h2>{{ 'FASTING.WIZARD.CHOOSE' | translate }}</h2>
-                        <p>{{ 'FASTING.PLAN.INTRO' | translate }}</p>
+        <fd-ui-card layout="frame" [loading]="cardLoading()">
+            <ng-template fdUiCardSkeleton><fd-fasting-page-skeleton /></ng-template>
+            <ng-template fdUiCardContent>
+                @if (overviewLoadError()) {
+                    <fd-ui-inline-alert
+                        role="alert"
+                        severity="danger"
+                        [message]="'FASTING.OVERVIEW_LOAD_ERROR' | translate"
+                        [primaryActionLabel]="'ERRORS.RETRY' | translate"
+                        (primaryAction)="retryOverview()"
+                    />
+                } @else if (!plan() && !isActive()) {
+                    <div class="mode-selection fd-stack fd-gap-page-card">
+                        <div class="welcome" data-tour-id="fasting-timer">
+                            <fd-fasting-panorama [minuteOfDay]="minute()" />
+                            <div>
+                                <h2>{{ 'FASTING.WIZARD.CHOOSE' | translate }}</h2>
+                                <p>{{ 'FASTING.PLAN.INTRO' | translate }}</p>
+                            </div>
+                        </div>
+                        <fd-fasting-mode-cards (chosen)="openProtocolSettings($event)" />
                     </div>
-                </div>
-                <fd-fasting-mode-cards (chosen)="openProtocolSettings($event)" />
-            </div>
-        } @else {
-            <fd-fasting-redesign-preview
-                [session]="currentSession()"
-                [week]="week()"
-                [timeZone]="timeZone()"
-                [start]="start()"
-                [customStart]="customStart()"
-                [eatWindowHours]="plan()?.eatWindowHours ?? 8"
-                [stats]="stats()"
-                [history]="history()"
-                [elapsedFormatted]="elapsedFormatted()"
-                [remainingFormatted]="remainingFormatted()"
-                [progressPercent]="progressPercent()"
-                [now]="now()"
-                [selectedProtocol]="selectedProtocolPreview()"
-                [isStarting]="isStarting()"
-                [isSessionMutationPending]="isSessionMutationPending()"
-                [alerts]="visibleAlertItems()"
-                [insights]="insightItems()"
-                (editStartRequested)="editStart()"
-                (startRequested)="startFasting()"
-                (manageRequested)="openSessionManagement($event)"
-                (sessionManagementRequested)="openActiveSessionManagement()"
-                (protocolSettingsRequested)="openProtocolSettings()"
-                (checkInRequested)="openCheckInForm()"
-                (historyRequested)="openHistory()"
-                (sessionDetailsRequested)="openSessionDetails($event)"
-                (alertDismissRequested)="dismissPrompt($event)"
-            />
-        }
+                } @else {
+                    <fd-fasting-redesign-preview
+                        [session]="currentSession()"
+                        [week]="week()"
+                        [timeZone]="timeZone()"
+                        [start]="start()"
+                        [customStart]="customStart()"
+                        [eatWindowHours]="plan()?.eatWindowHours ?? 8"
+                        [stats]="stats()"
+                        [history]="history()"
+                        [elapsedFormatted]="elapsedFormatted()"
+                        [remainingFormatted]="remainingFormatted()"
+                        [progressPercent]="progressPercent()"
+                        [now]="now()"
+                        [selectedProtocol]="selectedProtocolPreview()"
+                        [isStarting]="isStarting()"
+                        [isSessionMutationPending]="isSessionMutationPending()"
+                        [alerts]="visibleAlertItems()"
+                        [insights]="insightItems()"
+                        (editStartRequested)="editStart()"
+                        (startRequested)="startFasting()"
+                        (manageRequested)="openSessionManagement($event)"
+                        (sessionManagementRequested)="openActiveSessionManagement()"
+                        (protocolSettingsRequested)="openProtocolSettings()"
+                        (checkInRequested)="openCheckInForm()"
+                        (historyRequested)="openHistory()"
+                        (sessionDetailsRequested)="openSessionDetails($event)"
+                        (alertDismissRequested)="dismissPrompt($event)"
+                    />
+                }
+            </ng-template>
+        </fd-ui-card>
     </fd-page-body>
 </div>

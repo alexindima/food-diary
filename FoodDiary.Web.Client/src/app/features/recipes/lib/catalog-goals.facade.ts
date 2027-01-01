@@ -1,4 +1,4 @@
-import { computed, inject, Injectable } from '@angular/core';
+import { computed, inject, Injectable, linkedSignal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 
@@ -6,7 +6,7 @@ import { AuthService } from '../../../services/auth.service';
 import { UserService } from '../../../shared/api/user.service';
 import { injectProfileCalendarDay, profileDayFormatter } from '../../../shared/platform/profile-calendar-day';
 import { NutritionDataInvalidationService } from '../../../shared/state/nutrition-data-invalidation.service';
-import { DAILY_NUTRITION } from '../../statistics/contracts/daily-nutrition';
+import { DAILY_NUTRITION, type DailyNutritionResult } from '../../statistics/contracts/daily-nutrition';
 import type { CatalogNutrition } from './catalog-nutrition';
 
 @Injectable()
@@ -51,13 +51,30 @@ export class CatalogGoalsFacade {
             this.balance.error() !== undefined ||
             (this.bootstrap.hasValue() && !this.bootstrap.value()),
     );
-    private readonly dayResult = computed(() =>
-        this.profile() !== null && !this.loading() && this.balance.hasValue() ? this.balance.value() : null,
-    );
+    // Keep the display stable during invalidation. Only fresh values may drive serving recommendations.
+    private readonly dayResult = linkedSignal<string | null, DailyNutritionResult | undefined>({
+        source: () => {
+            const owner = this.profile()?.id;
+            return owner === undefined ? null : JSON.stringify([owner, this.day().getTime(), this.zone()]);
+        },
+        computation: (scope, previous) => {
+            if (scope === null || this.failed()) {
+                return undefined;
+            }
+            if (this.loading()) {
+                return previous?.source === scope ? previous.value : undefined;
+            }
+            return this.balance.hasValue() ? this.balance.value() : undefined;
+        },
+    });
+    public readonly displayed = this.dayResult.asReadonly();
     public readonly incompleteDay = computed(() => this.dayResult() === 'incomplete');
     public readonly remaining = computed<CatalogNutrition | null>(() => {
         const result = this.dayResult();
-        return result === 'incomplete' ? null : result;
+        if (this.loading()) {
+            return null;
+        }
+        return result === 'incomplete' ? null : (result ?? null);
     });
 
     public refresh(): void {

@@ -43,11 +43,13 @@ beforeEach(() => {
 describe('WeeklyCheckInPageComponent loading and recovery', () => {
     it('replaces both initial loaders without remounting the independent analysis card', () => {
         context.facade.isLoading.set(true);
+        context.facade.thisWeek.set(undefined);
         context.facade.review.set(null);
         const fixture = renderWeeklyPage();
         const element = getElement(fixture);
         expect(context.facade.initialize).toHaveBeenCalledExactlyOnceWith();
-        expect(element.querySelector('.check-in')?.getAttribute('aria-busy')).toBe('true');
+        expect(element.querySelector('[aria-busy="true"] [inert] .overview-loader')).toBeInstanceOf(HTMLElement);
+        expect(element.querySelector('[aria-busy="true"] [inert] .days-loader')).toBeInstanceOf(HTMLElement);
         const analysis = element.querySelector('fd-weekly-analysis');
         expect(analysis).toBeInstanceOf(HTMLElement);
         expect(element.querySelector('[data-skeleton="overview"] fd-skeleton')).toBeInstanceOf(HTMLElement);
@@ -57,11 +59,12 @@ describe('WeeklyCheckInPageComponent loading and recovery', () => {
         expect(getButton(element, TOUR_HELP).disabled).toBe(true);
 
         context.facade.isLoading.set(false);
+        context.facade.thisWeek.set(WEEK);
         context.facade.review.set(REVIEW);
         fixture.detectChanges();
         expect(element.querySelector('[data-skeleton="overview"]')).toBeNull();
         expect(element.querySelector('[data-skeleton="days"]')).toBeNull();
-        expect(element.querySelector('.check-in')?.getAttribute('aria-busy')).toBe('false');
+        expect(element.querySelector('[aria-busy="true"] fd-weekly-overview')).toBeNull();
         expect(element.querySelector('fd-weekly-overview')).toBeInstanceOf(HTMLElement);
         expect(element.querySelector('fd-weekly-days')).toBeInstanceOf(HTMLElement);
         expect(element.querySelector('fd-weekly-analysis')).toBe(analysis);
@@ -72,16 +75,22 @@ describe('WeeklyCheckInPageComponent loading and recovery', () => {
     it('retains the report with a busy state while refreshing the selected week', () => {
         const fixture = renderWeeklyPage();
         const element = getElement(fixture);
+        const overview = element.querySelector('fd-weekly-overview');
+        const days = element.querySelector('fd-weekly-days');
+        expect(overview).toBeInstanceOf(HTMLElement);
+        expect(days).toBeInstanceOf(HTMLElement);
         context.facade.isRefreshing.set(true);
         fixture.detectChanges();
-        expect(element.querySelector('.check-in--refreshing')?.getAttribute('aria-busy')).toBe('true');
-        expect(element.querySelector('fd-weekly-overview')).not.toBeNull();
-        expect(element.querySelector('fd-weekly-days')).toBeInstanceOf(HTMLElement);
+        expect(element.querySelector('[aria-busy="true"] fd-weekly-overview')).toBe(overview);
+        expect(element.querySelector('[aria-busy="true"] fd-weekly-days')).toBe(days);
+        expect(element.querySelector('.days-frame fd-ui-loader')).toBeNull();
         expect(element.querySelector('[data-skeleton="overview"]')).toBeNull();
         expect(element.querySelector('[data-skeleton="days"]')).toBeNull();
         context.facade.isRefreshing.set(false);
         fixture.detectChanges();
-        expect(element.querySelector('.check-in--refreshing')).toBeNull();
+        expect(element.querySelector('[aria-busy="true"] fd-weekly-overview')).toBeNull();
+        expect(element.querySelector('fd-weekly-overview')).toBe(overview);
+        expect(element.querySelector('fd-weekly-days')).toBe(days);
     });
 
     it('shows a failed initial load, delegates retry and removes the error after recovery', () => {
@@ -414,6 +423,24 @@ describe('WeeklyCheckInPageComponent independent goal errors', () => {
         fixture.detectChanges();
         expect(element.querySelector(`${selector} fd-error-state`)).toBeNull();
         expect(element.querySelector(selector)?.textContent).not.toContain('WEEKLY_CHECK_IN.PAGE.RETRY_GOAL');
+    });
+
+    it('reserves the next goal until the first result and keeps its prompt when refreshing a null result', () => {
+        context.facade.hasGoalResult.set(false);
+        context.facade.isGoalLoading.set(true);
+        const fixture = renderWeeklyPage();
+        const host = getElement(fixture);
+        expect(host.querySelector('fd-weekly-goal-content [inert] fd-skeleton')).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector('fd-weekly-goal-content button')).toBeNull();
+        context.facade.hasGoalResult.set(true);
+        context.facade.isGoalLoading.set(false);
+        fixture.detectChanges();
+        const button = getButton(host, 'fd-weekly-goal-content button');
+        context.facade.isGoalLoading.set(true);
+        fixture.detectChanges();
+        expect(host.querySelector('fd-weekly-goal-content [aria-busy="true"] button')).toBe(button);
+        expect(button.disabled).toBe(true);
+        expect(host.querySelector(NEXT_GOAL)?.textContent).toContain('WEEKLY_CHECK_IN.PAGE.PROMPT');
     });
 
     it.each([

@@ -61,6 +61,7 @@ export class WeeklyCheckInFacade {
     public readonly trends = computed(() => this.data()?.trends);
     public readonly suggestions = computed(() => this.data()?.suggestions ?? []);
     public readonly review = computed(() => buildWeeklyReview(this.thisWeek(), this.trends(), this.suggestions()));
+    public readonly hasGoalResult = computed(() => this.goalResource.hasValue());
     public readonly weeklyGoal = computed(() => (this.goalResource.hasValue() ? this.goalResource.value() : null));
     public readonly selectedWeekGoal = computed(() =>
         this.selectedWeekGoalResource.hasValue() ? this.selectedWeekGoalResource.value() : null,

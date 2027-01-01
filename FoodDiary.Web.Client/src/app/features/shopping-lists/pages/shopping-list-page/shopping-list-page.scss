@@ -20,10 +20,6 @@
         position: relative;
     }
 
-    &__workspace[aria-busy='true'] {
-        opacity: 0.65;
-    }
-
     &__no-lists {
         display: grid;
         justify-items: center;

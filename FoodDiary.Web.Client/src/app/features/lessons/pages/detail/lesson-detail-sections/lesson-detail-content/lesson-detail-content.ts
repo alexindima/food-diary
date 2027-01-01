@@ -18,7 +18,15 @@ import {
     viewChildren,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiDropdownComponent, FdUiLevelIndicatorComponent } from 'fd-ui-kit';
+import {
+    FdUiButtonComponent,
+    FdUiCardComponent,
+    FdUiCardContentDirective,
+    fdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    FdUiDropdownComponent,
+    FdUiLevelIndicatorComponent,
+} from 'fd-ui-kit';
 import { FdUiEmptyStateComponent } from 'fd-ui-kit/empty-state/fd-ui-empty-state';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
@@ -35,6 +43,9 @@ import { LessonReaderContentsComponent, TAKEAWAY_INDEX } from '../lesson-reader-
 @Component({
     selector: 'fd-lesson-detail-content',
     imports: [
+        FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         TranslatePipe,
         FdUiEmptyStateComponent,
         FdUiIconComponent,
@@ -68,6 +79,7 @@ export class LessonDetailContentComponent {
     protected readonly takeawayIndex = TAKEAWAY_INDEX;
     private readonly lessonId = computed(() => this.lesson()?.id);
     private readonly html = computed(() => this.lesson()?.content ?? '');
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.isLoading(), this.lesson() !== null));
     protected readonly article = computed(() => parseLessonArticle(this.html()));
     protected readonly hasContents = computed(() => this.article().sections.length > 0 || this.article().takeaway !== null);
     private readonly firstSection = computed(() => (this.article().takeaway === null ? 0 : TAKEAWAY_INDEX));

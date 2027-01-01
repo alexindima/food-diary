@@ -19,7 +19,7 @@ import { disabled, form, FormField, maxLength, required, validate } from '@angul
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiCheckboxComponent, FdUiHintDirective } from 'fd-ui-kit';
+import { FdUiCardContentDirective, fdUiCardLoading, FdUiCardSkeletonDirective, FdUiCheckboxComponent, FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiDateInputComponent } from 'fd-ui-kit/date-input/fd-ui-date-input';
@@ -150,6 +150,8 @@ type DashboardRequest = { clientId: ClientSummary['userId']; period: DashboardPe
 @Component({
     selector: 'fd-client-dashboard',
     imports: [
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         PageHeaderComponent,
         PageBodyComponent,
         ClientTaskListComponent,
@@ -221,6 +223,7 @@ export class ClientDashboardComponent {
     protected readonly recommendationTemplates = signal<RecommendationTemplate[]>([]);
     protected readonly tasks = signal<ClientTask[]>([]);
     protected readonly loading = signal(true);
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.loading(), this.client() !== null));
     protected readonly loadingMoreMeals = signal(false);
     protected readonly moreMealsError = signal(false);
     protected readonly savingRecommendation = signal(false);
@@ -554,6 +557,7 @@ export class ClientDashboardComponent {
     protected readonly linkedMeal = signal<MealId | null>(null);
     protected readonly returnSection = signal<'tasks' | 'recommendations' | null>(null);
     protected readonly selectedTaskId = signal<string | null>(null);
+    private loadedDiaryDay: string | null = null;
     protected readonly diary = signal<DietologistDashboardSnapshot | null>(null);
     protected readonly diaryLoading = signal(false);
     protected readonly diaryFailed = signal(false);
@@ -709,6 +713,7 @@ export class ClientDashboardComponent {
         this.returnSection.set(from);
         if (day < this.selectedDateFrom() || day > this.selectedDateTo()) {
             const period = { dateFrom: addDays(date, 1 - DEFAULT_PERIOD_DAYS), dateTo: date };
+            this.dashboard.set(null);
             this.selectedPeriod.set(toCalendarPeriod(period));
             this.dateFilterModel.set({ dateFrom: formatDateInputValue(period.dateFrom), dateTo: day });
             this.dashboardPeriodChanged.next();
@@ -718,11 +723,13 @@ export class ClientDashboardComponent {
         this.selectedMealId.set(mealId);
         this.dayChanged.next();
         this.dayRevision++;
-        this.diary.set(null);
+        if (this.loadedDiaryDay !== day) {
+            this.diary.set(null);
+            this.loadedMealPage = 1;
+        }
         this.loadingMoreMeals.set(false);
         this.moreMealsError.set(false);
         this.diaryFailed.set(false);
-        this.loadedMealPage = 1;
         this.loadDayPage(1, followLink ? mealId : null);
     }
     protected loadMoreMeals(): void {
@@ -785,6 +792,7 @@ export class ClientDashboardComponent {
             const merged = appendClientMealPage(previous, result);
             if (merged === null) {
                 this.dashboardResource.reload();
+                this.loadedDiaryDay = null;
                 this.openDay(this.selectedDay(), this.selectedMealId(), this.returnSection(), false);
                 this.toastService.info(this.translateService.instant('CLIENT_CARD.CHANGED'));
                 return false;
@@ -794,6 +802,7 @@ export class ClientDashboardComponent {
                 this.dashboardResource.reload();
             }
         } else {
+            this.loadedDiaryDay = this.selectedDay();
             this.diary.set(result);
         }
         this.loadedMealPage = page;
@@ -1793,6 +1802,7 @@ export class ClientDashboardComponent {
             });
     }
     private selectPeriod(period: DashboardPeriod<Date>): void {
+        this.dashboard.set(null);
         this.selectedPeriod.set(toCalendarPeriod(period));
         this.selectedDay.set(formatDateInputValue(period.dateTo));
         this.dashboardPeriodChanged.next();

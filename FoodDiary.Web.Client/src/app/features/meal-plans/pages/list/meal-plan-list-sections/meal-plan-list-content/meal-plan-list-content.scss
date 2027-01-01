@@ -25,20 +25,6 @@
         }
     }
 
-    &__refresh {
-        position: absolute;
-        inset-block-start: var(--fd-space-card-group-gap);
-        inset-inline: 0;
-        display: grid;
-        place-items: center;
-        width: var(--fd-size-control-touch);
-        aspect-ratio: 1;
-        margin-inline: auto;
-        border-radius: var(--fd-radius-pill);
-        background: var(--fd-bg-surface-raised);
-        box-shadow: var(--fd-shadow-md);
-    }
-
     &__empty {
         padding: var(--fd-space-empty-state-padding);
         color: var(--fd-color-text-muted);

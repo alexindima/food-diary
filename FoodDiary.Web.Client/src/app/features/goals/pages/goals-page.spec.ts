@@ -34,7 +34,24 @@ let facade: GoalsFacadeMock;
 describe('GoalsPageComponent loading', () => {
     beforeEach(setupGoalsPageAsync);
 
+    it('keeps the same editor through a refresh and a failed retry', () => {
+        const fixture = createComponent();
+        const host = fixture.nativeElement as HTMLElement;
+        const editor = getEditor(fixture);
+        facade.isLoadingGoals.set(true);
+        fixture.detectChanges();
+        expect(getEditor(fixture)).toBe(editor);
+        expect(host.querySelector('[aria-busy="true"] fd-goals-editor')).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector('fd-page-skeleton')).toBeNull();
+        facade.isLoadingGoals.set(false);
+        facade.hasLoadError.set(true);
+        fixture.detectChanges();
+        expect(host.querySelector('fd-error-state')).toBeInstanceOf(HTMLElement);
+        expect(getEditor(fixture)).toBe(editor);
+    });
+
     it('reserves the editor layout without controls until goals arrive', () => {
+        facade.hasLoadedGoals.set(false);
         facade.isLoadingGoals.set(true);
         const fixture = createComponent();
         const host = fixture.nativeElement as HTMLElement;
@@ -43,6 +60,7 @@ describe('GoalsPageComponent loading', () => {
         expect(host.querySelector('fd-page-skeleton .orbit__ring')).toBeInstanceOf(HTMLElement);
         expect(host.querySelector('fd-goals-editor, fd-page-skeleton :is(input, button)')).toBeNull();
 
+        facade.hasLoadedGoals.set(true);
         facade.isLoadingGoals.set(false);
         fixture.detectChanges();
         expect(host.querySelector('fd-page-skeleton')).toBeNull();
@@ -64,6 +82,7 @@ describe('GoalsPageComponent', () => {
     });
 
     it('renders load error and delegates retry', () => {
+        facade.hasLoadedGoals.set(false);
         facade.hasLoadError.set(true);
         const fixture = createComponent();
 
@@ -876,6 +895,7 @@ type MacroState = {
 type GoalsFacadeMock = {
     calorieTarget: WritableSignal<number>;
     isLoadingGoals: WritableSignal<boolean>;
+    hasLoadedGoals: WritableSignal<boolean>;
     isSavingGoals: WritableSignal<boolean>;
     hasLoadError: WritableSignal<boolean>;
     macroPresets: MacroPresetCatalog;
@@ -906,6 +926,7 @@ function createFacadeMock(): GoalsFacadeMock {
     return {
         calorieTarget: signal(CALORIE_TARGET),
         isLoadingGoals: signal(false),
+        hasLoadedGoals: signal(true),
         isSavingGoals: signal(false),
         hasLoadError: signal(false),
         macroPresets: MACRO_PRESETS,

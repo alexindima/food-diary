@@ -1,6 +1,6 @@
-<fd-ui-card>
-    <div class="calendar" [attr.aria-busy]="isLoading() || isRefreshing()">
-        @if (isLoading()) {
+<fd-ui-card [loading]="loading()" [loadingFeedback]="loadingFeedback()">
+    <ng-template fdUiCardSkeleton>
+        <div class="calendar">
             <div fdUiCardHeader class="calendar__heading">
                 <fd-skeleton width="6rem" />
                 <fd-skeleton width="5rem" />
@@ -17,7 +17,10 @@
             <div class="calendar__summary fd-row fd-align-center">
                 <fd-skeleton width="100%" />
             </div>
-        } @else {
+        </div>
+    </ng-template>
+    <ng-template fdUiCardContent>
+        <div class="calendar">
             @let unit = unitKey() | translate;
             @let item = summary();
             @let edit = 'MEASUREMENT_HISTORY.EDIT' | translate;
@@ -51,7 +54,12 @@
                     (click)="shiftMonth.emit(1)"
                 />
             </div>
-            <div class="calendar__days" role="group" [attr.aria-label]="calendar().title" [class.calendar__days--busy]="isRefreshing()">
+            <div
+                class="calendar__days"
+                role="group"
+                [attr.aria-label]="calendar().title"
+                [class.calendar__days--busy]="loading() === 'refreshing'"
+            >
                 @for (weekday of calendar().weekdays; track weekday) {
                     <span class="calendar__weekday" aria-hidden="true">{{ weekday }}</span>
                 }
@@ -65,7 +73,7 @@
                         [class.calendar__day--measured]="day.entry !== null"
                         [class.calendar__day--active]="item?.iso === day.iso"
                         [style.grid-column-start]="day.column"
-                        [disabled]="day.future || isRefreshing() || hasError()"
+                        [disabled]="day.future || loading() === 'refreshing' || hasError()"
                         [attr.data-date]="day.iso"
                         [attr.tabindex]="tabStop() === day.iso ? 0 : -1"
                         [attr.aria-current]="day.iso === today() ? 'date' : null"
@@ -83,9 +91,7 @@
                 }
             </div>
             <div class="calendar__summary fd-row fd-align-center fd-justify-between fd-gap-card-inline">
-                @if (isRefreshing()) {
-                    <fd-ui-loader />
-                } @else if (hasError()) {
+                @if (hasError()) {
                     <span role="alert">{{ 'MEASUREMENT_HISTORY.ERROR_LOAD_CALENDAR' | translate }}</span>
                     <fd-ui-button size="xs" fill="text" (click)="retry.emit()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
                 } @else if (item) {
@@ -105,6 +111,6 @@
                     <span>{{ 'MEASUREMENT_HISTORY.CALENDAR_EMPTY' | translate }}</span>
                 }
             </div>
-        }
-    </div>
+        </div>
+    </ng-template>
 </fd-ui-card>

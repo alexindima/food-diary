@@ -3,9 +3,15 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSign
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiInputComponent, FdUiSelectComponent } from 'fd-ui-kit';
+import {
+    FdUiCardComponent,
+    FdUiCardContentDirective,
+    fdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    FdUiInputComponent,
+    FdUiSelectComponent,
+} from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
-import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { map } from 'rxjs';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
@@ -59,6 +65,8 @@ type CampaignUrlBuilderModel = {
         TranslatePipe,
         FdUiButtonComponent,
         FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         NgTemplateOutlet,
     ],
     templateUrl: './admin-acquisition.html',
@@ -198,6 +206,7 @@ export class AdminAcquisitionComponent {
         () => this.reportResource.isLoading() || (this.reportResource.hasValue() && this.reportResource.value() === null),
     );
     protected readonly failed = computed(() => this.reportResource.error() !== undefined);
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.isLoading(), this.report() !== null));
     protected readonly currentPage = computed(() => this.appliedQuery().page);
     protected readonly eventSearch = linkedSignal(() => this.appliedQuery().filters.search);
     protected readonly eventSearchMaxLength = 320;
@@ -233,7 +242,12 @@ export class AdminAcquisitionComponent {
         return ((data.attributedVisits / data.visits) * PERCENT_SCALE).toFixed(1);
     });
     protected loadSummary(): void {
-        this.requestedReport.set(this.buildRequest());
+        const next = this.buildRequest();
+        const previous = this.requestedReport();
+        if (next?.['fromUtc'] === previous?.['fromUtc'] && next?.['toUtc'] === previous?.['toUtc'] && this.reportResource.reload()) {
+            return;
+        }
+        this.requestedReport.set(next);
     }
 
     private buildRequest(): AcquisitionReportQuery | undefined {

@@ -39,10 +39,10 @@
     <p class="muted fd-ui-body-sm">{{ 'RECOMMENDATIONS.LOAD_ERROR' | translate }}</p>
     <fd-ui-button fill="ghost" (click)="plan.advice.next()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
 } @else if (plan.advice.more()) {
-    <fd-ui-button fill="ghost" [loading]="plan.advice.busy()" (click)="plan.advice.next()">{{
+    <fd-ui-button fill="ghost" [loading]="plan.advice.busy() && !plan.advice.refreshing()" (click)="plan.advice.next()">{{
         'RECOMMENDATIONS.PLAN.MORE' | translate
     }}</fd-ui-button>
-} @else if (!rows().length && !plan.advice.busy()) {
+} @else if (!rows().length && !plan.advice.initial()) {
     <p class="muted fd-ui-body-sm">
         {{ (plan.archived() ? 'RECOMMENDATIONS.PLAN.NO_ARCHIVE_ADVICE' : 'RECOMMENDATIONS.EMPTY_TEXT') | translate }}
     </p>

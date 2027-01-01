@@ -1,48 +1,60 @@
-@if (plan.error()) {
-    <fd-ui-card>
-        <div class="fd-row fd-align-center fd-justify-between fd-gap-card-item">
-            <span role="alert" class="fd-ui-body-sm">{{ 'MEAL_PLANS.DIARY.LOAD_ERROR' | translate }}</span>
-            <fd-ui-button size="sm" fill="text" (click)="plan.retry()">{{ 'MEAL_PLANS.DIARY.RETRY' | translate }}</fd-ui-button>
-        </div>
+@if (visible()) {
+    <fd-ui-card layout="frame" [loading]="cardLoading()">
+        <ng-template fdUiCardSkeleton>
+            <fd-page-skeleton>
+                <fd-ui-card>
+                    <fd-skeleton width="60%" />
+                    <fd-skeleton variant="rect" height="var(--fd-size-control-xl)" />
+                    <fd-skeleton class="desktop" variant="rect" height="var(--fd-size-control-md)" />
+                </fd-ui-card>
+            </fd-page-skeleton>
+        </ng-template>
+        <ng-template fdUiCardContent>
+            @if (plan.error()) {
+                <fd-ui-card>
+                    <div class="fd-row fd-align-center fd-justify-between fd-gap-card-item">
+                        <span role="alert" class="fd-ui-body-sm">{{ 'MEAL_PLANS.DIARY.LOAD_ERROR' | translate }}</span>
+                        <fd-ui-button size="sm" fill="text" (click)="plan.retry()">{{ 'MEAL_PLANS.DIARY.RETRY' | translate }}</fd-ui-button>
+                    </div>
+                </fd-ui-card>
+            } @else {
+                <div class="fd-stack fd-gap-page-card">
+                    @for (item of plan.pending(); track item.key) {
+                        <fd-diary-plan-item
+                            [class.folded]="!$first && !expanded()"
+                            [item]="item"
+                            [busy]="plan.loading()"
+                            [remainingCalories]="remainingCalories()"
+                            (skip)="plan.skip(item)"
+                            (preview)="preview(item)"
+                        />
+                    }
+                    @if (plan.pending().length > 1) {
+                        <fd-ui-button
+                            class="more"
+                            variant="secondary"
+                            fill="text"
+                            size="sm"
+                            [ariaExpanded]="expanded()"
+                            [icon]="expanded() ? 'expand_less' : 'expand_more'"
+                            (click)="expanded.set(!expanded())"
+                        >
+                            {{
+                                (expanded() ? 'MEAL_PLANS.DIARY.COLLAPSE' : 'MEAL_PLANS.DIARY.MORE')
+                                    | translate: { count: plan.pending().length - 1 }
+                            }}
+                        </fd-ui-button>
+                    }
+                    @if (plan.skippedCount()) {
+                        <div class="fd-row fd-align-center fd-justify-between fd-gap-card-item">
+                            <span class="fd-ui-caption">{{ 'MEAL_PLANS.DIARY.SKIPPED' | translate: { count: plan.skippedCount() } }}</span>
+                            <fd-ui-button size="sm" fill="text" icon="undo" (click)="plan.restore()">{{
+                                'MEAL_PLANS.DIARY.RESTORE' | translate
+                            }}</fd-ui-button>
+                        </div>
+                    }
+                </div>
+            }
+        </ng-template>
     </fd-ui-card>
-} @else if (plan.initialLoading()) {
-    <fd-page-skeleton>
-        <fd-ui-card>
-            <fd-skeleton width="60%" />
-            <fd-skeleton variant="rect" height="var(--fd-size-control-xl)" />
-            <fd-skeleton class="desktop" variant="rect" height="var(--fd-size-control-md)" />
-        </fd-ui-card>
-    </fd-page-skeleton>
-} @else {
-    @for (item of plan.pending(); track item.key) {
-        <fd-diary-plan-item
-            [class.folded]="!$first && !expanded()"
-            [item]="item"
-            [busy]="plan.loading()"
-            [remainingCalories]="remainingCalories()"
-            (skip)="plan.skip(item)"
-            (preview)="preview(item)"
-        />
-    }
-    @if (plan.pending().length > 1) {
-        <fd-ui-button
-            class="more"
-            variant="secondary"
-            fill="text"
-            size="sm"
-            [ariaExpanded]="expanded()"
-            [icon]="expanded() ? 'expand_less' : 'expand_more'"
-            (click)="expanded.set(!expanded())"
-        >
-            {{ (expanded() ? 'MEAL_PLANS.DIARY.COLLAPSE' : 'MEAL_PLANS.DIARY.MORE') | translate: { count: plan.pending().length - 1 } }}
-        </fd-ui-button>
-    }
-    @if (plan.skippedCount()) {
-        <div class="fd-row fd-align-center fd-justify-between fd-gap-card-item">
-            <span class="fd-ui-caption">{{ 'MEAL_PLANS.DIARY.SKIPPED' | translate: { count: plan.skippedCount() } }}</span>
-            <fd-ui-button size="sm" fill="text" icon="undo" (click)="plan.restore()">{{
-                'MEAL_PLANS.DIARY.RESTORE' | translate
-            }}</fd-ui-button>
-        </div>
-    }
 }

@@ -7,7 +7,7 @@
 fd-ui-card {
     min-width: 0;
 }
-:host > .fd-grid:not(.admin-ai-usage) {
+.admin-card-stack > .fd-grid:not(.admin-ai-usage) {
     grid-template-columns: minmax(0, 1fr);
 }
 .admin-ai-usage {

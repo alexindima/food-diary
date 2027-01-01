@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCardComponent, FdUiCardContentDirective, fdUiCardLoading, FdUiCardSkeletonDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiHintDirective } from 'fd-ui-kit/hint/fd-ui-hint.directive';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
@@ -14,6 +15,9 @@ import type { ProfileCompleteness, ProfileCompletionTarget } from '../../../../.
     imports: [
         RouterLink,
         TranslatePipe,
+        FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         FdUiButtonComponent,
         FdUiHintDirective,
         FdUiIconComponent,
@@ -26,9 +30,15 @@ import type { ProfileCompleteness, ProfileCompletionTarget } from '../../../../.
 })
 export class ProfileCompletionComponent {
     public readonly completion = input.required<ProfileCompleteness | null>();
+    public readonly weightLoading = input(false);
     public readonly hasWeightLoadError = input(false);
     public readonly weightRetry = output();
     public readonly complete = output<ProfileCompletionTarget>();
+
+    protected readonly cardLoading = computed(() => {
+        const ready = this.completion() !== null;
+        return fdUiCardLoading(this.weightLoading() || (!ready && !this.hasWeightLoadError()), ready);
+    });
 
     protected readonly editStep = computed(() => {
         const step = this.completion()?.nextStep;

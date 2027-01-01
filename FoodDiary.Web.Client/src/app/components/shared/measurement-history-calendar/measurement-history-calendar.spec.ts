@@ -150,20 +150,19 @@ describe('Measurement calendar interaction states', () => {
         const { root, fixture, component, button } = setup([entry(LATEST, LATEST_KG)]);
         const retry = vi.fn();
         component.retry.subscribe(retry);
-        fixture.componentRef.setInput('isLoading', true);
+        fixture.componentRef.setInput('loading', 'initial');
         fixture.detectChanges();
         expect(root.querySelector('.calendar__days fd-skeleton')).toBeInstanceOf(HTMLElement);
         expect(root.querySelector('button')).toBeNull();
 
-        fixture.componentRef.setInput('isLoading', false);
-        fixture.componentRef.setInput('isRefreshing', true);
+        fixture.componentRef.setInput('loading', 'refreshing');
         fixture.detectChanges();
         const latest = button('[data-date="2026-12-22"]');
         expect(latest.textContent).toContain('75');
         expect(latest.disabled).toBe(true);
         expect(root.querySelector('fd-ui-loader')).toBeInstanceOf(HTMLElement);
 
-        fixture.componentRef.setInput('isRefreshing', false);
+        fixture.componentRef.setInput('loading', 'idle');
         fixture.componentRef.setInput('hasError', true);
         fixture.detectChanges();
         expect(latest.disabled).toBe(true);

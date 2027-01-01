@@ -84,6 +84,28 @@ describe('UserManageDietologistCardComponent', () => {
         expect(host.ownerDocument.activeElement).toBe(toggle);
         expect(change).not.toHaveBeenCalled();
     });
+});
+
+describe('Dietologist relationship loading', () => {
+    it('only creates the invitation form once the first relationship result is known', async () => {
+        const fixture = await createComponentAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        fixture.componentRef.setInput('hasRelationshipResult', false);
+        fixture.componentRef.setInput('isLoadingDietologist', true);
+        fixture.detectChanges();
+        expect(host.querySelector('[aria-busy="true"] [inert] fd-skeleton')).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector('input, button')).toBeNull();
+        fixture.componentRef.setInput('hasRelationshipResult', true);
+        fixture.componentRef.setInput('isLoadingDietologist', false);
+        fixture.detectChanges();
+        const input = host.querySelector('input[type="email"]');
+        expect(input).toBeInstanceOf(HTMLInputElement);
+        fixture.componentRef.setInput('isLoadingDietologist', true);
+        fixture.detectChanges();
+        expect(host.querySelector('[aria-busy="true"] input[type="email"]')).toBe(input);
+        expect(button(host, '.user-manage__dietologist-summary-button').disabled).toBe(true);
+        expect(button(host, '[data-preset="all"]').disabled).toBe(true);
+    });
 
     it('clears a pending decision when the relationship is refreshed', async () => {
         const fixture = await createComponentAsync();
@@ -127,6 +149,7 @@ async function createComponentAsync(): Promise<ComponentFixture<UserManageDietol
         ),
     );
     fixture.componentRef.setInput('dietologistRelationship', null);
+    fixture.componentRef.setInput('hasRelationshipResult', true);
     fixture.componentRef.setInput('dietologistPermissions', createPermissions());
     fixture.componentRef.setInput('dietologistError', null);
     fixture.componentRef.setInput('dietologistInviteEmailError', null);

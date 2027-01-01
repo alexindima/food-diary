@@ -7,8 +7,8 @@
         (daySelected)="daySelected.emit($event)"
         (choosePeriod)="choosePeriod.emit()"
     />
-    <div [attr.aria-busy]="loading()">
-        @if (loading() && !snapshot()) {
+    <fd-ui-card layout="frame" [loading]="cardLoading()">
+        <ng-template fdUiCardSkeleton>
             <fd-ui-card>
                 <fd-page-skeleton>
                     <div class="fd-stack fd-gap-card-item">
@@ -19,50 +19,53 @@
                     </div>
                 </fd-page-skeleton>
             </fd-ui-card>
-        } @else if (meals().length) {
-            <fd-client-diary-meal-list
-                [meals]="meals()"
-                [dayLabel]="dayLabel()"
-                [calories]="calories()"
-                [target]="target()"
-                [count]="countKey() | translate: { count: count() }"
-                [selectedMealId]="selectedMealId()"
-                [returnLabel]="returnLabel()"
-                [canRecommend]="canRecommend()"
-                [hasMore]="hasMore()"
-                [loadingMore]="loadingMore()"
-                [moreError]="moreError()"
-                (loadMore)="loadMore.emit()"
-                (mealSelected)="mealSelected.emit($event)"
-                (recommend)="recommend.emit($event)"
-                (returnRequested)="returnRequested.emit()"
-            />
-        } @else {
-            <fd-ui-card>
-                <div class="empty fd-stack fd-align-center fd-gap-card-item">
-                    <fd-ui-icon name="menu_book" size="lg" />
-                    <h2 class="fd-ui-card-title">
-                        {{
-                            (!snapshot() || selectedMealId() ? 'CLIENT_TASKS.UNAVAILABLE' : 'DIETOLOGIST_NUTRITION.EMPTY_DAY')
-                                | translate: { date: dayLabel() }
-                        }}
-                    </h2>
-                    <span class="fd-ui-caption" [hidden]="!snapshot() || selectedMealId() || !client().permissions.shareStatistics">
-                        {{ 'DIETOLOGIST_NUTRITION.SKIP_EMPTY' | translate }}
-                    </span>
-                    @if (nearest(); as day) {
-                        <fd-ui-button fill="text" [hidden]="!snapshot()" (click)="daySelected.emit(day.key)">
+        </ng-template>
+        <ng-template fdUiCardContent>
+            @if (meals().length) {
+                <fd-client-diary-meal-list
+                    [meals]="meals()"
+                    [dayLabel]="dayLabel()"
+                    [calories]="calories()"
+                    [target]="target()"
+                    [count]="countKey() | translate: { count: count() }"
+                    [selectedMealId]="selectedMealId()"
+                    [returnLabel]="returnLabel()"
+                    [canRecommend]="canRecommend()"
+                    [hasMore]="hasMore()"
+                    [loadingMore]="loadingMore()"
+                    [moreError]="moreError()"
+                    (loadMore)="loadMore.emit()"
+                    (mealSelected)="mealSelected.emit($event)"
+                    (recommend)="recommend.emit($event)"
+                    (returnRequested)="returnRequested.emit()"
+                />
+            } @else {
+                <fd-ui-card>
+                    <div class="empty fd-stack fd-align-center fd-gap-card-item">
+                        <fd-ui-icon name="menu_book" size="lg" />
+                        <h2 class="fd-ui-card-title">
                             {{
-                                (day.key > selectedDay() ? 'DIETOLOGIST_NUTRITION.NEXT_ENTRY' : 'DIETOLOGIST_NUTRITION.PREVIOUS_ENTRY')
-                                    | translate
+                                (!snapshot() || selectedMealId() ? 'CLIENT_TASKS.UNAVAILABLE' : 'DIETOLOGIST_NUTRITION.EMPTY_DAY')
+                                    | translate: { date: dayLabel() }
                             }}
-                        </fd-ui-button>
-                    }
-                    <fd-ui-button icon="arrow_back" fill="outline" [hidden]="!returnLabel()" (click)="returnRequested.emit()">{{
-                        returnLabel()
-                    }}</fd-ui-button>
-                </div>
-            </fd-ui-card>
-        }
-    </div>
+                        </h2>
+                        <span class="fd-ui-caption" [hidden]="!snapshot() || selectedMealId() || !client().permissions.shareStatistics">
+                            {{ 'DIETOLOGIST_NUTRITION.SKIP_EMPTY' | translate }}
+                        </span>
+                        @if (nearest(); as day) {
+                            <fd-ui-button fill="text" [hidden]="!snapshot()" (click)="daySelected.emit(day.key)">
+                                {{
+                                    (day.key > selectedDay() ? 'DIETOLOGIST_NUTRITION.NEXT_ENTRY' : 'DIETOLOGIST_NUTRITION.PREVIOUS_ENTRY')
+                                        | translate
+                                }}
+                            </fd-ui-button>
+                        }
+                        <fd-ui-button icon="arrow_back" fill="outline" [hidden]="!returnLabel()" (click)="returnRequested.emit()">{{
+                            returnLabel()
+                        }}</fd-ui-button>
+                    </div>
+                </fd-ui-card>
+            }
+        </ng-template>
+    </fd-ui-card>
 }

@@ -2,7 +2,14 @@ import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiPaginationComponent } from 'fd-ui-kit';
+import {
+    FdUiButtonComponent,
+    FdUiCardComponent,
+    FdUiCardContentDirective,
+    fdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    FdUiPaginationComponent,
+} from 'fd-ui-kit';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
 import { adminPageWithinTotal, navigateToAdminPage, restoreAdminPage } from '../../../shared/period/admin-pagination';
@@ -13,7 +20,16 @@ import { DAILY_ADVICE_IMPORT_EXAMPLE } from '../lib/daily-advice-import';
 
 @Component({
     selector: 'fd-admin-daily-advices',
-    imports: [TranslatePipe, FdUiButtonComponent, FdUiPaginationComponent, AdminLoadErrorComponent, DailyAdviceGroupCardComponent],
+    imports: [
+        FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
+        TranslatePipe,
+        FdUiButtonComponent,
+        FdUiPaginationComponent,
+        AdminLoadErrorComponent,
+        DailyAdviceGroupCardComponent,
+    ],
     templateUrl: './admin-daily-advices.html',
     providers: [AdminDailyAdvicesFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,11 +43,12 @@ export class AdminDailyAdvicesComponent {
     public readonly page = input(undefined, { transform: firstAdminQueryValue });
     protected readonly advices = this.facade.advices;
     protected readonly loading = this.facade.loading;
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.loading(), this.facade.hasAdvices()));
     protected readonly loadFailed = this.facade.loadFailed;
     protected readonly importing = this.facade.importing;
     protected readonly importError = this.facade.importError;
     protected readonly importResult = this.facade.importResult;
-    protected readonly showAdvices = computed(() => this.advices().length > 0 || (!this.loading() && !this.loadFailed()));
+    protected readonly showAdvices = this.facade.hasAdvices;
     protected readonly pageSize = 25;
     protected readonly pageIndex = computed(
         () => adminPageWithinTotal(adminPage(this.page() ?? null), this.advices().length, this.pageSize) - 1,

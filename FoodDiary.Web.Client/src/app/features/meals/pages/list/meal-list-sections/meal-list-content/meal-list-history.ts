@@ -1,7 +1,14 @@
 import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiCardComponent, type FdUiDateRangeValue } from 'fd-ui-kit';
+import {
+    FdUiButtonComponent,
+    FdUiCardComponent,
+    FdUiCardContentDirective,
+    type FdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    type FdUiDateRangeValue,
+} from 'fd-ui-kit';
 
 import { PageSkeletonComponent } from '../../../../../../components/shared/page-skeleton/page-skeleton';
 import { SkeletonCardComponent } from '../../../../../../components/shared/skeleton-card/skeleton-card';
@@ -17,6 +24,8 @@ export type MealListEmptyState = 'empty' | 'no-results';
 @Component({
     selector: 'fd-meal-list-history',
     imports: [
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         TranslatePipe,
         FdUiButtonComponent,
         NgOptimizedImage,
@@ -35,7 +44,7 @@ export class MealListHistoryComponent {
     public readonly dateRange = input<FdUiDateRangeValue | null>(null);
     public readonly currentYear = input<number>();
     public readonly timeZoneId = input<string>();
-    public readonly isLoading = input.required<boolean>();
+    public readonly loading = input.required<FdUiCardLoading>();
     public readonly emptyState = input.required<MealListEmptyState | null>();
     public readonly onlyDateFilter = input(false);
     public readonly filtersReset = output();

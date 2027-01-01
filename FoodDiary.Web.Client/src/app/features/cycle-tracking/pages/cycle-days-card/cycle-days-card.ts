@@ -3,7 +3,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { FdUiEmptyStateComponent } from 'fd-ui-kit/empty-state/fd-ui-empty-state';
 import { FdUiFormErrorComponent } from 'fd-ui-kit/form-error/fd-ui-form-error';
 
-import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
 import { parseCalendarDateUtc } from '../../../../shared/lib/local-date.utils';
 import type { CycleDayViewModel } from '../cycle-tracking-page-lib/cycle-tracking-page.types';
 import { CycleDayItemComponent } from './cycle-day-item';
@@ -12,14 +11,13 @@ const ISO_YEAR_MONTH_LENGTH = 7;
 
 @Component({
     selector: 'fd-cycle-days-card',
-    imports: [TranslatePipe, FdUiEmptyStateComponent, CycleDayItemComponent, FdUiFormErrorComponent, SkeletonComponent],
+    imports: [TranslatePipe, FdUiEmptyStateComponent, CycleDayItemComponent, FdUiFormErrorComponent],
     templateUrl: './cycle-days-card.html',
     styleUrl: './cycle-days-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CycleDaysCardComponent {
     public readonly locale = input.required<string>();
-    public readonly isLoading = input.required<boolean>();
     public readonly items = input.required<CycleDayViewModel[]>();
     public readonly clearingDate = input<string | null>(null);
     public readonly clearError = input<string | null>(null);

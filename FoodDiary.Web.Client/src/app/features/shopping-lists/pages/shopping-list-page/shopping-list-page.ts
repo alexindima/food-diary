@@ -16,7 +16,13 @@ import { form, maxLength, required, validate } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiHintDirective, FdUiPreventUnloadDirective } from 'fd-ui-kit';
+import {
+    FdUiCardContentDirective,
+    fdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    FdUiHintDirective,
+    FdUiPreventUnloadDirective,
+} from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { type FdUiDialogConfig, FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
@@ -55,6 +61,8 @@ const MIN_TWO_COLUMN_WIDTH = 600;
 @Component({
     selector: 'fd-shopping-list-page',
     imports: [
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         FdUiPreventUnloadDirective,
         TranslatePipe,
         FdUiHintDirective,
@@ -134,6 +142,7 @@ export class ShoppingListPageComponent {
         this.conflictListId() === null ? 'DISABLED_HINTS.OPERATION_BUSY' : this.conflictMessage(),
     );
     protected readonly checkedItemsCount = computed(() => this.items().filter(item => item.isChecked).length);
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.isLoading(), this.initialPage() !== null));
     protected readonly hasLists = computed(() => this.lists().length > 0);
     protected readonly canDeleteList = computed(
         () => this.list() !== null && this.conflictListId() === null && !this.isSaving() && !this.isLoading(),

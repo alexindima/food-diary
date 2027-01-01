@@ -69,7 +69,12 @@ export class StatisticsFacade {
     public readonly isLoading = this.statisticsRequest.isLoading;
     public readonly requestProvenance = this.statisticsRequest.provenance;
     public readonly appliedRange = computed(() => this.statisticsRequest.data()?.range ?? null);
-    public readonly hasStatisticsResponse = this.statisticsRequest.hasData;
+    private readonly currentKey = computed(() => rangeKey(this.currentRange(), this.timeZoneId()));
+    private readonly currentResult = computed(() => {
+        const result = this.statisticsRequest.data();
+        return result !== null && rangeKey(result.range, result.zone) === this.currentKey() ? result : null;
+    });
+    public readonly hasStatisticsResponse = computed(() => this.currentResult() !== null);
     public readonly hasLoadError = computed(() => this.statisticsRequest.error() !== null);
     public readonly exportingFormat = signal<ExportFormat | null>(null);
     public readonly chartStatisticsData = computed(() => {
@@ -96,20 +101,19 @@ export class StatisticsFacade {
         if (invalid !== null) {
             return invalid;
         }
-        const result = this.statisticsRequest.data();
-        if (result === null) {
-            return this.hasLoadError() ? 'ERRORS.LOAD_FAILED_TITLE' : 'STATISTICS.LOADING';
+        if (this.hasStatisticsResponse()) {
+            return null;
         }
-        return rangeKey(result.range, result.zone) === rangeKey(this.currentRange(), this.timeZoneId()) ? null : 'STATISTICS.LOADING';
+        return this.hasLoadError() ? 'ERRORS.LOAD_FAILED_TITLE' : 'STATISTICS.LOADING';
     });
     private readonly displayedRange = computed(
         () =>
-            this.appliedRange() ??
+            this.currentResult()?.range ??
             (this.periodValidationError() !== null ? { start: this.today(), end: this.today() } : this.currentRange()),
     );
     // Comparison is optional. It cannot delay the report or replace it when the earlier request fails.
     private readonly previous = rxResource({
-        params: () => (this.isLoading() ? undefined : (this.statisticsRequest.data() ?? undefined)),
+        params: () => this.currentResult() ?? undefined,
         stream: ({ params }) =>
             this.statisticsService
                 .getSummary({ ...buildStatisticsSummaryRequest(shiftPeriod(params.range, -1), params.zone), includeBodyMetrics: false })
@@ -117,7 +121,7 @@ export class StatisticsFacade {
     });
     private readonly previousSummary = computed(() => {
         const previous = this.previous.hasValue() ? this.previous.value() : null;
-        return previous !== null && previous.id === this.statisticsRequest.data()?.id ? previous.summary : null;
+        return previous !== null && previous.id === this.currentResult()?.id ? previous.summary : null;
     });
     public readonly comparisonFailed = computed(
         () => !this.isLoading() && this.periodValidationError() === null && this.previous.status() === 'error',
@@ -125,15 +129,10 @@ export class StatisticsFacade {
     public readonly comparisonLoading = this.previous.isLoading;
     private readonly days = computed(() => {
         const range = this.displayedRange();
-        return buildStatisticsDays(
-            range,
-            this.statisticsRequest.data()?.summary ?? null,
-            this.previousSummary(),
-            this.userProfile() ?? null,
-        );
+        return buildStatisticsDays(range, this.currentResult()?.summary ?? null, this.previousSummary(), this.userProfile() ?? null);
     });
-    private readonly selection = linkedSignal({ source: () => this.statisticsRequest.data()?.id, computation: () => INITIAL_SELECTION });
-    public readonly measures = computed(() => buildStatisticsMeasures(this.days(), this.statisticsRequest.data()?.summary ?? null));
+    private readonly selection = linkedSignal({ source: this.currentKey, computation: () => INITIAL_SELECTION });
+    public readonly measures = computed(() => buildStatisticsMeasures(this.days(), this.currentResult()?.summary ?? null));
     public readonly report = computed(() => {
         const metric = this.selectedNutritionTab();
         return buildStatisticsReport({
@@ -158,7 +157,10 @@ export class StatisticsFacade {
                     .pipe(
                         tap({
                             next: summary => this.statisticsRequest.succeed(params.id, { ...params, summary }),
-                            error: () => this.statisticsRequest.fail(params.id, 'STATISTICS.LOAD_ERROR', { preserveData: false }),
+                            error: () =>
+                                this.statisticsRequest.fail(params.id, 'STATISTICS.LOAD_ERROR', {
+                                    preserveData: this.hasStatisticsResponse(),
+                                }),
                         }),
                     ),
         });

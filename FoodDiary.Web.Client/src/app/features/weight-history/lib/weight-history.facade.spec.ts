@@ -1331,13 +1331,13 @@ describe('Weight history calendar and drafts', () => {
         weightEntriesService.getPageSummary.mockReturnValueOnce(page);
         facade.initialize();
         TestBed.tick();
-        expect(facade.initialLoading()).toBe(true);
+        expect(facade.hasPage()).toBe(false);
         facade.startAdd();
         facade.fillEntryDraft('2026-04-01', '71.5');
         page.next(createWeightPageSummary());
         page.complete();
         TestBed.tick();
-        expect(facade.initialLoading()).toBe(false);
+        expect(facade.hasPage()).toBe(true);
         expect(facade.formModel()).toEqual({ date: '2026-04-01', weight: '71.5' });
     });
 });

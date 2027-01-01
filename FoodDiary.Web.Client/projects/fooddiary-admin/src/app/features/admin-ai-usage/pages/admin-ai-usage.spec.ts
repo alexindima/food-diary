@@ -58,7 +58,7 @@ describe('AdminAiUsageComponent', () => {
         expect(harness.routeNativeElement?.querySelector('[role="alert"]')).toBeTruthy();
         expect(harness.routeNativeElement?.querySelector('fd-ui-line-chart')).toBeNull();
 
-        harness.routeNativeElement?.querySelector<HTMLButtonElement>(':scope > fd-ui-button button')?.click();
+        harness.routeNativeElement?.querySelector<HTMLButtonElement>('[role="alert"] + fd-ui-button button')?.click();
         await harness.fixture.whenStable();
 
         const period = { from: '2026-01-15', to: '2026-01-17' };

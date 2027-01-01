@@ -185,6 +185,20 @@ describe('CycleTrackingFacade read lifetime', () => {
 });
 
 describe('CycleTrackingFacade nutrition read cancellation', () => {
+    it('retains a settled empty nutrition result only for the same profile and period', () => {
+        const refresh = new Subject<CycleNutritionSummary | null>();
+        cyclesService.getNutritionSummary.mockReturnValueOnce(of(null)).mockReturnValueOnce(refresh);
+        initializeFacade();
+        expect(facade.hasNutritionResult()).toBe(true);
+        initializeFacade();
+        expect(facade.isLoadingNutritionSummary()).toBe(true);
+        expect(facade.hasNutritionResult()).toBe(true);
+        cyclesService.getCurrent.mockReturnValueOnce(of(null));
+        initializeFacade();
+        expect(facade.hasProfileResult()).toBe(true);
+        expect(facade.hasNutritionResult()).toBe(false);
+    });
+
     it('cancels a nutrition read when the profile disappears and ignores its late response', () => {
         const pending = new Subject<CycleNutritionSummary | null>();
         cyclesService.getNutritionSummary.mockReturnValue(pending);

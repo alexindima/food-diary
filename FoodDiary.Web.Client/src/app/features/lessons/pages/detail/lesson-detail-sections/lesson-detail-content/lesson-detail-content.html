@@ -1,140 +1,148 @@
-@if (isLoading() && !lesson()) {
-    <fd-lesson-detail-skeleton />
-} @else if (lesson(); as lesson) {
-    @let text = article();
-    <article
-        class="lesson-detail__article"
-        aria-labelledby="lesson-detail-title"
-        [style.--reader-header-height.px]="position().toolbarHeight"
-        [style.--reader-viewport-height.px]="position().viewportHeight"
-    >
-        <header class="lesson-detail__hero">
-            <div class="lesson-detail__meta-row fd-row">
-                <span class="lesson-detail__category">{{ lesson.categoryLabel ?? (lesson.categoryLabelKey | translate) }}</span>
-                <span class="lesson-detail__meta-item">
-                    <fd-ui-level-indicator [filledCount]="lesson.difficultyLevel" />
-                    <span>{{ lesson.difficultyLabelKey | translate }}</span>
-                </span>
-                <span class="lesson-detail__meta-item">
-                    <fd-ui-icon name="schedule" size="sm" />
-                    <span>{{ lesson.estimatedReadMinutes }} {{ 'LESSONS.MIN_READ' | translate }}</span>
-                </span>
-                <span class="lesson-detail__completed" [hidden]="!lesson.isRead">
-                    <fd-ui-icon name="check_circle" size="sm" />{{ 'LESSONS.STATUS_COMPLETED' | translate }}
-                </span>
-            </div>
-            <h2 id="lesson-detail-title" class="lesson-detail__title fd-ui-display-sm">{{ lesson.title }}</h2>
-            <p class="lesson-detail__summary" [hidden]="!lesson.summary">{{ lesson.summary }}</p>
-            <svg class="lesson-detail__art" viewBox="0 0 280 175" aria-hidden="true">
-                <path fill="var(--haze)" d="M0 175L95 119l33 8 55-39 28 19 40-33 29 12v89Z" />
-                <circle cx="173" cy="88" r="75" fill="var(--tint)" />
-                <circle cx="173" cy="88" r="58" fill="var(--haze)" />
-                <path d="M30 175c97-20 143-20 250-74v74" fill="#739fff" opacity=".27" />
-                <path d="M107 175c58-16 98-18 173-51v51" fill="#5392ff" opacity=".45" />
-                <path d="M179 175c34-10 68-16 101-32v32" fill="#28b9bf" opacity=".8" />
-                <path d="M220 175l60-15v15" fill="#3779e6" />
-                <ellipse cx="168" cy="147" rx="76" ry="7" fill="#224ab1" opacity=".15" />
-                <g transform="translate(6 -3)">
-                    <path d="M159 88C155 62 159 44 151 31" fill="none" stroke="#724322" stroke-width="5" stroke-linecap="round" />
-                    <path d="M155 51Q136 23 112 37q11 25 43 14" fill="#12b588" />
-                    <path d="M157 49Q164 19 192 22q-2 26-35 27" fill="#099576" />
-                    <path d="M158 57q-30-15-40 10c-9 27 15 64 31 59q9-5 18 0c19 6 43-42 30-63-8-13-25-12-39-6" fill="#fd6859" />
-                    <path d="M183 54c12 33-18 68-47 63l7 7 32-2q44-50 8-68" fill="#ea4443" />
-                    <path d="M128 78q1-11 10-13" fill="none" stroke="#ffb89a" stroke-width="5" stroke-linecap="round" />
-                    <g fill="none" stroke="#c98120" stroke-width="2.4" stroke-linecap="round">
-                        <path d="M193 114q21-42 38-64M191 106l11-68" />
-                    </g>
-                    <g fill="#ffb333">
-                        <path
-                            d="M196 75q-15-2-12-18 12 1 12 18m1-16q-13-4-11-19 13 2 11 19m2-15q-9-10 3-23 8 15-3 23m-1 17q-2-12 14-18 0 15-14 18m-3 17q1-15 15-18-1 15-15 18"
-                        />
-                        <path
-                            d="M212 84q-8-12 0-21 8 6 0 21m9-14q-7-12 2-21 7 10-2 21m5-9q0-12 13-17-2 16-13 17m-5 11q7-12 20-8-6 10-20 8m-8 13q4-10 21-7-8 10-21 7"
-                        />
-                    </g>
-                    <path fill="#ec8f22" d="M102 143 76 99c-10-15 4-27 21-32s36 1 36 15q0 5-4 10l14 35Z" />
-                    <path fill="#ffd786" d="M106 139 81 97c-10-14 9-23 23-26s32 5 19 19l15 34Z" />
-                    <g fill="#e8ac52">
-                        <ellipse cx="98" cy="88" rx="3" ry="5" transform="rotate(-35 98 88)" />
-                        <circle cx="110" cy="98" r="3" />
-                        <circle cx="116" cy="83" r="2" />
-                    </g>
-                    <path d="M102 105q50-25 111-4l-11 15-90 6z" fill="#faf8ef" />
-                    <g fill="#345ac2">
-                        <circle cx="129" cy="101" r="11" />
-                        <circle cx="174" cy="96" r="13" />
-                        <circle cx="192" cy="100" r="9" />
-                    </g>
-                    <g fill="#92c2fa">
-                        <circle cx="126" cy="97" r="3" />
-                        <circle cx="170" cy="92" r="3.5" />
-                        <circle cx="190" cy="97" r="2.5" />
-                    </g>
-                    <path d="M145 107q-23-21 16-25-2 14-16 25" fill="#18bf91" />
-                    <path d="M101 103h112q-5 37-44 42h-25q-37-5-43-42" fill="#3e80fc" />
-                    <path d="M108 117q64 30 99-13l6-1q-7 38-43 42h-27q-24-4-35-28" fill="#1b53d4" />
-                    <path d="M100 103h114" stroke="#81b9ff" stroke-width="6" stroke-linecap="round" />
-                    <rect x="135" y="142" width="44" height="7" rx="3.5" fill="#2049b5" />
-                    <path d="M84 50l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" transform="translate(-17 -11)" fill="#ffa612" />
-                    <path d="M225 111l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#ffac12" />
-                    <path d="M59 105l2 6 6 2-6 2-2 6-2-6-6-2 6-2ZM241 22l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#427bff" />
-                </g>
-            </svg>
-        </header>
+<fd-ui-card layout="frame" [loading]="cardLoading()">
+    <ng-template fdUiCardSkeleton>
+        <fd-lesson-detail-skeleton />
+    </ng-template>
+    <ng-template fdUiCardContent>
+        @if (lesson(); as lesson) {
+            @let text = article();
+            <article
+                class="lesson-detail__article"
+                aria-labelledby="lesson-detail-title"
+                [style.--reader-header-height.px]="position().toolbarHeight"
+                [style.--reader-viewport-height.px]="position().viewportHeight"
+            >
+                <header class="lesson-detail__hero">
+                    <div class="lesson-detail__meta-row fd-row">
+                        <span class="lesson-detail__category">{{ lesson.categoryLabel ?? (lesson.categoryLabelKey | translate) }}</span>
+                        <span class="lesson-detail__meta-item">
+                            <fd-ui-level-indicator [filledCount]="lesson.difficultyLevel" />
+                            <span>{{ lesson.difficultyLabelKey | translate }}</span>
+                        </span>
+                        <span class="lesson-detail__meta-item">
+                            <fd-ui-icon name="schedule" size="sm" />
+                            <span>{{ lesson.estimatedReadMinutes }} {{ 'LESSONS.MIN_READ' | translate }}</span>
+                        </span>
+                        <span class="lesson-detail__completed" [hidden]="!lesson.isRead">
+                            <fd-ui-icon name="check_circle" size="sm" />{{ 'LESSONS.STATUS_COMPLETED' | translate }}
+                        </span>
+                    </div>
+                    <h2 id="lesson-detail-title" class="lesson-detail__title fd-ui-display-sm">{{ lesson.title }}</h2>
+                    <p class="lesson-detail__summary" [hidden]="!lesson.summary">{{ lesson.summary }}</p>
+                    <svg class="lesson-detail__art" viewBox="0 0 280 175" aria-hidden="true">
+                        <path fill="var(--haze)" d="M0 175L95 119l33 8 55-39 28 19 40-33 29 12v89Z" />
+                        <circle cx="173" cy="88" r="75" fill="var(--tint)" />
+                        <circle cx="173" cy="88" r="58" fill="var(--haze)" />
+                        <path d="M30 175c97-20 143-20 250-74v74" fill="#739fff" opacity=".27" />
+                        <path d="M107 175c58-16 98-18 173-51v51" fill="#5392ff" opacity=".45" />
+                        <path d="M179 175c34-10 68-16 101-32v32" fill="#28b9bf" opacity=".8" />
+                        <path d="M220 175l60-15v15" fill="#3779e6" />
+                        <ellipse cx="168" cy="147" rx="76" ry="7" fill="#224ab1" opacity=".15" />
+                        <g transform="translate(6 -3)">
+                            <path d="M159 88C155 62 159 44 151 31" fill="none" stroke="#724322" stroke-width="5" stroke-linecap="round" />
+                            <path d="M155 51Q136 23 112 37q11 25 43 14" fill="#12b588" />
+                            <path d="M157 49Q164 19 192 22q-2 26-35 27" fill="#099576" />
+                            <path d="M158 57q-30-15-40 10c-9 27 15 64 31 59q9-5 18 0c19 6 43-42 30-63-8-13-25-12-39-6" fill="#fd6859" />
+                            <path d="M183 54c12 33-18 68-47 63l7 7 32-2q44-50 8-68" fill="#ea4443" />
+                            <path d="M128 78q1-11 10-13" fill="none" stroke="#ffb89a" stroke-width="5" stroke-linecap="round" />
+                            <g fill="none" stroke="#c98120" stroke-width="2.4" stroke-linecap="round">
+                                <path d="M193 114q21-42 38-64M191 106l11-68" />
+                            </g>
+                            <g fill="#ffb333">
+                                <path
+                                    d="M196 75q-15-2-12-18 12 1 12 18m1-16q-13-4-11-19 13 2 11 19m2-15q-9-10 3-23 8 15-3 23m-1 17q-2-12 14-18 0 15-14 18m-3 17q1-15 15-18-1 15-15 18"
+                                />
+                                <path
+                                    d="M212 84q-8-12 0-21 8 6 0 21m9-14q-7-12 2-21 7 10-2 21m5-9q0-12 13-17-2 16-13 17m-5 11q7-12 20-8-6 10-20 8m-8 13q4-10 21-7-8 10-21 7"
+                                />
+                            </g>
+                            <path fill="#ec8f22" d="M102 143 76 99c-10-15 4-27 21-32s36 1 36 15q0 5-4 10l14 35Z" />
+                            <path fill="#ffd786" d="M106 139 81 97c-10-14 9-23 23-26s32 5 19 19l15 34Z" />
+                            <g fill="#e8ac52">
+                                <ellipse cx="98" cy="88" rx="3" ry="5" transform="rotate(-35 98 88)" />
+                                <circle cx="110" cy="98" r="3" />
+                                <circle cx="116" cy="83" r="2" />
+                            </g>
+                            <path d="M102 105q50-25 111-4l-11 15-90 6z" fill="#faf8ef" />
+                            <g fill="#345ac2">
+                                <circle cx="129" cy="101" r="11" />
+                                <circle cx="174" cy="96" r="13" />
+                                <circle cx="192" cy="100" r="9" />
+                            </g>
+                            <g fill="#92c2fa">
+                                <circle cx="126" cy="97" r="3" />
+                                <circle cx="170" cy="92" r="3.5" />
+                                <circle cx="190" cy="97" r="2.5" />
+                            </g>
+                            <path d="M145 107q-23-21 16-25-2 14-16 25" fill="#18bf91" />
+                            <path d="M101 103h112q-5 37-44 42h-25q-37-5-43-42" fill="#3e80fc" />
+                            <path d="M108 117q64 30 99-13l6-1q-7 38-43 42h-27q-24-4-35-28" fill="#1b53d4" />
+                            <path d="M100 103h114" stroke="#81b9ff" stroke-width="6" stroke-linecap="round" />
+                            <rect x="135" y="142" width="44" height="7" rx="3.5" fill="#2049b5" />
+                            <path d="M84 50l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" transform="translate(-17 -11)" fill="#ffa612" />
+                            <path d="M225 111l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#ffac12" />
+                            <path d="M59 105l2 6 6 2-6 2-2 6-2-6-6-2 6-2ZM241 22l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#427bff" />
+                        </g>
+                    </svg>
+                </header>
 
-        <div
-            class="lesson-detail__progress"
-            role="progressbar"
-            [attr.aria-label]="'LESSONS.READER.PROGRESS' | translate"
-            [attr.aria-valuenow]="position().progress"
-        >
-            <div [style.width.%]="position().progress"></div>
-        </div>
-        <div #readingArea class="lesson-detail__reader">
-            <div class="lesson-detail__main">
-                <div class="lesson-detail__content" [class.lesson-detail__content--serif]="serif()" [style.font-size.px]="fontSize()">
-                    @if (text.takeaway; as points) {
-                        <details #takeaway class="lesson-detail__takeaway">
-                            <summary>
-                                <fd-ui-icon name="lightbulb_outline" />
-                                {{ 'LESSONS.READER.TAKEAWAY' | translate }}
-                                <fd-ui-icon name="expand_more" size="sm" />
-                            </summary>
-                            <div class="fd-rich-content" [innerHTML]="points"></div>
-                        </details>
-                    }
-                    <div class="fd-rich-content" [hidden]="!text.introduction" [innerHTML]="text.introduction"></div>
-                    @for (section of text.sections; track $index) {
-                        <section
-                            [class.lesson-detail__example]="section.kind === 'example'"
-                            [class.lesson-detail__sources]="section.kind === 'sources'"
-                        >
-                            <h3 #chapter tabindex="-1">{{ section.title }}</h3>
-                            <div class="fd-rich-content" [innerHTML]="section.html"></div>
-                        </section>
-                    }
+                <div
+                    class="lesson-detail__progress"
+                    role="progressbar"
+                    [attr.aria-label]="'LESSONS.READER.PROGRESS' | translate"
+                    [attr.aria-valuenow]="position().progress"
+                >
+                    <div [style.width.%]="position().progress"></div>
                 </div>
-                <fd-lesson-reader-actions
-                    [isRead]="lesson.isRead"
-                    [isMarkingRead]="isMarkingRead()"
-                    [markReadFailed]="markReadFailed()"
-                    [followingLesson]="followingLesson()"
-                    [hasTakeaway]="text.takeaway !== null"
-                    (openNext)="openNext.emit($event)"
-                    (markRead)="markRead.emit()"
-                    (backToList)="backToList.emit()"
-                    (showTakeaway)="jump(takeawayIndex)"
-                />
-            </div>
-            <aside class="lesson-detail__rail" [hidden]="!hasContents()">
-                <fd-lesson-reader-contents [article]="text" [active]="active()" (navigate)="jump($event)" />
-            </aside>
-        </div>
-    </article>
-} @else {
-    <fd-ui-empty-state icon="menu_book" [message]="'LESSONS.EMPTY' | translate" />
-}
-
+                <div #readingArea class="lesson-detail__reader">
+                    <div class="lesson-detail__main">
+                        <div
+                            class="lesson-detail__content"
+                            [class.lesson-detail__content--serif]="serif()"
+                            [style.font-size.px]="fontSize()"
+                        >
+                            @if (text.takeaway; as points) {
+                                <details #takeaway class="lesson-detail__takeaway">
+                                    <summary>
+                                        <fd-ui-icon name="lightbulb_outline" />
+                                        {{ 'LESSONS.READER.TAKEAWAY' | translate }}
+                                        <fd-ui-icon name="expand_more" size="sm" />
+                                    </summary>
+                                    <div class="fd-rich-content" [innerHTML]="points"></div>
+                                </details>
+                            }
+                            <div class="fd-rich-content" [hidden]="!text.introduction" [innerHTML]="text.introduction"></div>
+                            @for (section of text.sections; track $index) {
+                                <section
+                                    [class.lesson-detail__example]="section.kind === 'example'"
+                                    [class.lesson-detail__sources]="section.kind === 'sources'"
+                                >
+                                    <h3 #chapter tabindex="-1">{{ section.title }}</h3>
+                                    <div class="fd-rich-content" [innerHTML]="section.html"></div>
+                                </section>
+                            }
+                        </div>
+                        <fd-lesson-reader-actions
+                            [isRead]="lesson.isRead"
+                            [isMarkingRead]="isMarkingRead()"
+                            [markReadFailed]="markReadFailed()"
+                            [followingLesson]="followingLesson()"
+                            [hasTakeaway]="text.takeaway !== null"
+                            (openNext)="openNext.emit($event)"
+                            (markRead)="markRead.emit()"
+                            (backToList)="backToList.emit()"
+                            (showTakeaway)="jump(takeawayIndex)"
+                        />
+                    </div>
+                    <aside class="lesson-detail__rail" [hidden]="!hasContents()">
+                        <fd-lesson-reader-contents [article]="text" [active]="active()" (navigate)="jump($event)" />
+                    </aside>
+                </div>
+            </article>
+        } @else {
+            <fd-ui-empty-state icon="menu_book" [message]="'LESSONS.EMPTY' | translate" />
+        }
+    </ng-template>
+</fd-ui-card>
 <ng-template #mobileMenu>
     @if (hasContents()) {
         <div #origin class="lesson-detail__index-anchor">

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiCardComponent, FdUiSwitchComponent } from 'fd-ui-kit';
+import { FdUiCardComponent, FdUiCardContentDirective, fdUiCardLoading, FdUiCardSkeletonDirective, FdUiSwitchComponent } from 'fd-ui-kit';
 import { firstValueFrom } from 'rxjs';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
@@ -11,7 +11,15 @@ import { AdminUsersFacade } from '../lib/admin-users.facade';
 
 @Component({
     selector: 'fd-admin-user-tester',
-    imports: [AdminLoadErrorComponent, FdUiCardComponent, FdUiSwitchComponent, RouterLink, TranslatePipe],
+    imports: [
+        AdminLoadErrorComponent,
+        FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
+        FdUiSwitchComponent,
+        RouterLink,
+        TranslatePipe,
+    ],
     templateUrl: './admin-user-tester.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -25,6 +33,7 @@ export class AdminUserTesterComponent {
         params: this.account,
         stream: ({ params }) => this.users.getTester(params.id),
     });
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.membership.isLoading(), this.membership.hasValue()));
     protected readonly state = linkedSignal({
         source: this.account,
         computation: (): 'idle' | 'saving' | 'error' => 'idle',

@@ -176,6 +176,7 @@ export class ProfileManageFacade {
                 defaultIfEmpty(null),
             ),
     });
+    public readonly overviewLoading = this.profileResource.isLoading;
     private readonly webPushRequest = signal<number | undefined>(undefined);
     private readonly webPushResource = rxResource({
         defaultValue: [],
@@ -202,6 +203,7 @@ export class ProfileManageFacade {
     });
     public readonly currentWeight = computed(() => (this.weightResource.hasValue() ? this.weightResource.value() : undefined));
     public readonly currentWaist = computed(() => (this.waistResource.hasValue() ? this.waistResource.value() : null));
+    public readonly weightLoading = this.weightResource.isLoading;
     public readonly hasWeightLoadError = computed(() => this.weightResource.error() !== undefined);
     public readonly hasWaistLoadError = computed(() => this.waistResource.error() !== undefined);
 

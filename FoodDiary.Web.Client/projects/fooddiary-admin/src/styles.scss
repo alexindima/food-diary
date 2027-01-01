@@ -35,6 +35,39 @@ body {
     }
 }
 
+.admin-card-stack {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.admin-card-placeholder {
+    display: block;
+    width: 68%;
+    height: 1lh;
+    background: var(--fd-bg-skeleton-shimmer);
+    border-radius: var(--fd-radius-sm);
+
+    + .admin-card-placeholder:not(.admin-card-placeholder--control) {
+        width: 42%;
+    }
+
+    // Match localized captions and line breaks without exposing placeholder content.
+    &--copy {
+        display: inline;
+        box-decoration-break: clone;
+        color: transparent;
+    }
+
+    &--period {
+        width: min(100%, 35ch);
+    }
+
+    &--control {
+        width: 9ch;
+        height: var(--fd-size-control-md);
+    }
+}
+
 .admin-page-header {
     display: flex;
     align-items: center;

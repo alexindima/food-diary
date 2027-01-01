@@ -69,6 +69,8 @@ export class MealListFacade {
     public readonly datesWithMeals = signal<string[]>([]);
     public readonly repeatedAt = signal<UtcInstant | null>(null);
     public lastRequestedVersion = 0;
+    private readonly resolvedRevision = signal<number | null>(null);
+    public readonly hasCurrentOverview = computed(() => this.resolvedRevision() === this.viewRevision);
     public readonly daySummaries = signal<MealDaySummary[]>([]);
     public readonly pageSize = MEAL_LIST_PAGE_SIZE;
     public readonly mealData = new RequestPagedData<Meal>();
@@ -89,6 +91,7 @@ export class MealListFacade {
         if (key !== this.viewKey) {
             this.viewKey = key;
             this.viewRevision++;
+            this.resolvedRevision.set(null);
             this.repeatedAt.set(null);
         }
         this.lastRequestedVersion = this.version();
@@ -186,6 +189,7 @@ export class MealListFacade {
     private loadOverview(page: number, filtersModel: MealListStructuredFilters, includeFavorites: boolean): Observable<void> {
         return defer(() => {
             this.lastRequestedVersion = this.invalidation.mealsVersion();
+            const revision = this.viewRevision;
             const requestId = this.mealData.begin();
             this.overviewRequests.next();
             const favoriteCountRevision = includeFavorites ? this.favoriteCountRevision : null;
@@ -199,6 +203,7 @@ export class MealListFacade {
                     if (!this.mealData.succeed(requestId, data.allMeals)) {
                         return;
                     }
+                    this.resolvedRevision.set(revision);
                     this.datesWithMeals.set(data.datesWithMeals ?? []);
                     this.daySummaries.set(data.daySummaries ?? []);
                     this.currentPageIndexState.set(data.allMeals.page - 1);
@@ -212,6 +217,7 @@ export class MealListFacade {
                     if (!this.mealData.fail(requestId, 'ERRORS.LOAD_FAILED_TITLE')) {
                         return of(void 0);
                     }
+                    this.resolvedRevision.set(null);
                     this.datesWithMeals.set([]);
                     this.daySummaries.set([]);
                     if (favoriteCountRevision === this.favoriteCountRevision) {

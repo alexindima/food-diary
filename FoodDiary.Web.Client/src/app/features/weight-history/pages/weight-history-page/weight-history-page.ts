@@ -3,6 +3,7 @@ import {
     booleanAttribute,
     ChangeDetectionStrategy,
     Component,
+    computed,
     DestroyRef,
     effect,
     inject,
@@ -14,7 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiHintDirective } from 'fd-ui-kit';
+import { FdUiCardComponent, FdUiCardContentDirective, fdUiCardLoading, FdUiCardSkeletonDirective, FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { take } from 'rxjs';
@@ -56,6 +57,9 @@ import { WEIGHT_HISTORY_TOUR } from './weight-history-tour';
 @Component({
     selector: 'fd-weight-history-page',
     imports: [
+        FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         MeasurementUnitPipe,
         MeasurementValuePipe,
         TranslatePipe,
@@ -101,6 +105,13 @@ export class WeightHistoryPageComponent {
     protected readonly latestWeight = this.facade.latestWeight;
     protected readonly desiredWeightKg = this.facade.desiredWeightKg;
     protected readonly isMobileView = this.viewportService.isMobile;
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.facade.isLoading(), this.facade.hasPage()));
+    protected readonly chartLoading = computed(() =>
+        fdUiCardLoading(this.facade.isLoading() || this.facade.isSummaryLoading(), this.facade.hasPage()),
+    );
+    protected readonly calendarLoading = computed(() =>
+        fdUiCardLoading(this.facade.isLoading() || this.facade.calendarLoading(), this.facade.hasPage()),
+    );
     protected readonly highlightedDate = linkedSignal({
         source: this.facade.currentRange,
         computation: (): string | null => null,

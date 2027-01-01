@@ -765,7 +765,8 @@ describe('Admin account detail action results', () => {
         dialogs.open.mockReturnValueOnce({ afterClosed: () => of(true) });
         action.click();
         fixture.detectChanges();
-        expect(host(fixture).querySelector('[role="status"]')?.textContent).toContain('Loading…');
+        expect(host(fixture).querySelector('.fd-ui-card[aria-busy="true"] [inert] .admin-card-placeholder')).not.toBeNull();
+        expect(host(fixture).querySelector('h1')).toBeNull();
 
         pending.next({ ...baseUser, email: 'updated@example.test' });
         pending.complete();

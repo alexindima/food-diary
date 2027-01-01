@@ -139,6 +139,25 @@ describe('dashboard calendar validation', () => {
 });
 
 describe('Admin dashboard page states', () => {
+    it('keeps the selected overview and shows a single progress indicator when refreshing the same period', async () => {
+        const pending = new Subject<AdminDashboardOverview>();
+        const getOverview = vi.fn().mockReturnValueOnce(of(overview)).mockReturnValueOnce(pending);
+        const fixture = await renderDashboardAsync(getOverview);
+        const host = fixture.routeNativeElement as HTMLElement;
+        const content = host.querySelector('fd-admin-dashboard-content');
+        expect(content).not.toBeNull();
+        refreshDashboard(fixture);
+
+        expect(host.querySelector('fd-admin-dashboard-content')).toBe(content);
+        expect(host.querySelector('.admin-card-placeholder')).toBeNull();
+        expect(host.querySelectorAll('fd-ui-loader')).toHaveLength(1);
+        pending.next(overview);
+        pending.complete();
+        await fixture.fixture.whenStable();
+        expect(host.querySelector('fd-admin-dashboard-content')).toBe(content);
+        expect(host.querySelector('fd-ui-loader')).toBeNull();
+    });
+
     it('replaces stale counts with loading and an error, then renders the fresh result after a visible refresh', async () => {
         const pending = new Subject<AdminDashboardOverview>();
         const getOverview = vi.fn().mockReturnValueOnce(of(overview)).mockReturnValueOnce(pending).mockReturnValue(of(overview));
@@ -150,7 +169,8 @@ describe('Admin dashboard page states', () => {
         await TestBed.inject(Router).navigateByUrl('/?period=all');
         fixture.detectChanges();
         expect(getOverview).toHaveBeenLastCalledWith({ allTime: true });
-        expect(host.querySelector('[role="status"]')?.textContent).toContain('ADMIN_OVERVIEW.LOADING');
+        expect(host.querySelector('.fd-ui-card[aria-busy="true"] [inert] .admin-card-placeholder')).not.toBeNull();
+        expect(host.querySelector('fd-ui-loader [role="status"]')).not.toBeNull();
         expect(host.querySelector(content)).toBeNull();
 
         pending.error(new Error('report unavailable'));

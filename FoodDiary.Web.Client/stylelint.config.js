@@ -359,8 +359,16 @@ export default {
             rules: { 'selector-disallowed-list': [...forbiddenSelectors, /\.fd-ui-card(?![\w-])/] },
         },
         {
+            files: [
+                'src/app/features/**/*.scss',
+                'src/app/components/shared/**/*{card,overview,chart,calendar}*.scss',
+                'projects/fooddiary-admin/src/app/features/**/*.scss',
+            ],
+            rules: { 'food-diary/no-dashboard-loading-overlay': [true, { loadingOnly: true }] },
+        },
+        {
             files: ['src/app/features/dashboard/pages/*.scss'],
-            rules: { 'food-diary/no-dashboard-loading-overlay': true },
+            rules: { 'food-diary/no-dashboard-loading-overlay': [true, { loadingOnly: false }] },
         },
         {
             files: ['src/app/features/dashboard/pages/dashboard.scss'],

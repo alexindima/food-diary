@@ -25,11 +25,40 @@
     @if (invalid()) {
         <p role="alert">{{ 'ADMIN_OVERVIEW.INVALID' | translate }}</p>
     }
-    @if (isLoading()) {
-        <p role="status">{{ 'ADMIN_OVERVIEW.LOADING' | translate }}</p>
-    } @else if (failed()) {
-        <p role="alert">{{ 'ADMIN_OVERVIEW.ERROR' | translate }}</p>
-    } @else if (data(); as overview) {
-        <fd-admin-dashboard-content [data]="overview" [periodParams]="periodParams()" />
-    }
+    <fd-ui-card layout="frame" [loading]="cardLoading()">
+        <ng-template fdUiCardSkeleton>
+            <div class="admin-card-stack fd-grid fd-gap-card-group">
+                <div class="fd-row fd-wrap fd-gap-card-group fd-align-end fd-justify-between">
+                    <span class="admin-card-placeholder admin-card-placeholder--period admin-dashboard__muted"></span>
+                    <span class="admin-card-placeholder admin-card-placeholder--control"></span>
+                </div>
+                <div class="admin-dashboard__metrics fd-grid fd-gap-card-group">
+                    @for (metric of metricLabels; track metric.title) {
+                        <fd-ui-card>
+                            <div class="fd-grid fd-gap-card-item">
+                                <span class="admin-dashboard__muted"
+                                    ><span class="admin-card-placeholder admin-card-placeholder--copy">{{
+                                        metric.title | translate
+                                    }}</span></span
+                                >
+                                <strong class="admin-card-placeholder fd-ui-metric-md"></strong>
+                                <small class="admin-dashboard__muted"
+                                    ><span class="admin-card-placeholder admin-card-placeholder--copy">{{
+                                        metric.hint | translate
+                                    }}</span></small
+                                >
+                            </div>
+                        </fd-ui-card>
+                    }
+                </div>
+            </div>
+        </ng-template>
+        <ng-template fdUiCardContent>
+            @if (failed()) {
+                <p role="alert">{{ 'ADMIN_OVERVIEW.ERROR' | translate }}</p>
+            } @else if (data(); as overview) {
+                <fd-admin-dashboard-content [data]="overview" [periodParams]="periodParams()" />
+            }
+        </ng-template>
+    </fd-ui-card>
 </div>

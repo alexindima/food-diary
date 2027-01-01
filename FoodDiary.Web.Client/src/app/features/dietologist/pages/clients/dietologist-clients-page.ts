@@ -16,7 +16,15 @@ import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiButtonComponent, FdUiCardComponent, FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
+import {
+    FdUiButtonComponent,
+    FdUiCardComponent,
+    FdUiCardContentDirective,
+    fdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    FdUiHintDirective,
+    FdUiIconComponent,
+} from 'fd-ui-kit';
 import { FdUiDialogComponent } from 'fd-ui-kit/dialog/fd-ui-dialog';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.directive';
@@ -63,6 +71,8 @@ const SNOOZE_DURATION = SNOOZE_DAYS * MS_PER_DAY;
 @Component({
     selector: 'fd-dietologist-clients-page',
     imports: [
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         TranslatePipe,
         FdUiHintDirective,
         FdUiIconComponent,
@@ -104,7 +114,7 @@ export class DietologistClientsPageComponent {
         this.clientsResource.hasValue() ? [...new Map(this.clientsResource.value().map(c => [c.userId, c])).values()] : [],
     );
     protected readonly loading = this.clientsResource.isLoading;
-    protected readonly initial = computed(() => this.loading() && !this.clientsResource.hasValue());
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.loading(), this.clientsResource.hasValue()));
     protected readonly loadError = computed(() => Boolean(this.clientsResource.error()));
     protected readonly locale = injectCurrentLanguage();
     private readonly attention = rxResource({ params: this.settings, stream: ({ params }) => this.facade.getAttentionSignals(params) });

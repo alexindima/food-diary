@@ -57,9 +57,11 @@ describe('MealPlanListContentComponent', () => {
         expect(element.querySelector('.meal-plan-card__name')?.textContent).toContain('Keto plan');
         expect(element.querySelector('a')?.getAttribute('href')).toBe('/meal-plans/plan-1?catalog=1');
     });
+});
 
+describe('Loading meal plans', () => {
     it('renders a non-interactive skeleton during the initial request', () => {
-        const fixture = createComponent({ isLoading: true, plans: [] });
+        const fixture = createComponent({ isLoading: true, hasResult: false, plans: [] });
         const element = getElement(fixture);
 
         expect(element.querySelector('.meal-plans-list__loading')).not.toBeNull();
@@ -67,11 +69,11 @@ describe('MealPlanListContentComponent', () => {
         expect(element.querySelector('button,a')).toBeNull();
     });
 
-    it('keeps the cards visible but removes links and disables bookmarks until the new filter resolves', () => {
+    it('keeps navigation available but blocks duplicate bookmarks during a refresh', () => {
         const fixture = createComponent({ isLoading: true });
         const element = getElement(fixture);
-        expect(element.querySelector('[inert][aria-busy="true"] a')).toBeInstanceOf(HTMLAnchorElement);
-        expect(element.querySelector('a[href]')).toBeNull();
+        expect(element.querySelector('fd-ui-card [aria-busy="true"] a[href]')).toBeInstanceOf(HTMLAnchorElement);
+        expect(element.querySelector('[inert] a')).toBeNull();
         expect(element.querySelector('fd-ui-loader [role="status"]')).toBeInstanceOf(HTMLElement);
         expect(element.querySelector('button:disabled')).toBeInstanceOf(HTMLButtonElement);
         expect(element.querySelector('fd-page-skeleton')).toBeNull();
@@ -84,6 +86,20 @@ describe('MealPlanListContentComponent', () => {
         expect(element.querySelector('button:enabled')).toBeInstanceOf(HTMLButtonElement);
     });
 
+    it('keeps a resolved empty catalogue mounted while refreshing the same query', () => {
+        const fixture = createComponent({ plans: [] });
+        const element = getElement(fixture);
+        const empty = element.querySelector('.meal-plans-list__empty');
+        expect(empty).toBeInstanceOf(HTMLElement);
+        fixture.componentRef.setInput('isLoading', true);
+        fixture.detectChanges();
+        expect(element.querySelector('.meal-plans-list__empty')).toBe(empty);
+        expect(element.querySelector('fd-page-skeleton')).toBeNull();
+        expect(element.querySelectorAll('fd-ui-loader')).toHaveLength(1);
+    });
+});
+
+describe('Meal plan covers', () => {
     it('shows meals per day and falls back to an illustrated plate if the photo fails', () => {
         const fixture = createComponent({ plans: [{ ...createPlanCard(), coverImageUrl: '/missing.jpg', mealsPerDay: 1 }] });
         const host = getElement(fixture);
@@ -142,9 +158,10 @@ describe('Localized meal plan summaries', () => {
 });
 
 function createComponent(
-    overrides: Partial<{ isLoading: boolean; plans: MealPlanCardViewModel[] }> = {},
+    overrides: Partial<{ isLoading: boolean; hasResult: boolean; plans: MealPlanCardViewModel[] }> = {},
 ): ComponentFixture<MealPlanListContentComponent> {
     const fixture = TestBed.createComponent(MealPlanListContentComponent);
+    fixture.componentRef.setInput('hasResult', overrides.hasResult ?? true);
     fixture.componentRef.setInput('isLoading', overrides.isLoading ?? false);
     fixture.componentRef.setInput('plans', overrides.plans ?? [createPlanCard()]);
     fixture.detectChanges();

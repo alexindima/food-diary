@@ -36,6 +36,7 @@ export class ProfileCoverComponent {
     public readonly userForm = input.required<FieldTree<UserFormValues>>();
     public readonly savedProfile = input.required<UserFormValues>();
     public readonly currentWeight = input.required<number | null | undefined>();
+    public readonly weightLoading = input(false);
     public readonly hasWeightLoadError = input(false);
     public readonly weightRetry = output();
     public readonly planLabel = input('');

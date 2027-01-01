@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCardComponent, FdUiCardContentDirective, fdUiCardLoading, FdUiCardSkeletonDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
-import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 
 import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
 import { RecommendationsPlanFacade } from '../../lib/recommendations-plan.facade';
@@ -16,6 +16,8 @@ import { TaskRowsComponent } from '../task-rows/task-rows';
         TranslatePipe,
         FdUiButtonComponent,
         FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         SkeletonComponent,
         AdviceListComponent,
         PlanHeroComponent,
@@ -29,6 +31,12 @@ import { TaskRowsComponent } from '../task-rows/task-rows';
 export class PlanDetailComponent {
     protected readonly plan = inject(RecommendationsPlanFacade);
     protected readonly record = computed(() => (this.plan.adviceId() !== null ? this.plan.selected : this.plan.detail));
+    protected readonly cardLoading = computed(() =>
+        fdUiCardLoading(
+            this.record().isLoading(),
+            this.plan.adviceId() !== null ? this.plan.selected.hasValue() : this.plan.detail.hasValue(),
+        ),
+    );
     protected readonly loaded = computed(() => {
         if (this.plan.adviceId() !== null) {
             return this.plan.selected.hasValue() && this.plan.selected.value() !== null;

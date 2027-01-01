@@ -162,23 +162,6 @@
     }
 }
 
-.refresh {
-    position: absolute;
-    --refresh-center: 50%;
-    inset: var(--refresh-center) auto auto var(--refresh-center);
-    z-index: 2;
-    transform: translate(-50%, -50%);
-}
-
-.trend[aria-busy='true'] {
-    .summary,
-    .stats,
-    .empty,
-    fd-measurement-history-plot {
-        opacity: 0.5;
-    }
-}
-
 @media #{variables.$media-phone} {
     .empty {
         min-height: 0;

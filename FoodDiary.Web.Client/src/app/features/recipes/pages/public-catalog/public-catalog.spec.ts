@@ -1,5 +1,5 @@
 import { HttpStatusCode } from '@angular/common/http';
-import { RESPONSE_INIT, signal } from '@angular/core';
+import { computed, RESPONSE_INIT, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router, RouterLink, withComponentInputBinding } from '@angular/router';
@@ -66,6 +66,7 @@ beforeEach(() => {
                     provide: CatalogGoalsFacade,
                     useValue: {
                         remaining: daily,
+                        displayed: computed(() => (loadingGoals() && daily() === null ? undefined : daily())),
                         incompleteDay: signal(false),
                         loading: loadingGoals,
                         failed: signal(false),
@@ -487,7 +488,7 @@ it('keeps a response received between typing and clearing a transient search dra
     harness.detectChanges();
     expect(facade.query).toHaveBeenCalledOnce();
     expect(harness.routeNativeElement?.querySelector('.catalog-grid')?.textContent).toContain('Soup');
-    expect(harness.routeNativeElement?.querySelector('.catalog-content')?.getAttribute('aria-busy')).toBe('false');
+    expect(harness.routeNativeElement?.querySelector('.catalog-content [aria-busy="true"]')).toBeNull();
 });
 it.each([true, false])('reserves the summary and only the signed-in footer while loading without matching (signed in %s)', async owner => {
     signedIn.set(owner);
@@ -862,7 +863,33 @@ describe('Catalog updates', () => {
     });
 });
 
-it('keeps the previous page only while a replacement is loading for the same visitor', async () => {
+it('keeps the current cards mounted during a retry of the same catalogue page', async () => {
+    const harness = await openCatalogAsync('/explore');
+    const component = harness.fixture.debugElement
+        .query(By.directive(PublicRecipeCatalogComponent))
+        .injector.get(PublicRecipeCatalogComponent);
+    const host = harness.routeNativeElement;
+    const card = host?.querySelector('fd-public-recipe-card');
+    expect(card).toBeInstanceOf(HTMLElement);
+    const pending = new Subject<PageOf<PublicRecipe>>();
+    facade.query.mockReturnValueOnce(pending);
+    component['retry']();
+    harness.detectChanges();
+    await vi.waitFor(() => {
+        expect(pending.observed).toBe(true);
+    });
+    harness.detectChanges();
+    expect(host?.querySelector('fd-public-recipe-card')).toBe(card);
+    expect(host?.querySelector('.catalog-content fd-page-skeleton')).toBeNull();
+    expect(host?.querySelectorAll('.catalog-content fd-ui-card > fd-ui-loader')).toHaveLength(1);
+    pending.next({ data: [], page: 1, limit: 20, totalPages: 0, totalItems: 0 });
+    pending.complete();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(host?.querySelector('.catalog-content fd-ui-loader')).toBeNull();
+});
+
+it('hides the previous page while a different page loads, even for the same visitor', async () => {
     const harness = await openCatalogAsync('/explore');
     const component = harness.fixture.debugElement
         .query(By.directive(PublicRecipeCatalogComponent))
@@ -873,7 +900,9 @@ it('keeps the previous page only while a replacement is loading for the same vis
     facade.query.mockReturnValueOnce(pending);
     await harness.navigateByUrl('/explore?page=2');
     harness.detectChanges();
-    expect(component['results']()).toBe(previous);
+    expect(component['results']()).toBeNull();
+    expect(harness.routeNativeElement?.querySelector('.catalog-content fd-page-skeleton')).toBeInstanceOf(HTMLElement);
+    expect(harness.routeNativeElement?.querySelector('fd-public-recipe-card')).toBeNull();
     pending.error(new Error('unavailable'));
     await harness.fixture.whenStable();
     harness.detectChanges();

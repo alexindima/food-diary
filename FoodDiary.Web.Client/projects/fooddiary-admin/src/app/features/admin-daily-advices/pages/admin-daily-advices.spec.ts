@@ -110,6 +110,29 @@ describe('daily advices pagination', () => {
         }).compileComponents();
     });
 
+    it('preserves an empty list while refreshing the same collection', async () => {
+        const pending = new Subject<AdminDailyAdvice[]>();
+        const fixture = TestBed.createComponent(AdminDailyAdvicesComponent);
+        const root = fixture.nativeElement as HTMLElement;
+        fixture.detectChanges();
+        await fixture.whenStable();
+        const list = root.querySelector('fd-ui-pagination');
+        expect(list).not.toBeNull();
+        getAll.mockReturnValueOnce(pending);
+        fixture.componentInstance['loadAdvices']();
+        fixture.detectChanges();
+
+        expect(root.querySelector('.admin-card-placeholder')).toBeNull();
+        expect(root.querySelector('fd-ui-pagination')).toBe(list);
+        expect(root.textContent).toContain('ADMIN_DAILY_ADVICES.EMPTY');
+        expect(root.querySelectorAll('fd-ui-loader')).toHaveLength(1);
+        pending.next([]);
+        pending.complete();
+        await fixture.whenStable();
+        expect(root.querySelector('fd-ui-pagination')).toBe(list);
+        expect(root.querySelector('fd-ui-loader')).toBeNull();
+    });
+
     it('keeps URL paging on reload and recovers a stale page after the list shrinks', async () => {
         const items: AdminDailyAdvice[] = Array.from({ length: 26 }, (_, index) => ({
             id: adminId<'daily-advice'>(`advice-${index}`),

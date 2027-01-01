@@ -80,7 +80,8 @@ async function setupAsync(page: Page, uiStyle: 'modern' | 'classic'): Promise<vo
     });
     await page.route('**/api/v1/client-tasks**', async route => {
         const url = new URL(route.request().url());
-        await route.fulfill(jsonFixture(api, 'GET', url.pathname, url.searchParams.has('undatedOnly') ? [] : [task]));
+        const plan = { nearest: task, undated: [], scheduled: [task], hasTasks: true };
+        await route.fulfill(jsonFixture(api, 'GET', url.pathname, url.pathname.endsWith('/plan') ? plan : [task]));
     });
     await page.route('**/api/v1/recommendations**', async route => {
         const url = new URL(route.request().url());

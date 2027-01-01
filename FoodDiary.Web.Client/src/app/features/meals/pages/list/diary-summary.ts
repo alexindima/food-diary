@@ -1,6 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiCardComponent, FdUiIconComponent, FdUiProgressRingComponent } from 'fd-ui-kit';
+import {
+    FdUiButtonComponent,
+    FdUiCardComponent,
+    FdUiCardContentDirective,
+    type FdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    FdUiIconComponent,
+    FdUiProgressRingComponent,
+} from 'fd-ui-kit';
 
 import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
@@ -12,6 +20,8 @@ const PERCENT = 100;
 @Component({
     selector: 'fd-diary-summary',
     imports: [
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         TranslatePipe,
         FdUiButtonComponent,
         FdUiCardComponent,
@@ -24,19 +34,15 @@ const PERCENT = 100;
     templateUrl: './diary-summary.html',
     styleUrl: './diary-summary.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { '[attr.aria-busy]': 'skeleton() !== null' },
 })
 export class DiarySummaryComponent {
     private readonly profile = inject(UserFacade).user;
     public readonly summary = input<MealDaySummary>();
-    public readonly loading = input.required<boolean>();
+    public readonly loading = input.required<FdUiCardLoading>();
     public readonly today = input.required<boolean>();
     protected readonly language = injectCurrentLanguage();
     protected readonly expanded = signal(false);
     protected readonly skeleton = computed(() => {
-        if (!this.loading() || this.summary() !== undefined) {
-            return null;
-        }
         // Historical goals belong to the selected day and arrive with the overview.
         const user = this.today() ? this.profile() : null;
         if (user?.goalsRevision === undefined) {

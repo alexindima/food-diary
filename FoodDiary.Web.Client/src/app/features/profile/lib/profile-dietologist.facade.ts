@@ -42,7 +42,9 @@ export class ProfileDietologistFacade {
     public readonly dietologistForm = form(this.dietologistFormModel, path => {
         required(path.email);
         email(path.email);
-        disabled(path.email, { when: () => this.hasDietologistRelationship() || this.isSavingDietologistRelationshipAction() });
+        disabled(path.email, {
+            when: () => this.hasDietologistRelationship() || this.isLoadingDietologist() || this.isSavingDietologistRelationshipAction(),
+        });
     });
 
     public readonly dietologistRelationship = this.facade.dietologistRelationship;

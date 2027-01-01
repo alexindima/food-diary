@@ -68,7 +68,7 @@ describe('Statistics page', () => {
         expect(exportDiary).toHaveBeenCalledOnce();
     });
 
-    it('uses skeletons only before the first response and keeps the old cards inert during refresh', async () => {
+    it('hides stale results when the selected period changes', async () => {
         const { getSummary } = setup();
         const first = new Subject<StatisticsSummary>();
         const second = new Subject<StatisticsSummary>();
@@ -83,13 +83,32 @@ describe('Statistics page', () => {
         expect(host?.querySelector('fd-page-skeleton')).toBeNull();
         getSummary.mockReturnValueOnce(second);
         await harness.navigateByUrl('/statistics?range=month');
-        expect(element(host, '.report [inert] fd-statistics-overview-card')).toBe(overview);
-        expect(element(host, '.refresh fd-ui-loader')).toBeTruthy();
+        expect(host?.querySelector('.report')).toBeNull();
+        expect(element(host, '[aria-busy="true"] [inert] fd-page-skeleton')).toBeInstanceOf(HTMLElement);
         second.next(blank);
         second.complete();
         harness.detectChanges();
-        expect(host?.querySelector('.refresh')).toBeNull();
-        expect(element(host, 'fd-statistics-overview-card')).toBe(overview);
+        expect(host?.querySelector('fd-page-skeleton')).toBeNull();
+        expect(element(host, '.report fd-statistics-overview-card')).not.toBe(overview);
+    });
+
+    it('retains even an empty report when refreshing the same period', async () => {
+        const { getSummary } = setup();
+        const harness = await RouterTestingHarness.create(initial);
+        const host = harness.routeNativeElement;
+        const overview = element(host, '.report fd-statistics-overview-card');
+        const pending = new Subject<StatisticsSummary>();
+        getSummary.mockReturnValueOnce(pending);
+        harness.routeDebugElement?.injector.get(StatisticsFacade).reload();
+        harness.detectChanges();
+        expect(element(host, '[aria-busy="true"] .report fd-statistics-overview-card')).toBe(overview);
+        expect(overview.closest('[inert]')).toBeNull();
+        expect(host?.querySelector('fd-page-skeleton')).toBeNull();
+        pending.next(blank);
+        pending.complete();
+        harness.detectChanges();
+        expect(host?.querySelector('[aria-busy="true"] .report')).toBeNull();
+        expect(element(host, '.report fd-statistics-overview-card')).toBe(overview);
     });
 });
 

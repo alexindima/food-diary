@@ -127,56 +127,53 @@
                 {{ 'RECIPE_LIST.MANAGE_FAVORITES' | translate }}
             </fd-ui-button>
         </div>
-        <section
-            class="recipe-region"
-            data-tour-id="recipe-list-results"
-            [attr.aria-busy]="recipeData.isLoading()"
-            [attr.aria-label]="'RECIPE_LIST.TITLE' | translate"
-        >
-            @if (errorKey()) {
-                <fd-error-state (retry)="retryLoad()" />
-            } @else if (initialLoading()) {
-                <fd-page-skeleton>
-                    <div class="fd-stack fd-gap-page-card">
-                        @if (canShowRecentSection()) {
-                            <section>
-                                <div class="recent-heading">
-                                    <fd-skeleton width="10rem" />
-                                    <fd-skeleton width="4rem" />
-                                </div>
-                                <fd-recipe-list-recent-skeleton />
-                            </section>
-                        }
-                        <div class="recipe-grid" [class.compact]="compact()">
-                            @for (placeholder of placeholders; track placeholder) {
-                                <fd-recipe-library-card-skeleton [compact]="compact()" />
+        <section class="recipe-region" data-tour-id="recipe-list-results" [attr.aria-label]="'RECIPE_LIST.TITLE' | translate">
+            <fd-ui-card layout="frame" [loading]="cardLoading()">
+                <ng-template fdUiCardSkeleton>
+                    <fd-page-skeleton>
+                        <div class="fd-stack fd-gap-page-card">
+                            @if (canShowRecentSection()) {
+                                <section>
+                                    <div class="recent-heading">
+                                        <fd-skeleton width="10rem" />
+                                        <fd-skeleton width="4rem" />
+                                    </div>
+                                    <fd-recipe-list-recent-skeleton />
+                                </section>
                             }
+                            <div class="recipe-grid" [class.compact]="compact()">
+                                @for (placeholder of placeholders; track placeholder) {
+                                    <fd-recipe-library-card-skeleton [compact]="compact()" />
+                                }
+                            </div>
                         </div>
-                    </div>
-                </fd-page-skeleton>
-            } @else {
-                <div class="recipe-loader" [hidden]="!recipeData.isLoading()"><fd-ui-loader /></div>
-                <fd-recipe-list-results
-                    [attr.inert]="recipeData.isLoading() ? '' : null"
-                    [class.refreshing]="recipeData.isLoading()"
-                    [compact]="compact()"
-                    [recentRecipeItems]="recentRecipeItems()"
-                    [allRecipeItems]="allRecipeItems()"
-                    [emptyState]="emptyState()"
-                    [favoriteLoadingIds]="favoriteLoadingIds()"
-                    (recipeOpen)="openRecipeAsync($event)"
-                    (cook)="openRecipeAsync($event, true)"
-                    (edit)="editAsync($event)"
-                    (weigh)="openWeight($event.id)"
-                    (createFrom)="editAsync($event, true)"
-                    (recipeAddToMeal)="onAddToMeal($event)"
-                    (recipeAddToPlan)="openPlan($event.id)"
-                    (recipeFavoriteToggle)="onRecipeFavoriteToggle($event)"
-                    (recipeAdd)="onAddRecipeClickAsync()"
-                    (resetSearch)="resetSearchAndFilters()"
-                    (showMine)="setScope('mine')"
-                />
-            }
+                    </fd-page-skeleton>
+                </ng-template>
+                <ng-template fdUiCardContent>
+                    @if (errorKey()) {
+                        <fd-error-state (retry)="retryLoad()" />
+                    } @else {
+                        <fd-recipe-list-results
+                            [compact]="compact()"
+                            [recentRecipeItems]="recentRecipeItems()"
+                            [allRecipeItems]="allRecipeItems()"
+                            [emptyState]="emptyState()"
+                            [favoriteLoadingIds]="favoriteLoadingIds()"
+                            (recipeOpen)="openRecipeAsync($event)"
+                            (cook)="openRecipeAsync($event, true)"
+                            (edit)="editAsync($event)"
+                            (weigh)="openWeight($event.id)"
+                            (createFrom)="editAsync($event, true)"
+                            (recipeAddToMeal)="onAddToMeal($event)"
+                            (recipeAddToPlan)="openPlan($event.id)"
+                            (recipeFavoriteToggle)="onRecipeFavoriteToggle($event)"
+                            (recipeAdd)="onAddRecipeClickAsync()"
+                            (resetSearch)="resetSearchAndFilters()"
+                            (showMine)="setScope('mine')"
+                        />
+                    }
+                </ng-template>
+            </fd-ui-card>
         </section>
         <fd-ui-pagination
             [hidden]="errorKey() || recipeData.totalPages < 2"

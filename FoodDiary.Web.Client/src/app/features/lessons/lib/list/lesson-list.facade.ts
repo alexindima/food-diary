@@ -72,7 +72,17 @@ export class LessonListFacade {
         return Math.min(pageSize, totalCount - items.length);
     });
     public readonly isLoading = this.lessonsResource.isLoading;
-    public readonly initialLoading = computed(() => this.isLoading() && this.catalogue().totalLessonCount === 0);
+    public readonly hasCurrentPage = computed(
+        () =>
+            this.currentLoadedPage() !== null ||
+            this.lastLoadedPage()?.key === this.listRequestKey(this.queryState.current(), this.getCurrentLocale()),
+    );
+    public readonly initialLoading = computed(
+        () =>
+            this.isLoading() &&
+            this.currentLoadedPage() === null &&
+            this.lastLoadedPage()?.key.startsWith(`${this.getCurrentLocale()}:`) !== true,
+    );
     public readonly hasLoadError = computed(() => this.lessonsResource.error() !== undefined);
 
     public constructor() {
@@ -148,7 +158,7 @@ export class LessonListFacade {
         // The unread switch resets pagination but keeps the same recommendation and categories.
         const beforeToggle = { ...query, page: loaded.page.page, unreadOnly: query.unreadOnly !== true };
         if (query.page === 1 && loaded.key === this.listRequestKey(beforeToggle, locale)) {
-            return this.hasLoadError() ? { ...loaded.page, items: [] } : loaded.page;
+            return { ...loaded.page, items: [] };
         }
         return this.previousPage(query, locale);
     }

@@ -33,75 +33,80 @@
         />
     </fd-page-header>
     <fd-page-body>
-        @if (initial()) {
-            <fd-page-skeleton
-                ><fd-skeleton height="5rem" variant="rect" />
-                <div class="columns">
-                    <fd-skeleton variant="rect" height="27rem" /><fd-skeleton class="right" variant="rect" height="22rem" /></div
-            ></fd-page-skeleton>
-        } @else if (loadError()) {
-            <div role="alert" class="fd-stack fd-gap-card-item">
-                <span>{{ 'DIETOLOGIST.CLIENTS.LOAD_ERROR' | translate }}</span><fd-ui-button
-                    data-testid="retry-clients"
-                    (click)="retryLoad()"
-                    >{{ 'DIETOLOGIST.CLIENTS.RETRY' | translate }}</fd-ui-button
-                >
-            </div>
-        } @else {
-            <div class="dietologist-clients__content fd-stack fd-gap-page-card" [attr.aria-busy]="loading()">
-                <fd-ui-card class="filters">
-                    <div class="counters fd-grid">
-                        <!-- Each filter combines a two-line count, icon and label that collapse differently on mobile. -->
-                        @for (item of counters(); track item.id) {
-                            <button
-                                type="button"
-                                [attr.data-filter]="item.id"
-                                [attr.aria-pressed]="filter() === item.id"
-                                (click)="selectFilter(item.id)"
-                            >
-                                <span class="symbol fd-inline-center"><fd-ui-icon [name]="item.icon" /></span>
-                                <strong>{{ item.id === 'signal' && signalsPending() ? '…' : item.count }}</strong>
-                                <span class="caption">{{ `DIETOLOGIST.ROSTER.FILTER.${item.id}` | translate }}</span>
-                                <span class="short">{{ `DIETOLOGIST.ROSTER.SHORT.${item.id}` | translate }}</span>
-                            </button>
-                        }
+        <fd-ui-card layout="frame" [loading]="cardLoading()">
+            <ng-template fdUiCardSkeleton>
+                <fd-page-skeleton
+                    ><fd-skeleton height="5rem" variant="rect" />
+                    <div class="columns">
+                        <fd-skeleton variant="rect" height="27rem" /><fd-skeleton class="right" variant="rect" height="22rem" /></div
+                ></fd-page-skeleton>
+            </ng-template>
+            <ng-template fdUiCardContent>
+                @if (loadError()) {
+                    <div role="alert" class="fd-stack fd-gap-card-item">
+                        <span>{{ 'DIETOLOGIST.CLIENTS.LOAD_ERROR' | translate }}</span><fd-ui-button
+                            data-testid="retry-clients"
+                            (click)="retryLoad()"
+                            >{{ 'DIETOLOGIST.CLIENTS.RETRY' | translate }}</fd-ui-button
+                        >
                     </div>
-                </fd-ui-card>
-                @if (attentionError()) {
-                    <div role="alert" class="fd-row fd-wrap fd-gap-card-item">
-                        {{ 'ATTENTION.LOAD_ERROR' | translate }}
-                        <fd-ui-button data-testid="retry-signals" size="sm" variant="secondary" (click)="retrySignals()">{{
-                            'DIETOLOGIST.CLIENTS.RETRY' | translate
-                        }}</fd-ui-button>
+                } @else {
+                    <div class="dietologist-clients__content fd-stack fd-gap-page-card">
+                        <fd-ui-card class="filters">
+                            <div class="counters fd-grid">
+                                <!-- Each filter combines a two-line count, icon and label that collapse differently on mobile. -->
+                                @for (item of counters(); track item.id) {
+                                    <button
+                                        type="button"
+                                        [attr.data-filter]="item.id"
+                                        [attr.aria-pressed]="filter() === item.id"
+                                        (click)="selectFilter(item.id)"
+                                    >
+                                        <span class="symbol fd-inline-center"><fd-ui-icon [name]="item.icon" /></span>
+                                        <strong>{{ item.id === 'signal' && signalsPending() ? '…' : item.count }}</strong>
+                                        <span class="caption">{{ `DIETOLOGIST.ROSTER.FILTER.${item.id}` | translate }}</span>
+                                        <span class="short">{{ `DIETOLOGIST.ROSTER.SHORT.${item.id}` | translate }}</span>
+                                    </button>
+                                }
+                            </div>
+                        </fd-ui-card>
+                        @if (attentionError()) {
+                            <div role="alert" class="fd-row fd-wrap fd-gap-card-item">
+                                {{ 'ATTENTION.LOAD_ERROR' | translate }}
+                                <fd-ui-button data-testid="retry-signals" size="sm" variant="secondary" (click)="retrySignals()">{{
+                                    'DIETOLOGIST.CLIENTS.RETRY' | translate
+                                }}</fd-ui-button>
+                            </div>
+                        }
+                        <div data-tour-id="dietologist-clients-list" class="columns" [class.single]="!preview()">
+                            <fd-dietologist-clients-list
+                                [items]="visible()"
+                                [selected]="selected()"
+                                [empty]="!clients().length"
+                                [filter]="filter()"
+                                [waiting]="filter() === 'signal' && signalsPending()"
+                                [(search)]="search"
+                                [(order)]="order"
+                                (resetList)="reset()"
+                                (clientOpen)="select($event)"
+                                (quickReply)="write($event)"
+                            />
+                            @if (preview(); as item) {
+                                <fd-dietologist-client-card
+                                    [item]="item"
+                                    [busy]="busy()"
+                                    (back)="returnToList()"
+                                    (clientOpen)="openClient($event)"
+                                    (section)="openClient(item.client, $event)"
+                                    (write)="write(item)"
+                                    (signalSelected)="showSignal($event)"
+                                />
+                            }
+                        </div>
                     </div>
                 }
-                <div data-tour-id="dietologist-clients-list" class="columns" [class.single]="!preview()">
-                    <fd-dietologist-clients-list
-                        [items]="visible()"
-                        [selected]="selected()"
-                        [empty]="!clients().length"
-                        [filter]="filter()"
-                        [waiting]="filter() === 'signal' && signalsPending()"
-                        [(search)]="search"
-                        [(order)]="order"
-                        (resetList)="reset()"
-                        (clientOpen)="select($event)"
-                        (quickReply)="write($event)"
-                    />
-                    @if (preview(); as item) {
-                        <fd-dietologist-client-card
-                            [item]="item"
-                            [busy]="busy()"
-                            (back)="returnToList()"
-                            (clientOpen)="openClient($event)"
-                            (section)="openClient(item.client, $event)"
-                            (write)="write(item)"
-                            (signalSelected)="showSignal($event)"
-                        />
-                    }
-                </div>
-            </div>
-        }
+            </ng-template>
+        </fd-ui-card>
     </fd-page-body>
 </div>
 <ng-template #signalDialog let-dialog="dialogRef">

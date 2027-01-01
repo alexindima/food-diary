@@ -24,24 +24,38 @@
             {{ 'ADMIN_DAILY_ADVICES.SUCCESS' | translate: { imported: result.importedCount, skipped: result.skippedCount } }}
         </p>
     }
-    @if (loading()) {
-        <p role="status">{{ 'ADMIN_DAILY_ADVICES.LOADING' | translate }}</p>
-    }
     @if (loadFailed()) {
         <fd-admin-load-error (retry)="loadAdvices()" />
     }
-    <div class="fd-grid fd-gap-card-group" [hidden]="!showAdvices()">
-        <p>{{ 'ADMIN_DAILY_ADVICES.TOTAL' | translate: { count: advices().length } }}</p>
-        @for (advice of pageItems(); track advice.id) {
-            <fd-admin-daily-advice-group-card [advice]="advice" />
-        } @empty {
-            <p>{{ 'ADMIN_DAILY_ADVICES.EMPTY' | translate }}</p>
-        }
-        <fd-ui-pagination
-            [length]="advices().length"
-            [pageSize]="pageSize"
-            [pageIndex]="pageIndex()"
-            (pageIndexChange)="goToPage($event)"
-        />
-    </div>
+    <fd-ui-card layout="frame" [loading]="cardLoading()">
+        <ng-template fdUiCardSkeleton>
+            <div class="admin-card-stack fd-grid fd-gap-card-group">
+                <span class="admin-card-placeholder"></span>
+                <fd-ui-card>
+                    <span class="admin-card-placeholder"></span>
+                    <span class="admin-card-placeholder fd-ui-metric-md"></span>
+                </fd-ui-card>
+                <fd-ui-card>
+                    <span class="admin-card-placeholder"></span>
+                    <span class="admin-card-placeholder fd-ui-metric-md"></span>
+                </fd-ui-card>
+            </div>
+        </ng-template>
+        <ng-template fdUiCardContent>
+            <div class="fd-grid fd-gap-card-group" [hidden]="!showAdvices()">
+                <p>{{ 'ADMIN_DAILY_ADVICES.TOTAL' | translate: { count: advices().length } }}</p>
+                @for (advice of pageItems(); track advice.id) {
+                    <fd-admin-daily-advice-group-card [advice]="advice" />
+                } @empty {
+                    <p>{{ 'ADMIN_DAILY_ADVICES.EMPTY' | translate }}</p>
+                }
+                <fd-ui-pagination
+                    [length]="advices().length"
+                    [pageSize]="pageSize"
+                    [pageIndex]="pageIndex()"
+                    (pageIndexChange)="goToPage($event)"
+                />
+            </div>
+        </ng-template>
+    </fd-ui-card>
 </div>

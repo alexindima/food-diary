@@ -24,7 +24,10 @@ async function renderBalanceAsync(): Promise<{
     TestBed.configureTestingModule({
         providers: [
             provideTranslateTesting(),
-            { provide: CatalogGoalsFacade, useValue: { remaining, incompleteDay, loading: signal(false), failed: signal(false) } },
+            {
+                provide: CatalogGoalsFacade,
+                useValue: { displayed: remaining, incompleteDay, loading: signal(false), failed: signal(false) },
+            },
         ],
     });
     const translate = TestBed.inject(TranslateService);

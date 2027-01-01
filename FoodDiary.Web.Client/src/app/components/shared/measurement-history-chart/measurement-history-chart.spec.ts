@@ -59,14 +59,14 @@ describe('MeasurementHistoryChartComponent', () => {
         const { fixture, root } = await setupComponentAsync([], true);
         expect(root.querySelector('fd-skeleton')).toBeInstanceOf(HTMLElement);
         expect(root.querySelector('button')).toBeNull();
-        fixture.componentRef.setInput('isLoading', false);
+        fixture.componentRef.setInput('loading', 'idle');
         fixture.componentRef.setInput('chartPoints', POINTS);
         fixture.detectChanges();
         const plot = root.querySelector('fd-measurement-history-plot');
         expect(plot).toBeInstanceOf(HTMLElement);
-        fixture.componentRef.setInput('isRefreshing', true);
+        fixture.componentRef.setInput('loading', 'refreshing');
         fixture.detectChanges();
-        expect(root.querySelector('fd-ui-card')?.getAttribute('aria-busy')).toBe('true');
+        expect(root.querySelector('.fd-ui-card')?.getAttribute('aria-busy')).toBe('true');
         expect(root.querySelector('fd-measurement-history-plot')).toBe(plot);
         expect(root.querySelector('fd-skeleton')).toBeNull();
     });
@@ -208,7 +208,7 @@ async function setupComponentAsync(
     fixture.componentRef.setInput('metric', 'weight');
     fixture.componentRef.setInput('selectedRange', 'month');
     fixture.componentRef.setInput('rangeField', rangeField);
-    fixture.componentRef.setInput('isLoading', isLoading);
+    fixture.componentRef.setInput('loading', isLoading ? 'initial' : 'idle');
     fixture.componentRef.setInput('period', buildMeasurementChartPeriod({ dateFrom: DAY_ONE, dateTo: DAY_TWO }));
     fixture.componentRef.setInput('chartPoints', chartPoints);
     fixture.componentRef.setInput('goalValue', DESIRED_WEIGHT);

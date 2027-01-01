@@ -1,6 +1,7 @@
 import { NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCardContentDirective, type FdUiCardLoading, FdUiCardSkeletonDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
@@ -14,6 +15,8 @@ import { premiumHeadline, premiumHint, premiumTag } from './premium-hero';
 @Component({
     selector: 'fd-premium-overview-card',
     imports: [
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         NgOptimizedImage,
         SkeletonComponent,
         PremiumCancellationActionsComponent,
@@ -34,7 +37,7 @@ export class PremiumOverviewCardComponent {
     public readonly checking = input(false);
     public readonly resuming = input(false);
     public readonly startTrialBlocked = input(false);
-    public readonly isLoading = input(false);
+    public readonly loading = input<FdUiCardLoading>('idle');
     public readonly overview = input.required<BillingOverview | null>();
     public readonly plansAvailable = input(false);
     public readonly plansRegionId = input<string | null>(null);

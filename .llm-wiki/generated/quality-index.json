@@ -48,11 +48,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.ts",
-      "nonBlankLines": 1792,
-      "decisionPoints": 260,
+      "nonBlankLines": 1802,
+      "decisionPoints": 261,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 425.84
+      "structuralRiskScore": 427.54
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/WikiQueryService.cs",
@@ -96,11 +96,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.ts",
-      "nonBlankLines": 834,
+      "nonBlankLines": 839,
       "decisionPoints": 210,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 331.68
+      "structuralRiskScore": 331.78
     },
     {
       "path": "FoodDiary.Development.Mcp/Wiki/SqliteModuleContractReader.cs",
@@ -231,6 +231,14 @@
       "structuralRiskScore": 227.18
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.ts",
+      "nonBlankLines": 843,
+      "decisionPoints": 136,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 220.86
+    },
+    {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/lib/dashboard.facade.ts",
       "nonBlankLines": 766,
       "decisionPoints": 137,
@@ -253,14 +261,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 217.88
-    },
-    {
-      "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.ts",
-      "nonBlankLines": 837,
-      "decisionPoints": 133,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 216.24
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manage-form.ts",
@@ -295,20 +295,20 @@
       "structuralRiskScore": 203.74
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.ts",
+      "nonBlankLines": 837,
+      "decisionPoints": 123,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 201.24
+    },
+    {
       "path": ".llm-wiki/tools/Get-LlmWikiResearchPacket.ps1",
       "nonBlankLines": 670,
       "decisionPoints": 123,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 199.9
-    },
-    {
-      "path": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.ts",
-      "nonBlankLines": 831,
-      "decisionPoints": 122,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 199.62
     },
     {
       "path": ".llm-wiki/tools/Manage-LlmWikiLearningPromotion.ps1",
@@ -352,11 +352,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-page.ts",
-      "nonBlankLines": 546,
+      "nonBlankLines": 555,
       "decisionPoints": 119,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 189.42
+      "structuralRiskScore": 189.6
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiTaskHandoff.ps1",
@@ -416,11 +416,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/lib/profile-manage.facade.ts",
-      "nonBlankLines": 584,
+      "nonBlankLines": 586,
       "decisionPoints": 108,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 173.68
+      "structuralRiskScore": 173.72
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/notifications/notification.service.ts",
@@ -480,11 +480,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/lib/fasting.facade.ts",
-      "nonBlankLines": 789,
+      "nonBlankLines": 794,
       "decisionPoints": 98,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 162.78
+      "structuralRiskScore": 162.88
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list.ts",
+      "nonBlankLines": 775,
+      "decisionPoints": 98,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 162.5
     },
     {
       "path": ".llm-wiki/tools/Find-LlmWikiTrace.ps1",
@@ -493,14 +501,6 @@
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 162.44
-    },
-    {
-      "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list.ts",
-      "nonBlankLines": 772,
-      "decisionPoints": 97,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 160.94
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/billing.service.ts",
@@ -551,6 +551,14 @@
       "structuralRiskScore": 147.44
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.ts",
+      "nonBlankLines": 741,
+      "decisionPoints": 88,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 146.82
+    },
+    {
       "path": ".llm-wiki/tools/Get-LlmWikiAdaptiveWorkflow.ps1",
       "nonBlankLines": 475,
       "decisionPoints": 90,
@@ -565,14 +573,6 @@
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 145.8
-    },
-    {
-      "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.ts",
-      "nonBlankLines": 732,
-      "decisionPoints": 87,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 145.14
     },
     {
       "path": "Modules/WeeklyCheckIn/Application/Services/Assistant/AssistantService.cs",
@@ -775,6 +775,14 @@
       "structuralRiskScore": 124.3
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/features/recommendations/lib/recommendations-plan.facade.ts",
+      "nonBlankLines": 327,
+      "decisionPoints": 77,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 122.04
+    },
+    {
       "path": ".llm-wiki/tools/Get-LlmWikiWorkspacePolicy.ps1",
       "nonBlankLines": 560,
       "decisionPoints": 72,
@@ -805,14 +813,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 119.34
-    },
-    {
-      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-manage-lib/recipe-manage-form.mapper.ts",
-      "nonBlankLines": 371,
-      "decisionPoints": 74,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 118.42
     }
   ],
   "files": [
@@ -8338,11 +8338,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-acquisition/pages/admin-acquisition.ts",
-      "nonBlankLines": 350,
-      "decisionPoints": 42,
+      "nonBlankLines": 364,
+      "decisionPoints": 45,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 70
+      "structuralRiskScore": 74.78
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-ai-prompts/admin-ai-prompts.routes.ts",
@@ -8474,11 +8474,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-ai-usage/pages/admin-ai-usage.ts",
-      "nonBlankLines": 88,
+      "nonBlankLines": 98,
       "decisionPoints": 5,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9.26
+      "structuralRiskScore": 9.46
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-audit/admin-audit.routes.ts",
@@ -8778,11 +8778,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-bugs/pages/admin-bugs.ts",
-      "nonBlankLines": 168,
+      "nonBlankLines": 182,
       "decisionPoints": 18,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 30.36
+      "structuralRiskScore": 30.64
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-catalog/admin-catalog.routes.ts",
@@ -8882,11 +8882,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-daily-advices/lib/admin-daily-advices.facade.ts",
-      "nonBlankLines": 90,
-      "decisionPoints": 6,
+      "nonBlankLines": 91,
+      "decisionPoints": 9,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.8
+      "structuralRiskScore": 15.32
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-daily-advices/lib/daily-advice-import.ts",
@@ -8906,11 +8906,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-daily-advices/pages/admin-daily-advices.ts",
-      "nonBlankLines": 71,
-      "decisionPoints": 6,
+      "nonBlankLines": 88,
+      "decisionPoints": 4,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.42
+      "structuralRiskScore": 7.76
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-dashboard/admin-dashboard.routes.ts",
@@ -8986,11 +8986,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-dashboard/pages/admin-dashboard.ts",
-      "nonBlankLines": 89,
-      "decisionPoints": 8,
+      "nonBlankLines": 116,
+      "decisionPoints": 9,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 13.78
+      "structuralRiskScore": 15.82
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-email-templates/admin-email-templates.routes.ts",
@@ -9098,11 +9098,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/pages/admin-features.ts",
-      "nonBlankLines": 17,
+      "nonBlankLines": 32,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.34
+      "structuralRiskScore": 0.64
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-lessons/admin-lessons.routes.ts",
@@ -9290,11 +9290,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/pages/admin-dmarc.ts",
-      "nonBlankLines": 90,
+      "nonBlankLines": 100,
       "decisionPoints": 4,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 7.8
+      "structuralRiskScore": 8
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/pages/admin-mail-inbox.ts",
@@ -9642,11 +9642,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-retention/pages/admin-retention.ts",
-      "nonBlankLines": 125,
+      "nonBlankLines": 128,
       "decisionPoints": 14,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 23.5
+      "structuralRiskScore": 23.56
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-template-history/api/admin-template-history-sdk.mapper.ts",
@@ -9738,11 +9738,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/components/admin-user-tester.ts",
-      "nonBlankLines": 47,
+      "nonBlankLines": 56,
       "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.44
+      "structuralRiskScore": 11.62
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/dialogs/admin-diary-feedback-dialog.ts",
@@ -9954,11 +9954,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-user-page.ts",
-      "nonBlankLines": 200,
+      "nonBlankLines": 210,
       "decisionPoints": 27,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 44.5
+      "structuralRiskScore": 44.7
     },
     {
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users-table-cell.ts",
@@ -12322,19 +12322,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/components/shared/measurement-history-calendar/measurement-history-calendar.ts",
-      "nonBlankLines": 171,
+      "nonBlankLines": 178,
       "decisionPoints": 11,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 19.92
+      "structuralRiskScore": 20.06
     },
     {
       "path": "FoodDiary.Web.Client/src/app/components/shared/measurement-history-chart/measurement-history-chart.ts",
-      "nonBlankLines": 88,
+      "nonBlankLines": 95,
       "decisionPoints": 1,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.26
+      "structuralRiskScore": 3.4
     },
     {
       "path": "FoodDiary.Web.Client/src/app/components/shared/measurement-history-chart/measurement-history-period.ts",
@@ -12354,11 +12354,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/components/shared/measurement-history-overview/measurement-history-overview.ts",
-      "nonBlankLines": 131,
+      "nonBlankLines": 133,
       "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 13.12
+      "structuralRiskScore": 13.16
     },
     {
       "path": "FoodDiary.Web.Client/src/app/components/shared/media-card/media-card.ts",
@@ -13410,11 +13410,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/lib/cycle-tracking-state.facade.ts",
-      "nonBlankLines": 213,
-      "decisionPoints": 32,
+      "nonBlankLines": 217,
+      "decisionPoints": 36,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 52.26
+      "structuralRiskScore": 58.34
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/lib/cycle-tracking.config.ts",
@@ -13426,11 +13426,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/lib/cycle-tracking.facade.ts",
-      "nonBlankLines": 144,
+      "nonBlankLines": 146,
       "decisionPoints": 6,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.88
+      "structuralRiskScore": 11.92
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/lib/cycle-tracking.form-models.ts",
@@ -13466,11 +13466,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-current-card/cycle-current-card.ts",
-      "nonBlankLines": 19,
+      "nonBlankLines": 26,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.38
+      "structuralRiskScore": 0.52
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-day-care-prompts/cycle-day-care-prompts.ts",
@@ -13506,11 +13506,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-days-card.ts",
-      "nonBlankLines": 47,
+      "nonBlankLines": 45,
       "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.94
+      "structuralRiskScore": 3.9
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-episode-history/cycle-episode-history.ts",
@@ -13594,11 +13594,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-nutrition-summary-card/cycle-nutrition-summary-card.ts",
-      "nonBlankLines": 31,
+      "nonBlankLines": 35,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.62
+      "structuralRiskScore": 0.7
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-observations-card/cycle-observations-card.ts",
@@ -13674,11 +13674,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.ts",
-      "nonBlankLines": 732,
-      "decisionPoints": 87,
+      "nonBlankLines": 741,
+      "decisionPoints": 88,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 145.14
+      "structuralRiskScore": 146.82
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/api/dashboard-api.tokens.ts",
@@ -14562,11 +14562,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.ts",
-      "nonBlankLines": 1792,
-      "decisionPoints": 260,
+      "nonBlankLines": 1802,
+      "decisionPoints": 261,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 425.84
+      "structuralRiskScore": 427.54
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-access-summary.ts",
@@ -14610,11 +14610,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-meals-card.ts",
-      "nonBlankLines": 90,
+      "nonBlankLines": 100,
       "decisionPoints": 11,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 18.3
+      "structuralRiskScore": 18.5
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-metric-list.ts",
@@ -14634,11 +14634,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-summary-card.ts",
-      "nonBlankLines": 108,
+      "nonBlankLines": 119,
       "decisionPoints": 14,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 23.16
+      "structuralRiskScore": 23.38
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-diary-days.ts",
@@ -14826,11 +14826,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-page.ts",
-      "nonBlankLines": 268,
-      "decisionPoints": 15,
+      "nonBlankLines": 278,
+      "decisionPoints": 14,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 27.86
+      "structuralRiskScore": 26.56
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-tour.ts",
@@ -15378,11 +15378,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/lib/fasting.facade.ts",
-      "nonBlankLines": 789,
+      "nonBlankLines": 794,
       "decisionPoints": 98,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 162.78
+      "structuralRiskScore": 162.88
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/models/fasting-start-intent.ts",
@@ -15418,11 +15418,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.ts",
-      "nonBlankLines": 831,
-      "decisionPoints": 122,
+      "nonBlankLines": 837,
+      "decisionPoints": 123,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 199.62
+      "structuralRiskScore": 201.24
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/gamification/api/gamification.service.ts",
@@ -15450,11 +15450,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/gamification/lib/gamification.facade.ts",
-      "nonBlankLines": 25,
+      "nonBlankLines": 26,
       "decisionPoints": 6,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9.5
+      "structuralRiskScore": 9.52
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/gamification/models/gamification.data.ts",
@@ -15490,11 +15490,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page/gamification-page.ts",
-      "nonBlankLines": 59,
-      "decisionPoints": 2,
+      "nonBlankLines": 69,
+      "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.18
+      "structuralRiskScore": 5.88
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page/gamification-tour.ts",
@@ -15570,11 +15570,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/goals/lib/goals.facade.ts",
-      "nonBlankLines": 286,
+      "nonBlankLines": 289,
       "decisionPoints": 22,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 38.72
+      "structuralRiskScore": 38.78
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-editor/goals-autosave.ts",
@@ -15690,11 +15690,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-page.ts",
-      "nonBlankLines": 96,
+      "nonBlankLines": 100,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.92
+      "structuralRiskScore": 2
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/hydration/api/hydration.service.ts",
@@ -15786,11 +15786,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/lib/list/lesson-list.facade.ts",
-      "nonBlankLines": 193,
-      "decisionPoints": 35,
+      "nonBlankLines": 203,
+      "decisionPoints": 37,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 56.36
+      "structuralRiskScore": 59.56
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/models/lesson.data.ts",
@@ -15810,11 +15810,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-content/lesson-detail-content.ts",
-      "nonBlankLines": 145,
+      "nonBlankLines": 157,
       "decisionPoints": 15,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 25.4
+      "structuralRiskScore": 25.64
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-skeleton/lesson-detail-skeleton.ts",
@@ -15866,11 +15866,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-page.ts",
-      "nonBlankLines": 187,
+      "nonBlankLines": 201,
       "decisionPoints": 25,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 41.24
+      "structuralRiskScore": 41.52
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-filters/lessons-list-filters.ts",
@@ -15882,11 +15882,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-grid/lessons-list-grid.ts",
-      "nonBlankLines": 24,
+      "nonBlankLines": 23,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.48
+      "structuralRiskScore": 0.46
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-progress/lessons-list-progress.ts",
@@ -15938,11 +15938,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meal-plans/components/diary-plan/diary-plan.ts",
-      "nonBlankLines": 85,
-      "decisionPoints": 5,
+      "nonBlankLines": 108,
+      "decisionPoints": 8,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9.2
+      "structuralRiskScore": 14.16
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meal-plans/contracts/diary-plan.ts",
@@ -16106,11 +16106,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meal-plans/lib/list/meal-plan-list.facade.ts",
-      "nonBlankLines": 105,
-      "decisionPoints": 15,
+      "nonBlankLines": 108,
+      "decisionPoints": 16,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 24.6
+      "structuralRiskScore": 26.16
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meal-plans/lib/meal-plan-diary.facade.ts",
@@ -16266,11 +16266,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/detail/meal-plan-detail-page.ts",
-      "nonBlankLines": 344,
+      "nonBlankLines": 347,
       "decisionPoints": 60,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 96.88
+      "structuralRiskScore": 96.94
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/detail/meal-plan-detail-sections/meal-plan-detail-days/meal-plan-detail-days.ts",
@@ -16322,11 +16322,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/list/meal-plan-list-sections/meal-plan-list-content/meal-plan-list-content.ts",
-      "nonBlankLines": 110,
-      "decisionPoints": 13,
+      "nonBlankLines": 112,
+      "decisionPoints": 12,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 21.7
+      "structuralRiskScore": 20.24
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/list/meal-plan-list-sections/meal-plan-list-filters/meal-plan-list-filters.ts",
@@ -16986,11 +16986,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/list/meal-list.facade.ts",
-      "nonBlankLines": 483,
+      "nonBlankLines": 489,
       "decisionPoints": 54,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 90.66
+      "structuralRiskScore": 90.78
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/manage/meal-manage.config.ts",
@@ -17170,11 +17170,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-summary.ts",
-      "nonBlankLines": 63,
-      "decisionPoints": 8,
+      "nonBlankLines": 69,
+      "decisionPoints": 6,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 13.26
+      "structuralRiskScore": 10.38
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-tasks/diary-task-picker.ts",
@@ -17234,11 +17234,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-day.ts",
-      "nonBlankLines": 49,
+      "nonBlankLines": 58,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.98
+      "structuralRiskScore": 1.16
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-history-day.ts",
@@ -17250,11 +17250,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-history.ts",
-      "nonBlankLines": 75,
+      "nonBlankLines": 84,
       "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 12
+      "structuralRiskScore": 12.18
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-rows.ts",
@@ -17274,11 +17274,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list.ts",
-      "nonBlankLines": 772,
-      "decisionPoints": 97,
+      "nonBlankLines": 775,
+      "decisionPoints": 98,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 160.94
+      "structuralRiskScore": 162.5
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/pages/manage/meal-add/meal-add.ts",
@@ -17434,11 +17434,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/components/assistant-unavailable.ts",
-      "nonBlankLines": 25,
+      "nonBlankLines": 15,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.5
+      "structuralRiskScore": 0.3
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/contracts/assistant-availability.ts",
@@ -17450,11 +17450,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/lib/nutrition-assistant.facade.ts",
-      "nonBlankLines": 317,
-      "decisionPoints": 73,
+      "nonBlankLines": 318,
+      "decisionPoints": 74,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 115.84
+      "structuralRiskScore": 117.36
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/models/nutrition-assistant.data.ts",
@@ -17474,11 +17474,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/pages/nutrition-assistant-page.ts",
-      "nonBlankLines": 53,
-      "decisionPoints": 9,
+      "nonBlankLines": 73,
+      "decisionPoints": 12,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 14.56
+      "structuralRiskScore": 19.46
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/premium/api/premium-billing.service.ts",
@@ -17610,11 +17610,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-benefits-card.ts",
-      "nonBlankLines": 107,
+      "nonBlankLines": 122,
       "decisionPoints": 20,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 32.14
+      "structuralRiskScore": 32.44
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-trial-report.ts",
@@ -17642,11 +17642,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/overview-card/premium-overview-card.ts",
-      "nonBlankLines": 80,
+      "nonBlankLines": 83,
       "decisionPoints": 20,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 31.6
+      "structuralRiskScore": 31.66
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plan-price.ts",
@@ -17658,11 +17658,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plans-card.ts",
-      "nonBlankLines": 105,
+      "nonBlankLines": 108,
       "decisionPoints": 17,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 27.6
+      "structuralRiskScore": 27.66
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-pricing-note.ts",
@@ -17722,11 +17722,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.ts",
-      "nonBlankLines": 834,
+      "nonBlankLines": 839,
       "decisionPoints": 210,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 331.68
+      "structuralRiskScore": 331.78
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-tour.ts",
@@ -17922,11 +17922,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-sections/product-list-off-section/product-list-off-section.ts",
-      "nonBlankLines": 26,
+      "nonBlankLines": 37,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.52
+      "structuralRiskScore": 0.74
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-sections/product-list-pagination/product-list-pagination.ts",
@@ -18434,11 +18434,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/products/pages/list/product-list-page.ts",
-      "nonBlankLines": 200,
-      "decisionPoints": 27,
+      "nonBlankLines": 196,
+      "decisionPoints": 26,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 44.5
+      "structuralRiskScore": 42.92
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/products/pages/manage/product-add/product-add.ts",
@@ -18594,11 +18594,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/lib/profile-dietologist.facade.ts",
-      "nonBlankLines": 274,
-      "decisionPoints": 26,
+      "nonBlankLines": 276,
+      "decisionPoints": 27,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 44.48
+      "structuralRiskScore": 46.02
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/lib/profile-goals.mapper.ts",
@@ -18610,11 +18610,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/lib/profile-manage.facade.ts",
-      "nonBlankLines": 584,
+      "nonBlankLines": 586,
       "decisionPoints": 108,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 173.68
+      "structuralRiskScore": 173.72
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/lib/user-manage-dietologist-form.mapper.ts",
@@ -18658,11 +18658,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.ts",
-      "nonBlankLines": 112,
+      "nonBlankLines": 115,
       "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 12.74
+      "structuralRiskScore": 12.8
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/appearance-samples/appearance-landscape.ts",
@@ -18690,11 +18690,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/user-manage-comparison-widgets.ts",
-      "nonBlankLines": 257,
+      "nonBlankLines": 258,
       "decisionPoints": 35,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 57.64
+      "structuralRiskScore": 57.66
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/connected-devices/user-manage-connected-devices.ts",
@@ -18706,11 +18706,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-card/user-manage-dietologist-card.ts",
-      "nonBlankLines": 191,
-      "decisionPoints": 30,
+      "nonBlankLines": 202,
+      "decisionPoints": 27,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 48.82
+      "structuralRiskScore": 44.54
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-permissions/user-manage-dietologist-permissions.ts",
@@ -18762,19 +18762,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-completion.ts",
-      "nonBlankLines": 41,
-      "decisionPoints": 1,
+      "nonBlankLines": 50,
+      "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.32
+      "structuralRiskScore": 5.5
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-cover.ts",
-      "nonBlankLines": 79,
+      "nonBlankLines": 80,
       "decisionPoints": 5,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 9.08
+      "structuralRiskScore": 9.1
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-active-sessions.ts",
@@ -18874,11 +18874,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage/user-manage.ts",
-      "nonBlankLines": 837,
-      "decisionPoints": 133,
+      "nonBlankLines": 843,
+      "decisionPoints": 136,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 216.24
+      "structuralRiskScore": 220.86
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/profile/profile.routes.ts",
@@ -19914,11 +19914,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/catalog-goals.facade.ts",
-      "nonBlankLines": 65,
-      "decisionPoints": 10,
+      "nonBlankLines": 82,
+      "decisionPoints": 13,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 16.3
+      "structuralRiskScore": 21.14
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/catalog-nutrition.ts",
@@ -20090,11 +20090,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-list.facade.ts",
-      "nonBlankLines": 546,
-      "decisionPoints": 69,
+      "nonBlankLines": 549,
+      "decisionPoints": 70,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 114.42
+      "structuralRiskScore": 115.98
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-list.types.ts",
@@ -20202,11 +20202,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/list/recipe-list.ts",
-      "nonBlankLines": 465,
-      "decisionPoints": 49,
+      "nonBlankLines": 476,
+      "decisionPoints": 48,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 82.8
+      "structuralRiskScore": 81.52
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/manage/recipe-add/recipe-add.ts",
@@ -20226,11 +20226,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-balance.ts",
-      "nonBlankLines": 42,
-      "decisionPoints": 2,
+      "nonBlankLines": 65,
+      "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 3.84
+      "structuralRiskScore": 5.8
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-intro.ts",
@@ -20250,19 +20250,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-results.ts",
-      "nonBlankLines": 89,
+      "nonBlankLines": 100,
       "decisionPoints": 6,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 10.78
+      "structuralRiskScore": 11
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/public-catalog.ts",
-      "nonBlankLines": 373,
-      "decisionPoints": 59,
+      "nonBlankLines": 369,
+      "decisionPoints": 57,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 95.96
+      "structuralRiskScore": 92.88
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-detail/public-detail.ts",
@@ -20338,11 +20338,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/components/plan-detail/plan-detail.ts",
-      "nonBlankLines": 36,
+      "nonBlankLines": 44,
       "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.22
+      "structuralRiskScore": 5.38
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/components/plan-hero/plan-hero.ts",
@@ -20378,11 +20378,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/components/task-week/task-week.ts",
-      "nonBlankLines": 59,
+      "nonBlankLines": 70,
       "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.68
+      "structuralRiskScore": 5.9
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/contracts/diary-tasks.ts",
@@ -20442,11 +20442,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/lib/recommendation-pages.ts",
-      "nonBlankLines": 95,
-      "decisionPoints": 9,
+      "nonBlankLines": 105,
+      "decisionPoints": 13,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 15.4
+      "structuralRiskScore": 21.6
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/lib/recommendation-replies.ts",
@@ -20466,11 +20466,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/lib/recommendations-plan.facade.ts",
-      "nonBlankLines": 324,
-      "decisionPoints": 74,
+      "nonBlankLines": 327,
+      "decisionPoints": 77,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 117.48
+      "structuralRiskScore": 122.04
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/lib/recommendations.facade.ts",
@@ -20482,11 +20482,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/pages/recommendations-page/recommendations-page.ts",
-      "nonBlankLines": 77,
-      "decisionPoints": 3,
+      "nonBlankLines": 79,
+      "decisionPoints": 4,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 6.04
+      "structuralRiskScore": 7.58
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recommendations/pages/recommendations-page/recommendations-tour.ts",
@@ -20690,11 +20690,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-page.ts",
-      "nonBlankLines": 546,
+      "nonBlankLines": 555,
       "decisionPoints": 119,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 189.42
+      "structuralRiskScore": 189.6
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-skeleton.ts",
@@ -20914,11 +20914,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/lib/statistics.facade.ts",
-      "nonBlankLines": 289,
-      "decisionPoints": 30,
+      "nonBlankLines": 291,
+      "decisionPoints": 31,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 50.78
+      "structuralRiskScore": 52.32
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/models/statistics-report.ts",
@@ -20946,11 +20946,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/pages/statistics.ts",
-      "nonBlankLines": 126,
-      "decisionPoints": 1,
+      "nonBlankLines": 135,
+      "decisionPoints": 2,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.02
+      "structuralRiskScore": 5.7
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/statistics/statistics.routes.ts",
@@ -21018,11 +21018,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/waist-history/components/waist-history-overview-card/waist-history-overview-card.ts",
-      "nonBlankLines": 19,
+      "nonBlankLines": 20,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.38
+      "structuralRiskScore": 0.4
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/waist-history/contracts/waist-measurement-actions.ts",
@@ -21099,10 +21099,10 @@
     {
       "path": "FoodDiary.Web.Client/src/app/features/waist-history/lib/waist-history.facade.ts",
       "nonBlankLines": 498,
-      "decisionPoints": 44,
+      "decisionPoints": 43,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 75.96
+      "structuralRiskScore": 74.46
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/waist-history/lib/waist-history.types.ts",
@@ -21114,11 +21114,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/waist-history/pages/waist-history-page/waist-history-page.ts",
-      "nonBlankLines": 245,
-      "decisionPoints": 13,
+      "nonBlankLines": 256,
+      "decisionPoints": 15,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 24.4
+      "structuralRiskScore": 27.62
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/waist-history/pages/waist-history-page/waist-history-tour.ts",
@@ -21306,11 +21306,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/lib/weekly-check-in.facade.ts",
-      "nonBlankLines": 116,
+      "nonBlankLines": 117,
       "decisionPoints": 9,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 15.82
+      "structuralRiskScore": 15.84
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/lib/weekly-check-in.mapper.ts",
@@ -21362,11 +21362,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-check-in-page.ts",
-      "nonBlankLines": 144,
-      "decisionPoints": 14,
+      "nonBlankLines": 156,
+      "decisionPoints": 16,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 23.88
+      "structuralRiskScore": 27.12
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-check-in-tour.ts",
@@ -21386,11 +21386,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-goal-content.ts",
-      "nonBlankLines": 18,
+      "nonBlankLines": 36,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.36
+      "structuralRiskScore": 0.72
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-overview.ts",
@@ -21426,11 +21426,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/components/weight-history-overview-card/weight-history-overview-card.ts",
-      "nonBlankLines": 19,
+      "nonBlankLines": 20,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.38
+      "structuralRiskScore": 0.4
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/contracts/weight-measurement-actions.ts",
@@ -21515,10 +21515,10 @@
     {
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/lib/weight-history.facade.ts",
       "nonBlankLines": 499,
-      "decisionPoints": 44,
+      "decisionPoints": 43,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 75.98
+      "structuralRiskScore": 74.48
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/lib/weight-history.types.ts",
@@ -21530,11 +21530,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/pages/weight-history-page/weight-history-page.ts",
-      "nonBlankLines": 245,
-      "decisionPoints": 13,
+      "nonBlankLines": 256,
+      "decisionPoints": 15,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 24.4
+      "structuralRiskScore": 27.62
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/weight-history/pages/weight-history-page/weight-history-tour.ts",
@@ -26194,11 +26194,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/lib/request-paged-data.ts",
-      "nonBlankLines": 47,
-      "decisionPoints": 5,
+      "nonBlankLines": 61,
+      "decisionPoints": 13,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 8.44
+      "structuralRiskScore": 20.72
     },
     {
       "path": "FoodDiary.Web.Client/src/app/shared/lib/request-state.ts",
@@ -27530,11 +27530,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/testing/weekly-check-in-page.test-helpers.ts",
-      "nonBlankLines": 176,
+      "nonBlankLines": 178,
       "decisionPoints": 5,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 11.02
+      "structuralRiskScore": 11.06
     },
     {
       "path": "FoodDiary.Web.Client/src/types/barcode-detector.d.ts",

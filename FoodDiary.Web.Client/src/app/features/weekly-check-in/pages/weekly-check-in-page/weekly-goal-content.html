@@ -1,32 +1,49 @@
-<fd-ui-card>
-    <div class="goal fd-row fd-align-center fd-gap-card-item">
-        <span class="flag"><fd-ui-icon name="flag" /></span>
-        <div class="copy fd-stack fd-gap-card-inline">
-            <h2
-                class="fd-ui-card-title"
-                [attr.title]="period().description"
-                [attr.aria-label]="'WEEKLY_CHECK_IN.PAGE.DATED_GOAL' | translate: { period: period().description }"
-            >
-                {{ 'WEEKLY_CHECK_IN.PAGE.DATED_GOAL' | translate: { period: period().label } }}
-            </h2>
-            @if (vm.hasGoalError()) {
-                <span class="fd-ui-body-sm">{{ 'WEEKLY_CHECK_IN.PAGE.GOAL_ERROR' | translate }}</span>
-            } @else if (vm.weeklyGoal(); as goal) {
-                <span class="fd-ui-body-sm"
-                    >{{ 'WEEKLY_CHECK_IN.METRICS.DAYS' | translate }} · {{ goal.progressDays }} / {{ goal.targetDays }}</span
+<fd-ui-card [loading]="goalLoading()">
+    <ng-template fdUiCardSkeleton>
+        <div class="goal fd-row fd-align-center fd-gap-card-item">
+            <span class="flag"><fd-ui-icon name="flag" /></span>
+            <div class="copy fd-stack fd-gap-card-inline">
+                <fd-skeleton width="65%" />
+                <fd-skeleton width="48%" />
+            </div>
+            <fd-skeleton variant="rect" width="7rem" height="var(--fd-size-control-sm)" />
+        </div>
+    </ng-template>
+    <ng-template fdUiCardContent>
+        <div class="goal fd-row fd-align-center fd-gap-card-item">
+            <span class="flag"><fd-ui-icon name="flag" /></span>
+            <div class="copy fd-stack fd-gap-card-inline">
+                <h2
+                    class="fd-ui-card-title"
+                    [attr.title]="period().description"
+                    [attr.aria-label]="'WEEKLY_CHECK_IN.PAGE.DATED_GOAL' | translate: { period: period().description }"
                 >
-            } @else if (!vm.isGoalLoading()) {
-                <span class="fd-ui-body-sm">{{ 'WEEKLY_CHECK_IN.PAGE.PROMPT' | translate }}</span>
+                    {{ 'WEEKLY_CHECK_IN.PAGE.DATED_GOAL' | translate: { period: period().label } }}
+                </h2>
+                @if (vm.hasGoalError()) {
+                    <span class="fd-ui-body-sm">{{ 'WEEKLY_CHECK_IN.PAGE.GOAL_ERROR' | translate }}</span>
+                } @else if (vm.weeklyGoal(); as goal) {
+                    <span class="fd-ui-body-sm"
+                        >{{ 'WEEKLY_CHECK_IN.METRICS.DAYS' | translate }} · {{ goal.progressDays }} / {{ goal.targetDays }}</span
+                    >
+                } @else {
+                    <span class="fd-ui-body-sm">{{ 'WEEKLY_CHECK_IN.PAGE.PROMPT' | translate }}</span>
+                }
+            </div>
+            @if (vm.hasGoalError()) {
+                <fd-ui-button size="sm" variant="secondary" icon="refresh" (click)="vm.retryNextWeekGoal()">{{
+                    'WEEKLY_CHECK_IN.PAGE.RETRY_GOAL' | translate
+                }}</fd-ui-button>
+            } @else {
+                <fd-ui-button
+                    size="sm"
+                    variant="secondary"
+                    [disabled]="vm.isGoalLoading()"
+                    [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                    (click)="editGoal.emit()"
+                    >{{ (vm.weeklyGoal() ? 'WEEKLY_CHECK_IN.GOAL.EDIT' : 'WEEKLY_CHECK_IN.PAGE.CHOOSE') | translate }}</fd-ui-button
+                >
             }
         </div>
-        @if (vm.hasGoalError()) {
-            <fd-ui-button size="sm" variant="secondary" icon="refresh" (click)="vm.retryNextWeekGoal()">{{
-                'WEEKLY_CHECK_IN.PAGE.RETRY_GOAL' | translate
-            }}</fd-ui-button>
-        } @else {
-            <fd-ui-button size="sm" variant="secondary" [loading]="vm.isGoalLoading()" (click)="editGoal.emit()">{{
-                (vm.weeklyGoal() ? 'WEEKLY_CHECK_IN.GOAL.EDIT' : 'WEEKLY_CHECK_IN.PAGE.CHOOSE') | translate
-            }}</fd-ui-button>
-        }
-    </div>
+    </ng-template>
 </fd-ui-card>

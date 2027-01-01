@@ -1,6 +1,4 @@
-@if (loading()) {
-    <p role="status">{{ 'ADMIN_COMMON.LOADING' | translate }}</p>
-} @else if (failed()) {
+@if (failed()) {
     <fd-admin-load-error (retry)="retry()" />
 }
 <section aria-labelledby="retention-activity-title">
@@ -14,45 +12,68 @@
         [periodFrom]="activity_from()"
         [periodTo]="activity_to()"
     />
-    @if (report(); as data) {
-        <p>{{ 'ADMIN_RETENTION.AS_OF' | translate }}: {{ data.asOfUtc | adminUtcDateTime: 'medium' }} UTC</p>
-        <div class="retention-summary">
-            <fd-ui-card>
-                <p>{{ 'ADMIN_RETENTION.ACTIVE' | translate }}</p>
-                <strong class="fd-ui-title-md">{{ data.activeUsersInPeriod }}</strong>
-            </fd-ui-card>
-            <fd-ui-card>
-                <p>{{ 'ADMIN_RETENTION.MEAL_ENTRIES' | translate }}</p>
-                <strong class="fd-ui-title-md">{{ data.mealEntriesInPeriod }}</strong>
-            </fd-ui-card>
-        </div>
-        <div class="retention-table-wrap" tabindex="0" role="region" aria-labelledby="retention-activity-title">
-            <table [fdAdminDataTable]="activityTable" [attr.aria-label]="activityTable.title | translate">
-                <tbody>
-                    @for (day of activityRows(); track day.date) {
-                        <tr
-                            [fdAdminTableRow]="activityTable.columns()"
-                            [cells]="{ date: dateCell, activeUsers: activeUsersCell, mealEntries: mealEntriesCell }"
-                        >
-                            <ng-template #dateCell>
-                                <th scope="row">{{ day.date | adminCalendarDate }}</th>
-                            </ng-template>
-                            <ng-template #activeUsersCell>
-                                <td>{{ day.activeUsers }}</td>
-                            </ng-template>
-                            <ng-template #mealEntriesCell>
-                                <td>{{ day.mealEntries }}</td>
-                            </ng-template>
-                        </tr>
-                    } @empty {
-                        <tr>
-                            <td [attr.colspan]="activityTable.columns().length">{{ 'ADMIN_RETENTION.NO_ACTIVITY' | translate }}</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
+    <fd-ui-card layout="frame" [loading]="cardLoading()">
+        <ng-template fdUiCardSkeleton>
+            <p class="admin-card-placeholder"></p>
+            <div class="retention-summary">
+                <fd-ui-card>
+                    <p>
+                        <span class="admin-card-placeholder admin-card-placeholder--copy">{{ 'ADMIN_RETENTION.ACTIVE' | translate }}</span>
+                    </p>
+                    <strong class="admin-card-placeholder fd-ui-title-md"></strong>
+                </fd-ui-card>
+                <fd-ui-card>
+                    <p>
+                        <span class="admin-card-placeholder admin-card-placeholder--copy">{{
+                            'ADMIN_RETENTION.MEAL_ENTRIES' | translate
+                        }}</span>
+                    </p>
+                    <strong class="admin-card-placeholder fd-ui-title-md"></strong>
+                </fd-ui-card>
+            </div>
+        </ng-template>
+        <ng-template fdUiCardContent>
+            @if (report(); as data) {
+                <p>{{ 'ADMIN_RETENTION.AS_OF' | translate }}: {{ data.asOfUtc | adminUtcDateTime: 'medium' }} UTC</p>
+                <div class="retention-summary">
+                    <fd-ui-card>
+                        <p>{{ 'ADMIN_RETENTION.ACTIVE' | translate }}</p>
+                        <strong class="fd-ui-title-md">{{ data.activeUsersInPeriod }}</strong>
+                    </fd-ui-card>
+                    <fd-ui-card>
+                        <p>{{ 'ADMIN_RETENTION.MEAL_ENTRIES' | translate }}</p>
+                        <strong class="fd-ui-title-md">{{ data.mealEntriesInPeriod }}</strong>
+                    </fd-ui-card>
+                </div>
+                <div class="retention-table-wrap" tabindex="0" role="region" aria-labelledby="retention-activity-title">
+                    <table [fdAdminDataTable]="activityTable" [attr.aria-label]="activityTable.title | translate">
+                        <tbody>
+                            @for (day of activityRows(); track day.date) {
+                                <tr
+                                    [fdAdminTableRow]="activityTable.columns()"
+                                    [cells]="{ date: dateCell, activeUsers: activeUsersCell, mealEntries: mealEntriesCell }"
+                                >
+                                    <ng-template #dateCell>
+                                        <th scope="row">{{ day.date | adminCalendarDate }}</th>
+                                    </ng-template>
+                                    <ng-template #activeUsersCell>
+                                        <td>{{ day.activeUsers }}</td>
+                                    </ng-template>
+                                    <ng-template #mealEntriesCell>
+                                        <td>{{ day.mealEntries }}</td>
+                                    </ng-template>
+                                </tr>
+                            } @empty {
+                                <tr>
+                                    <td [attr.colspan]="activityTable.columns().length">{{ 'ADMIN_RETENTION.NO_ACTIVITY' | translate }}</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </ng-template>
+    </fd-ui-card>
 </section>
 <section aria-labelledby="retention-cohorts-title">
     <h2 id="retention-cohorts-title" class="fd-ui-title-sm">{{ 'ADMIN_RETENTION.COHORTS_TITLE' | translate }}</h2>

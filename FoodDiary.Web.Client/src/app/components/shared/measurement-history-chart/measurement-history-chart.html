@@ -1,12 +1,7 @@
-<fd-ui-card class="trend" [attr.aria-busy]="isRefreshing()">
-    <fd-measurement-history-period
-        [isLoading]="isLoading()"
-        [metric]="metric()"
-        [selectedRange]="selectedRange()"
-        [rangeField]="rangeField()"
-        (rangeChange)="rangeChange.emit($event)"
-    />
-    @if (isLoading()) {
+<fd-ui-card class="trend" [loading]="loading()" [loadingFeedback]="loadingFeedback()">
+    <ng-template fdUiCardSkeleton>
+        <ng-container [ngTemplateOutlet]="periodHeader" />
+
         <div class="summary">
             <fd-skeleton width="4rem" height="var(--fd-size-control-sm)" />
         </div>
@@ -18,10 +13,9 @@
             <ng-container [ngTemplateOutlet]="stat" />
             <ng-container [ngTemplateOutlet]="stat" />
         </div>
-    } @else {
-        @if (isRefreshing()) {
-            <fd-ui-loader class="refresh" />
-        }
+    </ng-template>
+    <ng-template fdUiCardContent>
+        <ng-container [ngTemplateOutlet]="periodHeader" />
         @let unit = (metric() === 'weight' ? measurements.weightUnitKey() : measurements.lengthUnitKey()) | translate;
         @if (hasError()) {
             <div class="empty fd-stack fd-align-center fd-justify-center fd-gap-card-section">
@@ -45,7 +39,6 @@
             <div class="plot-frame">
                 <fd-measurement-history-plot
                     [metric]="metric()"
-                    [attr.inert]="isRefreshing() ? '' : null"
                     [trend]="chart"
                     [goalLabel]="goalLabel()"
                     [highlightedDate]="highlightedDate()"
@@ -91,7 +84,7 @@
                         <div><span></span><strong></strong></div>
                     </div>
                 </div>
-                <div class="empty fd-stack fd-align-center fd-justify-center fd-gap-card-section" [attr.inert]="isRefreshing() ? '' : null">
+                <div class="empty fd-stack fd-align-center fd-justify-center fd-gap-card-section">
                     <svg viewBox="0 0 80 75" width="80" height="75" aria-hidden="true">
                         <rect
                             x="5"
@@ -136,8 +129,18 @@
                 </div>
             </div>
         }
-    }
+    </ng-template>
 </fd-ui-card>
+
+<ng-template #periodHeader>
+    <fd-measurement-history-period
+        [isLoading]="loading() === 'initial'"
+        [metric]="metric()"
+        [selectedRange]="selectedRange()"
+        [rangeField]="rangeField()"
+        (rangeChange)="rangeChange.emit($event)"
+    />
+</ng-template>
 
 <ng-template #stat>
     <div>

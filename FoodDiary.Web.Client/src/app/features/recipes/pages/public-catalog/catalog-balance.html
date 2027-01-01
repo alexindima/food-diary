@@ -1,6 +1,6 @@
 @let key = 'PUBLIC_RECIPES.CATALOG_UI.';
 @let balance = budget();
-<section class="catalog-balance" [attr.aria-busy]="goals.loading()">
+<section class="catalog-balance">
     <div class="balance-heading">
         <h2>
             <span class="full-title">{{ `${key}REMAINING` | translate }}</span><span class="short-title">{{
@@ -23,37 +23,42 @@
             />
         }
     </div>
-    @if (balance) {
-        <div class="balance-values">
-            <div class="energy">
-                <strong>{{ balance.calories | number: '1.0-0' : appLanguage() }}</strong> {{ `${key}KCAL` | translate }}
-            </div>
-            <div class="protein">
-                <span>{{ `${key}PROTEINS` | translate }}</span><strong
-                    >{{ balance.protein | number: '1.0-1' : appLanguage() }} {{ `${key}G` | translate }}</strong
-                >
-            </div>
-            <div class="fat">
-                <span>{{ `${key}FATS` | translate }}</span><strong
-                    >{{ balance.fat | number: '1.0-1' : appLanguage() }} {{ `${key}G` | translate }}</strong
-                >
-            </div>
-            <div class="carbs">
-                <span>{{ `${key}CARBS` | translate }}</span><strong
-                    >{{ balance.carbs | number: '1.0-1' : appLanguage() }} {{ `${key}G` | translate }}</strong
-                >
-            </div>
-        </div>
-    } @else if (goals.loading()) {
-        <fd-page-skeleton><div class="balance-placeholder"></div></fd-page-skeleton>
-    } @else if (goals.incompleteDay()) {
-        <div class="balance-message">{{ 'NUTRITION_COMPLETENESS.DAY_PARTIAL' | translate }}</div>
-    } @else {
-        <div class="balance-message">
-            {{ (goals.failed() ? `${key}UNAVAILABLE` : `${key}NO_GOALS`) | translate
-            }}<fd-ui-button fill="text" [hidden]="!goals.failed()" (click)="goals.refresh()">{{
-                'PUBLIC_RECIPES.RETRY' | translate
-            }}</fd-ui-button>
-        </div>
-    }
+    <fd-ui-card layout="frame" [loading]="cardLoading()">
+        <ng-template fdUiCardSkeleton>
+            <fd-page-skeleton><div class="balance-placeholder"></div></fd-page-skeleton>
+        </ng-template>
+        <ng-template fdUiCardContent>
+            @if (balance) {
+                <div class="balance-values">
+                    <div class="energy">
+                        <strong>{{ balance.calories | number: '1.0-0' : appLanguage() }}</strong> {{ `${key}KCAL` | translate }}
+                    </div>
+                    <div class="protein">
+                        <span>{{ `${key}PROTEINS` | translate }}</span><strong
+                            >{{ balance.protein | number: '1.0-1' : appLanguage() }} {{ `${key}G` | translate }}</strong
+                        >
+                    </div>
+                    <div class="fat">
+                        <span>{{ `${key}FATS` | translate }}</span><strong
+                            >{{ balance.fat | number: '1.0-1' : appLanguage() }} {{ `${key}G` | translate }}</strong
+                        >
+                    </div>
+                    <div class="carbs">
+                        <span>{{ `${key}CARBS` | translate }}</span><strong
+                            >{{ balance.carbs | number: '1.0-1' : appLanguage() }} {{ `${key}G` | translate }}</strong
+                        >
+                    </div>
+                </div>
+            } @else if (goals.incompleteDay()) {
+                <div class="balance-message">{{ 'NUTRITION_COMPLETENESS.DAY_PARTIAL' | translate }}</div>
+            } @else {
+                <div class="balance-message">
+                    {{ (goals.failed() ? `${key}UNAVAILABLE` : `${key}NO_GOALS`) | translate
+                    }}<fd-ui-button fill="text" [hidden]="!goals.failed()" (click)="goals.refresh()">{{
+                        'PUBLIC_RECIPES.RETRY' | translate
+                    }}</fd-ui-button>
+                </div>
+            }
+        </ng-template>
+    </fd-ui-card>
 </section>

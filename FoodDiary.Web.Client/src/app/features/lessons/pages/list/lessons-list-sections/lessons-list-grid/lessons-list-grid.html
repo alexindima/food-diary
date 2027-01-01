@@ -32,9 +32,6 @@
         </fd-ui-button>
     </div>
 }
-@if (isLoading()) {
-    <fd-ui-loader class="lessons-list__loader" />
-}
 @if (hasError()) {
     <div class="lessons-list__empty fd-stack fd-align-center fd-gap-card-section">
         <span role="alert">{{ 'LESSONS.LOAD_ERROR' | translate }}</span>

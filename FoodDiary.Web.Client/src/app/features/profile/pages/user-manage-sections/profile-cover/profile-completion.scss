@@ -2,6 +2,14 @@
     --completion-size: 66px;
 }
 
+.completion-frame {
+    display: flex;
+    align-items: center;
+    gap: inherit;
+    min-width: 0;
+    width: 100%;
+}
+
 .cover__loading,
 .cover__action {
     line-height: var(--fd-text-body-xs-line-height);

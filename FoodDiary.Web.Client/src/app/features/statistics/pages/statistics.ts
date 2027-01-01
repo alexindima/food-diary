@@ -3,6 +3,10 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, si
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
 import {
+    FdUiCardComponent,
+    FdUiCardContentDirective,
+    fdUiCardLoading,
+    FdUiCardSkeletonDirective,
     FdUiHintDirective,
     FdUiIconComponent,
     FdUiInlineAlertComponent,
@@ -11,7 +15,6 @@ import {
     FdUiMenuTriggerDirective,
 } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
-import { FdUiLoaderComponent } from 'fd-ui-kit/loader/fd-ui-loader';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 
 import { ErrorStateComponent } from '../../../components/shared/error-state/error-state';
@@ -39,6 +42,9 @@ import { STATISTICS_TOUR } from './statistics-tour';
     selector: 'fd-statistics',
     imports: [
         TranslatePipe,
+        FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         FdUiHintDirective,
         FdUiIconComponent,
         FdUiInlineAlertComponent,
@@ -46,7 +52,6 @@ import { STATISTICS_TOUR } from './statistics-tour';
         FdUiMenuItemComponent,
         FdUiMenuTriggerDirective,
         FdUiButtonComponent,
-        FdUiLoaderComponent,
         PageHeaderComponent,
         PageBodyComponent,
         FdPageContainerDirective,
@@ -109,6 +114,10 @@ export class StatisticsComponent {
         });
     }
 
+    protected readonly cardLoading = computed(() => {
+        const current = this.facade.hasStatisticsResponse();
+        return fdUiCardLoading(this.facade.isLoading() || !current, current);
+    });
     protected readonly editing = signal(false);
     private readonly language = injectCurrentLanguage();
     protected readonly caption = computed(() => {

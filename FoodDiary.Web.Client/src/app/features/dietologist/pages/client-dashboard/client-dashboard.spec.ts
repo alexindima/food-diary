@@ -1356,6 +1356,25 @@ describe('ClientDashboardComponent meal page transitions', () => {
         expect(pending.observed).toBe(false);
     });
 
+    it('retains the diary on a same-day refresh and hides it when the requested day changes', async () => {
+        await prepareMealPagingAsync();
+        const host = fixture.nativeElement as HTMLElement;
+        const row = 'fd-client-dashboard-meals-card article';
+        const before = host.querySelector(row);
+        expect(before).not.toBeNull();
+        const pending = new Subject<DietologistDashboardSnapshot>();
+        dietologistService.getClientDashboard.mockReturnValue(pending);
+        component['openDay'](component['selectedDay']());
+        fixture.detectChanges();
+        expect(host.querySelector(row)).toBe(before);
+        expect(host.querySelectorAll('fd-client-dashboard-meals-card fd-ui-loader')).toHaveLength(1);
+        component['openDay'](component['selectedDateFrom']());
+        fixture.detectChanges();
+        expect(host.querySelector(row)).toBeNull();
+        expect(host.querySelector('fd-client-dashboard-meals-card fd-page-skeleton')).not.toBeNull();
+        pending.complete();
+    });
+
     it('hides diary rows and refuses new page requests after meal sharing is disabled', async () => {
         await prepareMealPagingAsync();
         const host = fixture.nativeElement as HTMLElement;
@@ -1410,7 +1429,7 @@ async function prepareMealPagingAsync(): Promise<{
 describe('ClientDashboardComponent period refresh cancellation', () => {
     it('leaves the dashboard cleanly while a selected period is loading', async () => {
         createComponent('client-1');
-        const dashboard = component['dashboard']();
+        expect(component['dashboard']()).not.toBeNull();
         const pending = new Subject<DietologistDashboardSnapshot>();
         dietologistService.getClientDashboard.mockReturnValueOnce(pending);
         component['dateFilterModel'].set({ dateFrom: '2026-05-22', dateTo: '2026-05-22' });
@@ -1419,7 +1438,8 @@ describe('ClientDashboardComponent period refresh cancellation', () => {
         fixture.detectChanges();
         expect(component['detailsLoading']()).toBe(true);
         expect(pending.observed).toBe(true);
-        expect(component['dashboard']()).toBe(dashboard);
+        expect(component['dashboard']()).toBeNull();
+        expect((fixture.nativeElement as HTMLElement).querySelector('fd-client-dashboard-summary-card fd-page-skeleton')).not.toBeNull();
 
         fixture.destroy();
 

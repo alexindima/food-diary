@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCardContentDirective, type FdUiCardLoading, FdUiCardSkeletonDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
@@ -19,7 +20,16 @@ import { PremiumTrialReportComponent } from './premium-trial-report';
 
 @Component({
     selector: 'fd-premium-benefits-card',
-    imports: [FdUiCardComponent, FdUiIconComponent, FdUiButtonComponent, TranslatePipe, SkeletonComponent, PremiumTrialReportComponent],
+    imports: [
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
+        FdUiCardComponent,
+        FdUiIconComponent,
+        FdUiButtonComponent,
+        TranslatePipe,
+        SkeletonComponent,
+        PremiumTrialReportComponent,
+    ],
     templateUrl: './premium-benefits-card.html',
     styleUrl: './premium-benefits-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,7 +44,7 @@ export class PremiumBenefitsCardComponent {
     private readonly trialReport = viewChild(PremiumTrialReportComponent, { read: PremiumTrialProgressFacade });
     public readonly accessActive = input(false);
     public readonly trialActive = input(false);
-    public readonly loading = input(false);
+    public readonly loading = input<FdUiCardLoading>('idle');
     public readonly canTry = input(false);
     public readonly hasPlans = input(false);
     public readonly trial = output();
@@ -43,7 +53,12 @@ export class PremiumBenefitsCardComponent {
     // The trial report already reads availability from the weekly history response.
     private readonly availability = rxResource({
         params: () => {
-            if (!this.browser || this.loading() || this.trialActive() || this.privacy.state()?.weeklyAnalysisAvailable !== undefined) {
+            if (
+                !this.browser ||
+                this.loading() === 'initial' ||
+                this.trialActive() ||
+                this.privacy.state()?.weeklyAnalysisAvailable !== undefined
+            ) {
                 return undefined;
             }
             return this.invitations.account() ?? undefined;

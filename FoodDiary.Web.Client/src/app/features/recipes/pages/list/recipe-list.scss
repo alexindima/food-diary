@@ -27,15 +27,3 @@
     position: relative;
     min-width: 0;
 }
-.recipe-loader {
-    position: absolute;
-    z-index: 1;
-    inset-inline: 0;
-    top: var(--fd-space-card-wide-gap);
-    display: grid;
-    place-items: center;
-    pointer-events: none;
-}
-.refreshing {
-    opacity: 0.55;
-}

@@ -6,14 +6,14 @@ import { ESLint, Linter } from 'eslint';
 
 import rule from '../../rules/templates/fd-ui-card-structure.js';
 
-function check(template, expected = []) {
+function check(template, expected = [], filename = 'probe.html') {
     const config = {
         files: ['**/*.html'],
         languageOptions: { parser },
         plugins: { local: { rules: { card: rule } } },
         rules: { 'local/card': 'error' },
     };
-    const diagnostics = new Linter().verify(template, [config], { filename: 'probe.html' });
+    const diagnostics = new Linter().verify(template, [config], { filename });
     assert.deepEqual(
         diagnostics.map(message => {
             assert.equal(message.ruleId, 'local/card', message.message);
@@ -150,7 +150,7 @@ test('accepts lazy card bodies alongside persistent header, actions and footer s
         @if (canEdit()) { <button fdUiCardActions>Edit</button> }
         ${content}${skeleton}
     </fd-ui-card>`);
-    check('<fd-ui-card [attr.aria-busy]="pending()"><ng-template #other /></fd-ui-card>');
+    check('<fd-ui-card><ng-template #other /></fd-ui-card>');
 });
 
 test('requires a card state and lets the loading card own the busy attribute', () => {
@@ -165,6 +165,7 @@ test('requires a card state and lets the loading card own the busy attribute', (
         check(`<fd-ui-card\n${value}>${content}${skeleton}</fd-ui-card>`, [['invalidValue', 2, 1]]);
     }
     for (const busy of ['aria-busy="true"', '[attr.aria-busy]="busy()"', '[aria-busy]="busy()"']) {
+        check(`<fd-ui-card\n${busy} />`, [['busyConflict', 2, 1]]);
         check(`<fd-ui-card [loading]="state()"\n${busy}>${content}${skeleton}</fd-ui-card>`, [['busyConflict', 2, 1]]);
     }
 });
@@ -193,4 +194,21 @@ test('keeps loading markers static and blocks eager children even inside conditi
     for (const eager of ['{{ title() }}', 'Text', '<button>Go</button>', '<ng-template #other />', '@if (ready()) { <span></span> }']) {
         check(`<fd-ui-card loading="idle">${skeleton}\n${eager}\n${content}</fd-ui-card>`, [['eagerBody', 2, 1]]);
     }
+});
+
+test('requires lazy page skeletons and permits extracted placeholders', () => {
+    const file = 'src/app/features/goals/pages/goals-page.html';
+    const shape = '<fd-page-skeleton><fd-skeleton /></fd-page-skeleton>';
+    check('@if (pending()) {\n' + shape + '\n}', [['manualSkeleton', 2, 1]], file);
+    check(
+        '<fd-ui-card [loading]="state()"><ng-template fdUiCardSkeleton><section>' +
+            shape +
+            '</section></ng-template>' +
+            content +
+            '</fd-ui-card>',
+        [],
+        file,
+    );
+    check(shape, [], 'src/app/features/goals/pages/goals-skeleton.html');
+    check(shape, [], 'src/app/components/shared/notifications-dialog/notifications-dialog.html');
 });

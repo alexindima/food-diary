@@ -16,6 +16,8 @@ export class CycleTrackingFacade {
     private readonly factor = inject(CycleFactorFacade);
     private readonly episode = inject(CycleEpisodeFacade);
     public readonly isLoading = this.state.isLoading;
+    public readonly hasProfileResult = this.state.hasProfileResult;
+    public readonly hasNutritionResult = this.state.hasNutritionResult;
     public readonly loadError = this.state.loadError;
     public readonly isSavingCycle = this.state.isSavingCycle;
     public readonly createError = this.state.createError;

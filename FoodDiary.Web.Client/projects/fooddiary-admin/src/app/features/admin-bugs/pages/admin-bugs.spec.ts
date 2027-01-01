@@ -233,7 +233,8 @@ it('retries a failed journal with applied filters and displays the returned repo
     fixture.detectChanges();
     retry.click();
     fixture.detectChanges();
-    expect(host.querySelector('[role="status"]')?.textContent).toContain('ADMIN_COMMON.LOADING');
+    expect(host.querySelector('.fd-ui-card[aria-busy="true"] [inert] .admin-card-placeholder')).not.toBeNull();
+    expect(host.querySelector('fd-ui-loader [role="status"]')).not.toBeNull();
     pending.next({ items: [finding], totalItems: 1, isConfigured: true, latestAudit: null });
     await fixture.fixture.whenStable();
     fixture.detectChanges();

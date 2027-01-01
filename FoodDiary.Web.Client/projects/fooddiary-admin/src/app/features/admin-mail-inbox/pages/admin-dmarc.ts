@@ -3,7 +3,14 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSign
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiCardComponent, FdUiSegmentedToggleComponent, type FdUiSegmentedToggleOption } from 'fd-ui-kit';
+import {
+    FdUiCardComponent,
+    FdUiCardContentDirective,
+    fdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    FdUiSegmentedToggleComponent,
+    type FdUiSegmentedToggleOption,
+} from 'fd-ui-kit';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
 import { AdminLocalizationService } from '../../../shared/i18n/admin-localization.service';
@@ -30,6 +37,8 @@ import { AdminMailInboxFacade } from '../lib/admin-mail-inbox.facade';
         PercentPipe,
         TranslatePipe,
         FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         FdUiSegmentedToggleComponent,
         AdminLoadErrorComponent,
         AdminDmarcReportsComponent,
@@ -75,6 +84,7 @@ export class AdminDmarcComponent {
                 : retryAdminDmarcAttachments(this.facade, params.retryView),
     });
     protected readonly loading = this.reportResource.isLoading;
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.loading(), this.report() !== null));
     protected readonly report = computed(() =>
         this.reportResource.hasValue() ? this.reportResource.value() : (this.request().retryView ?? null),
     );

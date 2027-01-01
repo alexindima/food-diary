@@ -1,9 +1,10 @@
-<fd-ui-card density="compact">
-    @let kcal = 'MEAL_LIST.KCAL' | translate;
-    @let info = energy();
-    @let label = 'MEAL_LIST.SUMMARY' | translate;
-    <h2><fd-ui-icon name="track_changes" />{{ label }}</h2>
-    @if (skeleton(); as shape) {
+@let kcal = 'MEAL_LIST.KCAL' | translate;
+@let info = energy();
+@let label = 'MEAL_LIST.SUMMARY' | translate;
+<fd-ui-card density="compact" loadingFeedback="group" [loading]="loading()">
+    <ng-template fdUiCardSkeleton>
+        @let shape = skeleton();
+        <h2><fd-ui-icon name="track_changes" />{{ label }}</h2>
         <div class="balance" aria-hidden="true">
             <fd-skeleton class="ring" variant="circle" height="var(--diary-ring-size)" [hidden]="!shape.ring" />
             <div class="numbers placeholder">
@@ -14,7 +15,9 @@
             </div>
         </div>
         <fd-meal-day-macros class="collapsed" aria-hidden="true" [bars]="true" [skeletonTracks]="shape.tracks" />
-    } @else {
+    </ng-template>
+    <ng-template fdUiCardContent>
+        <h2><fd-ui-icon name="track_changes" />{{ label }}</h2>
         <div class="balance">
             @if (info.percent !== null) {
                 <fd-ui-progress-ring [value]="info.total" [max]="info.goal" [ariaLabel]="label"
@@ -53,5 +56,5 @@
         @if (!info.incomplete && summary()?.unknownNutrients?.length) {
             <small>{{ 'MEAL_LIST.PARTIAL' | translate }}</small>
         }
-    }
+    </ng-template>
 </fd-ui-card>

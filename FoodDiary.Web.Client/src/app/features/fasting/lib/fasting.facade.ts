@@ -134,6 +134,9 @@ export class FastingFacade {
     });
 
     public readonly isLoading = this.initialOverview.isLoading;
+    public readonly isRefreshing = this.overviewRefresh.isLoading;
+    private readonly overviewReceived = signal(false);
+    public readonly hasOverview = this.overviewReceived.asReadonly();
     public readonly overviewLoadError = computed(() => this.initialOverview.error() !== undefined);
     public readonly isStarting = signal(false);
     public readonly requestError = signal<string | null>(null);
@@ -662,6 +665,7 @@ export class FastingFacade {
     }
 
     private reloadAfterSessionConflict(): void {
+        this.overviewReceived.set(false);
         this.stopTimer();
         this.currentSession.set(null);
         this.initialize();
@@ -674,6 +678,7 @@ export class FastingFacade {
     }
 
     private applyOverview(overview: FastingOverview): void {
+        this.overviewReceived.set(true);
         this.restorePlan(overview);
         this.week.set(overview.week);
         this.currentSession.set(overview.currentSession);

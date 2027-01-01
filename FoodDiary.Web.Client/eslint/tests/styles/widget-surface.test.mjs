@@ -206,7 +206,7 @@ test('dashboard refresh cannot cover the page, while editing can still cover a s
     for (const [file, positions] of [
         ['dashboard.scss', expected],
         ['_dashboard-shell.scss', expected],
-        ['dashboard-sections/dashboard-block/dashboard-block.scss', []],
+        ['dashboard-sections/dashboard-block/dashboard-block.scss', expected.slice(0, 3)],
     ]) {
         const codeFilename = join(app, 'features/dashboard/pages', file);
         const result = await stylelint.lint({ code, codeFilename });
@@ -215,6 +215,30 @@ test('dashboard refresh cannot cover the page, while editing can still cover a s
             warnings.map(item => [item.line, item.column]),
             positions,
             file,
+        );
+    }
+});
+
+test('card refresh cannot mask ready results in client and admin pages', async () => {
+    const code = [
+        '.results__refresh-overlay { display: grid; }',
+        '.catalog { &__loading-mask { position: absolute; } }',
+        '.results[aria-busy="true"]::after { position: absolute; inset: 0; }',
+        '.refreshing { position: fixed; height: 100%; width: 100%; }',
+        '.preview { position: absolute; inset: 0; }',
+        '.pending { position: absolute; inset-inline-end: 0; }',
+    ].join('\n');
+    for (const codeFilename of [
+        join(app, 'features/recipes/pages/list/recipe-list.scss'),
+        join(app, 'components/shared/measurement-history-chart/measurement-history-chart.scss'),
+        join(app, '../../projects/fooddiary-admin/src/app/features/admin-retention/pages/admin-retention.scss'),
+    ]) {
+        const result = await stylelint.lint({ code, codeFilename });
+        const warnings = result.results[0].warnings.filter(item => item.rule === overlayRule);
+        assert.deepEqual(
+            warnings.map(item => item.line),
+            [1, 2, 3, 4],
+            codeFilename,
         );
     }
 });

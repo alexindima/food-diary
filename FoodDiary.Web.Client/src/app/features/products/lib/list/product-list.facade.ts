@@ -130,7 +130,7 @@ export class ProductListFacade {
     public readonly onlyMineFilter = computed(() => this.searchModel().onlyMine);
     public readonly favoritesOnly = signal(false);
     public readonly scope = computed<ProductScope>(() => (this.favoritesOnly() ? 'favorites' : this.onlyMineFilter() ? 'mine' : 'all'));
-    public readonly initialLoading = computed(() => this.productData.isLoading() && this.productData.state().data === null);
+    public readonly initialLoading = computed(() => this.productData.isLoading() && !this.productData.hasCurrentData());
     public readonly isMobileView = this.viewportService.isMobile;
     public readonly hasSearchValue = computed(() => (this.searchValue()?.trim().length ?? 0) > 0);
     public readonly showRecentSection = computed(
@@ -422,7 +422,7 @@ export class ProductListFacade {
         this.viewResource.set(undefined);
         this.viewRead.set(undefined);
         this.cancelCommandRead.next();
-        const id = this.productData.begin();
+        const id = this.productData.begin({ queryKey: `${this.currentLanguage()}:${productListQueryKey(query)}` });
         this.navigationError.set(null);
         // The external provider cannot apply owner, favorites, category, nutrition or image filters.
         this.externalSearch?.search(this.scope() === 'all' && !this.hasActiveFilters() ? search : null);

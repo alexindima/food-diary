@@ -1,6 +1,6 @@
 import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { AuthService } from '../../../services/auth.service';
@@ -14,6 +14,35 @@ async function stabilizeAsync(): Promise<void> {
     TestBed.tick();
     await TestBed.inject(ApplicationRef).whenStable();
 }
+
+it('preserves a resolved day, even without goals, only for the same day and profile', async () => {
+    const user = signal({ id: 'owner', timeZoneId: null });
+    const today = signal(new Date('2026-12-01T00:00:00'));
+    const next = new Subject<null>();
+    const readDay = vi.fn().mockReturnValueOnce(of(null)).mockReturnValue(next);
+    TestBed.configureTestingModule({
+        providers: [
+            CatalogGoalsFacade,
+            { provide: AuthService, useValue: { isAuthenticated: (): boolean => true, getUserId: (): string => user().id } },
+            { provide: UserService, useValue: { user } },
+            { provide: CurrentLocalDayService, useValue: { today } },
+            { provide: DAILY_NUTRITION, useValue: readDay },
+        ],
+    });
+    const facade = TestBed.inject(CatalogGoalsFacade);
+    await stabilizeAsync();
+    expect(facade.displayed()).toBeNull();
+    TestBed.inject(NutritionDataInvalidationService).reportMealMutation();
+    TestBed.tick();
+    expect(facade.loading()).toBe(true);
+    expect(facade.displayed()).toBeNull();
+    today.set(new Date('2026-12-02T00:00:00'));
+    TestBed.tick();
+    expect(facade.displayed()).toBeUndefined();
+    next.next(null);
+    next.complete();
+    await stabilizeAsync();
+});
 
 describe('CatalogGoalsFacade', () => {
     it('keeps goals private across anonymous visits, session changes and failed loads, then refreshes after logging food', async () => {

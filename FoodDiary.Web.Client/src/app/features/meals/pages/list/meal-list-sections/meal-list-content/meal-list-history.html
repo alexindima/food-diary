@@ -8,34 +8,39 @@
     </h2>
     <fd-ui-button icon="add" size="sm" (click)="mealAdd.emit()">{{ 'MEAL_LIST.ADD_TODAY' | translate }}</fd-ui-button>
 </div>
-@if (isLoading()) {
-    <fd-page-skeleton>
-        <div class="fd-stack fd-gap-page-card" aria-busy="true"><fd-skeleton-card /><fd-skeleton-card /></div>
-    </fd-page-skeleton>
-} @else if (emptyState()) {
-    @let copy = emptyCopy();
-    <fd-ui-card>
-        <div class="meal-list__empty-state">
-            <img ngSrc="assets/images/privacy/diary.svg" width="94" height="80" alt="" priority />
-            <strong>{{ copy.title | translate }}</strong>
-            <span>{{ copy.hint | translate }}</span>
-            <fd-ui-button size="sm" variant="secondary" (click)="recover()">{{ copy.action | translate }}</fd-ui-button>
-        </div>
-    </fd-ui-card>
-} @else {
-    <div class="meal-list__groups fd-stack fd-gap-page-card">
-        @for (group of groups(); track group.date.getTime()) {
-            <fd-meal-list-history-day
-                [group]="group"
-                [timeZoneId]="timeZoneId()"
-                [favoriteLoadingIds]="favoriteLoadingIds()"
-                (daySelected)="daySelected.emit($event)"
-                (dayAdd)="dayAdd.emit($event)"
-                (dayRepeated)="dayRepeated.emit($event)"
-                (mealRepeated)="mealRepeated.emit($event)"
-                (mealOpened)="mealOpened.emit($event)"
-                (mealFavoriteToggle)="mealFavoriteToggle.emit($event)"
-            />
+<fd-ui-card layout="frame" [loading]="loading()">
+    <ng-template fdUiCardSkeleton>
+        <fd-page-skeleton>
+            <div class="fd-stack fd-gap-page-card"><fd-skeleton-card /><fd-skeleton-card /></div>
+        </fd-page-skeleton>
+    </ng-template>
+    <ng-template fdUiCardContent>
+        @if (emptyState()) {
+            @let copy = emptyCopy();
+            <fd-ui-card>
+                <div class="meal-list__empty-state">
+                    <img ngSrc="assets/images/privacy/diary.svg" width="94" height="80" alt="" priority />
+                    <strong>{{ copy.title | translate }}</strong>
+                    <span>{{ copy.hint | translate }}</span>
+                    <fd-ui-button size="sm" variant="secondary" (click)="recover()">{{ copy.action | translate }}</fd-ui-button>
+                </div>
+            </fd-ui-card>
+        } @else {
+            <div class="meal-list__groups fd-stack fd-gap-page-card">
+                @for (group of groups(); track group.date.getTime()) {
+                    <fd-meal-list-history-day
+                        [group]="group"
+                        [timeZoneId]="timeZoneId()"
+                        [favoriteLoadingIds]="favoriteLoadingIds()"
+                        (daySelected)="daySelected.emit($event)"
+                        (dayAdd)="dayAdd.emit($event)"
+                        (dayRepeated)="dayRepeated.emit($event)"
+                        (mealRepeated)="mealRepeated.emit($event)"
+                        (mealOpened)="mealOpened.emit($event)"
+                        (mealFavoriteToggle)="mealFavoriteToggle.emit($event)"
+                    />
+                }
+            </div>
         }
-    </div>
-}
+    </ng-template>
+</fd-ui-card>

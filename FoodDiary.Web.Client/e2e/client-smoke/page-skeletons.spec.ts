@@ -861,7 +861,7 @@ async function checkFastingLayoutAsync(body: Locator): Promise<void> {
 }
 
 async function checkDiarySummaryAsync(summary: Locator, width: number): Promise<void> {
-    await expect(summary).not.toHaveAttribute('aria-busy', 'true');
+    await expect(summary.locator('.fd-ui-card')).not.toHaveAttribute('aria-busy', 'true');
     await expect(summary.locator('fd-skeleton')).toHaveCount(0);
     await expect(summary.locator('.track')).toHaveCount(diaryMacroCount);
     const toggle = summary.locator('button');
@@ -938,7 +938,7 @@ async function loadingLandmarksAsync(body: Locator, skeleton: Locator, path: str
     }
     if (path === '/meals') {
         const summary = body.locator('fd-diary-summary');
-        await expect(summary).toHaveAttribute('aria-busy', 'true');
+        await expect(summary.locator('.fd-ui-card')).toHaveAttribute('aria-busy', 'true');
         await expect(summary.locator('button')).toHaveCount(0);
         await expect(summary.locator('.fd-skeleton').first()).toHaveCSS('animation-name', 'none');
         await expect(summary.locator('h2')).toBeVisible({ visible: width === desktopViewport.width });
@@ -966,31 +966,19 @@ for (const style of ['modern', 'classic']) {
     });
 }
 
-function scenarioViewports(scenario: Scenario, includeTablet: boolean): typeof viewports {
+function scenarioViewports(scenario: Scenario): typeof viewports {
     if (scenario.path === '/meals') {
         return diaryViewports;
     }
     if (scenario.path === '/cycle-tracking') {
         return cycleViewports;
     }
-    return includeTablet ? viewportsWithTablet : scenario.path === '/dashboard' ? dashboardViewports : viewports;
+    return scenario.path === '/dashboard' ? dashboardViewports : viewportsWithTablet;
 }
 
 const layouts = scenarios.flatMap(scenario => {
-    const includeTablet =
-        usesRussianTouchLayout(scenario) ||
-        scenario.path.startsWith('/lessons') ||
-        scenario.path === '/statistics' ||
-        scenario.path === '/shopping-lists';
-    const styles =
-        includeTablet ||
-        scenario.path === '/dashboard' ||
-        scenario.path === '/products' ||
-        scenario.path === '/premium' ||
-        scenario.path.startsWith('/meal-plans')
-            ? ['modern', 'classic']
-            : [null];
-    const sizes = scenarioViewports(scenario, includeTablet);
+    const styles = ['modern', 'classic'];
+    const sizes = scenarioViewports(scenario);
     return styles.flatMap(uiStyle => sizes.map(viewport => ({ scenario, uiStyle, viewport })));
 });
 
@@ -1003,7 +991,7 @@ for (const { scenario, uiStyle, viewport } of layouts) {
                 deviceScaleFactor: viewport.width === mobileViewport.width ? 2 : 1,
             });
         }
-        const suffix = uiStyle === null ? '' : ` (${uiStyle})`;
+        const suffix = ` (${uiStyle}${scenario.history !== undefined ? ', with records' : ''})`;
         test(`loading layout matches ${scenario.path} at ${viewport.width}px${suffix}`, async ({ page }) => {
             await page.setViewportSize(viewport);
             await prepareSessionAsync(page, scenario, uiStyle);
@@ -1028,8 +1016,15 @@ for (const { scenario, uiStyle, viewport } of layouts) {
                 await expect(skeleton.locator('.page-skeleton')).toHaveCSS('animation-name', 'none');
                 await expect(skeleton.locator('.fd-skeleton').first()).toHaveCSS('animation-name', 'none');
                 await expect(skeleton.locator('button, input, select, textarea, a[href], [tabindex="0"]')).toHaveCount(0);
-                if (uiStyle !== null) {
-                    await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
+                await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
+                if (scenario.path !== '/dashboard') {
+                    await expect(
+                        skeleton.and(
+                            body.locator(
+                                '.fd-ui-card[aria-busy="true"] > .fd-ui-card__content[inert][aria-hidden="true"] fd-page-skeleton',
+                            ),
+                        ),
+                    ).toHaveCount(1);
                 }
                 await checkWidthAsync(page);
                 const landmarks = await loadingLandmarksAsync(body, skeleton, scenario.path, viewport.width);

@@ -3,7 +3,14 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, linke
 import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiCardComponent, FdUiDialogService } from 'fd-ui-kit';
+import {
+    FdUiButtonComponent,
+    FdUiCardComponent,
+    FdUiCardContentDirective,
+    fdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    FdUiDialogService,
+} from 'fd-ui-kit';
 import { map } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
@@ -35,6 +42,8 @@ const ACTIVITY_PREVIEW_LIMIT = 3;
         TranslatePipe,
         FdUiButtonComponent,
         FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         AdminLoadErrorComponent,
     ],
     templateUrl: './admin-user-page.html',
@@ -62,6 +71,7 @@ export class AdminUserPageComponent {
     private readonly userResource = rxResource({ params: this.userRequest, stream: ({ params }) => this.users.getUser(params.id) });
     protected readonly user = computed(() => (this.userResource.hasValue() ? this.userResource.value() : null));
     protected readonly failed = computed(() => this.accountId() === undefined || this.userResource.error() !== undefined);
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.userResource.isLoading(), this.userResource.hasValue()));
     private readonly activityRequest = computed(() => {
         const user = this.user();
         return user === null ? undefined : { id: user.id, owner: this.userRequest() };

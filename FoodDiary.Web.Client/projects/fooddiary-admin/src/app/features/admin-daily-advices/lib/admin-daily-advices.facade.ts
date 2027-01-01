@@ -19,10 +19,11 @@ export class AdminDailyAdvicesFacade {
     });
     private readonly cachedAdvices = linkedSignal({
         source: this.advicesResource.snapshot,
-        computation: (snapshot, previous): AdminDailyAdvice[] =>
-            snapshot.status === 'resolved' ? snapshot.value : (previous?.value ?? []),
+        computation: (snapshot, previous): AdminDailyAdvice[] | null =>
+            snapshot.status === 'resolved' ? snapshot.value : (previous?.value ?? null),
     });
-    public readonly advices = this.cachedAdvices.asReadonly();
+    public readonly advices = computed(() => this.cachedAdvices() ?? []);
+    public readonly hasAdvices = computed(() => this.cachedAdvices() !== null);
     public readonly loading = this.advicesResource.isLoading;
     public readonly loadFailed = computed(() => this.advicesResource.error() !== undefined);
     public readonly importing = signal(false);
@@ -32,7 +33,7 @@ export class AdminDailyAdvicesFacade {
     public update(id: AdminId<'daily-advice'>, value: AdminDailyAdviceUpdate): Observable<AdminDailyAdvice> {
         return this.api.update(id, value).pipe(
             tap(updated => {
-                this.cachedAdvices.update(advices => advices.map(advice => (advice.id === id ? updated : advice)));
+                this.cachedAdvices.update(advices => advices?.map(advice => (advice.id === id ? updated : advice)) ?? null);
                 this.loadAdvices();
             }),
         );
@@ -41,7 +42,7 @@ export class AdminDailyAdvicesFacade {
     public delete(id: AdminId<'daily-advice'>): Observable<void> {
         return this.api.delete(id).pipe(
             tap(() => {
-                this.cachedAdvices.update(advices => advices.filter(advice => advice.id !== id));
+                this.cachedAdvices.update(advices => advices?.filter(advice => advice.id !== id) ?? null);
                 this.loadAdvices();
             }),
         );

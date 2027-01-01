@@ -34,6 +34,20 @@ describe('ProductListOffSectionComponent', () => {
         const element = fixture.nativeElement as HTMLElement;
 
         expect(element.textContent).toContain('PRODUCT_LIST.OFF_RESULTS');
+        expect(element.querySelector('fd-ui-card [aria-busy="true"] fd-skeleton-card')).toBeInstanceOf(HTMLElement);
+        expect(element.querySelector('.product-list__off-card')).toBeNull();
+    });
+
+    it('keeps the current results mounted when refreshing that search', async () => {
+        const { fixture } = await setupComponentAsync({ products: [createOffProduct()] });
+        const element = fixture.nativeElement as HTMLElement;
+        const row = element.querySelector('.product-list__off-card');
+        expect(row).toBeInstanceOf(HTMLButtonElement);
+        fixture.componentRef.setInput('isLoading', true);
+        fixture.detectChanges();
+        expect(element.querySelector('.product-list__off-card')).toBe(row);
+        expect(element.querySelector('fd-skeleton-card')).toBeNull();
+        expect(element.querySelectorAll('fd-ui-loader')).toHaveLength(1);
     });
 });
 

@@ -23,20 +23,27 @@
                             <fd-privacy-assistant-link />
                         }
                     }
-                    @if (cycle.profile(); as profile) {
-                        <fd-privacy-cycle-consent
-                            [openOnArrival]="section() === 'cycle'"
-                            [nutrition]="profile.nutritionInsightsConsentGranted"
-                            [fertility]="profile.fertilitySignalsConsentGranted"
-                            [accountBusy]="account.accountBusy()"
-                        />
-                    } @else if (cycle.loading()) {
-                        <fd-page-skeleton>
-                            <div class="privacy-settings__placeholder fd-grid fd-align-center fd-gap-card-profile">
-                                <fd-skeleton variant="circle" height="var(--fd-size-control-lg)" />
-                                <fd-skeleton width="50%" />
-                            </div>
-                        </fd-page-skeleton>
+                    @if (cycle.profile() || cycle.loading()) {
+                        <fd-ui-card layout="frame" [loading]="cycleLoading()">
+                            <ng-template fdUiCardSkeleton>
+                                <fd-page-skeleton>
+                                    <div class="privacy-settings__placeholder fd-grid fd-align-center fd-gap-card-profile">
+                                        <fd-skeleton variant="circle" height="var(--fd-size-control-lg)" />
+                                        <fd-skeleton width="50%" />
+                                    </div>
+                                </fd-page-skeleton>
+                            </ng-template>
+                            <ng-template fdUiCardContent>
+                                @if (cycle.profile(); as profile) {
+                                    <fd-privacy-cycle-consent
+                                        [openOnArrival]="section() === 'cycle'"
+                                        [nutrition]="profile.nutritionInsightsConsentGranted"
+                                        [fertility]="profile.fertilitySignalsConsentGranted"
+                                        [accountBusy]="account.accountBusy()"
+                                    />
+                                }
+                            </ng-template>
+                        </fd-ui-card>
                     }
                 </div>
             </fd-ui-card>

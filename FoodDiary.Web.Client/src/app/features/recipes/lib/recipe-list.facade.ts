@@ -210,7 +210,10 @@ export class RecipeListFacade {
         this.previewScope.set(query.scope);
         this.navigationVersion++;
         this.navigationError.set(null);
-        const requestId = this.recipeData.begin();
+        const requestId = this.recipeData.begin({ queryKey: recipeListQueryKey(query) });
+        if (!this.recipeData.hasCurrentData()) {
+            this.recentRecipes.set([]);
+        }
         this.cancelLoad.next();
         this.currentPageIndexState.set(query.page - 1);
         this.searchValue.set(query.search);

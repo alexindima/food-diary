@@ -28,9 +28,12 @@ export class MealPlanListFacade {
         stream: ({ params }) => this.loadListPage(params.query),
     });
 
-    public readonly plans = computed(
-        () => this.currentLoadedPage()?.data ?? (this.isLoading() ? this.lastLoadedPage()?.page.data : null) ?? [],
-    );
+    private readonly visiblePage = computed(() => {
+        const cached = this.cachedListPage();
+        return this.currentLoadedPage() ?? (this.isLoading() && cached?.page === this.queryState.current().page ? cached : null);
+    });
+    public readonly hasResult = computed(() => this.visiblePage() !== null);
+    public readonly plans = computed(() => this.visiblePage()?.data ?? []);
     public readonly totalItems = computed(() => this.currentLoadedPage()?.totalItems ?? this.cachedListPage()?.totalItems ?? 0);
     public readonly isLoading = this.plansResource.isLoading;
     public readonly hasLoadError = computed(() => this.plansResource.error() !== undefined);

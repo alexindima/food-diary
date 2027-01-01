@@ -677,7 +677,7 @@ it('publishes the visible recipes and routes only known recipe IDs from the deve
 
     const requestId = facade.recipeData.begin();
     harness.detectChanges();
-    expect(harness.routeNativeElement?.querySelector('fd-recipe-list-results.refreshing')).toBeInstanceOf(Element);
+    expect(harness.routeNativeElement?.querySelector('fd-ui-card [aria-busy="true"] fd-recipe-list-results')).toBeInstanceOf(Element);
     expect(harness.routeNativeElement?.querySelector('fd-page-skeleton')).toBeNull();
     expect(harness.routeNativeElement?.querySelector('button[aria-label="Recipe"]')).toBeInstanceOf(Element);
     await expect(screen.openEntityAsync('recipe-1')).rejects.toThrow('ID is not in the current recipe list.');

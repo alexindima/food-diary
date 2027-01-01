@@ -17,25 +17,6 @@
     padding-inline: var(--fd-space-card-padding-x);
 }
 
-.lessons-list__loader {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: var(--fd-size-control-touch);
-    aspect-ratio: 1;
-    margin-inline: auto;
-    line-height: 0;
-}
-
-.lessons-list__grid + .lessons-list__loader {
-    position: absolute;
-    inset-block-start: var(--fd-space-card-padding-y);
-    inset-inline: 0;
-    border-radius: var(--fd-radius-pill);
-    background: var(--fd-bg-surface-raised);
-    box-shadow: var(--fd-shadow-md);
-}
-
 .lessons-list__empty {
     padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     text-align: center;

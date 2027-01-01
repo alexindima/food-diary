@@ -43,19 +43,22 @@
             <fd-statistics-period data-tour-id="statistics-period" [(editing)]="editing" />
             @if (facade.periodValidationError(); as error) {
                 <fd-ui-inline-alert role="alert" severity="danger" [message]="error | translate" />
-            } @else if (facade.hasLoadError()) {
-                <fd-error-state (retry)="facade.reload()" />
-            } @else if (!facade.hasStatisticsResponse()) {
-                <fd-page-skeleton><ng-container *ngTemplateOutlet="cards; context: { $implicit: true }" /></fd-page-skeleton>
             } @else {
-                <div class="report" [attr.aria-busy]="facade.isLoading()">
-                    <div [attr.inert]="facade.isLoading() ? '' : null">
-                        <ng-container *ngTemplateOutlet="cards; context: { $implicit: false }" />
-                    </div>
-                    @if (facade.isLoading()) {
-                        <div class="refresh" role="status" [attr.aria-label]="'STATISTICS.LOADING' | translate"><fd-ui-loader /></div>
-                    }
-                </div>
+                @if (facade.hasLoadError()) {
+                    <fd-error-state (retry)="facade.reload()" />
+                }
+                @if (!facade.hasLoadError() || facade.hasStatisticsResponse()) {
+                    <fd-ui-card layout="frame" [loading]="cardLoading()">
+                        <ng-template fdUiCardSkeleton>
+                            <fd-page-skeleton><ng-container *ngTemplateOutlet="cards; context: { $implicit: true }" /></fd-page-skeleton>
+                        </ng-template>
+                        <ng-template fdUiCardContent>
+                            <div class="report">
+                                <ng-container *ngTemplateOutlet="cards; context: { $implicit: false }" />
+                            </div>
+                        </ng-template>
+                    </fd-ui-card>
+                }
             }
         </div>
     </fd-page-body>

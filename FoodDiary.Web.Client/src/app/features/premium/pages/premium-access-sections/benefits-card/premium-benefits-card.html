@@ -1,5 +1,5 @@
-<fd-ui-card>
-    @if (loading()) {
+<fd-ui-card loadingFeedback="group" [loading]="loading()">
+    <ng-template fdUiCardSkeleton>
         <fd-skeleton width="48%" height="var(--fd-text-section-title-size)" />
         <div class="list">
             @for (item of benefits; track item.id) {
@@ -22,7 +22,8 @@
             }
         </div>
         <fd-skeleton variant="rect" height="var(--fd-size-control-touch)" />
-    } @else {
+    </ng-template>
+    <ng-template fdUiCardContent>
         <h2 class="fd-ui-section-title">
             {{ (accessActive() ? 'PREMIUM_PAGE.BENEFITS.TITLE' : 'PREMIUM_PAGE.BENEFITS.OFFER_TITLE') | translate }}
         </h2>
@@ -56,5 +57,5 @@
         >
             {{ (accessActive() ? 'PREMIUM_PAGE.EXAMPLES.TITLE' : 'PREMIUM_PAGE.EXAMPLES.COMPARE') | translate }}
         </fd-ui-button>
-    }
+    </ng-template>
 </fd-ui-card>

@@ -1,24 +1,25 @@
-<fd-ui-card [attr.aria-busy]="loading()">
-    <div class="summary fd-stack fd-gap-card-section">
-        <div class="fd-row fd-wrap fd-align-center fd-justify-between fd-gap-card-inline">
-            <h2 class="fd-ui-card-title">{{ titleKey() | translate }}</h2>
-            <fd-client-nutrition-period
-                [hidden]="!periodVisible()"
-                [dateFrom]="dateFrom()"
-                [dateTo]="dateTo()"
-                (choosePeriod)="choosePeriod.emit()"
-            />
-        </div>
-        @if (loading() && !snapshot()) {
-            <fd-page-skeleton>
-                <div class="fd-stack fd-gap-card-group">
-                    <fd-skeleton width="40%" />
-                    <fd-skeleton height="12rem" variant="rect" />
-                    <fd-skeleton height="6rem" variant="rect" />
-                    <fd-skeleton width="75%" />
-                </div>
-            </fd-page-skeleton>
-        } @else {
+<fd-ui-card [loading]="cardLoading()">
+    <div fdUiCardSlot="header" class="fd-row fd-wrap fd-align-center fd-justify-between fd-gap-card-inline">
+        <h2 class="fd-ui-card-title">{{ titleKey() | translate }}</h2>
+        <fd-client-nutrition-period
+            [hidden]="!periodVisible()"
+            [dateFrom]="dateFrom()"
+            [dateTo]="dateTo()"
+            (choosePeriod)="choosePeriod.emit()"
+        />
+    </div>
+    <ng-template fdUiCardSkeleton>
+        <fd-page-skeleton>
+            <div class="fd-stack fd-gap-card-group">
+                <fd-skeleton width="40%" />
+                <fd-skeleton height="12rem" variant="rect" />
+                <fd-skeleton height="6rem" variant="rect" />
+                <fd-skeleton width="75%" />
+            </div>
+        </fd-page-skeleton>
+    </ng-template>
+    <ng-template fdUiCardContent>
+        <div class="summary fd-stack fd-gap-card-section">
             <fd-ui-checkbox
                 [hidden]="!comparable() || !snapshot()"
                 [checked]="comparePrevious()"
@@ -102,6 +103,6 @@
                     </div>
                 }
             </div>
-        }
-    </div>
+        </div>
+    </ng-template>
 </fd-ui-card>

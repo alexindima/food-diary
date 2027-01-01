@@ -1,12 +1,18 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiHintDirective, FdUiWeekPickerComponent } from 'fd-ui-kit';
+import {
+    FdUiCardComponent,
+    FdUiCardContentDirective,
+    fdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    FdUiHintDirective,
+    FdUiWeekPickerComponent,
+} from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
-import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 
 import { ErrorStateComponent } from '../../../../components/shared/error-state/error-state';
@@ -46,6 +52,8 @@ import { WeeklyOverviewComponent } from './weekly-overview';
         FdUiHintDirective,
         FdUiButtonComponent,
         FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         FdUiWeekPickerComponent,
         PageHeaderComponent,
         PageBodyComponent,
@@ -69,6 +77,11 @@ export class WeeklyCheckInPageComponent {
     private readonly router = inject(Router, { optional: true });
     private readonly followLatest = signal(true);
     protected readonly language = injectCurrentLanguage();
+
+    protected readonly weekLoading = computed(() =>
+        fdUiCardLoading(this.vm.isLoading() || this.vm.isRefreshing(), this.vm.thisWeek() !== undefined),
+    );
+    protected readonly showReport = computed(() => this.vm.isLoading() || this.vm.thisWeek() !== undefined);
 
     public constructor() {
         this.route?.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {

@@ -1,7 +1,18 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, Injector, input, linkedSignal, output } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    DestroyRef,
+    effect,
+    inject,
+    Injector,
+    input,
+    linkedSignal,
+    output,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiCardComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiCardComponent, FdUiCardContentDirective, fdUiCardLoading, FdUiCardSkeletonDirective } from 'fd-ui-kit';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { finalize } from 'rxjs';
 
@@ -16,18 +27,30 @@ import { DiaryPlanItemComponent } from './diary-plan-item';
 
 @Component({
     selector: 'fd-diary-plan',
-    imports: [TranslatePipe, FdUiButtonComponent, FdUiCardComponent, PageSkeletonComponent, SkeletonComponent, DiaryPlanItemComponent],
+    imports: [
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
+        TranslatePipe,
+        FdUiButtonComponent,
+        FdUiCardComponent,
+        PageSkeletonComponent,
+        SkeletonComponent,
+        DiaryPlanItemComponent,
+    ],
     templateUrl: './diary-plan.html',
     styleUrl: './diary-plan.scss',
     providers: [DiaryPlanFacade, MealPlanDiaryFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { '[attr.aria-busy]': 'plan.loading()' },
 })
 export class DiaryPlanComponent {
     private readonly dialogs = inject(FdUiDialogService);
     private readonly injector = inject(Injector);
     private readonly destroy = inject(DestroyRef);
     protected readonly plan = inject(DiaryPlanFacade);
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.plan.loading(), !this.plan.initialLoading()));
+    protected readonly visible = computed(
+        () => this.plan.initialLoading() || this.plan.error() || this.plan.pending().length > 0 || this.plan.skippedCount() > 0,
+    );
     protected readonly expanded = linkedSignal({ source: this.plan.scope, computation: () => false });
 
     public readonly date = input.required<string>();

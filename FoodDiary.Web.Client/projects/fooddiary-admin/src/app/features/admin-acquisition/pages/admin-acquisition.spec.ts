@@ -51,7 +51,7 @@ describe('AdminAcquisitionComponent', () => {
         const comparison = fixture.routeNativeElement?.querySelector('fd-admin-acquisition-comparison');
         expect(comparison?.textContent).not.toContain('Δ');
         expect(comparison?.querySelectorAll(':scope > p')).toHaveLength(1);
-        const values = Array.from(comparison?.querySelectorAll('fd-ui-card p') ?? []).map(element => element.textContent.trim());
+        const values = Array.from(comparison?.querySelectorAll(':scope > fd-ui-card p') ?? []).map(element => element.textContent.trim());
         expect(values).toEqual(['2', '1', '1']);
     });
 
@@ -116,7 +116,7 @@ describe('Acquisition reporting boundaries', () => {
         expect(getRange).toHaveBeenLastCalledWith(
             expect.objectContaining({ fromUtc: '2024-02-29T00:00:00Z', toUtc: '2024-03-01T00:00:00.000Z', eventType: '', channel: '' }),
         );
-        expect(host.textContent).toContain('Loading acquisition data...');
+        expect(host.querySelector('.fd-ui-card[aria-busy="true"] [inert] .admin-card-placeholder')).not.toBeNull();
         expect(page['campaignRows']()).toEqual([]);
         expect(page['channelRows']()).toEqual([]);
         expect(host.querySelector('table')).toBeNull();
@@ -130,7 +130,7 @@ describe('Acquisition reporting boundaries', () => {
         expect(getRange).not.toHaveBeenCalled();
         expect(page['campaignRows']()).toEqual([]);
         expect(page['channelRows']()).toEqual([]);
-        expect(host.textContent).not.toContain('Loading acquisition data...');
+        expect(host.querySelector('.admin-card-placeholder')).toBeNull();
         expect(host.querySelector('[aria-labelledby="acquisition-events-title"]')).toBeNull();
     });
 

@@ -18,7 +18,7 @@ const GOAL_URL = `${environment.apiUrls.users}/desired-waist`;
 const ENTRY_DIALOG = 'fd-waist-history-entry-dialog';
 const GOAL_DIALOG = 'fd-waist-history-goal-dialog';
 const CALENDAR = 'fd-measurement-history-calendar';
-const ENTRIES_LOADER = `${CALENDAR}[aria-busy="true"]`;
+const ENTRIES_LOADER = `${CALENDAR} .fd-ui-card[aria-busy="true"]`;
 const ADD = '[data-tour-id="waist-history-entry-action"] button';
 const CONFIGURE_GOAL = 'fd-waist-history-overview-card [data-tour-id="waist-history-goal"] button';
 const INITIAL_MEASUREMENT = 81;

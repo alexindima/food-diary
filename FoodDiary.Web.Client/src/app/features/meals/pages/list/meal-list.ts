@@ -18,7 +18,7 @@ import { convertToParamMap } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
 import type { FdUiDateRangeValue } from 'fd-ui-kit';
-import { FdUiHintDirective, FdUiSegmentedToggleComponent } from 'fd-ui-kit';
+import { fdUiCardLoading, FdUiHintDirective, FdUiSegmentedToggleComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { catchError, debounceTime, defaultIfEmpty, EMPTY, filter, finalize, from, Subject, switchMap, tap } from 'rxjs';
@@ -174,6 +174,9 @@ export class MealListComponent {
     );
     protected readonly dayLoading = computed(() => this.mealData.isLoading() || this.requestedOverview() === undefined);
 
+    protected readonly cardLoading = computed(() =>
+        fdUiCardLoading(this.dayLoading() || this.overview.isLoading(), this.mealListFacade.hasCurrentOverview()),
+    );
     protected readonly mealData = this.mealListFacade.mealData;
     protected readonly repeatSuggestion = injectDiaryRepeatSuggestion(() =>
         !this.isHistory() && this.isToday() && !this.dayLoading() && this.summary()?.mealCount === 0

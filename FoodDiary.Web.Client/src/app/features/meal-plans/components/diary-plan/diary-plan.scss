@@ -1,8 +1,7 @@
 @use 'variables' as variables;
 
 :host {
-    display: grid;
-    gap: var(--fd-space-page-card-gap);
+    display: block;
     min-width: 0;
 }
 

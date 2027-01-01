@@ -28,166 +28,175 @@
         />
     </fd-page-header>
     <fd-page-body
-        ><div class="fd-stack fd-gap-page-card">
-            @if (loading()) {
+        ><fd-ui-card layout="frame" [loading]="cardLoading()">
+            <ng-template fdUiCardSkeleton>
                 <fd-page-skeleton>
                     <fd-skeleton height="9rem" variant="rect" />
                     <fd-skeleton height="2.75rem" variant="rect" />
                     <div class="layout"><fd-skeleton height="25rem" variant="rect" /><fd-skeleton height="16rem" variant="rect" /></div>
                 </fd-page-skeleton>
-            } @else if (client(); as person) {
-                <section class="hero" data-tour-id="client-dashboard-profile">
-                    <img class="scene" src="assets/images/dietologist-client.svg" alt="" />
-                    <div class="identity">
-                        @if (person.permissions.shareProfile && person.profileImage) {
-                            <img class="avatar" alt="" [src]="person.profileImage" />
-                        } @else {
-                            <span class="avatar" aria-hidden="true">{{ initials() }}</span>
-                        }
-                        <div>
-                            <h2 class="client-title">{{ clientTitle() }}</h2>
-                            <p class="sub" [hidden]="!bio()">{{ bio() }}</p>
-                        </div>
-                    </div>
-                    <div class="actions" data-tour-id="client-dashboard-recommendations">
-                        <fd-ui-button
-                            data-action="new-advice"
-                            icon="edit"
-                            [disabled]="recommendationDisabled()"
-                            [disabledReason]="recommendationDisabledReason()"
-                            (click)="openPanel('write')"
-                            >{{ 'CLIENT_CARD.ADVICE' | translate }}</fd-ui-button
-                        >
-                        <fd-ui-button data-action="new-task" icon="add" variant="secondary" (click)="openPanel('task')">{{
-                            'CLIENT_CARD.TASK' | translate
-                        }}</fd-ui-button>
-                    </div>
-                </section>
-                <fd-ui-segmented-toggle
-                    appearance="soft"
-                    size="compact"
-                    data-tour-id="client-dashboard-period"
-                    [options]="tabs()"
-                    [selectedValue]="tab()"
-                    [fullWidth]="true"
-                    [stackOnNarrow]="false"
-                    [ariaLabel]="'CLIENT_CARD.SECTIONS' | translate"
-                    (selectedValueChange)="selectTab($event)"
-                />
+            </ng-template>
+            <ng-template fdUiCardContent>
+                <div class="fd-stack fd-gap-page-card">
+                    @if (client(); as person) {
+                        <section class="hero" data-tour-id="client-dashboard-profile">
+                            <img class="scene" src="assets/images/dietologist-client.svg" alt="" />
+                            <div class="identity">
+                                @if (person.permissions.shareProfile && person.profileImage) {
+                                    <img class="avatar" alt="" [src]="person.profileImage" />
+                                } @else {
+                                    <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+                                }
+                                <div>
+                                    <h2 class="client-title">{{ clientTitle() }}</h2>
+                                    <p class="sub" [hidden]="!bio()">{{ bio() }}</p>
+                                </div>
+                            </div>
+                            <div class="actions" data-tour-id="client-dashboard-recommendations">
+                                <fd-ui-button
+                                    data-action="new-advice"
+                                    icon="edit"
+                                    [disabled]="recommendationDisabled()"
+                                    [disabledReason]="recommendationDisabledReason()"
+                                    (click)="openPanel('write')"
+                                    >{{ 'CLIENT_CARD.ADVICE' | translate }}</fd-ui-button
+                                >
+                                <fd-ui-button data-action="new-task" icon="add" variant="secondary" (click)="openPanel('task')">{{
+                                    'CLIENT_CARD.TASK' | translate
+                                }}</fd-ui-button>
+                            </div>
+                        </section>
+                        <fd-ui-segmented-toggle
+                            appearance="soft"
+                            size="compact"
+                            data-tour-id="client-dashboard-period"
+                            [options]="tabs()"
+                            [selectedValue]="tab()"
+                            [fullWidth]="true"
+                            [stackOnNarrow]="false"
+                            [ariaLabel]="'CLIENT_CARD.SECTIONS' | translate"
+                            (selectedValueChange)="selectTab($event)"
+                        />
 
-                <fd-ui-button icon="refresh" fill="text" [hidden]="!sectionLoadError()" (click)="retry()">{{
-                    'CLIENT_CARD.RETRY' | translate
-                }}</fd-ui-button>
-                <ng-container
-                    [ngTemplateOutlet]="{ overview: overview, diary: diaryPanel, tasks: taskList, recommendations: adviceList }[tab()]"
-                />
-                <ng-template #overview
-                    ><fd-client-overview
-                        [client]="person"
-                        [dateFrom]="selectedDateFrom()"
-                        [dateTo]="selectedDateTo()"
-                        [selectedDay]="selectedDay()"
-                        [snapshot]="dashboard()"
-                        [goals]="goals()"
-                        [loading]="detailsLoading() || goalsBusy()"
-                        [hasNutrition]="hasNutrition()"
-                        [hasPeriodFilterPermission]="hasPeriodFilterPermission()"
-                        [hasAnyPermission]="hasAnyPermission()"
-                        [hydration]="hydrationSummary()"
-                        [fasting]="fastingSummary()"
-                        [(comparePrevious)]="comparePrevious"
-                        (choosePeriod)="openPanel('period')"
-                        (daySelected)="openDay($event)"
-                        ><fd-client-latest-reply
-                            [reply]="latestReply()"
-                            [recent]="recommendations()[0]"
-                            [busy]="adviceBusy()"
-                            [shareMeals]="person.permissions.shareMeals"
-                            (discussionSelected)="showDiscussion($event)"
-                            (mealSelected)="showTopicMeal($event)" /><fd-client-tasks-preview
-                            [counts]="taskCount()"
-                            [tasks]="visibleTasks()"
-                            [busy]="tasksBusy()"
-                            (assignRequested)="openPanel('task')"
-                            (taskSelected)="showTask($event)"
-                            (showAll)="selectTab('tasks')" /></fd-client-overview
-                ></ng-template>
-                <ng-template #diaryPanel
-                    ><fd-client-dashboard-meals-card
-                        [client]="person"
-                        [dateFrom]="selectedDateFrom()"
-                        [dateTo]="selectedDateTo()"
-                        [selectedDay]="selectedDay()"
-                        [snapshot]="diary()"
-                        [goals]="goals()"
-                        [loading]="diaryLoading()"
-                        [periodSnapshot]="dashboard()"
-                        [selectedMealId]="selectedMealId()"
-                        [returnLabel]="returnLabel()"
-                        [canRecommend]="canRecommend()"
-                        [loadingMore]="loadingMoreMeals()"
-                        [moreError]="moreMealsError()"
-                        (loadMore)="loadMoreMeals()"
-                        (mealSelected)="selectedMealId.set($event)"
-                        (recommend)="openPanel('write', $event)"
-                        (returnRequested)="returnFromDay()"
-                        (choosePeriod)="openPanel('period')"
-                        (daySelected)="openDay($event, null, returnSection())"
-                    />
-                    <fd-ui-button
-                        fill="text"
-                        icon="refresh"
-                        [hidden]="!diaryFailed()"
-                        (click)="openDay(selectedDay(), selectedMealId(), returnSection())"
-                        >{{ 'CLIENT_CARD.RETRY' | translate }}</fd-ui-button
-                    ></ng-template
-                >
-                <ng-template #taskList
-                    ><fd-client-task-list
-                        [recommendations]="recommendations()"
-                        [tasks]="tasks()"
-                        [selectedTask]="selectedTask()"
-                        [busy]="tasksBusy()"
-                        [hasMore]="moreTasks()"
-                        [shareMeals]="person.permissions.shareMeals"
-                        [changingTaskIds]="changingTaskIds()"
-                        (assignRequested)="openPanel('task')"
-                        (loadMore)="loadTasks(taskPage() + 1)"
-                        (taskSelected)="showTask($event)"
-                        (backRequested)="selectedTaskId.set(null)"
-                        (mealSelected)="openLinkedMeal($event)"
-                        (discussionSelected)="showDiscussion($event)"
-                        (cancelRequested)="cancelTask($event)"
-                /></ng-template>
-                <ng-template #adviceList
-                    ><fd-client-advice-list
-                        [recommendations]="recommendations()"
-                        [selectedTopic]="selectedTopic()"
-                        [busy]="adviceBusy()"
-                        [hasMore]="moreAdvice()"
-                        [shareMeals]="person.permissions.shareMeals"
-                        [relatedTasks]="relatedTasks()"
-                        [moreRelated]="moreRelated()"
-                        [relatedBusy]="relatedBusy()"
-                        (loadRelated)="loadRelated()"
-                        (loadMore)="loadAdvice(advicePage() + 1)"
-                        (discussionSelected)="showDiscussion($event)"
-                        (backRequested)="openDiscussionId.set(null)"
-                        (mealSelected)="showTopicMeal($event)"
-                        (taskSelected)="showTask($event)"
-                        (taskRequested)="openPanel('task', undefined, $event)"
-                        (opened)="markOpened($event)"
-                        (replied)="replied($event)"
-                /></ng-template>
-            } @else {
-                <fd-ui-card
-                    ><div class="empty">
-                        <p>{{ error() ?? 'DIETOLOGIST.CLIENT_DASHBOARD.NOT_FOUND' | translate }}</p>
-                        <fd-ui-button fill="outline" icon="refresh" (click)="retry()">{{ 'CLIENT_CARD.RETRY' | translate }}</fd-ui-button>
-                    </div></fd-ui-card
-                >
-            }
-        </div></fd-page-body
+                        <fd-ui-button icon="refresh" fill="text" [hidden]="!sectionLoadError()" (click)="retry()">{{
+                            'CLIENT_CARD.RETRY' | translate
+                        }}</fd-ui-button>
+                        <ng-container
+                            [ngTemplateOutlet]="
+                                { overview: overview, diary: diaryPanel, tasks: taskList, recommendations: adviceList }[tab()]
+                            "
+                        />
+                        <ng-template #overview
+                            ><fd-client-overview
+                                [client]="person"
+                                [dateFrom]="selectedDateFrom()"
+                                [dateTo]="selectedDateTo()"
+                                [selectedDay]="selectedDay()"
+                                [snapshot]="dashboard()"
+                                [goals]="goals()"
+                                [loading]="detailsLoading() || goalsBusy()"
+                                [hasNutrition]="hasNutrition()"
+                                [hasPeriodFilterPermission]="hasPeriodFilterPermission()"
+                                [hasAnyPermission]="hasAnyPermission()"
+                                [hydration]="hydrationSummary()"
+                                [fasting]="fastingSummary()"
+                                [(comparePrevious)]="comparePrevious"
+                                (choosePeriod)="openPanel('period')"
+                                (daySelected)="openDay($event)"
+                                ><fd-client-latest-reply
+                                    [reply]="latestReply()"
+                                    [recent]="recommendations()[0]"
+                                    [busy]="adviceBusy()"
+                                    [shareMeals]="person.permissions.shareMeals"
+                                    (discussionSelected)="showDiscussion($event)"
+                                    (mealSelected)="showTopicMeal($event)" /><fd-client-tasks-preview
+                                    [counts]="taskCount()"
+                                    [tasks]="visibleTasks()"
+                                    [busy]="tasksBusy()"
+                                    (assignRequested)="openPanel('task')"
+                                    (taskSelected)="showTask($event)"
+                                    (showAll)="selectTab('tasks')" /></fd-client-overview
+                        ></ng-template>
+                        <ng-template #diaryPanel
+                            ><fd-client-dashboard-meals-card
+                                [client]="person"
+                                [dateFrom]="selectedDateFrom()"
+                                [dateTo]="selectedDateTo()"
+                                [selectedDay]="selectedDay()"
+                                [snapshot]="diary()"
+                                [goals]="goals()"
+                                [loading]="diaryLoading()"
+                                [periodSnapshot]="dashboard()"
+                                [selectedMealId]="selectedMealId()"
+                                [returnLabel]="returnLabel()"
+                                [canRecommend]="canRecommend()"
+                                [loadingMore]="loadingMoreMeals()"
+                                [moreError]="moreMealsError()"
+                                (loadMore)="loadMoreMeals()"
+                                (mealSelected)="selectedMealId.set($event)"
+                                (recommend)="openPanel('write', $event)"
+                                (returnRequested)="returnFromDay()"
+                                (choosePeriod)="openPanel('period')"
+                                (daySelected)="openDay($event, null, returnSection())"
+                            />
+                            <fd-ui-button
+                                fill="text"
+                                icon="refresh"
+                                [hidden]="!diaryFailed()"
+                                (click)="openDay(selectedDay(), selectedMealId(), returnSection())"
+                                >{{ 'CLIENT_CARD.RETRY' | translate }}</fd-ui-button
+                            ></ng-template
+                        >
+                        <ng-template #taskList
+                            ><fd-client-task-list
+                                [recommendations]="recommendations()"
+                                [tasks]="tasks()"
+                                [selectedTask]="selectedTask()"
+                                [busy]="tasksBusy()"
+                                [hasMore]="moreTasks()"
+                                [shareMeals]="person.permissions.shareMeals"
+                                [changingTaskIds]="changingTaskIds()"
+                                (assignRequested)="openPanel('task')"
+                                (loadMore)="loadTasks(taskPage() + 1)"
+                                (taskSelected)="showTask($event)"
+                                (backRequested)="selectedTaskId.set(null)"
+                                (mealSelected)="openLinkedMeal($event)"
+                                (discussionSelected)="showDiscussion($event)"
+                                (cancelRequested)="cancelTask($event)"
+                        /></ng-template>
+                        <ng-template #adviceList
+                            ><fd-client-advice-list
+                                [recommendations]="recommendations()"
+                                [selectedTopic]="selectedTopic()"
+                                [busy]="adviceBusy()"
+                                [hasMore]="moreAdvice()"
+                                [shareMeals]="person.permissions.shareMeals"
+                                [relatedTasks]="relatedTasks()"
+                                [moreRelated]="moreRelated()"
+                                [relatedBusy]="relatedBusy()"
+                                (loadRelated)="loadRelated()"
+                                (loadMore)="loadAdvice(advicePage() + 1)"
+                                (discussionSelected)="showDiscussion($event)"
+                                (backRequested)="openDiscussionId.set(null)"
+                                (mealSelected)="showTopicMeal($event)"
+                                (taskSelected)="showTask($event)"
+                                (taskRequested)="openPanel('task', undefined, $event)"
+                                (opened)="markOpened($event)"
+                                (replied)="replied($event)"
+                        /></ng-template>
+                    } @else {
+                        <fd-ui-card
+                            ><div class="empty">
+                                <p>{{ error() ?? 'DIETOLOGIST.CLIENT_DASHBOARD.NOT_FOUND' | translate }}</p>
+                                <fd-ui-button fill="outline" icon="refresh" (click)="retry()">{{
+                                    'CLIENT_CARD.RETRY' | translate
+                                }}</fd-ui-button>
+                            </div></fd-ui-card
+                        >
+                    }
+                </div></ng-template
+            ></fd-ui-card
+        ></fd-page-body
     >
 </div>
 <ng-template #editor>

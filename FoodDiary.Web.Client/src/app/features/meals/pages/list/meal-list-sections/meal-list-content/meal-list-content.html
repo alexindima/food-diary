@@ -6,7 +6,7 @@
         [dateRange]="dateRange()"
         [currentYear]="currentYear()"
         [timeZoneId]="timeZoneId()"
-        [isLoading]="isLoading()"
+        [loading]="loading()"
         [emptyState]="emptyState()"
         [onlyDateFilter]="onlyDateFilter()"
         [favoriteLoadingIds]="favoriteLoadingIds()"
@@ -19,7 +19,7 @@
         (mealOpened)="mealOpened.emit($event)"
         (mealFavoriteToggle)="mealFavoriteToggle.emit($event)"
     />
-    @if (totalPages() > 1) {
+    @if (loading() !== 'initial' && totalPages() > 1) {
         <fd-ui-pagination
             class="meal-list__pagination"
             [length]="totalItems()"
@@ -34,7 +34,7 @@
         [descending]="descending()"
         [repeatSuggestion]="repeatSuggestion()"
         [timeZoneId]="timeZoneId()"
-        [isLoading]="isLoading()"
+        [loading]="loading()"
         [favoriteLoadingIds]="favoriteLoadingIds()"
         (dayRepeated)="dayRepeated.emit(undefined)"
         (sortToggle)="sortToggle.emit()"

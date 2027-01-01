@@ -16,7 +16,15 @@ import { form, FormField } from '@angular/forms/signals';
 import { convertToParamMap, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiHintDirective, FdUiLoaderComponent, FdUiSegmentedToggleComponent, FdUiSelectComponent } from 'fd-ui-kit';
+import {
+    FdUiCardComponent,
+    FdUiCardContentDirective,
+    fdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    FdUiHintDirective,
+    FdUiSegmentedToggleComponent,
+    FdUiSelectComponent,
+} from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiFormDirective } from 'fd-ui-kit/form/fd-ui-form.directive';
@@ -74,6 +82,9 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
 @Component({
     selector: 'fd-recipe-list',
     imports: [
+        FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         FormField,
         FdUiFormDirective,
         TranslatePipe,
@@ -84,7 +95,6 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
         NgTemplateOutlet,
         FdUiSegmentedToggleComponent,
         FdUiSelectComponent,
-        FdUiLoaderComponent,
         ErrorStateComponent,
         PageHeaderComponent,
         PageBodyComponent,
@@ -129,8 +139,9 @@ export class RecipeListComponent {
     public readonly scope = input(undefined, { transform: firstQueryValue });
     public readonly sortBy = input(undefined, { transform: firstQueryValue });
     public readonly layout = input(undefined, { transform: firstQueryValue });
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.recipeData.isLoading(), this.recipeData.hasCurrentData()));
     protected readonly compact = computed(() => this.layout() === 'list');
-    protected readonly initialLoading = computed(() => this.recipeData.isLoading() && this.recipeData.state().data === null);
+    protected readonly initialLoading = computed(() => this.cardLoading() === 'initial');
     protected readonly canShowRecentSection = this.recipeListFacade.canShowRecentSection;
     protected readonly placeholders = Array.from({ length: this.recipeListFacade.pageSize / 2 }, (_, index) => index);
     public readonly category = input(undefined, { transform: firstQueryValue });

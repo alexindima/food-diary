@@ -122,9 +122,9 @@ describe('Subscription overview actions', () => {
         );
     });
 
-    it('does not expose stale actions while the overview is reloading', async () => {
+    it('does not expose stale actions before the account has loaded', async () => {
         const fixture = await renderOverviewAsync(activeOverview);
-        fixture.componentRef.setInput('isLoading', true);
+        fixture.componentRef.setInput('loading', 'initial');
         fixture.detectChanges();
 
         expect(host(fixture).querySelector('button')).toBeNull();
@@ -238,7 +238,7 @@ async function renderOverviewAsync(overview: BillingOverview): Promise<Component
         periodStart: 'Nov 1, 2026',
         nextBillingAttempt: 'Dec 1, 2026',
     });
-    for (const [name, value] of Object.entries({ overview, viewModel, portalLoading: false, trialLoading: false, isLoading: false })) {
+    for (const [name, value] of Object.entries({ overview, viewModel, portalLoading: false, trialLoading: false, loading: 'idle' })) {
         fixture.componentRef.setInput(name, value);
     }
     fixture.detectChanges();

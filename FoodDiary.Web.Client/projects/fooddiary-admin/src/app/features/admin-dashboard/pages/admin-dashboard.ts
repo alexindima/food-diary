@@ -2,7 +2,15 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSign
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiDateInputComponent, FdUiSelectComponent } from 'fd-ui-kit';
+import {
+    FdUiButtonComponent,
+    FdUiCardComponent,
+    FdUiCardContentDirective,
+    fdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    FdUiDateInputComponent,
+    FdUiSelectComponent,
+} from 'fd-ui-kit';
 
 import { adminPeriod, adminPeriodInputDate } from '../../../shared/period/admin-period';
 import { ADMIN_DATE_TEXT_LENGTH, firstAdminQueryValue } from '../../../shared/period/admin-query';
@@ -17,7 +25,16 @@ const dashboardPreset = (value: string | null): Preset => PRESETS.find(item => i
 
 @Component({
     selector: 'fd-admin-dashboard',
-    imports: [TranslatePipe, AdminDashboardContentComponent, FdUiButtonComponent, FdUiSelectComponent, FdUiDateInputComponent],
+    imports: [
+        FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
+        TranslatePipe,
+        AdminDashboardContentComponent,
+        FdUiButtonComponent,
+        FdUiSelectComponent,
+        FdUiDateInputComponent,
+    ],
     templateUrl: './admin-dashboard.html',
     styleUrl: './admin-dashboard.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,8 +70,16 @@ export class AdminDashboardComponent {
         },
         stream: ({ params }) => this.dashboard.getOverview(params.range),
     });
+    protected readonly metricLabels = [
+        { title: 'ADMIN_OVERVIEW.GROSS', hint: 'ADMIN_OVERVIEW.GROSS_HINT' },
+        { title: 'ADMIN_OVERVIEW.NET', hint: 'ADMIN_OVERVIEW.NET_HINT' },
+        { title: 'ADMIN_OVERVIEW.REGISTRATIONS', hint: 'ADMIN_OVERVIEW.REGISTRATIONS_HINT' },
+        { title: 'ADMIN_OVERVIEW.PAYING_USERS', hint: 'ADMIN_OVERVIEW.PAYING_HINT' },
+        { title: 'ADMIN_OVERVIEW.AI_TOKENS', hint: 'ADMIN_OVERVIEW.AI_HINT' },
+    ];
     protected readonly data = computed(() => (this.overviewResource.hasValue() ? this.overviewResource.value() : null));
     protected readonly isLoading = this.overviewResource.isLoading;
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.isLoading(), this.data() !== null));
     protected readonly failed = computed(() => this.overviewResource.error() !== undefined);
 
     protected setPreset(value: string | null): void {
@@ -84,8 +109,10 @@ export class AdminDashboardComponent {
     }
 
     protected reload(): void {
-        // Refresh replaces an in-flight request for the applied period.
-        this.refreshRevision.update(revision => revision + 1);
+        // Keep the current reading on refresh, but supersede a pending request if reload is unavailable.
+        if (!this.overviewResource.reload()) {
+            this.refreshRevision.update(revision => revision + 1);
+        }
     }
 
     private range(period: Preset, from: string | Date | null, to: string | Date | null): DashboardRange | null {

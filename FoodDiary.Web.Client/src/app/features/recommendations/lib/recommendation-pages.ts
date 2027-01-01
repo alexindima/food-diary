@@ -9,11 +9,13 @@ export class RecommendationPages<K, T extends { id: string }> {
     public readonly busy = signal(false);
     public readonly failed = signal(false);
     public readonly more = signal(false);
-    public readonly initial = computed(() => this.busy() && this.rows().length === 0);
+    private readonly hasResult = signal(false);
+    private readonly refreshHead = signal(false);
+    public readonly initial = computed(() => this.busy() && !this.hasResult());
+    public readonly refreshing = computed(() => this.busy() && this.hasResult() && this.refreshHead());
     private request?: Subscription;
     private readonly patches = new Map<string, Partial<T>>();
     private page = 1;
-    private refreshHead = false;
     private current: K | undefined;
 
     public constructor(
@@ -31,12 +33,18 @@ export class RecommendationPages<K, T extends { id: string }> {
     }
 
     public reload(): void {
-        this.reset(this.current);
+        if (this.hasResult()) {
+            // Reload replaces the collection on arrival, unlike a background head merge after a reply.
+            this.page = 1;
+            this.refreshFirstPage();
+        } else {
+            this.reset(this.current);
+        }
     }
 
     protected refreshFirstPage(): void {
         this.request?.unsubscribe();
-        this.refreshHead = true;
+        this.refreshHead.set(true);
         this.next();
     }
 
@@ -55,7 +63,7 @@ export class RecommendationPages<K, T extends { id: string }> {
         }
         this.busy.set(true);
         this.failed.set(false);
-        const page = this.refreshHead ? 1 : this.page;
+        const page = this.refreshHead() ? 1 : this.page;
         this.request = this.load(key, page)
             .pipe(
                 finalize(() => {
@@ -75,16 +83,17 @@ export class RecommendationPages<K, T extends { id: string }> {
 
     private receive(page: number, items: T[]): void {
         const merged = items.map(item => ({ ...item, ...this.patches.get(item.id) }));
-        if (this.refreshHead && items.length === PLAN_PAGE_SIZE) {
+        if (this.refreshHead() && this.page > 1 && items.length === PLAN_PAGE_SIZE) {
             // A reply can move a row from beyond the loaded pages. Keep existing rows and the continuation.
             const ids = new Set(merged.map(item => item.id));
             this.rows.update(previous => [...merged, ...previous.filter(item => !ids.has(item.id))]);
-        } else if (this.refreshHead) {
+        } else if (this.refreshHead()) {
             this.rows.set(merged);
         } else {
             this.rows.update(previous => [...new Map([...previous, ...merged].map(item => [item.id, item])).values()]);
         }
-        this.refreshHead = false;
+        this.hasResult.set(true);
+        this.refreshHead.set(false);
         if (page + 1 >= this.page || items.length < PLAN_PAGE_SIZE) {
             this.more.set(items.length === PLAN_PAGE_SIZE);
             this.page = page + 1;
@@ -94,7 +103,8 @@ export class RecommendationPages<K, T extends { id: string }> {
     private reset(key: K | undefined): void {
         this.request?.unsubscribe();
         this.page = 1;
-        this.refreshHead = false;
+        this.hasResult.set(false);
+        this.refreshHead.set(false);
         this.current = key;
         this.rows.set([]);
         this.more.set(false);

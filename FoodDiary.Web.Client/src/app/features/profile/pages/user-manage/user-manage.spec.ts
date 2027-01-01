@@ -1,6 +1,6 @@
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { signal, type WritableSignal } from '@angular/core';
-import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { type ComponentFixture, DeferBlockBehavior, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
@@ -511,7 +511,7 @@ describe('Profile dietologist writes during notification refresh', () => {
         );
         startDietologistRelationshipRefresh(stale);
         dietologistService.getRelationship.mockReturnValueOnce(of(saved));
-        expect(card.textContent).toContain('USER_MANAGE.DIETOLOGIST_LOADING');
+        expect(card.querySelector('[aria-busy="true"] fd-user-manage-dietologist-summary')).toBeInstanceOf(HTMLElement);
 
         save.next();
         save.complete();
@@ -557,7 +557,7 @@ describe('Profile dietologist writes during notification refresh', () => {
         expect(dietologistService.revokeRelationship).toHaveBeenCalledOnce();
         startDietologistRelationshipRefresh(stale);
         dietologistService.getRelationship.mockReturnValueOnce(of(null));
-        expect(card.textContent).toContain('USER_MANAGE.DIETOLOGIST_LOADING');
+        expect(card.querySelector('[aria-busy="true"] fd-user-manage-dietologist-summary')).toBeInstanceOf(HTMLElement);
 
         disconnect.next();
         disconnect.complete();
@@ -790,8 +790,8 @@ describe('Profile pending dietologist invitation recovery', () => {
 
         notificationService.notificationsChangedVersion.update(version => version + 1);
         fixture.detectChanges();
-        expect(card.textContent).toContain('USER_MANAGE.DIETOLOGIST_LOADING');
-        expect(card.querySelector(dietologistAction)).toBeNull();
+        expect(card.querySelector('[aria-busy="true"] fd-user-manage-dietologist-summary')).toBeInstanceOf(HTMLElement);
+        expect(dietologistButton(card, dietologistAction).disabled).toBe(true);
         pendingRefresh.error(new Error('Relationship temporarily unavailable'));
         fixture.detectChanges();
         expect(dietologistError(card)).toBe('USER_MANAGE.DIETOLOGIST_LOAD_ERROR');
@@ -1062,7 +1062,7 @@ describe('UserManageComponent notification relationship refresh', () => {
 
         superseded.error(new Error('Previous relationship request failed'));
         fixture.detectChanges();
-        expect(card.textContent).toContain('USER_MANAGE.DIETOLOGIST_LOADING');
+        expect(card.querySelector('[aria-busy="true"] fd-user-manage-dietologist-summary')).toBeInstanceOf(HTMLElement);
         expect(facade.dietologistRelationship()).toEqual(invitation);
 
         const accepted = dietologistRelationship('Accepted');
@@ -1963,6 +1963,8 @@ type ProfileManageFacadeMock = {
     setDietologistRelationship: ProfileManageFacade['setDietologistRelationship'];
     currentWeight: WritableSignal<number | null>;
     currentWaist: WritableSignal<number | null>;
+    overviewLoading: WritableSignal<boolean>;
+    weightLoading: WritableSignal<boolean>;
     hasWeightLoadError: WritableSignal<boolean>;
     hasWaistLoadError: WritableSignal<boolean>;
     retryWeight: ProfileManageFacade['retryWeight'];
@@ -2001,6 +2003,8 @@ async function createComponentAsync(
     toastService = createToastServiceMock();
 
     await TestBed.configureTestingModule({
+        // The unrelated security panels normally defer until visible, which requires a browser viewport.
+        deferBlockBehavior: DeferBlockBehavior.Manual,
         imports: [UserManageComponent],
         providers: [...createTestingProviders(), provideTranslateTesting()],
     })
@@ -2179,6 +2183,8 @@ function createFacadeMock(relationship: DietologistRelationship | null, user: Us
         },
         currentWeight: signal<number | null>(null),
         currentWaist: signal<number | null>(null),
+        overviewLoading: signal(false),
+        weightLoading: signal(false),
         hasWeightLoadError: signal(false),
         hasWaistLoadError: signal(false),
         retryWeight: vi.fn(),

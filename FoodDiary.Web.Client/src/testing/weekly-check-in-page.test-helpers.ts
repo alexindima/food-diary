@@ -78,6 +78,7 @@ type SignalFields = Pick<
     | 'weeklyGoal'
     | 'selectedWeekGoal'
     | 'isGoalLoading'
+    | 'hasGoalResult'
     | 'isSelectedWeekGoalLoading'
     | 'hasGoalError'
     | 'hasSelectedWeekGoalError'
@@ -111,6 +112,7 @@ function createFacadeMock(): WeeklyCheckInFacadeMock {
         weeklyGoal: signal<WeeklyGoal | null>(null),
         selectedWeekGoal: signal<WeeklyGoal | null>(null),
         isGoalLoading: signal(false),
+        hasGoalResult: signal(true),
         isSelectedWeekGoalLoading: signal(false),
         hasGoalError: signal(false),
         hasSelectedWeekGoalError: signal(false),

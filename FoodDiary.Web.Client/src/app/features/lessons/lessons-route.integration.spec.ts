@@ -100,7 +100,7 @@ describe('Lessons progressive loading', () => {
         expect(skeleton?.getAttribute('role')).toBe('status');
         expect(skeleton?.querySelector('[inert][aria-hidden="true"] .academy-progress')).toBeInstanceOf(HTMLElement);
         expect(skeleton?.querySelectorAll('.lesson-card')).toHaveLength(PAGE_SIZE);
-        expect(page.querySelector('fd-ui-loader')).toBeNull();
+        expect(page.querySelector('fd-ui-card [aria-busy="true"] fd-page-skeleton')).toBe(skeleton);
 
         const result = { ...createPage([SECOND_LESSON]), nextLesson: FIRST_LESSON, totalLessonCount: 2 };
         initial.next(result);
@@ -115,7 +115,8 @@ describe('Lessons progressive loading', () => {
         harness.detectChanges();
         expect(page.querySelector('fd-page-skeleton')).toBeNull();
         expect(page.querySelector('.academy-progress')).toBe(hero);
-        expect(page.querySelector('fd-lessons-list-grid fd-ui-loader')).toBeInstanceOf(HTMLElement);
+        expect(page.querySelectorAll('fd-ui-card > fd-ui-loader')).toHaveLength(1);
+        expect(page.querySelector('fd-lessons-list-grid .lesson-card')).toBeNull();
         refresh.next(result);
         refresh.complete();
         await renderLessonsAsync(harness);
@@ -378,12 +379,13 @@ describe('Lessons on query and route updates', () => {
         expect(api.getAll).toHaveBeenLastCalledWith(expect.objectContaining({ search: 'breakfast' }));
         const recommendation = requireRoute(harness).querySelector('.lessons-list__articles');
         expect(recommendation?.textContent).toContain(FIRST_LESSON.title);
-        expect(recommendation?.getAttribute('aria-busy')).toBe('true');
+        expect(recommendation?.closest('fd-ui-card [aria-busy="true"]')).toBeInstanceOf(HTMLElement);
 
         returning.next(createPage([FIRST_LESSON]));
         returning.complete();
         await renderLessonsAsync(harness);
-        expect(recommendation?.getAttribute('aria-busy')).toBe('false');
+        expect(requireRoute(harness).querySelector('.lessons-list__articles')).toBe(recommendation);
+        expect(recommendation?.closest('[aria-busy="true"]')).toBeNull();
     });
 
     it('keeps a pending read on the selected lesson when only a route parameter changes', async () => {

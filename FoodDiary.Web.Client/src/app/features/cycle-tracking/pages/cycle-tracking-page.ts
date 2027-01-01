@@ -16,7 +16,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiHintDirective } from 'fd-ui-kit';
+import { FdUiCardComponent, FdUiCardContentDirective, fdUiCardLoading, FdUiCardSkeletonDirective, FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiConfirmDialogComponent } from 'fd-ui-kit/dialog/fd-ui-confirm-dialog';
 import { type FdUiDialogConfig, FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
@@ -98,6 +98,9 @@ import { CYCLE_TRACKING_TOUR } from './cycle-tracking-page-lib/cycle-tracking-to
 @Component({
     selector: 'fd-cycle-tracking-page',
     imports: [
+        FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         TranslatePipe,
         PageHeaderComponent,
         PageBodyComponent,
@@ -166,12 +169,16 @@ export class CycleTrackingPageComponent {
         source: this.cycleProfileId,
         computation: () => null,
     });
-    protected readonly initialLoading = computed(() => this.isLoading() && this.cycle() === null);
+    protected readonly cardLoading = computed(() =>
+        fdUiCardLoading(this.isLoading(), this.facade.hasProfileResult() || this.cycle() !== null),
+    );
 
     protected readonly isLoading = this.facade.isLoading;
     protected readonly loadError = this.facade.loadError;
     protected readonly loadToastDismissed = linkedSignal({ source: this.loadError, computation: () => false });
-    protected readonly showCycleSetup = computed(() => this.cycle() === null && !this.isLoading() && this.loadError() === null);
+    protected readonly showCycleSetup = computed(
+        () => this.cycle() === null && this.cardLoading() !== 'initial' && this.loadError() === null,
+    );
     protected readonly isSavingCycle = this.facade.isSavingCycle;
     protected readonly createError = this.facade.createError;
     protected readonly settingsError = this.facade.settingsError;
@@ -188,7 +195,9 @@ export class CycleTrackingPageComponent {
     protected readonly dayClearError = this.facade.dayClearError;
     protected readonly clearingDayDate = this.facade.clearingDayDate;
     protected readonly editingDayDate = this.facade.editingDayDate;
-    protected readonly isLoadingNutritionSummary = this.facade.isLoadingNutritionSummary;
+    protected readonly nutritionLoading = computed(() =>
+        fdUiCardLoading(this.facade.isLoadingNutritionSummary(), this.facade.hasNutritionResult() || this.nutritionConsentRevoked()),
+    );
     protected readonly cycle = this.facade.cycle;
     protected readonly nutritionSummary = this.facade.nutritionSummary;
     protected readonly nutritionError = this.facade.nutritionError;

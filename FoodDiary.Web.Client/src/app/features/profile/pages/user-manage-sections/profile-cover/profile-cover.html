@@ -111,6 +111,7 @@
         <fd-profile-completion
             class="cover__completion fd-row"
             [completion]="completion()"
+            [weightLoading]="weightLoading()"
             [hasWeightLoadError]="hasWeightLoadError()"
             (weightRetry)="weightRetry.emit()"
             (complete)="complete.emit($event)"

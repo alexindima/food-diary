@@ -42,74 +42,83 @@
                 (primaryAction)="retrySave()"
             />
         }
-        @if (isLoading() && !hasLists()) {
-            <fd-shopping-list-skeleton class="shopping-list__loader" [isMobile]="useTitlePicker()" />
-        } @else if (facade.overviewLoadError()) {
-            <fd-ui-inline-alert
-                role="alert"
-                severity="danger"
-                [message]="'SHOPPING_LIST.LOAD_ERROR' | translate"
-                [primaryActionLabel]="'ERRORS.RETRY' | translate"
-                [secondaryActionLabel]="linkedListId() === null ? null : ('SHOPPING_LIST.ALL_LISTS' | translate)"
-                (primaryAction)="loadLinkedList()"
-                (secondaryAction)="replaceListLink(null)"
-            />
-        } @else if (!hasLists()) {
-            <fd-ui-card density="relaxed"
-                ><section class="shopping-list__no-lists">
-                    <fd-ui-icon name="shopping_cart" size="xl" />
-                    <h2>{{ 'SHOPPING_LIST.NO_LISTS_TITLE' | translate }}</h2>
-                    <p>{{ 'SHOPPING_LIST.NO_LISTS_COPY' | translate }}</p>
-                    <fd-ui-button
-                        variant="primary"
-                        icon="add"
-                        [disabled]="isCreating()"
-                        [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
-                        (click)="createNewList()"
-                        >{{ 'SHOPPING_LIST.CREATE_LIST' | translate }}</fd-ui-button
+        <fd-ui-card layout="frame" [loading]="cardLoading()">
+            <ng-template fdUiCardSkeleton>
+                <fd-shopping-list-skeleton class="shopping-list__loader" [isMobile]="useTitlePicker()" />
+            </ng-template>
+            <ng-template fdUiCardContent>
+                @if (facade.overviewLoadError()) {
+                    <fd-ui-inline-alert
+                        role="alert"
+                        severity="danger"
+                        [message]="'SHOPPING_LIST.LOAD_ERROR' | translate"
+                        [primaryActionLabel]="'ERRORS.RETRY' | translate"
+                        [secondaryActionLabel]="linkedListId() === null ? null : ('SHOPPING_LIST.ALL_LISTS' | translate)"
+                        (primaryAction)="loadLinkedList()"
+                        (secondaryAction)="replaceListLink(null)"
+                    />
+                } @else if (!hasLists()) {
+                    <fd-ui-card density="relaxed"
+                        ><section class="shopping-list__no-lists">
+                            <fd-ui-icon name="shopping_cart" size="xl" />
+                            <h2>{{ 'SHOPPING_LIST.NO_LISTS_TITLE' | translate }}</h2>
+                            <p>{{ 'SHOPPING_LIST.NO_LISTS_COPY' | translate }}</p>
+                            <fd-ui-button
+                                variant="primary"
+                                icon="add"
+                                [disabled]="isCreating()"
+                                [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                                (click)="createNewList()"
+                                >{{ 'SHOPPING_LIST.CREATE_LIST' | translate }}</fd-ui-button
+                            >
+                        </section></fd-ui-card
                     >
-                </section></fd-ui-card
-            >
-        } @else {
-            <fd-shopping-list-manage-controls
-                [selectedListId]="selectedListId()"
-                [lists]="lists()"
-                [initialPage]="initialPage()"
-                [isLoading]="isLoading()"
-                [hasConflict]="conflictListId() !== null"
-                [isSaving]="isSaving()"
-                [canDeleteList]="canDeleteList()"
-                [isMobile]="useTitlePicker()"
-                [renameRequestedListId]="renameRequestedListId()"
-                [canClearPurchased]="checkedItemsCount() > 0"
-                (listSelected)="selectList($event)"
-                (mergeDuplicates)="mergeDuplicatesAsync()"
-                (createList)="createNewList($event)"
-                (clearPurchased)="clearPurchasedAsync()"
-                (clearListById)="clearListById($event)"
-                (deleteListById)="deleteListById($event)"
-                (renameListById)="renameListById($event.listId, $event.name)"
-                (renameRequestHandled)="clearRenameRequest($event)"
-            >
-                <fd-ui-card density="relaxed" class="shopping-list__workspace" [attr.aria-busy]="isItemWorkspaceBusy()">
-                    <fieldset class="shopping-list__content" [disabled]="list() === null || isItemWorkspaceBusy()">
-                        <fd-shopping-list-items-panel
-                            data-tour-id="shopping-list-items"
-                            [itemForm]="itemForm"
-                            [items]="items()"
-                            [isWorkspaceBusy]="isItemWorkspaceBusy()"
-                            [amountEditingBlocked]="amountEditingBlocked()"
-                            [repeatBlocked]="repeatBlocked()"
-                            (repeatPurchases)="repeatPurchasesAsync()"
-                            (itemAdd)="addItem()"
-                            (itemRemove)="removeItem($event)"
-                            (itemEdit)="editItem($event)"
-                            (itemQuantityChange)="changeQuantity($event.itemId, $event.amount)"
-                            (itemCheckedChange)="toggleItemChecked($event.itemId, $event.checked)"
-                        />
-                    </fieldset>
-                </fd-ui-card>
-            </fd-shopping-list-manage-controls>
-        }
+                } @else {
+                    <fd-shopping-list-manage-controls
+                        [selectedListId]="selectedListId()"
+                        [lists]="lists()"
+                        [initialPage]="initialPage()"
+                        [isLoading]="isLoading()"
+                        [hasConflict]="conflictListId() !== null"
+                        [isSaving]="isSaving()"
+                        [canDeleteList]="canDeleteList()"
+                        [isMobile]="useTitlePicker()"
+                        [renameRequestedListId]="renameRequestedListId()"
+                        [canClearPurchased]="checkedItemsCount() > 0"
+                        (listSelected)="selectList($event)"
+                        (mergeDuplicates)="mergeDuplicatesAsync()"
+                        (createList)="createNewList($event)"
+                        (clearPurchased)="clearPurchasedAsync()"
+                        (clearListById)="clearListById($event)"
+                        (deleteListById)="deleteListById($event)"
+                        (renameListById)="renameListById($event.listId, $event.name)"
+                        (renameRequestHandled)="clearRenameRequest($event)"
+                    >
+                        <fd-ui-card density="relaxed" class="shopping-list__workspace">
+                            <fieldset
+                                class="shopping-list__content"
+                                [attr.aria-busy]="isItemWorkspaceBusy()"
+                                [disabled]="list() === null || isItemWorkspaceBusy()"
+                            >
+                                <fd-shopping-list-items-panel
+                                    data-tour-id="shopping-list-items"
+                                    [itemForm]="itemForm"
+                                    [items]="items()"
+                                    [isWorkspaceBusy]="isItemWorkspaceBusy()"
+                                    [amountEditingBlocked]="amountEditingBlocked()"
+                                    [repeatBlocked]="repeatBlocked()"
+                                    (repeatPurchases)="repeatPurchasesAsync()"
+                                    (itemAdd)="addItem()"
+                                    (itemRemove)="removeItem($event)"
+                                    (itemEdit)="editItem($event)"
+                                    (itemQuantityChange)="changeQuantity($event.itemId, $event.amount)"
+                                    (itemCheckedChange)="toggleItemChecked($event.itemId, $event.checked)"
+                                />
+                            </fieldset>
+                        </fd-ui-card>
+                    </fd-shopping-list-manage-controls>
+                }
+            </ng-template>
+        </fd-ui-card>
     </fd-page-body>
 </div>

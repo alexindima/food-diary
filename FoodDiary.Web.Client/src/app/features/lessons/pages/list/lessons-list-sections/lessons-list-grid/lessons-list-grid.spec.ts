@@ -15,11 +15,11 @@ describe('LessonsListGridComponent', () => {
         });
     });
 
-    it('shows only the loader on the first request', () => {
+    it('leaves the initial loading feedback to the catalogue card', () => {
         const fixture = createComponent({ isLoading: true, lessons: [] });
         const element = getElement(fixture);
 
-        expect(element.querySelector('fd-ui-loader')).not.toBeNull();
+        expect(element.querySelector('fd-ui-loader')).toBeNull();
         expect(element.querySelector('.lesson-card')).toBeNull();
         expect(element.querySelector('.lessons-list__empty')).toBeNull();
     });
@@ -34,7 +34,7 @@ describe('LessonsListGridComponent', () => {
 
         fixture.componentRef.setInput('isLoading', true);
         fixture.detectChanges();
-        expect(element.querySelector('.lessons-list__grid + fd-ui-loader')).toBeInstanceOf(HTMLElement);
+        expect(element.querySelector('fd-ui-loader')).toBeNull();
         expect(element.querySelector('.lesson-card')).toBe(row);
         expect(row.disabled).toBe(true);
         row.click();

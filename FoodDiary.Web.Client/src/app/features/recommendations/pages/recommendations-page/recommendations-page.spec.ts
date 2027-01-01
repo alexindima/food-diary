@@ -88,6 +88,72 @@ function setup(
     const plan = fixture.debugElement.injector.get(RecommendationsPlanFacade);
     return { api, fixture, plan };
 }
+describe('Recommendation card loading', () => {
+    it('preserves an empty plan when refreshing the same inbox', async () => {
+        const { api, fixture, plan } = setup();
+        const first = new Subject<DietologistRecommendation[]>();
+        api.advicePage.mockReturnValueOnce(first);
+        api.taskPlan.mockReturnValue(of(emptyPlan));
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('[aria-busy="true"] [inert] fd-page-skeleton')).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector('fd-plan-hero')).toBeNull();
+        first.next([]);
+        first.complete();
+        await fixture.whenStable();
+        const hero = host.querySelector('fd-plan-hero');
+        expect(hero).toBeInstanceOf(HTMLElement);
+        const next = new Subject<DietologistRecommendation[]>();
+        api.advicePage.mockReturnValueOnce(next);
+        plan.advice.reload();
+        fixture.detectChanges();
+        expect(host.querySelector('[aria-busy="true"] fd-plan-hero')).toBe(hero);
+        expect(host.querySelector('fd-page-skeleton')).toBeNull();
+        next.next([]);
+        next.complete();
+        await fixture.whenStable();
+        expect(host.querySelector('fd-plan-hero')).toBe(hero);
+        expect(host.querySelector('[aria-busy="true"] fd-plan-hero')).toBeNull();
+    });
+
+    it('keeps the previous rows until a full first page replaces them', () => {
+        const replacement = new Subject<Array<{ id: string }>>();
+        const first = [{ id: 'removed' }];
+        const loaded = Array.from({ length: PLAN_PAGE_SIZE }, (_, index) => ({ id: String(index) }));
+        const load = vi.fn().mockReturnValueOnce(of(first)).mockReturnValueOnce(replacement);
+        const pages = TestBed.runInInjectionContext(() => new RecommendationPages(() => false, load));
+        TestBed.tick();
+        pages.reload();
+        expect(pages.rows()).toEqual(first);
+        expect(pages.refreshing()).toBe(true);
+        replacement.next(loaded);
+        replacement.complete();
+        expect(pages.rows()).toEqual(loaded);
+        expect(pages.refreshing()).toBe(false);
+        expect(pages.more()).toBe(true);
+    });
+
+    it('does not recreate a missing task while checking the same id again', async () => {
+        const { plan, fixture, api } = setup();
+        api.taskPage.mockReturnValue(of([]));
+        await TestBed.inject(Router).navigate([], { queryParams: { taskId: 'removed' } });
+        fixture.detectChanges();
+        await fixture.whenStable();
+        const host = fixture.nativeElement as HTMLElement;
+        const missing = host.querySelector('fd-plan-detail .state button');
+        expect(missing).toBeInstanceOf(HTMLButtonElement);
+        const pending = new Subject<ClientTask[]>();
+        api.taskPage.mockReturnValueOnce(pending);
+        plan.detail.reload();
+        fixture.detectChanges();
+        expect(host.querySelector('fd-plan-detail [aria-busy="true"] .state button')).toBe(missing);
+        pending.next([]);
+        pending.complete();
+        await fixture.whenStable();
+        expect(host.querySelector('fd-plan-detail .state button')).toBe(missing);
+    });
+});
+
 describe('Initial task plan', () => {
     it('retries a failed entry as one request and clears all section errors', async () => {
         const { api, fixture, plan } = setup();

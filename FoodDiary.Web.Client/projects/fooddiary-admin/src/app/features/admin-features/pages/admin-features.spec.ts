@@ -51,6 +51,8 @@ afterEach(() => {
 describe('Admin feature registry', () => {
     it('shows an empty registry without offering a write', async () => {
         const { fixture, root, list } = render();
+        expect(root.querySelector('.fd-ui-card[aria-busy="true"] [inert] .admin-card-placeholder')).not.toBeNull();
+        expect(root.querySelector('fd-ui-empty-state')).toBeNull();
         list.flush([]);
         await fixture.whenStable();
         expect(root.textContent).toContain('No new features yet');

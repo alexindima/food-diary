@@ -89,6 +89,7 @@ export class NutritionAssistantFacade {
             ),
     });
     public readonly state = computed(() => (this.available() && this.conversation.hasValue() ? this.conversation.value() : null));
+    public readonly loading = computed(() => this.access.pending() || this.conversation.isLoading());
     public readonly loadError = computed(() => this.conversation.error() !== undefined);
     private readonly operation = linkedSignal({ source: this.owner, computation: (): AssistantSendRequest | null => null });
     private readonly working = linkedSignal({ source: this.owner, computation: (): 'sending' | 'saving' | null => null });

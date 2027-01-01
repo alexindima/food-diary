@@ -17,379 +17,434 @@
 
     <p class="fd-ui-body-sm fd-ui-text-muted">{{ 'ADMIN_ACQUISITION.CONSENT_COVERAGE' | translate }}</p>
 
-    @if (isLoading() && summary() === null) {
-        <p>{{ 'ADMIN_ACQUISITION.LOADING' | translate }}</p>
-    } @else if (failed()) {
-        <fd-admin-load-error (retry)="loadSummary()" />
-        <fd-ui-card>
-            <ng-container [ngTemplateOutlet]="eventFilters" />
-        </fd-ui-card>
-    } @else if (summary(); as data) {
-        <div class="admin-acquisition__meta fd-ui-body-xs fd-ui-text-muted">
-            {{
-                'ADMIN_ACQUISITION.OVERVIEW.META'
-                    | translate
-                        : {
-                              window: data.window,
-                              updated: data.updated,
-                              lastEvent: data.lastEvent,
-                          }
-            }}
-        </div>
-
-        <fd-admin-acquisition-comparison [report]="report()" />
-        <div class="admin-acquisition__kpis">
-            <fd-ui-card>
-                <div class="admin-acquisition__stat fd-grid fd-gap-card-inline">
-                    <div class="fd-ui-body-xs fd-ui-text-muted">{{ 'ADMIN_ACQUISITION.visits' | translate }}</div>
-                    <div class="admin-acquisition__value fd-ui-metric-md">{{ data.visits }}</div>
-                    <div class="fd-ui-body-xs fd-ui-text-muted">
+    <fd-ui-card layout="frame" [loading]="cardLoading()">
+        <ng-template fdUiCardSkeleton>
+            <div class="admin-card-stack fd-grid fd-gap-card-group">
+                <span class="admin-card-placeholder"></span>
+                <div class="admin-acquisition__kpis">
+                    <fd-ui-card>
+                        <span class="admin-card-placeholder"></span>
+                        <span class="admin-card-placeholder fd-ui-metric-md"></span>
+                    </fd-ui-card>
+                    <fd-ui-card>
+                        <span class="admin-card-placeholder"></span>
+                        <span class="admin-card-placeholder fd-ui-metric-md"></span>
+                    </fd-ui-card>
+                    <fd-ui-card>
+                        <span class="admin-card-placeholder"></span>
+                        <span class="admin-card-placeholder fd-ui-metric-md"></span>
+                    </fd-ui-card>
+                    <fd-ui-card>
+                        <span class="admin-card-placeholder"></span>
+                        <span class="admin-card-placeholder fd-ui-metric-md"></span>
+                    </fd-ui-card>
+                </div>
+            </div>
+        </ng-template>
+        <ng-template fdUiCardContent>
+            <div class="admin-card-stack fd-grid fd-gap-card-group">
+                @if (failed()) {
+                    <fd-admin-load-error (retry)="loadSummary()" />
+                    <fd-ui-card>
+                        <ng-container [ngTemplateOutlet]="eventFilters" />
+                    </fd-ui-card>
+                } @else if (summary(); as data) {
+                    <div class="admin-acquisition__meta fd-ui-body-xs fd-ui-text-muted">
                         {{
-                            'ADMIN_ACQUISITION.OVERVIEW.VISITOR_COUNTS'
-                                | translate: { visitors: data.anonymousVisitors, sessions: data.sessions }
+                            'ADMIN_ACQUISITION.OVERVIEW.META'
+                                | translate
+                                    : {
+                                          window: data.window,
+                                          updated: data.updated,
+                                          lastEvent: data.lastEvent,
+                                      }
                         }}
                     </div>
-                </div>
-            </fd-ui-card>
 
-            <fd-ui-card>
-                <div class="admin-acquisition__stat fd-grid fd-gap-card-inline">
-                    <div class="fd-ui-body-xs fd-ui-text-muted">{{ 'ADMIN_ACQUISITION.OVERVIEW.TRACKED_VISITS' | translate }}</div>
-                    <div class="admin-acquisition__value fd-ui-metric-md">{{ attributionRate() }}%</div>
-                    <div class="fd-ui-body-xs fd-ui-text-muted">
-                        {{
-                            'ADMIN_ACQUISITION.OVERVIEW.TRAFFIC_COUNTS'
-                                | translate: { tracked: data.attributedVisits, direct: data.organicVisits }
-                        }}
+                    <fd-admin-acquisition-comparison [report]="report()" />
+                    <div class="admin-acquisition__kpis">
+                        <fd-ui-card>
+                            <div class="admin-acquisition__stat fd-grid fd-gap-card-inline">
+                                <div class="fd-ui-body-xs fd-ui-text-muted">{{ 'ADMIN_ACQUISITION.visits' | translate }}</div>
+                                <div class="admin-acquisition__value fd-ui-metric-md">{{ data.visits }}</div>
+                                <div class="fd-ui-body-xs fd-ui-text-muted">
+                                    {{
+                                        'ADMIN_ACQUISITION.OVERVIEW.VISITOR_COUNTS'
+                                            | translate: { visitors: data.anonymousVisitors, sessions: data.sessions }
+                                    }}
+                                </div>
+                            </div>
+                        </fd-ui-card>
+
+                        <fd-ui-card>
+                            <div class="admin-acquisition__stat fd-grid fd-gap-card-inline">
+                                <div class="fd-ui-body-xs fd-ui-text-muted">
+                                    {{ 'ADMIN_ACQUISITION.OVERVIEW.TRACKED_VISITS' | translate }}
+                                </div>
+                                <div class="admin-acquisition__value fd-ui-metric-md">{{ attributionRate() }}%</div>
+                                <div class="fd-ui-body-xs fd-ui-text-muted">
+                                    {{
+                                        'ADMIN_ACQUISITION.OVERVIEW.TRAFFIC_COUNTS'
+                                            | translate: { tracked: data.attributedVisits, direct: data.organicVisits }
+                                    }}
+                                </div>
+                            </div>
+                        </fd-ui-card>
+
+                        <fd-ui-card>
+                            <div class="admin-acquisition__stat fd-grid fd-gap-card-inline">
+                                <div class="fd-ui-body-xs fd-ui-text-muted">{{ 'ADMIN_ACQUISITION.signups' | translate }}</div>
+                                <div class="admin-acquisition__value fd-ui-metric-md">{{ data.signups }}</div>
+                                <div class="fd-ui-body-xs fd-ui-text-muted">
+                                    {{ 'ADMIN_ACQUISITION.OVERVIEW.RATE_OF_VISITS' | translate: { rate: data.signupRate } }}
+                                </div>
+                            </div>
+                        </fd-ui-card>
+
+                        <fd-ui-card>
+                            <div class="admin-acquisition__stat fd-grid fd-gap-card-inline">
+                                <div class="fd-ui-body-xs fd-ui-text-muted">{{ 'ADMIN_ACQUISITION.premiumStarts' | translate }}</div>
+                                <div class="admin-acquisition__value fd-ui-metric-md">{{ data.premiumStarts }}</div>
+                                <div class="fd-ui-body-xs fd-ui-text-muted">
+                                    {{ 'ADMIN_ACQUISITION.OVERVIEW.RATE_OF_SIGNUPS' | translate: { rate: data.premiumRate } }}
+                                </div>
+                            </div>
+                        </fd-ui-card>
                     </div>
-                </div>
-            </fd-ui-card>
 
-            <fd-ui-card>
-                <div class="admin-acquisition__stat fd-grid fd-gap-card-inline">
-                    <div class="fd-ui-body-xs fd-ui-text-muted">{{ 'ADMIN_ACQUISITION.signups' | translate }}</div>
-                    <div class="admin-acquisition__value fd-ui-metric-md">{{ data.signups }}</div>
-                    <div class="fd-ui-body-xs fd-ui-text-muted">
-                        {{ 'ADMIN_ACQUISITION.OVERVIEW.RATE_OF_VISITS' | translate: { rate: data.signupRate } }}
-                    </div>
-                </div>
-            </fd-ui-card>
-
-            <fd-ui-card>
-                <div class="admin-acquisition__stat fd-grid fd-gap-card-inline">
-                    <div class="fd-ui-body-xs fd-ui-text-muted">{{ 'ADMIN_ACQUISITION.premiumStarts' | translate }}</div>
-                    <div class="admin-acquisition__value fd-ui-metric-md">{{ data.premiumStarts }}</div>
-                    <div class="fd-ui-body-xs fd-ui-text-muted">
-                        {{ 'ADMIN_ACQUISITION.OVERVIEW.RATE_OF_SIGNUPS' | translate: { rate: data.premiumRate } }}
-                    </div>
-                </div>
-            </fd-ui-card>
-        </div>
-
-        @if (data.visits > 0 && data.attributedVisits === 0) {
-            <div class="admin-acquisition__notice" role="status">
-                <strong>{{ 'ADMIN_ACQUISITION.OVERVIEW.NO_ATTRIBUTION' | translate }}</strong>
-                {{ 'ADMIN_ACQUISITION.OVERVIEW.TAG_LINKS' | translate }}
-            </div>
-        } @else if (data.visits > 0 && data.organicVisits > data.attributedVisits) {
-            <div class="admin-acquisition__notice" role="status">
-                <strong>{{ 'ADMIN_ACQUISITION.OVERVIEW.MOST_UNATTRIBUTED' | translate }}</strong>
-                {{ 'ADMIN_ACQUISITION.OVERVIEW.UNATTRIBUTED_COUNT' | translate: { unattributed: data.organicVisits, total: data.visits } }}
-            </div>
-        }
-
-        <fd-ui-card>
-            <div class="admin-acquisition__section fd-grid fd-gap-card-section">
-                <div>
-                    <div id="acquisition-campaigns-title" class="fd-ui-title-sm">{{ 'ADMIN_ACQUISITION.CAMPAIGNS.TITLE' | translate }}</div>
-                    <div class="fd-ui-body-xs fd-ui-text-muted">{{ 'ADMIN_ACQUISITION.CAMPAIGNS.HINT' | translate }}</div>
-                </div>
-
-                <div class="admin-acquisition__table-scroll" role="region" tabindex="0" aria-labelledby="acquisition-campaigns-title">
-                    <table
-                        class="admin-acquisition__table"
-                        [fdAdminDataTable]="campaignsTable"
-                        [attr.aria-label]="campaignsTable.title | translate"
-                    >
-                        <tbody>
-                            @for (item of campaignRows(); track item.key) {
-                                <tr
-                                    [fdAdminTableRow]="campaignsTable.columns()"
-                                    [cells]="{
-                                        campaign: campaignCell,
-                                        source: sourceCell,
-                                        visits: visitsCell,
-                                        signups: signupsCell,
-                                        signupRatePercent: signupRatePercentCell,
-                                        premiumStarts: premiumStartsCell,
-                                    }"
-                                >
-                                    <ng-template #campaignCell>
-                                        <td>
-                                            <strong>{{ item.campaign }}</strong>
-                                        </td>
-                                    </ng-template>
-                                    <ng-template #sourceCell>
-                                        <td>{{ item.source }} / {{ item.medium }}</td>
-                                    </ng-template>
-                                    <ng-template #visitsCell>
-                                        <td>{{ item.visits }}</td>
-                                    </ng-template>
-                                    <ng-template #signupsCell>
-                                        <td>{{ item.signups }}</td>
-                                    </ng-template>
-                                    <ng-template #signupRatePercentCell>
-                                        <td>{{ item.signupRate }}%</td>
-                                    </ng-template>
-                                    <ng-template #premiumStartsCell>
-                                        <td>{{ item.premiumStarts }}</td>
-                                    </ng-template>
-                                </tr>
-                            } @empty {
-                                <tr>
-                                    <td [attr.colspan]="campaignsTable.columns().length">
-                                        {{ 'ADMIN_ACQUISITION.CAMPAIGNS.EMPTY' | translate }}
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </fd-ui-card>
-
-        <fd-ui-card>
-            <div class="admin-acquisition__section fd-grid fd-gap-card-section">
-                <div>
-                    <div id="acquisition-channels-title" class="fd-ui-title-sm">{{ 'ADMIN_ACQUISITION.CHANNELS.TITLE' | translate }}</div>
-                    <div class="fd-ui-body-xs fd-ui-text-muted">{{ 'ADMIN_ACQUISITION.CHANNELS.HINT' | translate }}</div>
-                </div>
-
-                <div class="admin-acquisition__table-scroll" role="region" tabindex="0" aria-labelledby="acquisition-channels-title">
-                    <table
-                        class="admin-acquisition__table"
-                        [fdAdminDataTable]="channelsTable"
-                        [attr.aria-label]="channelsTable.title | translate"
-                    >
-                        <tbody>
-                            @for (item of channelRows(); track item.key) {
-                                <tr
-                                    [fdAdminTableRow]="channelsTable.columns()"
-                                    [cells]="{
-                                        source: sourceCell,
-                                        medium: mediumCell,
-                                        anonymousVisitors: anonymousVisitorsCell,
-                                        sessions: sessionsCell,
-                                        visits: visitsCell,
-                                        signups: signupsCell,
-                                        signupRatePercent: signupRatePercentCell,
-                                        premiumStarts: premiumStartsCell,
-                                    }"
-                                >
-                                    <ng-template #sourceCell>
-                                        <td>
-                                            <strong>{{ item.source }}</strong>
-                                        </td>
-                                    </ng-template>
-                                    <ng-template #mediumCell>
-                                        <td>{{ item.medium }}</td>
-                                    </ng-template>
-                                    <ng-template #anonymousVisitorsCell>
-                                        <td>{{ item.anonymousVisitors }}</td>
-                                    </ng-template>
-                                    <ng-template #sessionsCell>
-                                        <td>{{ item.sessions }}</td>
-                                    </ng-template>
-                                    <ng-template #visitsCell>
-                                        <td>{{ item.visits }}</td>
-                                    </ng-template>
-                                    <ng-template #signupsCell>
-                                        <td>{{ item.signups }}</td>
-                                    </ng-template>
-                                    <ng-template #signupRatePercentCell>
-                                        <td>{{ item.signupRate }}%</td>
-                                    </ng-template>
-                                    <ng-template #premiumStartsCell>
-                                        <td>{{ item.premiumStarts }}</td>
-                                    </ng-template>
-                                </tr>
-                            } @empty {
-                                <tr>
-                                    <td [attr.colspan]="channelsTable.columns().length">
-                                        {{ 'ADMIN_ACQUISITION.CHANNELS.EMPTY' | translate }}
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </fd-ui-card>
-
-        <fd-ui-card>
-            <div class="admin-acquisition__section fd-grid fd-gap-card-group">
-                <div class="admin-acquisition__events-heading">
-                    <div>
-                        <div id="acquisition-events-title" class="fd-ui-title-sm">{{ 'ADMIN_ACQUISITION.EVENTS.TITLE' | translate }}</div>
-                        <div class="fd-ui-body-xs fd-ui-text-muted">
-                            {{ 'ADMIN_ACQUISITION.EVENT_TOTAL' | translate }}: {{ report()?.eventTotal }}
+                    @if (data.visits > 0 && data.attributedVisits === 0) {
+                        <div class="admin-acquisition__notice" role="status">
+                            <strong>{{ 'ADMIN_ACQUISITION.OVERVIEW.NO_ATTRIBUTION' | translate }}</strong>
+                            {{ 'ADMIN_ACQUISITION.OVERVIEW.TAG_LINKS' | translate }}
                         </div>
-                    </div>
-                    <ng-container [ngTemplateOutlet]="eventFilters" />
-                </div>
+                    } @else if (data.visits > 0 && data.organicVisits > data.attributedVisits) {
+                        <div class="admin-acquisition__notice" role="status">
+                            <strong>{{ 'ADMIN_ACQUISITION.OVERVIEW.MOST_UNATTRIBUTED' | translate }}</strong>
+                            {{
+                                'ADMIN_ACQUISITION.OVERVIEW.UNATTRIBUTED_COUNT'
+                                    | translate: { unattributed: data.organicVisits, total: data.visits }
+                            }}
+                        </div>
+                    }
 
-                <div class="fd-row fd-gap-card-section">
-                    <fd-ui-button
-                        [disabled]="currentPage() <= 1"
-                        [disabledReason]="'ADMIN_COMMON.FIRST_PAGE' | translate"
-                        (click)="goToPage(currentPage() - 1)"
-                        >{{ 'ADMIN_COMMON.PREVIOUS' | translate }}</fd-ui-button
-                    >
-                    <span>{{ currentPage() }}</span>
-                    <fd-ui-button
-                        [disabled]="currentPage() * eventPageSize >= (report()?.eventTotal ?? 0)"
-                        [disabledReason]="'ADMIN_COMMON.LAST_PAGE' | translate"
-                        (click)="goToPage(currentPage() + 1)"
-                        >{{ 'ADMIN_COMMON.NEXT' | translate }}</fd-ui-button
-                    >
-                </div>
-                <div class="admin-acquisition__table-scroll" role="region" tabindex="0" aria-labelledby="acquisition-events-title">
-                    <table
-                        class="admin-acquisition__table admin-acquisition__table--events"
-                        [fdAdminDataTable]="eventsTable"
-                        [attr.aria-label]="eventsTable.title | translate"
-                    >
-                        <tbody>
-                            <!-- Read-only page snapshots expose no event ID; each position must retain its own row. -->
-                            @for (event of data.recentEvents; track $index) {
-                                <tr
-                                    [fdAdminTableRow]="eventsTable.columns()"
-                                    [cells]="{
-                                        date: dateCell,
-                                        event: eventCell,
-                                        attribution: attributionCell,
-                                        landing: landingCell,
-                                        creative: creativeCell,
-                                    }"
+                    <fd-ui-card>
+                        <div class="admin-acquisition__section fd-grid fd-gap-card-section">
+                            <div>
+                                <div id="acquisition-campaigns-title" class="fd-ui-title-sm">
+                                    {{ 'ADMIN_ACQUISITION.CAMPAIGNS.TITLE' | translate }}
+                                </div>
+                                <div class="fd-ui-body-xs fd-ui-text-muted">{{ 'ADMIN_ACQUISITION.CAMPAIGNS.HINT' | translate }}</div>
+                            </div>
+
+                            <div
+                                class="admin-acquisition__table-scroll"
+                                role="region"
+                                tabindex="0"
+                                aria-labelledby="acquisition-campaigns-title"
+                            >
+                                <table
+                                    class="admin-acquisition__table"
+                                    [fdAdminDataTable]="campaignsTable"
+                                    [attr.aria-label]="campaignsTable.title | translate"
                                 >
-                                    <ng-template #dateCell>
-                                        <td>{{ event.dateLabel }}</td>
-                                    </ng-template>
-                                    <ng-template #eventCell>
-                                        <td>
-                                            <span class="admin-acquisition__event-badge">{{ event.typeKey | translate }}</span>
-                                        </td>
-                                    </ng-template>
-                                    <ng-template #attributionCell>
-                                        <td>
-                                            <strong>{{ event.attribution }}</strong>
-                                        </td>
-                                    </ng-template>
-                                    <ng-template #landingCell>
-                                        <td class="admin-acquisition__path">{{ event.landingPath }}</td>
-                                    </ng-template>
-                                    <ng-template #creativeCell>
-                                        <td>{{ event.utmContent ?? '-' }} / {{ event.utmTerm ?? '-' }}</td>
-                                    </ng-template>
-                                </tr>
-                            } @empty {
-                                <tr>
-                                    <td [attr.colspan]="eventsTable.columns().length">
-                                        {{ 'ADMIN_ACQUISITION.EVENTS.EMPTY' | translate }}
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
+                                    <tbody>
+                                        @for (item of campaignRows(); track item.key) {
+                                            <tr
+                                                [fdAdminTableRow]="campaignsTable.columns()"
+                                                [cells]="{
+                                                    campaign: campaignCell,
+                                                    source: sourceCell,
+                                                    visits: visitsCell,
+                                                    signups: signupsCell,
+                                                    signupRatePercent: signupRatePercentCell,
+                                                    premiumStarts: premiumStartsCell,
+                                                }"
+                                            >
+                                                <ng-template #campaignCell>
+                                                    <td>
+                                                        <strong>{{ item.campaign }}</strong>
+                                                    </td>
+                                                </ng-template>
+                                                <ng-template #sourceCell>
+                                                    <td>{{ item.source }} / {{ item.medium }}</td>
+                                                </ng-template>
+                                                <ng-template #visitsCell>
+                                                    <td>{{ item.visits }}</td>
+                                                </ng-template>
+                                                <ng-template #signupsCell>
+                                                    <td>{{ item.signups }}</td>
+                                                </ng-template>
+                                                <ng-template #signupRatePercentCell>
+                                                    <td>{{ item.signupRate }}%</td>
+                                                </ng-template>
+                                                <ng-template #premiumStartsCell>
+                                                    <td>{{ item.premiumStarts }}</td>
+                                                </ng-template>
+                                            </tr>
+                                        } @empty {
+                                            <tr>
+                                                <td [attr.colspan]="campaignsTable.columns().length">
+                                                    {{ 'ADMIN_ACQUISITION.CAMPAIGNS.EMPTY' | translate }}
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </fd-ui-card>
+
+                    <fd-ui-card>
+                        <div class="admin-acquisition__section fd-grid fd-gap-card-section">
+                            <div>
+                                <div id="acquisition-channels-title" class="fd-ui-title-sm">
+                                    {{ 'ADMIN_ACQUISITION.CHANNELS.TITLE' | translate }}
+                                </div>
+                                <div class="fd-ui-body-xs fd-ui-text-muted">{{ 'ADMIN_ACQUISITION.CHANNELS.HINT' | translate }}</div>
+                            </div>
+
+                            <div
+                                class="admin-acquisition__table-scroll"
+                                role="region"
+                                tabindex="0"
+                                aria-labelledby="acquisition-channels-title"
+                            >
+                                <table
+                                    class="admin-acquisition__table"
+                                    [fdAdminDataTable]="channelsTable"
+                                    [attr.aria-label]="channelsTable.title | translate"
+                                >
+                                    <tbody>
+                                        @for (item of channelRows(); track item.key) {
+                                            <tr
+                                                [fdAdminTableRow]="channelsTable.columns()"
+                                                [cells]="{
+                                                    source: sourceCell,
+                                                    medium: mediumCell,
+                                                    anonymousVisitors: anonymousVisitorsCell,
+                                                    sessions: sessionsCell,
+                                                    visits: visitsCell,
+                                                    signups: signupsCell,
+                                                    signupRatePercent: signupRatePercentCell,
+                                                    premiumStarts: premiumStartsCell,
+                                                }"
+                                            >
+                                                <ng-template #sourceCell>
+                                                    <td>
+                                                        <strong>{{ item.source }}</strong>
+                                                    </td>
+                                                </ng-template>
+                                                <ng-template #mediumCell>
+                                                    <td>{{ item.medium }}</td>
+                                                </ng-template>
+                                                <ng-template #anonymousVisitorsCell>
+                                                    <td>{{ item.anonymousVisitors }}</td>
+                                                </ng-template>
+                                                <ng-template #sessionsCell>
+                                                    <td>{{ item.sessions }}</td>
+                                                </ng-template>
+                                                <ng-template #visitsCell>
+                                                    <td>{{ item.visits }}</td>
+                                                </ng-template>
+                                                <ng-template #signupsCell>
+                                                    <td>{{ item.signups }}</td>
+                                                </ng-template>
+                                                <ng-template #signupRatePercentCell>
+                                                    <td>{{ item.signupRate }}%</td>
+                                                </ng-template>
+                                                <ng-template #premiumStartsCell>
+                                                    <td>{{ item.premiumStarts }}</td>
+                                                </ng-template>
+                                            </tr>
+                                        } @empty {
+                                            <tr>
+                                                <td [attr.colspan]="channelsTable.columns().length">
+                                                    {{ 'ADMIN_ACQUISITION.CHANNELS.EMPTY' | translate }}
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </fd-ui-card>
+
+                    <fd-ui-card>
+                        <div class="admin-acquisition__section fd-grid fd-gap-card-group">
+                            <div class="admin-acquisition__events-heading">
+                                <div>
+                                    <div id="acquisition-events-title" class="fd-ui-title-sm">
+                                        {{ 'ADMIN_ACQUISITION.EVENTS.TITLE' | translate }}
+                                    </div>
+                                    <div class="fd-ui-body-xs fd-ui-text-muted">
+                                        {{ 'ADMIN_ACQUISITION.EVENT_TOTAL' | translate }}: {{ report()?.eventTotal }}
+                                    </div>
+                                </div>
+                                <ng-container [ngTemplateOutlet]="eventFilters" />
+                            </div>
+
+                            <div class="fd-row fd-gap-card-section">
+                                <fd-ui-button
+                                    [disabled]="currentPage() <= 1"
+                                    [disabledReason]="'ADMIN_COMMON.FIRST_PAGE' | translate"
+                                    (click)="goToPage(currentPage() - 1)"
+                                    >{{ 'ADMIN_COMMON.PREVIOUS' | translate }}</fd-ui-button
+                                >
+                                <span>{{ currentPage() }}</span>
+                                <fd-ui-button
+                                    [disabled]="currentPage() * eventPageSize >= (report()?.eventTotal ?? 0)"
+                                    [disabledReason]="'ADMIN_COMMON.LAST_PAGE' | translate"
+                                    (click)="goToPage(currentPage() + 1)"
+                                    >{{ 'ADMIN_COMMON.NEXT' | translate }}</fd-ui-button
+                                >
+                            </div>
+                            <div
+                                class="admin-acquisition__table-scroll"
+                                role="region"
+                                tabindex="0"
+                                aria-labelledby="acquisition-events-title"
+                            >
+                                <table
+                                    class="admin-acquisition__table admin-acquisition__table--events"
+                                    [fdAdminDataTable]="eventsTable"
+                                    [attr.aria-label]="eventsTable.title | translate"
+                                >
+                                    <tbody>
+                                        <!-- Read-only page snapshots expose no event ID; each position must retain its own row. -->
+                                        @for (event of data.recentEvents; track $index) {
+                                            <tr
+                                                [fdAdminTableRow]="eventsTable.columns()"
+                                                [cells]="{
+                                                    date: dateCell,
+                                                    event: eventCell,
+                                                    attribution: attributionCell,
+                                                    landing: landingCell,
+                                                    creative: creativeCell,
+                                                }"
+                                            >
+                                                <ng-template #dateCell>
+                                                    <td>{{ event.dateLabel }}</td>
+                                                </ng-template>
+                                                <ng-template #eventCell>
+                                                    <td>
+                                                        <span class="admin-acquisition__event-badge">{{ event.typeKey | translate }}</span>
+                                                    </td>
+                                                </ng-template>
+                                                <ng-template #attributionCell>
+                                                    <td>
+                                                        <strong>{{ event.attribution }}</strong>
+                                                    </td>
+                                                </ng-template>
+                                                <ng-template #landingCell>
+                                                    <td class="admin-acquisition__path">{{ event.landingPath }}</td>
+                                                </ng-template>
+                                                <ng-template #creativeCell>
+                                                    <td>{{ event.utmContent ?? '-' }} / {{ event.utmTerm ?? '-' }}</td>
+                                                </ng-template>
+                                            </tr>
+                                        } @empty {
+                                            <tr>
+                                                <td [attr.colspan]="eventsTable.columns().length">
+                                                    {{ 'ADMIN_ACQUISITION.EVENTS.EMPTY' | translate }}
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </fd-ui-card>
+
+                    <details class="admin-acquisition__builder-panel">
+                        <summary>
+                            <span>
+                                <strong>{{ 'ADMIN_ACQUISITION.BUILDER.TITLE' | translate }}</strong>
+                                <small>{{ 'ADMIN_ACQUISITION.BUILDER.DESCRIPTION' | translate }}</small>
+                            </span>
+                        </summary>
+
+                        <div class="admin-acquisition__builder-content fd-grid fd-gap-card-section">
+                            <div class="fd-ui-body-xs fd-ui-text-muted">
+                                {{ 'ADMIN_ACQUISITION.BUILDER.HINT' | translate }}
+                            </div>
+
+                            @let builder = builderModel();
+                            <div class="admin-acquisition__builder">
+                                <div class="admin-acquisition__field">
+                                    <fd-ui-input
+                                        type="url"
+                                        [label]="'ADMIN_ACQUISITION.BUILDER.BASE_URL' | translate"
+                                        [id]="'admin-acquisition-base-url'"
+                                        [value]="builder.baseUrl"
+                                        (valueChange)="updateBuilderField('baseUrl', $event)"
+                                    />
+                                </div>
+                                <div class="admin-acquisition__field">
+                                    <fd-ui-input
+                                        type="text"
+                                        [label]="'ADMIN_ACQUISITION.CHANNELS.SOURCE' | translate"
+                                        [id]="'admin-acquisition-source'"
+                                        [maxLength]="utmMaxLength"
+                                        [value]="builder.source"
+                                        (valueChange)="updateBuilderField('source', $event)"
+                                    />
+                                </div>
+                                <div class="admin-acquisition__field">
+                                    <fd-ui-input
+                                        type="text"
+                                        [label]="'ADMIN_ACQUISITION.CHANNELS.MEDIUM' | translate"
+                                        [id]="'admin-acquisition-medium'"
+                                        [maxLength]="utmMaxLength"
+                                        [value]="builder.medium"
+                                        (valueChange)="updateBuilderField('medium', $event)"
+                                    />
+                                </div>
+                                <div class="admin-acquisition__field">
+                                    <fd-ui-input
+                                        type="text"
+                                        [label]="'ADMIN_ACQUISITION.CAMPAIGNS.NAME' | translate"
+                                        [id]="'admin-acquisition-campaign'"
+                                        [maxLength]="utmMaxLength"
+                                        [value]="builder.campaign"
+                                        (valueChange)="updateBuilderField('campaign', $event)"
+                                    />
+                                </div>
+                                <div class="admin-acquisition__field">
+                                    <fd-ui-input
+                                        type="text"
+                                        [label]="'ADMIN_ACQUISITION.BUILDER.CONTENT' | translate"
+                                        [id]="'admin-acquisition-content'"
+                                        [maxLength]="utmMaxLength"
+                                        [value]="builder.content"
+                                        (valueChange)="updateBuilderField('content', $event)"
+                                    />
+                                </div>
+                                <div class="admin-acquisition__field">
+                                    <fd-ui-input
+                                        type="text"
+                                        [label]="'ADMIN_ACQUISITION.BUILDER.TERM' | translate"
+                                        [id]="'admin-acquisition-term'"
+                                        [maxLength]="utmMaxLength"
+                                        [value]="builder.term"
+                                        (valueChange)="updateBuilderField('term', $event)"
+                                    />
+                                </div>
+                            </div>
+
+                            <fd-admin-acquisition-link-preview [url]="campaignUrl()" [validation]="builderValidation()" />
+                        </div>
+                    </details>
+                } @else {
+                    <div class="admin-acquisition__empty">
+                        <p>{{ 'ADMIN_ACQUISITION.LOAD_ERROR' | translate }}</p>
+                        <fd-ui-button type="button" variant="secondary" (click)="loadSummary()">{{
+                            'ADMIN_COMMON.RETRY' | translate
+                        }}</fd-ui-button>
+                    </div>
+                }
             </div>
-        </fd-ui-card>
-
-        <details class="admin-acquisition__builder-panel">
-            <summary>
-                <span>
-                    <strong>{{ 'ADMIN_ACQUISITION.BUILDER.TITLE' | translate }}</strong>
-                    <small>{{ 'ADMIN_ACQUISITION.BUILDER.DESCRIPTION' | translate }}</small>
-                </span>
-            </summary>
-
-            <div class="admin-acquisition__builder-content fd-grid fd-gap-card-section">
-                <div class="fd-ui-body-xs fd-ui-text-muted">
-                    {{ 'ADMIN_ACQUISITION.BUILDER.HINT' | translate }}
-                </div>
-
-                @let builder = builderModel();
-                <div class="admin-acquisition__builder">
-                    <div class="admin-acquisition__field">
-                        <fd-ui-input
-                            type="url"
-                            [label]="'ADMIN_ACQUISITION.BUILDER.BASE_URL' | translate"
-                            [id]="'admin-acquisition-base-url'"
-                            [value]="builder.baseUrl"
-                            (valueChange)="updateBuilderField('baseUrl', $event)"
-                        />
-                    </div>
-                    <div class="admin-acquisition__field">
-                        <fd-ui-input
-                            type="text"
-                            [label]="'ADMIN_ACQUISITION.CHANNELS.SOURCE' | translate"
-                            [id]="'admin-acquisition-source'"
-                            [maxLength]="utmMaxLength"
-                            [value]="builder.source"
-                            (valueChange)="updateBuilderField('source', $event)"
-                        />
-                    </div>
-                    <div class="admin-acquisition__field">
-                        <fd-ui-input
-                            type="text"
-                            [label]="'ADMIN_ACQUISITION.CHANNELS.MEDIUM' | translate"
-                            [id]="'admin-acquisition-medium'"
-                            [maxLength]="utmMaxLength"
-                            [value]="builder.medium"
-                            (valueChange)="updateBuilderField('medium', $event)"
-                        />
-                    </div>
-                    <div class="admin-acquisition__field">
-                        <fd-ui-input
-                            type="text"
-                            [label]="'ADMIN_ACQUISITION.CAMPAIGNS.NAME' | translate"
-                            [id]="'admin-acquisition-campaign'"
-                            [maxLength]="utmMaxLength"
-                            [value]="builder.campaign"
-                            (valueChange)="updateBuilderField('campaign', $event)"
-                        />
-                    </div>
-                    <div class="admin-acquisition__field">
-                        <fd-ui-input
-                            type="text"
-                            [label]="'ADMIN_ACQUISITION.BUILDER.CONTENT' | translate"
-                            [id]="'admin-acquisition-content'"
-                            [maxLength]="utmMaxLength"
-                            [value]="builder.content"
-                            (valueChange)="updateBuilderField('content', $event)"
-                        />
-                    </div>
-                    <div class="admin-acquisition__field">
-                        <fd-ui-input
-                            type="text"
-                            [label]="'ADMIN_ACQUISITION.BUILDER.TERM' | translate"
-                            [id]="'admin-acquisition-term'"
-                            [maxLength]="utmMaxLength"
-                            [value]="builder.term"
-                            (valueChange)="updateBuilderField('term', $event)"
-                        />
-                    </div>
-                </div>
-
-                <fd-admin-acquisition-link-preview [url]="campaignUrl()" [validation]="builderValidation()" />
-            </div>
-        </details>
-    } @else {
-        <div class="admin-acquisition__empty">
-            <p>{{ 'ADMIN_ACQUISITION.LOAD_ERROR' | translate }}</p>
-            <fd-ui-button type="button" variant="secondary" (click)="loadSummary()">{{ 'ADMIN_COMMON.RETRY' | translate }}</fd-ui-button>
-        </div>
-    }
+        </ng-template>
+    </fd-ui-card>
 </div>
 
 <ng-template #eventFilters>

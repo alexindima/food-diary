@@ -206,6 +206,11 @@ export class UserManageComponent {
     protected readonly isSavingDietologistPermissions = this.dietologist.isSavingDietologistPermissions;
     protected readonly isSavingDietologistRelationshipAction = this.dietologist.isSavingDietologistRelationshipAction;
     protected readonly isSavingDietologist = this.dietologist.isSavingDietologist;
+    protected readonly hasRelationshipResult = computed(() => this.hasLoadedProfile() || this.dietologistRelationship() !== null);
+    protected readonly relationshipLoading = computed(
+        () => this.isLoadingDietologist() || (this.overviewLoading() && !this.hasRelationshipResult()),
+    );
+    protected readonly overviewLoading = this.facade.overviewLoading;
     protected readonly hasLoadedProfile = computed(() => this.facade.user() !== null);
     protected readonly avatar = computed(() => {
         const user = this.facade.user();
@@ -244,6 +249,7 @@ export class UserManageComponent {
     protected readonly isDietologistConnected = this.dietologist.isDietologistConnected;
     protected readonly currentWeight = this.facade.currentWeight;
     protected readonly currentWaist = this.facade.currentWaist;
+    protected readonly weightLoading = this.facade.weightLoading;
     protected readonly hasWeightLoadError = this.facade.hasWeightLoadError;
     protected readonly hasWaistLoadError = this.facade.hasWaistLoadError;
     protected readonly dietologistInviteEmailError = this.dietologist.dietologistInviteEmailError;

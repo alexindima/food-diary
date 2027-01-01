@@ -4,7 +4,17 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { convertToParamMap, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiFocusWhenDirective, FdUiHintDirective, FdUiSelectComponent, type FdUiSelectOption, FdUiSwitchComponent } from 'fd-ui-kit';
+import {
+    FdUiCardComponent,
+    FdUiCardContentDirective,
+    fdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    FdUiFocusWhenDirective,
+    FdUiHintDirective,
+    FdUiSelectComponent,
+    type FdUiSelectOption,
+    FdUiSwitchComponent,
+} from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { fdUiCoerceInputTextValue, FdUiInputComponent, type FdUiInputValue } from 'fd-ui-kit/input/fd-ui-input';
@@ -36,6 +46,9 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
 @Component({
     selector: 'fd-lessons-list-page',
     imports: [
+        FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         TranslatePipe,
         FdUiHintDirective,
         FdUiButtonComponent,
@@ -83,6 +96,7 @@ export class LessonsListPageComponent {
         merge(this.translateService.onLangChange, this.translateService.onTranslationChange).pipe(startWith(null)),
         { initialValue: null },
     );
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.loading(), !this.facade.initialLoading()));
     protected readonly progress = computed(() => {
         const page = this.facade.catalogue();
         return buildLessonProgress(page.readLessonCount, page.totalLessonCount);

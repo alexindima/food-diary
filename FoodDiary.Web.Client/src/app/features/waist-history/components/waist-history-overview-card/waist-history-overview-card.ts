@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import type { FdUiCardLoading } from 'fd-ui-kit';
 
 import { MeasurementHistoryOverviewComponent } from '../../../../components/shared/measurement-history-overview/measurement-history-overview';
 import type { WhtViewModel } from '../../lib/waist-history.types';
@@ -10,7 +11,7 @@ import type { WhtViewModel } from '../../lib/waist-history.types';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WaistHistoryOverviewCardComponent {
-    public readonly isLoading = input(false);
+    public readonly loading = input<FdUiCardLoading>('idle');
     public readonly currentWaist = input.required<number | null>();
     public readonly currentWaistDate = input.required<string | null>();
     public readonly desiredWaistCm = input.required<number | null>();

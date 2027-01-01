@@ -369,7 +369,7 @@ describe('Diary plan actions', () => {
         view.user.set({ id: 'owner' });
         await view.settleAsync();
         expect(view.host.textContent).not.toContain('Salmon');
-        button(view.host, ':scope > div fd-ui-button').click();
+        button(view.host, 'fd-ui-button[icon="undo"]').click();
         await view.settleAsync();
         expect(view.host.textContent).toContain('Salmon');
         expect(view.invalidation.mealsVersion()).toBe(0);

@@ -17,7 +17,7 @@ const WEIGHT_URL = environment.apiUrls.weights;
 const GOAL_URL = `${environment.apiUrls.users}/desired-weight`;
 const ENTRY_DIALOG = 'fd-weight-history-entry-dialog';
 const GOAL_DIALOG = 'fd-weight-history-goal-dialog';
-const ENTRIES_LOADER = 'fd-measurement-history-calendar[aria-busy="true"]';
+const ENTRIES_LOADER = 'fd-measurement-history-calendar .fd-ui-card[aria-busy="true"]';
 const ADD = 'button[aria-label="WEIGHT_HISTORY.QUICK_ADD"]';
 const CONFIGURE_GOAL = '[data-tour-id="weight-history-goal"] button';
 const INITIAL_MEASUREMENT = 81;

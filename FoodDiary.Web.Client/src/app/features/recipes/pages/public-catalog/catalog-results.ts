@@ -2,7 +2,15 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiIconComponent, FdUiLoaderComponent, FdUiPaginationComponent } from 'fd-ui-kit';
+import {
+    FdUiButtonComponent,
+    FdUiCardComponent,
+    FdUiCardContentDirective,
+    fdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    FdUiIconComponent,
+    FdUiPaginationComponent,
+} from 'fd-ui-kit';
 
 import { PageSkeletonComponent } from '../../../../components/shared/page-skeleton/page-skeleton';
 import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton';
@@ -17,11 +25,13 @@ import { CatalogPagerComponent } from './catalog-pager';
 @Component({
     selector: 'fd-catalog-results',
     imports: [
+        FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         CatalogPagerComponent,
         TranslatePipe,
         FdUiButtonComponent,
         FdUiIconComponent,
-        FdUiLoaderComponent,
         FdUiPaginationComponent,
         PageSkeletonComponent,
         SkeletonComponent,
@@ -43,6 +53,7 @@ export class CatalogResultsComponent {
     public readonly filters = input.required<CatalogFilters>();
     public readonly appLanguage = input.required<string>();
     // History restores the current guest list while copied URLs always identify the recipe alone.
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.loading(), this.results() !== null));
     protected readonly returnState = computed(() =>
         this.guest() ? { catalogQuery: this.catalogQuery(), catalogLocale: this.appLanguage() } : undefined,
     );

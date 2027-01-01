@@ -115,6 +115,10 @@ function checkLoadingChildren(context, card, loading) {
 function checkLoading(context, card) {
     const inputs = getTemplateAttributes(card);
     const loading = inputs.find(isLoadingInput);
+    const busy = inputs.find(attribute => markerName(attribute) === 'aria-busy');
+    if (busy) {
+        context.report({ node: busy, messageId: 'busyConflict' });
+    }
     if (!loading) {
         const feedback = inputs.find(attribute => key(attribute) === 'loadingFeedback');
         if (feedback) {
@@ -122,11 +126,22 @@ function checkLoading(context, card) {
         }
         return;
     }
-    const busy = inputs.find(attribute => markerName(attribute) === 'aria-busy');
-    if (busy) {
-        context.report({ node: busy, messageId: 'busyConflict' });
-    }
     checkLoadingChildren(context, card, loading);
+}
+
+// A dedicated skeleton component can be projected by its owner. The dashboard
+// has its own contract for a configurable group of independently placed cards.
+function checkPageSkeleton(context, node) {
+    const file = context.filename.replaceAll('\\', '/');
+    if (!file.includes('features/') || file.endsWith('-skeleton.html') || file.endsWith('/dashboard/pages/dashboard.html')) {
+        return;
+    }
+    for (let parent = node.parent; parent; parent = parent.parent) {
+        if (parent.tagName === 'ng-template' && parent.attributes.some(attribute => key(attribute) === 'fdUiCardSkeleton')) {
+            return;
+        }
+    }
+    context.report({ node, messageId: 'manualSkeleton' });
 }
 
 function checkSurfaces(context, node, attributes) {
@@ -186,6 +201,7 @@ export default {
             loadingMarker: 'Use `{{name}}` as a static marker without a value or binding.',
             loadingPair: 'Provide one ng-template fdUiCardSkeleton and one ng-template fdUiCardContent for a loading card.',
             eagerBody: 'Move the card body into ng-template fdUiCardContent. Keep only header, footer and actions outside.',
+            manualSkeleton: 'Place the page skeleton inside ng-template fdUiCardSkeleton on the loading card or group frame.',
             busyConflict: 'Let fd-ui-card manage aria-busy from its loading input.',
             feedbackWithoutLoading: 'Use loadingFeedback only on an fd-ui-card with a loading input.',
         },
@@ -199,6 +215,9 @@ export default {
                 checkProjection(context, node, markers, projections);
             }
             checkSurfaces(context, node, attributes);
+            if (node.name === 'fd-page-skeleton') {
+                checkPageSkeleton(context, node);
+            }
             if (node.name === host) {
                 checkLoading(context, node);
             }

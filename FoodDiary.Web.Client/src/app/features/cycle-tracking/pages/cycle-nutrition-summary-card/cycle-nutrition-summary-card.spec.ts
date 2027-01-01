@@ -44,7 +44,7 @@ function render(summary: CycleNutritionSummary): HTMLElement {
         providers: [provideTranslateTesting(), provideRouter([])],
     });
     const fixture = TestBed.createComponent(CycleNutritionSummaryCardComponent);
-    fixture.componentRef.setInput('isLoading', false);
+    fixture.componentRef.setInput('loading', 'idle');
     fixture.componentRef.setInput('summary', buildCycleNutritionSummaryView(summary, 'en-US'));
     fixture.detectChanges();
     const root: unknown = fixture.nativeElement;

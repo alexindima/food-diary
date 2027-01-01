@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, model, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCardContentDirective, type FdUiCardLoading, FdUiCardSkeletonDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiSelectComponent } from 'fd-ui-kit/select/fd-ui-select';
@@ -16,6 +17,8 @@ import { PremiumPricingNoteComponent } from './premium-pricing-note';
 @Component({
     selector: 'fd-premium-plans-card',
     imports: [
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         FdUiButtonComponent,
         FdUiCardComponent,
         FdUiSelectComponent,
@@ -32,7 +35,7 @@ export class PremiumPlansCardComponent {
     private readonly language = injectCurrentLanguage();
 
     public readonly cards = input.required<PremiumPlanCardViewModel[]>();
-    public readonly loading = input(false);
+    public readonly loading = input<FdUiCardLoading>('idle');
     public readonly renewal = input(false);
     public readonly prices = input<PremiumPlanPrices>({});
     public readonly pricesLoading = input(false);

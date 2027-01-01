@@ -33,21 +33,26 @@
             <fd-ui-button (click)="facade.retryPageLoad()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
         </div>
         <p role="alert" [hidden]="facade.deleteError() === null">{{ facade.deleteError() }}</p>
-        @if (facade.initialLoading()) {
-            <fd-page-skeleton>
-                <ng-container [ngTemplateOutlet]="cards" />
-            </fd-page-skeleton>
-        } @else if (!facade.pageLoadError()) {
-            <ng-container [ngTemplateOutlet]="cards" />
-        }
+        <fd-ui-card layout="frame" [loading]="cardLoading()">
+            <ng-template fdUiCardSkeleton>
+                <fd-page-skeleton>
+                    <ng-container [ngTemplateOutlet]="cards" />
+                </fd-page-skeleton>
+            </ng-template>
+            <ng-template fdUiCardContent>
+                @if (!facade.pageLoadError() || facade.hasPage()) {
+                    <ng-container [ngTemplateOutlet]="cards" />
+                }
+            </ng-template>
+        </fd-ui-card>
     </fd-page-body>
 </div>
 
 <ng-template #cards>
-    @let loading = facade.initialLoading();
+    @let feedback = cardLoading() === 'idle' ? 'local' : 'group';
     <div class="weight-history-page__sections fd-stack">
         <fd-weight-history-overview-card
-            [isLoading]="loading"
+            [loading]="cardLoading()"
             [currentWeight]="latestWeight()"
             [currentWeightDate]="facade.latestWeightDate()"
             [desiredWeightKg]="desiredWeightKg()"
@@ -60,8 +65,8 @@
             <fd-measurement-history-chart
                 metric="weight"
                 data-tour-id="weight-history-chart"
-                [isLoading]="loading"
-                [isRefreshing]="facade.isSummaryLoading()"
+                [loading]="chartLoading()"
+                [loadingFeedback]="feedback"
                 [latestValue]="latestWeight()"
                 [latestDate]="facade.latestWeightDate()"
                 [chartPoints]="facade.chartPoints()"
@@ -91,13 +96,12 @@
             <fd-measurement-history-calendar
                 metric="weight"
                 data-tour-id="weight-history-entries"
-                [attr.aria-busy]="facade.isLoading() || facade.calendarLoading()"
                 [entries]="facade.calendarEntries()"
                 [today]="facade.today()"
                 [month]="facade.calendarMonth()"
                 [highlightedDate]="highlightedDate()"
-                [isLoading]="loading"
-                [isRefreshing]="facade.isLoading() || facade.calendarLoading()"
+                [loading]="calendarLoading()"
+                [loadingFeedback]="feedback"
                 [hasError]="facade.calendarError()"
                 (highlightDate)="highlightedDate.set($event)"
                 (shiftMonth)="facade.shiftMonth($event)"

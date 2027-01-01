@@ -157,7 +157,8 @@ it('cancels the old DMARC period on navigation and retries the first repeated pe
     expect(harness.routeNativeElement).toBe(host);
     expect(oldRequest.cancelled).toBe(true);
     expect(host.querySelector('[role="radio"][aria-checked="true"]')?.textContent).toContain('ADMIN_DMARC.PERIOD_30');
-    expect(host.querySelector('[role="status"]')?.textContent).toContain('ADMIN_COMMON.LOADING');
+    expect(host.querySelector('.fd-ui-card[aria-busy="true"] [inert] .admin-card-placeholder')).not.toBeNull();
+    expect(host.querySelector('fd-ui-loader [role="status"]')).not.toBeNull();
     expectDmarcListRequest(http, LONG_DMARC_PERIOD).flush(null, {
         status: HttpStatusCode.ServiceUnavailable,
         statusText: 'Service unavailable',

@@ -24,20 +24,6 @@
 .trends {
     grid-template-columns: minmax(0, 2fr) minmax(20rem, 1fr);
 }
-.report {
-    position: relative;
-}
-.refresh {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    justify-content: center;
-    padding-top: var(--fd-space-card-wide-gap);
-    background: color-mix(in srgb, var(--fd-bg-page) 62%, transparent);
-    fd-ui-loader {
-        height: max-content;
-    }
-}
 @container (max-width:55rem) {
     .trends {
         grid-template-columns: minmax(0, 1fr);

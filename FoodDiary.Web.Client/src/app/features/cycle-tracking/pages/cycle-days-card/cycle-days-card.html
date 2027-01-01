@@ -1,16 +1,9 @@
 <fd-ui-form-error [hidden]="clearError() === null" [error]="clearError()" />
 <fd-ui-form-error [hidden]="confirmationError() === null" [error]="confirmationError()" />
-@if (isLoading() && items().length === 0) {
-    <div class="fd-stack fd-gap-card-group" role="status">
-        <span class="fd-visually-hidden-focusable">{{ 'CYCLE_TRACKING.LOADING' | translate }}</span>
-        <fd-skeleton variant="rect" height="var(--fd-size-control-md)" />
-        <fd-skeleton variant="rect" height="var(--fd-size-control-md)" />
-        <fd-skeleton variant="rect" height="var(--fd-size-control-md)" />
-    </div>
-} @else if (items().length === 0) {
+@if (items().length === 0) {
     <fd-ui-empty-state icon="menu_book" [message]="'CYCLE_TRACKING.NO_DAYS' | translate" />
 } @else {
-    <div class="days__list" [attr.aria-busy]="isLoading()">
+    <div class="days__list">
         @for (row of rows(); track row.item.date) {
             @if (row.heading; as heading) {
                 <h3 class="days__month fd-row fd-gap-card-section fd-ui-body-sm fd-ui-text-muted">

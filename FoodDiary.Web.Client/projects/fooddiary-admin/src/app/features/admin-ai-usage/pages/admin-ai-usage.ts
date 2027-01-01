@@ -3,7 +3,14 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { rxResource } from '@angular/core/rxjs-interop';
 import { convertToParamMap, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiCardComponent, FdUiLineChartComponent } from 'fd-ui-kit';
+import {
+    FdUiButtonComponent,
+    FdUiCardComponent,
+    FdUiCardContentDirective,
+    fdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    FdUiLineChartComponent,
+} from 'fd-ui-kit';
 
 import { AdminLocalizationService } from '../../../shared/i18n/admin-localization.service';
 import { adminExclusiveDatePeriod, adminPeriod } from '../../../shared/period/admin-period';
@@ -20,6 +27,8 @@ import type { AdminAiUsageBreakdown, AdminAiUsageUser } from '../models/admin-ai
         AdminDataTableComponent,
         AdminDataTableRowComponent,
         FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         FdUiButtonComponent,
         FdUiLineChartComponent,
         AdminPeriodControlComponent,
@@ -71,6 +80,7 @@ export class AdminAiUsageComponent {
     });
 
     protected readonly isLoading = this.usageResource.isLoading;
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.isLoading(), this.usageResource.hasValue()));
     protected readonly failed = computed(() => this.usageResource.error() !== undefined);
     protected readonly report = computed(() => {
         if (!this.usageResource.hasValue()) {

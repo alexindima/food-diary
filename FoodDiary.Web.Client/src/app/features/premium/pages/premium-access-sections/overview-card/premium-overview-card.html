@@ -1,10 +1,11 @@
 @let vm = viewModel();
-<fd-ui-card class="overview" density="profile">
-    <div class="hero">
-        <div class="landscape">
-            <img ngSrc="assets/images/premium-overview.svg" alt="" fill priority sizes="(max-width: 768px) 54vw, 40vw" />
-        </div>
-        @if (isLoading()) {
+<fd-ui-card loadingFeedback="group" class="overview" density="profile" [loading]="loading()">
+    <ng-template fdUiCardSkeleton>
+        <div class="hero">
+            <div class="landscape">
+                <img ngSrc="assets/images/premium-overview.svg" alt="" fill priority sizes="(max-width: 768px) 54vw, 40vw" />
+            </div>
+
             <div class="tag"><fd-skeleton width="28%" /></div>
             <div class="headline-placeholder"><fd-skeleton width="56%" height="1em" /></div>
             <!-- Reserve the localized offer line breaks while the account state is loading. -->
@@ -12,8 +13,14 @@
                 <p>{{ 'PREMIUM_PAGE.OVERVIEW.TRIAL_NO_CHARGES' | translate }}</p>
                 <fd-skeleton width="75%" />
             </div>
-            <div class="actions"><fd-skeleton variant="rect" width="54%" height="var(--fd-size-control-touch)" /></div>
-        } @else {
+            <div class="actions"><fd-skeleton variant="rect" width="54%" height="var(--fd-size-control-touch)" /></div></div
+    ></ng-template>
+    <ng-template fdUiCardContent>
+        <div class="hero">
+            <div class="landscape">
+                <img ngSrc="assets/images/premium-overview.svg" alt="" fill priority sizes="(max-width: 768px) 54vw, 40vw" />
+            </div>
+
             <div class="tag fd-row fd-align-center fd-gap-card-item" [class.active]="vm.accessActive && !vm.statusNeedsAttention">
                 <fd-ui-icon size="sm" [name]="pending() ? 'schedule' : vm.accessActive ? 'check_circle' : 'star'" />
                 <span>{{ tag().key | translate }}{{ tag().providerSuffix }}</span>
@@ -79,6 +86,6 @@
                     (overviewChanged)="overviewChanged.emit($event)"
                 />
             </div>
-        }
-    </div>
+        </div>
+    </ng-template>
 </fd-ui-card>

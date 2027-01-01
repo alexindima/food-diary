@@ -214,11 +214,7 @@ export class PublicRecipeCatalogComponent {
     protected readonly loading = computed(
         () => this.pendingDraft() || this.catalog.isLoading() || (!this.failed() && this.current() === null),
     );
-    private readonly retained = linkedSignal<string | null, CatalogResults | null>({
-        source: this.owner,
-        computation: (owner, previous) => this.current() ?? (previous?.source === owner && this.loading() ? previous.value : null),
-    });
-    protected readonly results = this.retained.asReadonly();
+    protected readonly results = computed(() => (this.pendingDraft() ? null : this.current()));
     public constructor() {
         const response = inject(RESPONSE_INIT, { optional: true });
         if (response !== null) {

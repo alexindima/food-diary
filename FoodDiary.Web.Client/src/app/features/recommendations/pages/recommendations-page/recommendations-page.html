@@ -33,31 +33,37 @@
     <fd-page-body>
         @if (inDetail()) {
             <section #focusTarget tabindex="-1" class="detail" [attr.aria-label]="title() | translate"><fd-plan-detail /></section>
-        } @else if (plan.loading()) {
-            <fd-page-skeleton>
-                <div class="layout">
-                    @for (card of cards(); track card) {
-                        <fd-ui-card [class.wide]="card === 'hero'"
-                            ><div class="placeholder">
-                                <fd-skeleton width="32%" /><fd-skeleton width="65%" height="var(--fd-text-display-sm-size)" /><fd-skeleton
-                                    width="48%"
-                                /><fd-skeleton
-                                    variant="rect"
-                                    width="100%"
-                                    [height]="card === 'hero' ? 'var(--fd-size-control-md)' : '12rem'"
-                                /></div
-                        ></fd-ui-card>
-                    }
-                </div>
-            </fd-page-skeleton>
         } @else {
-            <div class="layout">
-                <fd-plan-hero class="wide" [hidden]="plan.archived()" />
-                @if (plan.showLists()) {
-                    <fd-ui-card data-tour-id="recommendations-list"><fd-advice-list /></fd-ui-card>
-                    <fd-ui-card><fd-task-week /></fd-ui-card>
-                }
-            </div>
+            <fd-ui-card layout="frame" [loading]="cardLoading()">
+                <ng-template fdUiCardSkeleton>
+                    <fd-page-skeleton>
+                        <div class="layout">
+                            @for (card of cards(); track card) {
+                                <fd-ui-card [class.wide]="card === 'hero'"
+                                    ><div class="placeholder">
+                                        <fd-skeleton width="32%" /><fd-skeleton
+                                            width="65%"
+                                            height="var(--fd-text-display-sm-size)"
+                                        /><fd-skeleton width="48%" /><fd-skeleton
+                                            variant="rect"
+                                            width="100%"
+                                            [height]="card === 'hero' ? 'var(--fd-size-control-md)' : '12rem'"
+                                        /></div
+                                ></fd-ui-card>
+                            }
+                        </div>
+                    </fd-page-skeleton>
+                </ng-template>
+                <ng-template fdUiCardContent>
+                    <div class="layout">
+                        <fd-plan-hero class="wide" [hidden]="plan.archived()" />
+                        @if (plan.showLists()) {
+                            <fd-ui-card data-tour-id="recommendations-list"><fd-advice-list /></fd-ui-card>
+                            <fd-ui-card><fd-task-week /></fd-ui-card>
+                        }
+                    </div>
+                </ng-template>
+            </fd-ui-card>
         }
     </fd-page-body>
 </div>

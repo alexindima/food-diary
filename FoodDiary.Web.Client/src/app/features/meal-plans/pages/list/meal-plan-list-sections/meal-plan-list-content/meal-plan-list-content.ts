@@ -2,10 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSign
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiHintDirective } from 'fd-ui-kit';
+import { FdUiCardComponent, FdUiCardContentDirective, fdUiCardLoading, FdUiCardSkeletonDirective, FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
-import { FdUiLoaderComponent } from 'fd-ui-kit/loader/fd-ui-loader';
 import { map } from 'rxjs';
 
 import { PageSkeletonComponent } from '../../../../../../components/shared/page-skeleton/page-skeleton';
@@ -38,13 +37,15 @@ function cardCover(plan: MealPlanCardViewModel, failed: ReadonlySet<string>): { 
 @Component({
     selector: 'fd-meal-plan-list-content',
     imports: [
+        FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         RouterLink,
         FdUiHintDirective,
         FdUiButtonComponent,
         LocalizedNumberPipe,
         TranslatePipe,
         FdUiIconComponent,
-        FdUiLoaderComponent,
         PageSkeletonComponent,
         SkeletonComponent,
     ],
@@ -57,6 +58,7 @@ export class MealPlanListContentComponent {
     protected readonly language = toSignal(this.translate.onLangChange.pipe(map(event => event.lang)), {
         initialValue: this.translate.getCurrentLang() ?? 'en',
     });
+    public readonly hasResult = input.required<boolean>();
     public readonly isLoading = input.required<boolean>();
     public readonly plans = input.required<MealPlanCardViewModel[]>();
     public readonly pendingId = input<MealPlanId | null>(null);
@@ -69,7 +71,7 @@ export class MealPlanListContentComponent {
         source: this.plans,
         computation: () => new Set<string>(),
     });
-    protected readonly initialLoading = computed(() => this.isLoading() && this.plans().length === 0);
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.isLoading(), this.hasResult()));
     protected readonly placeholders = Array.from({ length: LOADING_CARD_COUNT }, (_, index) => index);
     protected readonly busy = computed(() => this.pendingId() !== null || this.isLoading());
     protected readonly emptyLabelKey = computed(() => {

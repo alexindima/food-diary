@@ -77,17 +77,6 @@
 .catalog-results {
     display: grid;
     gap: var(--fd-space-page-card-gap);
-    &.refreshing {
-        opacity: 0.5;
-    }
-}
-.catalog-overlay:not([hidden]) {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    justify-content: center;
-    padding-top: var(--fd-space-card-wide-gap);
-    z-index: 1;
 }
 @media (max-width: 1199px) {
     .catalog-grid {

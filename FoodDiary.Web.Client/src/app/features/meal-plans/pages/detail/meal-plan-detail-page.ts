@@ -14,7 +14,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiCardComponent, FdUiHintDirective } from 'fd-ui-kit';
+import { FdUiCardComponent, FdUiCardContentDirective, fdUiCardLoading, FdUiCardSkeletonDirective, FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import type { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
@@ -54,6 +54,8 @@ import { PlanTotalsComponent } from './plan-totals';
 @Component({
     selector: 'fd-meal-plan-detail-page',
     imports: [
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         TranslatePipe,
         FdUiHintDirective,
         FdUiButtonComponent,
@@ -88,6 +90,7 @@ export class MealPlanDetailPageComponent {
     public readonly id = input<string>();
     public readonly day = input<string>();
     private deleteDialog: FdUiDialogRef<ConfirmDeleteDialogComponent, boolean> | null = null;
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.facade.isDetailLoading(), this.facade.selectedPlan() !== null));
     protected readonly selectedPlanView = computed(() => buildMealPlanDetailView(this.facade.selectedPlan()));
 
     // A deep link or a saved edit picks a day once, after the matching menu has loaded.

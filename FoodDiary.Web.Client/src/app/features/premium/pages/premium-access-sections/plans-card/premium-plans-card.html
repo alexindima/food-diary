@@ -1,5 +1,5 @@
-<fd-ui-card class="premium-pricing">
-    @if (loading()) {
+<fd-ui-card loadingFeedback="group" class="premium-pricing" [loading]="loading()">
+    <ng-template fdUiCardSkeleton>
         <div class="fd-stack fd-gap-card-content" aria-hidden="true">
             <fd-skeleton width="48%" height="var(--fd-text-section-title-size)" />
             <div class="fd-stack fd-gap-card-item">
@@ -14,7 +14,8 @@
             </div>
         </div>
         <fd-skeleton variant="rect" height="var(--fd-size-control-touch)" />
-    } @else {
+    </ng-template>
+    <ng-template fdUiCardContent>
         <div class="fd-stack fd-gap-card-content">
             <h2 class="fd-ui-section-title">{{ heading() | translate }}</h2>
             @if (showProviderChoices()) {
@@ -76,5 +77,5 @@
         >
             {{ checkoutKey() | translate: { amount: amount() } }}
         </fd-ui-button>
-    }
+    </ng-template>
 </fd-ui-card>

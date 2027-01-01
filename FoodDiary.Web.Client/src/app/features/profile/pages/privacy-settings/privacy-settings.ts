@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiCardComponent, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiCardComponent, FdUiCardContentDirective, fdUiCardLoading, FdUiCardSkeletonDirective, FdUiIconComponent } from 'fd-ui-kit';
 import { type FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
@@ -27,6 +27,8 @@ import { PrivacyMarketingSettingsComponent } from '../../components/privacy-mark
         RouterLink,
         TranslatePipe,
         FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         FdUiIconComponent,
         FdPageContainerDirective,
         PageBodyComponent,
@@ -53,6 +55,7 @@ export class PrivacySettingsComponent {
     private readonly translate = inject(TranslateService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly language = injectCurrentLanguage();
+    protected readonly cycleLoading = computed(() => fdUiCardLoading(this.cycle.loading(), this.cycle.profile() !== null));
     public readonly section = input<string>();
     protected readonly policyPath = computed(() => localizedPublicPath('/privacy-policy', this.language() === 'ru' ? 'ru' : 'en'));
 

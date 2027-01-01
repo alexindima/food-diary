@@ -61,6 +61,7 @@
             <fd-meal-plan-list-content
                 data-tour-id="meal-plans-list"
                 [isLoading]="facade.isLoading()"
+                [hasResult]="facade.hasResult()"
                 [plans]="planCards()"
                 [filtered]="facade.dietTypeFilter() !== null"
                 [source]="facade.sourceFilter()"

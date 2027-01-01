@@ -5,102 +5,135 @@
     </p>
 }
 <fd-admin-period [period]="period()" [periodFrom]="from()" [periodTo]="to()" />
-@if (isLoading()) {
-    <p role="status">{{ 'ADMIN_COMMON.LOADING' | translate }}</p>
-} @else if (failed()) {
-    <p role="alert">{{ 'ADMIN_COMMON.LOAD_ERROR' | translate }}</p>
-    <fd-ui-button (click)="loadUsage()">{{ 'ADMIN_COMMON.RETRY' | translate }}</fd-ui-button>
-} @else if (report(); as data) {
-    <div class="admin-ai-usage fd-grid fd-gap-card-group">
-        <fd-ui-card
-            ><span>{{ 'ADMIN_AI.TOTAL' | translate }}</span
-            ><strong class="fd-ui-metric-md">{{ data.totalTokens | number: undefined : locale() }}</strong></fd-ui-card
-        >
-        <fd-ui-card
-            ><span>{{ 'ADMIN_AI.INPUT' | translate }}</span
-            ><strong class="fd-ui-metric-md">{{ data.inputTokens | number: undefined : locale() }}</strong></fd-ui-card
-        >
-        <fd-ui-card
-            ><span>{{ 'ADMIN_AI.OUTPUT' | translate }}</span
-            ><strong class="fd-ui-metric-md">{{ data.outputTokens | number: undefined : locale() }}</strong></fd-ui-card
-        >
-    </div>
-    <fd-ui-card>
-        <h2>{{ 'ADMIN_AI.DAILY' | translate }}</h2>
-        <fd-ui-line-chart
-            [locale]="locale()"
-            [points]="data.points"
-            [minValue]="0"
-            [showAxisLabels]="true"
-            [showGrid]="true"
-            [title]="'ADMIN_AI.TOTAL' | translate"
-        />
-    </fd-ui-card>
-    <div class="fd-grid fd-gap-card-group">
-        @for (group of data.breakdowns; track group.title) {
-            <fd-ui-card
-                ><h2>{{ group.title | translate }}</h2>
-                <div class="table-scroll" role="region" tabindex="0" [attr.aria-label]="group.title | translate">
-                    <table [fdAdminDataTable]="group.table" [attr.aria-label]="group.table.title | translate">
-                        <tbody>
-                            @for (row of group.rows; track row.key) {
-                                <tr
-                                    [fdAdminTableRow]="group.table.columns()"
-                                    [cells]="{
-                                        key: keyCell,
-                                        inputTokens: inputTokensCell,
-                                        outputTokens: outputTokensCell,
-                                        totalTokens: totalTokensCell,
-                                    }"
-                                >
-                                    <ng-template #keyCell>
-                                        <td>{{ row.key }}</td>
-                                    </ng-template>
-                                    <ng-template #inputTokensCell>
-                                        <td>{{ row.inputTokens | number: undefined : locale() }}</td>
-                                    </ng-template>
-                                    <ng-template #outputTokensCell>
-                                        <td>{{ row.outputTokens | number: undefined : locale() }}</td>
-                                    </ng-template>
-                                    <ng-template #totalTokensCell>
-                                        <td>{{ row.totalTokens | number: undefined : locale() }}</td>
-                                    </ng-template>
-                                </tr>
-                            } @empty {
-                                <tr>
-                                    <td [attr.colspan]="group.table.columns().length">{{ 'ADMIN_COMMON.EMPTY' | translate }}</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </fd-ui-card>
-        }
-        <fd-ui-card
-            ><h2>{{ 'ADMIN_AI.USERS' | translate }}</h2>
-            <div class="table-scroll" role="region" tabindex="0" [attr.aria-label]="'ADMIN_AI.USERS' | translate">
-                <table [fdAdminDataTable]="usersTable" [attr.aria-label]="usersTable.title | translate">
-                    <tbody>
-                        @for (user of data.userRows; track user.id) {
-                            <tr [fdAdminTableRow]="usersTable.columns()" [cells]="{ email: emailCell, totalTokens: totalTokensCell }">
-                                <ng-template #emailCell>
-                                    <td>
-                                        <a queryParamsHandling="preserve" [routerLink]="['/users', user.id]">{{ user.email }}</a>
-                                    </td>
-                                </ng-template>
-                                <ng-template #totalTokensCell>
-                                    <td>{{ user.totalTokens | number: undefined : locale() }}</td>
-                                </ng-template>
-                            </tr>
-                        } @empty {
-                            <tr>
-                                <td [attr.colspan]="usersTable.columns().length">{{ 'ADMIN_COMMON.EMPTY' | translate }}</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+<fd-ui-card layout="frame" [loading]="cardLoading()">
+    <ng-template fdUiCardSkeleton>
+        <div class="admin-card-stack fd-grid fd-gap-card-group">
+            <div class="admin-ai-usage fd-grid fd-gap-card-group">
+                <fd-ui-card>
+                    <span class="admin-card-placeholder"></span>
+                    <span class="admin-card-placeholder fd-ui-metric-md"></span>
+                </fd-ui-card>
+                <fd-ui-card>
+                    <span class="admin-card-placeholder"></span>
+                    <span class="admin-card-placeholder fd-ui-metric-md"></span>
+                </fd-ui-card>
+                <fd-ui-card>
+                    <span class="admin-card-placeholder"></span>
+                    <span class="admin-card-placeholder fd-ui-metric-md"></span>
+                </fd-ui-card>
             </div>
-        </fd-ui-card>
-    </div>
-    <p>{{ 'ADMIN_AI.MEASUREMENT_HINT' | translate }}</p>
-}
+            <fd-ui-card>
+                <span class="admin-card-placeholder"></span>
+                <span class="admin-card-placeholder fd-ui-metric-md"></span>
+            </fd-ui-card>
+        </div>
+    </ng-template>
+    <ng-template fdUiCardContent>
+        <div class="admin-card-stack fd-grid fd-gap-card-group">
+            @if (failed()) {
+                <p role="alert">{{ 'ADMIN_COMMON.LOAD_ERROR' | translate }}</p>
+                <fd-ui-button (click)="loadUsage()">{{ 'ADMIN_COMMON.RETRY' | translate }}</fd-ui-button>
+            } @else if (report(); as data) {
+                <div class="admin-ai-usage fd-grid fd-gap-card-group">
+                    <fd-ui-card
+                        ><span>{{ 'ADMIN_AI.TOTAL' | translate }}</span
+                        ><strong class="fd-ui-metric-md">{{ data.totalTokens | number: undefined : locale() }}</strong></fd-ui-card
+                    >
+                    <fd-ui-card
+                        ><span>{{ 'ADMIN_AI.INPUT' | translate }}</span
+                        ><strong class="fd-ui-metric-md">{{ data.inputTokens | number: undefined : locale() }}</strong></fd-ui-card
+                    >
+                    <fd-ui-card
+                        ><span>{{ 'ADMIN_AI.OUTPUT' | translate }}</span
+                        ><strong class="fd-ui-metric-md">{{ data.outputTokens | number: undefined : locale() }}</strong></fd-ui-card
+                    >
+                </div>
+                <fd-ui-card>
+                    <h2>{{ 'ADMIN_AI.DAILY' | translate }}</h2>
+                    <fd-ui-line-chart
+                        [locale]="locale()"
+                        [points]="data.points"
+                        [minValue]="0"
+                        [showAxisLabels]="true"
+                        [showGrid]="true"
+                        [title]="'ADMIN_AI.TOTAL' | translate"
+                    />
+                </fd-ui-card>
+                <div class="fd-grid fd-gap-card-group">
+                    @for (group of data.breakdowns; track group.title) {
+                        <fd-ui-card
+                            ><h2>{{ group.title | translate }}</h2>
+                            <div class="table-scroll" role="region" tabindex="0" [attr.aria-label]="group.title | translate">
+                                <table [fdAdminDataTable]="group.table" [attr.aria-label]="group.table.title | translate">
+                                    <tbody>
+                                        @for (row of group.rows; track row.key) {
+                                            <tr
+                                                [fdAdminTableRow]="group.table.columns()"
+                                                [cells]="{
+                                                    key: keyCell,
+                                                    inputTokens: inputTokensCell,
+                                                    outputTokens: outputTokensCell,
+                                                    totalTokens: totalTokensCell,
+                                                }"
+                                            >
+                                                <ng-template #keyCell>
+                                                    <td>{{ row.key }}</td>
+                                                </ng-template>
+                                                <ng-template #inputTokensCell>
+                                                    <td>{{ row.inputTokens | number: undefined : locale() }}</td>
+                                                </ng-template>
+                                                <ng-template #outputTokensCell>
+                                                    <td>{{ row.outputTokens | number: undefined : locale() }}</td>
+                                                </ng-template>
+                                                <ng-template #totalTokensCell>
+                                                    <td>{{ row.totalTokens | number: undefined : locale() }}</td>
+                                                </ng-template>
+                                            </tr>
+                                        } @empty {
+                                            <tr>
+                                                <td [attr.colspan]="group.table.columns().length">
+                                                    {{ 'ADMIN_COMMON.EMPTY' | translate }}
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </fd-ui-card>
+                    }
+                    <fd-ui-card
+                        ><h2>{{ 'ADMIN_AI.USERS' | translate }}</h2>
+                        <div class="table-scroll" role="region" tabindex="0" [attr.aria-label]="'ADMIN_AI.USERS' | translate">
+                            <table [fdAdminDataTable]="usersTable" [attr.aria-label]="usersTable.title | translate">
+                                <tbody>
+                                    @for (user of data.userRows; track user.id) {
+                                        <tr
+                                            [fdAdminTableRow]="usersTable.columns()"
+                                            [cells]="{ email: emailCell, totalTokens: totalTokensCell }"
+                                        >
+                                            <ng-template #emailCell>
+                                                <td>
+                                                    <a queryParamsHandling="preserve" [routerLink]="['/users', user.id]">{{
+                                                        user.email
+                                                    }}</a>
+                                                </td>
+                                            </ng-template>
+                                            <ng-template #totalTokensCell>
+                                                <td>{{ user.totalTokens | number: undefined : locale() }}</td>
+                                            </ng-template>
+                                        </tr>
+                                    } @empty {
+                                        <tr>
+                                            <td [attr.colspan]="usersTable.columns().length">{{ 'ADMIN_COMMON.EMPTY' | translate }}</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </fd-ui-card>
+                </div>
+                <p>{{ 'ADMIN_AI.MEASUREMENT_HINT' | translate }}</p>
+            }
+        </div>
+    </ng-template>
+</fd-ui-card>

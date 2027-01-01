@@ -2,11 +2,10 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injec
 import { FormField } from '@angular/forms/signals';
 import { convertToParamMap } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiHintDirective } from 'fd-ui-kit';
+import { FdUiCardComponent, FdUiCardContentDirective, fdUiCardLoading, FdUiCardSkeletonDirective, FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiFormDirective } from 'fd-ui-kit/form/fd-ui-form.directive';
 import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
-import { FdUiLoaderComponent } from 'fd-ui-kit/loader/fd-ui-loader';
 import { FdUiSegmentedToggleComponent } from 'fd-ui-kit/segmented-toggle/fd-ui-segmented-toggle';
 
 import { ActiveFiltersComponent } from '../../../../components/shared/active-filters/active-filters';
@@ -40,13 +39,15 @@ import { ProductListRouteStateFacade } from '../../lib/list/product-list-route-s
 @Component({
     selector: 'fd-product-list-page',
     imports: [
+        FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         FormField,
         FdUiFormDirective,
         TranslatePipe,
         FdUiHintDirective,
         FdUiInputComponent,
         FdUiButtonComponent,
-        FdUiLoaderComponent,
         FdUiSegmentedToggleComponent,
         PageSkeletonComponent,
         ProductCatalogComponent,
@@ -76,6 +77,7 @@ export class ProductListPageComponent extends ProductListBaseComponent {
     private readonly language = injectCurrentLanguage();
     protected readonly scope = this.productListFacade.scope;
     protected readonly initialLoading = this.productListFacade.initialLoading;
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.productData.isLoading(), !this.initialLoading()));
     protected readonly scopeOptions = computed(() => {
         this.language();
         const count = this.initialLoading() ? '' : ` ${this.favoriteTotalCount().toLocaleString(this.language())}`;
@@ -96,13 +98,7 @@ export class ProductListPageComponent extends ProductListBaseComponent {
             !this.productListFacade.hasSearchValue(),
     );
     protected readonly emptyState = computed<ProductListEmptyState | null>(() => {
-        if (
-            this.allProductItems().length > 0 ||
-            this.offProducts().length > 0 ||
-            this.offLoading() ||
-            this.productListFacade.offError() ||
-            this.productData.isLoading()
-        ) {
+        if (this.allProductItems().length > 0 || this.offProducts().length > 0 || this.offLoading() || this.productListFacade.offError()) {
             return null;
         }
         if (this.noFavorites()) {

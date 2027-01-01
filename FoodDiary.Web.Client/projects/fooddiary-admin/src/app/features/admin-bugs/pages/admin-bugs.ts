@@ -3,7 +3,17 @@ import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { form, FormField, FormRoot, maxLength } from '@angular/forms/signals';
 import { ActivatedRoute, convertToParamMap, Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiInputComponent, FdUiPaginationComponent, FdUiSelectComponent, FdUiTabsComponent } from 'fd-ui-kit';
+import {
+    FdUiButtonComponent,
+    FdUiCardComponent,
+    FdUiCardContentDirective,
+    fdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    FdUiInputComponent,
+    FdUiPaginationComponent,
+    FdUiSelectComponent,
+    FdUiTabsComponent,
+} from 'fd-ui-kit';
 import { map } from 'rxjs';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
@@ -23,6 +33,9 @@ type BugReportRequest = Record<string, string | number> & { page: number; id?: s
 @Component({
     selector: 'fd-admin-bugs',
     imports: [
+        FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         AdminBugReportListComponent,
         TranslatePipe,
         RouterLink,
@@ -97,6 +110,7 @@ export class AdminBugsPageComponent {
         () => this.reportResource.isLoading() || (this.reportResource.hasValue() && this.reportResource.value() === null),
     );
     protected readonly failed = computed(() => this.reportResource.error() !== undefined);
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.loading(), this.result() !== null));
     protected readonly currentPage = computed(() => this.appliedQuery().page);
     protected readonly detailId = computed(() => this.appliedQuery().id);
     protected readonly activeSource = computed(() => {

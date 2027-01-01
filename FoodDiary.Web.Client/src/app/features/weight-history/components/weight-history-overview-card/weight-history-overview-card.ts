@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import type { FdUiCardLoading } from 'fd-ui-kit';
 
 import { MeasurementHistoryOverviewComponent } from '../../../../components/shared/measurement-history-overview/measurement-history-overview';
 import type { BmiViewModel } from '../../lib/weight-history.types';
@@ -10,7 +11,7 @@ import type { BmiViewModel } from '../../lib/weight-history.types';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WeightHistoryOverviewCardComponent {
-    public readonly isLoading = input(false);
+    public readonly loading = input<FdUiCardLoading>('idle');
     public readonly currentWeight = input.required<number | null>();
     public readonly currentWeightDate = input.required<string | null>();
     public readonly desiredWeightKg = input.required<number | null>();

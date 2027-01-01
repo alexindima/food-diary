@@ -4,7 +4,7 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiHintDirective } from 'fd-ui-kit';
+import { FdUiCardComponent, FdUiCardContentDirective, fdUiCardLoading, FdUiCardSkeletonDirective, FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { type FdUiToastRef, FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
@@ -69,6 +69,9 @@ function matchesReservation(order: ResumeOrder, overview: BillingOverview | null
 @Component({
     selector: 'fd-premium-access-page',
     imports: [
+        FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         FdPageContainerDirective,
         PageBodyComponent,
         PageHeaderComponent,
@@ -114,9 +117,11 @@ export class PremiumAccessPageComponent {
 
     private readonly isBrowser = isPlatformBrowser(this.platformId);
 
-    protected readonly overview = signal<BillingOverview | null>(null);
+    private readonly pageOwner = this.invitations.account();
+    private readonly accountOverview = signal<BillingOverview | null>(null);
+    protected readonly overview = computed(() => (this.pageOwner === this.invitations.account() ? this.accountOverview() : null));
     protected readonly isLoading = signal(true);
-    protected readonly initialLoading = computed(() => this.overview() === null && this.isLoading());
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.isLoading(), this.overview() !== null));
     protected readonly checkoutLoadingPlan = signal<BillingPlan | null>(null);
     protected readonly portalLoading = signal(false);
     protected readonly trialLoading = signal(false);
@@ -261,7 +266,7 @@ export class PremiumAccessPageComponent {
         if (this.awaitingPayment() && paymentWaitEnded(this.checkoutBlockReason(), overview, manualCheck)) {
             this.awaitingPayment.set(false);
         }
-        this.overview.set(overview);
+        this.accountOverview.set(overview);
         this.refreshAt.set(nextPremiumRefresh(overview, Date.now()));
     }
 
@@ -701,7 +706,7 @@ export class PremiumAccessPageComponent {
     }
 
     private isCurrentOverview(revision: number): boolean {
-        return this.isPageActive() && revision === this.overviewRevision;
+        return this.isPageActive() && revision === this.overviewRevision && this.pageOwner === this.invitations.account();
     }
 
     private async refreshAccountAccessAsync(revision: number): Promise<boolean> {

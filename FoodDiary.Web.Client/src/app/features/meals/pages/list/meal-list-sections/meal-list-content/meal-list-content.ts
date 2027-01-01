@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import type { FdUiDateRangeValue } from 'fd-ui-kit';
+import type { FdUiCardLoading, FdUiDateRangeValue } from 'fd-ui-kit';
 import { FdUiPaginationComponent } from 'fd-ui-kit/pagination/fd-ui-pagination';
 
 import { ErrorStateComponent } from '../../../../../../components/shared/error-state/error-state';
@@ -34,7 +34,7 @@ export class MealListContentComponent {
     public readonly sortToggle = output();
     protected readonly allGroups = computed(() => [...this.plannedGroups(), ...this.groups()]);
     public readonly errorKey = input.required<string | null>();
-    public readonly isLoading = input.required<boolean>();
+    public readonly loading = input.required<FdUiCardLoading>();
     public readonly emptyState = input.required<MealListEmptyState | null>();
     public readonly onlyDateFilter = input(false);
     public readonly filtersReset = output();

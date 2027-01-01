@@ -523,11 +523,15 @@ describe('Routed cycle privacy', () => {
         configurePrivacy();
         const harness = await RouterTestingHarness.create('/privacy-settings?section=cycle');
         const page = renderedSurface(document, 'fd-privacy-settings');
-        expect(page.querySelector('fd-page-skeleton')).toBeInstanceOf(HTMLElement);
+        const health = renderedSurface(page, HEALTH_CARD);
+        expect(page.querySelector('[aria-busy="true"] [inert] fd-page-skeleton')).toBeInstanceOf(HTMLElement);
+        expect(health.closest('[inert]')).toBeNull();
         expect(renderedButton(page, 'PRIVACY_CHOICES.DOWNLOAD').disabled).toBe(false);
         TestBed.inject(HttpTestingController).expectOne(CYCLE_PRIVACY).flush(CYCLE);
         await redrawAsync(harness);
 
+        expect(renderedSurface(page, HEALTH_CARD)).toBe(health);
+        expect(page.querySelector('fd-page-skeleton')).toBeNull();
         const consent = renderedSurface(page, CYCLE_CARD);
         expect(consent.hasAttribute('open')).toBe(true);
         expect(consent.textContent).toContain('PRIVACY_CHOICES.CYCLE_WITHDRAWAL');

@@ -11,90 +11,130 @@
         />
     </div>
 
-    @if (report(); as data) {
-        @let summary = data.summary;
-        <p class="fd-ui-body-sm">{{ 'ADMIN_DMARC.COMPLETED_DAYS' | translate }}</p>
-
-        @if (data.incomplete) {
-            <p role="status">{{ 'ADMIN_DMARC.PARTIAL' | translate }}</p>
-        }
-
-        <div class="dmarc-metrics fd-grid fd-gap-card-section">
-            <fd-ui-card>
-                <p>{{ 'ADMIN_DMARC.COUNTED_REPORTS' | translate }}</p>
-                <strong class="fd-ui-title-md">{{ summary.countedReports | number: undefined : locale() }}</strong>
-            </fd-ui-card>
-            <fd-ui-card>
-                <p>{{ 'ADMIN_DMARC.MESSAGES' | translate }}</p>
-                <strong class="fd-ui-title-md">{{
-                    summary.countedReports === 0 ? '—' : (summary.totals.messages | number: undefined : locale())
-                }}</strong>
-            </fd-ui-card>
-            <fd-ui-card>
-                <p>{{ 'ADMIN_DMARC.FAILURE_RATE' | translate }}</p>
-                <strong class="fd-ui-title-md">{{ (summary.totals.failureRate | percent: '1.0-1' : locale()) ?? '—' }}</strong>
-            </fd-ui-card>
-        </div>
-
-        @if (summary.countedReports > 0) {
-            <h3 class="fd-ui-title-sm" id="admin-dmarc-sources">{{ 'ADMIN_DMARC.SOURCES' | translate }}</h3>
-            <div class="dmarc-table-wrap" tabindex="0" role="region" aria-labelledby="admin-dmarc-sources">
-                <table class="dmarc-table" [fdAdminDataTable]="sourcesTable" [attr.aria-label]="sourcesTable.title | translate">
-                    <tbody>
-                        @for (source of sourceRows(); track source.sourceIp) {
-                            <tr
-                                [fdAdminTableRow]="sourcesTable.columns()"
-                                [cells]="{
-                                    sourceIp: sourceIpCell,
-                                    firstReported: firstReportedCell,
-                                    messages: messagesCell,
-                                    passed: passedCell,
-                                    failed: failedCell,
-                                    unknown: unknownCell,
-                                    failureRate: failureRateCell,
-                                }"
-                            >
-                                <ng-template #sourceIpCell>
-                                    <th scope="row">{{ source.sourceIp || '—' }}</th>
-                                </ng-template>
-                                <ng-template #firstReportedCell>
-                                    <td>{{ source.firstReportedAtUtc | adminUtcDateTime: 'mediumDate' }}</td>
-                                </ng-template>
-                                <ng-template #messagesCell>
-                                    <td>{{ source.messages | number: undefined : locale() }}</td>
-                                </ng-template>
-                                <ng-template #passedCell>
-                                    <td>{{ source.passed | number: undefined : locale() }}</td>
-                                </ng-template>
-                                <ng-template #failedCell>
-                                    <td [class.dmarc-failed]="source.failed > 0">{{ source.failed | number: undefined : locale() }}</td>
-                                </ng-template>
-                                <ng-template #unknownCell>
-                                    <td>{{ source.unknown | number: undefined : locale() }}</td>
-                                </ng-template>
-                                <ng-template #failureRateCell>
-                                    <td>{{ (source.failureRate | percent: '1.0-1' : locale()) ?? '—' }}</td>
-                                </ng-template>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+    <fd-ui-card layout="frame" [loading]="cardLoading()">
+        <ng-template fdUiCardSkeleton>
+            <div class="admin-card-stack fd-grid fd-gap-card-group">
+                <p class="fd-ui-body-sm">
+                    <span class="admin-card-placeholder admin-card-placeholder--copy">{{ 'ADMIN_DMARC.COMPLETED_DAYS' | translate }}</span>
+                </p>
+                <div class="dmarc-metrics fd-grid fd-gap-card-section">
+                    <fd-ui-card>
+                        <p>
+                            <span class="admin-card-placeholder admin-card-placeholder--copy">{{
+                                'ADMIN_DMARC.COUNTED_REPORTS' | translate
+                            }}</span>
+                        </p>
+                        <strong class="admin-card-placeholder fd-ui-title-md"></strong>
+                    </fd-ui-card>
+                    <fd-ui-card>
+                        <p>
+                            <span class="admin-card-placeholder admin-card-placeholder--copy">{{
+                                'ADMIN_DMARC.MESSAGES' | translate
+                            }}</span>
+                        </p>
+                        <strong class="admin-card-placeholder fd-ui-title-md"></strong>
+                    </fd-ui-card>
+                    <fd-ui-card>
+                        <p>
+                            <span class="admin-card-placeholder admin-card-placeholder--copy">{{
+                                'ADMIN_DMARC.FAILURE_RATE' | translate
+                            }}</span>
+                        </p>
+                        <strong class="admin-card-placeholder fd-ui-title-md"></strong>
+                    </fd-ui-card>
+                </div>
             </div>
-        } @else if (!data.incomplete) {
-            <p role="status">{{ 'ADMIN_DMARC.NO_VERIFIED_REPORTS' | translate }}</p>
-        }
-        @if (data.hasDuplicateOrConflictingReports) {
-            <p class="fd-ui-body-sm">
-                {{
-                    'ADMIN_DMARC.DEDUPLICATION' | translate: { duplicates: summary.duplicateReports, conflicts: summary.conflictingReports }
-                }}
-            </p>
-        }
+        </ng-template>
+        <ng-template fdUiCardContent>
+            <div class="admin-card-stack fd-grid fd-gap-card-group">
+                @if (report(); as data) {
+                    @let summary = data.summary;
+                    <p class="fd-ui-body-sm">{{ 'ADMIN_DMARC.COMPLETED_DAYS' | translate }}</p>
 
-        <fd-admin-dmarc-reports [data]="data" [retrying]="loading()" (retryAttachments)="retryAttachments()" />
-    } @else if (loading()) {
-        <p role="status">{{ 'ADMIN_COMMON.LOADING' | translate }}</p>
-    } @else {
-        <fd-admin-load-error (retry)="retry()" />
-    }
+                    @if (data.incomplete) {
+                        <p role="status">{{ 'ADMIN_DMARC.PARTIAL' | translate }}</p>
+                    }
+
+                    <div class="dmarc-metrics fd-grid fd-gap-card-section">
+                        <fd-ui-card>
+                            <p>{{ 'ADMIN_DMARC.COUNTED_REPORTS' | translate }}</p>
+                            <strong class="fd-ui-title-md">{{ summary.countedReports | number: undefined : locale() }}</strong>
+                        </fd-ui-card>
+                        <fd-ui-card>
+                            <p>{{ 'ADMIN_DMARC.MESSAGES' | translate }}</p>
+                            <strong class="fd-ui-title-md">{{
+                                summary.countedReports === 0 ? '—' : (summary.totals.messages | number: undefined : locale())
+                            }}</strong>
+                        </fd-ui-card>
+                        <fd-ui-card>
+                            <p>{{ 'ADMIN_DMARC.FAILURE_RATE' | translate }}</p>
+                            <strong class="fd-ui-title-md">{{ (summary.totals.failureRate | percent: '1.0-1' : locale()) ?? '—' }}</strong>
+                        </fd-ui-card>
+                    </div>
+
+                    @if (summary.countedReports > 0) {
+                        <h3 class="fd-ui-title-sm" id="admin-dmarc-sources">{{ 'ADMIN_DMARC.SOURCES' | translate }}</h3>
+                        <div class="dmarc-table-wrap" tabindex="0" role="region" aria-labelledby="admin-dmarc-sources">
+                            <table class="dmarc-table" [fdAdminDataTable]="sourcesTable" [attr.aria-label]="sourcesTable.title | translate">
+                                <tbody>
+                                    @for (source of sourceRows(); track source.sourceIp) {
+                                        <tr
+                                            [fdAdminTableRow]="sourcesTable.columns()"
+                                            [cells]="{
+                                                sourceIp: sourceIpCell,
+                                                firstReported: firstReportedCell,
+                                                messages: messagesCell,
+                                                passed: passedCell,
+                                                failed: failedCell,
+                                                unknown: unknownCell,
+                                                failureRate: failureRateCell,
+                                            }"
+                                        >
+                                            <ng-template #sourceIpCell>
+                                                <th scope="row">{{ source.sourceIp || '—' }}</th>
+                                            </ng-template>
+                                            <ng-template #firstReportedCell>
+                                                <td>{{ source.firstReportedAtUtc | adminUtcDateTime: 'mediumDate' }}</td>
+                                            </ng-template>
+                                            <ng-template #messagesCell>
+                                                <td>{{ source.messages | number: undefined : locale() }}</td>
+                                            </ng-template>
+                                            <ng-template #passedCell>
+                                                <td>{{ source.passed | number: undefined : locale() }}</td>
+                                            </ng-template>
+                                            <ng-template #failedCell>
+                                                <td [class.dmarc-failed]="source.failed > 0">
+                                                    {{ source.failed | number: undefined : locale() }}
+                                                </td>
+                                            </ng-template>
+                                            <ng-template #unknownCell>
+                                                <td>{{ source.unknown | number: undefined : locale() }}</td>
+                                            </ng-template>
+                                            <ng-template #failureRateCell>
+                                                <td>{{ (source.failureRate | percent: '1.0-1' : locale()) ?? '—' }}</td>
+                                            </ng-template>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    } @else if (!data.incomplete) {
+                        <p role="status">{{ 'ADMIN_DMARC.NO_VERIFIED_REPORTS' | translate }}</p>
+                    }
+                    @if (data.hasDuplicateOrConflictingReports) {
+                        <p class="fd-ui-body-sm">
+                            {{
+                                'ADMIN_DMARC.DEDUPLICATION'
+                                    | translate: { duplicates: summary.duplicateReports, conflicts: summary.conflictingReports }
+                            }}
+                        </p>
+                    }
+
+                    <fd-admin-dmarc-reports [data]="data" [retrying]="loading()" (retryAttachments)="retryAttachments()" />
+                } @else {
+                    <fd-admin-load-error (retry)="retry()" />
+                }
+            </div>
+        </ng-template>
+    </fd-ui-card>
 </section>

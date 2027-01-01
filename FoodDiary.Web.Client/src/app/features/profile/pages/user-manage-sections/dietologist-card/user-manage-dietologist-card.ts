@@ -13,12 +13,13 @@ import {
 } from '@angular/core';
 import type { FieldTree } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiFocusWhenDirective } from 'fd-ui-kit';
+import { FdUiCardComponent, FdUiCardContentDirective, fdUiCardLoading, FdUiCardSkeletonDirective, FdUiFocusWhenDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { focusFirstInvalidField } from 'fd-ui-kit/form/fd-ui-form.directive';
 import { FdUiFormErrorComponent } from 'fd-ui-kit/form-error/fd-ui-form-error';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
+import { SkeletonComponent } from '../../../../../components/shared/skeleton/skeleton';
 import type { DietologistPermissions, DietologistRelationship } from '../../../../../shared/models/dietologist.data';
 import type { DietologistFormValues, DietologistPermissionChange } from '../../../lib/user-manage.types';
 import type { DietologistInvitationPreset } from '../../../lib/user-manage-dietologist-form.mapper';
@@ -37,6 +38,10 @@ type Confirmation = {
     imports: [
         TranslatePipe,
         FdUiButtonComponent,
+        FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
+        SkeletonComponent,
         FdUiFocusWhenDirective,
         FdUiIconComponent,
         FdUiFormErrorComponent,
@@ -56,6 +61,7 @@ export class UserManageDietologistCardComponent {
     public readonly dietologistPermissions = input.required<DietologistPermissions>();
     public readonly dietologistError = input.required<string | null>();
     public readonly dietologistInviteEmailError = input.required<string | null>();
+    public readonly hasRelationshipResult = input.required<boolean>();
     public readonly isLoadingDietologist = input.required<boolean>();
     public readonly isSavingDietologistPermissions = input.required<boolean>();
     public readonly isSavingDietologistRelationshipAction = input.required<boolean>();
@@ -70,9 +76,14 @@ export class UserManageDietologistCardComponent {
 
     private readonly permissions = viewChild(UserManageDietologistPermissionsComponent);
     protected readonly restoreActionFocus = signal(false);
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.isLoadingDietologist(), this.hasRelationshipResult()));
     protected readonly showDetails = computed(() => !this.loadFailed() || this.dietologistRelationship() !== null);
     protected readonly busy = computed(
-        () => this.loadFailed() || this.isSavingDietologistPermissions() || this.isSavingDietologistRelationshipAction(),
+        () =>
+            this.loadFailed() ||
+            this.isLoadingDietologist() ||
+            this.isSavingDietologistPermissions() ||
+            this.isSavingDietologistRelationshipAction(),
     );
     protected readonly confirmation = linkedSignal((): Confirmation | null => {
         // A refresh can replace the invitation while a decision is open.
@@ -110,7 +121,7 @@ export class UserManageDietologistCardComponent {
     });
 
     protected executeAction(): void {
-        if (this.busy() || this.confirmation() !== null || this.isLoadingDietologist()) {
+        if (this.busy() || this.confirmation() !== null) {
             return;
         }
         const relationship = this.dietologistRelationship();
@@ -135,7 +146,7 @@ export class UserManageDietologistCardComponent {
     }
 
     protected choosePreset(preset: DietologistInvitationPreset): void {
-        if (this.dietologistRelationship() !== null || this.busy() || this.confirmation() !== null || this.isLoadingDietologist()) {
+        if (this.dietologistRelationship() !== null || this.busy() || this.confirmation() !== null) {
             return;
         }
         if (preset === 'nutrition' && this.dietologistPermissions().shareProfile) {
@@ -151,7 +162,7 @@ export class UserManageDietologistCardComponent {
     }
 
     protected changeDietologistPermission(change: DietologistPermissionChange): void {
-        if (this.busy() || this.confirmation() !== null || this.isLoadingDietologist()) {
+        if (this.busy() || this.confirmation() !== null) {
             return;
         }
         if (change.controlName === 'shareProfile' && !change.value) {
@@ -187,7 +198,7 @@ export class UserManageDietologistCardComponent {
     }
 
     protected confirm(prompt: Confirmation): void {
-        if (prompt !== this.confirmation() || this.busy() || this.isLoadingDietologist()) {
+        if (prompt !== this.confirmation() || this.busy()) {
             return;
         }
         this.confirmation.set(null);

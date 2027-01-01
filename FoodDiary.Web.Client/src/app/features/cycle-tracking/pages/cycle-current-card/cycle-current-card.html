@@ -1,39 +1,43 @@
-<fd-ui-card class="cycle-tracking__card" [title]="titleKey() | translate">
-    @if (isLoading()) {
+<fd-ui-card class="cycle-tracking__card" [loading]="loading()" [title]="titleKey() | translate">
+    <ng-template fdUiCardSkeleton>
         <div class="cycle-tracking__loader fd-ui-body-sm">{{ 'CYCLE_TRACKING.LOADING' | translate }}</div>
-    } @else if (current(); as currentCycle) {
-        <div class="cycle-tracking__summary fd-grid fd-gap-card-header">
-            @for (summaryItem of currentCycle.summaryItems; track summaryItem.labelKey) {
-                <fd-ui-accent-surface
-                    class="cycle-tracking__summary-item fd-ui-summary-surface"
-                    accentSide="top"
-                    [accentColor]="summaryItem.accentColor"
-                    [tinted]="true"
-                >
-                    <span class="cycle-tracking__label fd-ui-summary-surface__label fd-ui-meta-text">{{
-                        summaryItem.labelKey | translate
-                    }}</span>
-                    <strong class="cycle-tracking__value fd-ui-summary-surface__value fd-ui-body">
-                        {{ summaryItem.valueKey | translate: summaryItem.params }}
-                    </strong>
-                </fd-ui-accent-surface>
-            }
-        </div>
-
-        @if (currentCycle.activeFactorItems.length > 0) {
-            <div class="cycle-tracking__current-factors fd-row fd-gap-card-item">
-                @for (factor of currentCycle.activeFactorItems; track factor.id) {
-                    <span class="cycle-tracking__current-factor fd-ui-pill fd-ui-pill--compact fd-ui-pill--primary fd-ui-meta-text">
-                        {{ factor.labelKey | translate }} {{ 'CYCLE_TRACKING.FACTOR_SINCE' | translate: { date: factor.startDateLabel } }}
-                    </span>
+    </ng-template>
+    <ng-template fdUiCardContent>
+        @if (current(); as currentCycle) {
+            <div class="cycle-tracking__summary fd-grid fd-gap-card-header">
+                @for (summaryItem of currentCycle.summaryItems; track summaryItem.labelKey) {
+                    <fd-ui-accent-surface
+                        class="cycle-tracking__summary-item fd-ui-summary-surface"
+                        accentSide="top"
+                        [accentColor]="summaryItem.accentColor"
+                        [tinted]="true"
+                    >
+                        <span class="cycle-tracking__label fd-ui-summary-surface__label fd-ui-meta-text">{{
+                            summaryItem.labelKey | translate
+                        }}</span>
+                        <strong class="cycle-tracking__value fd-ui-summary-surface__value fd-ui-body">
+                            {{ summaryItem.valueKey | translate: summaryItem.params }}
+                        </strong>
+                    </fd-ui-accent-surface>
                 }
             </div>
-        }
 
-        @if (prediction(); as cyclePrediction) {
-            <fd-cycle-prediction-block [prediction]="cyclePrediction" />
+            @if (currentCycle.activeFactorItems.length > 0) {
+                <div class="cycle-tracking__current-factors fd-row fd-gap-card-item">
+                    @for (factor of currentCycle.activeFactorItems; track factor.id) {
+                        <span class="cycle-tracking__current-factor fd-ui-pill fd-ui-pill--compact fd-ui-pill--primary fd-ui-meta-text">
+                            {{ factor.labelKey | translate }}
+                            {{ 'CYCLE_TRACKING.FACTOR_SINCE' | translate: { date: factor.startDateLabel } }}
+                        </span>
+                    }
+                </div>
+            }
+
+            @if (prediction(); as cyclePrediction) {
+                <fd-cycle-prediction-block [prediction]="cyclePrediction" />
+            }
+        } @else {
+            <p class="cycle-tracking__empty fd-ui-body-sm">{{ 'CYCLE_TRACKING.NO_CYCLE_COPY' | translate }}</p>
         }
-    } @else {
-        <p class="cycle-tracking__empty fd-ui-body-sm">{{ 'CYCLE_TRACKING.NO_CYCLE_COPY' | translate }}</p>
-    }
+    </ng-template>
 </fd-ui-card>

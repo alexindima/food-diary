@@ -2,9 +2,8 @@ import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, type E
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiHintDirective } from 'fd-ui-kit';
+import { FdUiCardComponent, FdUiCardContentDirective, fdUiCardLoading, FdUiCardSkeletonDirective, FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
-import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 
 import { PageBodyComponent } from '../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../components/shared/page-header/page-header';
@@ -27,6 +26,8 @@ import { RECOMMENDATIONS_TOUR } from './recommendations-tour';
         FdUiHintDirective,
         FdUiButtonComponent,
         FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         PageBodyComponent,
         PageHeaderComponent,
         PageSkeletonComponent,
@@ -57,6 +58,7 @@ export class RecommendationsPageComponent {
         }
         return this.plan.archived() ? 'RECOMMENDATIONS.PLAN.ARCHIVE' : 'RECOMMENDATIONS.TITLE';
     });
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.plan.initial() || this.plan.refreshing(), !this.plan.initial()));
     protected readonly cards = computed(() => (this.plan.archived() ? ['advice', 'week'] : ['hero', 'advice', 'week']));
     public constructor() {
         inject(RecommendationDraftsFacade)

@@ -20,7 +20,7 @@ function renderSummary(): {
         providers: [provideTranslateTesting(), { provide: UserFacade, useValue: { user: profile } }],
     });
     const fixture = TestBed.createComponent(DiarySummaryComponent);
-    fixture.componentRef.setInput('loading', true);
+    fixture.componentRef.setInput('loading', 'initial');
     fixture.componentRef.setInput('today', true);
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
@@ -31,7 +31,7 @@ describe('Diary summary loading', () => {
     it('uses known targets only for today and keeps the loading controls inert', () => {
         const { fixture, profile, host } = renderSummary();
         const tracks = (): boolean[] => Array.from(host.querySelectorAll('.track'), track => !track.hasAttribute('hidden'));
-        expect(host.getAttribute('aria-busy')).toBe('true');
+        expect(host.querySelector('.fd-ui-card')?.getAttribute('aria-busy')).toBe('true');
         expect(host.querySelector('button')).toBeNull();
         expect(tracks()).toEqual([true, true, true, true]);
 
@@ -62,10 +62,17 @@ describe('Diary summary loading', () => {
             totalFiber: 0,
         };
         fixture.componentRef.setInput('summary', emptyDay);
+        fixture.componentRef.setInput('loading', 'idle');
         fixture.detectChanges();
-        expect(host.getAttribute('aria-busy')).toBe('false');
+        expect(host.querySelector('.fd-ui-card')?.getAttribute('aria-busy')).toBeNull();
         expect(host.querySelector('fd-skeleton, fd-ui-progress-ring, .track')).toBeNull();
         expect(host.querySelectorAll('.nutrient')).toHaveLength(nutrientCount);
         expect(host.querySelector('.numbers strong')?.textContent).toBe('0');
+        const value = host.querySelector('.numbers strong');
+        fixture.componentRef.setInput('loading', 'refreshing');
+        fixture.detectChanges();
+        expect(host.querySelector('.numbers strong')).toBe(value);
+        expect(host.querySelector('.fd-ui-card')?.getAttribute('aria-busy')).toBe('true');
+        expect(host.querySelector('fd-ui-loader')).toBeNull();
     });
 });

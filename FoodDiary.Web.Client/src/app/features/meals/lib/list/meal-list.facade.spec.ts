@@ -166,6 +166,7 @@ describe('MealListFacade', () => {
     registerFavoriteCountRaceTests();
     registerListFailureTests();
     registerListRecoveryTests();
+    registerOverviewLoadingTests();
     registerListRaceTests();
     registerLateMutationTests();
     registerLateRepeatTests();
@@ -612,6 +613,24 @@ function registerListRaceTests(): void {
         expect(facade.currentPageIndex()).toBe(1);
         expect(facade.errorKey()).toBeNull();
         expect(facade.mealData.isLoading()).toBe(false);
+    });
+}
+
+function registerOverviewLoadingTests(): void {
+    it('retains an empty overview on refresh only for the same diary date', () => {
+        const day = emptyMealFilters({ diaryDate: '2026-05-06', timeZoneId: 'UTC' });
+        const pending = new Subject<MealOverview>();
+        mealService.queryOverview.mockReturnValueOnce(of(createOverview([]))).mockReturnValueOnce(pending);
+        facade.loadInitialOverview(day).subscribe();
+        expect(facade.hasCurrentOverview()).toBe(true);
+        facade.loadMeals(DEFAULT_PAGE, day).subscribe();
+        expect(facade.mealData.isLoading()).toBe(true);
+        expect(facade.hasCurrentOverview()).toBe(true);
+        facade.noteOverviewRequested(DEFAULT_PAGE, { ...day, diaryDate: '2026-05-07' });
+        expect(facade.hasCurrentOverview()).toBe(false);
+        pending.next(createOverview([]));
+        pending.complete();
+        expect(facade.hasCurrentOverview()).toBe(false);
     });
 
     it('cancels an initial overview when a newer filtered page is requested', () => {

@@ -1,5 +1,4 @@
 @let mobile = isMobileView();
-@let loading = productData.isLoading();
 @let searchPrompt = 'PRODUCT_LIST.SEARCH_PROMPT' | translate;
 <div class="product-list" fdPageContainer [fullHeight]="false">
     <fd-page-header [title]="'PRODUCT_LIST.TITLE' | translate" [compactActions]="true">
@@ -69,7 +68,7 @@
             (filterRemoved)="productListFacade.removeFilter($event)"
             (filtersReset)="productListFacade.resetFilters()"
         />
-        @if (repeatItems().length) {
+        @if (!initialLoading() && repeatItems().length) {
             <section class="product-list__recent">
                 <div class="fd-row fd-justify-between fd-gap-card-item">
                     <h2 class="fd-ui-card-title">{{ 'PRODUCT_LIST.REPEAT' | translate }}</h2>
@@ -112,46 +111,49 @@
         <section
             class="product-list__results"
             data-tour-id="product-list-results"
-            [attr.aria-busy]="loading"
             [attr.aria-label]="allProductsSectionLabelKey() | translate"
         >
-            @if (errorKey()) {
-                <fd-error-state (retry)="retryLoad()" />
-            } @else if (initialLoading()) {
-                <fd-page-skeleton>
-                    <fd-product-catalog [loading]="true" [items]="[]" [favoriteLoadingIds]="favoriteLoadingIds()" />
-                </fd-page-skeleton>
-            } @else {
-                <div class="product-list__loader" [hidden]="!loading"><fd-ui-loader /></div>
-                <div class="product-list__content" [attr.inert]="loading ? '' : null">
-                    @if (allProductItems().length) {
-                        <fd-product-catalog
-                            [items]="allProductItems()"
-                            [favoriteLoadingIds]="favoriteLoadingIds()"
-                            (openProduct)="onProductClick($event)"
-                            (addToMeal)="onAddToMeal($event)"
-                            (favoriteToggle)="onProductFavoriteToggle($event)"
-                        />
-                    } @else if (emptyState(); as state) {
-                        <fd-product-list-empty-state [state]="state" (addProduct)="onAddProductClick()" />
+            <fd-ui-card layout="frame" [loading]="cardLoading()">
+                <ng-template fdUiCardSkeleton>
+                    <fd-page-skeleton>
+                        <fd-product-catalog [loading]="true" [items]="[]" [favoriteLoadingIds]="favoriteLoadingIds()" />
+                    </fd-page-skeleton>
+                </ng-template>
+                <ng-template fdUiCardContent>
+                    @if (errorKey()) {
+                        <fd-error-state (retry)="retryLoad()" />
+                    } @else {
+                        <div class="product-list__content">
+                            @if (allProductItems().length) {
+                                <fd-product-catalog
+                                    [items]="allProductItems()"
+                                    [favoriteLoadingIds]="favoriteLoadingIds()"
+                                    (openProduct)="onProductClick($event)"
+                                    (addToMeal)="onAddToMeal($event)"
+                                    (favoriteToggle)="onProductFavoriteToggle($event)"
+                                />
+                            } @else if (emptyState(); as state) {
+                                <fd-product-list-empty-state [state]="state" (addProduct)="onAddProductClick()" />
+                            }
+                            <fd-product-list-off-section
+                                data-tour-id="product-list-external"
+                                [products]="offProducts()"
+                                [isLoading]="offLoading()"
+                                [hasError]="productListFacade.offError()"
+                                (productOpen)="onOffProductClick($event)"
+                                (retry)="productListFacade.retryOffSearch()"
+                            />
+                            <fd-product-list-pagination
+                                [totalPages]="productData.totalPages"
+                                [length]="productData.totalItems"
+                                [pageSize]="pageSize"
+                                [pageIndex]="currentPageIndex()"
+                                (pageChange)="onPageChange($event)"
+                            />
+                        </div>
                     }
-                    <fd-product-list-off-section
-                        data-tour-id="product-list-external"
-                        [products]="offProducts()"
-                        [isLoading]="offLoading()"
-                        [hasError]="productListFacade.offError()"
-                        (productOpen)="onOffProductClick($event)"
-                        (retry)="productListFacade.retryOffSearch()"
-                    />
-                    <fd-product-list-pagination
-                        [totalPages]="productData.totalPages"
-                        [length]="productData.totalItems"
-                        [pageSize]="pageSize"
-                        [pageIndex]="currentPageIndex()"
-                        (pageChange)="onPageChange($event)"
-                    />
-                </div>
-            }
+                </ng-template>
+            </fd-ui-card>
         </section>
     </fd-page-body>
 </div>

@@ -39,23 +39,10 @@
     min-width: 0;
     position: relative;
 }
-.product-list__loader {
-    position: absolute;
-    inset-inline: 0;
-    top: var(--fd-space-page-card-gap);
-    display: grid;
-    place-items: center;
-    z-index: 1;
-    pointer-events: none;
-}
 .product-list__content {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--fd-space-page-card-gap);
-    &[inert] {
-        min-height: 7rem;
-        opacity: 0.55;
-    }
 }
 @media #{variables.$media-tablet} {
     .product-list__toolbar {

@@ -1,6 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiCardComponent, FdUiIconComponent } from 'fd-ui-kit';
+import {
+    FdUiButtonComponent,
+    FdUiCardComponent,
+    FdUiCardContentDirective,
+    fdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    FdUiIconComponent,
+} from 'fd-ui-kit';
 
 import { PageSkeletonComponent } from '../../../../../components/shared/page-skeleton/page-skeleton';
 import { SkeletonComponent } from '../../../../../components/shared/skeleton/skeleton';
@@ -16,6 +23,8 @@ import { ClientDiaryMealListComponent } from './client-diary-meal-list';
 @Component({
     selector: 'fd-client-dashboard-meals-card',
     imports: [
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         ClientDiaryDaysComponent,
         ClientDiaryMealListComponent,
         FdUiButtonComponent,
@@ -32,6 +41,8 @@ import { ClientDiaryMealListComponent } from './client-diary-meal-list';
 export class ClientDashboardMealsCardComponent {
     private readonly translate = inject(TranslateService);
     private readonly locale = injectCurrentLanguage();
+
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.loading(), this.snapshot() !== null));
 
     public readonly client = input.required<ClientSummary>();
     public readonly snapshot = input<DietologistDashboardSnapshot | null>(null);

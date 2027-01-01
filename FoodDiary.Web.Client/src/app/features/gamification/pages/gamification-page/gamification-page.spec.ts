@@ -61,15 +61,20 @@ const PROGRESS: GamificationData = {
 @Component({ selector: 'fd-progress-exit-fixture', template: '<h1>Other page</h1>', changeDetection: ChangeDetectionStrategy.OnPush })
 class ProgressExitFixtureComponent {}
 
+function setupProgressFacade(): GamificationFacadeMock {
+    const facade = createFacadeMock();
+    TestBed.configureTestingModule({
+        imports: [GamificationPageComponent],
+        providers: [provideTranslateTesting()],
+    }).overrideProvider(GamificationFacade, { useValue: facade });
+    return facade;
+}
+
 describe('GamificationPageComponent', () => {
     let facade: GamificationFacadeMock;
 
     beforeEach(() => {
-        facade = createFacadeMock();
-        TestBed.configureTestingModule({
-            imports: [GamificationPageComponent],
-            providers: [provideTranslateTesting()],
-        }).overrideProvider(GamificationFacade, { useValue: facade });
+        facade = setupProgressFacade();
     });
 
     it('initializes facade and renders page sections', () => {
@@ -84,7 +89,19 @@ describe('GamificationPageComponent', () => {
         expect(element.querySelector('button[data-badge="streak_3"]')).toBeInstanceOf(HTMLButtonElement);
     });
 
+    it('keeps the collection and its summary mounted when refreshing the same language', () => {
+        const fixture = createComponent();
+        const host = getElement(fixture);
+        const badge = requireElement(host.querySelector('button[data-badge]'));
+        facade.isLoading.set(true);
+        fixture.detectChanges();
+        expect(host.querySelector('[aria-busy="true"] button[data-badge]')).toBe(badge);
+        expect(host.querySelector('.gamification__summary')).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector('fd-page-skeleton')).toBeNull();
+    });
+
     it('reserves the reward, stats and medal rows until progress arrives', () => {
+        facade.hasProgress.set(false);
         facade.isLoading.set(true);
         const fixture = createComponent();
         const element = getElement(fixture);
@@ -97,6 +114,7 @@ describe('GamificationPageComponent', () => {
         expect(loading.querySelector('button')).toBeNull();
         expect(element.querySelector('.gamification__summary')).toBeNull();
 
+        facade.hasProgress.set(true);
         facade.isLoading.set(false);
         fixture.detectChanges();
         expect(element.querySelector('fd-page-skeleton')).toBeNull();
@@ -204,7 +222,7 @@ describe('Rendered Progress retry and achievement ownership', () => {
         const retry = Array.from(host.querySelectorAll('button')).find(button => button.textContent.trim() === 'ERRORS.RETRY');
         requireElement(retry).click();
         harness.detectChanges();
-        expect(host.querySelector('fd-page-skeleton')).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector('[aria-busy="true"] [inert] fd-page-skeleton')).toBeInstanceOf(HTMLElement);
         expect(host.querySelector('[role="alert"]')).toBeNull();
         expectProgressRequest(http).flush(PROGRESS);
         await redrawProgressAsync(harness);
@@ -300,6 +318,7 @@ function getElement(fixture: ComponentFixture<GamificationPageComponent>): HTMLE
 
 type GamificationFacadeMock = {
     isLoading: ReturnType<typeof signal<boolean>>;
+    hasProgress: ReturnType<typeof signal<boolean>>;
     hasError: ReturnType<typeof signal<boolean>>;
     currentStreak: ReturnType<typeof signal<number>>;
     longestStreak: ReturnType<typeof signal<number>>;
@@ -313,6 +332,7 @@ type GamificationFacadeMock = {
 function createFacadeMock(): GamificationFacadeMock {
     return {
         isLoading: signal(false),
+        hasProgress: signal(true),
         hasError: signal(false),
         currentStreak: signal(CURRENT_STREAK),
         longestStreak: signal(LONGEST_STREAK),

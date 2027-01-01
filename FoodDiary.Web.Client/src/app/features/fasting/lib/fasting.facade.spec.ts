@@ -139,6 +139,7 @@ describe('FastingFacade start conflicts', () => {
         TestBed.tick();
         expect(facade.isLoading()).toBe(true);
         expect(facade.isActive()).toBe(false);
+        expect(facade.hasOverview()).toBe(false);
 
         reload.error(new Error('offline'));
         await waitForAsyncTasksAsync();
@@ -150,6 +151,7 @@ describe('FastingFacade start conflicts', () => {
         TestBed.tick();
         expect(facade.overviewLoadError()).toBe(false);
         expect(facade.currentSession()).toEqual(updated);
+        expect(facade.hasOverview()).toBe(true);
         expect(fastingService.getOverview).toHaveBeenCalledTimes(2);
         expect(fastingService.extend).toHaveBeenCalledOnce();
     });

@@ -20,20 +20,25 @@
     </fd-page-header>
 
     <fd-page-body>
-        @if (isLoading()) {
-            <fd-page-skeleton>
-                <fd-gamification-skeleton />
-            </fd-page-skeleton>
-        } @else if (hasError()) {
+        @if (hasError()) {
             <p role="alert">{{ 'GAMIFICATION.LOAD_ERROR' | translate }}</p>
             <fd-ui-button (click)="retryLoad()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
         } @else {
-            <fd-gamification-habit-path
-                [currentStreak]="currentStreak()"
-                [longestStreak]="longestStreak()"
-                [totalMealsLogged]="totalMealsLogged()"
-                [collection]="collection()"
-            />
+            <fd-ui-card layout="frame" [loading]="cardLoading()">
+                <ng-template fdUiCardSkeleton>
+                    <fd-page-skeleton>
+                        <fd-gamification-skeleton />
+                    </fd-page-skeleton>
+                </ng-template>
+                <ng-template fdUiCardContent>
+                    <fd-gamification-habit-path
+                        [currentStreak]="currentStreak()"
+                        [longestStreak]="longestStreak()"
+                        [totalMealsLogged]="totalMealsLogged()"
+                        [collection]="collection()"
+                    />
+                </ng-template>
+            </fd-ui-card>
         }
     </fd-page-body>
 </div>

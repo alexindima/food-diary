@@ -1,104 +1,136 @@
 <a routerLink="/users" queryParamsHandling="preserve">{{ 'ADMIN_COMMON.BACK' | translate }}</a>
-@if (failed()) {
-    <fd-admin-load-error (retry)="reload()" />
-} @else if (details(); as detail) {
-    @let account = detail.account;
-    <header class="admin-user-details__header">
-        @if (detail.avatarUrl; as imageUrl) {
-            <img
-                class="admin-user-details__avatar"
-                alt=""
-                referrerpolicy="no-referrer"
-                [src]="imageUrl"
-                (error)="onAvatarError(account.id, imageUrl)"
-            />
-        } @else {
-            <div class="admin-user-details__avatar admin-user-details__avatar--initials">{{ detail.initials }}</div>
-        }
-        <div class="admin-user-details__identity">
-            <h1 class="fd-page-title">{{ account.email || account.id }}</h1>
-            <div class="admin-user-details__meta">
-                <span>{{ account.firstName || '-' }} {{ account.lastName || '' }}</span>
-                <span>{{ account.roles.join(', ') || '-' }}</span>
-            </div>
+<fd-ui-card layout="frame" [loading]="cardLoading()">
+    <ng-template fdUiCardSkeleton>
+        <div class="admin-card-stack fd-grid fd-gap-card-group">
+            <span class="admin-card-placeholder"></span>
+            <fd-ui-card>
+                <span class="admin-card-placeholder"></span>
+                <span class="admin-card-placeholder fd-ui-metric-md"></span>
+            </fd-ui-card>
+            <fd-ui-card>
+                <span class="admin-card-placeholder"></span>
+                <span class="admin-card-placeholder fd-ui-metric-md"></span>
+            </fd-ui-card>
         </div>
-    </header>
-    <div class="fd-row fd-wrap fd-gap-card-section">
-        <fd-ui-button (click)="edit(account)">{{ 'ADMIN_USER.EDIT' | translate }}</fd-ui-button>
-        <fd-ui-button variant="secondary" (click)="setPassword(account)">{{ 'ADMIN_USER.SET_PASSWORD' | translate }}</fd-ui-button>
-        <fd-ui-button
-            variant="secondary"
-            [disabled]="!canNotify()"
-            [disabledReason]="!canNotify() ? ('ADMIN_NOTIFICATION.UNAVAILABLE' | translate) : null"
-            (click)="sendNotification(account)"
-        >
-            {{ 'ADMIN_NOTIFICATION.TITLE' | translate }}
-        </fd-ui-button>
-        <fd-ui-button
-            variant="secondary"
-            [disabled]="diaryFeedbackRequested()"
-            [disabledReason]="'ADMIN_DIARY_FEEDBACK.REQUESTED_HINT' | translate"
-            [loading]="diaryFeedbackChecking() && !diaryFeedbackRequested()"
-            [icon]="diaryFeedbackRequested() ? 'check' : undefined"
-            (click)="openDiaryFeedback(account)"
-        >
-            {{ (diaryFeedbackRequested() ? 'ADMIN_DIARY_FEEDBACK.REQUESTED' : 'ADMIN_DIARY_FEEDBACK.ACTION') | translate }}
-        </fd-ui-button>
-        <fd-ui-button
-            variant="secondary"
-            [disabled]="!canImpersonate()"
-            [disabledReason]="!canImpersonate() ? ('ADMIN_USER.IMPERSONATE_UNAVAILABLE' | translate) : null"
-            (click)="impersonate(account)"
-            >{{ 'ADMIN_USER.IMPERSONATE' | translate }}</fd-ui-button
-        >
-    </div>
-    <nav class="fd-row fd-wrap fd-gap-card-group" [attr.aria-label]="'ADMIN_USER.RELATED' | translate">
-        <a routerLink="/billing" queryParamsHandling="merge" [queryParams]="{ search: account.email }">{{
-            'ADMIN_NAV.BILLING' | translate
-        }}</a>
-        <a routerLink="/outgoing-emails" [queryParams]="{ recipient: account.email }">{{ 'ADMIN_OUTGOING.OUTGOING' | translate }}</a>
-        <a routerLink="/users/login-activity" queryParamsHandling="merge" [queryParams]="{ userId: account.id, search: account.email }">{{
-            'ADMIN_NAV.LOGINS' | translate
-        }}</a>
-        <a routerLink="/users/impersonation-sessions" queryParamsHandling="merge" [queryParams]="{ targetId: account.id, search: null }">{{
-            'ADMIN_NAV.SESSIONS' | translate
-        }}</a>
-        <a routerLink="/ai-usage" queryParamsHandling="merge" [queryParams]="{ userId: account.id }">{{ 'ADMIN_NAV.AI' | translate }}</a>
-        <a routerLink="/audit" queryParamsHandling="merge" [queryParams]="{ subjectClientUserId: account.id, actorUserId: null }">{{
-            'ADMIN_NAV.AUDIT' | translate
-        }}</a>
-    </nav>
-    @if (!account.deletedAt) {
-        <fd-admin-user-tester [userId]="account.id" />
-        <fd-admin-user-premium-grant [userId]="account.id" (grantChanged)="reloadPremiumAccess()" />
-    }
-    <fd-ui-card>
-        <div class="fd-grid fd-gap-card-wide">
-            @for (section of detail.sections; track section.title) {
-                <section class="admin-user-details__section fd-grid fd-gap-card-section">
-                    <h3>{{ section.title | translate }}</h3>
-                    <dl class="admin-user-details__grid fd-grid fd-gap-card-section">
-                        @for (field of section.fields; track field.label) {
-                            <div>
-                                <dt>{{ field.label | translate }}</dt>
-                                <dd>{{ field.translateValue ? (field.value | translate) : field.value }}</dd>
-                            </div>
+    </ng-template>
+    <ng-template fdUiCardContent>
+        <div class="admin-card-stack fd-grid fd-gap-card-group">
+            @if (failed()) {
+                <fd-admin-load-error (retry)="reload()" />
+            } @else if (details(); as detail) {
+                @let account = detail.account;
+                <header class="admin-user-details__header">
+                    @if (detail.avatarUrl; as imageUrl) {
+                        <img
+                            class="admin-user-details__avatar"
+                            alt=""
+                            referrerpolicy="no-referrer"
+                            [src]="imageUrl"
+                            (error)="onAvatarError(account.id, imageUrl)"
+                        />
+                    } @else {
+                        <div class="admin-user-details__avatar admin-user-details__avatar--initials">{{ detail.initials }}</div>
+                    }
+                    <div class="admin-user-details__identity">
+                        <h1 class="fd-page-title">{{ account.email || account.id }}</h1>
+                        <div class="admin-user-details__meta">
+                            <span>{{ account.firstName || '-' }} {{ account.lastName || '' }}</span>
+                            <span>{{ account.roles.join(', ') || '-' }}</span>
+                        </div>
+                    </div>
+                </header>
+                <div class="fd-row fd-wrap fd-gap-card-section">
+                    <fd-ui-button (click)="edit(account)">{{ 'ADMIN_USER.EDIT' | translate }}</fd-ui-button>
+                    <fd-ui-button variant="secondary" (click)="setPassword(account)">{{
+                        'ADMIN_USER.SET_PASSWORD' | translate
+                    }}</fd-ui-button>
+                    <fd-ui-button
+                        variant="secondary"
+                        [disabled]="!canNotify()"
+                        [disabledReason]="!canNotify() ? ('ADMIN_NOTIFICATION.UNAVAILABLE' | translate) : null"
+                        (click)="sendNotification(account)"
+                    >
+                        {{ 'ADMIN_NOTIFICATION.TITLE' | translate }}
+                    </fd-ui-button>
+                    <fd-ui-button
+                        variant="secondary"
+                        [disabled]="diaryFeedbackRequested()"
+                        [disabledReason]="'ADMIN_DIARY_FEEDBACK.REQUESTED_HINT' | translate"
+                        [loading]="diaryFeedbackChecking() && !diaryFeedbackRequested()"
+                        [icon]="diaryFeedbackRequested() ? 'check' : undefined"
+                        (click)="openDiaryFeedback(account)"
+                    >
+                        {{ (diaryFeedbackRequested() ? 'ADMIN_DIARY_FEEDBACK.REQUESTED' : 'ADMIN_DIARY_FEEDBACK.ACTION') | translate }}
+                    </fd-ui-button>
+                    <fd-ui-button
+                        variant="secondary"
+                        [disabled]="!canImpersonate()"
+                        [disabledReason]="!canImpersonate() ? ('ADMIN_USER.IMPERSONATE_UNAVAILABLE' | translate) : null"
+                        (click)="impersonate(account)"
+                        >{{ 'ADMIN_USER.IMPERSONATE' | translate }}</fd-ui-button
+                    >
+                </div>
+                <nav class="fd-row fd-wrap fd-gap-card-group" [attr.aria-label]="'ADMIN_USER.RELATED' | translate">
+                    <a routerLink="/billing" queryParamsHandling="merge" [queryParams]="{ search: account.email }">{{
+                        'ADMIN_NAV.BILLING' | translate
+                    }}</a>
+                    <a routerLink="/outgoing-emails" [queryParams]="{ recipient: account.email }">{{
+                        'ADMIN_OUTGOING.OUTGOING' | translate
+                    }}</a>
+                    <a
+                        routerLink="/users/login-activity"
+                        queryParamsHandling="merge"
+                        [queryParams]="{ userId: account.id, search: account.email }"
+                        >{{ 'ADMIN_NAV.LOGINS' | translate }}</a
+                    >
+                    <a
+                        routerLink="/users/impersonation-sessions"
+                        queryParamsHandling="merge"
+                        [queryParams]="{ targetId: account.id, search: null }"
+                        >{{ 'ADMIN_NAV.SESSIONS' | translate }}</a
+                    >
+                    <a routerLink="/ai-usage" queryParamsHandling="merge" [queryParams]="{ userId: account.id }">{{
+                        'ADMIN_NAV.AI' | translate
+                    }}</a>
+                    <a
+                        routerLink="/audit"
+                        queryParamsHandling="merge"
+                        [queryParams]="{ subjectClientUserId: account.id, actorUserId: null }"
+                        >{{ 'ADMIN_NAV.AUDIT' | translate }}</a
+                    >
+                </nav>
+                @if (!account.deletedAt) {
+                    <fd-admin-user-tester [userId]="account.id" />
+                    <fd-admin-user-premium-grant [userId]="account.id" (grantChanged)="reloadPremiumAccess()" />
+                }
+                <fd-ui-card>
+                    <div class="fd-grid fd-gap-card-wide">
+                        @for (section of detail.sections; track section.title) {
+                            <section class="admin-user-details__section fd-grid fd-gap-card-section">
+                                <h3>{{ section.title | translate }}</h3>
+                                <dl class="admin-user-details__grid fd-grid fd-gap-card-section">
+                                    @for (field of section.fields; track field.label) {
+                                        <div>
+                                            <dt>{{ field.label | translate }}</dt>
+                                            <dd>{{ field.translateValue ? (field.value | translate) : field.value }}</dd>
+                                        </div>
+                                    }
+                                </dl>
+                            </section>
                         }
-                    </dl>
-                </section>
+                        <fd-admin-user-details-body
+                            [loginEvents]="loginEvents()"
+                            [roleAuditEvents]="roleAuditEvents()"
+                            [loginEventsLoading]="loginEventsResource.isLoading()"
+                            [loginEventsFailed]="loginEventsResource.error() !== undefined"
+                            [roleAuditLoading]="roleAuditResource.isLoading()"
+                            [roleAuditFailed]="roleAuditResource.error() !== undefined"
+                            (retryLoginEvents)="loginEventsResource.reload()"
+                            (retryRoleAudit)="roleAuditResource.reload()"
+                        />
+                    </div>
+                </fd-ui-card>
             }
-            <fd-admin-user-details-body
-                [loginEvents]="loginEvents()"
-                [roleAuditEvents]="roleAuditEvents()"
-                [loginEventsLoading]="loginEventsResource.isLoading()"
-                [loginEventsFailed]="loginEventsResource.error() !== undefined"
-                [roleAuditLoading]="roleAuditResource.isLoading()"
-                [roleAuditFailed]="roleAuditResource.error() !== undefined"
-                (retryLoginEvents)="loginEventsResource.reload()"
-                (retryRoleAudit)="roleAuditResource.reload()"
-            />
         </div>
-    </fd-ui-card>
-} @else {
-    <p role="status">{{ 'ADMIN_COMMON.LOADING' | translate }}</p>
-}
+    </ng-template>
+</fd-ui-card>

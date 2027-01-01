@@ -10,11 +10,17 @@ import {
     viewChildren,
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiCardHeaderDirective, FdUiCardTitleDirective, FdUiHintDirective } from 'fd-ui-kit';
+import {
+    FdUiCardComponent,
+    FdUiCardContentDirective,
+    FdUiCardHeaderDirective,
+    type FdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    FdUiCardTitleDirective,
+    FdUiHintDirective,
+} from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
-import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
-import { FdUiLoaderComponent } from 'fd-ui-kit/loader/fd-ui-loader';
 
 import { CalendarDatePipe } from '../../../shared/i18n/calendar-date.pipe';
 import { injectCurrentLanguage } from '../../../shared/i18n/inject-current-language';
@@ -44,9 +50,10 @@ const DAY_OFFSETS: Readonly<Record<string, number>> = {
         CalendarDatePipe,
         FdUiButtonComponent,
         FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         FdUiHintDirective,
         FdUiIconComponent,
-        FdUiLoaderComponent,
         SkeletonComponent,
         TranslatePipe,
     ],
@@ -62,8 +69,8 @@ export class MeasurementHistoryCalendarComponent {
     public readonly today = input.required<string>();
     public readonly month = input.required<string>();
     public readonly highlightedDate = input<string | null>(null);
-    public readonly isLoading = input(false);
-    public readonly isRefreshing = input(false);
+    public readonly loading = input<FdUiCardLoading>('idle');
+    public readonly loadingFeedback = input<'local' | 'group'>('local');
     public readonly hasError = input(false);
 
     public readonly selectDate = output<string>();

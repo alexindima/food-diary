@@ -19,23 +19,37 @@
     @if (detailId()) {
         <a routerLink="/bugs" queryParamsHandling="merge" [queryParams]="{ source: activeSource() }">{{ 'ADMIN_BUGS.BACK' | translate }}</a>
     }
-    @if (loading()) {
-        <p role="status">{{ 'ADMIN_COMMON.LOADING' | translate }}</p>
-    } @else if (failed()) {
-        <fd-admin-load-error (retry)="retry()" />
-    } @else if (result(); as data) {
-        @if (!data.isConfigured) {
-            <p role="status">{{ 'ADMIN_BUGS.NOT_CONFIGURED' | translate }}</p>
-        } @else {
-            <div class="fd-grid fd-gap-card-group">
-                <fd-admin-bug-report-list [data]="data" [source]="activeSource()" />
-                <fd-ui-pagination
-                    [length]="detailId() === null ? data.totalItems : 0"
-                    [pageSize]="25"
-                    [pageIndex]="currentPage() - 1"
-                    (pageIndexChange)="goToPage($event + 1)"
-                />
+    <fd-ui-card layout="frame" [loading]="cardLoading()">
+        <ng-template fdUiCardSkeleton>
+            <div class="admin-card-stack fd-grid fd-gap-card-group">
+                <fd-ui-card>
+                    <span class="admin-card-placeholder"></span>
+                    <span class="admin-card-placeholder fd-ui-metric-md"></span>
+                </fd-ui-card>
+                <fd-ui-card>
+                    <span class="admin-card-placeholder"></span>
+                    <span class="admin-card-placeholder fd-ui-metric-md"></span>
+                </fd-ui-card>
             </div>
-        }
-    }
+        </ng-template>
+        <ng-template fdUiCardContent>
+            @if (failed()) {
+                <fd-admin-load-error (retry)="retry()" />
+            } @else if (result(); as data) {
+                @if (!data.isConfigured) {
+                    <p role="status">{{ 'ADMIN_BUGS.NOT_CONFIGURED' | translate }}</p>
+                } @else {
+                    <div class="fd-grid fd-gap-card-group">
+                        <fd-admin-bug-report-list [data]="data" [source]="activeSource()" />
+                        <fd-ui-pagination
+                            [length]="detailId() === null ? data.totalItems : 0"
+                            [pageSize]="25"
+                            [pageIndex]="currentPage() - 1"
+                            (pageIndexChange)="goToPage($event + 1)"
+                        />
+                    </div>
+                }
+            }
+        </ng-template>
+    </fd-ui-card>
 </div>

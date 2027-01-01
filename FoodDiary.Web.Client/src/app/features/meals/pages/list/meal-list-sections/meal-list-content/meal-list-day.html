@@ -2,7 +2,7 @@
     <div class="head">
         <h2>{{ 'MEAL_LIST.MEALS' | translate }}</h2>
         <div class="day-actions fd-row fd-align-center fd-gap-card-inline">
-            @if (entries().length > 1 && !isLoading()) {
+            @if (entries().length > 1 && loading() !== 'initial') {
                 @let nextOrder = (descending() ? 'MEAL_LIST.SORT_EARLY' : 'MEAL_LIST.SORT_LATE') | translate;
                 <fd-ui-button
                     class="sort"
@@ -17,9 +17,14 @@
                     <span class="sort-label">{{ (descending() ? 'MEAL_LIST.LATE' : 'MEAL_LIST.EARLY') | translate }}</span>
                 </fd-ui-button>
             }
-            <fd-ui-button size="sm" fill="text" icon="content_copy" [hidden]="!entries().length" (click)="dayRepeated.emit()">{{
-                'MEAL_LIST.REPEAT_DAY.TITLE' | translate
-            }}</fd-ui-button>
+            <fd-ui-button
+                size="sm"
+                fill="text"
+                icon="content_copy"
+                [hidden]="loading() === 'initial' || !entries().length"
+                (click)="dayRepeated.emit()"
+                >{{ 'MEAL_LIST.REPEAT_DAY.TITLE' | translate }}</fd-ui-button
+            >
         </div>
     </div>
     <div class="quick">
@@ -37,34 +42,39 @@
             >
         }
     </div>
-    @if (isLoading()) {
-        <fd-page-skeleton>
-            <div class="pending" aria-busy="true">
-                @for (i of [1, 2, 3]; track i) {
-                    <div class="row">
-                        <fd-skeleton variant="rect" height="var(--fd-size-control-xl)" width="18%" /><fd-skeleton width="65%" />
-                    </div>
-                }
-            </div>
-        </fd-page-skeleton>
-    } @else if (!entries().length) {
-        <div class="meal-list__empty-state">
-            <img ngSrc="assets/images/privacy/diary.svg" width="70" height="60" alt="" priority />
-            <strong>{{ 'MEAL_LIST.EMPTY_DAY' | translate }}</strong>
-            <span>{{ 'MEAL_LIST.EMPTY_HINT' | translate }}</span>
-            <fd-ui-button size="sm" variant="secondary" icon="content_copy" (click)="dayRepeated.emit()">{{
-                repeatSuggestion()?.labelKey ?? 'MEAL_LIST.REPEAT_DAY.TITLE'
-                    | translate: { date: (repeatSuggestion()?.sourceDate || undefined | calendarDate: datePattern() : language()) }
-            }}</fd-ui-button>
-        </div>
-    } @else {
-        <fd-meal-list-rows
-            [entries]="entries()"
-            [timeZoneId]="timeZoneId()"
-            [favoriteLoadingIds]="favoriteLoadingIds()"
-            (mealRepeated)="mealRepeated.emit($event)"
-            (mealOpened)="mealOpened.emit($event)"
-            (mealFavoriteToggle)="mealFavoriteToggle.emit($event)"
-        />
-    }
+    <fd-ui-card layout="frame" [loading]="loading()">
+        <ng-template fdUiCardSkeleton>
+            <fd-page-skeleton>
+                <div class="pending">
+                    @for (i of [1, 2, 3]; track i) {
+                        <div class="row">
+                            <fd-skeleton variant="rect" height="var(--fd-size-control-xl)" width="18%" /><fd-skeleton width="65%" />
+                        </div>
+                    }
+                </div>
+            </fd-page-skeleton>
+        </ng-template>
+        <ng-template fdUiCardContent>
+            @if (!entries().length) {
+                <div class="meal-list__empty-state">
+                    <img ngSrc="assets/images/privacy/diary.svg" width="70" height="60" alt="" priority />
+                    <strong>{{ 'MEAL_LIST.EMPTY_DAY' | translate }}</strong>
+                    <span>{{ 'MEAL_LIST.EMPTY_HINT' | translate }}</span>
+                    <fd-ui-button size="sm" variant="secondary" icon="content_copy" (click)="dayRepeated.emit()">{{
+                        repeatSuggestion()?.labelKey ?? 'MEAL_LIST.REPEAT_DAY.TITLE'
+                            | translate: { date: (repeatSuggestion()?.sourceDate || undefined | calendarDate: datePattern() : language()) }
+                    }}</fd-ui-button>
+                </div>
+            } @else {
+                <fd-meal-list-rows
+                    [entries]="entries()"
+                    [timeZoneId]="timeZoneId()"
+                    [favoriteLoadingIds]="favoriteLoadingIds()"
+                    (mealRepeated)="mealRepeated.emit($event)"
+                    (mealOpened)="mealOpened.emit($event)"
+                    (mealFavoriteToggle)="mealFavoriteToggle.emit($event)"
+                />
+            }
+        </ng-template>
+    </fd-ui-card>
 </fd-ui-card>

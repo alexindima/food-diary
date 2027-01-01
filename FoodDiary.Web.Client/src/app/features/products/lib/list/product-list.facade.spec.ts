@@ -713,6 +713,24 @@ function createOpenFoodFactsProduct(overrides: Partial<OpenFoodFactsProduct> = {
     };
 }
 
+it('treats a new response language as a fresh product query, even on the same page', () => {
+    const pending = new Subject<ProductOverview>();
+    productService.queryOverview.mockReturnValueOnce(pending);
+    expect(facade.productData.hasCurrentData()).toBe(true);
+    translateService.onLangChange.next({ lang: 'ru' });
+    TestBed.tick();
+    expect(facade.initialLoading()).toBe(true);
+    expect(facade.productData.hasCurrentData()).toBe(false);
+    pending.next({ allProducts: createPage([]), recentItems: [], favoriteItems: [], favoriteTotalCount: 0 });
+    pending.complete();
+    expect(facade.productData.hasCurrentData()).toBe(true);
+    productService.queryOverview.mockReturnValueOnce(new Subject<ProductOverview>());
+    facade.retryLoad();
+    TestBed.tick();
+    expect(facade.productData.isLoading()).toBe(true);
+    expect(facade.initialLoading()).toBe(false);
+});
+
 describe('ProductListFacade request lifecycle', () => {
     it('cancels an obsolete overview when a search starts', () => {
         const old = new Subject<ProductOverview>();

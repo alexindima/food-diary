@@ -1,6 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiEmptyStateComponent } from 'fd-ui-kit';
+import {
+    FdUiCardComponent,
+    FdUiCardContentDirective,
+    fdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    FdUiEmptyStateComponent,
+} from 'fd-ui-kit';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
 import { AdminFeatureCardComponent } from '../components/admin-feature-card';
@@ -8,7 +14,15 @@ import { AdminFeaturesFacade } from '../lib/admin-features.facade';
 
 @Component({
     selector: 'fd-admin-features',
-    imports: [AdminFeatureCardComponent, AdminLoadErrorComponent, FdUiEmptyStateComponent, TranslatePipe],
+    imports: [
+        FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
+        AdminFeatureCardComponent,
+        AdminLoadErrorComponent,
+        FdUiEmptyStateComponent,
+        TranslatePipe,
+    ],
     templateUrl: './admin-features.html',
     providers: [AdminFeaturesFacade],
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -16,4 +30,5 @@ import { AdminFeaturesFacade } from '../lib/admin-features.facade';
 })
 export class AdminFeaturesComponent {
     protected readonly features = inject(AdminFeaturesFacade);
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.features.items.isLoading(), this.features.items.hasValue()));
 }

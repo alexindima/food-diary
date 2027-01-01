@@ -1678,6 +1678,19 @@ describe('Premium access invitation lifecycle', () => {
         expect(afterTrial).not.toHaveBeenCalled();
     });
 
+    it('drops a late account overview when the session owner changes', async () => {
+        const pending = new Subject<BillingOverview>();
+        billingService.getOverview.mockReturnValue(pending);
+        const { component } = setupComponent();
+        expect(component['cardLoading']()).toBe('initial');
+        currentAccount = 'replacement';
+        pending.next(createOverview());
+        pending.complete();
+        await settleAsync();
+        expect(component['overview']()).toBeNull();
+        expect(component['cardLoading']()).toBe('idle');
+    });
+
     it('retains a newer billing update when an earlier overview arrives', async () => {
         const { component } = setupComponent();
         await settleAsync();

@@ -3,12 +3,12 @@
   "summary": {
     "components": 788,
     "componentsWithoutDirectSpecs": 337,
-    "inputs": 2751,
+    "inputs": 2755,
     "outputs": 927,
     "apiCalls": 395,
     "templatesWithTranslations": 601,
-    "translationKeys": 3158,
-    "consumerEdges": 2357,
+    "translationKeys": 3153,
+    "consumerEdges": 2375,
     "consumedComponents": 575,
     "unconsumedComponents": 211
   },
@@ -3204,8 +3204,8 @@
       ],
       "inputs": [
         {
-          "name": "isLoading",
-          "type": "boolean",
+          "name": "loading",
+          "type": "FdUiCardLoading",
           "required": true
         },
         {
@@ -3489,11 +3489,6 @@
         {
           "name": "locale",
           "type": "string",
-          "required": true
-        },
-        {
-          "name": "isLoading",
-          "type": "boolean",
           "required": true
         },
         {
@@ -3880,8 +3875,8 @@
       ],
       "inputs": [
         {
-          "name": "isLoading",
-          "type": "boolean",
+          "name": "loading",
+          "type": "FdUiCardLoading",
           "required": true
         },
         {
@@ -14803,6 +14798,11 @@
       ],
       "inputs": [
         {
+          "name": "hasResult",
+          "type": "boolean",
+          "required": true
+        },
+        {
           "name": "isLoading",
           "type": "boolean",
           "required": true
@@ -15202,7 +15202,7 @@
         },
         {
           "name": "loading",
-          "type": "boolean",
+          "type": "FdUiCardLoading",
           "required": true
         },
         {
@@ -15986,8 +15986,8 @@
           "required": true
         },
         {
-          "name": "isLoading",
-          "type": "boolean",
+          "name": "loading",
+          "type": "FdUiCardLoading",
           "required": true
         },
         {
@@ -16109,8 +16109,8 @@
           "required": true
         },
         {
-          "name": "isLoading",
-          "type": "boolean",
+          "name": "loading",
+          "type": "FdUiCardLoading",
           "required": true
         },
         {
@@ -16196,8 +16196,8 @@
           "required": false
         },
         {
-          "name": "isLoading",
-          "type": "boolean",
+          "name": "loading",
+          "type": "FdUiCardLoading",
           "required": true
         },
         {
@@ -17485,7 +17485,7 @@
         },
         {
           "name": "loading",
-          "type": "",
+          "type": "FdUiCardLoading",
           "required": false
         },
         {
@@ -17654,8 +17654,8 @@
           "required": false
         },
         {
-          "name": "isLoading",
-          "type": "",
+          "name": "loading",
+          "type": "FdUiCardLoading",
           "required": false
         },
         {
@@ -17772,7 +17772,7 @@
         },
         {
           "name": "loading",
-          "type": "",
+          "type": "FdUiCardLoading",
           "required": false
         },
         {
@@ -19439,6 +19439,11 @@
           "required": true
         },
         {
+          "name": "weightLoading",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "hasWeightLoadError",
           "type": "",
           "required": false
@@ -19480,6 +19485,11 @@
           "name": "currentWeight",
           "type": "number | null | undefined",
           "required": true
+        },
+        {
+          "name": "weightLoading",
+          "type": "",
+          "required": false
         },
         {
           "name": "hasWeightLoadError",
@@ -19732,6 +19742,11 @@
           "required": true
         },
         {
+          "name": "weightLoading",
+          "type": "",
+          "required": false
+        },
+        {
           "name": "hasWeightLoadError",
           "type": "",
           "required": false
@@ -19901,6 +19916,11 @@
         {
           "name": "dietologistInviteEmailError",
           "type": "string | null",
+          "required": true
+        },
+        {
+          "name": "hasRelationshipResult",
+          "type": "boolean",
           "required": true
         },
         {
@@ -25681,13 +25701,13 @@
           "required": false
         },
         {
-          "name": "isLoading",
-          "type": "",
+          "name": "loading",
+          "type": "FdUiCardLoading",
           "required": false
         },
         {
-          "name": "isRefreshing",
-          "type": "",
+          "name": "loadingFeedback",
+          "type": "'local' | 'group'",
           "required": false
         },
         {
@@ -25746,13 +25766,13 @@
           "required": false
         },
         {
-          "name": "isLoading",
-          "type": "boolean",
-          "required": true
+          "name": "loading",
+          "type": "FdUiCardLoading",
+          "required": false
         },
         {
-          "name": "isRefreshing",
-          "type": "",
+          "name": "loadingFeedback",
+          "type": "'local' | 'group'",
           "required": false
         },
         {
@@ -25831,8 +25851,8 @@
       ],
       "inputs": [
         {
-          "name": "isLoading",
-          "type": "",
+          "name": "loading",
+          "type": "FdUiCardLoading",
           "required": false
         },
         {
@@ -27946,8 +27966,8 @@
       "stylePaths": [],
       "inputs": [
         {
-          "name": "isLoading",
-          "type": "",
+          "name": "loading",
+          "type": "FdUiCardLoading",
           "required": false
         },
         {
@@ -28435,8 +28455,8 @@
       "stylePaths": [],
       "inputs": [
         {
-          "name": "isLoading",
-          "type": "",
+          "name": "loading",
+          "type": "FdUiCardLoading",
           "required": false
         },
         {
@@ -33315,7 +33335,6 @@
         "ADMIN_ACQUISITION.EVENTS.TITLE",
         "ADMIN_ACQUISITION.EVENTS.TRACKED",
         "ADMIN_ACQUISITION.EVENT_TOTAL",
-        "ADMIN_ACQUISITION.LOADING",
         "ADMIN_ACQUISITION.LOAD_ERROR",
         "ADMIN_ACQUISITION.OVERVIEW.META",
         "ADMIN_ACQUISITION.OVERVIEW.MOST_UNATTRIBUTED",
@@ -33411,7 +33430,6 @@
         "ADMIN_AI.USERS",
         "ADMIN_COMMON.ALL",
         "ADMIN_COMMON.EMPTY",
-        "ADMIN_COMMON.LOADING",
         "ADMIN_COMMON.LOAD_ERROR",
         "ADMIN_COMMON.RETRY",
         "ADMIN_COMMON.USER"
@@ -33610,8 +33628,7 @@
         "ADMIN_BUGS.SEARCH",
         "ADMIN_BUGS.SOURCE_FILTER",
         "ADMIN_BUGS.STATUS",
-        "ADMIN_CATALOG.APPLY",
-        "ADMIN_COMMON.LOADING"
+        "ADMIN_CATALOG.APPLY"
       ]
     },
     {
@@ -33660,7 +33677,6 @@
         "ADMIN_DAILY_ADVICES.HELP",
         "ADMIN_DAILY_ADVICES.IMPORT",
         "ADMIN_DAILY_ADVICES.IMPORTING",
-        "ADMIN_DAILY_ADVICES.LOADING",
         "ADMIN_DAILY_ADVICES.SUCCESS",
         "ADMIN_DAILY_ADVICES.TOTAL"
       ]
@@ -33702,7 +33718,6 @@
         "ADMIN_OVERVIEW.ERROR",
         "ADMIN_OVERVIEW.FROM",
         "ADMIN_OVERVIEW.INVALID",
-        "ADMIN_OVERVIEW.LOADING",
         "ADMIN_OVERVIEW.MONTH",
         "ADMIN_OVERVIEW.PERIOD",
         "ADMIN_OVERVIEW.REFRESH",
@@ -33771,7 +33786,6 @@
       "feature": "admin-features",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/pages/admin-features.html",
       "keys": [
-        "ADMIN_COMMON.LOADING",
         "ADMIN_FEATURES.EMPTY",
         "ADMIN_FEATURES.EMPTY_HINT"
       ]
@@ -33892,7 +33906,6 @@
       "feature": "admin-mail-inbox",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/pages/admin-dmarc.html",
       "keys": [
-        "ADMIN_COMMON.LOADING",
         "ADMIN_DMARC.COMPLETED_DAYS",
         "ADMIN_DMARC.COUNTED_REPORTS",
         "ADMIN_DMARC.DEDUPLICATION",
@@ -34165,7 +34178,6 @@
       "feature": "admin-retention",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-retention/pages/admin-retention.html",
       "keys": [
-        "ADMIN_COMMON.LOADING",
         "ADMIN_RETENTION.ACTIVE",
         "ADMIN_RETENTION.ACTIVITY_NOTE",
         "ADMIN_RETENTION.ACTIVITY_TITLE",
@@ -34224,7 +34236,6 @@
       "feature": "admin-users",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/components/admin-user-tester.html",
       "keys": [
-        "ADMIN_COMMON.LOADING",
         "ADMIN_NAV.FEATURES",
         "ADMIN_TESTER.HINT",
         "ADMIN_TESTER.SAVE_ERROR",
@@ -34411,7 +34422,6 @@
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-user-page.html",
       "keys": [
         "ADMIN_COMMON.BACK",
-        "ADMIN_COMMON.LOADING",
         "ADMIN_DIARY_FEEDBACK.REQUESTED_HINT",
         "ADMIN_NAV.AI",
         "ADMIN_NAV.AUDIT",
@@ -34829,7 +34839,6 @@
       "feature": "cycle-tracking",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-days-card.html",
       "keys": [
-        "CYCLE_TRACKING.LOADING",
         "CYCLE_TRACKING.NO_DAYS"
       ]
     },
@@ -34932,7 +34941,6 @@
       "feature": "cycle-tracking",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-nutrition-summary-card/cycle-nutrition-summary-card.html",
       "keys": [
-        "CYCLE_TRACKING.LOADING",
         "CYCLE_TRACKING.MANAGE_CONSENTS",
         "CYCLE_TRACKING.NUTRITION_CONSENT_REQUIRED",
         "CYCLE_TRACKING.NUTRITION_SUMMARY_EMPTY",
@@ -38196,8 +38204,7 @@
       "keys": [
         "COMMON.CANCEL",
         "ERRORS.RETRY",
-        "USER_MANAGE.DIETOLOGIST_LOADING",
-        "USER_MANAGE.DIETOLOGIST_SAVING"
+        "USER_MANAGE.DIETOLOGIST_LOADING"
       ]
     },
     {
@@ -40507,7 +40514,6 @@
         "STATISTICS.EXPORT_CSV",
         "STATISTICS.EXPORT_MENU_LABEL",
         "STATISTICS.EXPORT_PDF",
-        "STATISTICS.LOADING",
         "STATISTICS.RANGES.CUSTOM",
         "STATISTICS.TITLE",
         "STATISTICS.TOUR.START_TOUR"
@@ -40733,6 +40739,7 @@
       "feature": "weekly-check-in",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-goal-content.html",
       "keys": [
+        "DISABLED_HINTS.OPERATION_BUSY",
         "WEEKLY_CHECK_IN.METRICS.DAYS",
         "WEEKLY_CHECK_IN.PAGE.DATED_GOAL",
         "WEEKLY_CHECK_IN.PAGE.GOAL_ERROR",
@@ -43942,7 +43949,6 @@
         "clearingDate",
         "confirmationError",
         "confirmingDate",
-        "isLoading",
         "isMutationPending",
         "items",
         "locale"
@@ -44127,8 +44133,8 @@
       "occurrences": 1,
       "inputsUsed": [
         "consentRevoked",
-        "isLoading",
         "loadError",
+        "loading",
         "summary"
       ],
       "outputsHandled": [
@@ -53586,8 +53592,9 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-goal-content.html",
       "occurrences": 2,
       "inputsUsed": [
+        "disabled",
+        "disabledReason",
         "icon",
-        "loading",
         "size",
         "variant"
       ],
@@ -53875,8 +53882,11 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "admin-acquisition",
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-acquisition/pages/admin-acquisition.html",
-      "occurrences": 8,
-      "inputsUsed": [],
+      "occurrences": 13,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
       "outputsHandled": []
     },
     {
@@ -53885,8 +53895,11 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "admin-ai-usage",
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-ai-usage/pages/admin-ai-usage.html",
-      "occurrences": 6,
-      "inputsUsed": [],
+      "occurrences": 11,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
       "outputsHandled": []
     },
     {
@@ -53932,10 +53945,36 @@
       "component": "FdUiCardComponent",
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "admin-bugs",
+      "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-bugs/pages/admin-bugs.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "admin-daily-advices",
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-daily-advices/components/daily-advice-group-card.html",
       "occurrences": 1,
       "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "admin-daily-advices",
+      "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-daily-advices/pages/admin-daily-advices.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
       "outputsHandled": []
     },
     {
@@ -53952,6 +53991,19 @@
       "component": "FdUiCardComponent",
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "admin-dashboard",
+      "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-dashboard/pages/admin-dashboard.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "admin-features",
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/components/admin-feature-card.html",
       "occurrences": 1,
@@ -53962,10 +54014,26 @@
       "component": "FdUiCardComponent",
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "admin-features",
+      "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-features/pages/admin-features.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "admin-mail-inbox",
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/pages/admin-dmarc.html",
-      "occurrences": 3,
-      "inputsUsed": [],
+      "occurrences": 7,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
       "outputsHandled": []
     },
     {
@@ -53974,8 +54042,11 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "admin-retention",
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-retention/pages/admin-retention.html",
-      "occurrences": 2,
-      "inputsUsed": [],
+      "occurrences": 5,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
       "outputsHandled": []
     },
     {
@@ -53995,7 +54066,9 @@
       "consumerFeature": "admin-users",
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/components/admin-user-tester.html",
       "occurrences": 1,
-      "inputsUsed": [],
+      "inputsUsed": [
+        "loading"
+      ],
       "outputsHandled": []
     },
     {
@@ -54004,8 +54077,11 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "admin-users",
       "consumerPath": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-user-page.html",
-      "occurrences": 1,
-      "inputsUsed": [],
+      "occurrences": 4,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
       "outputsHandled": []
     },
     {
@@ -54049,7 +54125,10 @@
       "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/measurement-history-calendar/measurement-history-calendar.html",
       "occurrences": 1,
-      "inputsUsed": [],
+      "inputsUsed": [
+        "loading",
+        "loadingFeedback"
+      ],
       "outputsHandled": []
     },
     {
@@ -54059,7 +54138,10 @@
       "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/measurement-history-chart/measurement-history-chart.html",
       "occurrences": 1,
-      "inputsUsed": [],
+      "inputsUsed": [
+        "loading",
+        "loadingFeedback"
+      ],
       "outputsHandled": []
     },
     {
@@ -54069,7 +54151,10 @@
       "consumerFeature": "shared",
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/measurement-history-overview/measurement-history-overview.html",
       "occurrences": 1,
-      "inputsUsed": [],
+      "inputsUsed": [
+        "loading",
+        "loadingFeedback"
+      ],
       "outputsHandled": []
     },
     {
@@ -54213,6 +54298,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-current-card/cycle-current-card.html",
       "occurrences": 1,
       "inputsUsed": [
+        "loading",
         "title"
       ],
       "outputsHandled": []
@@ -54244,10 +54330,36 @@
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-nutrition-summary-card/cycle-nutrition-summary-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-observations-card/cycle-observations-card.html",
       "occurrences": 1,
       "inputsUsed": [
         "density"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "cycle-tracking",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-tracking-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "layout",
+        "loading"
       ],
       "outputsHandled": []
     },
@@ -54298,8 +54410,11 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "dietologist",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.html",
-      "occurrences": 1,
-      "inputsUsed": [],
+      "occurrences": 2,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
       "outputsHandled": []
     },
     {
@@ -54338,8 +54453,11 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "dietologist",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-meals-card.html",
-      "occurrences": 2,
-      "inputsUsed": [],
+      "occurrences": 3,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
       "outputsHandled": []
     },
     {
@@ -54359,7 +54477,9 @@
       "consumerFeature": "dietologist",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-dashboard-summary-card.html",
       "occurrences": 1,
-      "inputsUsed": [],
+      "inputsUsed": [
+        "loading"
+      ],
       "outputsHandled": []
     },
     {
@@ -54448,8 +54568,11 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "dietologist",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/clients/dietologist-clients-page.html",
-      "occurrences": 1,
-      "inputsUsed": [],
+      "occurrences": 2,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
       "outputsHandled": []
     },
     {
@@ -54471,6 +54594,19 @@
       "occurrences": 1,
       "inputsUsed": [
         "title"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "fasting",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "layout",
+        "loading"
       ],
       "outputsHandled": []
     },
@@ -54502,6 +54638,19 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page-sections/habit-path/gamification-skeleton.html",
       "occurrences": 2,
       "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "gamification",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/gamification/pages/gamification-page/gamification-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
       "outputsHandled": []
     },
     {
@@ -54548,6 +54697,45 @@
       "component": "FdUiCardComponent",
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "goals",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/goals/pages/goals-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "lessons",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-content/lesson-detail-content.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "lessons",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "meal-plans",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/components/diary-plan/diary-plan-item.html",
       "occurrences": 1,
@@ -54560,8 +54748,11 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "meal-plans",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/components/diary-plan/diary-plan.html",
-      "occurrences": 2,
-      "inputsUsed": [],
+      "occurrences": 3,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
       "outputsHandled": []
     },
     {
@@ -54610,8 +54801,11 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "meal-plans",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/detail/meal-plan-detail-page.html",
-      "occurrences": 3,
-      "inputsUsed": [],
+      "occurrences": 4,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
       "outputsHandled": []
     },
     {
@@ -54655,6 +54849,19 @@
       "occurrences": 1,
       "inputsUsed": [
         "density"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/list/meal-plan-list-sections/meal-plan-list-content/meal-plan-list-content.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "layout",
+        "loading"
       ],
       "outputsHandled": []
     },
@@ -54712,7 +54919,9 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-summary.html",
       "occurrences": 1,
       "inputsUsed": [
-        "density"
+        "density",
+        "loading",
+        "loadingFeedback"
       ],
       "outputsHandled": []
     },
@@ -54746,9 +54955,11 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-day.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
-        "density"
+        "density",
+        "layout",
+        "loading"
       ],
       "outputsHandled": []
     },
@@ -54770,8 +54981,11 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/meal-list-sections/meal-list-content/meal-list-history.html",
-      "occurrences": 1,
-      "inputsUsed": [],
+      "occurrences": 2,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
       "outputsHandled": []
     },
     {
@@ -54820,8 +55034,21 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "nutrition-assistant",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/components/assistant-unavailable.html",
-      "occurrences": 2,
+      "occurrences": 1,
       "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "nutrition-assistant",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/pages/nutrition-assistant-page.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
       "outputsHandled": []
     },
     {
@@ -54831,7 +55058,10 @@
       "consumerFeature": "premium",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/benefits-card/premium-benefits-card.html",
       "occurrences": 1,
-      "inputsUsed": [],
+      "inputsUsed": [
+        "loading",
+        "loadingFeedback"
+      ],
       "outputsHandled": []
     },
     {
@@ -54852,7 +55082,9 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/overview-card/premium-overview-card.html",
       "occurrences": 1,
       "inputsUsed": [
-        "density"
+        "density",
+        "loading",
+        "loadingFeedback"
       ],
       "outputsHandled": []
     },
@@ -54863,7 +55095,10 @@
       "consumerFeature": "premium",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access-sections/plans-card/premium-plans-card.html",
       "occurrences": 1,
-      "inputsUsed": [],
+      "inputsUsed": [
+        "loading",
+        "loadingFeedback"
+      ],
       "outputsHandled": []
     },
     {
@@ -54880,10 +55115,49 @@
       "component": "FdUiCardComponent",
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "premium",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/premium/pages/premium-access/premium-access-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "products",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/list/product-catalog/product-catalog.html",
       "occurrences": 1,
       "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "products",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-base/product-list-base.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "products",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-sections/product-list-off-section/product-list-off-section.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
       "outputsHandled": []
     },
     {
@@ -54941,8 +55215,11 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "profile",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/privacy-settings/privacy-settings.html",
-      "occurrences": 1,
-      "inputsUsed": [],
+      "occurrences": 2,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
       "outputsHandled": []
     },
     {
@@ -54963,6 +55240,32 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/comparison-widgets/user-manage-comparison-widgets.html",
       "occurrences": 2,
       "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-card/user-manage-dietologist-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/profile-cover/profile-completion.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
       "outputsHandled": []
     },
     {
@@ -55041,11 +55344,52 @@
       "component": "FdUiCardComponent",
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/list/recipe-list.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-balance.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-results.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "recommendations",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recommendations/components/plan-detail/plan-detail.html",
-      "occurrences": 3,
+      "occurrences": 4,
       "inputsUsed": [
-        "density"
+        "density",
+        "layout",
+        "loading"
       ],
       "outputsHandled": []
     },
@@ -55066,9 +55410,25 @@
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "recommendations",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recommendations/components/task-week/task-week.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "recommendations",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recommendations/pages/recommendations-page/recommendations-page.html",
-      "occurrences": 3,
-      "inputsUsed": [],
+      "occurrences": 4,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
       "outputsHandled": []
     },
     {
@@ -55087,9 +55447,11 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "shopping-lists",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-page.html",
-      "occurrences": 2,
+      "occurrences": 3,
       "inputsUsed": [
-        "density"
+        "density",
+        "layout",
+        "loading"
       ],
       "outputsHandled": []
     },
@@ -55161,6 +55523,32 @@
       "component": "FdUiCardComponent",
       "selector": "fd-ui-card",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "statistics",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/statistics/pages/statistics.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "waist-history",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/waist-history/pages/waist-history-page/waist-history-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "layout",
+        "loading"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "weekly-check-in",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/components/weekly-analysis/weekly-analysis.html",
       "occurrences": 1,
@@ -55175,8 +55563,12 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
       "consumerFeature": "weekly-check-in",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-check-in-page.html",
-      "occurrences": 2,
-      "inputsUsed": [],
+      "occurrences": 4,
+      "inputsUsed": [
+        "layout",
+        "loading",
+        "loadingFeedback"
+      ],
       "outputsHandled": []
     },
     {
@@ -55196,7 +55588,9 @@
       "consumerFeature": "weekly-check-in",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-goal-content.html",
       "occurrences": 1,
-      "inputsUsed": [],
+      "inputsUsed": [
+        "loading"
+      ],
       "outputsHandled": []
     },
     {
@@ -55208,6 +55602,19 @@
       "occurrences": 1,
       "inputsUsed": [
         "density"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "weight-history",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/weight-history/pages/weight-history-page/weight-history-page.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "layout",
+        "loading"
       ],
       "outputsHandled": []
     },
@@ -60615,7 +61022,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/pages/list/diary-summary.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
         "name"
       ],
@@ -61983,7 +62390,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "weekly-check-in",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-goal-content.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
         "name"
       ],
@@ -64339,26 +64746,6 @@
       "component": "FdUiLoaderComponent",
       "selector": "fd-ui-loader",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/loader/fd-ui-loader.ts",
-      "consumerFeature": "shared",
-      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/measurement-history-calendar/measurement-history-calendar.html",
-      "occurrences": 1,
-      "inputsUsed": [],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiLoaderComponent",
-      "selector": "fd-ui-loader",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/loader/fd-ui-loader.ts",
-      "consumerFeature": "shared",
-      "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/measurement-history-chart/measurement-history-chart.html",
-      "occurrences": 1,
-      "inputsUsed": [],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiLoaderComponent",
-      "selector": "fd-ui-loader",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/loader/fd-ui-loader.ts",
       "consumerFeature": "dashboard",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard.html",
       "occurrences": 1,
@@ -64369,38 +64756,8 @@
       "component": "FdUiLoaderComponent",
       "selector": "fd-ui-loader",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/loader/fd-ui-loader.ts",
-      "consumerFeature": "lessons",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-grid/lessons-list-grid.html",
-      "occurrences": 1,
-      "inputsUsed": [],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiLoaderComponent",
-      "selector": "fd-ui-loader",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/loader/fd-ui-loader.ts",
       "consumerFeature": "meal-plans",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/recipe-plan/recipe-plan-dialog.html",
-      "occurrences": 1,
-      "inputsUsed": [],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiLoaderComponent",
-      "selector": "fd-ui-loader",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/loader/fd-ui-loader.ts",
-      "consumerFeature": "meal-plans",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/list/meal-plan-list-sections/meal-plan-list-content/meal-plan-list-content.html",
-      "occurrences": 1,
-      "inputsUsed": [],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiLoaderComponent",
-      "selector": "fd-ui-loader",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/loader/fd-ui-loader.ts",
-      "consumerFeature": "products",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-base/product-list-base.html",
       "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": []
@@ -64431,36 +64788,6 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/loader/fd-ui-loader.ts",
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-select-dialog/recipe-select-dialog-content/recipe-select-dialog-content.html",
-      "occurrences": 1,
-      "inputsUsed": [],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiLoaderComponent",
-      "selector": "fd-ui-loader",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/loader/fd-ui-loader.ts",
-      "consumerFeature": "recipes",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/list/recipe-list.html",
-      "occurrences": 1,
-      "inputsUsed": [],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiLoaderComponent",
-      "selector": "fd-ui-loader",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/loader/fd-ui-loader.ts",
-      "consumerFeature": "recipes",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-results.html",
-      "occurrences": 1,
-      "inputsUsed": [],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiLoaderComponent",
-      "selector": "fd-ui-loader",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/loader/fd-ui-loader.ts",
-      "consumerFeature": "statistics",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/statistics/pages/statistics.html",
       "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": []
@@ -69680,7 +70007,7 @@
         "favoriteLoadingIds",
         "groups",
         "history",
-        "isLoading",
+        "loading",
         "onlyDateFilter",
         "plannedGroups",
         "repeatSuggestion",
@@ -69714,7 +70041,7 @@
         "descending",
         "entries",
         "favoriteLoadingIds",
-        "isLoading",
+        "loading",
         "repeatSuggestion",
         "timeZoneId"
       ],
@@ -69740,7 +70067,7 @@
         "emptyState",
         "favoriteLoadingIds",
         "groups",
-        "isLoading",
+        "loading",
         "onlyDateFilter",
         "timeZoneId"
       ],
@@ -70146,6 +70473,7 @@
       "inputsUsed": [
         "activeId",
         "filtered",
+        "hasResult",
         "isLoading",
         "pendingId",
         "plans",
@@ -70532,8 +70860,8 @@
         "entries",
         "hasError",
         "highlightedDate",
-        "isLoading",
-        "isRefreshing",
+        "loading",
+        "loadingFeedback",
         "metric",
         "month",
         "today"
@@ -70557,8 +70885,8 @@
         "entries",
         "hasError",
         "highlightedDate",
-        "isLoading",
-        "isRefreshing",
+        "loading",
+        "loadingFeedback",
         "metric",
         "month",
         "today"
@@ -70584,10 +70912,10 @@
         "goalValue",
         "hasError",
         "highlightedDate",
-        "isLoading",
-        "isRefreshing",
         "latestDate",
         "latestValue",
+        "loading",
+        "loadingFeedback",
         "metric",
         "period",
         "rangeField",
@@ -70614,10 +70942,10 @@
         "goalValue",
         "hasError",
         "highlightedDate",
-        "isLoading",
-        "isRefreshing",
         "latestDate",
         "latestValue",
+        "loading",
+        "loadingFeedback",
         "metric",
         "period",
         "rangeField",
@@ -70642,9 +70970,9 @@
         "goal",
         "heightCm",
         "index",
-        "isLoading",
         "latest",
         "latestDate",
+        "loading",
         "metric",
         "start"
       ],
@@ -70663,9 +70991,9 @@
         "goal",
         "heightCm",
         "index",
-        "isLoading",
         "latest",
         "latestDate",
+        "loading",
         "metric",
         "start"
       ],
@@ -71908,7 +72236,7 @@
       "selector": "fd-page-skeleton",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/page-skeleton/page-skeleton.ts",
       "consumerFeature": "nutrition-assistant",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/components/assistant-unavailable.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/pages/nutrition-assistant-page.html",
       "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": []
@@ -72269,7 +72597,7 @@
       "occurrences": 2,
       "inputsUsed": [
         "checking",
-        "isLoading",
+        "loading",
         "overview",
         "paymentPending",
         "plansAvailable",
@@ -72879,7 +73207,8 @@
       "occurrences": 1,
       "inputsUsed": [
         "completion",
-        "hasWeightLoadError"
+        "hasWeightLoadError",
+        "weightLoading"
       ],
       "outputsHandled": [
         "complete",
@@ -72900,7 +73229,8 @@
         "planLabel",
         "savedProfile",
         "saving",
-        "userForm"
+        "userForm",
+        "weightLoading"
       ],
       "outputsHandled": [
         "avatarSelected",
@@ -74214,19 +74544,6 @@
       "selector": "fd-skeleton",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
       "consumerFeature": "cycle-tracking",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-days-card/cycle-days-card.html",
-      "occurrences": 3,
-      "inputsUsed": [
-        "height",
-        "variant"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "SkeletonComponent",
-      "selector": "fd-skeleton",
-      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
-      "consumerFeature": "cycle-tracking",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-journal-skeleton/cycle-journal-skeleton.html",
       "occurrences": 17,
       "inputsUsed": [
@@ -74739,7 +75056,7 @@
       "selector": "fd-skeleton",
       "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
       "consumerFeature": "nutrition-assistant",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/components/assistant-unavailable.html",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/nutrition-assistant/pages/nutrition-assistant-page.html",
       "occurrences": 3,
       "inputsUsed": [
         "height",
@@ -74826,6 +75143,19 @@
       "inputsUsed": [
         "height",
         "variant",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "profile",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/dietologist-card/user-manage-dietologist-card.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "height",
         "width"
       ],
       "outputsHandled": []
@@ -75128,6 +75458,20 @@
       "consumerFeature": "weekly-check-in",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-check-in-page.html",
       "occurrences": 8,
+      "inputsUsed": [
+        "height",
+        "variant",
+        "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "weekly-check-in",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/weekly-check-in/pages/weekly-check-in-page/weekly-goal-content.html",
+      "occurrences": 3,
       "inputsUsed": [
         "height",
         "variant",
@@ -75591,7 +75935,8 @@
         "savedProfile",
         "saving",
         "securityRequested",
-        "userForm"
+        "userForm",
+        "weightLoading"
       ],
       "outputsHandled": [
         "avatarSelected",
@@ -75639,6 +75984,7 @@
         "dietologistInviteEmailError",
         "dietologistPermissions",
         "dietologistRelationship",
+        "hasRelationshipResult",
         "isLoadingDietologist",
         "isSavingDietologistPermissions",
         "isSavingDietologistRelationshipAction",
@@ -75881,7 +76227,7 @@
         "currentWaistDate",
         "desiredWaistCm",
         "heightCm",
-        "isLoading",
+        "loading",
         "startWaistCm",
         "wht"
       ],
@@ -75985,7 +76331,7 @@
         "currentWeightDate",
         "desiredWeightKg",
         "heightCm",
-        "isLoading",
+        "loading",
         "startWeightKg"
       ],
       "outputsHandled": [

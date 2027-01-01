@@ -30,7 +30,7 @@ function setup({
     TestBed.configureTestingModule({ imports: [WaistHistoryOverviewCardComponent], providers: [provideTranslateTesting()] });
     const fixture = TestBed.createComponent(WaistHistoryOverviewCardComponent);
     for (const [key, value] of Object.entries({
-        isLoading: loading,
+        loading: loading ? 'initial' : 'idle',
         currentWaist: waist,
         currentWaistDate: waist === null ? null : '2026-12-22T23:50:00Z',
         desiredWaistCm: target,
@@ -50,7 +50,7 @@ describe('Waist history overview', () => {
         expect(root.querySelectorAll('.overview__metric')).toHaveLength(METRIC_COUNT);
         expect(root.querySelector('fd-skeleton')).toBeInstanceOf(HTMLElement);
         expect(root.querySelector('button')).toBeNull();
-        fixture.componentRef.setInput('isLoading', false);
+        fixture.componentRef.setInput('loading', 'idle');
         fixture.detectChanges();
         expect(root.querySelectorAll('.overview__metric')).toHaveLength(METRIC_COUNT);
         expect(root.querySelector('fd-skeleton')).toBeNull();

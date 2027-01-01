@@ -49,7 +49,7 @@
             @if (!isHistory()) {
                 <aside>
                     @if (!errorKey()) {
-                        <fd-diary-summary [summary]="summary()" [loading]="dayLoading()" [today]="isToday()" />
+                        <fd-diary-summary [summary]="summary()" [loading]="cardLoading()" [today]="isToday()" />
                         <fd-diary-tasks
                             [date]="selectedDate()"
                             [today]="isToday()"
@@ -108,7 +108,7 @@
                 [repeatSuggestion]="repeatSuggestion()"
                 [timeZoneId]="zone()"
                 [errorKey]="errorKey()"
-                [isLoading]="mealData.isLoading()"
+                [loading]="cardLoading()"
                 [emptyState]="emptyState()"
                 [onlyDateFilter]="onlyDateFilter()"
                 [plannedGroups]="plannedGroups()"

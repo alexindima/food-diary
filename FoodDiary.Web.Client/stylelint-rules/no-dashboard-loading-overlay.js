@@ -2,11 +2,10 @@ import stylelint from 'stylelint';
 
 const ruleName = 'food-diary/no-dashboard-loading-overlay';
 const messages = stylelint.utils.ruleMessages(ruleName, {
-    rejected: 'Keep dashboard content visible during refresh. Use grouped card feedback instead of a page overlay.',
+    rejected: 'Keep loaded content visible during refresh. Use the loading feedback of the card or group.',
 });
 
-// Only dashboard page styles are scoped here. Card-local editing controls can
-// still cover their own preview. Do not combine declarations of nested rules.
+// Keep declarations from nested rules separate. Editing controls can still cover their own preview.
 function coversPage(rule) {
     const values = new Map(rule.nodes.filter(node => node.type === 'decl').map(node => [node.prop, node.value]));
     if (!['absolute', 'fixed'].includes(values.get('position'))) {
@@ -24,12 +23,14 @@ function coversPage(rule) {
     );
 }
 
-const ruleFunction = enabled => (root, result) => {
+const ruleFunction = (enabled, options) => (root, result) => {
     if (!enabled) {
         return;
     }
     root.walkRules(rule => {
-        if (/(?:\.dashboard|&)__refresh-overlay(?![\w-])/.test(rule.selector) || coversPage(rule)) {
+        const loading = /(?:^|[.#&_-])(?:loading|refresh(?:ing)?|pending|loader)(?![\w-])|\[aria-busy\b/.test(rule.selector);
+        const overlay = /(?:^|[.#&_-])(?:loading|refresh(?:ing)?)[_-](?:overlay|mask|backdrop)(?![\w-])/.test(rule.selector);
+        if (overlay || ((loading || !options?.loadingOnly) && coversPage(rule))) {
             stylelint.utils.report({ ruleName, result, node: rule, message: messages.rejected });
         }
     });

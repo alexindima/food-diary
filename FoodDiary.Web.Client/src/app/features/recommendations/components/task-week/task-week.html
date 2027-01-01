@@ -53,17 +53,20 @@
             (plan.day() ? 'RECOMMENDATIONS.PLAN.WEEK' : 'RECOMMENDATIONS.PLAN.TODAY') | translate
         }}</fd-ui-button>
     </div>
-    @if (plan.scheduled.error()) {
-        <p class="fd-ui-body-sm">{{ 'CLIENT_TASKS.LOAD_ERROR' | translate }}</p>
-        <fd-ui-button fill="ghost" (click)="plan.scheduled.reload()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
-    } @else if (plan.scheduled.status() === 'loading') {
-        <fd-skeleton width="68%" />
-    } @else {
-        <fd-task-rows [scheduled]="visible()" />
-        <p class="fd-ui-body-sm" [hidden]="visible().length">
-            {{ (plan.day() ? 'RECOMMENDATIONS.PLAN.FREE_DAY' : 'RECOMMENDATIONS.PLAN.FREE_WEEK') | translate }}
-        </p>
-    }
+    <fd-ui-card layout="frame" [loading]="cardLoading()">
+        <ng-template fdUiCardSkeleton><fd-skeleton width="68%" /></ng-template>
+        <ng-template fdUiCardContent>
+            @if (plan.scheduled.error()) {
+                <p class="fd-ui-body-sm">{{ 'CLIENT_TASKS.LOAD_ERROR' | translate }}</p>
+                <fd-ui-button fill="ghost" (click)="plan.scheduled.reload()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
+            } @else {
+                <fd-task-rows [scheduled]="visible()" />
+                <p class="fd-ui-body-sm" [hidden]="visible().length">
+                    {{ (plan.day() ? 'RECOMMENDATIONS.PLAN.FREE_DAY' : 'RECOMMENDATIONS.PLAN.FREE_WEEK') | translate }}
+                </p>
+            }
+        </ng-template>
+    </fd-ui-card>
     <h3 class="fd-ui-body-sm" [hidden]="!plan.tasks.rows().length">{{ 'RECOMMENDATIONS.PLAN.UNDATED' | translate }}</h3>
 }
 <fd-task-rows />

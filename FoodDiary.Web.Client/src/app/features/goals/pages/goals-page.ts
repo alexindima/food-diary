@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiHintDirective } from 'fd-ui-kit';
+import { FdUiCardComponent, FdUiCardContentDirective, fdUiCardLoading, FdUiCardSkeletonDirective, FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import type { FdUiSelectOption } from 'fd-ui-kit/select/fd-ui-select';
 
@@ -22,6 +22,9 @@ import { GOALS_TOUR } from './goals-page-lib/goals-tour';
     selector: 'fd-goals-page',
     imports: [
         TranslatePipe,
+        FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
         FdUiHintDirective,
         FdUiButtonComponent,
         PageHeaderComponent,
@@ -46,7 +49,8 @@ export class GoalsPageComponent {
     protected readonly currentBody = this.facade.currentBody;
 
     protected readonly calorieTarget = this.facade.calorieTarget;
-    protected readonly isLoadingGoals = this.facade.isLoadingGoals;
+    protected readonly hasLoadedGoals = this.facade.hasLoadedGoals;
+    protected readonly cardLoading = computed(() => fdUiCardLoading(this.facade.isLoadingGoals(), this.hasLoadedGoals()));
     protected readonly isSavingGoals = this.facade.isSavingGoals;
     protected readonly hasLoadError = this.facade.hasLoadError;
     protected readonly macroPresets = this.facade.macroPresets;

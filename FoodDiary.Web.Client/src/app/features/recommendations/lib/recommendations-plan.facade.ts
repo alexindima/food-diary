@@ -166,12 +166,15 @@ export class RecommendationsPlanFacade {
             (this.nearest.hasValue() && this.nearest.value() !== null) ||
             (this.checkHistory() && this.hasTaskHistory()),
     );
-    public readonly loading = computed(
+    public readonly initial = computed(
         () =>
             this.advice.initial() ||
             this.relationship.status() === 'loading' ||
             this.nearest.status() === 'loading' ||
             (this.checkHistory() && !this.hasTaskHistory() && !this.history.hasValue()),
+    );
+    public readonly refreshing = computed(
+        () => this.advice.refreshing() || this.relationship.isLoading() || this.nearest.isLoading() || this.history.isLoading(),
     );
     public readonly error = computed(() => this.relationship.error() ?? this.nearest.error());
 

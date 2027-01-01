@@ -12,6 +12,10 @@
     gap: var(--fd-space-page-card-gap);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.29fr);
 }
+.days-frame {
+    display: grid;
+    min-width: 0;
+}
 .days-loader {
     container-type: inline-size;
 }

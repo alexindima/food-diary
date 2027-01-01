@@ -15,12 +15,7 @@
         (valueChange)="selectWeek($event)"
     />
 </ng-template>
-<div
-    class="check-in"
-    fdPageContainer
-    [class.check-in--refreshing]="vm.isRefreshing()"
-    [attr.aria-busy]="vm.isRefreshing() || vm.isLoading()"
->
+<div class="check-in" fdPageContainer>
     <fd-page-header [title]="'WEEKLY_CHECK_IN.TITLE' | translate">
         <div fdPageHeaderPinned class="actions fd-row fd-align-center fd-gap-card-item">
             <ng-container [ngTemplateOutlet]="mobile() ? null : picker" />
@@ -51,44 +46,54 @@
         @if (vm.hasDataError()) {
             <fd-error-state (retry)="vm.retryData()" />
         }
-        @if (vm.isLoading()) {
-            <fd-page-skeleton class="overview-loader"
-                ><fd-ui-card data-skeleton="overview">
-                    <div class="overview-placeholder fd-stack fd-gap-card-section" [class.past]="vm.isSelectedWeekPast()">
-                        <fd-skeleton width="26%" />
-                        <fd-skeleton width="52%" height="var(--fd-size-control-sm)" />
-                        <fd-skeleton width="48%" />
-                        <fd-skeleton variant="rect" height="var(--fd-size-control-xl)" />
-                    </div>
-                </fd-ui-card>
-            </fd-page-skeleton>
-        } @else if (vm.thisWeek(); as week) {
-            <fd-weekly-overview
-                data-tour-id="weekly-check-in-trends"
-                [week]="week"
-                (details)="openDetailedReport()"
-                (editGoal)="openGoalDialog(true)"
-            />
-        }
-        <div class="check-in__grid">
-            <fd-weekly-analysis data-tour-id="weekly-check-in-suggestions" (chooseWeek)="selectStart($event)" />
-            @if (vm.isLoading()) {
-                <fd-page-skeleton class="days-loader"
-                    ><fd-ui-card data-skeleton="days">
-                        <div class="days-placeholder fd-stack fd-gap-card-section">
-                            <fd-skeleton width="40%" />
-                            <div class="bars" aria-hidden="true">
-                                @for (height of [56, 86, 61, 38, 70, 44, 88]; track $index) {
-                                    <fd-skeleton variant="rect" width="65%" [height]="`${height}%`" />
-                                }
-                            </div>
-                            <fd-skeleton width="90%" /><fd-skeleton width="72%" />
+        <fd-ui-card layout="frame" [hidden]="!showReport()" [loading]="weekLoading()">
+            <ng-template fdUiCardSkeleton>
+                <fd-page-skeleton class="overview-loader">
+                    <fd-ui-card data-skeleton="overview">
+                        <div class="overview-placeholder fd-stack fd-gap-card-section" [class.past]="vm.isSelectedWeekPast()">
+                            <fd-skeleton width="26%" />
+                            <fd-skeleton width="52%" height="var(--fd-size-control-sm)" />
+                            <fd-skeleton width="48%" />
+                            <fd-skeleton variant="rect" height="var(--fd-size-control-xl)" />
                         </div>
                     </fd-ui-card>
                 </fd-page-skeleton>
-            } @else if (vm.thisWeek(); as week) {
-                <fd-weekly-days [week]="week" [weekStart]="vm.selectedWeek()" [today]="vm.today()" />
-            }
+            </ng-template>
+            <ng-template fdUiCardContent>
+                @if (vm.thisWeek(); as week) {
+                    <fd-weekly-overview
+                        data-tour-id="weekly-check-in-trends"
+                        [week]="week"
+                        (details)="openDetailedReport()"
+                        (editGoal)="openGoalDialog(true)"
+                    />
+                }
+            </ng-template>
+        </fd-ui-card>
+        <div class="check-in__grid">
+            <fd-weekly-analysis data-tour-id="weekly-check-in-suggestions" (chooseWeek)="selectStart($event)" />
+            <fd-ui-card layout="frame" class="days-frame" loadingFeedback="group" [hidden]="!showReport()" [loading]="weekLoading()">
+                <ng-template fdUiCardSkeleton>
+                    <fd-page-skeleton class="days-loader">
+                        <fd-ui-card data-skeleton="days">
+                            <div class="days-placeholder fd-stack fd-gap-card-section">
+                                <fd-skeleton width="40%" />
+                                <div class="bars" aria-hidden="true">
+                                    @for (height of [56, 86, 61, 38, 70, 44, 88]; track $index) {
+                                        <fd-skeleton variant="rect" width="65%" [height]="`${height}%`" />
+                                    }
+                                </div>
+                                <fd-skeleton width="90%" /><fd-skeleton width="72%" />
+                            </div>
+                        </fd-ui-card>
+                    </fd-page-skeleton>
+                </ng-template>
+                <ng-template fdUiCardContent>
+                    @if (vm.thisWeek(); as week) {
+                        <fd-weekly-days [week]="week" [weekStart]="vm.selectedWeek()" [today]="vm.today()" />
+                    }
+                </ng-template>
+            </fd-ui-card>
         </div>
         @if (!vm.isGoalPeriodClosed()) {
             <fd-weekly-goal-content data-tour-id="weekly-check-in-next-goal" (editGoal)="openGoalDialog()" />

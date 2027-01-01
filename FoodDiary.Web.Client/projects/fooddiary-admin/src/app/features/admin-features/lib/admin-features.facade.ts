@@ -8,7 +8,7 @@ import type { AdminFeature, FeatureMode } from '../models/admin-feature';
 @Injectable()
 export class AdminFeaturesFacade {
     private readonly service = inject(AdminFeaturesService);
-    private readonly features = rxResource({ stream: () => this.service.getFeatures(), defaultValue: [] });
+    private readonly features = rxResource({ stream: () => this.service.getFeatures() });
 
     public readonly items = this.features.asReadonly();
 
@@ -19,7 +19,7 @@ export class AdminFeaturesFacade {
     public setMode(key: string, mode: FeatureMode): Observable<AdminFeature> {
         return this.service.setMode(key, mode).pipe(
             tap(saved => {
-                this.features.update(items => items.map(item => (item.key === key ? saved : item)));
+                this.features.update(items => items?.map(item => (item.key === key ? saved : item)));
             }),
         );
     }

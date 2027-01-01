@@ -8472,8 +8472,8 @@
           "required": true
         },
         {
-          "name": "isLoading",
-          "type": "boolean",
+          "name": "loading",
+          "type": "FdUiCardLoading",
           "required": true
         },
         {
@@ -8546,8 +8546,8 @@
           "required": false
         },
         {
-          "name": "isLoading",
-          "type": "boolean",
+          "name": "loading",
+          "type": "FdUiCardLoading",
           "required": true
         },
         {
@@ -10109,6 +10109,11 @@
           "name": "completion",
           "type": "ProfileCompleteness | null",
           "required": true
+        },
+        {
+          "name": "weightLoading",
+          "type": "",
+          "required": false
         },
         {
           "name": "hasWeightLoadError",
@@ -11782,8 +11787,8 @@
       ],
       "inputs": [
         {
-          "name": "isLoading",
-          "type": "",
+          "name": "loading",
+          "type": "FdUiCardLoading",
           "required": false
         },
         {

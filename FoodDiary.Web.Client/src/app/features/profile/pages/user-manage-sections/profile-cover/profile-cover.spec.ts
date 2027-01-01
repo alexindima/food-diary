@@ -167,7 +167,7 @@ describe('Profile measurement availability', () => {
         save({ birthDate: '1990-02-01', gender: Gender.Female, heightCm, activityLevel: 'MODERATE' });
         fixture.componentRef.setInput('currentWeight', undefined);
         fixture.detectChanges();
-        expect(host.querySelectorAll('.cover__completion .cover__loading[aria-busy="true"] fd-skeleton')).toHaveLength(2);
+        expect(host.querySelectorAll('.cover__completion [aria-busy="true"] [inert] .cover__loading fd-skeleton')).toHaveLength(2);
         expect(host.querySelectorAll('.cover__completion fd-skeleton[variant="circle"]')).toHaveLength(1);
         expect(host.querySelector('.cover__ring-trigger, .cover__action a')).toBeNull();
 
@@ -182,5 +182,20 @@ describe('Profile measurement availability', () => {
         fixture.detectChanges();
         expect(host.querySelector('.cover__ring-trigger')?.textContent).toContain('100%');
         expect(host.querySelector('.cover__action a')?.getAttribute('href')).toBe('/goals');
+    });
+    it('keeps the score and the missing-weight link while refreshing a known empty measurement', () => {
+        const { fixture, save, host } = setup();
+        save({ birthDate: '1990-02-01', gender: Gender.Female, heightCm, activityLevel: 'MODERATE' });
+        fixture.componentRef.setInput('currentWeight', null);
+        fixture.detectChanges();
+        const ring = host.querySelector('.cover__ring-trigger');
+        const link = host.querySelector('.cover__action a');
+        expect(ring).toBeInstanceOf(HTMLButtonElement);
+        expect(link?.getAttribute('href')).toBe('/weight-history');
+        fixture.componentRef.setInput('weightLoading', true);
+        fixture.detectChanges();
+        expect(host.querySelector('[aria-busy="true"] .cover__ring-trigger')).toBe(ring);
+        expect(host.querySelector('.cover__action a')).toBe(link);
+        expect(host.querySelector('.cover__loading')).toBeNull();
     });
 });
