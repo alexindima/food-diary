@@ -77,7 +77,7 @@ body.fd-scroll-lock {
     // Move a 44px row only as far as the 2px Modern inset allows.
     // Shift the visible content the remaining 4px inside the touch target.
     .fd-compact-cards .fd-card-action-heading:has(:where(fd-ui-button, a, fd-skeleton):not([hidden]), > :where(button):not([hidden])) {
-        margin-block: calc(-1 * var(--fd-space-micro)) var(--fd-space-micro);
+        margin-block: calc(-1 * var(--fd-space-card-tight-gap)) var(--fd-space-card-tight-gap);
         --title-shift: calc(-1 * var(--fd-space-xxs));
     }
 
@@ -87,14 +87,14 @@ body.fd-scroll-lock {
 
     .fd-compact-cards .fd-card-action-heading :is(a, button) {
         min-block-size: var(--fd-size-control-touch);
-        padding-block-end: var(--fd-space-xs);
+        padding-block-end: var(--fd-space-card-item-gap);
     }
 
     // A two-line heading already has its hit targets at the top edge.
     .fd-compact-cards .fd-card-stacked-heading fd-ui-button button {
         min-block-size: var(--fd-size-control-touch);
         translate: 0 calc(var(--fd-space-sm) / 2);
-        padding-block-end: var(--fd-space-sm);
+        padding-block-end: var(--fd-space-card-section-gap);
     }
 }
 

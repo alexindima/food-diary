@@ -90,7 +90,7 @@
 }
 
 .fd-ui-checkbox__error {
-    margin-top: calc(var(--fd-space-xxs) / 2);
+    margin-top: var(--fd-space-card-tight-gap);
     max-width: 100%;
     white-space: normal;
     overflow-wrap: anywhere;

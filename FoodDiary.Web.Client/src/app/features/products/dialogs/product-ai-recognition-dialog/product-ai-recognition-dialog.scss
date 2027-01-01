@@ -81,8 +81,7 @@
 
 @container (width < 17.5rem) {
     .product-ai-dialog__nutrition-grid fd-ui-input {
-        // The input's suffix still reads the base spacing variable directly.
-        --fd-space-sm: var(--fd-space-card-inline-gap);
+        --fd-space-card-section-gap: var(--fd-space-card-inline-gap);
         --fd-space-control-label-inset-inline: var(--fd-space-card-item-gap);
     }
 }

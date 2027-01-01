@@ -78,7 +78,7 @@
 
 @media #{variables.$media-tablet} {
     .fd-ui-dialog-panel--edge-mobile .fd-ui-dialog__footer {
-        gap: var(--fd-space-sm);
+        gap: var(--fd-space-card-section-gap);
     }
 
     /* stylelint-disable declaration-no-important -- Angular CDK writes inline overlay pane geometry for dialogs. */

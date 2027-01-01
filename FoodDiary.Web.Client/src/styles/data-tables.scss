@@ -12,7 +12,7 @@
 
     th,
     td {
-        padding: var(--fd-space-xxs) 0;
+        padding: var(--fd-space-card-inline-gap) 0;
         vertical-align: middle;
         overflow-wrap: anywhere;
         border-bottom: var(--fd-border-subtle);
@@ -24,7 +24,7 @@
 
     th + th,
     td {
-        padding-inline-start: var(--fd-space-xs);
+        padding-inline-start: var(--fd-space-card-item-gap);
     }
 
     thead th {

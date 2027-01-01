@@ -123,7 +123,7 @@
 
 .fd-ui-date-input__suffix {
     position: static;
-    margin-left: var(--fd-space-xs);
+    margin-left: var(--fd-space-card-item-gap);
     transform: none;
     border: none;
     background: transparent;
@@ -179,7 +179,7 @@
     color: var(--fd-color-danger);
     font-size: var(--fd-text-helper-size);
     line-height: var(--fd-text-helper-line-height);
-    margin-top: calc(var(--fd-space-xxs) / 2);
+    margin-top: var(--fd-space-card-tight-gap);
     max-width: 100%;
     white-space: normal;
     overflow-wrap: anywhere;

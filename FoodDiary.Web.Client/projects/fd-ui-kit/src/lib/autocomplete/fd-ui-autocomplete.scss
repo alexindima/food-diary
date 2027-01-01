@@ -134,7 +134,7 @@
     color: var(--fd-color-danger);
     font-size: var(--fd-text-helper-size);
     line-height: var(--fd-text-helper-line-height);
-    margin-top: calc(var(--fd-space-xxs) / 2);
+    margin-top: var(--fd-space-card-tight-gap);
     max-width: 100%;
     white-space: normal;
     overflow-wrap: anywhere;
@@ -193,7 +193,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
     min-width: 0;
 }
 
@@ -215,7 +215,7 @@
     color: var(--fd-color-text-muted);
     font-size: var(--fd-text-helper-size);
     line-height: var(--fd-text-helper-line-height);
-    padding: 0 var(--fd-space-xs);
+    padding: 0 var(--fd-space-card-item-gap);
 }
 
 .fd-ui-autocomplete__option-hint {
@@ -242,7 +242,7 @@
     }
 
     .fd-ui-autocomplete__control-wrap {
-        padding-right: calc(var(--fd-size-control-lg) + var(--fd-space-xs));
+        padding-right: calc(var(--fd-size-control-lg) + var(--fd-space-card-item-gap));
     }
 
     .fd-ui-autocomplete__suffix {

@@ -46,7 +46,7 @@
     width: min(360px, calc(100vw - var(--fd-space-lg) * 2));
     max-height: calc(100dvh - var(--fd-space-lg) * 2);
     overflow-y: auto;
-    padding: var(--fd-space-lg);
+    padding: var(--fd-space-card-wide-gap);
     border: var(--fd-border-default);
     border-radius: var(--fd-radius-panel);
     background: var(--fd-bg-surface-raised);
@@ -84,7 +84,7 @@
 .fd-tour__header,
 .fd-tour__actions {
     justify-content: space-between;
-    gap: var(--fd-space-md);
+    gap: var(--fd-space-card-group-gap);
 }
 
 .fd-tour__progress {
@@ -122,7 +122,7 @@
 }
 
 .fd-tour__title {
-    margin: var(--fd-space-sm) 0 0;
+    margin: var(--fd-space-card-section-gap) 0 0;
     color: var(--fd-color-text);
     font-size: var(--fd-text-title-sm-size);
     line-height: var(--fd-text-title-sm-line-height);
@@ -131,24 +131,24 @@
 }
 
 .fd-tour__description {
-    margin: var(--fd-space-xs) 0 0;
+    margin: var(--fd-space-card-item-gap) 0 0;
     color: var(--fd-color-text-muted);
     font-size: var(--fd-text-body-size);
     line-height: var(--fd-text-body-line-height);
 }
 
 .fd-tour__actions {
-    margin-top: var(--fd-space-lg);
+    margin-top: var(--fd-space-card-wide-gap);
 }
 
 .fd-tour__nav {
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
 }
 
 .fd-tour__button {
     appearance: none;
     min-height: var(--fd-size-control-sm);
-    padding: 0 var(--fd-space-sm);
+    padding: 0 var(--fd-space-card-section-gap);
     border-radius: var(--fd-radius-button);
     border: var(--fd-border-width) solid transparent;
     cursor: pointer;

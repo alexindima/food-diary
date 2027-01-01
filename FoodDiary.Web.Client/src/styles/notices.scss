@@ -2,7 +2,7 @@
     --fd-notice-surface-bg: var(--fd-bg-status-info);
     --fd-notice-surface-border: var(--fd-color-border-status-info);
     --fd-notice-surface-color: var(--fd-color-text);
-    padding: var(--fd-space-xs) var(--fd-space-sm);
+    padding: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
     border-radius: var(--fd-radius-panel);
     border: var(--fd-border-width) solid var(--fd-notice-surface-border);
     background: var(--fd-notice-surface-bg);

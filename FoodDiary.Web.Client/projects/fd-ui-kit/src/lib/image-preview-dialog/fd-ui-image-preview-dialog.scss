@@ -43,8 +43,8 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: var(--fd-space-sm);
-    padding-top: var(--fd-space-md);
+    gap: var(--fd-space-card-section-gap);
+    padding-top: var(--fd-space-card-group-gap);
 }
 
 // Native image buttons provide pressed-state semantics; there is no thumbnail primitive in the kit.
@@ -53,7 +53,7 @@
     flex: 0 0 auto;
     width: var(--fd-size-control-xl);
     height: var(--fd-size-control-xl);
-    padding: var(--fd-space-xxs);
+    padding: var(--fd-space-card-inline-gap);
     border: var(--fd-border-width-strong) solid transparent;
     border-radius: var(--fd-radius-md);
     background: var(--fd-bg-surface-raised);

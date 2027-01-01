@@ -5,7 +5,7 @@
     --fd-segmented-toggle-active-color: var(--fd-color-primary-800);
     --fd-segmented-toggle-active-shadow: var(--fd-shadow-ring-inset-brand-strong);
     --fd-segmented-toggle-surface-lift: 0%;
-    --fd-segmented-toggle-padding-inline: max(14px, var(--fd-space-sm));
+    --fd-segmented-toggle-padding-inline: max(14px, var(--fd-space-card-section-gap));
     --fd-segmented-toggle-item-min-width: 64px;
     --fd-segmented-toggle-item-min-width-sm: 58px;
     display: block;
@@ -106,8 +106,8 @@
 .fd-ui-segmented-toggle--size-sm .fd-ui-segmented-toggle__item {
     min-width: var(--fd-segmented-toggle-item-min-width-sm);
     min-height: var(--fd-size-control-sm);
-    padding: 0 var(--fd-space-xs);
-    padding-inline: max(12px, var(--fd-space-xs));
+    padding: 0 var(--fd-space-card-item-gap);
+    padding-inline: max(12px, var(--fd-space-card-item-gap));
 }
 
 .fd-ui-segmented-toggle--shrink-items .fd-ui-segmented-toggle__item {
@@ -117,26 +117,26 @@
 
 // Explicit dense secondary controls, such as a chart's period selector.
 .fd-ui-segmented-toggle--size-compact {
-    padding: var(--fd-space-micro);
+    padding: var(--fd-space-card-tight-gap);
 }
 
 .fd-ui-segmented-toggle--size-compact .fd-ui-segmented-toggle__item {
     flex: 1 0 auto;
     min-width: var(--fd-segmented-toggle-item-min-width-sm);
     min-height: calc(var(--fd-size-control-sm) - 2 * var(--fd-space-micro) - 2 * var(--fd-border-width));
-    padding: 0 var(--fd-space-sm);
+    padding: 0 var(--fd-space-card-section-gap);
     font-size: var(--fd-text-body-sm-size);
     white-space: nowrap;
 }
 
 .fd-ui-segmented-toggle--size-compact.fd-ui-segmented-toggle--full-width {
-    gap: var(--fd-space-micro);
+    gap: var(--fd-space-card-tight-gap);
 }
 
 .fd-ui-segmented-toggle--size-compact.fd-ui-segmented-toggle--full-width .fd-ui-segmented-toggle__item {
     flex: 1 1 auto;
     min-width: 0;
-    padding-inline: var(--fd-space-micro);
+    padding-inline: var(--fd-space-card-tight-gap);
     font-size: var(--fd-text-caption-size);
     line-height: var(--fd-text-caption-line-height);
     overflow-wrap: anywhere;
@@ -232,7 +232,7 @@
 }
 
 .fd-ui-segmented-toggle__icon {
-    margin-inline-end: var(--fd-space-xs);
+    margin-inline-end: var(--fd-space-card-item-gap);
 }
 
 @container fd-ui-segmented-toggle (max-width: 34rem) {

@@ -109,7 +109,7 @@
 
 .fd-ui-time-input__suffix {
     position: static;
-    margin-left: var(--fd-space-xs);
+    margin-left: var(--fd-space-card-item-gap);
     transform: none;
     border: none;
     background: transparent;
@@ -136,7 +136,7 @@
 
 .fd-ui-time-input__column {
     display: grid;
-    gap: var(--fd-space-xs);
+    gap: var(--fd-space-card-item-gap);
     min-width: 0;
 }
 
@@ -154,7 +154,7 @@
     display: grid;
     gap: var(--fd-space-calendar-grid-gap);
     max-height: 13.5rem;
-    padding-right: var(--fd-space-xxs);
+    padding-right: var(--fd-space-card-inline-gap);
     overflow-y: auto;
     scrollbar-width: thin;
 }
@@ -162,7 +162,7 @@
 .fd-ui-time-input__option {
     appearance: none;
     min-height: 2.25rem;
-    padding: 0 var(--fd-space-sm);
+    padding: 0 var(--fd-space-card-section-gap);
     border: var(--fd-border-width) solid transparent;
     border-radius: var(--fd-radius-button);
     background: transparent;
@@ -225,7 +225,7 @@
     color: var(--fd-color-danger);
     font-size: var(--fd-text-helper-size);
     line-height: var(--fd-text-helper-line-height);
-    margin-top: calc(var(--fd-space-xxs) / 2);
+    margin-top: var(--fd-space-card-tight-gap);
     max-width: 100%;
     white-space: normal;
     overflow-wrap: anywhere;

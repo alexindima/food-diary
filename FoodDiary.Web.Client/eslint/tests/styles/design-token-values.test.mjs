@@ -36,7 +36,6 @@ const setupCard = join(app, 'features/dashboard/components/dashboard-setup-card/
 const profile = join(app, 'features/profile/pages/user-manage-sections');
 const labelDialog = join(app, 'features/products/dialogs/product-ai-recognition-dialog');
 const labelStyles = join(labelDialog, 'product-ai-recognition-dialog.scss');
-const labelUnitGap = '--fd-space-sm: var(--fd-space-card-inline-gap);';
 const utilities = await readFile(join(app, '../styles/utilities.scss'), 'utf8');
 const gapUtilities = new Set(Array.from(utilities.matchAll(/^\.(fd-gap-[\w-]+)\s*\{/gm), ([, name]) => name));
 const tokens = await readFile(join(app, '../styles/design-tokens.scss'), 'utf8');
@@ -52,9 +51,7 @@ async function lintSpacing(codeFilename, declarations, rule = ruleName) {
 }
 
 async function checkTemplateSpacing(filename) {
-    const source = await readFile(filename, 'utf8');
-    // fd-ui-input reads the primitive directly for its unit. Permit one remapping, never a primitive read.
-    const template = filename === labelStyles ? source.replace(labelUnitGap, '') : source;
+    const template = await readFile(filename, 'utf8');
     assert.doesNotMatch(template, primitiveSpacing, filename);
     for (const [name] of template.matchAll(/\bfd-gap-[\w-]+/g)) {
         assert.ok(gapUtilities.has(name), `${filename} uses an undefined spacing utility: ${name}`);
@@ -70,6 +67,76 @@ async function checkSpacingCases(filename, allowed, rejected, rule = ruleName) {
         filename,
     );
 }
+
+test('shared controls, tour and global styles reject primitive spacing without restricting geometry', async () => {
+    const rule = 'declaration-property-value-disallowed-list';
+    const kit = join(app, '../../projects/fd-ui-kit/src/lib');
+    const controls = [
+        'autocomplete',
+        'button',
+        'checkbox',
+        'date-input',
+        'date-range-input',
+        'datetime-input',
+        'dialog',
+        'dropdown',
+        'image-preview-dialog',
+        'input',
+        'nutrient-input',
+        'segmented-toggle',
+        'select',
+        'textarea',
+        'time-input',
+    ];
+    const styles = ['data-tables', 'notices', 'overlays', 'pills', 'progress', 'summary-surfaces', 'typography'];
+    const allowed = [
+        'gap: var(--fd-space-card-section-gap);',
+        'margin-block: calc(-1 * var(--fd-space-card-tight-gap)) 0;',
+        '--fd-button-padding-x: var(--fd-space-card-item-gap);',
+        'padding-inline: max(14px, var(--fd-space-card-section-gap));',
+        'transform: translateY(var(--fd-space-xs));',
+        'height: calc(var(--fd-size-control-xs) + var(--fd-space-sm));',
+    ];
+    const rejected = [
+        'gap: var(--fd-space-xs);',
+        'column-gap: var(--fd-space-2xs);',
+        'row-gap: var(--fd-space-xxs);',
+        'padding-inline-end: max(14px, var(--fd-space-sm));',
+        'margin-block-start: calc(-1 * var(--fd-space-micro));',
+        'margin: var(--fd-space-xl) 0 auto;',
+        '--fd-button-padding-x: calc(var(--fd-space-md) / 2);',
+        '--fd-nutrient-label-text-gap: var(--fd-space-lg);',
+        '--dialog-margin: var(--fd-space-xxl);',
+        'padding: var(--fd-space-card-item-gap, 4px);',
+    ];
+    for (const file of [
+        join(app, '../styles.scss'),
+        join(app, '../../projects/fd-tour/src/lib/fd-tour-host.scss'),
+        ...controls.map(name => join(kit, name, `fd-ui-${name}.scss`)),
+        join(kit, 'radio/fd-ui-radio-group.scss'),
+        join(kit, 'toast/fd-ui-toast-item.scss'),
+    ]) {
+        await checkSpacingCases(file, [...allowed, 'position: fixed;'], [...rejected, 'color: #fff;'], rule);
+    }
+    for (const name of styles) {
+        await checkSpacingCases(join(app, `../styles/${name}.scss`), [...allowed, 'color: #fff;'], [...rejected, 'position: fixed;'], rule);
+    }
+    for (const file of ['calendar/fd-ui-calendar-week.scss', 'trend-chart/fd-ui-trend-chart.scss', 'colors.scss']) {
+        await checkSpacingCases(join(kit, file), ['gap: var(--fd-space-xs);'], ['transition: all 1s;'], rule);
+    }
+});
+
+test('compact nutrition inputs override only shared spacing roles', async () => {
+    for (const file of [labelStyles, join(app, 'components/shared/nutrition-editor/nutrition-editor.scss')]) {
+        await checkSpacingCases(
+            file,
+            ['--fd-space-card-section-gap: var(--fd-space-card-inline-gap);'],
+            ['--fd-space-sm: var(--fd-space-card-inline-gap);', 'float: left;'],
+            'property-disallowed-list',
+        );
+        await checkTemplateSpacing(file);
+    }
+});
 
 test('public pages, guest recipes and preview controls keep primitive spacing out of templates and Angular hosts', async () => {
     for (const directory of [
@@ -848,7 +915,7 @@ test('label recognition reserves unit clearance only in the form and keeps page 
             const filename = join(root, file);
             if (file.endsWith('.scss')) {
                 if (filename === labelStyles) {
-                    await checkSpacingCases(filename, [...card, clearance, labelUnitGap], rejected);
+                    await checkSpacingCases(filename, [...card, clearance], rejected);
                 } else {
                     await checkSpacingCases(filename, card, [clearance, ...rejected]);
                 }

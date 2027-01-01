@@ -225,7 +225,7 @@
     color: var(--fd-color-danger);
     font-size: var(--fd-text-helper-size);
     line-height: var(--fd-text-helper-line-height);
-    margin-top: calc(var(--fd-space-xxs) / 2);
+    margin-top: var(--fd-space-card-tight-gap);
     max-width: 100%;
     white-space: normal;
     overflow-wrap: anywhere;
@@ -333,12 +333,12 @@
 .fd-ui-input__control[type='date']::-webkit-calendar-picker-indicator,
 .fd-ui-input__control[type='datetime-local']::-webkit-calendar-picker-indicator,
 .fd-ui-input__control[type='time']::-webkit-calendar-picker-indicator {
-    margin-right: calc(var(--fd-space-xxs) / -2);
+    margin-right: calc(-1 * var(--fd-space-card-tight-gap));
 }
 
 .fd-ui-input__unit {
     flex-shrink: 0;
-    padding-inline-start: var(--fd-space-sm);
+    padding-inline-start: var(--fd-space-card-section-gap);
     color: var(--fd-color-text-muted);
     font-size: var(--fd-text-body-size);
     line-height: var(--fd-text-body-line-height);
@@ -353,7 +353,7 @@
     }
 
     .fd-ui-input .fd-ui-input__control-wrap--with-suffix-button {
-        padding-right: calc(var(--fd-size-control-lg) + var(--fd-space-xs));
+        padding-right: calc(var(--fd-size-control-lg) + var(--fd-space-card-item-gap));
     }
 
     .fd-ui-input__suffix {

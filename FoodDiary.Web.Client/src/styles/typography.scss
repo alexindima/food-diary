@@ -245,12 +245,12 @@
     }
 
     h2 {
-        margin: var(--fd-space-xl) 0 var(--fd-space-sm);
+        margin: var(--fd-space-content-section-gap) 0 var(--fd-space-card-section-gap);
         font-size: var(--fd-text-section-title-size);
     }
 
     h3 {
-        margin: var(--fd-space-lg) 0 var(--fd-space-sm);
+        margin: var(--fd-space-card-wide-gap) 0 var(--fd-space-card-section-gap);
         font-size: var(--fd-text-card-title-size);
     }
 
@@ -258,14 +258,14 @@
     ul,
     ol,
     blockquote {
-        margin: 0 0 var(--fd-space-md);
+        margin: 0 0 var(--fd-space-card-group-gap);
     }
 
     ul,
     ol {
         display: grid;
-        gap: var(--fd-space-xs);
-        padding-left: var(--fd-space-xl);
+        gap: var(--fd-space-card-item-gap);
+        padding-left: var(--fd-space-content-section-gap);
     }
 
     li::marker,
@@ -278,7 +278,7 @@
     }
 
     blockquote {
-        padding: var(--fd-space-md);
+        padding: var(--fd-space-card-group-gap);
         border-left: var(--fd-border-width-strong) solid var(--fd-color-primary-500);
         border-radius: 0 var(--fd-radius-md) var(--fd-radius-md) 0;
         background: var(--fd-bg-success-soft);
@@ -289,12 +289,12 @@
         display: block;
         max-width: 100%;
         height: auto;
-        margin: var(--fd-space-lg) auto;
+        margin: var(--fd-space-card-wide-gap) auto;
         border-radius: var(--fd-radius-md);
     }
 
     hr {
-        margin: var(--fd-space-xl) 0;
+        margin: var(--fd-space-content-section-gap) 0;
         border: 0;
         border-top: var(--fd-border-muted);
     }

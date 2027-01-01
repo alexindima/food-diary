@@ -256,7 +256,7 @@
 
 .fd-ui-button--appearance-brand-action {
     --fd-button-border-radius: var(--fd-radius-button);
-    --fd-button-padding-x: var(--fd-space-md);
+    --fd-button-padding-x: var(--fd-space-card-group-gap);
     --fd-button-font-weight: var(--fd-text-metric-lg-weight);
 }
 
@@ -275,7 +275,7 @@
 
 .fd-ui-button--appearance-chip {
     --fd-button-border-radius: var(--fd-radius-chip);
-    --fd-button-padding-x: var(--fd-space-sm);
+    --fd-button-padding-x: var(--fd-space-card-section-gap);
     --btn-bg: var(--fd-bg-surface-raised);
     --btn-border: var(--fd-color-border-dark-muted);
     --fd-button-shadow-default: var(--fd-shadow-none);
@@ -320,21 +320,21 @@
 
 .fd-ui-button--size-sm {
     --fd-button-height: var(--fd-size-control-sm);
-    --fd-button-padding-x: var(--fd-space-xs);
-    --fd-button-text-padding-x: var(--fd-space-xxs);
+    --fd-button-padding-x: var(--fd-space-card-item-gap);
+    --fd-button-text-padding-x: var(--fd-space-card-inline-gap);
 }
 
 .fd-ui-button--size-xs {
     --fd-button-height: var(--fd-size-control-xxs);
-    --fd-button-padding-x: calc(var(--fd-space-xs) - var(--fd-space-micro));
-    --fd-button-text-padding-x: var(--fd-space-micro);
+    --fd-button-padding-x: var(--fd-space-card-action-gap);
+    --fd-button-text-padding-x: var(--fd-space-card-tight-gap);
     --fd-button-spinner-size: var(--fd-size-button-spinner-xs);
 }
 
 .fd-ui-button--size-lg {
     --fd-button-height: var(--fd-size-control-lg);
-    --fd-button-padding-x: var(--fd-space-md);
-    --fd-button-text-padding-x: var(--fd-space-xs);
+    --fd-button-padding-x: var(--fd-space-card-group-gap);
+    --fd-button-text-padding-x: var(--fd-space-card-item-gap);
 }
 
 .fd-ui-button.fd-ui-button--appearance-filter-chip {

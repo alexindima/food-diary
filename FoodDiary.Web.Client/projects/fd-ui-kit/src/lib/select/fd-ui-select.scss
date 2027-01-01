@@ -170,7 +170,7 @@
     color: var(--fd-color-danger);
     font-size: var(--fd-text-helper-size);
     line-height: var(--fd-text-helper-line-height);
-    margin-top: calc(var(--fd-space-xxs) / 2);
+    margin-top: var(--fd-space-card-tight-gap);
     max-width: 100%;
     white-space: normal;
     overflow-wrap: anywhere;
@@ -244,7 +244,7 @@
         background: transparent;
     }
     .fd-ui-select__control-wrap:where(:not(.fd-ui-select__control-wrap--with-prefix)) {
-        padding-left: var(--fd-space-sm);
+        padding-left: var(--fd-space-card-section-gap);
     }
     .fd-ui-select__control-wrap:hover:where(:not(:has(> .fd-ui-select__control:disabled))) {
         background: var(--fd-bg-surface-raised);

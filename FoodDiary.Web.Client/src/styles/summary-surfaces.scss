@@ -1,6 +1,6 @@
 .fd-ui-summary-surface {
-    --fd-summary-surface-padding: var(--fd-space-sm) var(--fd-space-md);
-    --fd-summary-surface-gap: var(--fd-space-xxs);
+    --fd-summary-surface-padding: var(--fd-space-card-section-gap) var(--fd-space-card-group-gap);
+    --fd-summary-surface-gap: var(--fd-space-card-inline-gap);
     --fd-summary-surface-radius: var(--fd-radius-lg);
     --fd-summary-surface-background: var(--fd-bg-brand-soft);
     display: flex;
@@ -13,7 +13,7 @@
 }
 
 .fd-ui-summary-surface--quality {
-    --fd-summary-surface-gap: var(--fd-space-xs);
+    --fd-summary-surface-gap: var(--fd-space-card-item-gap);
 }
 
 .fd-ui-summary-surface__label {

@@ -5,7 +5,7 @@
 .fd-ui-nutrient-input {
     --fd-nutrient-tint: color-mix(in srgb, var(--fd-color-slate-400) 20%, transparent);
     --fd-nutrient-text-color: var(--fd-color-text-muted);
-    --fd-nutrient-label-text-gap: calc(var(--fd-space-xxs) / 2);
+    --fd-nutrient-label-text-gap: var(--fd-space-card-tight-gap);
     --fd-nutrient-control-font-size: var(--fd-text-metric-lg-size);
     --fd-nutrient-control-min-font-size: 1.5rem;
     --fd-nutrient-control-line-height: var(--fd-text-metric-lg-size);
@@ -129,19 +129,19 @@ input.fd-ui-nutrient-input__control[type='number']::-webkit-inner-spin-button {
 .fd-ui-nutrient-input--value-compact {
     --fd-nutrient-control-font-size: 1.75rem;
     --fd-nutrient-control-min-font-size: 1.35rem;
-    padding-inline: var(--fd-space-md);
+    padding-inline: var(--fd-space-card-group-gap);
 }
 
 .fd-ui-nutrient-input--value-dense {
     --fd-nutrient-control-font-size: 1.5rem;
     --fd-nutrient-control-min-font-size: 1.2rem;
-    padding-inline: var(--fd-space-sm);
+    padding-inline: var(--fd-space-card-section-gap);
 }
 
 .fd-ui-nutrient-input--value-x-dense {
     --fd-nutrient-control-font-size: 1.25rem;
     --fd-nutrient-control-min-font-size: 1rem;
-    padding-inline: var(--fd-space-xs);
+    padding-inline: var(--fd-space-card-item-gap);
 }
 
 .fd-ui-nutrient-input--sm.fd-ui-nutrient-input--value-compact {
@@ -204,7 +204,7 @@ input.fd-ui-nutrient-input__control[type='number']::-webkit-inner-spin-button {
     overflow: hidden;
     justify-content: center;
     margin: 0 auto;
-    padding: 0 var(--fd-space-xxs);
+    padding: 0 var(--fd-space-card-inline-gap);
     box-sizing: border-box;
 }
 

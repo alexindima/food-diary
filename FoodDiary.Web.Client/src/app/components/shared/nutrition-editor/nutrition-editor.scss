@@ -57,11 +57,11 @@
 }
 
 @container (max-width: 20rem) {
-    .nutrition-editor--compact .nutrition-editor__grid:not(.nutrition-editor__grid--secondary) {
-        // Long values use the control's own inline padding scale.
-        --fd-space-md: var(--fd-space-card-inline-gap);
-        --fd-space-sm: var(--fd-space-card-inline-gap);
-        --fd-space-xs: var(--fd-space-card-inline-gap);
+    .nutrition-editor--compact .nutrition-editor__grid:not(.nutrition-editor__grid--secondary) :where(fd-ui-nutrient-input) {
+        // Keep the same inset when a long value switches the control to a denser size.
+        --fd-space-card-group-gap: var(--fd-space-card-inline-gap);
+        --fd-space-card-section-gap: var(--fd-space-card-inline-gap);
+        --fd-space-card-item-gap: var(--fd-space-card-inline-gap);
     }
 }
 

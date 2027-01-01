@@ -10,6 +10,9 @@ const componentRawColorProperties =
 
 const rawColorValues = [/#[\dA-Fa-f]{3,8}\b/, /\brgba?\(/, /\bhsla?\(/];
 const fdVarFallbackValue = /var\(--fd-[^),]+,\s*/;
+const primitiveSpacing = /--fd-space-(?:micro|2xs|xxs|xs|sm|md|lg|xl|xxl)\b/;
+const spacingProperties = '/^(?:row-gap$|column-gap$|(?:--(?:[\\w-]+-)?)?(?:gap|padding|margin)(?:-|$))/';
+const disallowedProperties = ['float'];
 
 const baseValueRules = {
     '/^.*$/': [fdVarFallbackValue],
@@ -32,11 +35,10 @@ const viewportValueRules = {
 const componentValueRules = { ...restrictedValueRules, ...viewportValueRules };
 const stylesheetValueRules = { ...baseValueRules, ...viewportValueRules };
 
-// Physical offsets, responsive calculations and custom geometry properties also consume spacing.
-const withoutPrimitiveSpacing = valueRules => ({
+const withoutPrimitiveSpacing = (valueRules, properties = '/^.*$/') => ({
     'declaration-property-value-disallowed-list': {
         ...valueRules,
-        '/^.*$/': [...valueRules['/^.*$/'], /--fd-space-(?:micro|2xs|xxs|xs|sm|md|lg|xl|xxl)\b/],
+        [properties]: [...(valueRules[properties] ?? []), primitiveSpacing],
     },
 });
 
@@ -101,7 +103,7 @@ export default {
         'nesting-selector-no-missing-scoping-root': null,
         'property-no-deprecated': true,
         'property-no-vendor-prefix': null,
-        'property-disallowed-list': ['float'],
+        'property-disallowed-list': disallowedProperties,
         'rule-empty-line-before': null,
         'rule-selector-property-disallowed-list': {
             '/^.*$/': ['font'],
@@ -744,6 +746,29 @@ export default {
             },
         },
         // Apply after the general stylesheet and public-page overrides to preserve their geometry rules.
+        {
+            // Shared controls still use the base scale for geometry, independently of layout spacing.
+            files: [
+                'src/styles.scss',
+                'projects/fd-tour/src/lib/fd-tour-host.scss',
+                'projects/fd-ui-kit/src/lib/{autocomplete,checkbox,dropdown,input,*-input,radio,select,textarea}/*.scss',
+                'projects/fd-ui-kit/src/lib/{button,image-preview-dialog,segmented-toggle}/*.scss',
+                'projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.scss',
+                'projects/fd-ui-kit/src/lib/toast/fd-ui-toast-item.scss',
+            ],
+            rules: withoutPrimitiveSpacing(restrictedValueRules, spacingProperties),
+        },
+        {
+            files: ['src/styles/{data-tables,notices,overlays,pills,progress,summary-surfaces,typography}.scss'],
+            rules: withoutPrimitiveSpacing(stylesheetValueRules, spacingProperties),
+        },
+        {
+            files: [
+                'src/app/components/shared/nutrition-editor/nutrition-editor.scss',
+                'src/app/features/products/dialogs/product-ai-recognition-dialog/product-ai-recognition-dialog.scss',
+            ],
+            rules: { 'property-disallowed-list': [...disallowedProperties, primitiveSpacing] },
+        },
         {
             files: ['src/app/features/public/**/*.scss'],
             rules: withoutPrimitiveSpacing(restrictedValueRules),

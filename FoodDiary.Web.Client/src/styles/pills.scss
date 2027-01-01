@@ -3,7 +3,7 @@
     --fd-pill-border: var(--fd-color-border-status-muted);
     --fd-pill-color: var(--fd-color-text);
     --fd-pill-min-height: var(--fd-size-pill-height);
-    --fd-pill-padding-inline: var(--fd-space-xs);
+    --fd-pill-padding-inline: var(--fd-space-card-item-gap);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -19,7 +19,7 @@
 
 .fd-ui-pill--compact {
     --fd-pill-min-height: var(--fd-size-pill-height-compact);
-    --fd-pill-padding-inline: var(--fd-space-xs);
+    --fd-pill-padding-inline: var(--fd-space-card-item-gap);
     gap: var(--fd-space-pill-compact-gap);
 }
 
