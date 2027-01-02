@@ -1,7 +1,10 @@
 import stylelint from 'stylelint';
 
+import { cardModifiers, copiedCardPresets } from '../eslint/utils/card-presets.js';
+
 const ruleName = 'food-diary/no-widget-surface-copy';
 const messages = stylelint.utils.ruleMessages(ruleName, {
+    preset: setting => `Use ${setting} on fd-ui-card instead of copying its layout properties.`,
     rejected: 'Use fd-ui-card or fdUiCardSurface for the shared card border, radius, background and shadow.',
     internal: 'Use the fd-ui-card inputs or public --fd-card-* properties instead of styling internal card classes.',
 });
@@ -18,8 +21,7 @@ function surfaceDeclarations(rule) {
     return declarations;
 }
 
-function copiesSurface(rule) {
-    const declarations = surfaceDeclarations(rule);
+function copiesSurface(rule, declarations) {
     const radius = declarations.get('border-radius');
     const background = declarations.get('background') ?? declarations.get('background-color') ?? '';
     if (!radius) {
@@ -45,17 +47,23 @@ function copiesFlatSurface(rule, { radius, cardRadius, border, background, shado
         (namedCard && neutral && radius.startsWith('var(--fd-radius-'))
     );
 }
-const internal = /\.fd-ui-card(?:__|--load(?:ing|able)\b|--layout-frame(?![\w-])|-surface(?:--widget)?(?![\w-]))/;
+
+function internal(selector) {
+    if (/\.fd-ui-card(?:__|--load(?:ing|able)\b|-surface(?:--widget)?(?![\w-]))/.test(selector)) {
+        return true;
+    }
+    return selector.matchAll(/\.(fd-ui-card--[\w-]+)/g).some(([, name]) => cardModifiers.has(name));
+}
 
 function selectsCardPart(rule) {
-    if (internal.test(rule.selector)) {
+    if (internal(rule.selector)) {
         return true;
     }
     // Include Sass BEM suffixes such as .fd-ui-card { &__content { ... } }.
-    if (/&(?:__|--load(?:ing|able)|--layout-frame|-surface)/.test(rule.selector)) {
+    if (/&(?:__|--load(?:ing|able)|--layout-|--density-|-surface)/.test(rule.selector)) {
         for (let ancestor = rule.parent; ancestor; ancestor = ancestor.parent) {
             if (ancestor.type === 'rule') {
-                return ancestor.selectors.some(selector => internal.test(rule.selector.replaceAll('&', selector)));
+                return ancestor.selectors.some(selector => internal(rule.selector.replaceAll('&', selector)));
             }
         }
     }
@@ -70,7 +78,11 @@ const ruleFunction = enabled => (root, result) => {
         if (selectsCardPart(rule)) {
             stylelint.utils.report({ ruleName, result, node: rule, message: messages.internal });
         }
-        if (copiesSurface(rule)) {
+        const declarations = surfaceDeclarations(rule);
+        for (const { setting } of copiedCardPresets(declarations)) {
+            stylelint.utils.report({ ruleName, result, node: rule, message: messages.preset(setting) });
+        }
+        if (copiesSurface(rule, declarations)) {
             stylelint.utils.report({ ruleName, result, node: rule, message: messages.rejected });
         }
     });

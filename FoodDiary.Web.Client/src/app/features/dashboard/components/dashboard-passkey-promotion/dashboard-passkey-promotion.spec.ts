@@ -1,5 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { FdUiCardComponent } from 'fd-ui-kit';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -67,6 +69,9 @@ describe('Dashboard passkey promotion', () => {
         expect(host.childElementCount).toBe(0);
         status.set('ready');
         fixture.detectChanges();
+        const card = fixture.debugElement.query(By.directive(FdUiCardComponent)).injector.get(FdUiCardComponent);
+        expect(card.layout()).toBe('stack');
+        expect(card.density()).toBe('compact');
         expect(host.querySelector('[role="region"] h2')?.textContent).toContain('DASHBOARD.PASSKEY_PROMOTION.TITLE');
         expect(host.querySelector('[role="dialog"]')).toBeNull();
         expect(promotion.create).not.toHaveBeenCalled();

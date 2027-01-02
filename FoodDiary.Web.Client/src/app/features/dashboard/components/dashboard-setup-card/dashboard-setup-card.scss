@@ -11,9 +11,6 @@ fd-ui-card {
     --illustration-width: 154px;
     --copy-clearance: calc(var(--illustration-width) + var(--fd-size-control-touch));
     position: relative;
-    --fd-card-height: auto;
-    --fd-card-content-height: auto;
-    --fd-card-content-justify: flex-start;
     --fd-bg-card-surface: linear-gradient(
         107deg,
         var(--fd-bg-surface-raised) 29%,

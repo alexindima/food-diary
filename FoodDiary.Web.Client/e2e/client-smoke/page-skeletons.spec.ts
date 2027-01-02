@@ -50,6 +50,7 @@ type Section = {
     horizontalTolerance?: number;
     heightTolerance?: number;
     variableHeight?: boolean;
+    flush?: boolean;
     desktopOnly?: boolean;
     hideOnPhone?: boolean;
 };
@@ -64,7 +65,7 @@ const scenarios: Scenario[] = [
         apiPath: '/billing/overview',
         response: { ...createBillingOverview(), availableProviders: ['Paddle'] },
         sections: [
-            { selector: 'fd-premium-overview-card', tolerance: 4, heightTolerance: 20 },
+            { selector: 'fd-premium-overview-card', tolerance: 4, heightTolerance: 20, flush: true },
             { selector: 'fd-premium-benefits-card', tolerance: 20, heightTolerance: 32 },
             { selector: 'fd-premium-plans-card', tolerance: 32, heightTolerance: 36 },
         ],
@@ -159,6 +160,7 @@ const scenarios: Scenario[] = [
             {
                 selector: '[data-tour-id="meal-plan-detail-header"]',
                 placeholderSelector: '[data-skeleton="meal-plan-header"]',
+                flush: true,
                 tolerance: 48,
                 variableHeight: true,
             },
@@ -167,7 +169,13 @@ const scenarios: Scenario[] = [
     {
         path: '/weekly-check-in',
         sections: [
-            { selector: 'fd-weekly-overview', placeholderSelector: '[data-skeleton="overview"]', tolerance: 48, variableHeight: true },
+            {
+                selector: 'fd-weekly-overview',
+                placeholderSelector: '[data-skeleton="overview"]',
+                tolerance: 48,
+                variableHeight: true,
+                flush: true,
+            },
             { selector: 'fd-weekly-days', placeholderSelector: '[data-skeleton="days"]', tolerance: 70, variableHeight: true },
         ],
     },
@@ -336,7 +344,7 @@ const scenarios: Scenario[] = [
         apiPath: '/statistics/summary',
         response: { nutrition: [], weight: [], waist: [], days: [] },
         sections: [
-            { selector: 'fd-statistics-overview-card', tolerance: 32 },
+            { selector: 'fd-statistics-overview-card', tolerance: 32, flush: true },
             { selector: 'fd-statistics-nutrition-trend-card', tolerance: 48 },
             { selector: 'fd-statistics-meal-structure-card', tolerance: 48 },
             { selector: 'fd-statistics-diet-stability-card', tolerance: 32, heightTolerance: 1 },
@@ -566,20 +574,33 @@ async function measurePlaceholderAsync(skeleton: Locator, section: Section, view
     return measureAsync(skeleton, selector);
 }
 
+async function checkFlushCardAsync(host: Locator): Promise<void> {
+    const card = host.locator('.fd-ui-card--density-flush');
+    await expect(card).toHaveCSS('padding', '0px');
+    await expect(card.locator(':scope > .fd-ui-card__content')).toHaveCSS('gap', '0px');
+}
+
 async function checkSectionAsync(body: Locator, section: Section, placeholder: Bounds | null): Promise<void> {
     if (placeholder === null) {
         await expect(body.locator(section.selector)).toBeHidden();
         return;
     }
     const box = await measureAsync(body, section.selector);
-    const horizontalTolerance = section.horizontalTolerance ?? defaultHorizontalTolerance;
+    if (section.flush === true) {
+        await checkFlushCardAsync(body.locator(section.selector));
+    }
+    const horizontal = section.horizontalTolerance ?? defaultHorizontalTolerance;
+    const tolerance = {
+        x: horizontal,
+        width: horizontal,
+        y: section.tolerance,
+        height: section.heightTolerance ?? section.tolerance,
+    };
     for (const axis of ['x', 'y', 'width', 'height'] as const) {
         if (axis === 'height' && section.variableHeight === true) {
             continue;
         }
-        const verticalTolerance = axis === 'height' ? (section.heightTolerance ?? section.tolerance) : section.tolerance;
-        const tolerance = axis === 'width' || axis === 'x' ? horizontalTolerance : verticalTolerance;
-        expect(Math.abs(box[axis] - placeholder[axis]), `${section.selector} ${axis}`).toBeLessThanOrEqual(tolerance);
+        expect(Math.abs(box[axis] - placeholder[axis]), `${section.selector} ${axis}`).toBeLessThanOrEqual(tolerance[axis]);
     }
 }
 
@@ -968,6 +989,18 @@ async function loadingLandmarksAsync(body: Locator, skeleton: Locator, path: str
 test.use({ serviceWorkers: 'block', reducedMotion: 'reduce' });
 
 for (const style of ['modern', 'classic']) {
+    test(`/profile cover reaches the card edges (${style})`, async ({ page }) => {
+        await prepareSessionAsync(page, { path: '/profile', sections: [] }, style);
+        await page.goto('/profile');
+        const cover = page.locator('fd-profile-cover');
+        await expect(cover.locator('.cover')).toBeVisible();
+        await expect(page.locator('html')).toHaveAttribute('data-ui-style', style);
+        for (const viewport of viewportsWithTablet) {
+            await page.setViewportSize(viewport);
+            await checkFlushCardAsync(cover);
+        }
+    });
+
     test(`/fasting mode choices follow the available width (${style})`, async ({ page }) => {
         const scenario = { ...fastingPage, sections: [] };
         await prepareSessionAsync(page, scenario, style);

@@ -49,6 +49,35 @@ test('empty-state geometry belongs to the UI kit and projected children retain t
     }
 });
 
+test('use flush density and stack layout for complete card overrides only', async () => {
+    const code = [
+        '.hero { --fd-space-card-profile-padding: 0; --fd-space-card-profile-padding-mobile: 0; }',
+        'fd-ui-card { --fd-card-content-height: auto; --fd-card-height: auto; }',
+        '.preview { &.short { --fd-card-height: auto; --fd-card-content-height: auto; } }',
+        '.other { --fd-space-card-profile-padding-mobile: 0px; --fd-space-card-profile-padding: 0; }',
+        '.fd-ui-card--layout-stack { height: auto; }',
+        '.fd-ui-card { &--density-flush { padding: 0; } }',
+        '.art { --fd-space-card-profile-padding: 0; --fd-space-card-profile-padding-mobile: var(--fd-space-card-gap); }',
+        '.box { --fd-card-height: auto; .child { --fd-card-content-height: auto; } }',
+        '.fill { --fd-card-height: 100%; --fd-card-content-height: auto; }',
+        '.panel { --fd-card-content-justify: flex-start; }',
+        '.fd-ui-card--layout-stack-help { height: auto; }',
+    ].join('\n');
+    for (const file of [
+        'src/app/features/dashboard/components/dashboard-setup-card/dashboard-setup-card.scss',
+        'projects/fooddiary-admin/src/app/shared/sample.css',
+        'projects/fd-ui-kit/src/lib/card/fd-ui-card.scss',
+    ]) {
+        const result = await stylelint.lint({ code, codeFilename: resolve(app, '../..', file) });
+        const warnings = result.results[0].warnings.filter(item => item.rule === ruleName);
+        assert.deepEqual(
+            warnings.map(item => item.line),
+            file.includes('fd-ui-kit') ? [] : [1, 2, 3, 4, 5, 6],
+            file,
+        );
+    }
+});
+
 test('dashboard and shared widgets include the common surface once', async () => {
     for (const file of widgets) {
         const includes = [];

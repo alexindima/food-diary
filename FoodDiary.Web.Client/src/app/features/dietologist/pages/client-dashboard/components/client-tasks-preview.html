@@ -1,4 +1,5 @@
-<fd-ui-card class="preview" [class.compact]="tasks().length === 1">
+@let singleTask = tasks().length === 1;
+<fd-ui-card class="preview" [class.compact]="singleTask" [layout]="singleTask ? 'stack' : 'fill'">
     <div class="bar">
         <h2>{{ 'CLIENT_CARD.TASKS' | translate }}</h2>
         @if (total()) {

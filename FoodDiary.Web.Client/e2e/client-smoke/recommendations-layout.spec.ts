@@ -119,7 +119,10 @@ for (const uiStyle of ['modern', 'classic'] as const) {
 
             const hero = layout.locator('.hero');
             await expect(hero).toContainText(task.title);
+            const banner = layout.locator('fd-plan-hero .fd-ui-card--density-flush');
+            await expect(banner).toHaveCSS('padding', '0px');
             await page.setViewportSize(phone);
+            await expect(banner).toHaveCSS('padding', '0px');
             const inset = uiStyle === 'modern' ? '6px' : '8px';
             await expect(hero).toHaveCSS('padding', inset);
             await expect(layout.locator('[data-tour-id="recommendations-list"] .fd-ui-card')).toHaveCSS('padding-left', inset);
@@ -139,7 +142,8 @@ for (const uiStyle of ['modern', 'classic'] as const) {
             expect(textRight).toBeLessThan(await hero.locator('.art').evaluate(element => element.getBoundingClientRect().left));
             await page.setViewportSize(desktop);
             await expect(layout).toHaveCSS('gap', uiStyle === 'modern' ? '16px' : '24px');
-            await expect(layout.locator('fd-plan-hero .fd-ui-card')).toHaveCSS('height', '218px');
+            await expect(banner).toHaveCSS('padding', '0px');
+            await expect(banner).toHaveCSS('height', '218px');
         });
 
         test('keeps the reply visible and its draft intact across the discussion breakpoint', async ({ page }) => {
@@ -152,6 +156,7 @@ for (const uiStyle of ['modern', 'classic'] as const) {
             await reply.fill(draft);
             for (const width of discussionWidths) {
                 await page.setViewportSize({ width, height: phone.height });
+                await expect(page.locator('fd-plan-detail .fd-ui-card--density-flush')).toHaveCSS('padding', '0px');
                 await expect(discussion.locator('aside')).toBeVisible({ visible: width > lastSingleColumnWidth });
                 await expect(reply).toHaveValue(draft);
                 await expect(reply).toBeInViewport({ ratio: 1 });

@@ -132,6 +132,33 @@ test('keeps native surfaces distinct from card inputs and allows runtime variant
     ]);
 });
 
+test('validates card density and keeps layout and density classes private', () => {
+    for (const density of ['default', 'relaxed', 'compact', 'profile', 'flush']) {
+        check(`<fd-ui-card density="${density}" [layout]="short() ? 'stack' : 'fill'" />`);
+    }
+    check(`<fd-ui-card [density]="density()" /><fd-ui-card [density]="compact() ? 'compact' : 'profile'" />`);
+    check(`<fd-ui-card density="stack" />`, [['invalidValue', 1, 13]]);
+    check(`<fd-ui-card [density]="compact() ? 'compact' : 'none'" />`, [['invalidValue', 1, 13]]);
+    check('<fd-ui-card class="fd-ui-card--density-flush" />', [['cardClass', 1, 13]]);
+    check('<div [class.fd-ui-card--layout-stack]="short()"></div>', [['cardClass', 1, 6]]);
+});
+
+test('only rejects complete copies of flush and stack on a single card', () => {
+    check('<fd-ui-card style="--fd-space-card-profile-padding: 0; --fd-space-card-profile-padding-mobile: 0px" />', [
+        ['cardPreset', 1, 13],
+    ]);
+    check(`<fd-ui-card [ngStyle]="{'--fd-card-height': 'auto', '--fd-card-content-height': 'auto'}" />`, [['cardPreset', 1, 13]]);
+    check(`<fd-ui-card\n[style.--fd-card-height]="'auto'"\n[style.--fd-card-content-height]="'auto'" />`, [['cardPreset', 2, 1]]);
+    check(`<fd-ui-card [style.--fd-space-card-profile-padding.px]="0" [style.--fd-space-card-profile-padding-mobile]="0" />`, [
+        ['cardPreset', 1, 13],
+    ]);
+    check(`<fd-ui-card [style.--fd-card-height]="height()" [style.--fd-card-content-height]="'auto'" />
+        <fd-ui-card style="--fd-space-card-profile-padding: 0"><fd-ui-card style="--fd-space-card-profile-padding-mobile: 0" /></fd-ui-card>
+        <fd-ui-card [ngStyle]="{'--fd-card-height': '100%', '--fd-card-content-height': 'auto'}" />
+        <fd-ui-card [class.fd-ui-card--layout-stack-help]="visible()" />
+        <article fdUiCardSurface style="height:auto"></article>`);
+});
+
 const skeleton = '<ng-template fdUiCardSkeleton><span></span></ng-template>';
 const content = '<ng-template fdUiCardContent>{{ result() }}</ng-template>';
 

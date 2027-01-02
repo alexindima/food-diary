@@ -1,5 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { TranslateService } from '@ngx-translate/core';
+import { FdUiCardComponent } from 'fd-ui-kit';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
@@ -136,6 +138,8 @@ describe('Dietologist task preview', () => {
         ref.setInput('counts', { open: 0, done: 0 });
         ref.setInput('busy', true);
         fixture.detectChanges();
+        const card = fixture.debugElement.query(By.directive(FdUiCardComponent)).injector.get(FdUiCardComponent);
+        expect(card.layout()).toBe('fill');
         expect(root.querySelector('.task-empty')).toBeNull();
         ref.setInput('busy', false);
         fixture.detectChanges();
@@ -146,5 +150,11 @@ describe('Dietologist task preview', () => {
         fixture.detectChanges();
         expect(root.querySelector('.task-empty')).toBeNull();
         expect(root.querySelector('.preview.compact')).not.toBeNull();
+        expect(card.layout()).toBe('stack');
+        ref.setInput('tasks', [task, { ...task, id: entityId<'client-task'>('dinner') }]);
+        ref.setInput('counts', { open: 2, done: 0 });
+        fixture.detectChanges();
+        expect(root.querySelector('.preview.compact')).toBeNull();
+        expect(card.layout()).toBe('fill');
     });
 });

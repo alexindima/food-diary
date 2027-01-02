@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 791,
-    "componentsWithoutDirectSpecs": 340,
-    "inputs": 2767,
-    "outputs": 925,
+    "components": 794,
+    "componentsWithoutDirectSpecs": 343,
+    "inputs": 2771,
+    "outputs": 924,
     "apiCalls": 394,
-    "templatesWithTranslations": 604,
-    "translationKeys": 3170,
-    "consumerEdges": 2391,
-    "consumedComponents": 579,
-    "unconsumedComponents": 210
+    "templatesWithTranslations": 606,
+    "translationKeys": 3184,
+    "consumerEdges": 2399,
+    "consumedComponents": 580,
+    "unconsumedComponents": 212
   },
   "components": [
     {
@@ -26907,6 +26907,68 @@
       "specPath": null
     },
     {
+      "class": "ItemPickerNutritionComponent",
+      "selector": "fd-item-picker-nutrition",
+      "feature": "shell",
+      "path": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-nutrition.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-nutrition.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-nutrition.scss"
+      ],
+      "inputs": [
+        {
+          "name": "values",
+          "type": "PickerTotals",
+          "required": true
+        },
+        {
+          "name": "total",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "ItemPickerResultsComponent",
+      "selector": "fd-item-picker-results",
+      "feature": "shell",
+      "path": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-results.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-results.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-results.scss"
+      ],
+      "inputs": [
+        {
+          "name": "reviewing",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "ItemPickerRowComponent",
+      "selector": "fd-item-picker-row",
+      "feature": "shell",
+      "path": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-row.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-row.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-row.scss"
+      ],
+      "inputs": [
+        {
+          "name": "entry",
+          "type": "ItemPickerEntry",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "ItemSelectDialogComponent",
       "selector": "fd-item-select-dialog",
       "feature": "shell",
@@ -26918,26 +26980,22 @@
       "inputs": [
         {
           "name": "embedded",
-          "type": "boolean",
+          "type": "",
           "required": false
         },
         {
-          "name": "allowRecipeCreation",
-          "type": "boolean",
+          "name": "options",
+          "type": "ItemSelectDialogData",
           "required": false
         }
       ],
       "outputs": [
         {
-          "name": "productSelected",
-          "type": "Product"
+          "name": "foodSelected",
+          "type": "PickedFood"
         },
         {
-          "name": "recipeSelected",
-          "type": "Recipe"
-        },
-        {
-          "name": "createRecipeRequested",
+          "name": "cancelled",
           "type": ""
         }
       ],
@@ -31521,7 +31579,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/api/recipe.service.ts",
-      "line": 66,
+      "line": 68,
       "publicMethod": "fetchRecipe",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -31533,7 +31591,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes/recent",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/api/recipe.service.ts",
-      "line": 72,
+      "line": 74,
       "publicMethod": "getRecent",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -31545,7 +31603,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes/overview",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/api/recipe.service.ts",
-      "line": 89,
+      "line": 91,
       "publicMethod": "queryOverview",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -31557,7 +31615,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/api/recipe.service.ts",
-      "line": 122,
+      "line": 125,
       "publicMethod": "create",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -31569,7 +31627,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/api/recipe.service.ts",
-      "line": 131,
+      "line": 134,
       "publicMethod": "fetchPage",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -31581,7 +31639,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/api/recipe.service.ts",
-      "line": 182,
+      "line": 185,
       "publicMethod": "patch",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -31593,7 +31651,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/api/recipe.service.ts",
-      "line": 189,
+      "line": 192,
       "publicMethod": "deleteById",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -31605,7 +31663,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/recipes/{id}/duplicate",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/api/recipe.service.ts",
-      "line": 196,
+      "line": 199,
       "publicMethod": "duplicate",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.recipes",
@@ -36584,13 +36642,6 @@
     },
     {
       "feature": "meal-plans",
-      "path": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-recipe-picker.html",
-      "keys": [
-        "RECIPE_SELECT_DIALOG.TITLE"
-      ]
-    },
-    {
-      "feature": "meal-plans",
       "path": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-shopping-dialog.html",
       "keys": [
         "DISABLED_HINTS.OPERATION_BUSY",
@@ -40335,9 +40386,52 @@
     },
     {
       "feature": "shell",
+      "path": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-nutrition.html",
+      "keys": [
+        "GENERAL.UNITS.G",
+        "GENERAL.UNITS.KCAL",
+        "ITEM_PICKER.TOTAL"
+      ]
+    },
+    {
+      "feature": "shell",
+      "path": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-results.html",
+      "keys": [
+        "ITEM_PICKER.CATALOG",
+        "ITEM_PICKER.EMPTY",
+        "MEAL_PICKER.ERROR",
+        "MEAL_PICKER.MORE",
+        "MEAL_PICKER.RETRY"
+      ]
+    },
+    {
+      "feature": "shell",
+      "path": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-row.html",
+      "keys": [
+        "GENERAL.UNITS.KCAL",
+        "ITEM_PICKER.AMOUNT",
+        "ITEM_PICKER.MAX_AMOUNT",
+        "ITEM_PICKER.MIN_AMOUNT",
+        "ITEM_PICKER.PER_SERVING",
+        "MEAL_PICKER.RECIPE",
+        "PRODUCT_LIST.PORTION_DECREASE",
+        "PRODUCT_LIST.PORTION_INCREASE"
+      ]
+    },
+    {
+      "feature": "shell",
       "path": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-select-dialog.html",
       "keys": [
+        "COMMON.CANCEL",
         "COMMON.CLOSE",
+        "ITEM_PICKER.FILTERS",
+        "ITEM_PICKER.FIX",
+        "ITEM_PICKER.OCCUPIED",
+        "ITEM_PICKER.SEARCH",
+        "ITEM_PICKER.UNITS",
+        "MEAL_PICKER.CLEAR",
+        "MEAL_PICKER.TABS.FAVORITES",
+        "PRODUCT_LIST.ADD_PRODUCT_BUTTON",
         "RECIPE_MANAGE.USE_AS_TEXT"
       ]
     },
@@ -53907,11 +54001,48 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "shell",
-      "consumerPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-select-dialog.html",
-      "occurrences": 3,
+      "consumerPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-results.html",
+      "occurrences": 2,
       "inputsUsed": [
+        "fullWidth",
+        "loading",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "shell",
+      "consumerPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-row.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "ariaLabel",
+        "disabled",
+        "disabledReason",
+        "icon",
+        "size",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "shell",
+      "consumerPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-select-dialog.html",
+      "occurrences": 8,
+      "inputsUsed": [
+        "ariaLabel",
+        "ariaPressed",
+        "disabled",
+        "disabledReason",
         "fill",
         "icon",
+        "size",
         "variant"
       ],
       "outputsHandled": []
@@ -54575,6 +54706,7 @@
       "inputsUsed": [
         "accent",
         "density",
+        "layout",
         "subtle"
       ],
       "outputsHandled": []
@@ -54588,7 +54720,8 @@
       "occurrences": 1,
       "inputsUsed": [
         "appearance",
-        "density"
+        "density",
+        "layout"
       ],
       "outputsHandled": []
     },
@@ -54741,7 +54874,9 @@
       "consumerFeature": "dietologist",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/components/client-tasks-preview.html",
       "occurrences": 1,
-      "inputsUsed": [],
+      "inputsUsed": [
+        "layout"
+      ],
       "outputsHandled": []
     },
     {
@@ -57377,18 +57512,6 @@
       "selector": "fd-ui-dialog",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
       "consumerFeature": "meal-plans",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-recipe-picker.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "title"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiDialogComponent",
-      "selector": "fd-ui-dialog",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
-      "consumerFeature": "meal-plans",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-shopping-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -57949,6 +58072,7 @@
         "bodyScrollInset",
         "closeAriaLabel",
         "size",
+        "subtitle",
         "title"
       ],
       "outputsHandled": []
@@ -62668,6 +62792,32 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "shell",
+      "consumerPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-row.html",
+      "occurrences": 5,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "shell",
+      "consumerPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-select-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "shell",
       "consumerPath": "FoodDiary.Web.Client/src/app/shared/ui/time-zone-picker/time-zone-picker.html",
       "occurrences": 4,
       "inputsUsed": [
@@ -64745,6 +64895,50 @@
         "type"
       ],
       "outputsHandled": []
+    },
+    {
+      "component": "FdUiInputComponent",
+      "selector": "fd-ui-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
+      "consumerFeature": "shell",
+      "consumerPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-row.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "autocomplete",
+        "inputMode",
+        "localizedNumber",
+        "selectOnFocus",
+        "step",
+        "suffixText",
+        "type",
+        "value"
+      ],
+      "outputsHandled": [
+        "valueChange"
+      ]
+    },
+    {
+      "component": "FdUiInputComponent",
+      "selector": "fd-ui-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
+      "consumerFeature": "shell",
+      "consumerPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-select-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "ariaLabel",
+        "floatLabel",
+        "inputMode",
+        "placeholder",
+        "prefixIcon",
+        "suffixButtonAriaLabel",
+        "suffixButtonIcon",
+        "type"
+      ],
+      "outputsHandled": [
+        "suffixButtonClicked"
+      ]
     },
     {
       "component": "FdUiInputComponent",
@@ -67074,6 +67268,28 @@
       ]
     },
     {
+      "component": "FdUiSegmentedToggleComponent",
+      "selector": "fd-ui-segmented-toggle",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.ts",
+      "consumerFeature": "shell",
+      "consumerPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-select-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "fullWidth",
+        "options",
+        "selectedValue",
+        "shrinkItems",
+        "size",
+        "stackOnNarrow"
+      ],
+      "outputsHandled": [
+        "optionReselected",
+        "selectedValueChange"
+      ]
+    },
+    {
       "component": "FdUiSelectComponent",
       "selector": "fd-ui-select",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/select/fd-ui-select.ts",
@@ -68385,23 +68601,6 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/tabs/fd-ui-tabs.ts",
       "consumerFeature": "meals",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-picker/meal-picker.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "ariaLabel",
-        "mode",
-        "selectedValue",
-        "tabs"
-      ],
-      "outputsHandled": [
-        "selectedValueChange"
-      ]
-    },
-    {
-      "component": "FdUiTabsComponent",
-      "selector": "fd-ui-tabs",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/tabs/fd-ui-tabs.ts",
-      "consumerFeature": "shell",
-      "consumerPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-select-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
         "ariaLabel",
@@ -69807,6 +70006,71 @@
       ]
     },
     {
+      "component": "ItemPickerNutritionComponent",
+      "selector": "fd-item-picker-nutrition",
+      "componentPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-nutrition.ts",
+      "consumerFeature": "shell",
+      "consumerPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-row.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "values"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "ItemPickerNutritionComponent",
+      "selector": "fd-item-picker-nutrition",
+      "componentPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-nutrition.ts",
+      "consumerFeature": "shell",
+      "consumerPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-select-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "total",
+        "values"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "ItemPickerResultsComponent",
+      "selector": "fd-item-picker-results",
+      "componentPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-results.ts",
+      "consumerFeature": "shell",
+      "consumerPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-select-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "reviewing"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "ItemPickerRowComponent",
+      "selector": "fd-item-picker-row",
+      "componentPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-row.ts",
+      "consumerFeature": "shell",
+      "consumerPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-results.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "entry"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "ItemSelectDialogComponent",
+      "selector": "fd-item-select-dialog",
+      "componentPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-select-dialog.ts",
+      "consumerFeature": "meal-plans",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-recipe-picker.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "embedded",
+        "options"
+      ],
+      "outputsHandled": [
+        "cancelled",
+        "foodSelected"
+      ]
+    },
+    {
       "component": "ItemSelectDialogComponent",
       "selector": "fd-item-select-dialog",
       "componentPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-select-dialog.ts",
@@ -69814,12 +70078,12 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manual-item-dialog/meal-manual-item-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
-        "allowRecipeCreation",
-        "embedded"
+        "embedded",
+        "options"
       ],
       "outputsHandled": [
-        "productSelected",
-        "recipeSelected"
+        "cancelled",
+        "foodSelected"
       ]
     },
     {
@@ -73272,21 +73536,6 @@
       "outputsHandled": []
     },
     {
-      "component": "ProductListDialogComponent",
-      "selector": "fd-product-list-dialog",
-      "componentPath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-list-dialog/product-list-dialog.ts",
-      "consumerFeature": "shell",
-      "consumerPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-select-dialog.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "embedded"
-      ],
-      "outputsHandled": [
-        "productSelected",
-        "searchChanged"
-      ]
-    },
-    {
       "component": "ProductListDialogContentComponent",
       "selector": "fd-product-list-dialog-content",
       "componentPath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-list-dialog/product-list-dialog-content.ts",
@@ -74375,37 +74624,6 @@
       ],
       "outputsHandled": [
         "editSection"
-      ]
-    },
-    {
-      "component": "RecipeSelectDialogComponent",
-      "selector": "fd-recipe-select-dialog",
-      "componentPath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-select-dialog/recipe-select-dialog.ts",
-      "consumerFeature": "meal-plans",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-recipe-picker.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "embedded"
-      ],
-      "outputsHandled": [
-        "recipeSelected"
-      ]
-    },
-    {
-      "component": "RecipeSelectDialogComponent",
-      "selector": "fd-recipe-select-dialog",
-      "componentPath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-select-dialog/recipe-select-dialog.ts",
-      "consumerFeature": "shell",
-      "consumerPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-select-dialog.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "embedded",
-        "excludedRecipeId"
-      ],
-      "outputsHandled": [
-        "createRecipeRequested",
-        "recipeSelected",
-        "searchChanged"
       ]
     },
     {
@@ -75873,6 +76091,19 @@
         "height",
         "variant",
         "width"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "SkeletonComponent",
+      "selector": "fd-skeleton",
+      "componentPath": "FoodDiary.Web.Client/src/app/components/shared/skeleton/skeleton.ts",
+      "consumerFeature": "shell",
+      "consumerPath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-results.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "height",
+        "variant"
       ],
       "outputsHandled": []
     },

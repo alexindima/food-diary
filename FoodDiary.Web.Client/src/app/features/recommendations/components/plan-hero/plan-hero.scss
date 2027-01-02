@@ -1,9 +1,5 @@
 @use 'variables' as variables;
 
-.flush {
-    --fd-space-card-profile-padding: 0;
-    --fd-space-card-profile-padding-mobile: 0;
-}
 .hero {
     border-radius: calc(var(--fd-radius-card) - var(--fd-border-width));
     overflow: hidden;

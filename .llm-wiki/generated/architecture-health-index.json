@@ -10,9 +10,9 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 38,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 131,
+    "selectorUnreferencedComponents": 133,
     "routedStandaloneComponents": 79,
-    "componentsWithoutDirectSpecs": 340,
+    "componentsWithoutDirectSpecs": 343,
     "criticalSymbolsWithoutTestReferences": 67,
     "explicitDebtMarkers": 14
   },
@@ -1663,6 +1663,14 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-favorites-picker/product-favorites-picker.spec.ts"
     },
     {
+      "class": "ProductListDialogComponent",
+      "selector": "fd-product-list-dialog",
+      "feature": "products",
+      "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-list-dialog/product-list-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-list-dialog/product-list-dialog.html",
+      "specPath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-list-dialog/product-list-dialog.spec.ts"
+    },
+    {
       "class": "ProductListFiltersDialogComponent",
       "selector": "fd-product-list-filters-dialog",
       "feature": "products",
@@ -1813,6 +1821,14 @@
       "path": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-publication-dialog/recipe-publication-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-publication-dialog/recipe-publication-dialog.html",
       "specPath": null
+    },
+    {
+      "class": "RecipeSelectDialogComponent",
+      "selector": "fd-recipe-select-dialog",
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-select-dialog/recipe-select-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-select-dialog/recipe-select-dialog.html",
+      "specPath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-select-dialog/recipe-select-dialog.spec.ts"
     },
     {
       "class": "RecipeWeightDialogComponent",
@@ -12105,6 +12121,68 @@
       "templatePath": "FoodDiary.Web.Client/src/testing/container-route.html",
       "stylePaths": [],
       "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "ItemPickerNutritionComponent",
+      "selector": "fd-item-picker-nutrition",
+      "feature": "shell",
+      "path": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-nutrition.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-nutrition.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-nutrition.scss"
+      ],
+      "inputs": [
+        {
+          "name": "values",
+          "type": "PickerTotals",
+          "required": true
+        },
+        {
+          "name": "total",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "ItemPickerResultsComponent",
+      "selector": "fd-item-picker-results",
+      "feature": "shell",
+      "path": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-results.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-results.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-results.scss"
+      ],
+      "inputs": [
+        {
+          "name": "reviewing",
+          "type": "",
+          "required": false
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "ItemPickerRowComponent",
+      "selector": "fd-item-picker-row",
+      "feature": "shell",
+      "path": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-row.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-row.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-row.scss"
+      ],
+      "inputs": [
+        {
+          "name": "entry",
+          "type": "ItemPickerEntry",
+          "required": true
+        }
+      ],
       "outputs": [],
       "specPath": null
     },

@@ -1,3 +1,4 @@
+import { cardDensities, cardLayouts, cardModifiers, copiedCardPresets } from '../../utils/card-presets.js';
 import { getTemplateAttributes, getTemplateLayoutNames } from '../../utils/template-attributes.js';
 
 const host = 'fd-ui-card';
@@ -6,7 +7,8 @@ const actions = 'fdUiCardActions';
 const surface = 'fdUiCardSurface';
 const loadingTemplates = new Set(['fdUiCardSkeleton', 'fdUiCardContent']);
 const cardInputs = new Map([
-    ['layout', ['fill', 'stack', 'frame']],
+    ['layout', cardLayouts],
+    ['density', cardDensities],
     ['surface', ['default', 'widget']],
     ['loading', ['idle', 'initial', 'refreshing']],
     ['loadingFeedback', ['local', 'group']],
@@ -150,6 +152,48 @@ function isSurfaceProperty(property) {
     );
 }
 
+function styleEntries(attribute) {
+    const [kind, name] = markerName(attribute).split('.');
+    if (kind !== 'style' && kind !== 'ngStyle') {
+        return [];
+    }
+    const value = attribute.value?.ast ?? attribute.value;
+    if (!value) {
+        return [];
+    }
+    if (name) {
+        return [[name, value.value]];
+    }
+    if (value.type === 'LiteralMap') {
+        return value.keys.map((item, index) => [item.key, value.values[index].value]);
+    }
+    const text = typeof value === 'string' ? value : value.value;
+    return typeof text === 'string' ? text.split(';').map(entry => entry.split(':')) : [];
+}
+
+function checkCardStyles(context, attributes) {
+    const styles = new Map();
+    const sources = new Map();
+    for (const attribute of attributes) {
+        for (const [property, literal] of styleEntries(attribute)) {
+            styles.set(property.trim(), typeof literal === 'string' ? literal.trim() : literal);
+            sources.set(property.trim(), attribute);
+        }
+    }
+    for (const { setting, properties } of copiedCardPresets(styles)) {
+        context.report({ node: sources.get(properties[0]), messageId: 'cardPreset', data: { setting } });
+    }
+}
+
+function checkCardClasses(context, attribute, classes) {
+    if (classes.some(token => cardModifiers.has(token))) {
+        context.report({ loc: location(context, attribute), messageId: 'cardClass' });
+    }
+    if (classes.some(token => /^fd-ui-card-surface(?:--|$)/.test(token))) {
+        context.report({ loc: location(context, attribute), messageId: 'surfaceClass' });
+    }
+}
+
 function checkSurfaceStyles(context, node, attributes) {
     const frame =
         node.name === host &&
@@ -158,9 +202,7 @@ function checkSurfaceStyles(context, node, attributes) {
     for (const attribute of attributes) {
         const name = key(attribute);
         const classes = getTemplateLayoutNames(attribute, 'class');
-        if (classes.some(token => /^fd-ui-card-surface(?:--|$)/.test(token))) {
-            context.report({ loc: location(context, attribute), messageId: 'surfaceClass' });
-        }
+        checkCardClasses(context, attribute, classes);
         if (frame && name === 'surface') {
             context.report({ loc: location(context, attribute), messageId: 'frameSurface' });
         }
@@ -223,6 +265,8 @@ export default {
             duplicate: 'Provide only one "{{name}}" slot per card.',
             headerConflict: 'Choose a custom header slot or the simple title, meta and fdUiCardActions header.',
             surfaceClass: 'Apply fdUiCardSurface instead of assigning its implementation classes.',
+            cardClass: 'Set layout or density on fd-ui-card instead of assigning its implementation classes.',
+            cardPreset: 'Use {{setting}} on fd-ui-card instead of copying its layout properties.',
             surfaceOverride: 'Let the card own the surface. Keep decorative artwork in the feature stylesheet.',
             frameSurface: 'A loading frame has no surface. Apply fdUiCardSurface to the native card inside the frame.',
             surfaceHost: 'Use fdUiCardSurface once on a native element. On fd-ui-card use the surface input instead.',
@@ -249,6 +293,7 @@ export default {
                 checkPageSkeleton(context, node);
             }
             if (node.name === host) {
+                checkCardStyles(context, attributes);
                 checkLoading(context, node);
             }
             for (const marker of attributes.filter(isLoadingMarker)) {

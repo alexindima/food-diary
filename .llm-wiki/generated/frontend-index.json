@@ -8,20 +8,20 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3804,
-    "symbols": 1254,
+    "typescriptFiles": 3814,
+    "symbols": 1259,
     "routes": 123,
     "features": 48,
-    "specs": 1164,
+    "specs": 1165,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 779,
+      "Component": 782,
       "Directive": 31,
       "Facade": 120,
       "Other": 62,
       "Pipe": 8,
-      "Service": 253
+      "Service": 255
     }
   },
   "features": [
@@ -6639,7 +6639,7 @@
       "role": "Component",
       "selector": "fd-plan-recipe-picker",
       "path": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/plan-recipe-picker.ts",
-      "line": 15
+      "line": 17
     },
     {
       "name": "PlanShoppingDialogComponent",
@@ -6674,7 +6674,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/meal-plans/lib/builder/plan-builder.facade.ts",
-      "line": 82
+      "line": 83
     },
     {
       "name": "DiaryPlanFacade",
@@ -6940,7 +6940,7 @@
       "role": "Component",
       "selector": "fd-meal-manual-item-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-manual-item-dialog/meal-manual-item-dialog.ts",
-      "line": 74
+      "line": 78
     },
     {
       "name": "MealDaySummaryComponent",
@@ -8634,7 +8634,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recipes/api/recipe.service.ts",
-      "line": 33
+      "line": 35
     },
     {
       "name": "RecipeCookModeComponent",
@@ -8788,14 +8788,14 @@
       "role": "Other",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-manage-lib/recipe-step-form.manager.ts",
-      "line": 22
+      "line": 23
     },
     {
       "name": "RecipeManageComponent",
       "role": "Component",
       "selector": "fd-recipe-manage",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-manage/recipe-manage.ts",
-      "line": 119
+      "line": 120
     },
     {
       "name": "RecipeNutritionBreakdownComponent",
@@ -9061,7 +9061,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-manage.facade.ts",
-      "line": 72
+      "line": 93
     },
     {
       "name": "RecipeNavigationService",
@@ -10160,7 +10160,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/recipes.service.ts",
-      "line": 198
+      "line": 200
     },
     {
       "name": "RecommendationsSdk",
@@ -10464,11 +10464,46 @@
       "line": 17
     },
     {
+      "name": "ItemPickerNutritionComponent",
+      "role": "Component",
+      "selector": "fd-item-picker-nutrition",
+      "path": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-nutrition.ts",
+      "line": 15
+    },
+    {
+      "name": "ItemPickerResultsComponent",
+      "role": "Component",
+      "selector": "fd-item-picker-results",
+      "path": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-results.ts",
+      "line": 17
+    },
+    {
+      "name": "ItemPickerRowComponent",
+      "role": "Component",
+      "selector": "fd-item-picker-row",
+      "path": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-picker-row.ts",
+      "line": 25
+    },
+    {
+      "name": "ItemPickerSearchService",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-select-dialog-lib/item-picker-search.service.ts",
+      "line": 104
+    },
+    {
+      "name": "ItemPickerSelection",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-select-dialog-lib/item-picker-selection.ts",
+      "line": 96
+    },
+    {
       "name": "ItemSelectDialogComponent",
       "role": "Component",
       "selector": "fd-item-select-dialog",
       "path": "FoodDiary.Web.Client/src/app/shared/dialogs/item-select-dialog/item-select-dialog.ts",
-      "line": 56
+      "line": 83
     },
     {
       "name": "AiMealInputDraftService",
@@ -11569,8 +11604,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 6590,
-      "russianProperties": 6590,
+      "englishProperties": 6618,
+      "russianProperties": 6618,
       "countsMatch": true
     },
     {

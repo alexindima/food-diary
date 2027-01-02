@@ -1,9 +1,5 @@
 @use 'variables' as variables;
 
-.week-card {
-    --fd-space-card-profile-padding: 0;
-    --fd-space-card-profile-padding-mobile: 0;
-}
 .summary,
 .energy,
 .name {
@@ -22,6 +18,9 @@
     h3 {
         margin: 0;
     }
+}
+.table {
+    margin-block-start: var(--fd-space-card-content-gap);
 }
 button {
     color: inherit;

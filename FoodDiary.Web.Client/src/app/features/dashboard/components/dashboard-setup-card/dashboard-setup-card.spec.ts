@@ -1,6 +1,8 @@
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { TranslateService } from '@ngx-translate/core';
+import { FdUiCardComponent } from 'fd-ui-kit';
 import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
@@ -17,6 +19,9 @@ type SetupFacadeStub = {
 describe('DashboardSetupCardComponent', () => {
     it('offers one action to open the setup dialog alongside the dismiss button', async () => {
         const { fixture, host } = await setupAsync();
+        const card = fixture.debugElement.query(By.directive(FdUiCardComponent)).injector.get(FdUiCardComponent);
+        expect(card.layout()).toBe('stack');
+        expect(card.density()).toBe('compact');
         const primaryAction = vi.fn();
         fixture.componentInstance.primaryAction.subscribe(primaryAction);
         expect(host.querySelectorAll('button')).toHaveLength(2);

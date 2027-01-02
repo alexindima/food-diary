@@ -139,9 +139,17 @@ for (const uiStyle of ['modern', 'classic'] as const) {
             const week = page.locator('fd-plan-week');
             const rows = week.locator('button.row');
             await expect(rows).toHaveCount(weekLength);
+            const contentGap = 17;
+            await week.evaluate((host, gap) => {
+                host.style.setProperty('--fd-space-card-content-gap', `${gap}px`);
+            }, contentGap);
             for (const { width, columns } of weekLayouts) {
                 await page.setViewportSize({ width, height });
                 await expect(week.locator('.heading')).toBeVisible({ visible: columns === meals.length });
+                await expect(week.locator('.fd-ui-card--density-flush')).toHaveCSS('padding', '0px');
+                const summaryBottom = await week.locator('.summary').evaluate(element => element.getBoundingClientRect().bottom);
+                const tableTop = await week.locator('.table').evaluate(element => element.getBoundingClientRect().top);
+                expect(tableTop - summaryBottom, `One content gap above the table at ${width}px`).toBeCloseTo(contentGap);
                 const cells = rows.first().locator('.cell');
                 await expect(cells).toHaveCount(meals.length);
                 const positions = await cells.evaluateAll(items => items.map(item => Math.round(item.getBoundingClientRect().x)));
@@ -151,6 +159,9 @@ for (const uiStyle of ['modern', 'classic'] as const) {
                 );
                 expect(overflow, `Weekly overflow at ${width}px`).toBe(false);
             }
+            await week.evaluate(host => {
+                host.style.removeProperty('--fd-space-card-content-gap');
+            });
             await rows.first().click();
             await expect(toggle.getByRole('radio', { name: 'День', exact: true })).toBeChecked();
             await expect(page.locator('fd-meal-plan-detail-days')).toBeVisible();

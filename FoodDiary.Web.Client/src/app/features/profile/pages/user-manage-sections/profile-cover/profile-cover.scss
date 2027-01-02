@@ -5,12 +5,6 @@
     container-type: inline-size;
 }
 
-.profile-comparison__summary {
-    // The illustrated surface owns the inset so its background reaches the frame.
-    --fd-space-card-profile-padding: 0;
-    --fd-space-card-profile-padding-mobile: 0;
-}
-
 .cover {
     position: relative;
     isolation: isolate;

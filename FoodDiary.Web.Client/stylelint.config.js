@@ -184,11 +184,15 @@ export default {
         },
         {
             files: ['src/app/**/*.scss', 'projects/fooddiary-admin/src/app/**/*.scss'],
-            rules: { 'food-diary/no-widget-surface-copy': true, 'food-diary/no-empty-state-overrides': true },
+            rules: { 'food-diary/no-empty-state-overrides': true },
         },
         {
             files: ['src/app/**/*.{css,scss}', 'projects/fooddiary-admin/src/app/**/*.{css,scss}'],
-            rules: { 'food-diary/no-page-theme-overrides': true, 'food-diary/no-button-preset-copy': true },
+            rules: {
+                'food-diary/no-page-theme-overrides': true,
+                'food-diary/no-button-preset-copy': true,
+                'food-diary/no-widget-surface-copy': true,
+            },
         },
         {
             files: [
