@@ -142,7 +142,7 @@ public sealed class GetProductsOverviewQueryHandler(
         FavoriteProductModel? favorite = favoritesByProductId.GetValueOrDefault(product.Id);
         return favorite is null
             ? product.ToModel()
-            : product.ToFavoriteModel(favorite.Id, favorite.CreatedAtUtc, favorite.PreferredPortionAmount);
+            : product.ToFavoriteModel(favorite.Id, favorite.HasPreferredPortion ? favorite.PreferredPortionAmount : null);
     }
 
     private async Task<IReadOnlyList<ProductOverviewReadItem>> GetRecentOverviewItemsAsync(

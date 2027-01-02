@@ -31,14 +31,14 @@
         <div class="favorite-row__heading">
             <strong>{{ name() }}</strong>
             <span class="favorite-row__calories"
-                >{{ product().caloriesPerBase | localizedNumber: locale() : 0 : 0 }} {{ 'PRODUCT_FAVORITES.KCAL' | translate }}</span
+                >{{ (nutrition().calories | localizedNumber: locale() : 0 : 0) || '—' }} {{ 'PRODUCT_FAVORITES.KCAL' | translate }}</span
             >
         </div>
         @if (composition()) {
             <span class="favorite-row__composition fd-ui-meta-text" [title]="composition()">{{ composition() }}</span>
         }
         <span class="fd-ui-meta-text"
-            >{{ 'PRODUCT_FAVORITES.NUTRITION_BASE' | translate }} {{ product().baseUnit === 'PCS' ? 1 : 100 }}
+            >{{ 'PRODUCT_FAVORITES.NUTRITION_BASE' | translate }} {{ product().preferredPortionAmount | localizedNumber: locale() : 0 : 6 }}
             {{ `GENERAL.UNITS.${product().baseUnit}` | translate }}</span
         >
         <div class="favorite-row__footer">
@@ -49,20 +49,20 @@
                     'PRODUCT_FAVORITES.NUTRITION_LABEL'
                         | translate
                             : {
-                                  proteins: product().proteinsPerBase,
-                                  fats: product().fatsPerBase,
-                                  carbs: product().carbsPerBase,
-                                  fiber: product().fiberPerBase,
+                                  proteins: (nutrition().proteins | localizedNumber: locale() : 0 : 0) || '—',
+                                  fats: (nutrition().fats | localizedNumber: locale() : 0 : 0) || '—',
+                                  carbs: (nutrition().carbs | localizedNumber: locale() : 0 : 0) || '—',
+                                  fiber: (nutrition().fiber | localizedNumber: locale() : 0 : 0) || '—',
                               }
                 "
             >
                 <fd-nutrient-badges
                     aria-hidden="true"
-                    [proteins]="product().proteinsPerBase"
-                    [fats]="product().fatsPerBase"
-                    [carbs]="product().carbsPerBase"
-                    [fiber]="product().fiberPerBase"
-                    [alcohol]="product().alcoholPerBase"
+                    [proteins]="nutrition().proteins"
+                    [fats]="nutrition().fats"
+                    [carbs]="nutrition().carbs"
+                    [fiber]="nutrition().fiber"
+                    [alcohol]="nutrition().alcohol"
                 />
             </div>
             <div class="favorite-row__actions">

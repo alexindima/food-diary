@@ -40,6 +40,7 @@ public sealed class FavoriteProductsController(ISender mediator) : AuthorizedCon
     [ProducesResponseType<FavoriteProductHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     public Task<IActionResult> Update(Guid id, [FromCurrentUser] Guid userId, [FromBody] UpdateFavoriteProductHttpRequest request) =>
         HandleOk(request.ToCommand(userId, id), static value => value.ToHttpResponse(PreferEnglishName));
 

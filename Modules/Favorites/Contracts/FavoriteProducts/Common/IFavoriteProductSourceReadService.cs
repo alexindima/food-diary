@@ -6,5 +6,5 @@ using FoodDiary.Results;
 namespace FoodDiary.Modules.Favorites.Contracts.FavoriteProducts.Common;
 
 public interface IFavoriteProductSourceReadService {
-    Task<Result<FavoriteProductSourceModel>> GetAccessibleAsync(ProductId id, UserId userId, CancellationToken cancellationToken = default);
+    Task<Result<FavoriteProductSourceModel>> GetAccessibleAsync(ProductId id, UserId userId, int? expectedMeasurementRevision, CancellationToken cancellationToken = default);
 }

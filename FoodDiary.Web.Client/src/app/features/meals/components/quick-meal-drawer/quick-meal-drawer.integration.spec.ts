@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideLocationMocks } from '@angular/common/testing';
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
@@ -15,6 +17,7 @@ import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
 import { RecipeLookupService } from '../../../../shared/api/recipe-lookup.service';
+import { DAILY_NUTRITION, type DailyNutrition } from '../../../../shared/lib/daily-nutrition';
 import { formatDateInputValue } from '../../../../shared/lib/local-date.utils';
 import type { Meal } from '../../../../shared/models/meal.data';
 import { MeasurementUnit, type Product, ProductVisibility } from '../../../../shared/models/product.data';
@@ -164,21 +167,31 @@ describe('Quick meal portion shortcut', () => {
         );
         portion.click();
         TestBed.tick();
-        const editor = requiredElement(document.querySelector<HTMLElement>('fd-product-portion-dialog'), 'the portion editor');
-        expect(editor.textContent).toContain('QUICK_MEAL.EDIT_PORTION');
+        const http = TestBed.inject(HttpTestingController);
+        const lookup = await vi.waitFor(() => http.expectOne(request => request.method === 'GET' && request.url.endsWith(`/api/v1/products/${PRODUCT.id}`)));
+        lookup.flush(PRODUCT);
+        await fixture.whenStable();
+        fixture.detectChanges();
+        const editor = requiredElement(document.querySelector<HTMLElement>('fd-product-detail'), 'the portion editor');
+        expect(editor.textContent).toContain(PRODUCT.name);
         expect(draftSaveButton(host).disabled).toBe(true);
         const input = requiredElement(editor.querySelector<HTMLInputElement>('input'), 'the current product amount');
+        const submit = requiredElement(editor.querySelector<HTMLButtonElement>('button[type="submit"]'),'Save amount');
+        expect(submit.textContent).toContain('PRODUCT_PORTION.SAVE');
+        expect(submit.disabled).toBe(true);
         expect(input.value).toBe(String(initialAmount));
         input.value = String(nextAmount);
         input.dispatchEvent(new Event('input', { bubbles: true }));
         TestBed.tick();
-        editorAction(editor, 'QUICK_MEAL.SAVE').click();
+        expect(submit.disabled).toBe(false);
+        submit.click();
         await vi.waitFor(() => {
             fixture.detectChanges();
             expect(draftSaveButton(host).disabled).toBe(false);
             expect(host.textContent).toContain(`${nextAmount} GENERAL.UNITS.ML`);
         });
         expect(lookupRecipe).not.toHaveBeenCalled();
+        http.verify();
         draftSaveButton(host).click();
         expect(createMeal).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({
@@ -827,7 +840,10 @@ async function renderDrawerAsync(): Promise<{
             provideRouter([]),
             provideLocationMocks(),
             provideTranslateTesting(),
-            { provide: AuthService, useValue: { isPremium: signal(false) } },
+            provideHttpClient(),
+            provideHttpClientTesting(),
+            { provide: DAILY_NUTRITION, useValue: vi.fn<DailyNutrition>().mockReturnValue(of(null)) },
+            { provide: AuthService, useValue: { isPremium: signal(false), isAuthenticated: signal(false) } },
             { provide: MealService, useValue: { create: createMeal } },
             { provide: RecipeLookupService, useValue: { getById: lookupRecipe } },
             { provide: FdUiToastService, useValue: { success: vi.fn(), error: showError } },

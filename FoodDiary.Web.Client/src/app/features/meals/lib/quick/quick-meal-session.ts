@@ -3,7 +3,7 @@ import { MAX_SATIETY_LEVEL, MIN_SATIETY_LEVEL } from '../../../../shared/lib/sat
 import { isRecord } from '../../../../shared/lib/unknown-value.utils';
 import { MeasurementUnit, type Product, PRODUCT_NUTRIENT_FIELDS, ProductVisibility } from '../../../../shared/models/product.data';
 import { type Recipe, RecipeVisibility } from '../../../../shared/models/recipe.data';
-import { MAXIMUM_CONSUMED_QUANTITY } from '../../../../shared/models/semantics/meal-quantity';
+import { isConsumedQuantity } from '../../../../shared/models/semantics/meal-quantity';
 import type { RecipeServingWeightService } from '../recipe-serving/recipe-serving-weight.service';
 
 export const QUICK_MEAL_SESSION_KEY = 'fooddiary.quick-meal.v1';
@@ -195,7 +195,7 @@ function readItem(value: unknown): QuickMealItem | null {
         return null;
     }
     const { key, amount, type, product, recipe } = value;
-    if (typeof key !== 'string' || typeof amount !== 'number' || !(amount > 0 && amount <= MAXIMUM_CONSUMED_QUANTITY)) {
+    if (typeof key !== 'string' || !isConsumedQuantity(amount)) {
         return null;
     }
     if (type === 'product' && isStoredProduct(product)) {

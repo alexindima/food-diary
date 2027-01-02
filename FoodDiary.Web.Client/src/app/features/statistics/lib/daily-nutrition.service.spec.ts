@@ -36,7 +36,14 @@ describe('DailyNutritionService', () => {
         );
         TestBed.configureTestingModule({ providers: [{ provide: StatisticsService, useValue: { getSummary } }] });
         const result = await firstValueFrom(TestBed.inject(DailyNutritionService).remaining(day, zone));
-        expect(result).toEqual({ calorieGoal: 2000, calories: 250, protein: 15, fat: -4, carbs: 61 });
+        expect(result).toEqual({
+            calorieGoal: 2000,
+            goals: { calories: 2000, proteins: 135, fats: 70, carbs: 190 },
+            calories: 250,
+            protein: 15,
+            fat: -4,
+            carbs: 61,
+        });
         expect(getSummary).toHaveBeenCalledWith(
             expect.objectContaining({
                 timeZoneId: zone,
@@ -47,7 +54,9 @@ describe('DailyNutritionService', () => {
             expect.anything(),
         );
     });
+});
 
+describe('DailyNutritionService goals', () => {
     it('retains a previous excess for all four values', async () => {
         const nutrition = [{ totalCalories: 2100, totalProteins: 141, totalFats: 80, totalCarbs: 194.5 }];
         const getSummary = vi.fn().mockReturnValue(of({ days: [goals], nutrition }));
@@ -55,6 +64,7 @@ describe('DailyNutritionService', () => {
         const service = TestBed.inject(DailyNutritionService);
         await expect(firstValueFrom(service.remaining(day, zone))).resolves.toEqual({
             calorieGoal: 2000,
+            goals: { calories: 2000, proteins: 135, fats: 70, carbs: 190 },
             calories: -100,
             protein: -6,
             fat: -10,
@@ -74,6 +84,7 @@ describe('DailyNutritionService', () => {
         const service = TestBed.inject(DailyNutritionService);
         await expect(firstValueFrom(service.remaining(day, zone))).resolves.toEqual({
             calorieGoal: 0,
+            goals: { calories: 0, proteins: 135, fats: 70, carbs: 190 },
             calories: 0,
             protein: 135,
             fat: 70,
@@ -82,6 +93,7 @@ describe('DailyNutritionService', () => {
         await expect(firstValueFrom(service.remaining(day, zone))).resolves.toBeNull();
         await expect(firstValueFrom(service.remaining(day, zone))).resolves.toEqual({
             calorieGoal: 2000,
+            goals: { calories: 2000, proteins: 135, fats: 0, carbs: 190 },
             calories: 2000,
             protein: 135,
             fat: 0,

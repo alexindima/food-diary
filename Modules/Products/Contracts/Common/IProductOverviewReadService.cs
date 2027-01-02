@@ -5,6 +5,9 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Products.Contracts.Common;
 
 public interface IProductOverviewReadService {
+    Task<ProductOverviewReadItem?> GetDetailAsync(
+        ProductId id, UserId userId, DateTime asOfUtc, CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<ProductOverviewReadItem>> GetRecentPortionsAsync(
         UserId userId,
         DateTime asOfUtc,

@@ -8,20 +8,20 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3791,
-    "symbols": 1248,
+    "typescriptFiles": 3795,
+    "symbols": 1250,
     "routes": 123,
     "features": 48,
-    "specs": 1161,
+    "specs": 1162,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 776,
+      "Component": 777,
       "Directive": 31,
       "Facade": 119,
       "Other": 62,
       "Pipe": 8,
-      "Service": 251
+      "Service": 252
     }
   },
   "features": [
@@ -1332,6 +1332,7 @@
         "FoodDiary.Web.Client/src/app/features/meals/lib/meal-task-confirmation.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-meal-balance.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-meal.service.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-product-portion.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/recipe-serving/recipe-display-amount.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/recipe-serving/recipe-serving-weight.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/repeat-day/meal-repeat-day-undo.service.spec.ts",
@@ -1458,6 +1459,7 @@
         "ProductDetailSummaryComponent",
         "ProductEditComponent",
         "ProductExternalFoodFacade",
+        "ProductFavoriteChangesService",
         "ProductFavoritesPickerComponent",
         "ProductFavoritesPickerFacade",
         "ProductListBaseComponent",
@@ -1476,7 +1478,8 @@
         "ProductManageFormComponent",
         "ProductNameSearchFacade",
         "ProductNutritionEditorComponent",
-        "ProductPortionDialogComponent",
+        "ProductPortionBalanceComponent",
+        "ProductPortionComponent",
         "ProductPortionHistoryComponent",
         "ProductPublicationService",
         "ProductRecognitionReviewComponent",
@@ -7008,7 +7011,7 @@
       "role": "Component",
       "selector": "fd-quick-meal-drawer",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-drawer.ts",
-      "line": 97
+      "line": 102
     },
     {
       "name": "QuickMealPanelComponent",
@@ -7225,14 +7228,14 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-meal-balance.facade.ts",
-      "line": 115
+      "line": 120
     },
     {
       "name": "QuickMealService",
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-meal.service.ts",
-      "line": 68
+      "line": 77
     },
     {
       "name": "RecipeServingWeightService",
@@ -7631,7 +7634,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/products/api/favorite-product.service.ts",
-      "line": 22
+      "line": 20
     },
     {
       "name": "OpenFoodFactsService",
@@ -7659,7 +7662,7 @@
       "role": "Component",
       "selector": "fd-product-detail-actions",
       "path": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-detail-actions/product-detail-actions.ts",
-      "line": 12
+      "line": 29
     },
     {
       "name": "ProductDetailActionResult",
@@ -7680,14 +7683,21 @@
       "role": "Component",
       "selector": "fd-product-detail",
       "path": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-detail/product-detail.ts",
-      "line": 56
+      "line": 52
+    },
+    {
+      "name": "ProductPortionBalanceComponent",
+      "role": "Component",
+      "selector": "fd-product-portion-balance",
+      "path": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-portion-balance/product-portion-balance.ts",
+      "line": 48
     },
     {
       "name": "FavoriteProductRowComponent",
       "role": "Component",
       "selector": "fd-favorite-product-row",
       "path": "FoodDiary.Web.Client/src/app/features/products/components/favorite-product-row/favorite-product-row.ts",
-      "line": 25
+      "line": 27
     },
     {
       "name": "ProductCatalogComponent",
@@ -7858,9 +7868,9 @@
       "line": 54
     },
     {
-      "name": "ProductPortionDialogComponent",
+      "name": "ProductPortionComponent",
       "role": "Component",
-      "selector": "fd-product-portion-dialog",
+      "selector": "fd-product-portion",
       "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-portion-dialog/product-portion-dialog.ts",
       "line": 59
     },
@@ -7883,7 +7893,14 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/products/lib/detail/product-detail.facade.ts",
-      "line": 20
+      "line": 23
+    },
+    {
+      "name": "ProductFavoriteChangesService",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/products/lib/favorites/product-favorite-changes.service.ts",
+      "line": 8
     },
     {
       "name": "ProductFavoritesPickerFacade",
@@ -7911,7 +7928,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/products/lib/list/product-list.facade.ts",
-      "line": 80
+      "line": 81
     },
     {
       "name": "ProductExternalFoodFacade",
@@ -11518,8 +11535,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 6537,
-      "russianProperties": 6537,
+      "englishProperties": 6571,
+      "russianProperties": 6571,
       "countsMatch": true
     },
     {

@@ -1,5 +1,6 @@
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
+using FoodDiary.Modules.Products.Domain.Entities;
 using FoodDiary.Modules.Favorites.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Favorites.Domain.Entities.FavoriteProducts;
 using FoodDiary.Modules.Favorites.Application.Abstractions.FavoriteProducts.Common;
@@ -13,13 +14,19 @@ using Microsoft.EntityFrameworkCore;
 namespace FoodDiary.ReadModel.Composition.Favorites;
 
 public sealed class FavoriteProductQuery(ICompositionReadContext context) : IFavoriteProductQuery {
+    private sealed class FavoriteRow {
+        public required FavoriteProduct Favorite { get; init; }
+        public required Product Source { get; init; }
+        public double? Portion { get; init; }
+    }
+
     public async Task<IReadOnlyDictionary<ProductId, (Guid Id, DateTime CreatedAtUtc, double? PreferredPortionAmount)>> GetIdsByProductAsync(
         UserId userId, IReadOnlyCollection<ProductId> productIds, CancellationToken cancellationToken = default) {
         if (productIds.Count == 0) { return new Dictionary<ProductId, (Guid, DateTime, double?)>(); }
         ProductId[] ids = [.. productIds];
         return await BuildFavoritesQuery(userId, search: null).AsNoTracking()
-            .Where(row => Enumerable.Contains(ids, row.ProductId))
-            .Select(row => new { row.ProductId, row.Id, row.CreatedAtUtc, row.PreferredPortionAmount })
+            .Where(row => Enumerable.Contains(ids, row.Favorite.ProductId))
+            .Select(row => new { row.Favorite.ProductId, row.Favorite.Id, row.Favorite.CreatedAtUtc, PreferredPortionAmount = row.Portion })
             .ToDictionaryAsync(row => row.ProductId, row => (row.Id.Value, row.CreatedAtUtc, row.PreferredPortionAmount), cancellationToken);
     }
 
@@ -36,15 +43,15 @@ public sealed class FavoriteProductQuery(ICompositionReadContext context) : IFav
 
     public async Task<IReadOnlyList<FavoriteProductReadModel>> GetAllReadModelsAsync(
         UserId userId, CancellationToken cancellationToken = default) =>
-        await Project(userId, BuildFavoritesQuery(userId, search: null).AsNoTracking().OrderByDescending(row => row.CreatedAtUtc).ThenByDescending(row => row.Id)
+        await Project(BuildFavoritesQuery(userId, search: null).AsNoTracking().OrderByDescending(row => row.Favorite.CreatedAtUtc).ThenByDescending(row => row.Favorite.Id)
             .Take(PaginationPolicy.MaxCollectionSize)).ToListAsync(cancellationToken);
 
     public async Task<(IReadOnlyList<FavoriteProductReadModel> Items, int Total)> GetPageReadModelsAsync(
         UserId userId, int page, int limit, string? search, CancellationToken cancellationToken = default) {
-        IQueryable<FavoriteProduct> query = BuildFavoritesQuery(userId, search);
+        IQueryable<FavoriteRow> query = BuildFavoritesQuery(userId, search);
         int total = await query.AsNoTracking().CountAsync(cancellationToken);
         if (limit == 0) { return ([], total); }
-        List<FavoriteProductReadModel> items = await Project(userId, query.AsNoTracking().OrderByDescending(row => row.CreatedAtUtc).ThenByDescending(row => row.Id)
+        List<FavoriteProductReadModel> items = await Project(query.AsNoTracking().OrderByDescending(row => row.Favorite.CreatedAtUtc).ThenByDescending(row => row.Favorite.Id)
             .Skip((page - 1) * limit).Take(limit)).ToListAsync(cancellationToken);
         return (items, total);
     }
@@ -53,11 +60,11 @@ public sealed class FavoriteProductQuery(ICompositionReadContext context) : IFav
         IReadOnlyCollection<ProductId> productIds, CancellationToken cancellationToken = default) {
         if (productIds.Count == 0) { return []; }
         ProductId[] ids = [.. productIds];
-        return await Project(userId, BuildFavoritesQuery(userId, search: null).AsNoTracking().Where(row => Enumerable.Contains(ids, row.ProductId)))
+        return await Project(BuildFavoritesQuery(userId, search: null).AsNoTracking().Where(row => Enumerable.Contains(ids, row.Favorite.ProductId)))
             .ToListAsync(cancellationToken);
     }
 
-    private IQueryable<FavoriteProduct> BuildFavoritesQuery(UserId userId, string? search) {
+    private IQueryable<FavoriteRow> BuildFavoritesQuery(UserId userId, string? search) {
         var query = context.FavoriteProducts.AsNoTracking()
             .Where(favorite => favorite.UserId == userId)
             .Join(context.Products.AsNoTracking().Where(source => source.UserId == userId || source.Visibility == Visibility.Public),
@@ -72,12 +79,23 @@ public sealed class FavoriteProductQuery(ICompositionReadContext context) : IFav
                 (row.Source.Barcode != null && EF.Functions.ILike(row.Source.Barcode, term, "\\")));
 
         }
-        return query.AsNoTracking().Select(row => row.Favorite);
+        // Existing favorites predate measurement revisions. Only those rows need
+        // a conservative date check. New choices survive unrelated product edits.
+        return query.AsNoTracking().Select(row => new FavoriteRow {
+            Favorite = row.Favorite,
+            Source = row.Source,
+            Portion = row.Favorite.PreferredPortionAmount > 0 &&
+                row.Favorite.PreferredPortionAmount <= ProductUnitQuantity.MaxValue &&
+                (row.Favorite.PreferredMeasurementRevision.HasValue
+                    ? row.Favorite.PreferredMeasurementRevision == row.Source.MeasurementRevision
+                    : row.Source.MeasurementRevision == 0 ||
+                        (row.Favorite.ModifiedOnUtc ?? row.Favorite.CreatedAtUtc) > row.Source.ModifiedOnUtc)
+                ? row.Favorite.PreferredPortionAmount : null,
+        });
     }
 
-    private IQueryable<FavoriteProductReadModel> Project(UserId userId, IQueryable<FavoriteProduct> favorites) =>
+    private static IQueryable<FavoriteProductReadModel> Project(IQueryable<FavoriteRow> favorites) =>
         favorites.AsNoTracking()
-            .Join(context.Products.AsNoTracking(), favorite => favorite.ProductId, source => source.Id, (favorite, source) => new { Favorite = favorite, Source = source })
             .Select(row => new FavoriteProductReadModel(
                 row.Favorite.Id.Value,
                 row.Favorite.ProductId.Value,
@@ -97,15 +115,12 @@ public sealed class FavoriteProductQuery(ICompositionReadContext context) : IFav
                 row.Source.AlcoholPerBase,
                 row.Source.ProductType,
                 row.Source.BaseUnit,
-                // Favorites have no historical unit. A preference that predates a measurement
-                // edit must fall back to the current default, never to grams interpreted as pieces.
-                (row.Source.MeasurementRevision == 0 ||
-                    (row.Favorite.ModifiedOnUtc ?? row.Favorite.CreatedAtUtc) > row.Source.ModifiedOnUtc) &&
-                    row.Favorite.PreferredPortionAmount > 0 &&
-                    row.Favorite.PreferredPortionAmount <= ProductUnitQuantity.MaxValue
-                    ? row.Favorite.PreferredPortionAmount : null,
+                row.Portion,
                 row.Source.DefaultPortionAmount,
                 row.Source.UserId.Value) {
+                MeasurementRevision = row.Source.MeasurementRevision,
+                BaseAmount = row.Source.BaseAmount,
+                UnknownNutrients = row.Source.UnknownNutrients,
                 ImageUrls = row.Source.Images.OrderBy(image => image.Position).Select(image => image.ImageUrl).ToList(),
                 UsdaEnglishName = row.Source.UsdaEnglishName,
             });

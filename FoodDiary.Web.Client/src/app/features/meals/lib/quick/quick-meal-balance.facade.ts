@@ -23,7 +23,7 @@ type MealDayBalance = {
 };
 
 export function injectMealDayBalance(
-    details: () => { date: string; time: string; original?: string | Date | null; profileClock?: boolean },
+    details: () => { date: string; time: string; original?: string | Date | null; profileClock?: boolean } | { profileDay: string },
     complete: Signal<boolean>,
     enabled: () => boolean = () => true,
 ): MealDayBalance {
@@ -45,7 +45,11 @@ export function injectMealDayBalance(
     const calendar = computed(() => profileDayFormatter(zone()));
     const profileZone = computed(() => calendar()?.resolvedOptions().timeZone);
     const day = computed(() => {
-        const { date, time, original, profileClock } = details();
+        const when = details();
+        if ('profileDay' in when) {
+            return when.profileDay;
+        }
+        const { date, time, original, profileClock } = when;
         const formatter = calendar();
         if (profileClock === true) {
             return isExistingMealLocalDateTime(date, time, profileZone()) ? date : undefined;
@@ -58,10 +62,7 @@ export function injectMealDayBalance(
             return date;
         }
         const recorded = original === null || original === undefined ? null : new Date(original);
-        const instant =
-            recorded !== null && getDateInputValue(recorded) === date && getTimeInputValue(recorded) === time
-                ? recorded
-                : new Date(`${date}T${time}`);
+        const instant = recorded !== null && matchesLocalTime(recorded, date, time) ? recorded : new Date(`${date}T${time}`);
         return formatDateInputValue(dateInProfileZone(formatter, instant.getTime()));
     });
     const canRead = computed(() => profile() !== null && complete());
@@ -100,6 +101,10 @@ export function injectMealDayBalance(
             }
         },
     };
+}
+
+function matchesLocalTime(recorded: Date, date: string, time: string): boolean {
+    return getDateInputValue(recorded) === date && getTimeInputValue(recorded) === time;
 }
 
 export function remainingAfterMeal(balance: DailyBalance, meal: QuickMealBalance): QuickMealBalance {

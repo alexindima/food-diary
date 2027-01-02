@@ -126,14 +126,17 @@ describe('Quick meal combined quantity limit', () => {
         const draft = TestBed.inject(QuickMealService);
         draft.clear();
         const preferred = 75;
-        TestBed.inject(FdUiDialogService).open(ProductDetailComponent, {
-            data: { ...PRODUCT, preferredPortionAmount: preferred, lastPortionAmount: 125 },
-        });
-        const favorite = await expectRequestAsync(http, 'GET', `/api/v1/favorite-products/check/${PRODUCT.id}`);
-        favorite.flush(false);
-        TestBed.tick();
+        TestBed.inject(FdUiDialogService).open(ProductDetailComponent, {data: PRODUCT});
+        const lookup = await expectRequestAsync(http, 'GET', `/api/v1/products/${PRODUCT.id}`);
+        lookup.flush({ ...PRODUCT, preferredPortionAmount: preferred, lastPortionAmount: 125 });
+        await fixture.whenStable();
+        fixture.detectChanges();
         const details = requiredElement(document.querySelector<HTMLElement>('fd-product-detail'), 'the product details');
-        dialogButton(details, 'PRODUCT_CARD.ADD_TO_MEAL').click();
+        expect(details.querySelector<HTMLInputElement>('input')?.value).toBe(String(preferred));
+        const submit = requiredElement(details.querySelector<HTMLButtonElement>('button[type="submit"]'),'Add product');
+        expect(submit.textContent).toContain('PRODUCT_PORTION.ADD');
+        expect(submit.disabled).toBe(false);
+        submit.click();
         fixture.detectChanges();
         expect(draft.items()).toMatchObject([{ amount: preferred, product: { id: PRODUCT.id } }]);
         expect(showError).not.toHaveBeenCalled();
@@ -145,18 +148,22 @@ describe('Quick meal combined quantity limit', () => {
         await changeQuickMealAmountAsync(fixture, host, MAXIMUM_CONSUMED_QUANTITY);
 
         TestBed.inject(FdUiDialogService).open(ProductDetailComponent, { data: PRODUCT });
-        const favorite = await expectRequestAsync(http, 'GET', `/api/v1/favorite-products/check/${PRODUCT.id}`);
-        favorite.flush(false);
-        TestBed.tick();
+        const lookup = await expectRequestAsync(http, 'GET', `/api/v1/products/${PRODUCT.id}`);
+        lookup.flush(PRODUCT);
+        await fixture.whenStable();
+        fixture.detectChanges();
         const details = requiredElement(document.querySelector<HTMLElement>('fd-product-detail'), 'the product details');
         expect(details.querySelector('.product-detail__title')?.textContent).toContain(PRODUCT.name);
-        dialogButton(details, 'PRODUCT_CARD.ADD_TO_MEAL').click();
+        expect(details.textContent).toContain('MEAL_MANAGE.MAX_AMOUNT_ERROR');
+        const submit = requiredElement(details.querySelector<HTMLButtonElement>('button[type="submit"]'),'Add product');
+        expect(submit.disabled).toBe(true);
+        submit.click();
         fixture.detectChanges();
 
         expect(host.querySelectorAll('.quick-meal__item')).toHaveLength(1);
         expect(host.querySelector('.quick-meal__meta')?.textContent).toContain(MAXIMUM_CONSUMED_QUANTITY.toLocaleString('en'));
         http.expectNone(matches('POST', MEALS_PATH));
-        expect(showError).toHaveBeenCalledExactlyOnceWith('MEAL_MANAGE.MAX_AMOUNT_ERROR');
+        expect(showError).not.toHaveBeenCalled();
         expect(host.querySelector('.quick-meal__name')?.textContent.trim()).toBe(PRODUCT.name);
         expect(save.disabled).toBe(false);
 

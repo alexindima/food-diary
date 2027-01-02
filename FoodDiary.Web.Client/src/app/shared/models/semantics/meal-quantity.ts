@@ -6,8 +6,12 @@ export type RecipeServings = SemanticQuantity<'recipe-servings'>;
 
 export const MAXIMUM_CONSUMED_QUANTITY = 1_000_000;
 
+export function isConsumedQuantity(value: unknown): value is number {
+    return typeof value === 'number' && Number.isFinite(value) && value > 0 && value <= MAXIMUM_CONSUMED_QUANTITY;
+}
+
 function validateConsumption(value: number): void {
-    if (!Number.isFinite(value) || value <= 0 || value > MAXIMUM_CONSUMED_QUANTITY) {
+    if (!isConsumedQuantity(value)) {
         throw new RangeError('Consumed quantity must be finite and in (0, 1000000].');
     }
 }

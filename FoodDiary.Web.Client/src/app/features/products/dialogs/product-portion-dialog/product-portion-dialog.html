@@ -1,106 +1,79 @@
-<form method="post" [formRoot]="fields" (submit)="save($event)">
-    <fd-ui-dialog
-        size="sm"
-        bodyScrollInset="edge"
-        [title]="(editing ? 'QUICK_MEAL.EDIT_PORTION' : 'PRODUCT_LIST.FAVORITE_ADD_TO_MEAL') | translate"
-    >
-        @let unit = unitKey | translate;
-        @let amountLabel = `${('MEAL_MANAGE.ADD_ITEM_ROW.AMOUNT' | translate)}, ${unit}`;
-        <div class="fd-stack fd-gap-card-content">
-            <div class="portion__product fd-row fd-gap-card-compact">
-                <fd-product-thumbnail [item]="thumbnail" />
-                <div class="fd-stack fd-gap-card-tight">
-                    <strong>{{ product.name }}</strong>
-                    <span class="fd-ui-body-sm fd-ui-text-muted">
-                        {{
-                            'MEAL_MANAGE.MANUAL_ITEM_PRODUCT_META'
-                                | translate
-                                    : {
-                                          calories: (baseCalories | localizedNumber: language()) || '—',
-                                          amount: product.baseAmount | localizedNumber: language() : 0 : 3,
-                                          unit: unit,
-                                      }
-                        }}
-                    </span>
-                </div>
-            </div>
-            <div class="fd-stack fd-gap-card-item">
-                <strong class="fd-ui-body-sm" aria-hidden="true">{{ amountLabel }}</strong>
-                <div class="portion__adjust fd-grid fd-gap-card-item">
-                    <fd-ui-button
-                        type="button"
-                        fill="outline"
-                        icon="remove"
-                        [ariaLabel]="'PRODUCT_LIST.PORTION_DECREASE' | translate"
-                        [disabled]="decreaseDisabled()"
-                        [disabledReason]="'MEAL_MANAGE.AMOUNT_PLACEHOLDER_PRODUCT' | translate"
-                        (click)="adjust(-1)"
-                    />
-                    <fd-ui-input
-                        type="number"
-                        autocomplete="off"
-                        enterKeyHint="done"
-                        [ariaLabel]="amountLabel"
-                        [localizedNumber]="true"
-                        [selectOnFocus]="true"
-                        [formField]="fields"
-                    />
-                    <fd-ui-button
-                        type="button"
-                        fill="outline"
-                        icon="add"
-                        [ariaLabel]="'PRODUCT_LIST.PORTION_INCREASE' | translate"
-                        [disabled]="increaseDisabled()"
-                        [disabledReason]="'MEAL_MANAGE.AMOUNT_PLACEHOLDER_PRODUCT' | translate"
-                        (click)="adjust(1)"
-                    />
-                </div>
-            </div>
-            <div class="fd-row fd-wrap fd-gap-card-item">
-                @for (preset of presets; track preset) {
-                    <fd-ui-button
-                        type="button"
-                        size="sm"
-                        [variant]="preset === amount() ? 'primary' : 'secondary'"
-                        [ariaPressed]="preset === amount()"
-                        (click)="amount.set(preset)"
-                    >
-                        {{ preset | localizedNumber: language() : 0 : 3 }} {{ unit }}
-                    </fd-ui-button>
-                }
-            </div>
-            <div class="portion__summary fd-stack fd-gap-card-compact" aria-live="polite" aria-atomic="true">
-                <strong class="fd-ui-section-title"
-                    >{{ (nutrition().calories | localizedNumber: language()) || '—' }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong
-                >
-                <dl class="portion__macros fd-grid fd-gap-card-item">
-                    @for (macro of nutrition().macros; track macro.key) {
-                        <div class="fd-stack fd-gap-card-tight">
-                            <dt class="fd-ui-caption" [style.color]="macro.color">{{ macro.label | translate }}</dt>
-                            <dd class="fd-ui-body-sm">
-                                <strong>
-                                    @if (macro.value !== null) {
-                                        {{ macro.value | localizedNumber: language() : 0 : 1 }}
-                                        {{ 'PRODUCT_AMOUNT_UNITS_SHORT.G' | translate }}
-                                    } @else {
-                                        —
-                                    }
-                                </strong>
-                            </dd>
-                        </div>
-                    }
-                </dl>
-            </div>
-        </div>
-        <div fdUiDialogFooter class="fd-ui-actions fd-ui-actions--end">
-            <fd-ui-button type="button" fill="outline" (click)="dialog.close()">{{ 'COMMON.CANCEL' | translate }}</fd-ui-button>
-            <fd-ui-button
-                type="submit"
-                [disabled]="fields().invalid()"
-                [disabledReason]="'MEAL_MANAGE.AMOUNT_PLACEHOLDER_PRODUCT' | translate"
+@let state = draft();
+@let existing = state.currentAmount();
+@let total = state.totalAmount();
+@let label = (mode() === 'replace' ? 'PRODUCT_PORTION.TOTAL' : 'MEAL_MANAGE.ADD_ITEM_ROW.AMOUNT') | translate;
+<div class="fd-stack fd-gap-card-compact">
+    @if (existing > 0) {
+        <div class="portion__draft fd-row fd-wrap fd-gap-card-item" aria-live="polite">
+            <span class="fd-row fd-gap-card-item">
+                <fd-ui-icon name="restaurant" size="sm" />
+                {{ 'PRODUCT_PORTION.IN_DRAFT' | translate }} <b>{{ existing | localizedNumber: language() : 0 : 6 }} {{ unit() }}</b>
+            </span>
+            <fd-ui-icon name="arrow_forward" size="sm" />
+            <strong
+                >{{ 'PRODUCT_PORTION.WILL_BE' | translate }} {{ (total | localizedNumber: language() : 0 : 6) || '—' }} {{ unit() }}</strong
             >
-                {{ (editing ? 'QUICK_MEAL.SAVE' : 'COMMON.ADD') | translate }}
-            </fd-ui-button>
         </div>
-    </fd-ui-dialog>
-</form>
+        <fd-ui-segmented-toggle
+            appearance="soft"
+            size="sm"
+            [options]="modes"
+            [stackOnNarrow]="false"
+            [fullWidth]="true"
+            [ariaLabel]="'PRODUCT_PORTION.MODE' | translate"
+            [(selectedValue)]="mode"
+        />
+    } @else {
+        <strong class="fd-ui-body-sm">{{ 'PRODUCT_DETAIL.SERVING' | translate }}</strong>
+    }
+    <div class="portion__adjust fd-grid fd-gap-card-item">
+        <fd-ui-button
+            type="button"
+            fill="outline"
+            icon="remove"
+            [ariaLabel]="'PRODUCT_LIST.PORTION_DECREASE' | translate"
+            [disabled]="loading() || noDecrease()"
+            [disabledReason]="'PRODUCT_PORTION.CHOOSE' | translate"
+            (click)="adjust(-1)"
+        />
+        <fd-ui-input
+            type="number"
+            autocomplete="off"
+            enterKeyHint="done"
+            [suffixText]="unit()"
+            [ariaLabel]="`${label}, ${unit()}`"
+            [localizedNumber]="true"
+            [selectOnFocus]="true"
+            [controlReadonly]="loading()"
+            [formField]="fields()"
+        />
+        <fd-ui-button
+            type="button"
+            fill="outline"
+            icon="add"
+            [ariaLabel]="'PRODUCT_LIST.PORTION_INCREASE' | translate"
+            [disabled]="loading() || noIncrease()"
+            [disabledReason]="'PRODUCT_PORTION.CHOOSE' | translate"
+            (click)="adjust(1)"
+        />
+    </div>
+    <div class="portion__presets fd-grid fd-gap-card-item">
+        @for (preset of presets(); track preset.value) {
+            <fd-ui-button
+                type="button"
+                size="sm"
+                [fill]="preset.value === amount() ? 'outline' : 'solid'"
+                [variant]="preset.value === amount() ? 'primary' : 'secondary'"
+                [ariaPressed]="preset.value === amount()"
+                [disabled]="loading()"
+                [disabledReason]="'COMMON.LOADING' | translate"
+                (click)="choose(preset.value)"
+            >
+                <span class="preset fd-stack fd-gap-card-tight">
+                    <strong>{{ preset.value | localizedNumber: language() : 0 : 6 }} {{ unit() }}</strong>
+                    <span>{{ preset.label | translate }}</span>
+                </span>
+            </fd-ui-button>
+        }
+    </div>
+</div>

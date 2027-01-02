@@ -12,15 +12,30 @@ public sealed class FavoriteProduct : Entity<FavoriteProductId> {
     public ProductId ProductId { get; private set; }
     public string? Name { get; private set; }
     public double? PreferredPortionAmount { get; private set; }
+    public int? PreferredMeasurementRevision { get; private set; }
     public DateTime CreatedAtUtc { get; private set; }
 
     private FavoriteProduct() {
     }
 
-    public static FavoriteProduct CreateWithPreferredQuantity(UserId userId, ProductId productId, string? name = null, PreferredProductQuantity? quantity = null) =>
-        Create(userId, productId, name, quantity?.Value);
+    public static FavoriteProduct CreateWithPreferredQuantity(
+        UserId userId, ProductId productId, string? name = null,
+        PreferredProductQuantity? quantity = null, int? measurementRevision = null) {
+        FavoriteProduct favorite = Create(userId, productId, name, quantity?.Value);
+        favorite.PreferredMeasurementRevision = quantity is null ? null : measurementRevision;
+        return favorite;
+    }
 
-    public void UpdatePreferredQuantity(PreferredProductQuantity? quantity) => UpdatePreferredPortionAmount(quantity?.Value);
+    public void UpdatePreferredQuantity(PreferredProductQuantity? quantity, int? measurementRevision = null) {
+        int? revision = quantity is null ? null : measurementRevision;
+        if (Nullable.Equals(PreferredPortionAmount, quantity?.Value) && PreferredMeasurementRevision == revision) {
+            return;
+        }
+
+        PreferredPortionAmount = quantity?.Value;
+        PreferredMeasurementRevision = revision;
+        SetModified();
+    }
 
     public static FavoriteProduct Create(UserId userId, ProductId productId, string? name = null, double? preferredPortionAmount = null) {
         if (userId == UserId.Empty) {
@@ -36,7 +51,7 @@ public sealed class FavoriteProduct : Entity<FavoriteProductId> {
             UserId = userId,
             ProductId = productId,
             Name = NormalizeOptionalText(name),
-            PreferredPortionAmount = NormalizePreferredPortionAmount(preferredPortionAmount),
+            PreferredPortionAmount = preferredPortionAmount is { } amount ? PreferredProductQuantity.FromAmount(amount).Value : null,
             CreatedAtUtc = DomainTime.UtcNow,
         };
 
@@ -54,15 +69,8 @@ public sealed class FavoriteProduct : Entity<FavoriteProductId> {
         SetModified();
     }
 
-    public void UpdatePreferredPortionAmount(double? preferredPortionAmount) {
-        double? normalized = NormalizePreferredPortionAmount(preferredPortionAmount);
-        if (Nullable.Equals(PreferredPortionAmount, normalized)) {
-            return;
-        }
-
-        PreferredPortionAmount = normalized;
-        SetModified();
-    }
+    public void UpdatePreferredPortionAmount(double? preferredPortionAmount) =>
+        UpdatePreferredQuantity(preferredPortionAmount is { } amount ? PreferredProductQuantity.FromAmount(amount) : null);
 
     private static string? NormalizeOptionalText(string? value) {
         if (string.IsNullOrWhiteSpace(value)) {
@@ -73,17 +81,5 @@ public sealed class FavoriteProduct : Entity<FavoriteProductId> {
         return trimmed.Length > NameMaxLength
             ? throw new ArgumentOutOfRangeException(nameof(value), "Name exceeds the maximum length.")
             : trimmed;
-    }
-
-    private static double? NormalizePreferredPortionAmount(double? value) {
-        if (!value.HasValue) {
-            return null;
-        }
-
-        if (double.IsNaN(value.Value) || double.IsInfinity(value.Value) || value.Value <= 0) {
-            throw new ArgumentOutOfRangeException(nameof(value), "Preferred portion amount must be a positive finite number.");
-        }
-
-        return value.Value;
     }
 }

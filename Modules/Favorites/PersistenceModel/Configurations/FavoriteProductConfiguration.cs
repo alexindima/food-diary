@@ -27,6 +27,7 @@ internal sealed class FavoriteProductConfiguration : IEntityTypeConfiguration<Fa
             .HasMaxLength(500);
 
         builder.Property(e => e.PreferredPortionAmount);
+        builder.Property(e => e.PreferredMeasurementRevision);
 
         builder.Property(e => e.CreatedAtUtc)
             .HasColumnType("timestamp with time zone");

@@ -11,6 +11,7 @@
 export interface FavoriteProductHttpResponse {
     alcoholPerBase?: number;
     barcode?: string | null;
+    baseAmount?: number;
     baseUnit?: string;
     brand?: string | null;
     caloriesPerBase?: number;
@@ -24,6 +25,7 @@ export interface FavoriteProductHttpResponse {
     imageUrl?: string | null;
     imageUrls?: Array<string>;
     isOwnedByCurrentUser?: boolean;
+    measurementRevision?: number;
     name?: string | null;
     preferredPortionAmount?: number;
     productId?: string;
@@ -31,4 +33,5 @@ export interface FavoriteProductHttpResponse {
     proteinsPerBase?: number;
     qualityGrade?: string;
     qualityScore?: number;
+    unknownNutrients?: Array<string> | null;
 }

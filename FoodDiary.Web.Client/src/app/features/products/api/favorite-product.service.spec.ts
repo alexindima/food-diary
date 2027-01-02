@@ -1,9 +1,9 @@
-import { HttpStatusCode, provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting, type TestRequest } from '@angular/common/http/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom, type Observable } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { FavoriteProduct } from '../../../shared/models/product.data';
 import { utcInstant } from '../../../shared/models/semantics/date-value';
@@ -63,47 +63,6 @@ describe('FavoriteProductService', () => {
         httpMock.expectOne(request => request.url === `${BASE_URL}/page`).flush({}, { status: 500, statusText: 'Failure' });
         expect(failed).toBe(true);
     });
-    it('should get all favorite products', async () => {
-        const favorites = [createFavoriteProduct()];
-
-        const pending = firstValueFrom(service.getLookupPage());
-
-        const req = httpMock.expectOne(request => request.url === `${BASE_URL}/page` && request.params.get('limit') === '100');
-        expect(req.request.method).toBe('GET');
-        req.flush({ data: favorites, page: 1, limit: 100, totalPages: 1, totalItems: 1 });
-        await expect(pending).resolves.toEqual(favorites);
-    });
-
-    it('propagates lookup failures', () => {
-        const next = vi.fn();
-        const error = vi.fn();
-        service.getLookupPage().subscribe({ next, error });
-
-        const req = httpMock.expectOne(request => request.url === `${BASE_URL}/page` && request.params.get('limit') === '100');
-        req.flush('Server Error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
-        expect(next).not.toHaveBeenCalled();
-        expect(error).toHaveBeenCalledWith(expect.objectContaining({ status: HttpStatusCode.InternalServerError }));
-    });
-
-    it('should check favorite state', async () => {
-        const pending = firstValueFrom(service.isFavorite(entityId<'product'>('product-1')));
-
-        const req = httpMock.expectOne(`${BASE_URL}/check/product-1`);
-        expect(req.request.method).toBe('GET');
-        req.flush(true);
-        await expect(pending).resolves.toBe(true);
-    });
-
-    it('propagates favorite check failures', () => {
-        const next = vi.fn();
-        const error = vi.fn();
-        service.isFavorite(entityId<'product'>('product-1')).subscribe({ next, error });
-
-        const req = httpMock.expectOne(`${BASE_URL}/check/product-1`);
-        req.flush('Server Error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
-        expect(next).not.toHaveBeenCalled();
-        expect(error).toHaveBeenCalledWith(expect.objectContaining({ status: HttpStatusCode.InternalServerError }));
-    });
 });
 
 describe('FavoriteProductService writes', () => {
@@ -131,43 +90,37 @@ describe('FavoriteProductService writes', () => {
         await expect(pending).resolves.toEqual(favorite);
     });
 
+    it('sends the reviewed measurement on both writes and keeps the saved name for a portion-only edit', async () => {
+        const expectedMeasurementRevision = 4;
+        const favorite = createFavoriteProduct();
+        const created = firstValueFrom(service.add(favorite.productId, undefined, CREATED_PORTION_AMOUNT, expectedMeasurementRevision));
+        const add = httpMock.expectOne(BASE_URL);
+        expect(add.request.body).toMatchObject({ preferredPortionAmount: CREATED_PORTION_AMOUNT, expectedMeasurementRevision });
+        add.flush(favorite);
+        await created;
+        const updated = firstValueFrom(
+            service.update(favorite.id, null, UPDATED_PORTION_AMOUNT, { expectedMeasurementRevision, preserveName: true }),
+        );
+        const update = httpMock.expectOne(`${BASE_URL}/favorite-1`);
+        expect(update.request.body).toEqual({
+            name: null,
+            preferredPortionAmount: UPDATED_PORTION_AMOUNT,
+            expectedMeasurementRevision,
+            preserveName: true,
+        });
+        update.flush({ ...favorite, measurementRevision: expectedMeasurementRevision, unknownNutrients: ['carbsPerBase', 'legacyField'] });
+        await expect(updated).resolves.toMatchObject({
+            measurementRevision: expectedMeasurementRevision,
+            unknownNutrients: ['carbsPerBase'],
+        });
+    });
+
     it('should remove favorite product', () => {
         service.remove(entityId<'favorite-product'>('favorite-1')).subscribe();
 
         const req = httpMock.expectOne(`${BASE_URL}/favorite-1`);
         expect(req.request.method).toBe('DELETE');
         req.flush(null);
-    });
-});
-
-describe('FavoriteProductService multi-page selection', () => {
-    it('fails the entire lookup when a later page errors and retries from the first page', async () => {
-        const batchSize = 100;
-        const totalItems = batchSize + 1;
-        const makeFavorite = (number: number): FavoriteProduct => ({
-            ...createFavoriteProduct(),
-            id: entityId<'favorite-product'>(`favorite-${number}`),
-            productId: entityId<'product'>(`product-${number}`),
-        });
-        const first = Array.from({ length: batchSize }, (_, index) => makeFavorite(index + 1));
-        const [previousLabel, ...unchanged] = first;
-        const fresh = [{ ...previousLabel, name: 'New label' }, ...unchanged];
-        const last = { ...makeFavorite(totalItems), productName: 'Pear' };
-        const page = { limit: batchSize, totalPages: 2, totalItems };
-        const getPageRequest = (number: number): TestRequest =>
-            httpMock.expectOne(request => request.url === `${BASE_URL}/page` && request.params.get('page') === String(number));
-
-        const failedLookup = firstValueFrom(service.getLookupPage());
-        getPageRequest(1).flush({ ...page, data: first, page: 1 });
-        const failedPage = getPageRequest(2);
-        expect(failedPage.request.params.get('limit')).toBe(String(batchSize));
-        failedPage.flush({}, { status: HttpStatusCode.ServiceUnavailable, statusText: 'Unavailable' });
-        await expect(failedLookup).rejects.toMatchObject({ status: HttpStatusCode.ServiceUnavailable });
-
-        const retry = firstValueFrom(service.getLookupPage());
-        getPageRequest(1).flush({ ...page, data: fresh, page: 1 });
-        getPageRequest(2).flush({ ...page, data: [last], page: 2 });
-        await expect(retry).resolves.toEqual([...fresh, last]);
     });
 });
 
@@ -228,7 +181,6 @@ describe('FavoriteProductService API measurement units', () => {
         { wireUnit: 'Cup', expectedUnit: 'Cup' },
     ])('maps the displayed unit $wireUnit to $expectedUnit without changing favorite portions', ({ wireUnit, expectedUnit }) => {
         let page: unknown;
-        let all: unknown;
         const item = { ...createFavoriteProduct(), baseUnit: wireUnit, preferredPortionAmount: CREATED_PORTION_AMOUNT };
         service.getPage(1).subscribe(value => {
             page = value;
@@ -242,12 +194,6 @@ describe('FavoriteProductService API measurement units', () => {
                 totalItems: 1,
                 totalPages: 1,
             });
-        service.getLookupPage().subscribe(value => {
-            all = value;
-        });
-        httpMock
-            .expectOne(request => request.url === `${BASE_URL}/page` && request.params.get('limit') === '100')
-            .flush({ data: [item], page: 1, limit: 100, totalItems: 1, totalPages: 1 });
         const expected = {
             id: item.id,
             baseUnit: expectedUnit,
@@ -255,6 +201,5 @@ describe('FavoriteProductService API measurement units', () => {
             defaultPortionAmount: DEFAULT_PORTION_AMOUNT,
         };
         expect(page).toMatchObject({ data: [expected] });
-        expect(all).toMatchObject([expected]);
     });
 });

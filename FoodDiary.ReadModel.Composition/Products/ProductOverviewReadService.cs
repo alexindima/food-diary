@@ -51,6 +51,19 @@ public sealed class ProductOverviewReadService(ICompositionReadContext context) 
         return (rows.ConvertAll(row => ToReadItem(row, userId, amounts?.GetValueOrDefault(row.Id))), totalItems);
     }
 
+    public async Task<ProductOverviewReadItem?> GetDetailAsync(
+        ProductId id, UserId userId, DateTime asOfUtc, CancellationToken cancellationToken = default) {
+        ProductOverviewReadRow? row = await ProjectRows(CreateBaseQuery(userId, includePublic: true)
+                .Where(product => product.Id == id))
+            .SingleOrDefaultAsync(cancellationToken);
+        if (row is null) {
+            return null;
+        }
+
+        List<LatestPortion> portions = await GetLatestPortionsAsync(userId, asOfUtc, 1, [id], cancellationToken);
+        return ToReadItem(row, userId, portions.SingleOrDefault()?.Amount);
+    }
+
     public async Task<IReadOnlyList<ProductOverviewReadItem>> GetRecentPortionsAsync(
         UserId userId,
         DateTime asOfUtc,

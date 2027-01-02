@@ -17,7 +17,9 @@ using FoodDiary.Modules.MealPlanning.Domain.Enums;
 using FoodDiary.Modules.MealPlanning.Infrastructure;
 using FoodDiary.Modules.Meals.Domain.Entities;
 using FoodDiary.Modules.Products.Application.Models;
+using FoodDiary.Modules.Products.Application.Queries.GetProductById;
 using FoodDiary.Modules.Products.Application.Queries.GetProducts;
+using FoodDiary.Modules.Favorites.Domain.ValueObjects;
 using FoodDiary.Modules.Products.Application.Queries.GetProductsOverview;
 using FoodDiary.Modules.Products.Application.Queries.GetRecentProducts;
 using FoodDiary.Modules.Products.Application.Services;
@@ -136,6 +138,45 @@ public sealed class CatalogReadSnapshotIntegrationTests(PostgresDatabaseFixture 
             () => Assert.Null(rescanned.LastPortionAmount),
             () => Assert.Null(rescanned.PreferredPortionAmount),
             () => Assert.Equal(300, rescanned.DefaultPortionAmount));
+
+        // Updating the old favorite, even to its previous quantity, explicitly
+        // confirms the new basis. An unrelated edit must keep that choice.
+        favorite.UpdatePreferredQuantity(PreferredProductQuantity.FromAmount(185), milk.MeasurementRevision);
+        var latest = Meal.Create(owner.Id, now);
+        AddLine(latest, milk, 145);
+        writer.Add(latest);
+        await writer.SaveChangesAsync();
+        milk.UpdateCoreIdentity(name: "Milk, renamed");
+        await writer.SaveChangesAsync();
+
+        var details = new GetProductByIdQueryHandler(reader, AccessFor(owner), sender,
+            scope.ServiceProvider.GetRequiredService<IReadSnapshotExecutor>(), clock);
+        var requested = new GetProductByIdQuery(owner.Id.Value, milk.Id.Value);
+        ProductModel renamed = Assert.Single(ResultAssert.Success(await pageHandler.Handle(scan, CancellationToken.None)).Data);
+        ProductOverviewModel renamedOverview = ResultAssert.Success(await handler.Handle(query, CancellationToken.None));
+        Assert.Equal(185, renamed.PreferredPortionAmount);
+        Assert.Equal(185, Assert.Single(renamedOverview.AllProducts.Data, item => item.Id == milk.Id.Value).PreferredPortionAmount);
+
+        gate.Reads.Clear();
+        gate.Arm(2, async token => {
+            milk.UpdateMeasurement(defaultPortionAmount: 350);
+            await writer.SaveChangesAsync(token);
+        });
+        ProductModel original = ResultAssert.Success(await details.Handle(requested, CancellationToken.None));
+        Assert.True(gate.Triggered);
+        Assert.Multiple(
+            () => Assert.True(original.IsFavorite),
+            () => Assert.Equal(favorite.Id.Value, original.FavoriteProductId),
+            () => Assert.Equal(185, original.PreferredPortionAmount),
+            () => Assert.Equal(145, original.LastPortionAmount),
+            () => Assert.Equal(300, original.DefaultPortionAmount),
+            () => Assert.Null(original.Comment));
+        ProductModel changed = ResultAssert.Success(await details.Handle(requested, CancellationToken.None));
+        Assert.Multiple(
+            () => Assert.True(changed.IsFavorite),
+            () => Assert.Null(changed.PreferredPortionAmount),
+            () => Assert.Null(changed.LastPortionAmount),
+            () => Assert.Equal(350, changed.DefaultPortionAmount));
 
         static void AddLine(Meal meal, Product product, double amount, MeasurementUnit? unit = null) =>
             meal.AddProduct(product.Id, ProductUnitQuantity.FromUnits(amount)).ApplyProductSnapshot(
@@ -465,6 +506,7 @@ public sealed class CatalogReadSnapshotIntegrationTests(PostgresDatabaseFixture 
         public List<string> Reads { get; } = [];
 
         public void Arm(int readNumber, Func<CancellationToken, Task> change) {
+            Triggered = false;
             _remainingReads = readNumber;
             _change = change;
         }

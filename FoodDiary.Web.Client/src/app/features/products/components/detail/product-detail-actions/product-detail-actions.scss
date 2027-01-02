@@ -1,16 +1,12 @@
 :host {
-    display: block;
+    display: flex;
+    align-items: center;
+    --fd-favorite-target-size: var(--fd-size-control-touch);
 }
-
-.product-detail__warning {
-    color: var(--fd-color-text-muted);
-    overflow-wrap: anywhere;
+fd-ui-button {
+    --fd-button-host-width: var(--fd-size-control-touch);
+    --fd-button-host-min-width: var(--fd-size-control-touch);
 }
-
-:host(.compact) {
-    margin-top: var(--fd-space-card-group-gap);
-
-    .product-detail__actions {
-        justify-content: center;
-    }
+[hidden] {
+    display: none;
 }

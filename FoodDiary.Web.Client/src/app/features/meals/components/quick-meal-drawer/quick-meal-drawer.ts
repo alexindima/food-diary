@@ -23,6 +23,7 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiDialogFooterDirective } from 'fd-ui-kit/dialog/fd-ui-dialog-footer.directive';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiSelectComponent } from 'fd-ui-kit/select/fd-ui-select';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { firstValueFrom } from 'rxjs';
 
 import { MealDetailsFieldsComponent } from '../../../../components/shared/meal-details-fields/meal-details-fields';
@@ -31,7 +32,11 @@ import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pi
 import type { MealTypeOption } from '../../../../shared/lib/meal-type.util';
 import { MealSourceType } from '../../../../shared/models/meal.data';
 import { recipeServingsFromStored } from '../../../../shared/models/semantics/meal-quantity';
-import { ProductPortionDialogComponent, type ProductPortionDialogData } from '../../../products/contracts/product-portion-dialog';
+import type {
+    ProductDetailActionResult,
+    ProductDetailComponent,
+    ProductDetailData,
+} from '../../../products/contracts/product-portion-dialog';
 import { MEAL_MANAGE_COMMENT_LIMIT } from '../../lib/manage/meal-manage.config';
 import { MealManageFacade } from '../../lib/manage/meal-manage.facade';
 import { getDateInputValue } from '../../lib/meal-date-input.utils';
@@ -70,7 +75,7 @@ type QuickMealEditOperation = {
     item: QuickMealItem | null;
     dialogRef?:
         | FdUiDialogRef<MealManualItemDialogComponent, MealManualItemDialogResult | null>
-        | FdUiDialogRef<ProductPortionDialogComponent, number>;
+        | FdUiDialogRef<ProductDetailComponent, ProductDetailActionResult>;
 };
 
 @Component({
@@ -100,6 +105,7 @@ export class QuickMealDrawerComponent {
     protected readonly quickService = inject(QuickMealService);
     protected readonly dialog = inject(FdUiDialogRef<QuickMealDrawerComponent>, { optional: true });
     private readonly translateService = inject(TranslateService);
+    private readonly toast = inject(FdUiToastService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly document = inject(DOCUMENT);
     private readonly injector = inject(Injector);
@@ -270,30 +276,34 @@ export class QuickMealDrawerComponent {
             this.edit(item);
             return;
         }
-        if (this.activeEdit !== undefined || this.isSaving() || !this.items().includes(item)) {
+        if (this.activeEdit !== undefined || this.isSaving() || !this.allowEditAndSave() || !this.items().includes(item)) {
             return;
         }
-        const dialogRef = this.fdDialogService.open<ProductPortionDialogComponent, ProductPortionDialogData, number>(
-            ProductPortionDialogComponent,
-            { size: 'sm', data: { product: item.product, preferredAmount: item.amount, edit: true } },
-        );
-        const operation = { item, dialogRef };
+        const operation = { item };
         this.activeEdit = operation;
         this.editingItemKey.set(item.key);
-        dialogRef
-            .afterClosed()
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(amount => {
-                if (this.activeEdit !== operation) {
-                    return;
-                }
-                if (amount !== undefined && amount > 0 && this.isCurrentEdit(operation)) {
-                    this.quickService.updateItem(item.key, { ...item, amount });
-                }
-                this.activeEdit = undefined;
-                this.editingItemKey.set(null);
-                this.restoreEditFocusAfterRender(item.key);
-            });
+        void this.openPortionAsync(operation);
+    }
+
+    private async openPortionAsync(operation: QuickMealEditOperation): Promise<void> {
+        const { item } = operation;
+        try {
+            const dialog = await import('../../../products/contracts/product-portion-dialog');
+            if (item?.type !== 'product' || !this.isCurrentEdit(operation) || !this.allowEditAndSave()) {
+                return;
+            }
+            operation.dialogRef = this.fdDialogService.open<ProductDetailComponent, ProductDetailData, ProductDetailActionResult>(
+                dialog.ProductDetailComponent,
+                { preset: 'detail', data: { product: item.product, preferredAmount: item.amount, edit: true } },
+            );
+            await firstValueFrom(operation.dialogRef.afterClosed(), { defaultValue: null });
+        } catch {
+            if (this.isCurrentEdit(operation)) {
+                this.toast.error(this.translateService.instant('ERRORS.LOAD_FAILED_TITLE'));
+            }
+        } finally {
+            this.finishEdit(operation, item?.key);
+        }
     }
 
     protected remove(key: string): void {

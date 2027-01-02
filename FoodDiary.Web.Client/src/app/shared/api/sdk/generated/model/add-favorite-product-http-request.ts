@@ -9,6 +9,7 @@
  */
 
 export interface AddFavoriteProductHttpRequest {
+    expectedMeasurementRevision?: number | null;
     name?: string | null;
     preferredPortionAmount?: number | null;
     productId?: string;

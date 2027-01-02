@@ -15715,6 +15715,7 @@
             "401",
             "403",
             "404",
+            "409",
             "413",
             "500"
           ],
@@ -26536,6 +26537,13 @@
     {
       "Name": "AddFavoriteProductHttpRequest",
       "Properties": [
+        {
+          "Name": "expectedMeasurementRevision",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": true
+        },
         {
           "Name": "name",
           "Required": false,
@@ -38056,6 +38064,13 @@
           "Nullable": true
         },
         {
+          "Name": "baseAmount",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": false
+        },
+        {
           "Name": "baseUnit",
           "Required": false,
           "Type": "string",
@@ -38142,6 +38157,13 @@
           "Nullable": false
         },
         {
+          "Name": "measurementRevision",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": false
+        },
+        {
           "Name": "name",
           "Required": false,
           "Type": "string",
@@ -38186,6 +38208,13 @@
           "Type": "integer",
           "Format": "int32",
           "Nullable": false
+        },
+        {
+          "Name": "unknownNutrients",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemType": "string"
         }
       ]
     },
@@ -47382,6 +47411,13 @@
       "Name": "UpdateFavoriteProductHttpRequest",
       "Properties": [
         {
+          "Name": "expectedMeasurementRevision",
+          "Required": false,
+          "Type": "integer",
+          "Format": "int32",
+          "Nullable": true
+        },
+        {
           "Name": "name",
           "Required": false,
           "Type": "string",
@@ -47392,6 +47428,12 @@
           "Required": false,
           "Type": "number",
           "Format": "double",
+          "Nullable": false
+        },
+        {
+          "Name": "preserveName",
+          "Required": false,
+          "Type": "boolean",
           "Nullable": false
         }
       ]

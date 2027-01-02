@@ -17823,7 +17823,7 @@
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/favorite-products/{id:guid}",
-            "line": 46
+            "line": 47
           }
         ]
       },

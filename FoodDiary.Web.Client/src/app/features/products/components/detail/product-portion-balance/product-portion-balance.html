@@ -1,0 +1,77 @@
+@let state = draft();
+@let kcal = 'GENERAL.UNITS.KCAL' | translate;
+@let grams = 'PRODUCT_AMOUNT_UNITS_SHORT.G' | translate;
+<div class="portion__summary" aria-live="polite">
+    <div class="energy">
+        <span class="fd-ui-meta-text"
+            >{{ portionLabel() | translate }} {{ amount() | localizedNumber: language() : 0 : 6 }} {{ unit() }}</span
+        >
+        <strong
+            ><b>{{ (state.nutrition().calories | localizedNumber: language() : 0 : 1) || '—' }}</b> {{ kcal }}</strong
+        >
+    </div>
+    <dl class="portion__macros">
+        @for (n of nutrients(); track n.key) {
+            <div [class]="n.key">
+                <dt><span class="dot"></span>{{ n.label | translate }}</dt>
+                <dd>
+                    {{ (n.value | localizedNumber: language() : 0 : 1) || '—' }}<span [hidden]="n.value === null"> {{ grams }}</span>
+                </dd>
+            </div>
+        }
+    </dl>
+</div>
+@if (balance(); as b) {
+    <div class="balance">
+        <!-- One accessible disclosure combines a live value, a split progress track and its caption. -->
+        <button class="forecast" type="button" [attr.aria-expanded]="expanded()" (click)="expanded.set(!expanded())">
+            <span class="headline">
+                <fd-ui-icon name="calendar_today" size="sm" />
+                <span>{{ b.title | translate: { date: (b.date | calendarDate: 'mediumDate' : language()) } }}</span>
+                <strong [class.over]="b.energy.exceeded">{{ b.energy.remaining | localizedNumber: language() : 0 : 1 }} {{ kcal }}</strong>
+                <fd-ui-icon size="sm" [name]="expanded() ? 'expand_less' : 'expand_more'" />
+            </span>
+            <span class="fd-ui-progress-track" aria-hidden="true" [hidden]="b.energy.total === null">
+                <span [style.width.%]="b.energy.base"></span><span class="stripe" [style.width.%]="b.energy.portion"></span>
+            </span>
+            <span class="caption">
+                <span>{{ 'PRODUCT_PORTION.WITH_DRAFT' | translate }}</span>
+                <span [hidden]="b.energy.total === null">{{
+                    'PRODUCT_PORTION.GOAL'
+                        | translate
+                            : { total: b.energy.total | localizedNumber: language(), goal: b.energy.goal | localizedNumber: language() }
+                }}</span>
+            </span>
+        </button>
+        @if (expanded()) {
+            <div class="balance__more fd-stack fd-gap-card-compact">
+                <div class="bars">
+                    @for (m of b.macros; track m.key) {
+                        <div [class]="m.key">
+                            <div class="caption">
+                                {{ m.label | translate }}
+                                <strong [class.over]="m.exceeded">
+                                    {{ (m.exceeded ? 'QUICK_MEAL.OVER' : 'PRODUCT_PORTION.REMAINS') | translate }}
+                                    {{ m.remaining | localizedNumber: language() : 0 : 1 }} {{ grams }}
+                                </strong>
+                            </div>
+                            <div class="fd-ui-progress-track" aria-hidden="true" [hidden]="m.total === null">
+                                <span [style.width.%]="m.base"></span><span class="stripe" [style.width.%]="m.portion"></span>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="legend fd-row fd-gap-card-item" [hidden]="!state.goals()">
+                    <span class="stripe"></span>{{ (mode() === 'replace' ? 'PRODUCT_PORTION.WHOLE' : 'PRODUCT_PORTION.NEW') | translate }}
+                </div>
+            </div>
+        }
+    </div>
+} @else if (status(); as message) {
+    <div class="status fd-ui-meta-text" role="status">
+        <span [hidden]="state.failed()">{{ message | translate }}</span>
+        <fd-ui-button type="button" fill="text" size="sm" icon="refresh" [hidden]="!state.failed()" (click)="state.refresh()">{{
+            message | translate
+        }}</fd-ui-button>
+    </div>
+}

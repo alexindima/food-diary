@@ -8,4 +8,5 @@ public record AddFavoriteProductCommand(
     Guid? UserId,
     Guid ProductId,
     string? Name,
-    double? PreferredPortionAmount) : ICommand<Result<FavoriteProductModel>>, IUserRequest;
+    double? PreferredPortionAmount,
+    int? ExpectedMeasurementRevision = null) : ICommand<Result<FavoriteProductModel>>, IUserRequest;

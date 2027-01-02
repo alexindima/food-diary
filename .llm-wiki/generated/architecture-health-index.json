@@ -10,10 +10,10 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 38,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 132,
+    "selectorUnreferencedComponents": 131,
     "routedStandaloneComponents": 79,
-    "componentsWithoutDirectSpecs": 337,
-    "criticalSymbolsWithoutTestReferences": 68,
+    "componentsWithoutDirectSpecs": 338,
+    "criticalSymbolsWithoutTestReferences": 67,
     "explicitDebtMarkers": 14
   },
   "projectDependencyViolations": [],
@@ -1669,14 +1669,6 @@
       "path": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-filters-dialog/product-list-filters-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-filters-dialog/product-list-filters-dialog.html",
       "specPath": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-filters-dialog/product-list-filters-dialog.spec.ts"
-    },
-    {
-      "class": "ProductPortionDialogComponent",
-      "selector": "fd-product-portion-dialog",
-      "feature": "products",
-      "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-portion-dialog/product-portion-dialog.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-portion-dialog/product-portion-dialog.html",
-      "specPath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-portion-dialog/product-portion-dialog.spec.ts"
     },
     {
       "class": "ProductPortionHistoryComponent",
@@ -9683,6 +9675,45 @@
       "specPath": null
     },
     {
+      "class": "ProductPortionBalanceComponent",
+      "selector": "fd-product-portion-balance",
+      "feature": "products",
+      "path": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-portion-balance/product-portion-balance.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-portion-balance/product-portion-balance.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/products/components/detail/product-portion-balance/product-portion-balance.scss"
+      ],
+      "inputs": [
+        {
+          "name": "draft",
+          "type": "ProductPortionDraft",
+          "required": true
+        },
+        {
+          "name": "mode",
+          "type": "'add' | 'replace'",
+          "required": true
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "amount",
+          "type": "number | null",
+          "required": true
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
       "class": "ProductPortionHistoryComponent",
       "selector": "fd-product-portion-history",
       "feature": "products",
@@ -13155,16 +13186,6 @@
       "name": "SendAdminMailReplyCommandValidator",
       "role": "Validator",
       "path": "Modules/Admin/Application/Commands/SendAdminMailReply/SendAdminMailReplyCommandValidator.cs",
-      "line": 5,
-      "testReferenceCount": 0,
-      "testReferences": [],
-      "coverageKind": "none",
-      "coveredThrough": []
-    },
-    {
-      "name": "UpdateFavoriteProductCommandValidator",
-      "role": "Validator",
-      "path": "Modules/Favorites/Application/FavoriteProducts/Commands/UpdateFavoriteProduct/UpdateFavoriteProductCommandValidator.cs",
       "line": 5,
       "testReferenceCount": 0,
       "testReferences": [],

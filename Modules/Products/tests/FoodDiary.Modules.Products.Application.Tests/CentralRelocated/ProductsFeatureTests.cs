@@ -195,6 +195,12 @@ public partial class ProductsFeatureTests {
             UserId userId, DateTime asOfUtc, int limit, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
+        public async Task<ProductOverviewReadItem?> GetDetailAsync(
+            ProductId id, UserId userId, DateTime asOfUtc, CancellationToken cancellationToken = default) {
+            IReadOnlyDictionary<ProductId, ProductOverviewReadItem> items = await GetByIdsWithUsageAsync([id], userId, includePublic: true, cancellationToken);
+            return items.GetValueOrDefault(id);
+        }
+
         public Task<IReadOnlyDictionary<ProductId, ProductOverviewReadItem>> GetByIdsWithUsageAsync(
             IEnumerable<ProductId> ids,
             UserId userId,

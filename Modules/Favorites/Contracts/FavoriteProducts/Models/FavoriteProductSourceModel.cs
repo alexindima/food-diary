@@ -19,6 +19,9 @@ public sealed record FavoriteProductSourceModel(
     bool IsOwnedByCurrentUser,
     MeasurementUnit BaseUnit,
     double DefaultPortionAmount) {
+    public int MeasurementRevision { get; init; }
+    public double BaseAmount { get; init; }
+    public IReadOnlyList<string>? UnknownNutrients { get; init; }
     public IReadOnlyList<string> ImageUrls { get; init; } = [];
     public string? UsdaEnglishName { get; init; }
 }

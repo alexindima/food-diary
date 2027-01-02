@@ -71,6 +71,11 @@
             "AddFavoriteProductHttpRequest": {
                 "additionalProperties": false,
                 "properties": {
+                    "expectedMeasurementRevision": {
+                        "format": "int32",
+                        "nullable": true,
+                        "type": "integer"
+                    },
                     "name": {
                         "nullable": true,
                         "type": "string"
@@ -4222,6 +4227,10 @@
                         "nullable": true,
                         "type": "string"
                     },
+                    "baseAmount": {
+                        "format": "double",
+                        "type": "number"
+                    },
                     "baseUnit": {
                         "type": "string"
                     },
@@ -4274,6 +4283,10 @@
                     "isOwnedByCurrentUser": {
                         "type": "boolean"
                     },
+                    "measurementRevision": {
+                        "format": "int32",
+                        "type": "integer"
+                    },
                     "name": {
                         "nullable": true,
                         "type": "string"
@@ -4299,6 +4312,13 @@
                     "qualityScore": {
                         "format": "int32",
                         "type": "integer"
+                    },
+                    "unknownNutrients": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "nullable": true,
+                        "type": "array"
                     }
                 },
                 "type": "object"
@@ -10377,6 +10397,11 @@
             "UpdateFavoriteProductHttpRequest": {
                 "additionalProperties": false,
                 "properties": {
+                    "expectedMeasurementRevision": {
+                        "format": "int32",
+                        "nullable": true,
+                        "type": "integer"
+                    },
                     "name": {
                         "nullable": true,
                         "type": "string"
@@ -10384,6 +10409,9 @@
                     "preferredPortionAmount": {
                         "format": "double",
                         "type": "number"
+                    },
+                    "preserveName": {
+                        "type": "boolean"
                     }
                 },
                 "type": "object"
@@ -35461,6 +35489,26 @@
                             }
                         },
                         "description": "Not Found"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
                     },
                     "413": {
                         "content": {

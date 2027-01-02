@@ -1,4 +1,5 @@
 using FoodDiary.Modules.Products.FoodQuality.ValueObjects;
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Favorites.Application.Abstractions.FavoriteProducts.Models;
 using FoodDiary.Modules.Favorites.Contracts.FavoriteProducts.Models;
 using FoodDiary.Modules.Favorites.Domain.Entities.FavoriteProducts;
@@ -28,7 +29,13 @@ public static class FavoriteProductMappings {
             product.IsOwnedByCurrentUser,
             product.BaseUnit.ToString(),
             favorite.PreferredPortionAmount ?? product.DefaultPortionAmount,
-            product.DefaultPortionAmount) { ImageUrls = product.ImageUrls, UsdaEnglishName = product.UsdaEnglishName };
+            product.DefaultPortionAmount) {
+                MeasurementRevision = product.MeasurementRevision,
+                BaseAmount = product.BaseAmount,
+                UnknownNutrients = product.UnknownNutrients,
+                ImageUrls = product.ImageUrls,
+                UsdaEnglishName = product.UsdaEnglishName,
+            };
     }
 
     public static FavoriteProductModel ToModel(this FavoriteProductReadModel favorite) {
@@ -63,6 +70,13 @@ public static class FavoriteProductMappings {
             isOwnedByCurrentUser,
             favorite.BaseUnit.ToString(),
             favorite.PreferredPortionAmount ?? favorite.DefaultPortionAmount,
-            favorite.DefaultPortionAmount) { ImageUrls = favorite.ImageUrls, UsdaEnglishName = favorite.UsdaEnglishName };
+            favorite.DefaultPortionAmount) {
+                HasPreferredPortion = favorite.PreferredPortionAmount.HasValue,
+                MeasurementRevision = favorite.MeasurementRevision,
+                BaseAmount = favorite.BaseAmount,
+                UnknownNutrients = ProductNutrientFields.Format(favorite.UnknownNutrients),
+                ImageUrls = favorite.ImageUrls,
+                UsdaEnglishName = favorite.UsdaEnglishName,
+            };
     }
 }

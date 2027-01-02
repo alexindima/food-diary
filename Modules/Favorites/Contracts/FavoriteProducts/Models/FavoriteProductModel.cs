@@ -22,6 +22,10 @@ public sealed record FavoriteProductModel(
     string BaseUnit,
     double PreferredPortionAmount,
     double DefaultPortionAmount) {
+    public bool HasPreferredPortion { get; init; } = true;
+    public int MeasurementRevision { get; init; }
+    public double BaseAmount { get; init; }
+    public IReadOnlyList<string>? UnknownNutrients { get; init; }
     public IReadOnlyList<string> ImageUrls { get; init; } = [];
     public string? UsdaEnglishName { get; init; }
 }

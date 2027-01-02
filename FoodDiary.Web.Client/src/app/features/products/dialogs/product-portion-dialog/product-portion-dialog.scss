@@ -1,48 +1,58 @@
-@use '../../../../shared/dialogs/item-select-dialog/picker-dialog';
-
-fd-ui-dialog {
-    @include picker-dialog.compact;
+:host {
+    display: block;
+    min-width: 0;
+    container-type: inline-size;
 }
-
-.portion__product {
-    overflow-wrap: anywhere;
-
-    fd-product-thumbnail {
-        flex: none;
-        width: var(--fd-size-control-xxl);
-        height: var(--fd-size-control-xxl);
-        border-radius: var(--fd-radius-md);
+.portion__draft {
+    justify-content: space-between;
+    color: var(--fd-color-text-muted);
+    font-size: var(--fd-text-body-sm-size);
+    b {
+        color: var(--fd-color-text);
+    }
+    strong,
+    span fd-ui-icon {
+        color: var(--fd-color-primary);
     }
 }
-
 .portion__adjust {
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: start;
-
-    fd-ui-input {
-        text-align: center;
+    fd-ui-button {
+        --fd-button-height: var(--fd-size-control-lg);
     }
 }
-
-.portion__summary {
-    container-type: inline-size;
-    border-radius: var(--fd-radius-md);
-    padding: var(--fd-space-card-compact-gap);
-    background: var(--fd-bg-surface-muted);
-    text-align: center;
+.portion__presets {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    --fd-button-host-width: 100%;
+    --fd-button-width: 100%;
+    --fd-button-height: var(--fd-size-control-xxl);
+    --fd-button-padding-x: var(--fd-space-card-tight-gap);
+    --fd-button-min-width: 0;
 }
-
-.portion__macros {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin: 0;
+.preset {
+    padding-block: var(--fd-space-card-inline-gap);
+    white-space: normal;
     overflow-wrap: anywhere;
-    font-variant-numeric: tabular-nums;
-
-    dd {
-        margin: 0;
+    line-height: var(--fd-text-body-sm-line-height);
+    font-size: var(--fd-text-caption-size);
+    font-weight: var(--fd-font-weight-medium);
+    strong {
+        font-size: var(--fd-text-body-size);
     }
-
-    @container (width < 20rem) {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@container (width < 20rem) {
+    .portion__draft {
+        gap: var(--fd-space-card-tight-gap);
+    }
+    .portion__draft span fd-ui-icon {
+        display: none;
+    }
+    .preset {
+        font-size: var(--fd-text-caption-size);
+    }
+    .portion__presets {
+        grid-template-columns: repeat(3, minmax(0, auto));
+        gap: var(--fd-space-card-tight-gap);
     }
 }

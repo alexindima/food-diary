@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { catchError, EMPTY, expand, map, type Observable, reduce } from 'rxjs';
+import { catchError, map, type Observable } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
 import { FavoriteProductsSdk } from '../../../shared/api/sdk/generated/api/favorite-products.service';
@@ -15,8 +15,6 @@ import { productLanguageRequestOptions } from './product-language-request';
 import { favoriteProductFromSdk } from './product-sdk.mapper';
 
 const FAVORITE_PAGE_SIZE = 10;
-
-const LOOKUP_PAGE_SIZE = 100;
 
 @Service()
 export class FavoriteProductService {
@@ -40,24 +38,16 @@ export class FavoriteProductService {
             );
     }
 
-    public getLookupPage(): Observable<FavoriteProduct[]> {
-        return this.getPage(1, LOOKUP_PAGE_SIZE).pipe(
-            expand(page => (page.page < page.totalPages ? this.getPage(page.page + 1, LOOKUP_PAGE_SIZE) : EMPTY)),
-            reduce((items, page) => [...items, ...page.data], [] as FavoriteProduct[]),
-            catchError((error: unknown) => rethrowApiError('Get favorite products error', error)),
-        );
-    }
-
-    public isFavorite(productId: ProductId): Observable<boolean> {
-        return this.sdk.client
-            .getFavoriteProductsCheckByProductId({ version: this.sdk.version, productId })
-            .pipe(catchError((error: unknown) => rethrowApiError('Check favorite product error', error)));
-    }
-
-    public add(productId: ProductId, name?: string, preferredPortionAmount?: number): Observable<FavoriteProduct> {
+    public add(
+        productId: ProductId,
+        name?: string,
+        preferredPortionAmount?: number,
+        expectedMeasurementRevision?: number,
+    ): Observable<FavoriteProduct> {
+        const addFavoriteProductHttpRequest = { productId, name, preferredPortionAmount, expectedMeasurementRevision };
         return this.sdk.client
             .postFavoriteProducts(
-                { version: this.sdk.version, addFavoriteProductHttpRequest: { productId, name, preferredPortionAmount } },
+                { version: this.sdk.version, addFavoriteProductHttpRequest },
                 'body',
                 false,
                 productLanguageRequestOptions(this.translate),
@@ -68,10 +58,16 @@ export class FavoriteProductService {
             );
     }
 
-    public update(id: FavoriteProductId, name: string | null, preferredPortionAmount: number): Observable<FavoriteProduct> {
+    public update(
+        id: FavoriteProductId,
+        name: string | null,
+        preferredPortionAmount: number,
+        options?: { expectedMeasurementRevision: number; preserveName: boolean },
+    ): Observable<FavoriteProduct> {
+        const updateFavoriteProductHttpRequest = { name, preferredPortionAmount, ...options };
         return this.sdk.client
             .putFavoriteProductsById(
-                { version: this.sdk.version, id, updateFavoriteProductHttpRequest: { name, preferredPortionAmount } },
+                { version: this.sdk.version, id, updateFavoriteProductHttpRequest },
                 'body',
                 false,
                 productLanguageRequestOptions(this.translate),

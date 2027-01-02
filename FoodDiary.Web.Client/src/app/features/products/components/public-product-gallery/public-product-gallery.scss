@@ -52,3 +52,7 @@ img {
 .selected {
     border-color: var(--fd-color-primary);
 }
+
+:host(.compact-cover) .thumbnails {
+    display: none;
+}

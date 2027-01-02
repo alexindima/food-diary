@@ -1,4 +1,4 @@
-import { computed, DestroyRef, effect, inject, Injector, Service, signal, untracked } from '@angular/core';
+import { computed, DestroyRef, effect, inject, Injector, Service, type Signal, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
@@ -27,7 +27,7 @@ import { getRecordProperty, getStringProperty } from '../../../../shared/lib/unk
 import type { Meal, MealItemManageDto, MealManageDto } from '../../../../shared/models/meal.data';
 import { type Product, productMeasurement } from '../../../../shared/models/product.data';
 import type { Recipe } from '../../../../shared/models/recipe.data';
-import { MAXIMUM_CONSUMED_QUANTITY } from '../../../../shared/models/semantics/meal-quantity';
+import { isConsumedQuantity, MAXIMUM_CONSUMED_QUANTITY } from '../../../../shared/models/semantics/meal-quantity';
 import { MEAL_FEEDBACK_TOAST_KEY } from '../../../../shared/notifications/meal-feedback.config';
 import { BrowserStorageService } from '../../../../shared/platform/browser-storage.service';
 import { isHealthConsentRequiredError } from '../../../../shared/privacy/health-consent-error';
@@ -55,12 +55,21 @@ export function quickProductKey(product: Product): string {
     return revision === 0 ? `product-${product.id}` : `product-${product.id}-v${revision}`;
 }
 
+export function matchesProductMeasurement(row: QuickMealItem, product: Product): boolean {
+    return (
+        row.type === 'product' &&
+        row.key === quickProductKey(product) &&
+        row.product.baseUnit === product.baseUnit &&
+        row.product.baseAmount === product.baseAmount
+    );
+}
+
 export function quickRecipeKey(recipe: Recipe): string {
     const revision = recipe.servingRevision ?? '';
     return revision.length === 0 ? `recipe-${recipe.id}` : `recipe-${recipe.id}-v${revision}`;
 }
 
-type UndoKind = 'add' | 'remove' | 'clear';
+type UndoKind = 'add' | 'replace' | 'remove' | 'clear';
 type DraftUndo = SessionDraft & { kind: UndoKind };
 const UNDO_MS = 7_000;
 
@@ -78,6 +87,7 @@ export class QuickMealService {
     private readonly translateService = inject(TranslateService);
 
     private readonly resetDraft = new Subject<void>();
+    private readonly draftGeneration = signal(0);
 
     private readonly itemsSignal = signal<QuickMealItem[]>([]);
     private readonly detailsSignal = signal(this.createDefaultDetails());
@@ -140,16 +150,43 @@ export class QuickMealService {
         return this.addProduct(product, amount);
     }
 
-    private validAmount(amount: number, existing = 0): boolean {
-        if (!Number.isFinite(amount) || amount <= 0) {
-            this.toastService.error(this.translateService.instant('FORM_ERRORS.INVALID_NUMBER'));
+    /** An open editor cannot follow a cleared draft, a new account or a restored session. */
+    public captureDraftSession(): Signal<boolean> {
+        const generation = this.draftGeneration();
+        const owner = this.draftOwner;
+        return computed(() => this.draftGeneration() === generation && this.owner() === owner);
+    }
+
+    public setProductPortionWithUndo(row: QuickMealItem, product: Product, amount: number, kind: 'add' | 'replace'): boolean {
+        const items = this.itemsSignal();
+        if (
+            !matchesProductMeasurement(row, product) ||
+            this.isSaving() ||
+            this.draftOwner !== this.owner() ||
+            !items.includes(row) ||
+            !this.validAmount(amount)
+        ) {
             return false;
         }
-        if (existing + amount > MAXIMUM_CONSUMED_QUANTITY) {
-            this.toastService.error(this.translateService.instant('MEAL_MANAGE.MAX_AMOUNT_ERROR', { max: MAXIMUM_CONSUMED_QUANTITY }));
-            return false;
+        if (row.amount !== amount) {
+            this.offerUndo(kind);
+            const replacement = { ...row, product, amount, flashId: ++this.nextFlashId };
+            this.itemsSignal.set(items.map(item => (item === row ? replacement : item)));
+            this.persistDraft();
         }
         return true;
+    }
+
+    private validAmount(amount: number, existing = 0): boolean {
+        if (isConsumedQuantity(amount) && isConsumedQuantity(existing + amount)) {
+            return true;
+        }
+        if (!Number.isFinite(amount) || amount <= 0) {
+            this.toastService.error(this.translateService.instant('FORM_ERRORS.INVALID_NUMBER'));
+        } else {
+            this.toastService.error(this.translateService.instant('MEAL_MANAGE.MAX_AMOUNT_ERROR', { max: MAXIMUM_CONSUMED_QUANTITY }));
+        }
+        return false;
     }
 
     private offerUndo(kind: UndoKind): void {
@@ -190,8 +227,7 @@ export class QuickMealService {
         }
         this.offerUndo('clear');
         this.itemsSignal.set([]);
-        this.detailsSignal.set(this.createDefaultDetails());
-        this.createOperation = null;
+        this.resetEmptyDraft();
         this.persistDraft();
     }
 
@@ -207,8 +243,7 @@ export class QuickMealService {
         this.offerUndo('remove');
         this.itemsSignal.set(next);
         if (next.length === 0) {
-            this.detailsSignal.set(this.createDefaultDetails());
-            this.createOperation = null;
+            this.resetEmptyDraft();
         }
         this.persistDraft();
     }
@@ -253,8 +288,13 @@ export class QuickMealService {
     private resetMemory(): void {
         this.dismissUndo();
         this.resetDraft.next();
-        this.createOperation = null;
         this.itemsSignal.set([]);
+        this.resetEmptyDraft();
+    }
+
+    private resetEmptyDraft(): void {
+        this.draftGeneration.update(value => value + 1);
+        this.createOperation = null;
         this.detailsSignal.set(this.createDefaultDetails());
     }
 
@@ -324,7 +364,7 @@ export class QuickMealService {
                     this.invalidation.reportMealMutation();
                     this.removeSubmittedAmounts();
                     if (this.itemsSignal().length === 0) {
-                        this.detailsSignal.set(this.createDefaultDetails());
+                        this.resetEmptyDraft();
                     }
                     this.persistDraft();
                 },

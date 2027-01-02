@@ -5,7 +5,9 @@ import { createImageFailureState, FdUiButtonComponent, FdUiFocusWhenDirective, F
 import { NutrientBadgesComponent } from '../../../../components/shared/nutrient-badges/nutrient-badges';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
-import type { FavoriteProduct } from '../../../../shared/models/product.data';
+import { DEFAULT_NUTRITION_BASE_AMOUNT } from '../../../../shared/lib/nutrition.constants';
+import type { FavoriteProduct, ProductNutrient } from '../../../../shared/models/product.data';
+import { isConsumedQuantity } from '../../../../shared/models/semantics/meal-quantity';
 
 @Component({
     selector: 'fd-favorite-product-row',
@@ -45,6 +47,23 @@ export class FavoriteProductRowComponent {
         return name !== undefined && name.length > 0 ? name : this.product().productName;
     });
     protected readonly composition = computed(() => this.product().brand ?? this.product().barcode ?? '');
+    protected readonly nutrition = computed(() => {
+        const product = this.product();
+        const base = product.baseAmount ?? (product.baseUnit.toUpperCase() === 'PCS' ? 1 : DEFAULT_NUTRITION_BASE_AMOUNT);
+        const ratio = isConsumedQuantity(product.preferredPortionAmount) && base > 0 ? product.preferredPortionAmount / base : NaN;
+        const scale = (key: ProductNutrient): number | null => {
+            const value = product[key] * ratio;
+            return product.unknownNutrients?.includes(key) === true || !Number.isFinite(value) ? null : value;
+        };
+        return {
+            calories: scale('caloriesPerBase'),
+            proteins: scale('proteinsPerBase'),
+            fats: scale('fatsPerBase'),
+            carbs: scale('carbsPerBase'),
+            fiber: scale('fiberPerBase'),
+            alcohol: scale('alcoholPerBase'),
+        };
+    });
     private readonly imageFailures = createImageFailureState(() => [this.product().imageUrl?.trim()]);
     protected readonly images = computed(() => {
         const cover = this.product().imageUrl?.trim();

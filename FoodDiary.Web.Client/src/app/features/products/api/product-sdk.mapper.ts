@@ -9,10 +9,10 @@ import {
     type FavoriteProduct,
     MeasurementUnit,
     type Product,
-    PRODUCT_NUTRIENT_FIELDS,
     type ProductOverview,
     ProductType,
     ProductVisibility,
+    snapshotNutrients,
 } from '../../../shared/models/product.data';
 import { utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId, optionalEntityId } from '../../../shared/models/semantics/entity-id';
@@ -41,10 +41,9 @@ export function productFromSdk(response: ProductHttpResponse): Product {
         'qualityScore',
         'qualityGrade',
     ]);
-    const unknownFields = unknownNutrients ?? [];
     return {
         ...value,
-        ...(unknownFields.length > 0 ? { unknownNutrients: PRODUCT_NUTRIENT_FIELDS.filter(field => unknownFields.includes(field)) } : {}),
+        ...snapshotNutrients(unknownNutrients),
         baseUnit: sdkEnum(value.baseUnit.toUpperCase(), Object.values(MeasurementUnit)),
         visibility: sdkEnum(value.visibility, Object.values(ProductVisibility)),
         productType: sdkMaybe(value.productType, type => sdkEnum(type, Object.values(ProductType), ProductType.Unknown)),
@@ -62,7 +61,7 @@ export function productFromSdk(response: ProductHttpResponse): Product {
 }
 
 export function favoriteProductFromSdk(response: FavoriteProductHttpResponse): FavoriteProduct {
-    const value = requireSdkFields(response, [
+    const { unknownNutrients, ...value } = requireSdkFields(response, [
         'id',
         'productId',
         'createdAtUtc',
@@ -82,6 +81,7 @@ export function favoriteProductFromSdk(response: FavoriteProductHttpResponse): F
     ]);
     return {
         ...normalizeProductUnit(value),
+        ...snapshotNutrients(unknownNutrients),
         id: entityId<'favorite-product'>(value.id),
         productId: entityId<'product'>(value.productId),
         createdAtUtc: utcInstant(value.createdAtUtc),

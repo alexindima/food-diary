@@ -70,7 +70,7 @@ public sealed class GetProductsQueryHandler(
         int totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
         var response = new PagedResponse<ProductModel>(
             items.Select(product => favorites.TryGetValue(product.Id, out FavoritePortion favorite)
-                ? product.ToFavoriteModel(favorite.Id, favorite.CreatedAtUtc, favorite.PreferredPortionAmount)
+                ? product.ToFavoriteModel(favorite.Id, favorite.PreferredPortionAmount)
                 : product.ToModel()).ToList(),
             pageNumber,
             pageSize,

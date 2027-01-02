@@ -39,7 +39,7 @@ public sealed class AddFavoriteProductCommandHandler(
         UserId userId = userIdResult.Value;
         ProductId productId = productIdResult.Value;
         Result<FavoriteProductSourceModel> sourceResult = await sourceReadService
-            .GetAccessibleAsync(productId, userId, cancellationToken);
+            .GetAccessibleAsync(productId, userId, command.ExpectedMeasurementRevision, cancellationToken);
         if (sourceResult.IsFailure) {
             return Result.Failure<FavoriteProductModel>(sourceResult.Error);
         }
@@ -51,7 +51,10 @@ public sealed class AddFavoriteProductCommandHandler(
             return Result.Failure<FavoriteProductModel>(FavoriteProductErrors.AlreadyExists);
         }
 
-        var favorite = FavoriteProduct.CreateWithPreferredQuantity(userId, productId, command.Name, PreferredProductQuantity.FromAmount(command.PreferredPortionAmount ?? product.DefaultPortionAmount));
+        var favorite = FavoriteProduct.CreateWithPreferredQuantity(
+            userId, productId, command.Name,
+            PreferredProductQuantity.FromAmount(command.PreferredPortionAmount ?? product.DefaultPortionAmount),
+            product.MeasurementRevision);
         await favoriteProductRepository.AddAsync(favorite, cancellationToken);
 
         return Result.Success(favorite.ToModel(product));

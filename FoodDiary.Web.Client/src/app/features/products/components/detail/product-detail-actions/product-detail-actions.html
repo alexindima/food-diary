@@ -1,31 +1,66 @@
-<div class="fd-stack fd-gap-card-item">
-    <span class="product-detail__warning fd-ui-body-sm" [hidden]="warningMessage() === null">{{ warningMessage() | translate }}</span>
-    <div class="product-detail__actions fd-ui-actions fd-ui-actions--end">
-        <ng-content />
-        @if (canModify()) {
-            <fd-ui-button size="md" variant="secondary" icon="edit" (click)="edit.emit()">
-                {{ 'PRODUCT_DETAIL.EDIT_BUTTON' | translate }}
-            </fd-ui-button>
-            <fd-ui-button size="md" variant="danger" fill="text" icon="delete" (click)="delete.emit()">
-                {{ 'PRODUCT_DETAIL.DELETE_BUTTON' | translate }}
-            </fd-ui-button>
-        } @else {
-            @if (canChangeVisibility()) {
-                <fd-ui-button variant="secondary" fill="outline" icon="visibility" (click)="edit.emit()">
-                    {{ 'PRODUCT_MANAGE.VISIBILITY' | translate }}
-                </fd-ui-button>
-            }
-            <fd-ui-button
-                size="md"
-                variant="secondary"
-                fill="outline"
-                icon="content_copy"
-                [disabled]="isDuplicateInProgress()"
-                [disabledReason]="isDuplicateInProgress() ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null"
-                (click)="duplicate.emit()"
+@let item = detail.product();
+@let reason = (busy() ? 'DISABLED_HINTS.OPERATION_BUSY' : 'PRODUCT_PORTION.CHOOSE') | translate;
+<fd-ui-button
+    class="product-detail__favorite-btn fd-favorite-button fd-inline-center"
+    type="button"
+    appearance="plain-icon"
+    variant="secondary"
+    fill="text"
+    iconSize="sm"
+    [icon]="detail.isFavorite() ? 'star' : 'star_border'"
+    [class.fd-favorite-button--active]="detail.isFavorite()"
+    [ariaPressed]="detail.isFavorite()"
+    [disabled]="!canStar()"
+    [disabledReason]="reason"
+    [fdUiHint]="favoriteLabel() | translate"
+    [ariaLabel]="favoriteLabel() | translate"
+    (click)="detail.toggleFavorite(item, amount() ?? undefined)"
+/>
+<fd-ui-button
+    class="product-detail__more"
+    type="button"
+    appearance="plain-icon"
+    variant="secondary"
+    fill="text"
+    icon="more_horiz"
+    [hidden]="!hasMenu()"
+    [fdUiMenuTrigger]="menu"
+    [ariaLabel]="'PRODUCT_PORTION.MORE' | translate"
+    [disabled]="busy()"
+    [disabledReason]="reason"
+/>
+<fd-ui-menu #menu>
+    @if (canRemember()) {
+        <fd-ui-menu-item (itemClick)="remember()"
+            ><fd-ui-icon name="star_border" size="sm" />
+            {{
+                'PRODUCT_PORTION.REMEMBER'
+                    | translate
+                        : {
+                              quantity: amount() | localizedNumber: language() : 0 : 6,
+                              unit: `PRODUCT_AMOUNT_UNITS_SHORT.${item.baseUnit}` | translate,
+                          }
+            }}
+        </fd-ui-menu-item>
+    }
+    @if (catalog() && available()) {
+        @if (item.isOwnedByCurrentUser) {
+            <fd-ui-menu-item (itemClick)="detail.edit(item)"
+                ><fd-ui-icon size="sm" [name]="canDelete() ? 'edit' : 'visibility'" />{{ editLabel() | translate }}</fd-ui-menu-item
             >
-                {{ 'PRODUCT_DETAIL.DUPLICATE_BUTTON' | translate }}
-            </fd-ui-button>
         }
-    </div>
-</div>
+        <fd-ui-menu-item (itemClick)="detail.duplicate(item)"
+            ><fd-ui-icon name="content_copy" size="sm" />{{ 'PRODUCT_DETAIL.DUPLICATE_BUTTON' | translate }}</fd-ui-menu-item
+        >
+    }
+    @if (inDraft()) {
+        <fd-ui-menu-item (itemClick)="remove.emit()">
+            <fd-ui-icon name="remove_circle_outline" size="sm" />{{ 'PRODUCT_PORTION.REMOVE' | translate }}
+        </fd-ui-menu-item>
+    }
+    @if (catalog() && available() && canDelete()) {
+        <fd-ui-menu-item variant="danger" (itemClick)="detail.delete(item)">
+            <fd-ui-icon name="delete" size="sm" />{{ 'PRODUCT_DETAIL.DELETE_BUTTON' | translate }}
+        </fd-ui-menu-item>
+    }
+</fd-ui-menu>

@@ -3,9 +3,9 @@
   "summary": {
     "contracts": 2110,
     "ambiguousContracts": 38,
-    "consumerEdges": 21952,
-    "productionConsumerEdges": 12307,
-    "testConsumerEdges": 9645,
+    "consumerEdges": 21963,
+    "productionConsumerEdges": 12315,
+    "testConsumerEdges": 9648,
     "consumedContracts": 2110,
     "unconsumedContracts": 0
   },
@@ -37897,7 +37897,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteProducts/FavoriteProductsAdditionalFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 6
+      "referenceCount": 7
     },
     {
       "contract": "AddFavoriteProductCommand",
@@ -79837,7 +79837,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteProducts/FavoriteProductsAdditionalFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 16
+      "referenceCount": 17
     },
     {
       "contract": "FavoriteProductModel",
@@ -80227,7 +80227,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/Infrastructure/FavoriteProductSourceReadService.cs",
       "isTest": false,
-      "referenceCount": 3
+      "referenceCount": 4
     },
     {
       "contract": "FavoriteProductSourceModel",
@@ -80240,7 +80240,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteProducts/FavoriteProductsAdditionalFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 5
     },
     {
       "contract": "FavoriteProductSourceModel",
@@ -80266,7 +80266,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/tests/FoodDiary.Modules.Products.Infrastructure.IntegrationTests/FavoriteProductSourceReadServiceTests.cs",
       "isTest": true,
-      "referenceCount": 2
+      "referenceCount": 3
     },
     {
       "contract": "FavoriteProductSourceModel",
@@ -95045,6 +95045,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/tests/FoodDiary.Modules.Products.Presentation.Tests/ProductHttpMappingsTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "GetProductByIdQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Products/Application/Queries/GetProductById/GetProductByIdQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 1
     },
@@ -137203,7 +137216,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteProducts/FavoriteProductsAdditionalFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 4
+      "referenceCount": 6
     },
     {
       "contract": "IFavoriteProductSourceReadService",
@@ -172449,6 +172462,19 @@
         "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Products/Application/Queries/GetProductById/GetProductByIdQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "IReadSnapshotExecutor",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Application.Contracts/Common/Abstractions/Persistence/IReadSnapshotExecutor.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/Application/Queries/GetProducts/GetProductsQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -173036,7 +173062,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
       "isTest": true,
-      "referenceCount": 10
+      "referenceCount": 11
     },
     {
       "contract": "IReadSnapshotExecutor",
@@ -188700,6 +188726,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/Application/Commands/ImportCatalogProduct/ImportCatalogProductCommandHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ISender",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Shared/FoodDiary.Mediator/ISender.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Products/Application/Queries/GetProductById/GetProductByIdQueryHandler.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -242066,7 +242105,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/Infrastructure/FavoriteProductSourceReadService.cs",
       "isTest": false,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "ProductErrors",
@@ -242092,7 +242131,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteProducts/FavoriteProductsAdditionalFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 1
+      "referenceCount": 2
     },
     {
       "contract": "ProductErrors",
@@ -242119,6 +242158,19 @@
       "consumerPath": "Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/FeatureErrorContractTests.cs",
       "isTest": true,
       "referenceCount": 6
+    },
+    {
+      "contract": "ProductErrors",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Products/Contracts/Common/ProductErrors.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Products/tests/FoodDiary.Modules.Products.Infrastructure.IntegrationTests/FavoriteProductSourceReadServiceTests.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "ProductErrors",
@@ -242261,7 +242313,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "FoodDiary.ReadModel.Composition/Favorites/FavoriteProductQuery.cs",
       "isTest": false,
-      "referenceCount": 16
+      "referenceCount": 15
     },
     {
       "contract": "ProductId",
@@ -242300,7 +242352,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
       "isTest": false,
-      "referenceCount": 24
+      "referenceCount": 25
     },
     {
       "contract": "ProductId",
@@ -242963,7 +243015,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/Application/Queries/GetProductById/GetProductByIdQueryHandler.cs",
       "isTest": false,
-      "referenceCount": 8
+      "referenceCount": 7
     },
     {
       "contract": "ProductId",
@@ -243080,7 +243132,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/Contracts/Common/IProductOverviewReadService.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 3
     },
     {
       "contract": "ProductId",
@@ -244107,7 +244159,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/CentralRelocated/ProductsFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 43
+      "referenceCount": 45
     },
     {
       "contract": "ProductId",
@@ -244159,7 +244211,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 30
+      "referenceCount": 32
     },
     {
       "contract": "ProductId",
@@ -244276,7 +244328,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/tests/FoodDiary.Modules.Products.Infrastructure.IntegrationTests/FavoriteProductSourceReadServiceTests.cs",
       "isTest": true,
-      "referenceCount": 5
+      "referenceCount": 7
     },
     {
       "contract": "ProductId",
@@ -245019,6 +245071,19 @@
         "Modules/Products/Domain.Contracts/Enums/ProductNutrient.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Favorites/Application.Abstractions/FavoriteProducts/Models/FavoriteProductReadModel.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ProductNutrient",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Products/Domain.Contracts/Enums/ProductNutrient.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Meals/Application.Abstractions/Models/MealRecipeSourceReadModel.cs",
       "isTest": false,
       "referenceCount": 1
@@ -245643,6 +245708,19 @@
         "Modules/Products/Domain.Contracts/Enums/ProductNutrient.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Products/tests/FoodDiary.Modules.Products.Infrastructure.IntegrationTests/FavoriteProductSourceReadServiceTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ProductNutrient",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Products/Domain.Contracts/Enums/ProductNutrient.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/tests/FoodDiary.Modules.Products.Infrastructure.IntegrationTests/Integration/ProductLookupIntegrationTests.cs",
       "isTest": true,
       "referenceCount": 4
@@ -245760,6 +245838,19 @@
         "Modules/Products/Domain.Contracts/Enums/ProductNutrientFields.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Favorites/Application/FavoriteProducts/Mappings/FavoriteProductMappings.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ProductNutrientFields",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Products/Domain.Contracts/Enums/ProductNutrientFields.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Meals/Application/Mappings/MealMappings.cs",
       "isTest": false,
       "referenceCount": 1
@@ -245826,6 +245917,19 @@
       ],
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/Domain/ValueObjects/ProductNutrition.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ProductNutrientFields",
+      "roles": [
+        "Other"
+      ],
+      "definitionPaths": [
+        "Modules/Products/Domain.Contracts/Enums/ProductNutrientFields.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Products/Infrastructure/FavoriteProductSourceReadService.cs",
       "isTest": false,
       "referenceCount": 1
     },
@@ -246191,7 +246295,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
       "isTest": false,
-      "referenceCount": 7
+      "referenceCount": 8
     },
     {
       "contract": "ProductOverviewReadItem",
@@ -246230,7 +246334,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/Application/Queries/GetProductById/GetProductByIdQueryHandler.cs",
       "isTest": false,
-      "referenceCount": 2
+      "referenceCount": 1
     },
     {
       "contract": "ProductOverviewReadItem",
@@ -246308,7 +246412,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/Contracts/Common/IProductOverviewReadService.cs",
       "isTest": false,
-      "referenceCount": 3
+      "referenceCount": 4
     },
     {
       "contract": "ProductOverviewReadItem",
@@ -246334,7 +246438,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/CentralRelocated/ProductsFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 7
+      "referenceCount": 9
     },
     {
       "contract": "ProductOverviewReadItem",
@@ -246360,7 +246464,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 7
+      "referenceCount": 9
     },
     {
       "contract": "ProductOverviewReadItem",
@@ -246399,7 +246503,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/tests/FoodDiary.Modules.Products.Infrastructure.IntegrationTests/FavoriteProductSourceReadServiceTests.cs",
       "isTest": true,
-      "referenceCount": 7
+      "referenceCount": 9
     },
     {
       "contract": "ProductOverviewReadItem",
@@ -247411,6 +247515,45 @@
         "Modules/Products/Domain.Contracts/ValueObjects/ProductUnitQuantity.cs"
       ],
       "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Favorites/Application/FavoriteProducts/Commands/AddFavoriteProduct/AddFavoriteProductCommandValidator.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ProductUnitQuantity",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Products/Domain.Contracts/ValueObjects/ProductUnitQuantity.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Favorites/Application/FavoriteProducts/Commands/UpdateFavoriteProduct/UpdateFavoriteProductCommandValidator.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ProductUnitQuantity",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Products/Domain.Contracts/ValueObjects/ProductUnitQuantity.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Favorites/Domain/ValueObjects/PreferredProductQuantity.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "ProductUnitQuantity",
+      "roles": [
+        "ValueObject"
+      ],
+      "definitionPaths": [
+        "Modules/Products/Domain.Contracts/ValueObjects/ProductUnitQuantity.cs"
+      ],
+      "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Meals/Application/Commands/CorrectMeal/CorrectMealCommandHandler.cs",
       "isTest": false,
       "referenceCount": 1
@@ -247479,19 +247622,6 @@
       "consumerPath": "Modules/Meals/Domain/Entities/MealItem.cs",
       "isTest": false,
       "referenceCount": 3
-    },
-    {
-      "contract": "ProductUnitQuantity",
-      "roles": [
-        "ValueObject"
-      ],
-      "definitionPaths": [
-        "Modules/Products/Domain.Contracts/ValueObjects/ProductUnitQuantity.cs"
-      ],
-      "consumerArea": "FoodDiary",
-      "consumerPath": "Modules/Products/Application/Mappings/ProductOverviewReadMappings.cs",
-      "isTest": false,
-      "referenceCount": 1
     },
     {
       "contract": "ProductUnitQuantity",
@@ -249442,6 +249572,19 @@
       "consumerPath": "Modules/Favorites/Application/FavoriteProducts/Queries/ReadFavoriteProductIds/ReadFavoriteProductIdsQueryHandler.cs",
       "isTest": false,
       "referenceCount": 2
+    },
+    {
+      "contract": "ReadFavoriteProductIdsQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Favorites/Contracts/FavoriteProducts/Queries/ReadFavoriteProductIds/ReadFavoriteProductIdsQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Products/Application/Queries/GetProductById/GetProductByIdQueryHandler.cs",
+      "isTest": false,
+      "referenceCount": 1
     },
     {
       "contract": "ReadFavoriteProductIdsQuery",
@@ -277945,7 +278088,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Favorites/tests/FoodDiary.Modules.Favorites.Application.Tests/FavoriteProducts/FavoriteProductsAdditionalFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 6
+      "referenceCount": 8
     },
     {
       "contract": "UpdateFavoriteProductCommand",
@@ -291128,7 +291271,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "FoodDiary.ReadModel.Composition/Favorites/FavoriteProductQuery.cs",
       "isTest": false,
-      "referenceCount": 15
+      "referenceCount": 14
     },
     {
       "contract": "UserId",
@@ -291271,7 +291414,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
       "isTest": false,
-      "referenceCount": 19
+      "referenceCount": 20
     },
     {
       "contract": "UserId",
@@ -301073,7 +301216,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/Contracts/Common/IProductOverviewReadService.cs",
       "isTest": false,
-      "referenceCount": 3
+      "referenceCount": 4
     },
     {
       "contract": "UserId",
@@ -310173,7 +310316,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/CentralRelocated/ProductsFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 38
+      "referenceCount": 39
     },
     {
       "contract": "UserId",
@@ -310225,7 +310368,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsFeatureTests.cs",
       "isTest": true,
-      "referenceCount": 24
+      "referenceCount": 25
     },
     {
       "contract": "UserId",
@@ -310420,7 +310563,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Products/tests/FoodDiary.Modules.Products.Infrastructure.IntegrationTests/FavoriteProductSourceReadServiceTests.cs",
       "isTest": true,
-      "referenceCount": 5
+      "referenceCount": 6
     },
     {
       "contract": "UserId",
@@ -324941,6 +325084,14 @@
         "Modules/Products/Application/Queries/GetProductById/GetProductByIdQueryHandler.cs"
       ],
       "consumerPath": "Modules/Products/tests/FoodDiary.Modules.Products.Application.Tests/ProductsFeatureTests.ReadQueryTests.cs",
+      "isTest": true
+    },
+    {
+      "contract": "GetProductByIdQueryHandler",
+      "definitionPaths": [
+        "Modules/Products/Application/Queries/GetProductById/GetProductByIdQueryHandler.cs"
+      ],
+      "consumerPath": "Platform/tests/FoodDiary.Infrastructure.IntegrationTests/Integration/CatalogReadSnapshotIntegrationTests.cs",
       "isTest": true
     },
     {

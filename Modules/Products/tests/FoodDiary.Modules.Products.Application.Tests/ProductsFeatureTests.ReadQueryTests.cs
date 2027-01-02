@@ -156,7 +156,7 @@ public partial class ProductsFeatureTests {
 
     [Fact]
     public async Task GetProductByIdQueryHandler_WithEmptyProductId_ReturnsValidationFailure() {
-        var handler = new GetProductByIdQueryHandler(new OverviewProductReadService(), new StubUserRepository(User.Create("user@example.com", "hash")));
+        var handler = new GetProductByIdQueryHandler(new OverviewProductReadService(), new StubUserRepository(User.Create("user@example.com", "hash")), CreateProductFavoritesSender(), new TestReadSnapshot(), TimeProvider.System);
 
         Result<ProductModel> result = await handler.Handle(
             new GetProductByIdQuery(Guid.NewGuid(), Guid.Empty),
@@ -171,7 +171,7 @@ public partial class ProductsFeatureTests {
     public async Task GetProductByIdQueryHandler_WithMissingUserId_ReturnsInvalidToken() {
         var handler = new GetProductByIdQueryHandler(
             new OverviewProductReadService(),
-            new StubUserRepository(User.Create("product-by-id-invalid-token@example.com", "hash")));
+            new StubUserRepository(User.Create("product-by-id-invalid-token@example.com", "hash")), CreateProductFavoritesSender(), new TestReadSnapshot(), TimeProvider.System);
 
         Result<ProductModel> result = await handler.Handle(
             new GetProductByIdQuery(UserId: null, ProductId.New().Value),
@@ -187,7 +187,7 @@ public partial class ProductsFeatureTests {
         user.DeleteAccount(DateTime.UtcNow);
         var handler = new GetProductByIdQueryHandler(
             new OverviewProductReadService(),
-            new StubUserRepository(user));
+            new StubUserRepository(user), CreateProductFavoritesSender(), new TestReadSnapshot(), TimeProvider.System);
 
         Result<ProductModel> result = await handler.Handle(
             new GetProductByIdQuery(user.Id.Value, ProductId.New().Value),
@@ -234,7 +234,7 @@ public partial class ProductsFeatureTests {
             new OverviewProductReadService(productsByIdWithUsage: new Dictionary<ProductId, (Product Product, int UsageCount)> {
                 [product.Id] = (product, 3),
             }),
-            new StubUserRepository(user));
+            new StubUserRepository(user), CreateProductFavoritesSender(), new TestReadSnapshot(), TimeProvider.System);
 
         Result<ProductModel> result = await handler.Handle(new GetProductByIdQuery(user.Id.Value, product.Id.Value), CancellationToken.None);
 
@@ -267,7 +267,7 @@ public partial class ProductsFeatureTests {
             new OverviewProductReadService(productsByIdWithUsage: new Dictionary<ProductId, (Product Product, int UsageCount)> {
                 [product.Id] = (product, 0),
             }),
-            new StubUserRepository(currentUser));
+            new StubUserRepository(currentUser), CreateProductFavoritesSender(), new TestReadSnapshot(), TimeProvider.System);
 
         Result<ProductModel> result = await handler.Handle(
             new GetProductByIdQuery(currentUser.Id.Value, product.Id.Value),

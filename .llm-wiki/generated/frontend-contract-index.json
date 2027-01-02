@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 788,
-    "componentsWithoutDirectSpecs": 337,
-    "inputs": 2755,
-    "outputs": 927,
-    "apiCalls": 395,
-    "templatesWithTranslations": 601,
-    "translationKeys": 3153,
-    "consumerEdges": 2375,
-    "consumedComponents": 575,
-    "unconsumedComponents": 211
+    "components": 789,
+    "componentsWithoutDirectSpecs": 338,
+    "inputs": 2766,
+    "outputs": 925,
+    "apiCalls": 394,
+    "templatesWithTranslations": 602,
+    "translationKeys": 3162,
+    "consumerEdges": 2383,
+    "consumedComponents": 577,
+    "unconsumedComponents": 210
   },
   "components": [
     {
@@ -18394,41 +18394,29 @@
       ],
       "inputs": [
         {
-          "name": "canChangeVisibility",
-          "type": "",
-          "required": false
-        },
-        {
-          "name": "canModify",
+          "name": "catalog",
           "type": "boolean",
           "required": true
         },
         {
-          "name": "warningMessage",
-          "type": "string | null",
+          "name": "inDraft",
+          "type": "boolean",
           "required": true
         },
         {
-          "name": "isDuplicateInProgress",
+          "name": "busy",
           "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "amount",
+          "type": "number | null",
           "required": true
         }
       ],
       "outputs": [
         {
-          "name": "addToMeal",
-          "type": ""
-        },
-        {
-          "name": "edit",
-          "type": ""
-        },
-        {
-          "name": "delete",
-          "type": ""
-        },
-        {
-          "name": "duplicate",
+          "name": "remove",
           "type": ""
         }
       ],
@@ -18883,16 +18871,91 @@
       "specPath": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-nutrition-editor/product-nutrition-editor.spec.ts"
     },
     {
-      "class": "ProductPortionDialogComponent",
-      "selector": "fd-product-portion-dialog",
+      "class": "ProductPortionBalanceComponent",
+      "selector": "fd-product-portion-balance",
+      "feature": "products",
+      "path": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-portion-balance/product-portion-balance.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-portion-balance/product-portion-balance.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/products/components/detail/product-portion-balance/product-portion-balance.scss"
+      ],
+      "inputs": [
+        {
+          "name": "draft",
+          "type": "ProductPortionDraft",
+          "required": true
+        },
+        {
+          "name": "mode",
+          "type": "'add' | 'replace'",
+          "required": true
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "amount",
+          "type": "number | null",
+          "required": true
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "ProductPortionComponent",
+      "selector": "fd-product-portion",
       "feature": "products",
       "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-portion-dialog/product-portion-dialog.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-portion-dialog/product-portion-dialog.html",
       "stylePaths": [
         "FoodDiary.Web.Client/src/app/features/products/dialogs/product-portion-dialog/product-portion-dialog.scss"
       ],
-      "inputs": [],
-      "outputs": [],
+      "inputs": [
+        {
+          "name": "product",
+          "type": "Product",
+          "required": true
+        },
+        {
+          "name": "draft",
+          "type": "ProductPortionDraft",
+          "required": true
+        },
+        {
+          "name": "fields",
+          "type": "FieldTree<number | null>",
+          "required": true
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": true
+        },
+        {
+          "name": "mode",
+          "type": "Mode",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "modeChange",
+          "type": "Mode"
+        }
+      ],
       "specPath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-portion-dialog/product-portion-dialog.spec.ts"
     },
     {
@@ -26121,27 +26184,27 @@
       "inputs": [
         {
           "name": "proteins",
-          "type": "number",
+          "type": "number | null",
           "required": true
         },
         {
           "name": "fats",
-          "type": "number",
+          "type": "number | null",
           "required": true
         },
         {
           "name": "carbs",
-          "type": "number",
+          "type": "number | null",
           "required": true
         },
         {
           "name": "fiber",
-          "type": "number",
+          "type": "number | null",
           "required": true
         },
         {
           "name": "alcohol",
-          "type": "number",
+          "type": "number | null",
           "required": true
         },
         {
@@ -29663,18 +29726,6 @@
       "feature": "auth",
       "method": "POST",
       "responseType": null,
-      "urlExpression": "/api/v{version}/auth/telegram/mini-app/begin",
-      "path": "FoodDiary.Web.Client/src/app/features/auth/api/telegram-auth.service.ts",
-      "line": 102,
-      "publicMethod": "beginMiniApp",
-      "transport": "GeneratedApiClient",
-      "baseUrlExpression": "`${environment.apiUrls.auth}/telegram`",
-      "resolvedUrlExpression": "/api/v{version}/auth/telegram/mini-app/begin"
-    },
-    {
-      "feature": "auth",
-      "method": "POST",
-      "responseType": null,
       "urlExpression": "/api/v{version}/auth/telegram/mini-app/begin-link",
       "path": "FoodDiary.Web.Client/src/app/features/auth/api/telegram-auth.service.ts",
       "line": 102,
@@ -29682,6 +29733,18 @@
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "`${environment.apiUrls.auth}/telegram`",
       "resolvedUrlExpression": "/api/v{version}/auth/telegram/mini-app/begin-link"
+    },
+    {
+      "feature": "auth",
+      "method": "POST",
+      "responseType": null,
+      "urlExpression": "/api/v{version}/auth/telegram/mini-app/begin",
+      "path": "FoodDiary.Web.Client/src/app/features/auth/api/telegram-auth.service.ts",
+      "line": 102,
+      "publicMethod": "beginMiniApp",
+      "transport": "GeneratedApiClient",
+      "baseUrlExpression": "`${environment.apiUrls.auth}/telegram`",
+      "resolvedUrlExpression": "/api/v{version}/auth/telegram/mini-app/begin"
     },
     {
       "feature": "auth",
@@ -31105,7 +31168,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/favorite-products/page",
       "path": "FoodDiary.Web.Client/src/app/features/products/api/favorite-product.service.ts",
-      "line": 30,
+      "line": 28,
       "publicMethod": "getPage",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.favoriteProducts",
@@ -31113,23 +31176,11 @@
     },
     {
       "feature": "products",
-      "method": "GET",
-      "responseType": null,
-      "urlExpression": "/api/v{version}/favorite-products/check/{productId}",
-      "path": "FoodDiary.Web.Client/src/app/features/products/api/favorite-product.service.ts",
-      "line": 52,
-      "publicMethod": "isFavorite",
-      "transport": "GeneratedApiClient",
-      "baseUrlExpression": "environment.apiUrls.favoriteProducts",
-      "resolvedUrlExpression": "/api/v{version}/favorite-products/check/{productId}"
-    },
-    {
-      "feature": "products",
       "method": "POST",
       "responseType": null,
       "urlExpression": "/api/v{version}/favorite-products",
       "path": "FoodDiary.Web.Client/src/app/features/products/api/favorite-product.service.ts",
-      "line": 58,
+      "line": 48,
       "publicMethod": "add",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.favoriteProducts",
@@ -31141,7 +31192,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/favorite-products/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/products/api/favorite-product.service.ts",
-      "line": 72,
+      "line": 68,
       "publicMethod": "update",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.favoriteProducts",
@@ -31153,7 +31204,7 @@
       "responseType": null,
       "urlExpression": "/api/v{version}/favorite-products/{id}",
       "path": "FoodDiary.Web.Client/src/app/features/products/api/favorite-product.service.ts",
-      "line": 86,
+      "line": 82,
       "publicMethod": "remove",
       "transport": "GeneratedApiClient",
       "baseUrlExpression": "environment.apiUrls.favoriteProducts",
@@ -37677,11 +37728,11 @@
       "feature": "products",
       "path": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-detail-actions/product-detail-actions.html",
       "keys": [
-        "DISABLED_HINTS.OPERATION_BUSY",
         "PRODUCT_DETAIL.DELETE_BUTTON",
         "PRODUCT_DETAIL.DUPLICATE_BUTTON",
-        "PRODUCT_DETAIL.EDIT_BUTTON",
-        "PRODUCT_MANAGE.VISIBILITY"
+        "PRODUCT_PORTION.MORE",
+        "PRODUCT_PORTION.REMEMBER",
+        "PRODUCT_PORTION.REMOVE"
       ]
     },
     {
@@ -37699,8 +37750,22 @@
       "feature": "products",
       "path": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-detail/product-detail.html",
       "keys": [
+        "COMMON.CANCEL",
         "COMMON.CLOSE",
-        "PRODUCT_CARD.ADD_TO_MEAL"
+        "DISABLED_HINTS.OPERATION_BUSY",
+        "ERRORS.RETRY",
+        "MEAL_MANAGE.MANUAL_ITEM_PRODUCT_META",
+        "PRODUCT_PORTION.ABOUT"
+      ]
+    },
+    {
+      "feature": "products",
+      "path": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-portion-balance/product-portion-balance.html",
+      "keys": [
+        "GENERAL.UNITS.KCAL",
+        "PRODUCT_AMOUNT_UNITS_SHORT.G",
+        "PRODUCT_PORTION.GOAL",
+        "PRODUCT_PORTION.WITH_DRAFT"
       ]
     },
     {
@@ -37977,14 +38042,14 @@
       "feature": "products",
       "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-portion-dialog/product-portion-dialog.html",
       "keys": [
-        "COMMON.CANCEL",
-        "GENERAL.UNITS.KCAL",
-        "MEAL_MANAGE.ADD_ITEM_ROW.AMOUNT",
-        "MEAL_MANAGE.AMOUNT_PLACEHOLDER_PRODUCT",
-        "MEAL_MANAGE.MANUAL_ITEM_PRODUCT_META",
-        "PRODUCT_AMOUNT_UNITS_SHORT.G",
+        "COMMON.LOADING",
+        "PRODUCT_DETAIL.SERVING",
         "PRODUCT_LIST.PORTION_DECREASE",
-        "PRODUCT_LIST.PORTION_INCREASE"
+        "PRODUCT_LIST.PORTION_INCREASE",
+        "PRODUCT_PORTION.CHOOSE",
+        "PRODUCT_PORTION.IN_DRAFT",
+        "PRODUCT_PORTION.MODE",
+        "PRODUCT_PORTION.WILL_BE"
       ]
     },
     {
@@ -51409,13 +51474,17 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "products",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-detail-actions/product-detail-actions.html",
-      "occurrences": 4,
+      "occurrences": 2,
       "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "ariaPressed",
         "disabled",
         "disabledReason",
         "fill",
         "icon",
-        "size",
+        "iconSize",
+        "type",
         "variant"
       ],
       "outputsHandled": []
@@ -51426,15 +51495,32 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "products",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-detail/product-detail.html",
-      "occurrences": 3,
+      "occurrences": 4,
       "inputsUsed": [
         "appearance",
         "ariaLabel",
         "disabled",
+        "disabledReason",
         "fill",
         "icon",
-        "iconSize",
+        "size",
+        "type",
         "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "products",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-portion-balance/product-portion-balance.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "fill",
+        "icon",
+        "size",
+        "type"
       ],
       "outputsHandled": []
     },
@@ -51736,7 +51822,7 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "products",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-portion-dialog/product-portion-dialog.html",
-      "occurrences": 5,
+      "occurrences": 3,
       "inputsUsed": [
         "ariaLabel",
         "ariaPressed",
@@ -57300,6 +57386,7 @@
       "occurrences": 1,
       "inputsUsed": [
         "bodyScrollInset",
+        "disableClose",
         "size"
       ],
       "outputsHandled": []
@@ -57326,20 +57413,6 @@
       "occurrences": 1,
       "inputsUsed": [
         "closeAriaLabel",
-        "title"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "FdUiDialogComponent",
-      "selector": "fd-ui-dialog",
-      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/dialog/fd-ui-dialog.ts",
-      "consumerFeature": "products",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-portion-dialog/product-portion-dialog.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "bodyScrollInset",
-        "size",
         "title"
       ],
       "outputsHandled": []
@@ -61238,6 +61311,45 @@
       "selector": "fd-ui-icon",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "products",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-detail-actions/product-detail-actions.html",
+      "occurrences": 5,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "products",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-detail/product-detail.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "products",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-portion-balance/product-portion-balance.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "products",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/favorite-product-row/favorite-product-row.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -61380,6 +61492,19 @@
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
       "consumerFeature": "products",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-list-dialog/product-list-dialog-content.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "name",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiIconComponent",
+      "selector": "fd-ui-icon",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/icon/fd-ui-icon.ts",
+      "consumerFeature": "products",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-portion-dialog/product-portion-dialog.html",
       "occurrences": 2,
       "inputsUsed": [
         "name",
@@ -63903,9 +64028,11 @@
       "inputsUsed": [
         "ariaLabel",
         "autocomplete",
+        "controlReadonly",
         "enterKeyHint",
         "localizedNumber",
         "selectOnFocus",
+        "suffixText",
         "type"
       ],
       "outputsHandled": []
@@ -64897,6 +65024,16 @@
       "selector": "fd-ui-menu",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu.ts",
       "consumerFeature": "products",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-detail-actions/product-detail-actions.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiMenuComponent",
+      "selector": "fd-ui-menu",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu.ts",
+      "consumerFeature": "products",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-visibility/product-visibility.html",
       "occurrences": 1,
       "inputsUsed": [],
@@ -65128,6 +65265,20 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-nutrition-sidebar/meal-nutrition-sidebar.html",
       "occurrences": 1,
       "inputsUsed": [],
+      "outputsHandled": [
+        "itemClick"
+      ]
+    },
+    {
+      "component": "FdUiMenuItemComponent",
+      "selector": "fd-ui-menu-item",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/menu/fd-ui-menu-item.ts",
+      "consumerFeature": "products",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-detail-actions/product-detail-actions.html",
+      "occurrences": 5,
+      "inputsUsed": [
+        "variant"
+      ],
       "outputsHandled": [
         "itemClick"
       ]
@@ -66417,6 +66568,26 @@
         "fullWidth",
         "options",
         "selectedValue",
+        "stackOnNarrow"
+      ],
+      "outputsHandled": [
+        "selectedValueChange"
+      ]
+    },
+    {
+      "component": "FdUiSegmentedToggleComponent",
+      "selector": "fd-ui-segmented-toggle",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.ts",
+      "consumerFeature": "products",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-portion-dialog/product-portion-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "fullWidth",
+        "options",
+        "selectedValue",
+        "size",
         "stackOnNarrow"
       ],
       "outputsHandled": [
@@ -72889,15 +73060,13 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-detail/product-detail.html",
       "occurrences": 1,
       "inputsUsed": [
-        "canChangeVisibility",
-        "canModify",
-        "isDuplicateInProgress",
-        "warningMessage"
+        "amount",
+        "busy",
+        "catalog",
+        "inDraft"
       ],
       "outputsHandled": [
-        "delete",
-        "duplicate",
-        "edit"
+        "remove"
       ]
     },
     {
@@ -73097,6 +73266,41 @@
       ]
     },
     {
+      "component": "ProductPortionBalanceComponent",
+      "selector": "fd-product-portion-balance",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-portion-balance/product-portion-balance.ts",
+      "consumerFeature": "products",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-detail/product-detail.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "amount",
+        "draft",
+        "loading",
+        "mode",
+        "unit"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "ProductPortionComponent",
+      "selector": "fd-product-portion",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-portion-dialog/product-portion-dialog.ts",
+      "consumerFeature": "products",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-detail/product-detail.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "draft",
+        "fields",
+        "loading",
+        "mode",
+        "product",
+        "unit"
+      ],
+      "outputsHandled": [
+        "modeChange"
+      ]
+    },
+    {
       "component": "ProductRecognitionReviewComponent",
       "selector": "fd-product-recognition-review",
       "componentPath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-ai-recognition-dialog/product-recognition-review.ts",
@@ -73168,18 +73372,6 @@
       "componentPath": "FoodDiary.Web.Client/src/app/features/products/components/list/product-catalog/product-thumbnail.ts",
       "consumerFeature": "products",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-locked-summary/product-locked-summary.html",
-      "occurrences": 1,
-      "inputsUsed": [
-        "item"
-      ],
-      "outputsHandled": []
-    },
-    {
-      "component": "ProductThumbnailComponent",
-      "selector": "fd-product-thumbnail",
-      "componentPath": "FoodDiary.Web.Client/src/app/features/products/components/list/product-catalog/product-thumbnail.ts",
-      "consumerFeature": "products",
-      "consumerPath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-portion-dialog/product-portion-dialog.html",
       "occurrences": 1,
       "inputsUsed": [
         "item"
@@ -73368,7 +73560,7 @@
       "componentPath": "FoodDiary.Web.Client/src/app/features/products/components/public-product-gallery/public-product-gallery.ts",
       "consumerFeature": "products",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-detail/product-detail.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
         "images",
         "name"

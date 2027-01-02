@@ -17,7 +17,7 @@ public sealed class FavoriteProductHttpMappingsTests {
     public void AddFavoriteProductRequest_ToCommand_MapsAllFields() {
         var userId = Guid.NewGuid();
         var productId = Guid.NewGuid();
-        var request = new AddFavoriteProductHttpRequest(productId, "Breakfast", PreferredPortionAmount: 120);
+        var request = new AddFavoriteProductHttpRequest(productId, "Breakfast", PreferredPortionAmount: 120, ExpectedMeasurementRevision: 4);
 
         AddFavoriteProductCommand command = request.ToCommand(userId);
 
@@ -25,6 +25,7 @@ public sealed class FavoriteProductHttpMappingsTests {
             () => Assert.Equal(userId, command.UserId),
             () => Assert.Equal(productId, command.ProductId),
             () => Assert.Equal("Breakfast", command.Name),
+            () => Assert.Equal(4, command.ExpectedMeasurementRevision),
             () => Assert.Equal(120, command.PreferredPortionAmount));
     }
 
@@ -32,7 +33,7 @@ public sealed class FavoriteProductHttpMappingsTests {
     public void UpdateFavoriteProductRequest_ToCommand_MapsAllFields() {
         var userId = Guid.NewGuid();
         var favoriteProductId = Guid.NewGuid();
-        var request = new UpdateFavoriteProductHttpRequest("Breakfast", PreferredPortionAmount: 150);
+        var request = new UpdateFavoriteProductHttpRequest("Breakfast", PreferredPortionAmount: 150, ExpectedMeasurementRevision: 5, PreserveName: true);
 
         UpdateFavoriteProductCommand command = request.ToCommand(userId, favoriteProductId);
 
@@ -40,6 +41,8 @@ public sealed class FavoriteProductHttpMappingsTests {
             () => Assert.Equal(userId, command.UserId),
             () => Assert.Equal(favoriteProductId, command.FavoriteProductId),
             () => Assert.Equal("Breakfast", command.Name),
+            () => Assert.Equal(5, command.ExpectedMeasurementRevision),
+            () => Assert.True(command.PreserveName),
             () => Assert.Equal(150, command.PreferredPortionAmount));
     }
 

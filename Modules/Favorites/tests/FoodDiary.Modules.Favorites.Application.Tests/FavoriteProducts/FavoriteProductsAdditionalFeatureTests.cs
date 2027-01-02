@@ -31,13 +31,48 @@ namespace FoodDiary.Modules.Favorites.Application.Tests.FavoriteProducts;
 [ExcludeFromCodeCoverage]
 public sealed class FavoriteProductsAdditionalFeatureTests {
     [Fact]
+    public async Task UpdateFavoriteProduct_PortionOnlyPreservesNameAndChecksMeasurementBeforeMutation() {
+        var user = User.Create("portion-only@example.test", "hash");
+        Product product = CreateProduct(user.Id, "Orange");
+        var favorite = FavoriteProduct.Create(user.Id, product.Id, "My snack", 125);
+        var repository = new InMemoryFavoriteProductRepository(product, [favorite]);
+        IFavoriteProductSourceReadService source = Substitute.For<IFavoriteProductSourceReadService>();
+        source.GetAccessibleAsync(product.Id, user.Id, 1, Arg.Any<CancellationToken>())
+            .Returns(Result.Failure<FavoriteProductSourceModel>(ProductErrors.MeasurementConflict));
+        source.GetAccessibleAsync(product.Id, user.Id, 2, Arg.Any<CancellationToken>())
+            .Returns(Result.Success(TestProductOverview.From(product, user.Id) with { MeasurementRevision = 2 }));
+        var handler = new UpdateFavoriteProductCommandHandler(repository, CreateCurrentUserAccessService(user), source);
+        var command = new UpdateFavoriteProductCommand(user.Id.Value, favorite.Id.Value, Name: null, PreferredPortionAmount: 150, ExpectedMeasurementRevision: 1, PreserveName: true);
+
+        ResultAssert.Failure(await handler.Handle(command, CancellationToken.None), "Product.MeasurementConflict");
+        Assert.Equal(125, favorite.PreferredPortionAmount);
+        FavoriteProductModel updated = ResultAssert.Success(await handler.Handle(
+            command with { ExpectedMeasurementRevision = 2 }, CancellationToken.None));
+        Assert.Multiple(
+            () => Assert.Equal("My snack", updated.Name),
+            () => Assert.Equal(2, favorite.PreferredMeasurementRevision),
+            () => Assert.Equal(150, updated.PreferredPortionAmount));
+    }
+
+    [Theory]
+    [InlineData(1_000_000, 0, true)]
+    [InlineData(1_000_001, 0, false)]
+    [InlineData(10, -1, false)]
+    public async Task FavoritePortions_ValidateQuantityAndRevision(double amount, int revision, bool valid) {
+        var add = new AddFavoriteProductCommand(Guid.NewGuid(), Guid.NewGuid(), Name: null, amount, revision);
+        var update = new UpdateFavoriteProductCommand(Guid.NewGuid(), Guid.NewGuid(), Name: null, amount, revision);
+        Assert.Equal(valid, (await new AddFavoriteProductCommandValidator().ValidateAsync(add)).IsValid);
+        Assert.Equal(valid, (await new UpdateFavoriteProductCommandValidator().ValidateAsync(update)).IsValid);
+    }
+
+    [Fact]
     public async Task UpdateFavoriteProduct_WhenSourceAccessIsLost_DoesNotMutateFavorite() {
         var user = User.Create("favorite@example.com", "hash");
         var favorite = FavoriteProduct.Create(user.Id, ProductId.New(), "Original", 125);
         IFavoriteProductWriteRepository repository = Substitute.For<IFavoriteProductWriteRepository>();
         repository.GetByIdAsync(favorite.Id, user.Id, asTracking: true, Arg.Any<CancellationToken>()).Returns(favorite);
         IFavoriteProductSourceReadService source = Substitute.For<IFavoriteProductSourceReadService>();
-        source.GetAccessibleAsync(favorite.ProductId, user.Id, Arg.Any<CancellationToken>())
+        source.GetAccessibleAsync(favorite.ProductId, user.Id, expectedMeasurementRevision: null, Arg.Any<CancellationToken>())
             .Returns(Result.Failure<FavoriteProductSourceModel>(new Error("Product.Forbidden", "Denied", ErrorKind.Forbidden)));
 
         Result<FavoriteProductModel> result = await new UpdateFavoriteProductCommandHandler(repository, CreateCurrentUserAccessService(user), source)
@@ -482,8 +517,8 @@ public sealed class FavoriteProductsAdditionalFeatureTests {
         Product? product = null,
         IReadOnlyList<FavoriteProduct>? favorites = null) : IFavoriteProductRepository, IFavoriteProductReadModelRepository, IFavoriteProductSourceReadService {
         private readonly List<FavoriteProduct> _favorites = favorites?.ToList() ?? [];
-        public Task<Result<FavoriteProductSourceModel>> GetAccessibleAsync(ProductId id, UserId userId, CancellationToken cancellationToken = default) =>
-            new SingleProductRepository(product).GetAccessibleAsync(id, userId, cancellationToken);
+        public Task<Result<FavoriteProductSourceModel>> GetAccessibleAsync(ProductId id, UserId userId, int? expectedMeasurementRevision, CancellationToken cancellationToken = default) =>
+            new SingleProductRepository(product).GetAccessibleAsync(id, userId, expectedMeasurementRevision, cancellationToken);
 
         public FavoriteProduct? AddedFavorite { get; private set; }
         public bool DeleteCalled { get; private set; }
@@ -566,7 +601,7 @@ public sealed class FavoriteProductsAdditionalFeatureTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class SingleProductRepository(Product? product) : IFavoriteProductSourceReadService {
-        public Task<Result<FavoriteProductSourceModel>> GetAccessibleAsync(ProductId id, UserId userId, CancellationToken cancellationToken = default) =>
+        public Task<Result<FavoriteProductSourceModel>> GetAccessibleAsync(ProductId id, UserId userId, int? expectedMeasurementRevision, CancellationToken cancellationToken = default) =>
             Task.FromResult(product is not null && product.Id == id
                 ? Result.Success(TestProductOverview.From(product, userId))
                 : Result.Failure<FavoriteProductSourceModel>(ProductErrors.NotFound(id.Value)));

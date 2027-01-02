@@ -9,6 +9,8 @@
  */
 
 export interface UpdateFavoriteProductHttpRequest {
+    expectedMeasurementRevision?: number | null;
     name?: string | null;
     preferredPortionAmount?: number;
+    preserveName?: boolean;
 }

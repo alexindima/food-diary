@@ -27,6 +27,11 @@ public static class FavoriteProductHttpResponseMappings {
                     model.IsOwnedByCurrentUser,
                     model.BaseUnit,
                     model.PreferredPortionAmount,
-                    model.DefaultPortionAmount) { ImageUrls = model.ImageUrls };
+                    model.DefaultPortionAmount) {
+                        ImageUrls = model.ImageUrls,
+                        BaseAmount = model.BaseAmount,
+                        MeasurementRevision = model.MeasurementRevision,
+                        UnknownNutrients = model.UnknownNutrients,
+                    };
     }
 }

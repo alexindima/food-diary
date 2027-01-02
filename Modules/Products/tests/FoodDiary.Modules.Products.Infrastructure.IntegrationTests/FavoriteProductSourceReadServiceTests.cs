@@ -19,16 +19,23 @@ public sealed class FavoriteProductSourceReadServiceTests {
             ProductType.Fruit, Category: null, Description: null, Comment: null, ImageUrl: null, ImageAssetId: null,
             MeasurementUnit.G, 100, 100, 52, 0, 0, 14, 0, 0, 0, Visibility.Private, DateTime.UtcNow,
             IsOwnedByCurrentUser: true, 80, "green", UsdaFdcId: null) {
+            MeasurementRevision = 3,
+            UnknownNutrients = ProductNutrient.Fiber,
             Images = [new(Guid.NewGuid(), "https://example.test/front.jpg"), new(Guid.NewGuid(), "https://example.test/back.jpg")],
         };
         using var cancellation = new CancellationTokenSource();
         var lookup = new GalleryLookup(item, cancellation.Token);
         var reader = new FavoriteProductSourceReadService(lookup);
 
-        Result<FavoriteProductSourceModel> result = await reader.GetAccessibleAsync(item.Id, owner, cancellation.Token);
+        Result<FavoriteProductSourceModel> conflict = await reader.GetAccessibleAsync(item.Id, owner, 2, cancellation.Token);
+        Assert.Equal(ProductErrors.MeasurementConflict, conflict.Error);
+        Result<FavoriteProductSourceModel> result = await reader.GetAccessibleAsync(item.Id, owner, 3, cancellation.Token);
 
         FavoriteProductSourceModel model = ResultAssert.Success(result);
         Assert.Multiple(
+            () => Assert.Equal(3, model.MeasurementRevision),
+            () => Assert.Equal(100, model.BaseAmount),
+            () => Assert.Equal(["fiberPerBase"], model.UnknownNutrients),
             () => Assert.Equal(item.Name, model.Name),
             () => Assert.Equal(item.Images.Select(image => image.ImageUrl), model.ImageUrls, StringComparer.Ordinal));
     }
@@ -42,6 +49,12 @@ public sealed class FavoriteProductSourceReadServiceTests {
         public Task<IReadOnlyList<ProductOverviewReadItem>> GetRecentPortionsAsync(
             UserId userId, DateTime asOfUtc, int limit, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
+
+        public async Task<ProductOverviewReadItem?> GetDetailAsync(
+            ProductId id, UserId userId, DateTime asOfUtc, CancellationToken cancellationToken = default) {
+            IReadOnlyDictionary<ProductId, ProductOverviewReadItem> items = await GetByIdsWithUsageAsync([id], userId, includePublic: true, cancellationToken);
+            return items.GetValueOrDefault(id);
+        }
 
         public Task<IReadOnlyDictionary<ProductId, ProductOverviewReadItem>> GetByIdsWithUsageAsync(
             IEnumerable<ProductId> ids, UserId userId, bool includePublic = true, CancellationToken cancellationToken = default) {

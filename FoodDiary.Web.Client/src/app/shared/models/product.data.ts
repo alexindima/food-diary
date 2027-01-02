@@ -164,6 +164,9 @@ export type ProductOverview = {
 
 export type FavoriteProduct = {
     imageUrls?: string[];
+    measurementRevision?: number;
+    baseAmount?: number;
+    unknownNutrients?: ProductNutrient[];
     id: FavoriteProductId;
     productId: ProductId;
     name?: string | null;

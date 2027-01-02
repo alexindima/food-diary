@@ -24,11 +24,11 @@ export type NutrientBadgesQuality = {
 export class NutrientBadgesComponent {
     protected readonly locale = injectCurrentLanguage();
 
-    public readonly proteins = input.required<number>();
-    public readonly fats = input.required<number>();
-    public readonly carbs = input.required<number>();
-    public readonly fiber = input.required<number>();
-    public readonly alcohol = input.required<number>();
+    public readonly proteins = input.required<number | null>();
+    public readonly fats = input.required<number | null>();
+    public readonly carbs = input.required<number | null>();
+    public readonly fiber = input.required<number | null>();
+    public readonly alcohol = input.required<number | null>();
     public readonly calories = input<number | null>(null);
     public readonly quality = input<NutrientBadgesQuality | null>(null);
 }

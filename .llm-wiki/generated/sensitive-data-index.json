@@ -3242,7 +3242,7 @@
       "name": "CaloriesPerBase",
       "type": "double",
       "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
-      "line": 305
+      "line": 318
     },
     {
       "category": "health",
@@ -12209,21 +12209,21 @@
       "name": "Comment",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
-      "line": 299
+      "line": 312
     },
     {
       "category": "privateContent",
       "name": "ImageUrl",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
-      "line": 300
+      "line": 313
     },
     {
       "category": "privateContent",
       "name": "ImageAssetId",
       "type": "ImageAssetId?",
       "path": "FoodDiary.ReadModel.Composition/Products/ProductOverviewReadService.cs",
-      "line": 301
+      "line": 314
     },
     {
       "category": "privateContent",
@@ -13469,7 +13469,7 @@
       "name": "ImageUrls",
       "type": "IReadOnlyList<string>",
       "path": "Modules/Favorites/Application.Abstractions/FavoriteProducts/Models/FavoriteProductReadModel.cs",
-      "line": 27
+      "line": 30
     },
     {
       "category": "privateContent",
@@ -13511,7 +13511,7 @@
       "name": "ImageUrls",
       "type": "IReadOnlyList<string>",
       "path": "Modules/Favorites/Contracts/FavoriteProducts/Models/FavoriteProductModel.cs",
-      "line": 25
+      "line": 29
     },
     {
       "category": "privateContent",
@@ -13532,7 +13532,7 @@
       "name": "ImageUrls",
       "type": "IReadOnlyList<string>",
       "path": "Modules/Favorites/Contracts/FavoriteProducts/Models/FavoriteProductSourceModel.cs",
-      "line": 22
+      "line": 25
     },
     {
       "category": "privateContent",
@@ -13581,7 +13581,7 @@
       "name": "ImageUrls",
       "type": "IReadOnlyList<string>",
       "path": "Modules/Favorites/Presentation.Contracts/Features/FavoriteProducts/Responses/FavoriteProductHttpResponse.cs",
-      "line": 25
+      "line": 28
     },
     {
       "category": "privateContent",

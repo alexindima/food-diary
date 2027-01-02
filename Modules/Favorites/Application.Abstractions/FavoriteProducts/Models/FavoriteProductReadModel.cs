@@ -24,6 +24,9 @@ public sealed record FavoriteProductReadModel(
     double? PreferredPortionAmount,
     double DefaultPortionAmount,
     Guid ProductUserId) {
+    public int MeasurementRevision { get; init; }
+    public double BaseAmount { get; init; }
+    public ProductNutrient UnknownNutrients { get; init; }
     public IReadOnlyList<string> ImageUrls { get; init; } = [];
     public string? UsdaEnglishName { get; init; }
 }

@@ -15,12 +15,12 @@ public static class FavoriteProductHttpMappings {
 
     extension(AddFavoriteProductHttpRequest request) {
         public AddFavoriteProductCommand ToCommand(Guid userId) =>
-                new(userId, request.ProductId, request.Name, request.PreferredPortionAmount);
+                new(userId, request.ProductId, request.Name, request.PreferredPortionAmount, request.ExpectedMeasurementRevision);
     }
 
     extension(UpdateFavoriteProductHttpRequest request) {
         public UpdateFavoriteProductCommand ToCommand(Guid userId, Guid favoriteProductId) =>
-                new(userId, favoriteProductId, request.Name, request.PreferredPortionAmount);
+                new(userId, favoriteProductId, request.Name, request.PreferredPortionAmount, request.ExpectedMeasurementRevision, request.PreserveName);
     }
 
     extension(Guid id) {

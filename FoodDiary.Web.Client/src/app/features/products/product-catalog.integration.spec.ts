@@ -3,6 +3,7 @@ import { HttpErrorResponse, type HttpRequest, HttpStatusCode, provideHttpClient 
 import { HttpTestingController, provideHttpClientTesting, type TestRequest } from '@angular/common/http/testing';
 import { ChangeDetectionStrategy, Component, type Provider, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import {
     type CanActivateFn,
     GuardsCheckEnd,
@@ -19,7 +20,7 @@ import { FdTourService } from 'fd-tour';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { filter, firstValueFrom, type Observable, of, Subject, take, tap, throwError } from 'rxjs';
+import { filter, firstValueFrom, of, Subject, take, tap, throwError } from 'rxjs';
 import { beforeAll, describe, expect, it, type Mock, onTestFinished, vi } from 'vitest';
 
 import { environment } from '../../../environments/environment';
@@ -32,6 +33,7 @@ import { AuthService } from '../../services/auth.service';
 import { NavigationService } from '../../services/navigation.service';
 import type { FavoriteProductHttpResponse } from '../../shared/api/sdk/generated/model/favorite-product-http-response';
 import type { ProductHttpResponse } from '../../shared/api/sdk/generated/model/product-http-response';
+import { UserService } from '../../shared/api/user.service';
 import type { PageOf } from '../../shared/models/page-of.data';
 import {
     type FavoriteProduct,
@@ -47,6 +49,7 @@ import { BrowserWindowService } from '../../shared/platform/browser-window.servi
 import { ViewportService } from '../../shared/platform/viewport.service';
 import { NutritionDataInvalidationService } from '../../shared/state/nutrition-data-invalidation.service';
 import { QuickMealService } from '../meals/contracts/quick-meal';
+import { DAILY_NUTRITION } from '../statistics/contracts/daily-nutrition';
 import { USDA_PRODUCT_LINK } from '../usda/contracts/usda-product-link';
 import { FavoriteProductService } from './api/favorite-product.service';
 import { OpenFoodFactsService } from './api/open-food-facts.service';
@@ -55,6 +58,7 @@ import { ProductDetailActionResult } from './components/detail/product-detail-li
 import { ProductAddDialogComponent } from './dialogs/product-add-dialog/product-add-dialog';
 import { ProductFavoritesPickerComponent } from './dialogs/product-favorites-picker/product-favorites-picker';
 import { ProductListDialogComponent } from './dialogs/product-list-dialog/product-list-dialog';
+import { ProductListFacade } from './lib/list/product-list.facade';
 import productRoutes from './product.routes';
 
 @Component({ template: '<h1>Other page</h1>', changeDetection: ChangeDetectionStrategy.OnPush })
@@ -96,17 +100,15 @@ type CatalogFixture = {
     closePicker: Mock<(result: Product | null) => void>;
     showError: Mock<FdUiToastService['error']>;
     removeFavorite: Mock<FavoriteProductService['remove']>;
-    lookupFavorites: Mock<FavoriteProductService['getLookupPage']>;
     readFavorites: Mock<FavoriteProductService['getPage']>;
     addFavorite: Mock<FavoriteProductService['add']>;
     addToMeal: Mock<QuickMealService['addProduct']>;
 };
 
-function favoriteMocks(): Pick<CatalogFixture, 'removeFavorite' | 'addFavorite' | 'lookupFavorites' | 'readFavorites'> {
+function favoriteMocks(): Pick<CatalogFixture, 'removeFavorite' | 'addFavorite' | 'readFavorites'> {
     return {
         removeFavorite: vi.fn<FavoriteProductService['remove']>(),
         addFavorite: vi.fn<FavoriteProductService['add']>(),
-        lookupFavorites: vi.fn<FavoriteProductService['getLookupPage']>().mockReturnValue(of([])),
         readFavorites: vi
             .fn<FavoriteProductService['getPage']>()
             .mockReturnValue(of({ data: [], page: 1, limit: 1, totalItems: 0, totalPages: 1 })),
@@ -159,15 +161,15 @@ function configureCatalog(realDialogs = false, queryGuard?: CanActivateFn): Cata
             },
             ...(realDialogs ? [] : [{ provide: FdUiDialogService, useValue: { open: openDialog } }]),
             { provide: FdUiDialogRef, useValue: { close: closePicker } },
-            { provide: FdUiToastService, useValue: { error: showError } },
-            { provide: AuthService, useValue: { isAuthenticated: signal(true) } },
+            { provide: FdUiToastService, useValue: { error: showError, success: vi.fn() } },
+            { provide: AuthService, useValue: { isAuthenticated: signal(true), getUserId: vi.fn().mockReturnValue('owner') } },
+            { provide: UserService, useValue: { user: signal({ id: 'owner', timeZoneId: null }) } },
+            { provide: DAILY_NUTRITION, useValue: vi.fn().mockReturnValue(of(null)) },
             {
                 provide: FavoriteProductService,
                 useValue: {
                     getPage: favorites.readFavorites,
-                    isFavorite: vi.fn<FavoriteProductService['isFavorite']>().mockReturnValue(of(false)),
                     remove: favorites.removeFavorite,
-                    getLookupPage: favorites.lookupFavorites,
                     add: favorites.addFavorite,
                 },
             },
@@ -197,6 +199,10 @@ function boundaryProviders(addToMeal: QuickMealService['addProduct']): Provider[
         {
             provide: QuickMealService,
             useValue: {
+                items: signal([]),
+                hasItems: signal(false),
+                isSaving: signal(false),
+                captureDraftSession: () => signal(true),
                 addProduct: addToMeal,
                 addProductWithUndo: (product: Product, amount: number): boolean => {
                     addToMeal(product, amount);
@@ -590,7 +596,7 @@ describe('Routed catalog barcode scanner', () => {
 
 describe('Routed catalog favorite removal', () => {
     it('preserves the starred card and count after failure, then removes it by its stored favorite id on retry', async () => {
-        const { products, removeFavorite, lookupFavorites, showError } = configureCatalog();
+        const { products, removeFavorite, showError } = configureCatalog();
         const favoriteId = entityId<'favorite-product'>('favorite-olive-oil');
         const starred = { ...CATALOG_ITEM, isFavorite: true, favoriteProductId: favoriteId };
         products.queryOverview.mockReturnValueOnce(
@@ -617,7 +623,7 @@ describe('Routed catalog favorite removal', () => {
         harness.detectChanges();
         expect(removeFavorite).toHaveBeenCalledTimes(2);
         expect(removeFavorite).toHaveBeenLastCalledWith(favoriteId);
-        expect(lookupFavorites).not.toHaveBeenCalled();
+        expect(products.getById).not.toHaveBeenCalled();
         expect(host.querySelector('button[aria-label^="PRODUCT_DETAIL.REMOVE_FAVORITE"]')).toBeNull();
         expect(count.textContent).toContain('0');
         expect(host.textContent).toContain(COFFEE_ITEM.name);
@@ -626,7 +632,7 @@ describe('Routed catalog favorite removal', () => {
 
 describe('Routed catalog stale and pending favorite state', () => {
     it('clears a stale star without subtracting another saved product from the count', async () => {
-        const { products, lookupFavorites, removeFavorite, showError } = configureCatalog();
+        const { products, readFavorites, removeFavorite, showError } = configureCatalog();
         const stale: Product = {
             ...CATALOG_ITEM,
             isFavorite: true,
@@ -648,14 +654,15 @@ describe('Routed catalog stale and pending favorite state', () => {
                 favoriteTotalCount: 1,
             }),
         );
-        lookupFavorites.mockReturnValueOnce(of([saved]));
+        products.getById.mockReturnValueOnce(of(CATALOG_ITEM));
         const harness = await RouterTestingHarness.create('/products');
         const host = catalogRoot(harness);
 
         button(host, '.product-catalog__favorite button[aria-label^="PRODUCT_DETAIL.REMOVE_FAVORITE"]').click();
         harness.detectChanges();
 
-        expect(lookupFavorites).toHaveBeenCalledOnce();
+        expect(products.getById).toHaveBeenCalledExactlyOnceWith(stale.id);
+        expect(readFavorites).not.toHaveBeenCalled();
         expect(removeFavorite).not.toHaveBeenCalled();
         expect(host.querySelectorAll('.product-catalog__favorite button[aria-label^="PRODUCT_DETAIL.REMOVE_FAVORITE"]')).toHaveLength(1);
         expect(favoriteCount(host)).toBe('1');
@@ -763,7 +770,7 @@ describe('Rendered catalog favorites picker', () => {
 
         dialogButton(picker, 'PRODUCT_FAVORITES.UNDO').click();
         TestBed.tick();
-        expect(addFavorite).toHaveBeenCalledExactlyOnceWith(favorite.productId, undefined, favorite.preferredPortionAmount);
+        expect(addFavorite).toHaveBeenCalledExactlyOnceWith(favorite.productId, undefined, favorite.preferredPortionAmount, 0);
         expect(favoriteCount(host)).toBe('1');
         expect(host.querySelector(removeSelector)).not.toBeNull();
 
@@ -778,6 +785,9 @@ describe('Rendered catalog favorites picker', () => {
         const currentProduct: Product = {
             ...CATALOG_ITEM,
             name: 'Olive oil with updated packaging',
+            isFavorite: true,
+            favoriteProductId: favoriteFor(CATALOG_ITEM).id,
+            preferredPortionAmount: favoriteFor(CATALOG_ITEM).preferredPortionAmount,
             imageUrl: '/current-front.jpg',
             images: [
                 { imageAssetId: null, imageUrl: '/current-front.jpg' },
@@ -927,11 +937,38 @@ describe('Catalog favorites search and removal', () => {
 });
 
 describe('Catalog favorite count freshness', () => {
-    it('keeps the newer overview count when the detail count request finishes later', async () => {
-        const { openDialog, products, readFavorites } = configureCatalog();
-        openDialog.mockReturnValue({
-            afterClosed: (): Observable<ProductDetailActionResult> => of(new ProductDetailActionResult(RECENT_ITEM.id, 'FavoriteChanged')),
+    it('synchronizes a detail mutation even if the dialog is dismissed without a result', async () => {
+        const { products, readFavorites, addFavorite } = configureRealCatalogDialogs();
+        const favorite = favoriteFor(CATALOG_ITEM);
+        addFavorite.mockReturnValueOnce(of(favorite));
+        const harness = await RouterTestingHarness.create('/products');
+        const host = catalogRoot(harness);
+        button(host, '.product-catalog__open').click();
+        await vi.waitFor(() => {
+            TestBed.tick();
+            expect(document.querySelector('fd-product-detail .product-detail__favorite-btn button:enabled')).toBeInstanceOf(
+                HTMLButtonElement,
+            );
         });
+        const detail = document.querySelector('fd-product-detail');
+        if (!(detail instanceof HTMLElement)) {
+            throw new Error('Product details are missing');
+        }
+        button(detail, '.product-detail__favorite-btn button').click();
+        TestBed.tick();
+        expect(favoriteCount(host)).toBe('2');
+        expect(host.querySelector('.product-catalog__favorite button[aria-label^="PRODUCT_DETAIL.REMOVE_FAVORITE"]')).toBeInstanceOf(
+            HTMLButtonElement,
+        );
+        TestBed.inject(FdUiDialogService).closeAll();
+        TestBed.tick();
+        expect(products.queryOverview).toHaveBeenCalledOnce();
+        expect(products.getById).toHaveBeenCalledExactlyOnceWith(CATALOG_ITEM.id);
+        expect(readFavorites).not.toHaveBeenCalled();
+    });
+
+    it('keeps the newer overview count when a previously pending count finishes later', async () => {
+        const { products, readFavorites } = configureCatalog();
         const count = new Subject<PageOf<FavoriteProduct>>();
         readFavorites.mockReturnValueOnce(count);
         const harness = await RouterTestingHarness.create('/products');
@@ -939,14 +976,11 @@ describe('Catalog favorite count freshness', () => {
         products.queryOverview.mockReturnValueOnce(
             of({ allProducts: page([CATALOG_ITEM]), recentItems: [RECENT_ITEM], favoriteItems: [], favoriteTotalCount: 2 }),
         );
-
-        button(host, '.product-catalog__open').click();
-        await vi.dynamicImportSettled();
-        await vi.waitFor(() => {
-            harness.detectChanges();
-            expect(favoriteCount(host)).toBe('2');
-        });
-
+        const list = harness.fixture.debugElement.query(By.css('fd-product-list-page')).injector.get(ProductListFacade);
+        list.loadFavorites();
+        list.reloadCurrentPage();
+        TestBed.tick();
+        expect(favoriteCount(host)).toBe('2');
         count.next({ data: [], page: 1, limit: 1, totalItems: 1, totalPages: 1 });
         count.complete();
         harness.detectChanges();
@@ -955,42 +989,24 @@ describe('Catalog favorite count freshness', () => {
 });
 
 describe('Catalog favorite load recovery', () => {
-    it('keeps the current header count when the detail refresh fails and restores it on the next refresh', async () => {
-        const { openDialog, products, readFavorites, showError } = configureCatalog();
-        const afterClosed = (): Observable<ProductDetailActionResult> =>
-            of(new ProductDetailActionResult(RECENT_ITEM.id, 'FavoriteChanged'));
-        openDialog.mockReturnValue({ afterClosed });
+    it('keeps the header count when a count read fails and restores it on the next refresh', async () => {
+        const { readFavorites, showError } = configureCatalog();
         readFavorites.mockReturnValueOnce(throwError(() => new Error('Favorites temporarily unavailable')));
         const harness = await RouterTestingHarness.create('/products');
         const host = catalogRoot(harness);
-        const detailButton = button(host, '.product-catalog__open');
-
-        detailButton.click();
-        await vi.dynamicImportSettled();
-        await vi.waitFor(() => {
-            expect(showError).toHaveBeenCalledExactlyOnceWith('PRODUCT_FAVORITES.LOAD_ERROR');
-            expect(readFavorites).toHaveBeenCalledExactlyOnceWith(1, 1);
-        });
+        const list = harness.fixture.debugElement.query(By.css('fd-product-list-page')).injector.get(ProductListFacade);
+        list.loadFavorites();
         harness.detectChanges();
+        expect(showError).toHaveBeenCalledExactlyOnceWith('PRODUCT_FAVORITES.LOAD_ERROR');
         expect(favoriteCount(host)).toBe('1');
         expect(host.textContent).toContain(CATALOG_ITEM.name);
-
-        products.queryOverview.mockReturnValueOnce(
-            of({ allProducts: page([CATALOG_ITEM]), recentItems: [RECENT_ITEM], favoriteItems: [], favoriteTotalCount: 0 }),
-        );
-        detailButton.click();
-        await vi.dynamicImportSettled();
-        await vi.waitFor(() => {
-            harness.detectChanges();
-            expect(favoriteCount(host)).toBe('0');
-        });
-
+        list.loadFavorites();
+        harness.detectChanges();
+        expect(favoriteCount(host)).toBe('0');
         expect(readFavorites.mock.calls).toEqual([
             [1, 1],
             [1, 1],
         ]);
-        const expectedOverviewLoads = 3;
-        expect(products.queryOverview).toHaveBeenCalledTimes(expectedOverviewLoads);
         expect(showError).toHaveBeenCalledOnce();
     });
 
@@ -1037,6 +1053,17 @@ describe('Catalog favorite load recovery', () => {
 });
 
 describe('Catalog favorite row presentation', () => {
+    it('shows nutrients for the saved portion and keeps missing measurements distinct from zero', async () => {
+        const { readFavorites } = configureFavoritesPicker();
+        const favorite: FavoriteProduct = { ...favoriteFor(CATALOG_ITEM), unknownNutrients: ['proteinsPerBase'] };
+        readFavorites.mockReturnValue(of({ data: [favorite], page: 1, limit: PAGE_SIZE, totalItems: 1, totalPages: 1 }));
+        const harness = await RouterTestingHarness.create('/products');
+        const picker = openFavoritesPicker(harness);
+        expect(picker.querySelector('.favorite-row__calories')?.textContent).toContain('180');
+        expect(picker.querySelector('.favorite-row__content')?.textContent).toContain('150');
+        expect(picker.querySelector('.nutrient-badges__chip--protein .nutrient-badges__chip-value')?.textContent).toContain('—');
+        expect(picker.querySelector('.nutrient-badges__chip--fiber .nutrient-badges__chip-value')?.textContent).toContain('0');
+    });
     it('keeps the saved name after a failed photo and leaves an unsuccessful undo available for retry', async () => {
         const { readFavorites, removeFavorite, addFavorite } = configureFavoritesPicker();
         const favorite = { ...favoriteFor(CATALOG_ITEM), name: '  Pantry oil  ', imageUrl: '/saved-oil.jpg' };
@@ -1079,13 +1106,14 @@ describe('Catalog favorite row presentation', () => {
 
 describe('Catalog favorite undo pagination', () => {
     it('still reaches the last page when undo restores a favorite under a new ID', async () => {
-        const { readFavorites, removeFavorite, addFavorite } = configureFavoritesPicker();
+        const { readFavorites, removeFavorite, addFavorite, products } = configureFavoritesPicker();
         const lastPage = 3;
         const favorites = Array.from({ length: PAGE_SIZE * 2 + 1 }, (_, index) =>
             favoriteFor(makeProduct(`saved-${index + 1}`, `Saved product ${index + 1}`)),
         );
         const firstOnSecondPage = requiredItem(favorites, PAGE_SIZE);
         const originalId = firstOnSecondPage.id;
+        products.getById.mockReturnValueOnce(of(makeProduct(firstOnSecondPage.productId, firstOnSecondPage.productName)));
         const replacement = { ...firstOnSecondPage, id: entityId<'favorite-product'>('restored-page-two-favorite') };
         readFavorites.mockImplementation((current = 1, limit = PAGE_SIZE) => {
             const offset = (current - 1) * limit;
@@ -1116,6 +1144,7 @@ describe('Catalog favorite undo pagination', () => {
             firstOnSecondPage.productId,
             undefined,
             firstOnSecondPage.preferredPortionAmount,
+            0,
         );
 
         dialogButton(picker, 'PAGINATION.NEXT').click();
@@ -1764,6 +1793,7 @@ describe('Catalog product gallery details', () => {
             isOwnedByCurrentUser: false,
             visibility: ProductVisibility.Public,
         };
+        products.getById.mockReturnValueOnce(of(product));
         products.queryOverview.mockReturnValueOnce(
             of({ allProducts: page([product]), recentItems: [product], favoriteItems: [], favoriteTotalCount: 0 }),
         );
@@ -1776,13 +1806,13 @@ describe('Catalog product gallery details', () => {
             }
             return opened;
         });
-        const gallery = detail.querySelector('fd-public-product-gallery');
+        const gallery = detail.querySelector('.chooser fd-public-product-gallery');
         if (gallery === null) {
             throw new Error('Expected a photo gallery for the selected product');
         }
 
         expect(detail.querySelector('h2')?.textContent).toContain(product.name);
-        expect(detail.textContent).toContain('PRODUCT_DETAIL.WARNING_NOT_OWNER');
+        expect(products.getById).toHaveBeenCalledExactlyOnceWith(product.id);
         expect(detail.textContent).not.toContain('PRODUCT_DETAIL.EDIT_BUTTON');
         expect(detail.textContent).not.toContain('PRODUCT_DETAIL.DELETE_BUTTON');
         expect(gallery.querySelector('.cover img')?.getAttribute('src')).toBe(cover);

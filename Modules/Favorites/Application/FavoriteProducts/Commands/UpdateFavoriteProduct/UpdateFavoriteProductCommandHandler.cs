@@ -49,13 +49,17 @@ public sealed class UpdateFavoriteProductCommandHandler(
         }
 
         Result<FavoriteProductSourceModel> sourceResult = await sourceReadService
-            .GetAccessibleAsync(favorite.ProductId, userId, cancellationToken);
+            .GetAccessibleAsync(favorite.ProductId, userId, command.ExpectedMeasurementRevision, cancellationToken);
         if (sourceResult.IsFailure) {
-            return Result.Failure<FavoriteProductModel>(FavoriteProductErrors.NotFound(command.FavoriteProductId));
+            return Result.Failure<FavoriteProductModel>(sourceResult.Error.Kind == ErrorKind.Conflict
+                ? sourceResult.Error
+                : FavoriteProductErrors.NotFound(command.FavoriteProductId));
         }
 
-        favorite.UpdateName(command.Name);
-        favorite.UpdatePreferredQuantity(command.PreferredPortionAmount is { } amount ? PreferredProductQuantity.FromAmount(amount) : null);
+        if (!command.PreserveName) {
+            favorite.UpdateName(command.Name);
+        }
+        favorite.UpdatePreferredQuantity(PreferredProductQuantity.FromAmount(command.PreferredPortionAmount), sourceResult.Value.MeasurementRevision);
 
         await favoriteProductRepository.UpdateAsync(favorite, cancellationToken);
         return Result.Success(favorite.ToModel(sourceResult.Value));

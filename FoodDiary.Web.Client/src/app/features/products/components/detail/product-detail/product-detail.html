@@ -1,77 +1,112 @@
-<fd-ui-dialog size="lg" [bodyScrollInset]="compact() ? 'edge' : 'default'">
-    <header fdUiDialogHeader class="product-detail__header">
-        <div class="product-detail__header-row">
-            <div class="product-detail__title-group">
-                <fd-ui-button
-                    class="product-detail__favorite-btn fd-favorite-button fd-inline-center"
-                    appearance="plain-icon"
-                    variant="secondary"
-                    fill="text"
-                    iconSize="sm"
-                    [icon]="favoriteIcon()"
-                    [class.fd-favorite-button--active]="isFavorite()"
-                    [disabled]="isFavoriteLoading()"
-                    [fdUiHint]="favoriteAriaLabelKey() | translate"
-                    [ariaLabel]="favoriteAriaLabelKey() | translate"
-                    (click)="toggleFavorite()"
-                />
-                <h2 class="product-detail__title">{{ product.name }}</h2>
+@let item = product();
+@let unit = unitKey() | translate;
+@let quantity = amount() | localizedNumber: language() : 0 : 6;
+@let editingTotal = mode() === 'replace';
+<form method="post" [formRoot]="fields" (submit)="submit($event)">
+    <fd-ui-dialog size="lg" bodyScrollInset="edge" [disableClose]="detail.isFavoriteLoading()">
+        <div fdUiDialogHeader class="product-detail__header-row">
+            @if (images().length > 0) {
+                <fd-public-product-gallery class="square-cover compact-cover" [images]="images()" [name]="item.name" />
+            }
+            <div class="identity">
+                <h2 class="product-detail__title">{{ item.name }}</h2>
+                <div class="fd-ui-meta-text">
+                    <span [hidden]="!item.brand">{{ item.brand }} · </span>
+                    {{
+                        'MEAL_MANAGE.MANUAL_ITEM_PRODUCT_META'
+                            | translate
+                                : {
+                                      calories: (baseCalories() | localizedNumber: language() : 0 : 1) || '—',
+                                      amount: item.baseAmount | localizedNumber: language() : 0 : 6,
+                                      unit: unit,
+                                  }
+                    }}
+                </div>
             </div>
+            <fd-product-detail-actions
+                [catalog]="!editing"
+                [busy]="busy()"
+                [amount]="amount()"
+                [inDraft]="draft.currentAmount() > 0"
+                (remove)="remove()"
+            />
             <fd-ui-button
+                type="button"
                 appearance="plain-icon"
                 variant="secondary"
                 fill="text"
                 icon="close"
+                [disabled]="detail.isFavoriteLoading()"
+                [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
                 [ariaLabel]="'COMMON.CLOSE' | translate"
-                (click)="close()"
+                (click)="detail.close(item)"
             />
         </div>
-    </header>
 
-    <div #layout class="product-detail" [class.product-detail--with-photo]="images.length > 0" [class.product-detail--compact]="compact()">
-        @if (images.length > 0) {
-            <fd-public-product-gallery class="square-cover" [images]="images" [name]="product.name" />
-        }
-        <fd-product-detail-summary
-            [class.with-photo]="images.length > 0"
-            [class.compact-photo]="compact() && images.length > 0"
-            [class.compact]="compact()"
-            [product]="product"
-            [calories]="calories"
-            [baseUnitKey]="baseUnitKey"
-            [productTypeKey]="productTypeKey"
-            [qualityScore]="qualityScore"
-            [qualityGrade]="qualityGrade"
-            [macroSummaryBlocks]="macroBlocks"
-        />
-    </div>
-
-    <ng-template #add>
-        <fd-ui-button variant="secondary" fill="outline" icon="restaurant" (click)="addToMeal()">{{
-            'PRODUCT_CARD.ADD_TO_MEAL' | translate
-        }}</fd-ui-button>
-    </ng-template>
-    <ng-template #actions>
-        <fd-product-detail-actions
-            [class.compact]="compact()"
-            [canModify]="canModify"
-            [canChangeVisibility]="product.isOwnedByCurrentUser"
-            [warningMessage]="warningMessage"
-            [isDuplicateInProgress]="isDuplicateInProgress()"
-            (edit)="onEdit()"
-            (delete)="onDelete()"
-            (duplicate)="onDuplicate()"
-        >
-            @if (!compact()) {
-                <ng-container [ngTemplateOutlet]="add" />
+        <div class="product-detail">
+            <div class="chooser" [class.with-photo]="images().length > 0">
+                @if (images().length > 0) {
+                    <fd-public-product-gallery class="square-cover" [images]="images()" [name]="item.name" />
+                }
+                <fd-product-portion
+                    [draft]="draft"
+                    [product]="item"
+                    [fields]="fields"
+                    [unit]="unit"
+                    [loading]="detail.loading()"
+                    [(mode)]="mode"
+                />
+            </div>
+            @if (error(); as errorKey) {
+                <div class="portion-error fd-row fd-wrap fd-gap-card-item" role="alert">
+                    {{ errorKey | translate: { max: maxAmount | localizedNumber: language() } }}
+                    <fd-ui-button type="button" size="sm" fill="text" icon="refresh" [hidden]="!detail.failed()" (click)="detail.retry()">{{
+                        'ERRORS.RETRY' | translate
+                    }}</fd-ui-button>
+                </div>
             }
-        </fd-product-detail-actions>
-    </ng-template>
+            <fd-product-portion-balance [draft]="draft" [mode]="mode()" [amount]="amount()" [unit]="unit" [loading]="detail.loading()" />
+            <details #info (toggle)="expanded.set(info.open)">
+                <summary class="fd-row fd-gap-card-item">
+                    {{ 'PRODUCT_PORTION.ABOUT' | translate }}
+                    <fd-ui-icon size="sm" [name]="expanded() ? 'expand_less' : 'expand_more'" />
+                </summary>
+                @if (expanded()) {
+                    <fd-product-detail-summary
+                        class="compact"
+                        [product]="item"
+                        [calories]="item.caloriesPerBase"
+                        [baseUnitKey]="unitKey()"
+                        [productTypeKey]="about().typeKey"
+                        [qualityScore]="about().score"
+                        [qualityGrade]="item.qualityGrade"
+                        [macroSummaryBlocks]="about().macros"
+                    />
+                }
+            </details>
+        </div>
 
-    @if (compact()) {
-        <ng-container [ngTemplateOutlet]="actions" />
-    }
-    <div fdUiDialogFooter class="product-detail__footer" [class.product-detail__footer--compact]="compact()">
-        <ng-container [ngTemplateOutlet]="compact() ? add : actions" />
-    </div>
-</fd-ui-dialog>
+        <div fdUiDialogFooter class="product-detail__footer fd-ui-actions fd-ui-actions--end">
+            <fd-ui-button
+                class="cancel"
+                type="button"
+                fill="outline"
+                [disabled]="detail.isFavoriteLoading()"
+                [disabledReason]="'DISABLED_HINTS.OPERATION_BUSY' | translate"
+                (click)="detail.close(item)"
+                >{{ 'COMMON.CANCEL' | translate }}</fd-ui-button
+            >
+            <fd-ui-button
+                type="submit"
+                [icon]="editingTotal ? 'check' : 'add'"
+                [disabled]="disabled()"
+                [disabledReason]="error() ?? (busy() ? 'DISABLED_HINTS.OPERATION_BUSY' : 'PRODUCT_PORTION.CHOOSE') | translate"
+            >
+                {{
+                    (editingTotal ? 'PRODUCT_PORTION.SAVE' : 'PRODUCT_PORTION.ADD')
+                        | translate: { quantity: quantity ? `${quantity} ${unit}` : '' }
+                }}
+            </fd-ui-button>
+        </div>
+    </fd-ui-dialog>
+</form>

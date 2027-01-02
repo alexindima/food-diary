@@ -2,20 +2,15 @@ using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Products.Contracts.Models;
 using FoodDiary.Modules.Products.Application.Models;
 using FoodDiary.Modules.Products.Application.Common;
-using FoodDiary.Modules.Products.Domain.Contracts.ValueObjects;
 
 namespace FoodDiary.Modules.Products.Application.Mappings;
 
 public static class ProductOverviewReadMappings {
     public static ProductModel ToFavoriteModel(
-        this ProductOverviewReadItem product, Guid favoriteId, DateTime createdAtUtc, double? preferredPortionAmount) {
-        // Favorites predate measurement revisions. Never reuse an old amount in a changed unit.
-        bool canUsePreference = preferredPortionAmount is > 0 and <= ProductUnitQuantity.MaxValue &&
-            (product.MeasurementRevision == 0 || createdAtUtc > product.ModifiedOnUtc);
-        return product.ToModel(isFavorite: true, favoriteId) with {
-            PreferredPortionAmount = canUsePreference ? preferredPortionAmount : null,
+        this ProductOverviewReadItem product, Guid favoriteId, double? preferredPortionAmount) =>
+        product.ToModel(isFavorite: true, favoriteId) with {
+            PreferredPortionAmount = preferredPortionAmount,
         };
-    }
 
     public static ProductModel ToModel(
         this ProductOverviewReadItem product,

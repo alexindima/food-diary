@@ -6831,6 +6831,8 @@ test.describe('product redesign regression', () => {
             await card.locator('.product-catalog__open').click();
             const detail = page.locator('fd-product-detail');
             await expect(detail.getByRole('tab')).toHaveCount(0);
+            await expect(detail.locator('.portion__macros dd')).toHaveCount(MEAL_DIALOG_MACRO_COUNT);
+            await detail.locator('summary').click();
             await expect(detail.locator('.product-detail__macro-summary dd')).toHaveCount(MEAL_DIALOG_MACRO_COUNT + 1);
             await expect(detail).toContainText('100');
             await page.screenshot({ path: testInfo.outputPath(`product-detail-${width}.png`) });
@@ -7405,6 +7407,9 @@ test.describe('compact recent products', () => {
                 imageUrl: TEST_IMAGE_URLS[index % TEST_IMAGE_URLS.length],
             }));
             const firstPage = { data: products, page: 1, limit: 10, totalPages: 2, totalItems: 11 };
+            await page.route(`**/api/v1/products/${fixtureUuid('recent-0')}`, async route =>
+                route.fulfill({ json: { ...products[0], lastPortionAmount: 75 } }),
+            );
             await page.route('**/api/v1/products/overview**', async route => {
                 expect(new URL(route.request().url()).searchParams.get('repeatPortionsOnly')).toBe('true');
                 await route.fulfill({
@@ -7451,10 +7456,10 @@ test.describe('compact recent products', () => {
             await panel.getByRole('button', { name: 'Undo', exact: true }).click();
             await expect(panel.locator('.draft-panel__open')).toBeVisible();
             await page.locator('.product-catalog__add button').first().click();
-            const portion = page.locator('fd-product-portion-dialog');
+            const portion = page.locator('fd-product-detail');
             await expect(portion.locator('input').first()).toHaveValue('75');
             await expect(portion.evaluate(el => el.scrollWidth <= innerWidth)).resolves.toBe(true);
-            await portion.getByRole('button', { name: 'Cancel', exact: true }).click();
+            await portion.getByRole('button', { name: 'Close', exact: true }).click();
             await expect(portion).toHaveCount(0);
             await page.locator('fd-ui-pagination').getByRole('button', { name: '2', exact: true }).click();
             await expect(recent).toHaveCount(0);

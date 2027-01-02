@@ -1,169 +1,214 @@
-import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
+import { HTTP_STATUS } from 'fd-api/http-status';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
-import { catchError, map, of, switchMap, take } from 'rxjs';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { catchError, defaultIfEmpty, finalize, map, type Observable, of, take } from 'rxjs';
 
 import {
     ConfirmDeleteDialogComponent,
     type ConfirmDeleteDialogData,
 } from '../../../../components/shared/confirm-delete-dialog/confirm-delete-dialog';
-import type { Product } from '../../../../shared/models/product.data';
-import { entityId } from '../../../../shared/models/semantics/entity-id';
-import { acceptCurrentResourceResult } from '../../../../shared/state/resource-result';
+import type { FavoriteProduct, Product } from '../../../../shared/models/product.data';
+import { isConsumedQuantity } from '../../../../shared/models/semantics/meal-quantity';
 import { FavoriteProductService } from '../../api/favorite-product.service';
 import { ProductService } from '../../api/product.service';
 import { ProductDetailActionResult } from '../../components/detail/product-detail-lib/product-detail.types';
+import { ProductFavoriteChangesService } from '../favorites/product-favorite-changes.service';
 
 @Injectable()
 export class ProductDetailFacade {
     private readonly productService = inject(ProductService);
     private readonly favoriteProductService = inject(FavoriteProductService);
+    private readonly changes = inject(ProductFavoriteChangesService);
     private readonly dialogRef = inject(FdUiDialogRef<unknown, ProductDetailActionResult>);
     private readonly fdDialogService = inject(FdUiDialogService);
+    private readonly toast = inject(FdUiToastService);
     private readonly translate = inject(TranslateService);
     private readonly destroyRef = inject(DestroyRef);
 
-    public readonly isFavorite = signal(false);
-    public readonly isFavoriteLoading = signal(false);
-    public readonly isDuplicateInProgress = signal(false);
-
-    private initialFavoriteState = false;
-    private favoriteProductId: string | null = null;
-    private readonly requestedFavorite = signal<{ id: Product['id']; fallback: boolean } | undefined>(undefined);
-    private readonly favoriteCheck = rxResource({
-        params: this.requestedFavorite,
-        stream: ({ params, abortSignal }) =>
-            this.favoriteProductService.isFavorite(params.id).pipe(
-                catchError(() => of(params.fallback)),
-                map(
-                    acceptCurrentResourceResult({ params, abortSignal }, this.requestedFavorite, isFavorite => {
-                        this.initialFavoriteState = isFavorite;
-                        this.isFavorite.set(isFavorite);
-                    }),
-                ),
+    private readonly requested = signal<Product | undefined>(undefined);
+    private readonly details = rxResource({
+        params: this.requested,
+        stream: ({ params }) =>
+            this.productService.getById(params.id).pipe(
+                map(product => (product?.id === params.id ? product : null)),
+                defaultIfEmpty(null),
+                catchError(() => of(null)),
             ),
     });
+    public readonly product = computed<Product>(() => {
+        const product = this.details.value() ?? this.requested();
+        if (product === undefined) {
+            throw new Error('Product details must be initialized before use');
+        }
+        return product;
+    });
+    public readonly loading = this.details.isLoading;
+    public readonly failed = computed(() => !this.loading() && this.details.value() === null);
+    public readonly isFavorite = computed(() => this.product().isFavorite === true);
+    public readonly isFavoriteLoading = signal(false);
+    public readonly isDuplicateInProgress = signal(false);
+    private allowActions = false;
+    private favoriteChanged = false;
 
-    public initialize(product: Product): void {
-        this.stopFavoriteCheck();
-        this.initialFavoriteState = product.isFavorite ?? false;
-        this.isFavorite.set(this.initialFavoriteState);
-        this.favoriteProductId = product.favoriteProductId ?? null;
-
-        this.requestedFavorite.set({ id: product.id, fallback: this.initialFavoriteState });
+    public initialize(product: Product, allowActions = true): void {
+        if (this.isFavoriteLoading()) {
+            return;
+        }
+        this.allowActions = allowActions;
+        this.favoriteChanged = false;
+        this.requested.set(product);
     }
 
-    private stopFavoriteCheck(): void {
-        this.requestedFavorite.set(undefined);
-        this.favoriteCheck.set(undefined);
+    public retry(): void {
+        if (!this.loading() && !this.isFavoriteLoading()) {
+            this.details.reload();
+        }
     }
 
     public close(product: Product): void {
-        if (this.hasFavoriteChanged()) {
+        if (this.isFavoriteLoading()) {
+            return;
+        }
+        if (this.favoriteChanged) {
             this.dialogRef.close(new ProductDetailActionResult(product.id, 'FavoriteChanged', true));
             return;
         }
-
         this.dialogRef.close();
     }
 
     public edit(product: Product): void {
-        this.dialogRef.close(new ProductDetailActionResult(product.id, 'Edit', this.hasFavoriteChanged()));
+        if (this.canManage(product) && this.product().isOwnedByCurrentUser) {
+            this.dialogRef.close(new ProductDetailActionResult(product.id, 'Edit', this.favoriteChanged));
+        }
     }
 
     public delete(product: Product): void {
-        const data = this.buildConfirmDeleteData(product);
-
+        if (!this.canManage(product) || !this.product().isOwnedByCurrentUser || this.product().usageCount > 0) {
+            return;
+        }
+        const current = this.product();
+        const data = this.buildConfirmDeleteData(current);
         this.fdDialogService
             .open(ConfirmDeleteDialogComponent, { data, size: 'sm' })
             .afterClosed()
             .pipe(take(1), takeUntilDestroyed(this.destroyRef))
             .subscribe(confirm => {
-                if (confirm === true) {
-                    this.dialogRef.close(new ProductDetailActionResult(product.id, 'Delete', this.hasFavoriteChanged()));
+                if (confirm === true && this.product() === current && this.canManage(current)) {
+                    this.dialogRef.close(new ProductDetailActionResult(current.id, 'Delete', this.favoriteChanged));
                 }
             });
     }
 
     public duplicate(product: Product): void {
-        if (this.isDuplicateInProgress()) {
+        if (!this.canManage(product)) {
             return;
         }
-
         this.isDuplicateInProgress.set(true);
-        this.productService
-            .getById(product.id)
-            .pipe(take(1), takeUntilDestroyed(this.destroyRef))
-            .subscribe({
-                next: source => {
-                    if (source === null) {
-                        this.isDuplicateInProgress.set(false);
-                        return;
-                    }
-                    this.dialogRef.close(new ProductDetailActionResult(source.id, 'Duplicate', this.hasFavoriteChanged(), source));
-                },
-                error: () => {
-                    this.isDuplicateInProgress.set(false);
-                },
-            });
+        this.dialogRef.close(new ProductDetailActionResult(product.id, 'Duplicate', this.favoriteChanged, this.product()));
     }
 
-    public toggleFavorite(product: Product): void {
-        if (this.isFavoriteLoading()) {
+    public toggleFavorite(product: Product, amount?: number): void {
+        if (!this.ready() || product.id !== this.product().id) {
             return;
         }
+        const current = this.product();
+        if (!this.isFavorite()) {
+            this.savePortion(amount ?? current.defaultPortionAmount, false);
+            return;
+        }
+        const id = current.favoriteProductId;
+        if (id === undefined || id === null || id.length === 0) {
+            this.retry();
+            return;
+        }
+        this.mutate(this.favoriteProductService.remove(id).pipe(map(() => null)), 'PRODUCT_FAVORITES.REMOVE_ERROR', false);
+    }
 
-        this.stopFavoriteCheck();
+    public rememberPortion(amount: number): void {
+        if (this.ready()) {
+            this.savePortion(amount, true);
+        }
+    }
+
+    private ready(): boolean {
+        return (
+            !this.loading() &&
+            this.details.value() !== null &&
+            this.details.hasValue() &&
+            !this.isFavoriteLoading() &&
+            !this.isDuplicateInProgress()
+        );
+    }
+
+    private canManage(product: Product): boolean {
+        return this.allowActions && this.ready() && this.product().id === product.id;
+    }
+
+    private savePortion(amount: number, notify: boolean): void {
+        if (!isConsumedQuantity(amount)) {
+            return;
+        }
+        const { id, favoriteProductId, measurementRevision = 0, preferredPortionAmount } = this.product();
+        const errorKey = notify ? 'PRODUCT_PORTION.REMEMBER_ERROR' : 'PRODUCT_FAVORITES.ADD_ERROR';
+        if (!this.isFavorite()) {
+            this.mutate(this.favoriteProductService.add(id, undefined, amount, measurementRevision), errorKey, notify);
+        } else if (favoriteProductId === undefined || favoriteProductId === null || favoriteProductId.length === 0) {
+            this.retry();
+        } else if (amount !== preferredPortionAmount) {
+            this.mutate(
+                this.favoriteProductService.update(favoriteProductId, null, amount, {
+                    expectedMeasurementRevision: measurementRevision,
+                    preserveName: true,
+                }),
+                errorKey,
+                notify,
+            );
+        }
+    }
+
+    private mutate(request: Observable<FavoriteProduct | null>, errorKey: string, notify: boolean): void {
+        const product = this.product();
+        const unlock = this.dialogRef.acquireDismissalLock();
         this.isFavoriteLoading.set(true);
-
-        if (this.isFavorite()) {
-            this.removeFavorite(product);
-            return;
-        }
-
-        this.favoriteProductService
-            .add(product.id, undefined, product.defaultPortionAmount)
-            .pipe(take(1), takeUntilDestroyed(this.destroyRef))
+        request
+            .pipe(
+                take(1),
+                takeUntilDestroyed(this.destroyRef),
+                finalize(() => {
+                    this.isFavoriteLoading.set(false);
+                    unlock();
+                }),
+            )
             .subscribe({
                 next: favorite => {
-                    this.isFavorite.set(true);
-                    this.favoriteProductId = favorite.id;
-                    this.isFavoriteLoading.set(false);
+                    const updated = {
+                        ...product,
+                        isFavorite: favorite !== null,
+                        favoriteProductId: favorite?.id ?? null,
+                        preferredPortionAmount: favorite?.preferredPortionAmount ?? null,
+                    };
+                    this.details.set(updated);
+                    this.favoriteChanged = true;
+                    this.changes.report(updated, product.isFavorite === true);
+                    if (notify) {
+                        this.toast.success(this.translate.instant('PRODUCT_PORTION.REMEMBERED'));
+                    }
                 },
-                error: () => {
-                    this.isFavoriteLoading.set(false);
+                error: (error: unknown) => {
+                    this.toast.error(this.translate.instant(errorKey));
+                    if (
+                        error instanceof HttpErrorResponse &&
+                        (error.status === HTTP_STATUS.Conflict || error.status === HTTP_STATUS.NotFound)
+                    ) {
+                        this.details.reload();
+                    }
                 },
             });
-    }
-
-    public hasFavoriteChanged(): boolean {
-        return this.initialFavoriteState !== this.isFavorite();
-    }
-
-    private removeFavorite(product: Product): void {
-        const favoriteId = this.favoriteProductId;
-        const request$ =
-            favoriteId !== null && favoriteId.length > 0
-                ? this.favoriteProductService.remove(entityId<'favorite-product'>(favoriteId))
-                : this.favoriteProductService.getLookupPage().pipe(
-                      switchMap(favorites => {
-                          const match = favorites.find(favorite => favorite.productId === product.id);
-                          return match === undefined ? of(null) : this.favoriteProductService.remove(match.id);
-                      }),
-                  );
-
-        request$.pipe(take(1), takeUntilDestroyed(this.destroyRef)).subscribe({
-            next: () => {
-                this.isFavorite.set(false);
-                this.favoriteProductId = null;
-                this.isFavoriteLoading.set(false);
-            },
-            error: () => {
-                this.isFavoriteLoading.set(false);
-            },
-        });
     }
 
     private buildConfirmDeleteData(product: Product): ConfirmDeleteDialogData {

@@ -2169,7 +2169,7 @@
       "kind": "class",
       "role": "Query",
       "path": "FoodDiary.ReadModel.Composition/Favorites/FavoriteProductQuery.cs",
-      "line": 15
+      "line": 16
     },
     {
       "name": "FavoriteRecipeQuery",
@@ -17471,7 +17471,7 @@
       "kind": "class",
       "role": "Validator",
       "path": "Modules/Favorites/Application/FavoriteProducts/Commands/AddFavoriteProduct/AddFavoriteProductCommandValidator.cs",
-      "line": 5
+      "line": 6
     },
     {
       "name": "RemoveFavoriteProductCommand",
@@ -17506,14 +17506,14 @@
       "kind": "class",
       "role": "Validator",
       "path": "Modules/Favorites/Application/FavoriteProducts/Commands/UpdateFavoriteProduct/UpdateFavoriteProductCommandValidator.cs",
-      "line": 5
+      "line": 6
     },
     {
       "name": "FavoriteProductMappings",
       "kind": "class",
       "role": "Other",
       "path": "Modules/Favorites/Application/FavoriteProducts/Mappings/FavoriteProductMappings.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "GetFavoriteProductPageQuery",
@@ -17912,7 +17912,7 @@
       "kind": "record",
       "role": "ValueObject",
       "path": "Modules/Favorites/Domain/ValueObjects/PreferredProductQuantity.cs",
-      "line": 3
+      "line": 5
     },
     {
       "name": "ModuleRegistration",
@@ -28902,7 +28902,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Products/Application/Mappings/ProductOverviewReadMappings.cs",
-      "line": 9
+      "line": 8
     },
     {
       "name": "CatalogProductImportResult",
@@ -28979,7 +28979,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Products/Application/Queries/GetProductById/GetProductByIdQueryHandler.cs",
-      "line": 15
+      "line": 19
     },
     {
       "name": "GetProductByIdQueryValidator",
@@ -29371,7 +29371,7 @@
       "kind": "class",
       "role": "Service",
       "path": "Modules/Products/Infrastructure/FavoriteProductSourceReadService.cs",
-      "line": 11
+      "line": 12
     },
     {
       "name": "CachedProductRepository",

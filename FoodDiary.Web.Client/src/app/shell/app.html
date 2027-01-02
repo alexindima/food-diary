@@ -50,9 +50,11 @@
             @if (routeContentActive()) {
                 <router-outlet class="fd-root__content" />
             }
-            @if (usesPublicSiteChrome()) {
-                <fd-public-site-footer [path]="currentPath()" (marketingSettingsRequested)="marketingSettingsOpen.set(true)" />
-                <fd-marketing-consent [settingsOpen]="marketingSettingsOpen()" (closed)="closeMarketingSettings()" />
+            @defer (when usesPublicSiteChrome(); hydrate on immediate) {
+                @if (usesPublicSiteChrome()) {
+                    <fd-public-site-footer [path]="currentPath()" (marketingSettingsRequested)="marketingSettingsOpen.set(true)" />
+                    <fd-marketing-consent [settingsOpen]="marketingSettingsOpen()" (closed)="closeMarketingSettings()" />
+                }
             }
         </div>
         @defer (when usesAuthenticatedShell()) {

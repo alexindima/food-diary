@@ -37,6 +37,7 @@ import {
 import type { ProductListFiltersDialogResult } from '../../components/list/product-list-filters-dialog/product-list-filters-dialog.types';
 import type { ProductFavoritesPickerData } from '../../dialogs/product-favorites-picker/product-favorites-picker';
 import type { OpenFoodFactsProduct } from '../../models/open-food-facts.data';
+import { ProductFavoriteChangesService } from '../favorites/product-favorite-changes.service';
 import { OpenFoodFactsSearchFacade } from './open-food-facts-search.facade';
 import { ProductListFacade } from './product-list.facade';
 import { readProductListQuery } from './product-list-query';
@@ -58,7 +59,6 @@ let productService: {
     deleteById: ReturnType<typeof vi.fn>;
 };
 let favoriteProductService: {
-    getLookupPage: ReturnType<typeof vi.fn>;
     getPage: ReturnType<typeof vi.fn>;
     add: ReturnType<typeof vi.fn>;
     update: ReturnType<typeof vi.fn>;
@@ -87,7 +87,6 @@ beforeEach(() => {
         deleteById: vi.fn(),
     };
     favoriteProductService = {
-        getLookupPage: vi.fn(),
         getPage: vi.fn().mockReturnValue(of({ data: [], totalItems: 1 })),
         add: vi.fn(),
         update: vi.fn(),
@@ -132,7 +131,6 @@ beforeEach(() => {
     );
     productService.getById.mockReturnValue(of(createProduct()));
     productService.deleteById.mockReturnValue(of(void 0));
-    favoriteProductService.getLookupPage.mockReturnValue(of([createFavoriteProduct()]));
     favoriteProductService.add.mockReturnValue(of(createFavoriteProduct()));
     favoriteProductService.remove.mockReturnValue(of(null));
     openFoodFactsService.search.mockReturnValue(of([createOpenFoodFactsProduct()]));
@@ -228,33 +226,40 @@ describe('ProductListFacade overview', () => {
 });
 
 describe('ProductListFacade product details', () => {
-    it('reloads favorites and the current page after a favorite change', async () => {
+    it('updates the list and recent rows as soon as the detail change succeeds, without duplicate reads on close', async () => {
         dialogService.open.mockReturnValue({
             afterClosed: () => of(new ProductDetailActionResult('product-1', 'FavoriteChanged')),
         });
         const loadFavoritesSpy = vi.spyOn(facade, 'loadFavorites');
         const reloadSpy = vi.spyOn(facade, 'reloadCurrentPage');
-
+        const changed = {
+            ...requiredItem(facade.recentProducts(), 0),
+            isFavorite: true,
+            favoriteProductId: createFavoriteProduct().id,
+            preferredPortionAmount: 75,
+        };
+        TestBed.inject(ProductFavoriteChangesService).report(changed, false);
+        expect(requiredItem(facade.recentProducts(), 0)).toMatchObject(changed);
+        expect(requiredItem(facade.productData.items(), 0)).toMatchObject(changed);
+        expect(facade.favoriteTotalCount()).toBe(2);
         await facade.handleProductDetailsAsync(createProduct());
-
-        expect(loadFavoritesSpy).toHaveBeenCalledTimes(1);
-        expect(reloadSpy).toHaveBeenCalledTimes(1);
+        expect(loadFavoritesSpy).not.toHaveBeenCalled();
+        expect(reloadSpy).not.toHaveBeenCalled();
     });
 
-    it('fetches the favorites total separately when the detail change reloads a filtered page', async () => {
-        dialogService.open.mockReturnValue({
-            afterClosed: () => of(new ProductDetailActionResult('product-1', 'FavoriteChanged')),
-        });
-        facade.searchModel.update(search => ({ ...search, search: 'Oats' }));
-        favoriteProductService.getPage.mockReturnValueOnce(of({ totalItems: 2 }));
-
-        await facade.handleProductDetailsAsync(createProduct());
-        TestBed.tick();
-
-        expect(productService.query).toHaveBeenCalled();
-        expect(productService.queryOverview).toHaveBeenCalledTimes(1);
-        expect(favoriteProductService.getPage).toHaveBeenCalledExactlyOnceWith(1, 1);
-        expect(facade.favoriteTotalCount()).toBe(2);
+    it('refreshes favorites-only membership but preserves the count for portion-only edits', () => {
+        const reload = vi.spyOn(facade, 'reloadCurrentPage');
+        facade.favoritesOnly.set(true);
+        const product = createProduct({ isFavorite: true, favoriteProductId: createFavoriteProduct().id, preferredPortionAmount: 150 });
+        TestBed.inject(ProductFavoriteChangesService).report(product, true);
+        expect(facade.favoriteTotalCount()).toBe(1);
+        expect(reload).not.toHaveBeenCalled();
+        TestBed.inject(ProductFavoriteChangesService).report(
+            { ...product, isFavorite: false, favoriteProductId: null, preferredPortionAmount: null },
+            true,
+        );
+        expect(facade.favoriteTotalCount()).toBe(0);
+        expect(reload).toHaveBeenCalledOnce();
     });
 
     it('opens a prefilled add page for copies and leaves the original product alone', async () => {
@@ -491,7 +496,7 @@ describe('ProductListFacade favorites', () => {
 
         facade.onProductFavoriteToggle(product);
 
-        expect(favoriteProductService.add).toHaveBeenCalledWith('product-1', 'Test product', DEFAULT_PORTION_AMOUNT);
+        expect(favoriteProductService.add).toHaveBeenCalledWith('product-1', 'Test product', DEFAULT_PORTION_AMOUNT, 0);
         expect(favoriteProductService.getPage).not.toHaveBeenCalled();
         expect(facade.productData.items()[0]).toEqual(expect.objectContaining({ isFavorite: true, favoriteProductId: 'favorite-1' }));
         expect(facade.favoriteLoadingIds().size).toBe(0);
@@ -500,6 +505,7 @@ describe('ProductListFacade favorites', () => {
     it('removes favorite product by looking up favorite id when product state has no favorite id', () => {
         const product = createProduct({ id: entityId<'product'>('product-1'), isFavorite: true, favoriteProductId: null });
         facade.productData.setData(createPage([product]));
+        productService.getById.mockReturnValueOnce(of({ ...product, favoriteProductId: createFavoriteProduct().id }));
 
         facade.onProductFavoriteToggle(product);
 
@@ -525,23 +531,42 @@ describe('Product creation from the catalog', () => {
     });
 });
 
+describe('ProductListFacade details dialog ownership', () => {
+    it('opens only once during a rapid click on details and add, then allows a new dialog after close', async () => {
+        const product = createProduct();
+        const closed = new Subject<null>();
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => closed });
+        const details = facade.handleProductDetailsAsync(product);
+        facade.onAddToMeal(product);
+        await vi.waitFor(() => {
+            expect(dialogService.open).toHaveBeenCalledOnce();
+        });
+        await expect(facade.handleProductDetailsAsync(product)).resolves.toBe(false);
+        expect(dialogService.open).toHaveBeenCalledOnce();
+        closed.next(null);
+        await details;
+        await facade.handleProductDetailsAsync(product);
+        expect(dialogService.open).toHaveBeenCalledTimes(2);
+    });
+
+    it('allows reopening after a dialog creation error', async () => {
+        dialogService.open.mockImplementationOnce(() => {
+            throw new Error('Dialog unavailable');
+        });
+        await expect(facade.handleProductDetailsAsync(createProduct())).resolves.toBe(false);
+        expect(toastService.error).toHaveBeenCalledWith('ERRORS.LOAD_FAILED_TITLE');
+        await facade.handleProductDetailsAsync(createProduct());
+        expect(dialogService.open).toHaveBeenCalledTimes(2);
+    });
+});
+
 describe('ProductListFacade recent measurements and filters', () => {
-    it('only reuses a historical portion for the same measurement and ignores invalid dialog results', () => {
-        const product = createProduct({ measurementRevision: 3 });
-        const portion = 75;
-        facade.recentProducts.set([
-            createProduct({ baseUnit: MeasurementUnit.PCS, lastPortionAmount: 1 }),
-            createProduct({ measurementRevision: 2, lastPortionAmount: 9 }),
-            { ...product, lastPortionAmount: portion },
-        ]);
-        for (const amount of [undefined, 0, NaN]) {
-            dialogService.open.mockReturnValueOnce({ afterClosed: () => of(amount) });
-            facade.onAddToMeal(product);
-        }
-        expect(dialogService.open).toHaveBeenLastCalledWith(
-            expect.any(Function),
-            expect.objectContaining({ data: { product, preferredAmount: portion } }),
-        );
+    it('forwards a personal portion outside the recent preview to the same details flow', () => {
+        const product = createProduct({ measurementRevision: 3, lastPortionAmount: 75 });
+        facade.recentProducts.set([createProduct({ measurementRevision: 2, lastPortionAmount: 9 })]);
+        const open = vi.spyOn(facade, 'handleProductDetailsAsync').mockResolvedValue(false);
+        facade.onAddToMeal(product);
+        expect(open).toHaveBeenCalledExactlyOnceWith(product);
         expect(quickMealService.addProductWithUndo).not.toHaveBeenCalled();
     });
     it('repeats only a positive finite amount', () => {
@@ -605,14 +630,15 @@ describe('ProductListFacade actions', () => {
         expect(facade.searchModel().search).toBe('4600000000000');
     });
 
-    it('adds selected product to quick meal draft', () => {
+    it('does not apply a portion again when closing product details', async () => {
         const product = createProduct();
-
-        const chosenAmount = 75;
-        dialogService.open.mockReturnValueOnce({ afterClosed: () => of(chosenAmount) });
-        facade.onAddToMeal(product);
-
-        expect(quickMealService.addProductWithUndo).toHaveBeenCalledWith(product, chosenAmount);
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => of(undefined) });
+        await facade.handleProductDetailsAsync(product);
+        expect(dialogService.open).toHaveBeenLastCalledWith(
+            expect.any(Function),
+            expect.objectContaining({ preset: 'detail', data: product }),
+        );
+        expect(quickMealService.addProductWithUndo).not.toHaveBeenCalled();
     });
 });
 
@@ -761,7 +787,7 @@ describe('ProductListFacade request lifecycle', () => {
     });
     it('opens favorites without fetching the full collection', () => {
         facade.openFavorites();
-        expect(favoriteProductService.getLookupPage).not.toHaveBeenCalled();
+        expect(productService.getById).not.toHaveBeenCalled();
         expect(favoriteProductService.getPage).not.toHaveBeenCalled();
         const options = requiredItem(dialogService.open.mock.calls, 0)[1] as {
             size: string;
@@ -792,7 +818,11 @@ describe('Product favorites picker callbacks', () => {
     });
     it('adds the current product with the saved portion amount', () => {
         const favorite = createFavoriteProduct({ preferredPortionAmount: DEFAULT_PORTION_AMOUNT });
-        const product = createProduct();
+        const product = createProduct({
+            isFavorite: true,
+            favoriteProductId: favorite.id,
+            preferredPortionAmount: favorite.preferredPortionAmount,
+        });
         productService.getById.mockReturnValue(of(product));
         let result: boolean | undefined;
         pickerActions()
@@ -814,6 +844,19 @@ describe('Product favorites picker callbacks', () => {
         expect(result).toBe(false);
         expect(quickMealService.addProductWithUndo).not.toHaveBeenCalled();
     });
+    it('rejects stale saved amounts even when a measurement changed back to its old unit', () => {
+        const favorite = createFavoriteProduct({ measurementRevision: 2 });
+        productService.getById.mockReturnValue(
+            of(createProduct({ isFavorite: true, favoriteProductId: favorite.id, measurementRevision: 4 })),
+        );
+        const callbacks = pickerActions();
+        const result = vi.fn();
+        callbacks.repeat(favorite).subscribe(result);
+        callbacks.restore(favorite).subscribe(result);
+        expect(result.mock.calls).toEqual([[false], [false]]);
+        expect(quickMealService.addProductWithUndo).not.toHaveBeenCalled();
+        expect(favoriteProductService.add).not.toHaveBeenCalled();
+    });
     it('rejects a stale unit both for adding to a meal and for undoing a favorite removal', () => {
         productService.getById.mockReturnValue(of(createProduct({ baseUnit: MeasurementUnit.PCS })));
         const favorite = createFavoriteProduct({ baseUnit: MeasurementUnit.G });
@@ -825,6 +868,9 @@ describe('Product favorites picker callbacks', () => {
         expect(quickMealService.addProductWithUndo).not.toHaveBeenCalled();
         expect(favoriteProductService.add).not.toHaveBeenCalled();
     });
+});
+
+describe('ProductListFacade favorite picker changes', () => {
     it('synchronizes the count and card and uses the new favorite id after undo', () => {
         const favorite = createFavoriteProduct();
         facade.favoriteTotalCount.set(1);
