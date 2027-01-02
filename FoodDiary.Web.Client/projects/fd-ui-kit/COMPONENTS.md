@@ -317,6 +317,8 @@ Line charts use this legend automatically for multiple series. Set `[showLegend]
 
 Universal single-line input.
 
+Use `appearance="quantity"` for a centered numeric amount between decrement and increment controls. Supply an accessible name when omitting the visible field label.
+
 The `id` input identifies the native input control and its label. The component host does not repeat that ID.
 
 Call `readNativeValue()` after the input has rendered to read the current native string, including an empty value. Use it when a browser may have changed the field without emitting an input event. Reading leaves the bound form value unchanged.

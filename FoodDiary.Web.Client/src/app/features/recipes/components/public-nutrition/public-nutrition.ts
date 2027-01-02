@@ -4,6 +4,8 @@ import { FdUiButtonComponent, FdUiCardSurfaceDirective, FdUiHintDirective, FdUiI
 
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
+import { scaledRecipeNutrition } from '../../../meals/contracts/quick-meal';
+import { cookedGramsPerServing } from '../../lib/recipe-weight';
 import type { PublicRecipe } from '../../models/public-recipe.data';
 
 @Component({
@@ -16,6 +18,7 @@ import type { PublicRecipe } from '../../models/public-recipe.data';
 export class PublicNutritionComponent {
     public readonly recipe = input.required<PublicRecipe>();
     protected readonly language = injectCurrentLanguage();
+    protected readonly grams = computed(() => cookedGramsPerServing(this.recipe()));
     protected readonly partialHint = computed(() => {
         const recipe = this.recipe();
         const names = recipe.missingIngredientNames ?? [];
@@ -26,14 +29,15 @@ export class PublicNutritionComponent {
     });
     protected readonly nutrients = computed(() => {
         const recipe = this.recipe();
+        const serving = scaledRecipeNutrition(recipe, 1 / recipe.servings);
         return [
-            { key: 'CALORIES', value: recipe.totalCalories, unit: 'PUBLIC_RECIPES.KCAL' },
-            { key: 'PROTEINS', value: recipe.totalProteins, unit: 'PUBLIC_RECIPE_UNITS.GRAMS' },
-            { key: 'FATS', value: recipe.totalFats, unit: 'PUBLIC_RECIPE_UNITS.GRAMS' },
-            { key: 'CARBS', value: recipe.totalCarbs, unit: 'PUBLIC_RECIPE_UNITS.GRAMS' },
-            { key: 'FIBER', value: recipe.totalFiber, unit: 'PUBLIC_RECIPE_UNITS.GRAMS' },
-            { key: 'ALCOHOL', value: recipe.totalAlcohol, unit: 'PUBLIC_RECIPE_UNITS.GRAMS' },
-        ].map(item => ({ ...item, value: item.value === null ? null : item.value / Math.max(1, recipe.servings) }));
+            { key: 'CALORIES', value: serving.calories, unit: 'PUBLIC_RECIPES.KCAL' },
+            { key: 'PROTEINS', value: serving.proteins, unit: 'PUBLIC_RECIPE_UNITS.GRAMS' },
+            { key: 'FATS', value: serving.fats, unit: 'PUBLIC_RECIPE_UNITS.GRAMS' },
+            { key: 'CARBS', value: serving.carbs, unit: 'PUBLIC_RECIPE_UNITS.GRAMS' },
+            { key: 'FIBER', value: serving.fiber, unit: 'PUBLIC_RECIPE_UNITS.GRAMS' },
+            { key: 'ALCOHOL', value: serving.alcohol, unit: 'PUBLIC_RECIPE_UNITS.GRAMS' },
+        ];
     });
     protected readonly hasNutrition = computed(() => this.nutrients().some(nutrient => nutrient.value !== null));
     protected readonly isPartial = computed(() => this.hasNutrition() && this.recipe().missingIngredientCount > 0);

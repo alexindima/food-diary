@@ -24,33 +24,48 @@ export function scaledMealItemNutrition(item: FoodAmount): ScaledNutrition {
         return UNKNOWN;
     }
     const ratio = item.amount / base;
-    const scale = (value: number | null | undefined): number | null =>
-        value !== undefined && value !== null && Number.isFinite(value) ? value * ratio : null;
-    if (item.type === 'product') {
-        const product = item.product;
-        return {
-            calories: scale(readProductNutrient(product, 'caloriesPerBase')),
-            proteins: scale(readProductNutrient(product, 'proteinsPerBase')),
-            fats: scale(readProductNutrient(product, 'fatsPerBase')),
-            carbs: scale(readProductNutrient(product, 'carbsPerBase')),
-            fiber: scale(readProductNutrient(product, 'fiberPerBase')),
-            alcohol: scale(readProductNutrient(product, 'alcoholPerBase')),
-        };
+    if (item.type === 'recipe') {
+        return scaledRecipeNutrition(item.recipe, ratio);
     }
-
-    return scaledRecipeNutrition(item.recipe, scale, item.recipe.unknownNutrients ?? []);
+    const product = item.product;
+    const scale = scaleBy(ratio);
+    return {
+        calories: scale(readProductNutrient(product, 'caloriesPerBase')),
+        proteins: scale(readProductNutrient(product, 'proteinsPerBase')),
+        fats: scale(readProductNutrient(product, 'fatsPerBase')),
+        carbs: scale(readProductNutrient(product, 'carbsPerBase')),
+        fiber: scale(readProductNutrient(product, 'fiberPerBase')),
+        alcohol: scale(readProductNutrient(product, 'alcoholPerBase')),
+    };
 }
 
-function scaledRecipeNutrition(
-    recipe: Recipe,
-    scale: (value: number | null | undefined) => number | null,
-    unknown: readonly string[],
-): ScaledNutrition {
+function scaleBy(ratio: number): (value: number | null | undefined) => number | null {
+    return value => {
+        const scaled = typeof value === 'number' ? value * ratio : null;
+        return Number.isFinite(scaled) ? scaled : null;
+    };
+}
+
+type RecipeTotals = Pick<
+    Recipe,
+    'totalCalories' | 'totalProteins' | 'totalFats' | 'totalCarbs' | 'totalFiber' | 'totalAlcohol' | 'missingIngredientCount'
+> & {
+    unknownNutrients?: readonly string[] | null;
+};
+
+function hasRecipeBasis(recipe: RecipeTotals, ratio: number): boolean {
     // An incomplete ingredient may lack only fiber or alcohol. Older snapshots without
     // field names cannot tell us which values were missing.
-    if ((recipe.missingIngredientCount ?? 0) > 0 && unknown.length === 0) {
+    return Number.isFinite(ratio) && ratio > 0 && ((recipe.missingIngredientCount ?? 0) <= 0 || (recipe.unknownNutrients?.length ?? 0) > 0);
+}
+
+/** Ratio is relative to the full batch, e.g. 1 / servings for one portion. */
+export function scaledRecipeNutrition(recipe: RecipeTotals, ratio: number): ScaledNutrition {
+    if (!hasRecipeBasis(recipe, ratio)) {
         return UNKNOWN;
     }
+    const unknown = recipe.unknownNutrients ?? [];
+    const scale = scaleBy(ratio);
     return {
         calories: unknown.some(name => /^calories(PerBase)?$/i.test(name)) ? null : scale(recipe.totalCalories),
         proteins: unknown.some(name => /^proteins?(PerBase)?$/i.test(name)) ? null : scale(recipe.totalProteins),

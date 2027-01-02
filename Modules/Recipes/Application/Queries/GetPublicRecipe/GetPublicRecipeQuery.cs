@@ -4,4 +4,4 @@ using FoodDiary.Results;
 
 namespace FoodDiary.Modules.Recipes.Application.Queries.GetPublicRecipe;
 
-public sealed record GetPublicRecipeQuery(Guid RecipeId) : IQuery<Result<PublicRecipeModel>>;
+public sealed record GetPublicRecipeQuery(Guid RecipeId, Guid? ViewerId = null) : IQuery<Result<PublicRecipeModel>>;

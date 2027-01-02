@@ -1,0 +1,112 @@
+@let p = portion;
+@let lang = p.language();
+@let kcal = 'GENERAL.UNITS.KCAL' | translate;
+@let grams = 'GENERAL.UNITS.G' | translate;
+@if (draft.currentAmount() > 0) {
+    <div class="existing">
+        <div>
+            <span
+                >{{ 'PRODUCT_PORTION.IN_DRAFT' | translate }} <strong>{{ p.currentLabel() }}</strong></span
+            >
+            <div class="fd-ui-meta-text">
+                {{ draft.today() ? ('RECIPE_PORTION.TODAY' | translate) : (date() | calendarDate: 'mediumDate' : lang)
+                }}<span [hidden]="!meal()"> · {{ meal() | translate }}</span>
+            </div>
+        </div>
+        <fd-ui-segmented-toggle
+            size="sm"
+            appearance="soft"
+            [hidden]="draft.stale()"
+            [fullWidth]="true"
+            [stackOnNarrow]="false"
+            [options]="modes"
+            [ariaLabel]="'PRODUCT_PORTION.MODE' | translate"
+            [(selectedValue)]="p.mode"
+        />
+        <span class="fd-ui-body-sm" [hidden]="!draft.stale()">{{ 'RECIPE_PORTION.STALE' | translate }}</span>
+    </div>
+}
+<div class="selection">
+    <div class="fd-stack fd-gap-card-item">
+        <div class="heading">
+            <strong>{{ 'RECIPE_PORTION.AMOUNT' | translate }}</strong>
+            <fd-ui-segmented-toggle
+                size="compact"
+                appearance="soft"
+                [hidden]="!p.grams()"
+                [fitContent]="true"
+                [stackOnNarrow]="false"
+                [options]="units"
+                [ariaLabel]="'RECIPE_PORTION.UNIT' | translate"
+                [selectedValue]="p.unit()"
+                (selectedValueChange)="p.switchUnit($event)"
+            />
+        </div>
+        <div class="adjust">
+            <fd-ui-button
+                type="button"
+                variant="secondary"
+                icon="remove"
+                [disabled]="decreaseDisabled()"
+                [disabledReason]="'PRODUCT_PORTION.CHOOSE' | translate"
+                [ariaLabel]="'PRODUCT_LIST.PORTION_DECREASE' | translate"
+                (click)="p.stepBy(-1)"
+            />
+            <fd-ui-input
+                type="number"
+                appearance="quantity"
+                autocomplete="off"
+                enterKeyHint="done"
+                [ariaLabel]="(p.unit() === 'grams' ? 'RECIPE_PORTION.GRAMS' : 'RECIPE_PORTION.SERVINGS') | translate"
+                [localizedNumber]="true"
+                [selectOnFocus]="true"
+                [formField]="p.fields"
+            />
+            <fd-ui-button
+                type="button"
+                variant="secondary"
+                icon="add"
+                [ariaLabel]="'PRODUCT_LIST.PORTION_INCREASE' | translate"
+                (click)="p.stepBy(1)"
+            />
+        </div>
+        <div class="presets">
+            @for (option of choices(); track option.value) {
+                <fd-ui-button
+                    size="sm"
+                    iconSize="sm"
+                    [fullWidth]="true"
+                    [variant]="option.selected ? 'primary' : 'secondary'"
+                    [fill]="option.selected ? 'solid' : 'outline'"
+                    [ariaPressed]="option.selected"
+                    [icon]="option.recommended ? 'track_changes' : undefined"
+                    (click)="p.choose(option.value)"
+                >
+                    {{ option.label | localizedNumber: lang : 0 : 2 }}
+                </fd-ui-button>
+            }
+        </div>
+    </div>
+    <div class="facts" aria-live="polite">
+        <div class="heading">
+            <strong>{{ 'RECIPE_PORTION.IN_PORTION' | translate }}</strong><span class="fd-ui-meta-text">{{ p.equivalent() }}</span>
+        </div>
+        <div class="energy">
+            <strong>{{ (draft.nutrition().calories | localizedNumber: lang : 0 : 1) || '—' }}</strong> {{ kcal }}
+        </div>
+        <dl>
+            @for (n of nutrients(); track n.key) {
+                <div [class]="n.key">
+                    <dt class="fd-ui-meta-text">{{ n.label | translate }}</dt>
+                    <dd>
+                        {{ (n.value | localizedNumber: lang : 0 : 1) || '—' }}<span [hidden]="n.value === null"> {{ grams }}</span>
+                    </dd>
+                </div>
+            }
+        </dl>
+    </div>
+</div>
+@if (p.error(); as key) {
+    <div class="error fd-ui-body-sm" role="alert">{{ key | translate }}</div>
+}
+<fd-recipe-portion-balance />

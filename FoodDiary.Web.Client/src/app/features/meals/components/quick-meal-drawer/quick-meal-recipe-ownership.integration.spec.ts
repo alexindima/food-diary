@@ -8,14 +8,16 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import { stubScrollIntoView } from '../../../../../testing/dom-testing';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
 import type { RecipeHttpResponse } from '../../../../shared/api/sdk/generated/model/recipe-http-response';
+import { UserService } from '../../../../shared/api/user.service';
 import { RecipeVisibility } from '../../../../shared/models/recipe.data';
+import { DAILY_NUTRITION, type DailyNutrition } from '../../../statistics/contracts/daily-nutrition';
 import { QuickMealDrawerComponent } from './quick-meal-drawer';
 
 const RECIPES_PATH = '/api/v1/recipes';
@@ -23,6 +25,7 @@ const MEALS_PATH = '/api/v1/meals';
 const SAVED_AT = '2026-11-21T08:00:00Z';
 const RECIPE = {
     id: 'catalog-soup',
+    servingRevision: 'soup-v1',
     name: 'Catalog soup',
     servings: 1,
     visibility: RecipeVisibility.Private,
@@ -32,7 +35,7 @@ const RECIPE = {
     isNutritionAutoCalculated: true,
     steps: [],
 } satisfies RecipeHttpResponse;
-const OTHER_RECIPE = { ...RECIPE, id: 'salad', name: 'Side salad' };
+const OTHER_RECIPE = { ...RECIPE, id: 'salad', servingRevision: 'salad-v1', name: 'Side salad' };
 const GRAMS_PER_SERVING = 100;
 const STALE_GRAMS_PER_SERVING = 80;
 const MERGED_SERVINGS = 2;
@@ -51,7 +54,7 @@ describe('Quick meal editing a recipe added again', () => {
         const add = recipeCardAdd(host, RECIPE.name);
         expect(add.disabled).toBe(false);
         add.click();
-        harness.detectChanges();
+        await confirmRecipeAsync(harness, http, RECIPE);
         expect(recipeAmount(host, RECIPE.name)).toContain('1 QUICK_MEAL.SERVINGS_ONE');
 
         recipeEdit(host, RECIPE.name).click();
@@ -63,7 +66,7 @@ describe('Quick meal editing a recipe added again', () => {
         expect(document.querySelector('fd-meal-manual-item-dialog, .cdk-overlay-backdrop')).toBeNull();
 
         recipeCardAdd(host, OTHER_RECIPE.name).click();
-        harness.detectChanges();
+        await confirmRecipeAsync(harness, http, OTHER_RECIPE);
         expect(recipeAmount(host, OTHER_RECIPE.name)).toContain('1 QUICK_MEAL.SERVINGS_ONE');
         expect(recipeEdit(host, RECIPE.name).disabled).toBe(true);
         expect(button(host, 'QUICK_MEAL.SAVE_ARIA').disabled).toBe(true);
@@ -72,7 +75,7 @@ describe('Quick meal editing a recipe added again', () => {
         expect(addAgain.disabled).toBe(false);
         expect(addAgain.closest('[inert]')).toBeNull();
         addAgain.click();
-        harness.detectChanges();
+        await confirmRecipeAsync(harness, http, RECIPE);
         expect(recipeAmount(host, RECIPE.name)).toContain('2 QUICK_MEAL.SERVINGS_OTHER');
         expect(document.querySelector('fd-meal-manual-item-dialog')).toBeNull();
 
@@ -113,8 +116,8 @@ describe('Quick meal editing a recipe added again', () => {
         const request = http.expectOne(matches('POST', MEALS_PATH));
         expect(request.request.body).toMatchObject({
             items: [
-                { recipeId: RECIPE.id, productId: null, amount: EDITED_SERVINGS },
-                { recipeId: OTHER_RECIPE.id, productId: null, amount: 1 },
+                { recipeId: RECIPE.id, productId: null, amount: EDITED_SERVINGS, expectedRecipeRevision: RECIPE.servingRevision },
+                { recipeId: OTHER_RECIPE.id, productId: null, amount: 1, expectedRecipeRevision: OTHER_RECIPE.servingRevision },
             ],
         });
         completeMeal(request);
@@ -127,6 +130,7 @@ const MEASURED_GRAMS_PER_SERVING = 120;
 const MIXED_RECIPE = {
     ...RECIPE,
     id: 'measured-soup',
+    servingRevision: 'mixed-v1',
     revision: 'catalog-before-edit',
     name: 'Measured soup',
     language: 'en',
@@ -158,19 +162,20 @@ const MIXED_RECIPE = {
         },
     ],
 } satisfies RecipeHttpResponse;
-const gramsOnlyRecipe: RecipeHttpResponse = {
+const gramsOnlyRecipe = {
     ...MIXED_RECIPE,
+    servingRevision: 'grams-v2',
     revision: 'recipe-after-edit',
     missingIngredientCount: 0,
     steps: MIXED_RECIPE.steps.map(step => ({ ...step, ingredients: step.ingredients.filter(item => item.productId !== undefined) })),
-};
+} satisfies RecipeHttpResponse;
 
 describe('Quick meal serving units after saving a recipe edit', () => {
     it('keeps the confirmed gram basis after an older mixed-ingredient read arrives', async () => {
         const { harness, http, host } = await renderRecipesAsync([MIXED_RECIPE]);
         const name = MIXED_RECIPE.name;
         recipeCardAdd(host, name).click();
-        harness.detectChanges();
+        await confirmRecipeAsync(harness, http, MIXED_RECIPE);
         recipeEdit(host, name).click();
         const obsoleteRead = http.expectOne(measuredRecipeRead(true));
         harness.detectChanges();
@@ -182,11 +187,12 @@ describe('Quick meal serving units after saving a recipe edit', () => {
         const readd = recipeCardAdd(host, name);
         expect(readd.disabled).toBe(false);
         readd.click();
-        harness.detectChanges();
+        await confirmRecipeAsync(harness, http, gramsOnlyRecipe, true);
         expect(recipeAmount(host, name)).toContain('2 QUICK_MEAL.SERVINGS_OTHER');
 
         recipeEdit(host, name).click();
-        http.expectOne(measuredRecipeRead(true)).flush(gramsOnlyRecipe);
+        // The confirmed recipe already carries the complete, updated ingredient list.
+        http.expectNone(measuredRecipeRead(true));
         const editor = await waitForEditorAsync(harness);
         const expectedGrams = MERGED_SERVINGS * MEASURED_GRAMS_PER_SERVING;
         expect(renderedRecipeQuantity(editor)).toEqual({ value: expectedGrams, label: GRAM_AMOUNT_LABEL });
@@ -222,13 +228,54 @@ describe('Quick meal serving units after saving a recipe edit', () => {
         save.click();
         const request = http.expectOne(matches('POST', MEALS_PATH));
         expect(request.request.body).toMatchObject({
-            items: [{ recipeId: MIXED_RECIPE.id, productId: null, amount: EDITED_SERVINGS }],
+            items: [
+                {
+                    recipeId: MIXED_RECIPE.id,
+                    productId: null,
+                    amount: EDITED_SERVINGS,
+                    expectedRecipeRevision: gramsOnlyRecipe.servingRevision,
+                },
+            ],
         });
         completeMeal(request);
     });
 });
 
 const GRAM_AMOUNT_LABEL = 'MEAL_MANAGE.ADD_ITEM_ROW.AMOUNT (PRODUCT_AMOUNT_UNITS.G)';
+
+async function confirmRecipeAsync(
+    harness: RouterTestingHarness,
+    http: HttpTestingController,
+    recipe: RecipeHttpResponse & { id: string },
+    replaceStale = false,
+): Promise<void> {
+    const detailRead = matches('GET', `${RECIPES_PATH}/${recipe.id}`);
+    http.expectOne(detailRead).flush(recipe);
+    const dialog = await vi.waitFor(() => {
+        harness.detectChanges();
+        return requiredElement(document.querySelector<HTMLElement>('fd-recipe-detail'), 'recipe detail');
+    });
+    http.expectOne(matches('GET', `/api/v1/favorite-recipes/check/${recipe.id}`)).flush(false);
+    harness.detectChanges();
+    const confirm = requiredElement(dialog.querySelector<HTMLButtonElement>('.recipe-detail__meal button'), 'confirm serving');
+    if (replaceStale) {
+        expect(dialog.textContent).toContain('RECIPE_PORTION.STALE');
+        expect(confirm.textContent).toContain('RECIPE_PORTION.REPLACE_WITH');
+        editorButton(dialog, String(MERGED_SERVINGS)).click();
+        harness.detectChanges();
+    } else {
+        expect(confirm.textContent).toContain('PRODUCT_PORTION.ADD');
+    }
+    expect(confirm.disabled).toBe(false);
+    confirm.click();
+    const latest = http.expectOne(detailRead);
+    expect(latest.request.params.get('includeDraft')).toBe('false');
+    latest.flush(recipe);
+    await vi.waitFor(() => {
+        harness.detectChanges();
+        expect(document.querySelector('fd-recipe-detail, .cdk-overlay-backdrop')).toBeNull();
+    });
+}
 
 async function removeTextIngredientAndSaveAsync(harness: RouterTestingHarness, http: HttpTestingController): Promise<void> {
     const navigation = harness.navigateByUrl(`/recipes/${MIXED_RECIPE.id}/edit`);
@@ -332,6 +379,8 @@ async function renderRecipesAsync(
             provideHttpClient(),
             provideHttpClientTesting(),
             provideTranslateTesting(),
+            { provide: UserService, useValue: { user: signal({ id: 'quick-meal-recipe-user', timeZoneId: null }) } },
+            { provide: DAILY_NUTRITION, useValue: vi.fn<DailyNutrition>().mockReturnValue(of(null)) },
             provideRouter(
                 [
                     {

@@ -314,6 +314,20 @@ describe('measured shopping additions', () => {
         { index: 2, item: { name: 'Salt', note: 'to taste' } },
     ];
 
+    it('tops up a single ingredient after adding a batch and passes its new total back to bulk additions', async () => {
+        await facade.addAllAsync(items(1));
+        const larger = requiredItem(items(portions), 0);
+        await facade.addAsync(larger.index, larger.item, larger.requiredAmount);
+        expect(api.update).toHaveBeenCalledExactlyOnceWith(list.id, {
+            expectedRevision: list.revision,
+            items: [expect.objectContaining({ name: 'Rice', amount: riceAmount })],
+        });
+        expect(facade.addedAmount(0)).toBe(riceAmount * portions);
+        await facade.addAsync(larger.index, larger.item, larger.requiredAmount);
+        await facade.addAllAsync([larger]);
+        expect(api.update).toHaveBeenCalledOnce();
+    });
+
     it('records only successful additions and never subtracts a previous amount or repeats a text item', async () => {
         await facade.addAllAsync(items(portions));
         dialogs.open.mockReturnValue({ afterClosed: () => of(list) });

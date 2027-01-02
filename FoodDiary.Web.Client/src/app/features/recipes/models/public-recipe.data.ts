@@ -30,6 +30,7 @@ export type PublicRecipe = {
     prepTime: number | null;
     cookTime: number | null;
     servings: number;
+    cookedWeightGrams?: number | null;
     recommendedPortions?: number | null;
     alternatePortions?: number | null;
     portionGroup?: string | null;

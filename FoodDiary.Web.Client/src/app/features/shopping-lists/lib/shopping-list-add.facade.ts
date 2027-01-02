@@ -196,8 +196,8 @@ export class ShoppingListAddFacade {
         }
     }
 
-    public async addAsync(key: number, item: ShoppingListItemDto): Promise<void> {
-        await this.addItemsAsync([{ index: key, item }]);
+    public async addAsync(key: number, item: ShoppingListItemDto, requiredAmount?: number): Promise<void> {
+        await this.addItemsAsync([{ index: key, item, requiredAmount }]);
     }
     public async addAllAsync(entries: IngredientEntry[]): Promise<void> {
         await this.addItemsAsync(entries, true);

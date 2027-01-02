@@ -11,6 +11,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
+import { DAILY_NUTRITION } from '../../../../../shared/lib/daily-nutrition';
 import { type Recipe, RecipeVisibility } from '../../../../../shared/models/recipe.data';
 import { recipeIngredientFromStored } from '../../../../../shared/models/recipe-ingredient';
 import { utcInstant } from '../../../../../shared/models/semantics/date-value';
@@ -24,7 +25,7 @@ const COOK_TIME_MINUTES = 20;
 const SERVINGS_COUNT = 4;
 const TOTAL_TIME_MINUTES = 30;
 const INGREDIENT_COUNT = 4;
-const EXPECTED_TAB_COUNT = 2;
+const EXPECTED_TAB_COUNT = 3;
 const EXPECTED_MACRO_BLOCK_COUNT = 5;
 const TOTAL_CALORIES = 800;
 const TOTAL_PROTEINS = 40;
@@ -42,6 +43,7 @@ const SUGAR_CALORIES_PER_BASE = 387;
 const mockRecipe: Recipe = {
     id: entityId<'recipe'>('1'),
     name: 'Test Recipe',
+    servingRevision: 'r1',
     comment: null,
     isOwnedByCurrentUser: true,
     prepTime: PREP_TIME_MINUTES,
@@ -121,6 +123,7 @@ const mockFdDialogService = {
 };
 
 const mockRecipeService = {
+    getById: vi.fn().mockReturnValue(of(mockRecipe)),
     duplicate: vi.fn().mockReturnValue(of({ ...mockRecipe, id: entityId<'recipe'>('2'), name: 'Test Recipe (Copy)' })),
 };
 
@@ -145,6 +148,7 @@ beforeEach(async () => {
             provideRouter([]),
             provideHttpClient(),
             provideHttpClientTesting(),
+            { provide: DAILY_NUTRITION, useValue: vi.fn() },
             { provide: FD_UI_DIALOG_DATA, useValue: mockRecipe },
             { provide: FdUiDialogRef, useValue: mockDialogRef },
             { provide: FdUiDialogService, useValue: mockFdDialogService },
@@ -189,14 +193,14 @@ describe('RecipeDetailComponent summary state', () => {
     });
 
     it('should have summary and cooking tabs', () => {
-        expect(component['tabs']).toHaveLength(EXPECTED_TAB_COUNT);
-        expect(requiredItem(component['tabs'], 0).value).toBe('summary');
-        expect(requiredItem(component['tabs'], 1).value).toBe('cook');
+        expect(component['tabs']()).toHaveLength(EXPECTED_TAB_COUNT);
+        expect(requiredItem(component['tabs'](), 1).value).toBe('summary');
+        expect(requiredItem(component['tabs'](), 2).value).toBe('cook');
     });
 
     it('switches modes with clicks and arrows, preserving checked cooking steps', () => {
         const host = fixture.nativeElement as HTMLElement;
-        const [summary, cook] = host.querySelectorAll<HTMLButtonElement>('[role="radio"]');
+        const [, summary, cook] = host.querySelectorAll<HTMLButtonElement>('[role="radio"]');
         if (summary === undefined || cook === undefined) {
             throw new Error('Missing recipe mode switch');
         }
@@ -299,6 +303,53 @@ describe('RecipeDetailComponent cooking and shopping progress', () => {
     });
 });
 
+describe('RecipeDetailComponent portion confirmation', () => {
+    it('requires a second confirmation after the server changes the recipe yield', async () => {
+        const fresh = { ...mockRecipe, servingRevision: 'r2', cookedWeightGrams: 800 };
+        mockRecipeService.getById.mockReturnValueOnce(of(fresh)).mockReturnValueOnce(of(fresh));
+        const portion = component['portion'];
+        const apply = vi.spyOn(portion.draft, 'apply').mockReturnValue(true);
+        const chosen = 1.5;
+        portion.choose(chosen);
+        await component['onAddToMealAsync']();
+        expect(apply).not.toHaveBeenCalled();
+        expect(mockDialogRef.close).not.toHaveBeenCalled();
+        expect(portion.changed()).toBe(true);
+        expect(portion.amount()).toBe(chosen);
+        expect(portion.grams()).toBe(fresh.cookedWeightGrams / SERVINGS_COUNT);
+        await component['onAddToMealAsync']();
+        expect(apply).toHaveBeenCalledExactlyOnceWith(fresh);
+    });
+
+    it('preserves the weighed amount when a recipe update changes grams per serving', async () => {
+        const portion = component['portion'];
+        const measured = { ...mockRecipe, cookedWeightGrams: 800 };
+        const updated = { ...measured, cookedWeightGrams: 400, servingRevision: 'new-yield' };
+        const grams = 100;
+        const oldAmount = 0.5;
+        portion.recipe.set(measured);
+        portion.switchUnit('grams');
+        portion.choose(oldAmount);
+        expect(portion.input()).toBe(grams);
+        mockRecipeService.getById.mockReturnValueOnce(of(updated));
+        await component['onAddToMealAsync']();
+        expect(portion.changed()).toBe(true);
+        expect(portion.unit()).toBe('grams');
+        expect(portion.input()).toBe(grams);
+        expect(portion.amount()).toBe(1);
+        expect(mockDialogRef.close).not.toHaveBeenCalled();
+    });
+
+    it('checks the active recipe before accepting a portion', async () => {
+        const draft = component['portion'].draft;
+        vi.spyOn(draft, 'apply').mockReturnValue(true);
+        await component['onAddToMealAsync']();
+        expect(draft.apply).toHaveBeenCalledExactlyOnceWith(mockRecipe);
+
+        expect(mockDialogRef.close).toHaveBeenCalledWith(expect.objectContaining({ id: '1', action: 'AddToMeal' }));
+    });
+});
+
 describe('RecipeDetailComponent actions', () => {
     it('adds products and imported text ingredients from all steps to a shopping list', () => {
         const host = fixture.nativeElement as HTMLElement;
@@ -306,7 +357,7 @@ describe('RecipeDetailComponent actions', () => {
         expect(add, 'Personal recipe should have an add-to-shopping-list button').toBeDefined();
         add?.click();
 
-        expect(mockShopping.setScope).toHaveBeenCalledWith(mockRecipe.id, mockRecipe.name);
+        expect(mockShopping.setScope).toHaveBeenCalledWith(`${mockRecipe.id}:r1`, mockRecipe.name);
         expect(mockShopping.addAllAsync).toHaveBeenCalledExactlyOnceWith([
             {
                 index: 0,
@@ -325,19 +376,13 @@ describe('RecipeDetailComponent actions', () => {
         shoppingTarget.set({ name: 'Groceries' });
         fixture.detectChanges();
         expect(add?.disabled).toBe(true);
-        expect(host.querySelector('[role="status"]')?.textContent).toContain('RECIPE_DETAIL.ADDED_TO_SHOPPING_LIST');
+        expect(host.querySelector('.ingredients [role="status"]')?.textContent).toContain('RECIPE_DETAIL.ADDED_TO_SHOPPING_LIST');
     });
 
     it('should emit edit action', () => {
         component['onEdit']();
 
         expect(mockDialogRef.close).toHaveBeenCalledWith(expect.objectContaining({ id: '1', action: 'Edit' }));
-    });
-
-    it('should emit add-to-meal action', () => {
-        component['onAddToMeal']();
-
-        expect(mockDialogRef.close).toHaveBeenCalledWith(expect.objectContaining({ id: '1', action: 'AddToMeal' }));
     });
 
     it('should emit delete action after confirmation', () => {
@@ -348,7 +393,7 @@ describe('RecipeDetailComponent actions', () => {
     });
 
     it('should not emit delete when delete is disabled', () => {
-        Object.defineProperty(component, 'canModify', { get: () => false });
+        Object.defineProperty(component, 'canModify', { value: signal(false) });
 
         component['onDelete']();
 
@@ -357,7 +402,7 @@ describe('RecipeDetailComponent actions', () => {
     });
 
     it('should not emit edit when edit is disabled', () => {
-        Object.defineProperty(component, 'canModify', { get: () => false });
+        Object.defineProperty(component, 'canModify', { value: signal(false) });
 
         component['onEdit']();
 
@@ -371,7 +416,7 @@ describe('RecipeDetailComponent actions', () => {
     });
 
     it('should detect canModify based on ownership and usage', () => {
-        expect(component['canModify']).toBe(true);
+        expect(component['canModify']()).toBe(true);
     });
 
     it('should build macro blocks', () => {

@@ -2,10 +2,10 @@ export type RecipeDetailAction = 'Edit' | 'Delete' | 'Duplicate' | 'FavoriteChan
 
 export type MacroBlock = {
     labelKey: string;
-    value: number;
+    value: number | null;
     unitKey: string;
     color: string;
-    percent: number;
+    percent: number | null;
 };
 
 export type IngredientPreviewItem = {

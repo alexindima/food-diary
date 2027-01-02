@@ -51,7 +51,7 @@ describe('buildRecipeDetailViewModel nutrition', () => {
             fiber: TOTAL_FIBER / SERVINGS,
             alcohol: TOTAL_ALCOHOL,
         });
-        expect(viewModel.macroBarState.isEmpty).toBe(false);
+        expect(viewModel.macroBarState?.isEmpty).toBe(false);
     });
 
     it('falls back to manual values and computes fiber/alcohol from ingredients when totals are absent', () => {
@@ -158,13 +158,13 @@ describe('Recipe detail nutrition for stored drafts and partial recipes', () => 
 
         const { nutritionModel, macroBarState, ingredientPreview, ingredientCount } = buildRecipeDetailViewModel(recipe, 'Unknown');
 
-        expect(nutritionModel).toEqual({ calories: 0, proteins: 0, fats: 0, carbs: 0, fiber: 0, alcohol: 0 });
-        expect(macroBarState.isEmpty).toBe(true);
+        expect(nutritionModel).toEqual({ calories: null, proteins: null, fats: null, carbs: null, fiber: null, alcohol: null });
+        expect(macroBarState).toBeNull();
         expect(ingredientPreview).toEqual([]);
         expect(ingredientCount).toBe(0);
     });
 
-    it('counts known fiber per product base and ignores unresolved bases without losing ingredient labels', () => {
+    it('keeps unknown fiber and alcohol empty when any ingredient is unresolved, without losing labels', () => {
         const known = recipeIngredientFromStored({
             id: 'known',
             amount: 150,
@@ -200,11 +200,11 @@ describe('Recipe detail nutrition for stored drafts and partial recipes', () => 
 
         const model = buildRecipeDetailViewModel(recipe, 'Unknown');
 
-        expect(model.fiber).toBe(2);
-        expect(model.alcohol).toBe(0);
+        expect(model.fiber).toBeNull();
+        expect(model.alcohol).toBeNull();
         expect(model.ingredientPreview.map(item => item.name)).toEqual(['Oats', 'Legacy syrup', 'Unresolved product']);
         expect(model.ingredientPreview.map(item => item.amount)).toEqual([known.amount, absentBase.amount, zeroBase.amount]);
-        expect(model.macroSummaryBlocks.map(block => block.labelKey)).not.toContain('GENERAL.NUTRIENTS.ALCOHOL');
+        expect(model.macroSummaryBlocks).toContainEqual(expect.objectContaining({ labelKey: 'GENERAL.NUTRIENTS.ALCOHOL', value: null }));
     });
 
     it('retains explicit manual zero and applies the legacy single-portion display for stored zero servings', () => {
@@ -221,6 +221,35 @@ describe('Recipe detail nutrition for stored drafts and partial recipes', () => 
         const { nutritionModel } = buildRecipeDetailViewModel(recipe, 'Unknown');
 
         expect(nutritionModel).toEqual({ calories: 0, proteins: TOTAL_PROTEINS, fats: 0, carbs: TOTAL_CARBS, fiber: 0, alcohol: 0 });
+    });
+});
+
+describe('Recipe detail incomplete nutrients', () => {
+    it('excludes partial totals and manual fallbacks only for explicitly unknown fields', () => {
+        const model = buildRecipeDetailViewModel(
+            createRecipe({
+                unknownNutrients: ['calories', 'ProteinPerBase', 'Alcohol'],
+                missingIngredientCount: 1,
+                manualProteins: MANUAL_PROTEINS,
+                totalFats: 0,
+            }),
+            'Unknown',
+        );
+        expect(model.nutritionModel).toEqual({
+            calories: null,
+            proteins: null,
+            fats: 0,
+            carbs: TOTAL_CARBS / SERVINGS,
+            fiber: TOTAL_FIBER / SERVINGS,
+            alcohol: null,
+        });
+        expect(model.macroBarState).toBeNull();
+        expect(model.macroBlocks[0]).toMatchObject({ value: null, percent: null });
+    });
+
+    it('suppresses all partial sums when the legacy source does not identify which fields are incomplete', () => {
+        const model = buildRecipeDetailViewModel(createRecipe({ missingIngredientCount: 1 }), 'Unknown');
+        expect(model.nutritionModel).toEqual({ calories: null, proteins: null, fats: null, carbs: null, fiber: null, alcohol: null });
     });
 });
 

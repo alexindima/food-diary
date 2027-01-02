@@ -235,6 +235,22 @@ export class QuickMealService {
         return recipe.id.length > 0 && this.upsertItem({ key: quickRecipeKey(recipe), type: 'recipe', recipe, amount: servings });
     }
 
+    /** Refresh a stale recipe only on explicit replacement of that exact draft row. */
+    public setRecipePortionWithUndo(row: QuickMealItem, recipe: Recipe, amount: number, kind: 'add' | 'replace'): boolean {
+        const key = quickRecipeKey(recipe);
+        if (
+            row.type !== 'recipe' ||
+            row.recipe.id !== recipe.id ||
+            (kind !== 'replace' && row.key !== key) ||
+            this.isSaving() ||
+            this.draftOwner !== this.owner() ||
+            !this.itemsSignal().includes(row)
+        ) {
+            return false;
+        }
+        return this.replaceItem(row.key, { key, type: 'recipe', recipe, amount }, kind) !== null;
+    }
+
     public removeItem(key: string): void {
         const next = this.itemsSignal().filter(item => item.key !== key);
         if (next.length === this.itemsSignal().length) {
@@ -250,11 +266,15 @@ export class QuickMealService {
 
     /** Returns the replacement key for an applied edit and the original target key otherwise. */
     public updateItem(key: string, item: QuickMealItem): string {
+        return this.replaceItem(key, item) ?? key;
+    }
+
+    private replaceItem(key: string, item: QuickMealItem, undoKind?: 'add' | 'replace'): string | null {
         const source = item.type === 'product' ? item.product : item.recipe;
         const items = this.itemsSignal();
         const originalIndex = items.findIndex(current => current.key === key);
         if (originalIndex === -1 || source.id.length === 0) {
-            return key;
+            return null;
         }
 
         const updated = items.filter(current => current.key !== key);
@@ -262,19 +282,24 @@ export class QuickMealService {
         const existingIndex = updated.findIndex(current => current.key === nextKey);
         const existing = updated[existingIndex];
         if (!this.validAmount(item.amount, existing?.amount)) {
-            return key;
+            return null;
         }
         const flashId = ++this.nextFlashId;
         if (existing !== undefined) {
             updated[existingIndex] = {
-                ...existing,
+                ...(undoKind === undefined ? existing : item),
+                key: nextKey,
                 amount: existing.amount + item.amount,
                 flashId,
             };
         } else {
             updated.splice(originalIndex, 0, { ...item, key: nextKey, flashId });
         }
-        this.dismissUndo();
+        if (undoKind === undefined) {
+            this.dismissUndo();
+        } else {
+            this.offerUndo(undoKind);
+        }
         this.itemsSignal.set(updated);
         this.persistDraft();
         return nextKey;

@@ -791,5 +791,6 @@ it('keeps a pending detail alive when the current filters are re-applied', async
     await opening;
     expect(dialogService.open).toHaveBeenCalledOnce();
     component['onAddToMeal'](recipe);
-    expect(facade.addToMeal).toHaveBeenCalledWith(recipe);
+    expect(facade.getRecipeDetailAsync).toHaveBeenCalledTimes(2);
+    expect(facade.addToMeal).not.toHaveBeenCalled();
 });

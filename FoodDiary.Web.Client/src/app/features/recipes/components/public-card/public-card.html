@@ -29,6 +29,7 @@
                 class="catalog-card-link"
                 [queryParamsHandling]="catalogState() ? 'replace' : 'preserve'"
                 [state]="catalogState()"
+                [info]="portionHint()"
                 [routerLink]="['/explore', recipe().id]"
                 [attr.lang]="recipe().language"
                 [title]="recipe().name"

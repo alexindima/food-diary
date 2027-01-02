@@ -56,7 +56,7 @@
             [disabled]="allAdded()"
             [disabledReason]="'PUBLIC_RECIPES.SHOPPING_ALL_ADDED' | translate"
             (click)="addAll()"
-            >{{ (allAdded() ? 'PUBLIC_RECIPES.SHOPPING_ALL_ADDED' : 'PUBLIC_RECIPES.SHOPPING_ADD_ALL') | translate }}</fd-ui-button
+            >{{ bulkLabel() | translate }}</fd-ui-button
         >
     </div>
     <p class="shopping-message" role="status">{{ shoppingMessage() ?? '' | translate }}</p>
@@ -96,15 +96,17 @@
                             variant="secondary"
                             fill="text"
                             size="md"
-                            [icon]="addedIngredients().has($index) ? 'check' : 'add_shopping_cart'"
-                            [disabled]="shoppingBusy() || addedIngredients().has($index)"
+                            [icon]="ingredient.added ? 'check' : 'add_shopping_cart'"
+                            [disabled]="shoppingBusy() || ingredient.added"
                             [ariaLabel]="
-                                (addedIngredients().has($index) ? 'PUBLIC_RECIPES.SHOPPING_ADDED' : 'PUBLIC_RECIPES.SHOPPING_ADD')
+                                (ingredient.added ? 'PUBLIC_RECIPES.SHOPPING_ADDED' : 'PUBLIC_RECIPES.SHOPPING_ADD')
                                     | translate: { name: displayName }
                             "
                             [fdUiHint]="
-                                (addedIngredients().has($index) ? 'PUBLIC_RECIPES.SHOPPING_ADDED' : 'PUBLIC_RECIPES.SHOPPING_ADD')
-                                    | translate: { name: displayName }
+                                ingredient.topUp
+                                    ? ('RECIPE_DETAIL.SHOPPING_INCREASE' | translate: { name: shoppingTarget() })
+                                    : ((ingredient.added ? 'PUBLIC_RECIPES.SHOPPING_ADDED' : 'PUBLIC_RECIPES.SHOPPING_ADD')
+                                      | translate: { name: displayName })
                             "
                             (click)="add($index, ingredient)"
                         />

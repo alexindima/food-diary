@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { By } from '@angular/platform-browser';
+import { provideRouter, RouterLink } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
@@ -46,6 +47,28 @@ describe('PublicRecipeCardComponent actions and nutrition', () => {
         expect(element.querySelector('.catalog-calories')?.textContent).toContain('PUBLIC_RECIPES.NO_NUTRITION');
         expect(element.querySelector('[aria-label="PUBLIC_RECIPES.PARTIAL"]')).toBeInstanceOf(HTMLButtonElement);
     });
+});
+
+it('passes the chosen recommendation to the details screen without putting it in a shared link', () => {
+    const fixture = createCard();
+    const recommendedPortions = 0.75;
+    fixture.componentRef.setInput('recipe', {
+        ...publicRecipeFixture(),
+        missingIngredientCount: 0,
+        recommendedPortions,
+        servingRevision: 'shown',
+    });
+    fixture.componentRef.setInput('portions', recommendedPortions);
+    fixture.componentRef.setInput('allowAdd', true);
+    fixture.detectChanges();
+    const link = fixture.debugElement.query(By.directive(RouterLink)).injector.get(RouterLink);
+    expect(link.info).toEqual({ recipeId: 'recipe', servingRevision: 'shown', recommendedPortions });
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('.catalog-card-link')?.getAttribute('href')).toBe('/explore/recipe');
+    expect(link.state).toBeUndefined();
+    fixture.componentRef.setInput('allowAdd', false);
+    fixture.detectChanges();
+    expect(link.info).toBeUndefined();
 });
 
 describe('PublicRecipeCardComponent portion actions', () => {

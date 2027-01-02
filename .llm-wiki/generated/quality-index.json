@@ -5,7 +5,7 @@
     "structuralRiskScore": "nonBlankLines/50 + decisionPoints*1.5 + criticalSymbols*2 + unreferencedCriticalSymbols*5"
   },
   "summary": {
-    "productionFiles": 8766,
+    "productionFiles": 8774,
     "wikiToolFiles": 228,
     "wikiToolsWithoutTestReferences": 6,
     "criticalSymbols": 1181,
@@ -607,6 +607,14 @@
       "structuralRiskScore": 135.82
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-meal.service.ts",
+      "nonBlankLines": 543,
+      "decisionPoints": 83,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 135.36
+    },
+    {
       "path": ".llm-wiki/tools/Manage-LlmWikiContextOutcome.ps1",
       "nonBlankLines": 435,
       "decisionPoints": 83,
@@ -781,14 +789,6 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 122.04
-    },
-    {
-      "path": "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-meal.service.ts",
-      "nonBlankLines": 520,
-      "decisionPoints": 74,
-      "criticalSymbols": 0,
-      "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 121.4
     },
     {
       "path": ".llm-wiki/tools/Get-LlmWikiWorkspacePolicy.ps1",
@@ -16634,11 +16634,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-drawer.ts",
-      "nonBlankLines": 470,
-      "decisionPoints": 57,
+      "nonBlankLines": 479,
+      "decisionPoints": 59,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 94.9
+      "structuralRiskScore": 98.08
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-panel.ts",
@@ -16714,11 +16714,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/contracts/quick-meal.ts",
-      "nonBlankLines": 5,
+      "nonBlankLines": 7,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.1
+      "structuralRiskScore": 0.14
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-favorites-picker/meal-favorites-picker.ts",
@@ -17066,11 +17066,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-meal-nutrition.ts",
-      "nonBlankLines": 89,
-      "decisionPoints": 19,
+      "nonBlankLines": 102,
+      "decisionPoints": 21,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 30.28
+      "structuralRiskScore": 33.54
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-meal-session.ts",
@@ -17090,19 +17090,35 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-meal.service.ts",
-      "nonBlankLines": 520,
-      "decisionPoints": 74,
+      "nonBlankLines": 543,
+      "decisionPoints": 83,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 121.4
+      "structuralRiskScore": 135.36
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-portion-balance.ts",
+      "nonBlankLines": 56,
+      "decisionPoints": 7,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 11.62
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-product-portion.ts",
-      "nonBlankLines": 145,
-      "decisionPoints": 30,
+      "nonBlankLines": 98,
+      "decisionPoints": 24,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 47.9
+      "structuralRiskScore": 37.96
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-recipe-portion.ts",
+      "nonBlankLines": 138,
+      "decisionPoints": 35,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 55.26
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/meals/lib/recipe-serving/recipe-display-amount.ts",
@@ -19426,11 +19442,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-detail-lib/recipe-detail-nutrition.mapper.ts",
-      "nonBlankLines": 153,
-      "decisionPoints": 29,
+      "nonBlankLines": 138,
+      "decisionPoints": 30,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 46.56
+      "structuralRiskScore": 47.76
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-detail-lib/recipe-detail.config.ts",
@@ -19450,19 +19466,35 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-detail-summary/recipe-detail-summary.ts",
-      "nonBlankLines": 36,
-      "decisionPoints": 4,
+      "nonBlankLines": 31,
+      "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 6.72
+      "structuralRiskScore": 0.62
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-detail/recipe-detail.ts",
-      "nonBlankLines": 181,
-      "decisionPoints": 18,
+      "nonBlankLines": 225,
+      "decisionPoints": 26,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 30.62
+      "structuralRiskScore": 43.5
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-portion/recipe-portion-balance.ts",
+      "nonBlankLines": 66,
+      "decisionPoints": 6,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 10.32
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-portion/recipe-portion.ts",
+      "nonBlankLines": 54,
+      "decisionPoints": 3,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 5.58
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-publication-notice/recipe-publication-notice.ts",
@@ -19738,11 +19770,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/public-card/public-card.ts",
-      "nonBlankLines": 100,
-      "decisionPoints": 17,
+      "nonBlankLines": 108,
+      "decisionPoints": 21,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 27.5
+      "structuralRiskScore": 33.66
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/public-category-filter/public-category-filter.ts",
@@ -19762,11 +19794,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/public-ingredients/public-ingredients.ts",
-      "nonBlankLines": 110,
-      "decisionPoints": 10,
+      "nonBlankLines": 132,
+      "decisionPoints": 16,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 17.2
+      "structuralRiskScore": 26.64
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/public-navigation/public-navigation.ts",
@@ -19778,11 +19810,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/public-nutrition/public-nutrition.ts",
-      "nonBlankLines": 38,
+      "nonBlankLines": 42,
       "decisionPoints": 3,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.26
+      "structuralRiskScore": 5.34
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/public-steps/public-steps.ts",
@@ -19794,11 +19826,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/contracts/recipe-detail.ts",
-      "nonBlankLines": 2,
+      "nonBlankLines": 3,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 0.04
+      "structuralRiskScore": 0.06
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/contracts/recipe-development-draft.ts",
@@ -19839,6 +19871,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 0.18
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/contracts/recipe-weight.ts",
+      "nonBlankLines": 2,
+      "decisionPoints": 0,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 0.04
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/catalog-portion/catalog-portion.ts",
@@ -19977,6 +20017,14 @@
       "structuralRiskScore": 36.1
     },
     {
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/detail/recipe-portion.facade.ts",
+      "nonBlankLines": 194,
+      "decisionPoints": 37,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 59.38
+    },
+    {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/detail/recipe-shopping-items.ts",
       "nonBlankLines": 58,
       "decisionPoints": 12,
@@ -20050,11 +20098,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/public-recipes.facade.ts",
-      "nonBlankLines": 65,
-      "decisionPoints": 8,
+      "nonBlankLines": 25,
+      "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 13.3
+      "structuralRiskScore": 0.5
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-amount.ts",
@@ -20114,11 +20162,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-list.facade.ts",
-      "nonBlankLines": 549,
-      "decisionPoints": 70,
+      "nonBlankLines": 545,
+      "decisionPoints": 69,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 115.98
+      "structuralRiskScore": 114.4
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-list.types.ts",
@@ -20151,6 +20199,14 @@
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 8.46
+    },
+    {
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-portion-dialog.service.ts",
+      "nonBlankLines": 65,
+      "decisionPoints": 7,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 11.8
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-publication.service.ts",
@@ -20194,19 +20250,19 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-weight.ts",
-      "nonBlankLines": 8,
-      "decisionPoints": 3,
+      "nonBlankLines": 15,
+      "decisionPoints": 7,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 4.66
+      "structuralRiskScore": 10.8
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/models/public-recipe.data.ts",
-      "nonBlankLines": 65,
+      "nonBlankLines": 66,
       "decisionPoints": 0,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 1.3
+      "structuralRiskScore": 1.32
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/container/recipe-container.ts",
@@ -20290,11 +20346,11 @@
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-detail/public-detail.ts",
-      "nonBlankLines": 317,
-      "decisionPoints": 60,
+      "nonBlankLines": 327,
+      "decisionPoints": 66,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 96.34
+      "structuralRiskScore": 105.54
     },
     {
       "path": "FoodDiary.Web.Client/src/app/features/recipes/public-recipe.routes.ts",
@@ -58674,11 +58730,11 @@
     },
     {
       "path": "Modules/Recipes/Application/Queries/GetPublicRecipe/GetPublicRecipeQueryHandler.cs",
-      "nonBlankLines": 29,
-      "decisionPoints": 2,
+      "nonBlankLines": 33,
+      "decisionPoints": 3,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 5.58
+      "structuralRiskScore": 7.16
     },
     {
       "path": "Modules/Recipes/Application/Queries/GetPublicRecipeCategories/GetPublicRecipeCategoriesQuery.cs",
@@ -58714,11 +58770,11 @@
     },
     {
       "path": "Modules/Recipes/Application/Queries/GetPublicRecipes/GetPublicRecipesQueryHandler.cs",
-      "nonBlankLines": 49,
-      "decisionPoints": 9,
+      "nonBlankLines": 32,
+      "decisionPoints": 3,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 16.48
+      "structuralRiskScore": 7.14
     },
     {
       "path": "Modules/Recipes/Application/Queries/GetPublicRecipes/GetPublicRecipesQueryValidator.cs",
@@ -58823,6 +58879,14 @@
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
       "structuralRiskScore": 11.76
+    },
+    {
+      "path": "Modules/Recipes/Application/Services/PublicRecipeServings.cs",
+      "nonBlankLines": 33,
+      "decisionPoints": 6,
+      "criticalSymbols": 0,
+      "unreferencedCriticalSymbols": 0,
+      "structuralRiskScore": 9.66
     },
     {
       "path": "Modules/Recipes/Application/Services/RecentRecipeLoader.cs",
@@ -59666,11 +59730,11 @@
     },
     {
       "path": "Modules/Recipes/Presentation/Controllers/PublicRecipesController.cs",
-      "nonBlankLines": 38,
+      "nonBlankLines": 39,
       "decisionPoints": 0,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 2.76
+      "structuralRiskScore": 2.78
     },
     {
       "path": "Modules/Recipes/Presentation/Controllers/RecipeExploreController.cs",
@@ -59754,11 +59818,11 @@
     },
     {
       "path": "Modules/Recipes/Presentation/Plugin/RecipePluginTools.cs",
-      "nonBlankLines": 189,
+      "nonBlankLines": 190,
       "decisionPoints": 29,
       "criticalSymbols": 0,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 47.28
+      "structuralRiskScore": 47.3
     },
     {
       "path": "Modules/Recipes/Presentation/Requests/CatalogRecipeHttpRequest.cs",
@@ -78799,7 +78863,7 @@
       "name": "GetPublicRecipesQueryHandler",
       "role": "QueryHandler",
       "path": "Modules/Recipes/Application/Queries/GetPublicRecipes/GetPublicRecipesQueryHandler.cs",
-      "line": 15,
+      "line": 14,
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/Recipes/tests/FoodDiary.Modules.Recipes.Application.Tests/PublicRecipeQueryTests.cs"

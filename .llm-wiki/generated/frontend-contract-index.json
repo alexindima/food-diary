@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "components": 789,
-    "componentsWithoutDirectSpecs": 338,
+    "components": 791,
+    "componentsWithoutDirectSpecs": 340,
     "inputs": 2766,
     "outputs": 925,
     "apiCalls": 394,
-    "templatesWithTranslations": 602,
-    "translationKeys": 3162,
-    "consumerEdges": 2384,
-    "consumedComponents": 577,
+    "templatesWithTranslations": 604,
+    "translationKeys": 3170,
+    "consumerEdges": 2391,
+    "consumedComponents": 579,
     "unconsumedComponents": 210
   },
   "components": [
@@ -21606,19 +21606,19 @@
           "required": false
         },
         {
-          "name": "addedIngredients",
-          "type": "ReadonlySet<number>",
+          "name": "addedAmounts",
+          "type": "ReadonlyArray<number | undefined>",
           "required": false
         }
       ],
       "outputs": [
         {
           "name": "shoppingAdd",
-          "type": "{ index: number; item: ShoppingListItemDto }"
+          "type": "ShoppingEntry"
         },
         {
           "name": "shoppingAddAll",
-          "type": "Array<{ index: number; item: ShoppingListItemDto }>"
+          "type": "ShoppingEntry[]"
         },
         {
           "name": "shoppingChange",
@@ -22654,6 +22654,32 @@
         }
       ],
       "specPath": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-nutrition-editor/recipe-nutrition-editor.spec.ts"
+    },
+    {
+      "class": "RecipePortionBalanceComponent",
+      "selector": "fd-recipe-portion-balance",
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-portion/recipe-portion-balance.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-portion/recipe-portion-balance.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-portion/recipe-portion-balance.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "RecipePortionComponent",
+      "selector": "fd-recipe-portion",
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-portion/recipe-portion.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-portion/recipe-portion.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-portion/recipe-portion.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
     },
     {
       "class": "RecipePublicationDialogComponent",
@@ -38949,15 +38975,46 @@
       "keys": [
         "COMMON.CLOSE",
         "DISABLED_HINTS.OPERATION_BUSY",
+        "GENERAL.UNITS.G",
+        "GENERAL.UNITS.KCAL",
         "MEAL_PLANS.RECIPE.ADD",
         "RECIPE_DETAIL.ACTIONS",
         "RECIPE_DETAIL.CREATE_FROM",
         "RECIPE_DETAIL.DELETE_BUTTON",
         "RECIPE_DETAIL.EDIT_BUTTON",
-        "RECIPE_DETAIL.MEAL_SHORT",
+        "RECIPE_DETAIL.MIN",
         "RECIPE_DETAIL.SUMMARY.INGREDIENTS",
-        "RECIPE_DETAIL.TABS.COOK",
-        "RECIPE_DETAIL.VERSION_CHANGED"
+        "RECIPE_DETAIL.SUMMARY.SERVINGS_ONE",
+        "RECIPE_DETAIL.TABS.COOK"
+      ]
+    },
+    {
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-portion/recipe-portion-balance.html",
+      "keys": [
+        "GENERAL.UNITS.G",
+        "GENERAL.UNITS.KCAL",
+        "PRODUCT_PORTION.GOAL",
+        "PRODUCT_PORTION.OVER",
+        "PRODUCT_PORTION.WITH_DRAFT"
+      ]
+    },
+    {
+      "feature": "recipes",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-portion/recipe-portion.html",
+      "keys": [
+        "GENERAL.UNITS.G",
+        "GENERAL.UNITS.KCAL",
+        "PRODUCT_LIST.PORTION_DECREASE",
+        "PRODUCT_LIST.PORTION_INCREASE",
+        "PRODUCT_PORTION.CHOOSE",
+        "PRODUCT_PORTION.IN_DRAFT",
+        "PRODUCT_PORTION.MODE",
+        "RECIPE_PORTION.AMOUNT",
+        "RECIPE_PORTION.IN_PORTION",
+        "RECIPE_PORTION.STALE",
+        "RECIPE_PORTION.TODAY",
+        "RECIPE_PORTION.UNIT"
       ]
     },
     {
@@ -39276,7 +39333,8 @@
         "PUBLIC_RECIPES.PRIVATE_INGREDIENT",
         "PUBLIC_RECIPES.PRODUCT_VIEW",
         "PUBLIC_RECIPES.SERVINGS",
-        "PUBLIC_RECIPES.SHOPPING_ALL_ADDED"
+        "PUBLIC_RECIPES.SHOPPING_ALL_ADDED",
+        "RECIPE_DETAIL.SHOPPING_INCREASE"
       ]
     },
     {
@@ -39287,7 +39345,8 @@
         "PUBLIC_RECIPES.NUTRITION_EXCLUDED",
         "PUBLIC_RECIPES.NUTRITION_INSUFFICIENT",
         "PUBLIC_RECIPES.PARTIAL_SHORT",
-        "PUBLIC_RECIPES.PER_SERVING"
+        "PUBLIC_RECIPES.PER_SERVING",
+        "PUBLIC_RECIPE_UNITS.GRAMS"
       ]
     },
     {
@@ -52600,6 +52659,42 @@
       "selector": "fd-ui-button",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
       "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-portion/recipe-portion-balance.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "fill",
+        "icon",
+        "size"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-portion/recipe-portion.html",
+      "occurrences": 3,
+      "inputsUsed": [
+        "ariaLabel",
+        "ariaPressed",
+        "disabled",
+        "disabledReason",
+        "fill",
+        "fullWidth",
+        "icon",
+        "iconSize",
+        "size",
+        "type",
+        "variant"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiButtonComponent",
+      "selector": "fd-ui-button",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/button/fd-ui-button.ts",
+      "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-publication-notice/recipe-publication-notice.html",
       "occurrences": 1,
       "inputsUsed": [
@@ -64235,6 +64330,24 @@
       "selector": "fd-ui-input",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
       "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-portion/recipe-portion.html",
+      "occurrences": 1,
+      "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "autocomplete",
+        "enterKeyHint",
+        "localizedNumber",
+        "selectOnFocus",
+        "type"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiInputComponent",
+      "selector": "fd-ui-input",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/input/fd-ui-input.ts",
+      "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-filters-dialog/recipe-list-filters-dialog.html",
       "occurrences": 3,
       "inputsUsed": [
@@ -65964,6 +66077,20 @@
       "outputsHandled": []
     },
     {
+      "component": "FdUiProgressRingComponent",
+      "selector": "fd-ui-progress-ring",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/progress-ring/fd-ui-progress-ring.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-portion/recipe-portion-balance.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "ariaLabel",
+        "max",
+        "value"
+      ],
+      "outputsHandled": []
+    },
+    {
       "component": "FdUiRadioGroupComponent",
       "selector": "fd-ui-radio-group",
       "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/radio/fd-ui-radio-group.ts",
@@ -66735,6 +66862,29 @@
         "fullWidth",
         "options",
         "selectedValue",
+        "shrinkItems",
+        "size",
+        "stackOnNarrow"
+      ],
+      "outputsHandled": [
+        "selectedValueChange"
+      ]
+    },
+    {
+      "component": "FdUiSegmentedToggleComponent",
+      "selector": "fd-ui-segmented-toggle",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/segmented-toggle/fd-ui-segmented-toggle.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-portion/recipe-portion.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "appearance",
+        "ariaLabel",
+        "fitContent",
+        "fullWidth",
+        "options",
+        "selectedValue",
+        "size",
         "stackOnNarrow"
       ],
       "outputsHandled": [
@@ -73540,7 +73690,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-detail/public-detail.html",
       "occurrences": 1,
       "inputsUsed": [
-        "addedIngredients",
+        "addedAmounts",
         "recipe",
         "servings",
         "shoppingBusy",
@@ -73633,9 +73783,10 @@
       "componentPath": "FoodDiary.Web.Client/src/app/features/recipes/components/public-gallery/public-gallery.ts",
       "consumerFeature": "recipes",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-detail/recipe-detail.html",
-      "occurrences": 1,
+      "occurrences": 2,
       "inputsUsed": [
         "compact",
+        "illustration",
         "images",
         "name"
       ],
@@ -74130,6 +74281,26 @@
       "componentPath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/recipe-plan/recipe-plan-picker.ts",
       "consumerFeature": "meal-plans",
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meal-plans/dialogs/recipe-plan/recipe-plan-dialog.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "RecipePortionBalanceComponent",
+      "selector": "fd-recipe-portion-balance",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-portion/recipe-portion-balance.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-portion/recipe-portion.html",
+      "occurrences": 1,
+      "inputsUsed": [],
+      "outputsHandled": []
+    },
+    {
+      "component": "RecipePortionComponent",
+      "selector": "fd-recipe-portion",
+      "componentPath": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-portion/recipe-portion.ts",
+      "consumerFeature": "recipes",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-detail/recipe-detail.html",
       "occurrences": 1,
       "inputsUsed": [],
       "outputsHandled": []

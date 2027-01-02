@@ -1,0 +1,114 @@
+:host {
+    display: grid;
+    gap: var(--fd-space-card-compact-gap);
+    font-variant-numeric: tabular-nums;
+    min-width: 0;
+    container-type: inline-size;
+}
+:host [hidden] {
+    display: none;
+}
+.existing,
+.selection {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--fd-space-card-section-gap);
+    align-items: center;
+}
+.existing {
+    border-bottom: var(--fd-border-muted);
+    padding-bottom: var(--fd-space-card-compact-gap);
+}
+.heading,
+.adjust,
+dl {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--fd-space-card-inline-gap);
+    margin: 0;
+}
+.heading {
+    flex-wrap: wrap;
+    font-size: var(--fd-text-body-sm-size);
+}
+.adjust fd-ui-input {
+    min-width: 0;
+    flex: 1;
+}
+.presets {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--fd-space-card-inline-gap);
+}
+.presets fd-ui-button {
+    min-width: 0;
+    --fd-button-padding-x: var(--fd-space-card-tight-gap);
+}
+.facts {
+    display: grid;
+    align-self: stretch;
+    align-content: space-between;
+    border-left: var(--fd-border-muted);
+    padding-left: var(--fd-space-card-section-gap);
+    gap: var(--fd-space-card-item-gap);
+}
+.energy strong {
+    font-size: var(--fd-text-page-title-mobile-size);
+}
+dt {
+    display: flex;
+    align-items: center;
+    gap: var(--fd-space-card-tight-gap);
+}
+dt::before {
+    content: '';
+    width: var(--fd-size-progress-height-md);
+    height: var(--fd-size-progress-height-md);
+    border-radius: var(--fd-radius-sm);
+    background: var(--fd-color-chart-proteins);
+}
+.fats dt::before {
+    background: var(--fd-color-chart-fats);
+}
+.carbs dt::before {
+    background: var(--fd-color-chart-carbs);
+}
+dd {
+    margin: var(--fd-space-card-tight-gap) 0 0;
+    font-weight: var(--fd-font-weight-semibold);
+}
+.error {
+    color: var(--fd-color-danger);
+}
+@container (width < 33rem) {
+    .existing,
+    .selection {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--fd-space-card-item-gap);
+    }
+    .existing > div,
+    .facts {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--fd-space-card-inline-gap);
+        flex-wrap: wrap;
+    }
+    .existing {
+        border: none;
+        padding: 0;
+    }
+    .facts {
+        border: 0;
+        border-top: var(--fd-border-muted);
+        padding: var(--fd-space-card-item-gap) 0 0;
+    }
+    dl {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+    .energy strong {
+        font-size: var(--fd-text-section-title-size);
+    }
+}

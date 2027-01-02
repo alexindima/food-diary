@@ -13,6 +13,8 @@ import { expect, it, type MockInstance, onTestFinished, vi } from 'vitest';
 import { waitForAsyncTasksAsync } from '../../../testing/async-testing';
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
 import { AuthService } from '../../services/auth.service';
+import { UserService } from '../../shared/api/user.service';
+import { DAILY_NUTRITION } from '../../shared/lib/daily-nutrition';
 import { type Recipe, type RecipeOverview, RecipeVisibility } from '../../shared/models/recipe.data';
 import { utcInstant } from '../../shared/models/semantics/date-value';
 import { entityId } from '../../shared/models/semantics/entity-id';
@@ -168,6 +170,8 @@ async function openCatalogueAsync(response: Observable<Recipe | null>, recipes =
                 useValue: { getUserId: (): string => 'recipe-owner', isAuthenticated: signal(true), isPremium: signal(false) },
             },
             { provide: ViewportService, useValue: { isMobile: signal(true) } },
+            { provide: UserService, useValue: { user: signal({ id: 'recipe-owner', timeZoneId: 'UTC' }) } },
+            { provide: DAILY_NUTRITION, useValue: vi.fn().mockReturnValue(of(null)) },
             {
                 provide: RecipeService,
                 useValue: { getById: read, queryOverview: (): ReturnType<RecipeService['queryOverview']> => of(overview) },

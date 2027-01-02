@@ -30,6 +30,7 @@ describe('public nutrition completeness hints', () => {
         const recipe = publicRecipeFixture();
         recipe.missingIngredientNames = names;
         recipe.missingIngredientCount = count;
+        recipe.unknownNutrients = ['fiber'];
         requiredItem(recipe.steps, 0).ingredients = ['Salt', 'Herbs'].map(name => ({
             name,
             amount: null,
@@ -55,7 +56,7 @@ describe('public nutrition values', () => {
         translate.setTranslation('ru', {});
         await firstValueFrom(translate.use('en'));
         const fixture = TestBed.createComponent(PublicNutritionComponent);
-        fixture.componentRef.setInput('recipe', { ...publicRecipeFixture(), totalProteins: 73 });
+        fixture.componentRef.setInput('recipe', { ...publicRecipeFixture(), totalProteins: 73, missingIngredientCount: 0 });
         fixture.detectChanges();
         const element: unknown = fixture.nativeElement;
         if (!(element instanceof HTMLElement)) {
@@ -71,7 +72,7 @@ describe('public nutrition values', () => {
     it.each([
         { value: null, missing: 8, grid: false, warning: false, detail: true },
         { value: null, missing: 0, grid: false, warning: false, detail: false },
-        { value: 200, missing: 2, grid: true, warning: true, detail: false },
+        { value: 200, missing: 2, grid: false, warning: false, detail: true },
         { value: 200, missing: 0, grid: true, warning: false, detail: false },
         { value: 0, missing: 0, grid: true, warning: false, detail: false },
     ])('renders values=$value, missing=$missing without confusing zero with missing data', ({ value, missing, grid, warning, detail }) => {
@@ -96,5 +97,26 @@ describe('public nutrition values', () => {
         expect(element.querySelector('.nutrition-warning') !== null).toBe(warning);
         expect(element.querySelector('.nutrition-empty') !== null).toBe(!grid);
         expect(element.querySelector('.nutrition-empty-detail') !== null).toBe(detail);
+    });
+
+    it('shows only known per-serving results while distinguishing real zero and measured yield', () => {
+        const fixture = TestBed.createComponent(PublicNutritionComponent);
+        const recipe = { ...publicRecipeFixture(), unknownNutrients: ['protein', 'fiberPerBase'], totalFiber: 0, totalFats: 0 };
+        fixture.componentRef.setInput('recipe', recipe);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const values = Array.from(host.querySelectorAll('.nutrition-grid dd'), node => node.textContent.trim());
+        expect(values).toEqual([
+            '100 PUBLIC_RECIPES.KCAL',
+            '—',
+            '0 PUBLIC_RECIPE_UNITS.GRAMS',
+            '10 PUBLIC_RECIPE_UNITS.GRAMS',
+            '—',
+            '0 PUBLIC_RECIPE_UNITS.GRAMS',
+        ]);
+        expect(host.querySelector('header p')?.textContent).not.toContain('PUBLIC_RECIPE_UNITS.GRAMS');
+        fixture.componentRef.setInput('recipe', { ...recipe, cookedWeightGrams: 450 });
+        fixture.detectChanges();
+        expect(host.querySelector('header p')?.textContent).toContain('225 PUBLIC_RECIPE_UNITS.GRAMS');
     });
 });

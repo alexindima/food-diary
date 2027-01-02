@@ -77,18 +77,18 @@ describe('public ingredient quantities', () => {
         const element = fixture.nativeElement as HTMLElement;
         const buttons = element.querySelectorAll<HTMLButtonElement>('[aria-label="PUBLIC_RECIPES.SHOPPING_ADD"]');
         expect(buttons).toHaveLength(2);
-        const visiblePreviews = element.querySelectorAll(
-            'fd-ui-button:not([style*="display: none"]) button[aria-label="PUBLIC_RECIPES.PRODUCT_VIEW"]',
-        );
-        expect(visiblePreviews).toHaveLength(1);
+        const selector = 'fd-ui-button:not([style*="display: none"]) button[aria-label="PUBLIC_RECIPES.PRODUCT_VIEW"]';
+        expect(element.querySelectorAll(selector)).toHaveLength(1);
         requiredItem(buttons, 0).click();
         requiredItem(buttons, 1).click();
         expect(added).toHaveBeenNthCalledWith(1, {
             index: 0,
+            requiredAmount: 200,
             item: { name: 'rice', productId: 'public-rice', amount: 200, unit: 'G', note: null, isChecked: false },
         });
         expect(added).toHaveBeenNthCalledWith(2, {
             index: 1,
+            requiredAmount: undefined,
             item: { name: 'Salt', productId: null, amount: null, unit: null, note: 'to taste', isChecked: false },
         });
         expect(element.querySelector('.ingredient-list')?.textContent).toContain('Rice');
@@ -333,6 +333,42 @@ it('opens the public product from an ingredient and dismisses an unavailable pre
     expect(link.isConnected).toBe(true);
 });
 
+it('re-enables only measured ingredients short of the new batch and keeps plain text items added', () => {
+    TestBed.configureTestingModule({
+        imports: [PublicIngredientsComponent],
+        providers: [provideRouter([]), provideTranslateTesting()],
+    });
+    const recipe = publicRecipeFixture();
+    const initial = 100;
+    requiredItem(recipe.steps, 0).ingredients = [
+        { name: 'rice', amount: initial, unit: 'g', amountText: null, recipeId: null, isAvailable: true },
+        { name: 'salt', amount: null, unit: null, amountText: 'to taste', recipeId: null, isAvailable: true },
+    ];
+    const fixture = TestBed.createComponent(PublicIngredientsComponent);
+    const add = vi.fn();
+    fixture.componentInstance.shoppingAdd.subscribe(add);
+    fixture.componentRef.setInput('recipe', recipe);
+    fixture.componentRef.setInput('servings', recipe.servings);
+    fixture.componentRef.setInput('addedAmounts', [initial, 0]);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    const added = (): NodeListOf<HTMLButtonElement> => host.querySelectorAll('button[aria-label="PUBLIC_RECIPES.SHOPPING_ADDED"]');
+    expect(added()).toHaveLength(2);
+    fixture.componentRef.setInput('servings', recipe.servings * 2);
+    fixture.detectChanges();
+    expect(added()).toHaveLength(1);
+    expect(host.querySelector('.shopping-toolbar')?.textContent).toContain('RECIPE_DETAIL.ADD_MISSING');
+    const topUp = host.querySelector<HTMLButtonElement>('button[aria-label="PUBLIC_RECIPES.SHOPPING_ADD"]');
+    if (!(topUp instanceof HTMLButtonElement)) {
+        throw new Error('Expected a single top-up button');
+    }
+    topUp.click();
+    expect(add).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ index: 0, requiredAmount: initial * 2 }));
+    fixture.componentRef.setInput('servings', 1);
+    fixture.detectChanges();
+    expect(added()).toHaveLength(2);
+});
+
 describe('Public ingredient actions for mixed sources', () => {
     it('passes all visible ingredients for destination selection, including earlier additions, and preserves unsupported units', () => {
         TestBed.configureTestingModule({
@@ -352,7 +388,8 @@ describe('Public ingredient actions for mixed sources', () => {
         fixture.componentInstance.shoppingAddAll.subscribe(addAll);
         fixture.componentRef.setInput('recipe', recipe);
         fixture.componentRef.setInput('servings', recipe.servings * 2);
-        fixture.componentRef.setInput('addedIngredients', new Set([0]));
+        const savedRice = 200;
+        fixture.componentRef.setInput('addedAmounts', [savedRice]);
         fixture.detectChanges();
         const root = fixture.nativeElement as HTMLElement;
         const add = Array.from(root.querySelectorAll<HTMLButtonElement>('.shopping-toolbar button')).find(
@@ -362,13 +399,22 @@ describe('Public ingredient actions for mixed sources', () => {
         add?.click();
 
         expect(addAll).toHaveBeenCalledExactlyOnceWith([
-            { index: 0, item: { name: 'rice', productId: null, amount: 200, unit: 'G', note: null, isChecked: false } },
+            {
+                index: 0,
+                requiredAmount: 200,
+                item: { name: 'rice', productId: null, amount: 200, unit: 'G', note: null, isChecked: false },
+            },
             {
                 index: 1,
+                requiredAmount: 1,
                 item: { name: 'Sauce', productId: null, amount: 1, unit: null, note: 'PUBLIC_RECIPE_UNITS.SERVINGS_ONE', isChecked: false },
             },
-            { index: 2, item: { name: 'Spice', productId: null, amount: 2, unit: null, note: 'pinch', isChecked: false } },
-            { index: 3, item: { name: 'Water', productId: null, amount: 4, unit: null, note: null, isChecked: false } },
+            {
+                index: 2,
+                requiredAmount: 2,
+                item: { name: 'Spice', productId: null, amount: 2, unit: null, note: 'pinch', isChecked: false },
+            },
+            { index: 3, requiredAmount: 4, item: { name: 'Water', productId: null, amount: 4, unit: null, note: null, isChecked: false } },
         ]);
     });
 });

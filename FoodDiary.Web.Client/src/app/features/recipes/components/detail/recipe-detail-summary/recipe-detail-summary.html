@@ -1,4 +1,6 @@
 @let facts = detail();
+@let kcal = facts.calories === null ? '—' : (facts.calories | localizedNumber: locale() : 0 : 0);
+@let gramsUnit = 'GENERAL.UNITS.G' | translate;
 <div class="recipe-summary fd-grid fd-gap-card-compact">
     <ng-content />
     <div class="recipe-summary__body fd-stack fd-gap-card-inline">
@@ -22,21 +24,20 @@
         </div>
         @if (hasNutrition()) {
             <span class="fd-ui-caption"
-                ><strong class="recipe-summary__kcal">{{ facts.calories | localizedNumber: locale() : 0 : 0 }}</strong>
-                {{ 'RECIPE_DETAIL.PER_SERVING' | translate }}</span
+                ><strong class="recipe-summary__kcal">{{ kcal }}</strong> {{ 'RECIPE_DETAIL.PER_SERVING' | translate }}</span
             >
             <div class="fd-row fd-wrap fd-ui-body-sm">
                 <span [title]="'GENERAL.NUTRIENTS.PROTEIN' | translate"
                     ><b class="protein">{{ 'PUBLIC_RECIPES.CARD.PROTEIN' | translate }}</b>
-                    {{ facts.proteins | localizedNumber: locale() : 0 : 1 }} {{ 'GENERAL.UNITS.G' | translate }}</span
+                    {{ (facts.proteins | localizedNumber: locale() : 0 : 1) || '—' }} {{ facts.proteins === null ? '' : gramsUnit }}</span
                 >
                 <span [title]="'GENERAL.NUTRIENTS.FAT' | translate"
-                    ><b class="fat">{{ 'PUBLIC_RECIPES.CARD.FAT' | translate }}</b> {{ facts.fats | localizedNumber: locale() : 0 : 1 }}
-                    {{ 'GENERAL.UNITS.G' | translate }}</span
+                    ><b class="fat">{{ 'PUBLIC_RECIPES.CARD.FAT' | translate }}</b>
+                    {{ (facts.fats | localizedNumber: locale() : 0 : 1) || '—' }} {{ facts.fats === null ? '' : gramsUnit }}</span
                 >
                 <span [title]="'GENERAL.NUTRIENTS.CARB' | translate"
                     ><b class="carbs">{{ 'PUBLIC_RECIPES.CARD.CARBS' | translate }}</b>
-                    {{ facts.carbs | localizedNumber: locale() : 0 : 1 }} {{ 'GENERAL.UNITS.G' | translate }}</span
+                    {{ (facts.carbs | localizedNumber: locale() : 0 : 1) || '—' }} {{ facts.carbs === null ? '' : gramsUnit }}</span
                 >
             </div>
         } @else {
@@ -56,13 +57,13 @@
     <div [hidden]="!hasNutrition()">
         <p>
             {{ 'RECIPE_DETAIL.SUMMARY.CALORIES_PER_SERVING' | translate }} ·
-            <strong>{{ facts.calories | localizedNumber: locale() : 0 : 0 }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong>
+            <strong>{{ kcal }} {{ facts.calories === null ? '' : ('GENERAL.UNITS.KCAL' | translate) }}</strong>
         </p>
         <dl class="fd-row fd-wrap">
             @for (macro of facts.macroSummaryBlocks; track macro.labelKey) {
                 <div>
                     <dt class="fd-ui-caption">{{ macro.labelKey | translate }}</dt>
-                    <dd>{{ macro.value | localizedNumber: locale() : 0 : 1 }} {{ macro.unitKey | translate }}</dd>
+                    <dd>{{ (macro.value | localizedNumber: locale() : 0 : 1) || '—' }} {{ macro.value === null ? '' : gramsUnit }}</dd>
                 </div>
             }
         </dl>

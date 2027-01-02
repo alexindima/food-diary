@@ -37,13 +37,13 @@ import type {
     ProductDetailComponent,
     ProductDetailData,
 } from '../../../products/contracts/product-portion-dialog';
+import { cookedGramsPerServing } from '../../../recipes/contracts/recipe-weight';
 import { MEAL_MANAGE_COMMENT_LIMIT } from '../../lib/manage/meal-manage.config';
 import { MealManageFacade } from '../../lib/manage/meal-manage.facade';
 import { getDateInputValue } from '../../lib/meal-date-input.utils';
 import { type QuickMealItem, QuickMealService, quickProductKey, quickRecipeKey } from '../../lib/quick/quick-meal.service';
 import { quickMealDisplayNutrition, quickMealItemNutrition } from '../../lib/quick/quick-meal-nutrition';
 import { recipeServingsFromInput, servingUnitKey } from '../../lib/recipe-serving/recipe-display-amount';
-import { RecipeServingWeightService } from '../../lib/recipe-serving/recipe-serving-weight.service';
 import type { MealItemFormValues } from '../manage/meal-manage-lib/meal-manage.types';
 import { createMealItemValue } from '../manage/meal-manage-lib/meal-manage-form.mapper';
 import { buildMealTypeSelectOptions } from '../manage/meal-manage-lib/meal-manage-options.mapper';
@@ -112,7 +112,7 @@ export class QuickMealDrawerComponent {
     private readonly injector = inject(Injector);
     private readonly fdDialogService = inject(FdUiDialogService);
     private readonly mealManageFacade = inject(MealManageFacade);
-    private readonly recipeWeight = inject(RecipeServingWeightService);
+
     private readonly editActions = viewChildren<FdUiButtonComponent>('editAction');
     protected readonly commentLimit = MEAL_MANAGE_COMMENT_LIMIT;
     private confirmation?: FdUiDialogRef<FdUiConfirmDialogComponent, boolean>;
@@ -208,8 +208,8 @@ export class QuickMealDrawerComponent {
     }
 
     private recipeGrams(item: QuickMealItem): number | null {
-        const mass = item.type === 'recipe' ? this.recipeWeight.availableServingMass(item.recipe) : null;
-        return mass?.kind === 'known' ? mass.gramsPerServing * item.amount : null;
+        const grams = item.type === 'recipe' ? cookedGramsPerServing(item.recipe) : null;
+        return grams === null ? null : grams * item.amount;
     }
 
     private itemName(item: QuickMealItem): string {
@@ -273,10 +273,6 @@ export class QuickMealDrawerComponent {
     }
 
     protected editPortion(item: QuickMealItem): void {
-        if (item.type === 'recipe') {
-            this.edit(item);
-            return;
-        }
         if (this.activeEdit !== undefined || this.isSaving() || !this.allowEditAndSave() || !this.items().includes(item)) {
             return;
         }
@@ -289,6 +285,10 @@ export class QuickMealDrawerComponent {
     private async openPortionAsync(operation: QuickMealEditOperation): Promise<void> {
         const { item } = operation;
         try {
+            if (item?.type === 'recipe') {
+                await this.openRecipePortionAsync(operation, item);
+                return;
+            }
             const dialog = await import('../../../products/contracts/product-portion-dialog');
             if (item?.type !== 'product' || !this.isCurrentEdit(operation) || !this.allowEditAndSave()) {
                 return;
@@ -304,6 +304,17 @@ export class QuickMealDrawerComponent {
             }
         } finally {
             this.finishEdit(operation, item?.key);
+        }
+    }
+
+    private async openRecipePortionAsync(
+        operation: QuickMealEditOperation,
+        item: Extract<QuickMealItem, { type: 'recipe' }>,
+    ): Promise<void> {
+        const { RecipePortionDialogService } = await import('../../../recipes/contracts/recipe-detail');
+        const isCurrent = (): boolean => this.isCurrentEdit(operation) && this.allowEditAndSave();
+        if (isCurrent()) {
+            await this.injector.get(RecipePortionDialogService).openAsync(item.recipe.id, { editDraft: true, rowKey: item.key, isCurrent });
         }
     }
 

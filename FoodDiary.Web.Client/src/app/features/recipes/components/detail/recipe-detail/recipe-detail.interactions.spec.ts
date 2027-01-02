@@ -17,6 +17,7 @@ import { provideTranslateTesting } from '../../../../../../testing/translate-tes
 import type { FavoriteRecipeHttpResponse } from '../../../../../shared/api/sdk/generated/model/favorite-recipe-http-response';
 import type { OwnedImageContentHttpResponse } from '../../../../../shared/api/sdk/generated/model/owned-image-content-http-response';
 import type { RecipeHttpResponse } from '../../../../../shared/api/sdk/generated/model/recipe-http-response';
+import { DAILY_NUTRITION } from '../../../../../shared/lib/daily-nutrition';
 import { type Recipe, RecipeVisibility } from '../../../../../shared/models/recipe.data';
 import { recipeIngredientFromStored } from '../../../../../shared/models/recipe-ingredient';
 import { utcInstant } from '../../../../../shared/models/semantics/date-value';
@@ -78,6 +79,7 @@ async function renderDetailsAsync(
             provideRouter([]),
             provideHttpClient(),
             provideHttpClientTesting(),
+            { provide: DAILY_NUTRITION, useValue: vi.fn() },
             { provide: FD_UI_DIALOG_DATA, useValue: data },
             { provide: FdUiDialogRef, useValue: { close } },
         ],
@@ -122,7 +124,7 @@ it('keeps ingredients and shopping available when a quick recipe opens directly 
     const { host, http, addAll } = await renderDetailsAsync(quick);
     http.expectOne({ method: 'GET', url: `${FAVORITES_API}/check/${RECIPE_ID}` }).flush(false);
 
-    expect(host.querySelector('fd-ui-segmented-toggle')).toBeNull();
+    expect(host.querySelector('.recipe-detail > fd-ui-segmented-toggle')?.querySelectorAll('[role=radio]')).toHaveLength(2);
     expect(host.querySelector('fd-recipe-cooking-checklist')).toBeNull();
     expect(host.querySelector('section:not([hidden]) fd-recipe-detail-ingredient-preview')?.textContent).toContain('Cooked rice');
     button(host, 'RECIPE_DETAIL.ADD_TO_SHOPPING_LIST').click();
@@ -139,7 +141,7 @@ it('orders and renumbers cooking steps independently of the ingredient group', a
     );
     const { fixture, http } = await renderDetailsAsync(stored);
     http.expectOne({ method: 'GET', url: `${FAVORITES_API}/check/${RECIPE_ID}` }).flush(false);
-    expect(fixture.componentInstance['cookingRecipe']?.steps.map(step => [step.id, step.stepNumber])).toEqual([
+    expect(fixture.componentInstance['cookingRecipe']()?.steps.map(step => [step.id, step.stepNumber])).toEqual([
         ['mix', 1],
         ['serve', 2],
     ]);
@@ -162,6 +164,36 @@ it('skips a leading ingredient group when counting and displaying cooking steps'
     expect(host.querySelector('.recipe-cook-mode__instruction')?.textContent).toContain('Serve hot.');
     expect(host.querySelector('fd-recipe-detail-ingredient-preview')?.textContent).toContain('Cooked rice');
     expect(requiredItem(stored.steps, 1).stepNumber).toBe(2);
+    http.verify();
+});
+
+it('preserves the exact eaten amount across unit switches and independent cooking adjustments', async () => {
+    const { host, fixture, http } = await renderDetailsAsync(recipe({ cookedWeightGrams: 451 }));
+    http.expectOne({ method: 'GET', url: `${FAVORITES_API}/check/${RECIPE_ID}` }).flush(false);
+    const portion = fixture.componentInstance['portion'];
+    const grams = 100;
+    const gramsPerServing = 225.5;
+    portion.switchUnit('grams');
+    expect(portion.input()).toBe(gramsPerServing);
+    portion.input.set(grams);
+    portion.switchUnit('servings');
+    button(host, 'PUBLIC_RECIPES.MORE').click();
+    fixture.detectChanges();
+    expect(portion.amount()).toBe(grams / gramsPerServing);
+    expect(fixture.componentInstance['servings']()).toBe(SERVINGS + 1);
+    portion.switchUnit('grams');
+    expect(portion.input()).toBe(grams);
+    http.verify();
+});
+
+it('keeps the catalog recommendation in servings when the cooked weight is unknown', async () => {
+    const data = { ...recipe({ servingRevision: 'r1' }), recommendedServings: 1.25, expectedRevision: 'r1' };
+    const { fixture, http } = await renderDetailsAsync(data);
+    http.expectOne({ method: 'GET', url: `${FAVORITES_API}/check/${RECIPE_ID}` }).flush(false);
+    const portion = fixture.componentInstance['portion'];
+    portion.switchUnit('grams');
+    expect(portion.unit()).toBe('servings');
+    expect(portion.input()).toBe(data.recommendedServings);
     http.verify();
 });
 
@@ -408,7 +440,17 @@ it('retries a publication refresh without replacing the open recipe snapshot aft
     expect(host.querySelector('fd-recipe-detail-ingredient-preview')?.textContent).toContain('Cooked rice');
     button(host, 'RECIPE_DETAIL.ADD_TO_SHOPPING_LIST').click();
     expect(addAll.mock.calls[0]?.[0][0]?.item.note).toBe('2 portions');
-    button(host, 'RECIPE_DETAIL.MEAL_SHORT').click();
-    expect(close).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: submitted.id, action: 'AddToMeal' }));
+    const confirm = fixture.componentInstance['onAddToMealAsync']();
+    http.expectOne({ method: 'GET', url: recipeUrl.replace('includePublic=false', 'includePublic=true') }).flush({
+        ...submitted,
+        servingRevision: 'updated',
+        servings: SERVINGS + 1,
+    });
+    await confirm;
+    TestBed.tick();
+    http.expectOne({ method: 'GET', url: `${FAVORITES_API}/check/${RECIPE_ID}` }).flush(false);
+    fixture.detectChanges();
+    expect(host.textContent).toContain('RECIPE_PORTION.CHANGED');
+    expect(close).not.toHaveBeenCalled();
     http.verify();
 });

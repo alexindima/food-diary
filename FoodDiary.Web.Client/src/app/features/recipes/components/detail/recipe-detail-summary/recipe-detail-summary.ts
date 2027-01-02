@@ -6,7 +6,7 @@ import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current
 import { LocalizedNumberPipe } from '../../../../../shared/i18n/localized-number.pipe';
 import { resolveRussianPluralCategory } from '../../../../../shared/i18n/russian-plural.utils';
 import type { Recipe } from '../../../../../shared/models/recipe.data';
-import { canWeighRecipe } from '../../../lib/recipe-weight';
+import { canWeighRecipe, cookedGramsPerServing } from '../../../lib/recipe-weight';
 import type { RecipeDetailViewModel } from '../recipe-detail-lib/recipe-detail-nutrition.mapper';
 
 @Component({
@@ -22,17 +22,12 @@ export class RecipeDetailSummaryComponent {
     public readonly recipe = input.required<Recipe>();
     public readonly weigh = output();
     public readonly detail = input.required<RecipeDetailViewModel>();
-    protected readonly gramsPerServing = computed(() => {
-        const { cookedWeightGrams, servings } = this.recipe();
-        return typeof cookedWeightGrams === 'number' && Number.isFinite(cookedWeightGrams) && cookedWeightGrams > 0 && servings > 0
-            ? cookedWeightGrams / servings
-            : null;
-    });
+    protected readonly gramsPerServing = computed(() => cookedGramsPerServing(this.recipe()));
     protected readonly qualityHintKey = computed(() => `QUALITY.${this.detail().qualityGrade.toUpperCase()}`);
     protected readonly countKey = computed(() => {
         const count = this.detail().ingredientCount;
         const category = this.locale() === 'ru' ? resolveRussianPluralCategory(count) : count === 1 ? 'one' : 'many';
         return `RECIPE_DETAIL.COUNT_${category.toUpperCase()}`;
     });
-    protected readonly hasNutrition = computed(() => typeof (this.recipe().manualCalories ?? this.recipe().totalCalories) === 'number');
+    protected readonly hasNutrition = computed(() => Object.values(this.detail().nutritionModel).some(value => value !== null));
 }

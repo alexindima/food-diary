@@ -83,6 +83,14 @@ export class PublicRecipeCardComponent {
         return prepTime === null && cookTime === null ? null : (prepTime ?? 0) + (cookTime ?? 0);
     });
     protected readonly nutrition = computed(() => servingNutrition(this.recipe(), this.portions()));
+    // Keep a personal suggestion on this navigation only, outside URLs and shared browser history.
+    protected readonly portionHint = computed(() => {
+        const { id, servingRevision, recommendedPortions } = this.recipe();
+        if (recommendedPortions === undefined || recommendedPortions === null || !this.allowAdd() || this.nutrition() === null) {
+            return undefined;
+        }
+        return { recipeId: id, servingRevision, recommendedPortions };
+    });
     protected readonly summary = computed(() => portionSummary(this.nutrition(), this.remaining()));
     protected readonly canAdd = computed(() => this.allowAdd() && this.nutrition() !== null);
     protected readonly showFooter = computed(() => this.canAdd() || this.summary() !== null);

@@ -8,12 +8,12 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5900,
-    "symbols": 5889,
+    "sourceFiles": 5901,
+    "symbols": 5890,
     "interfaceImplementationLinks": 272,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2956,
+      "class": 2957,
       "enum": 91,
       "interface": 538,
       "record": 2128,
@@ -35,7 +35,7 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 86,
-      "Other": 2653,
+      "Other": 2654,
       "Query": 369,
       "QueryHandler": 276,
       "ReadModelRepository": 33,
@@ -30638,7 +30638,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Recipes/Application/Queries/GetPublicRecipes/GetPublicRecipesQueryHandler.cs",
-      "line": 15
+      "line": 14
     },
     {
       "name": "GetPublicRecipesQueryValidator",
@@ -30730,6 +30730,13 @@
       "role": "Validator",
       "path": "Modules/Recipes/Application/Queries/GetRecipesOverview/GetRecipesOverviewQueryValidator.cs",
       "line": 8
+    },
+    {
+      "name": "PublicRecipeServings",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Recipes/Application/Services/PublicRecipeServings.cs",
+      "line": 10
     },
     {
       "name": "RecentRecipeLoader",
@@ -31541,14 +31548,14 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Recipes/Presentation/Plugin/RecipePluginTools.cs",
-      "line": 196
+      "line": 197
     },
     {
       "name": "PluginRecipeIngredient",
       "kind": "record",
       "role": "Other",
       "path": "Modules/Recipes/Presentation/Plugin/RecipePluginTools.cs",
-      "line": 197
+      "line": 198
     },
     {
       "name": "CatalogRecipeHttpRequest",

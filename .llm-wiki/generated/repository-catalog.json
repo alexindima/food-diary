@@ -18981,22 +18981,22 @@
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/recipes/public",
-            "line": 19
+            "line": 21
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/recipes/public/search",
-            "line": 26
+            "line": 28
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/recipes/public/categories",
-            "line": 33
+            "line": 35
           },
           {
             "verb": "GET",
             "route": "/api/v{version:apiVersion}/recipes/public/{id:guid}",
-            "line": 39
+            "line": 41
           }
         ]
       },

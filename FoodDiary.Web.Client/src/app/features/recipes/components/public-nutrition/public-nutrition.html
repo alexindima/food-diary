@@ -15,9 +15,12 @@
                 >
             }
         </div>
-        @if (hasNutrition()) {
-            <p>{{ 'PUBLIC_RECIPES.PER_SERVING' | translate }}</p>
-        }
+        <p [hidden]="!hasNutrition() && grams() === null">
+            {{ 'PUBLIC_RECIPES.PER_SERVING' | translate }}
+            @if (grams(); as weight) {
+                · {{ weight | localizedNumber: language() : 0 : 2 }} {{ 'PUBLIC_RECIPE_UNITS.GRAMS' | translate }}
+            }
+        </p>
     </header>
     @if (hasNutrition()) {
         <dl class="nutrition-grid">
@@ -25,7 +28,7 @@
                 <div [class.primary-nutrient]="$first">
                     <dd>
                         {{ nutrient.value === null ? '—' : (nutrient.value | localizedNumber: language() : 0 : 1) }}
-                        {{ nutrient.unit | translate }}
+                        {{ nutrient.value === null ? '' : (nutrient.unit | translate) }}
                     </dd>
                     <dt>{{ `PUBLIC_RECIPES.${nutrient.key}` | translate }}</dt>
                 </div>

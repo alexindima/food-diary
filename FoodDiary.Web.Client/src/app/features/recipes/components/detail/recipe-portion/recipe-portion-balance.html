@@ -1,0 +1,57 @@
+@let lang = portion.language();
+@let kcal = 'GENERAL.UNITS.KCAL' | translate;
+@if (balance(); as b) {
+    @let energy = b.energy;
+    <div class="balance fd-stack fd-gap-card-item">
+        <div class="caption">
+            <strong>{{
+                (draft.today() ? 'RECIPE_PORTION.LEFT' : 'PRODUCT_PORTION.LEFT_DATE')
+                    | translate: { date: day() | calendarDate: 'mediumDate' : lang }
+            }}</strong>
+            <span [hidden]="!draft.hasItems()">{{ 'PRODUCT_PORTION.WITH_DRAFT' | translate }}</span>
+        </div>
+        <div class="values">
+            <div class="energy" [class.over]="energy.over">
+                <div class="ring">
+                    <fd-ui-progress-ring [value]="energy.total" [max]="energy.max || 1" [ariaLabel]="kcal">
+                        <div class="center">
+                            {{ (energy.over ? 'PRODUCT_PORTION.OVER' : 'PRODUCT_PORTION.REMAINS') | translate
+                            }}<strong>{{ energy.value | localizedNumber: lang }}</strong
+                            >{{ kcal }}
+                        </div>
+                    </fd-ui-progress-ring>
+                    <fd-ui-progress-ring class="prior" aria-hidden="true" [value]="energy.base" [ariaLabel]="kcal" />
+                </div>
+                <span [hidden]="!energy.max">{{
+                    'PRODUCT_PORTION.GOAL'
+                        | translate: { total: energy.total | localizedNumber: lang, goal: energy.max | localizedNumber: lang }
+                }}</span>
+            </div>
+            <div class="bars fd-stack fd-gap-card-compact">
+                @for (m of b.macros; track m.key) {
+                    <div [class]="m.key">
+                        <div class="caption">
+                            {{ m.label | translate
+                            }}<strong [class.over]="m.over"
+                                ><span [hidden]="!m.over">{{ 'PRODUCT_PORTION.OVER' | translate }} </span
+                                >{{ m.value | localizedNumber: lang : 0 : 1 }} {{ 'GENERAL.UNITS.G' | translate }}</strong
+                            >
+                        </div>
+                        <div class="fd-ui-progress-track" aria-hidden="true" [hidden]="!m.max">
+                            <span [style.width.%]="m.base"></span><b [style.width.%]="m.extra"></b>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+} @else if (status(); as message) {
+    <div class="status fd-ui-meta-text" role="status">
+        <span [hidden]="draft.failed()">{{
+            message | translate: { kcal: (draft.draftNutrition()?.calories | localizedNumber: lang : 0 : 1) || '—' }
+        }}</span>
+        <fd-ui-button size="sm" fill="text" icon="refresh" [hidden]="!draft.failed()" (click)="draft.refresh()">{{
+            message | translate
+        }}</fd-ui-button>
+    </div>
+}

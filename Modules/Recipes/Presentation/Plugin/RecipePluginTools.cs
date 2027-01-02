@@ -96,7 +96,8 @@ public sealed class RecipePluginTools(ISender sender, IHttpContextAccessor http,
         }
         if (string.Equals(source, "catalog", StringComparison.Ordinal)) {
             Result<PagedResponse<PublicRecipeModel>> catalog = await sender.Send(
-                new GetPublicRecipesQuery(page, limit, query, Category: null, MaxTotalTime: null), cancellationToken);
+                new GetPublicRecipesQuery(page, limit, query, Category: null, MaxTotalTime: null,
+                    ViewerId: RecipePluginAccess.GetOwner(http.HttpContext!.User)), cancellationToken);
             return SearchResult(catalog, static recipe =>
                 new { id = recipe.Id, name = recipe.Name, servings = recipe.Servings, servingRevision = recipe.ServingRevision, category = recipe.Category });
         }
@@ -119,7 +120,7 @@ public sealed class RecipePluginTools(ISender sender, IHttpContextAccessor http,
         if (own.IsSuccess) {
             return OwnRecipe(own.Value);
         }
-        Result<PublicRecipeModel> catalog = await sender.Send(new GetPublicRecipeQuery(recipeId), cancellationToken);
+        Result<PublicRecipeModel> catalog = await sender.Send(new GetPublicRecipeQuery(recipeId, owner), cancellationToken);
         return catalog.IsSuccess ? CatalogRecipe(catalog.Value) : Error("FoodDiary could not find an accessible recipe with that ID.");
     }
 

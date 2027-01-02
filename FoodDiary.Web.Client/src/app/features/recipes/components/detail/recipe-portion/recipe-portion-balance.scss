@@ -1,0 +1,94 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+:host [hidden] {
+    display: none;
+}
+.balance,
+.status {
+    background: var(--fd-bg-accent-soft);
+    border-radius: var(--fd-radius-lg);
+    padding: var(--fd-space-card-compact-gap);
+    color: var(--fd-color-text-muted);
+    font-size: var(--fd-text-caption-size);
+}
+.caption,
+.values {
+    display: flex;
+    gap: var(--fd-space-card-item-gap);
+    align-items: center;
+    justify-content: space-between;
+}
+.caption {
+    flex-wrap: wrap;
+    row-gap: var(--fd-space-card-tight-gap);
+}
+strong {
+    color: var(--fd-color-text);
+}
+.balance > .caption strong {
+    font-size: var(--fd-text-body-sm-size);
+}
+.values {
+    gap: var(--fd-space-card-section-gap);
+}
+.bars {
+    flex: 1;
+    min-width: 0;
+}
+.energy,
+.center {
+    display: grid;
+    justify-items: center;
+    text-align: center;
+}
+.center strong {
+    font-size: var(--fd-text-section-title-size);
+}
+.ring {
+    position: relative;
+    width: clamp(5.5rem, 25cqi, 7rem);
+}
+.prior {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    --fd-progress-ring-track-color: transparent;
+    --fd-progress-ring-color: color-mix(in srgb, var(--fd-color-primary) 42%, var(--fd-bg-surface));
+}
+.over,
+.over strong {
+    color: var(--fd-color-danger);
+}
+.over fd-ui-progress-ring:first-child {
+    --fd-progress-ring-color: var(--fd-color-danger);
+}
+.proteins {
+    --meter: var(--fd-color-chart-proteins);
+}
+.fats {
+    --meter: var(--fd-color-chart-fats);
+}
+.carbs {
+    --meter: var(--fd-color-chart-carbs);
+}
+.fd-ui-progress-track {
+    display: flex;
+    margin-top: var(--fd-space-card-tight-gap);
+}
+.fd-ui-progress-track span {
+    background: var(--meter);
+    opacity: 0.44;
+}
+.fd-ui-progress-track b {
+    background: var(--meter);
+}
+@container (width < 21rem) {
+    .values {
+        gap: var(--fd-space-card-item-gap);
+    }
+    .balance {
+        padding: var(--fd-space-card-item-gap);
+    }
+}

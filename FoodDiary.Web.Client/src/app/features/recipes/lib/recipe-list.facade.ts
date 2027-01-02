@@ -371,11 +371,6 @@ export class RecipeListFacade {
             return;
         }
 
-        if (result.action === 'AddToMeal') {
-            this.addToMeal(recipe);
-            return;
-        }
-
         if (result.action === 'Delete') {
             this.deleteRecipe(recipe, search, scope).subscribe();
         }

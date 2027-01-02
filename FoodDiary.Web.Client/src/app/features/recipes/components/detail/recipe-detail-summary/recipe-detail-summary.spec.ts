@@ -32,6 +32,19 @@ describe('RecipeDetailSummaryComponent', () => {
         expect(text).toContain('RECIPE_DETAIL.SUMMARY.CALORIES_PER_SERVING');
         expect(text).not.toContain('RECIPE_DETAIL.SUMMARY.SERVINGS_ONE');
     });
+    it('shows unknown quantities as dashes and keeps real zero values in both views', () => {
+        const { fixture } = setupComponent();
+        const recipe = { ...createRecipe(), totalFats: 0, unknownNutrients: ['caloriesPerBase', 'proteins'], missingIngredientCount: 1 };
+        fixture.componentRef.setInput('recipe', recipe);
+        fixture.componentRef.setInput('detail', buildRecipeDetailViewModel(recipe, 'unknown'));
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('.recipe-summary__kcal')?.textContent).toBe('—');
+        expect(host.querySelector('.protein')?.parentElement?.textContent).toContain('—');
+        expect(host.querySelector('.fat')?.parentElement?.textContent).toContain('0 GENERAL.UNITS.G');
+        expect(host.querySelector('details dd')?.textContent.trim()).toBe('—');
+        expect(host.textContent).not.toContain(PROTEIN_VALUE.toString());
+    });
 });
 
 describe('resolveServingsUnitKey', () => {

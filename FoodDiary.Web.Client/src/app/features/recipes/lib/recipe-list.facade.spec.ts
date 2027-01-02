@@ -485,10 +485,10 @@ describe('RecipeListFacade actions', () => {
         expect(quickMealService.addRecipe).toHaveBeenCalledWith(recipe);
     });
 
-    it('handles detail add-to-meal action', async () => {
+    it('does not append a second portion when the details dialog already updated the draft', async () => {
         await facade.handleDetailActionAsync(new RecipeDetailActionResult(recipe.id, 'AddToMeal'), recipe, null, 'mine');
 
-        expect(quickMealService.addRecipe).toHaveBeenCalledWith(recipe);
+        expect(quickMealService.addRecipe).not.toHaveBeenCalled();
     });
 
     it('deletes a recipe selected in details and keeps the current collection search', async () => {

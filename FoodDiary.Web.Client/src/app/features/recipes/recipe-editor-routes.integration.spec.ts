@@ -32,8 +32,10 @@ import type { FavoriteRecipeHttpResponse } from '../../shared/api/sdk/generated/
 import type { ProductHttpResponse } from '../../shared/api/sdk/generated/model/product-http-response';
 import type { RecipeHttpResponse } from '../../shared/api/sdk/generated/model/recipe-http-response';
 import { recipeFromSdk } from '../../shared/api/sdk/recipe-sdk.mapper';
+import { UserService } from '../../shared/api/user.service';
 import { DEVELOPMENT_SCREENS } from '../../shared/development/development-tools';
 import { LocalizationService } from '../../shared/i18n/localization.service';
+import { DAILY_NUTRITION } from '../../shared/lib/daily-nutrition';
 import { isRecord } from '../../shared/lib/unknown-value.utils';
 import { UserFacade } from '../../shared/lib/user.facade';
 import { type Recipe, type RecipeOverview, RecipeVisibility } from '../../shared/models/recipe.data';
@@ -128,6 +130,8 @@ beforeEach(() => {
                 useValue: { getUserId: (): string => 'recipe-editor-owner', isAuthenticated: signal(true), isPremium: signal(false) },
             },
             { provide: ViewportService, useValue: { isMobile: signal(true) } },
+            { provide: UserService, useValue: { user: signal({ id: 'recipe-editor-owner', timeZoneId: 'UTC' }) } },
+            { provide: DAILY_NUTRITION, useValue: vi.fn().mockReturnValue(of(null)) },
             {
                 provide: RecipeService,
                 useValue: {

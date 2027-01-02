@@ -25,7 +25,7 @@ import type { FdUiFieldSize } from '../types/field-size.type';
 import { FD_UI_INPUT_AUTOFILL_SYNC_DELAYS_MS } from './fd-ui-input.tokens';
 
 let uniqueId = 0;
-export type FdUiInputAppearance = 'default' | 'auth' | 'search' | 'inline-edit';
+export type FdUiInputAppearance = 'default' | 'auth' | 'search' | 'inline-edit' | 'quantity';
 export type FdUiInputValue = string | number | null | undefined;
 export type FdUiInputAutocomplete =
     | 'off'

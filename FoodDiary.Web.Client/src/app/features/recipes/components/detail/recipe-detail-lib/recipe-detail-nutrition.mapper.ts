@@ -1,30 +1,26 @@
-import type { NutritionFormModel, NutritionMacroState } from '../../../../../components/shared/nutrition-editor/nutrition-editor';
+import type { NutritionMacroState } from '../../../../../components/shared/nutrition-editor/nutrition-editor';
 import { CHART_COLORS, type ChartColorPalette } from '../../../../../constants/chart-colors';
 import { NUTRIENT_ROUNDING_FACTOR, PERCENT_MULTIPLIER } from '../../../../../shared/lib/nutrition.constants';
 import { calculateMacroBarState } from '../../../../../shared/lib/nutrition-form.utils';
 import { normalizeQualityScore } from '../../../../../shared/lib/quality-score.utils';
 import { recipeNutrientPerServing } from '../../../../../shared/lib/recipe-nutrition-display.utils';
 import type { Recipe } from '../../../../../shared/models/recipe.data';
+import { scaledRecipeNutrition } from '../../../../meals/contracts/quick-meal';
 import { cookingMeasurement } from '../../../lib/detail/recipe-cooking-amounts';
 import { RECIPE_DETAIL_MIN_MACRO_BAR_PERCENT } from './recipe-detail.config';
 import type { IngredientPreviewItem, MacroBlock } from './recipe-detail.types';
 
 const MIN_MACRO_REFERENCE_VALUE = 1;
 
-export type RecipeDetailViewModel = {
-    calories: number;
-    proteins: number;
-    fats: number;
-    carbs: number;
-    fiber: number;
-    alcohol: number;
+type RecipeNutrition = ReturnType<typeof scaledRecipeNutrition>;
+export type RecipeDetailViewModel = RecipeNutrition & {
     qualityScore: number;
     qualityGrade: string;
     macroBlocks: MacroBlock[];
     macroSummaryBlocks: MacroBlock[];
     ingredientPreview: IngredientPreviewItem[];
-    nutritionModel: NutritionFormModel;
-    macroBarState: NutritionMacroState;
+    nutritionModel: RecipeNutrition;
+    macroBarState: NutritionMacroState | null;
     totalTime: number | null;
     ingredientCount: number;
 };
@@ -34,39 +30,42 @@ export function buildRecipeDetailViewModel(
     unknownIngredientName: string,
     cookingServings = recipe.servings,
 ): RecipeDetailViewModel {
-    const calories = recipeNutrientPerServing(resolveNutrientValue(recipe.totalCalories, recipe.manualCalories), recipe.servings);
-    const proteins = recipeNutrientPerServing(resolveNutrientValue(recipe.totalProteins, recipe.manualProteins), recipe.servings);
-    const fats = recipeNutrientPerServing(resolveNutrientValue(recipe.totalFats, recipe.manualFats), recipe.servings);
-    const carbs = recipeNutrientPerServing(resolveNutrientValue(recipe.totalCarbs, recipe.manualCarbs), recipe.servings);
-    const fiber = recipeNutrientPerServing(resolveFiberValue(recipe), recipe.servings);
-    const alcohol = recipeNutrientPerServing(resolveAlcoholValue(recipe), recipe.servings);
-    const macroReferenceValues = [proteins, fats, carbs];
-    const macroBlocks = buildMacroBlocks({ proteins, fats, carbs, fiber, alcohol }, macroReferenceValues, CHART_COLORS);
+    const nutritionModel = servingNutrition(recipe);
+    const { proteins, fats, carbs } = nutritionModel;
+    const macroReferenceValues = [proteins, fats, carbs].filter(value => value !== null);
+    const macroBlocks = buildMacroBlocks(nutritionModel, macroReferenceValues, CHART_COLORS);
 
     return {
-        calories,
-        proteins,
-        fats,
-        carbs,
-        fiber,
-        alcohol,
+        ...nutritionModel,
         qualityScore: normalizeQualityScore(recipe.qualityScore),
         qualityGrade: recipe.qualityGrade ?? 'yellow',
         macroBlocks,
         macroSummaryBlocks: macroBlocks.filter(macro => macro.labelKey !== 'GENERAL.NUTRIENTS.ALCOHOL' || macro.value !== 0),
         ingredientPreview: buildIngredientPreview(recipe, unknownIngredientName, cookingServings),
-        nutritionModel: { calories, proteins, fats, carbs, fiber, alcohol },
-        macroBarState: calculateMacroBarState(proteins, fats, carbs),
+        nutritionModel,
+        macroBarState: proteins === null || fats === null || carbs === null ? null : calculateMacroBarState(proteins, fats, carbs),
         totalTime: calculateTotalPreparationTime(recipe),
         ingredientCount: computeIngredientCount(recipe),
     };
 }
 
-function buildMacroBlocks(
-    values: { proteins: number; fats: number; carbs: number; fiber: number; alcohol: number },
-    referenceValues: number[],
-    colors: ChartColorPalette,
-): MacroBlock[] {
+function servingNutrition(recipe: Recipe): RecipeNutrition {
+    return scaledRecipeNutrition(
+        {
+            unknownNutrients: recipe.unknownNutrients,
+            missingIngredientCount: recipe.missingIngredientCount,
+            totalCalories: recipe.manualCalories ?? recipe.totalCalories,
+            totalProteins: recipe.manualProteins ?? recipe.totalProteins,
+            totalFats: recipe.manualFats ?? recipe.totalFats,
+            totalCarbs: recipe.manualCarbs ?? recipe.totalCarbs,
+            totalFiber: recipe.totalFiber ?? recipe.manualFiber ?? computeNutrientFromSteps(recipe, 'fiber'),
+            totalAlcohol: recipe.totalAlcohol ?? recipe.manualAlcohol ?? computeNutrientFromSteps(recipe, 'alcohol'),
+        },
+        recipeNutrientPerServing(1, recipe.servings),
+    );
+}
+
+function buildMacroBlocks(values: RecipeNutrition, referenceValues: number[], colors: ChartColorPalette): MacroBlock[] {
     return [
         buildMacroBlock('GENERAL.NUTRIENTS.PROTEIN', values.proteins, colors.proteins, referenceValues),
         buildMacroBlock('GENERAL.NUTRIENTS.FAT', values.fats, colors.fats, referenceValues),
@@ -76,13 +75,13 @@ function buildMacroBlocks(
     ];
 }
 
-function buildMacroBlock(labelKey: string, value: number, color: string, referenceValues: number[]): MacroBlock {
+function buildMacroBlock(labelKey: string, value: number | null, color: string, referenceValues: number[]): MacroBlock {
     return {
         labelKey,
         value,
         unitKey: 'GENERAL.UNITS.G',
         color,
-        percent: resolveMacroPercent(value, referenceValues),
+        percent: value === null ? null : resolveMacroPercent(value, referenceValues),
     };
 }
 
@@ -98,14 +97,6 @@ function buildIngredientPreview(recipe: Recipe, unknownIngredientName: string, s
             name: ingredient.textName ?? ingredient.productName ?? ingredient.nestedRecipeName ?? unknownIngredientName,
             ...cookingMeasurement(ingredient, servings, recipe.servings),
         }));
-}
-
-function resolveFiberValue(recipe: Recipe): number {
-    return recipe.totalFiber ?? recipe.manualFiber ?? computeFiberFromSteps(recipe) ?? 0;
-}
-
-function resolveAlcoholValue(recipe: Recipe): number {
-    return recipe.totalAlcohol ?? recipe.manualAlcohol ?? computeAlcoholFromSteps(recipe) ?? 0;
 }
 
 function calculateTotalPreparationTime(recipe: Recipe): number | null {
@@ -127,19 +118,9 @@ function calculateTotalPreparationTime(recipe: Recipe): number | null {
     return hasPrep ? prep : cook;
 }
 
-function computeFiberFromSteps(recipe: Recipe): number | null {
-    return computeNutrientFromSteps(recipe, ingredient => ingredient.productFiberPerBase);
-}
-
-function computeAlcoholFromSteps(recipe: Recipe): number | null {
-    return computeNutrientFromSteps(recipe, ingredient => ingredient.productAlcoholPerBase);
-}
-
-function computeNutrientFromSteps(
-    recipe: Recipe,
-    resolveNutrientPerBase: (ingredient: Recipe['steps'][number]['ingredients'][number]) => number | null | undefined,
-): number | null {
-    if (recipe.steps.length === 0) {
+// Legacy recipes without a stored total can use ingredient values only when every row is known.
+function computeNutrientFromSteps(recipe: Recipe, nutrient: 'fiber' | 'alcohol'): number | null {
+    if (!recipe.isNutritionAutoCalculated || recipe.steps.length === 0) {
         return null;
     }
 
@@ -148,19 +129,22 @@ function computeNutrientFromSteps(
 
     for (const step of recipe.steps) {
         for (const ingredient of step.ingredients) {
-            const nutrientPerBase = resolveNutrientPerBase(ingredient);
             const baseAmount = ingredient.productBaseAmount;
-            if (
-                nutrientPerBase === null ||
-                nutrientPerBase === undefined ||
-                baseAmount === null ||
-                baseAmount === undefined ||
-                baseAmount === 0
-            ) {
-                continue;
+            if (typeof baseAmount !== 'number' || ingredient.kind !== 'product') {
+                return null;
             }
-
-            total += nutrientPerBase * (ingredient.amount / baseAmount);
+            const contribution = scaledRecipeNutrition(
+                {
+                    unknownNutrients: ingredient.unknownNutrients,
+                    totalFiber: ingredient.productFiberPerBase,
+                    totalAlcohol: ingredient.productAlcoholPerBase,
+                },
+                ingredient.amount / baseAmount,
+            )[nutrient];
+            if (contribution === null) {
+                return null;
+            }
+            total += contribution;
             hasValue = true;
         }
     }
@@ -170,8 +154,4 @@ function computeNutrientFromSteps(
 
 function computeIngredientCount(recipe: Recipe): number {
     return recipe.steps.reduce((total, step) => total + step.ingredients.length, 0);
-}
-
-function resolveNutrientValue(value?: number | null, manual?: number | null): number {
-    return manual ?? value ?? 0;
 }

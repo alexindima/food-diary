@@ -64,7 +64,7 @@
                         </div>
                         <fd-public-nutrition [recipe]="item" />
                         <div class="recipe-actions">
-                            <fd-ui-button icon="add" [loading]="busy()" (click)="actAsync('diary')">{{
+                            <fd-ui-button icon="add" ariaHasPopup="dialog" [loading]="busy()" (click)="actAsync('diary')">{{
                                 'PUBLIC_RECIPES.ADD_DIARY' | translate
                             }}</fd-ui-button>
                             <fd-ui-button
@@ -123,9 +123,9 @@
                     [shoppingBusy]="shopping.busy()"
                     [shoppingTarget]="shopping.target()?.name ?? null"
                     [shoppingMessage]="shopping.message()"
-                    [addedIngredients]="addedIngredients()"
+                    [addedAmounts]="addedAmounts()"
                     (servingsChange)="servings.set($event)"
-                    (shoppingAdd)="shopping.addAsync($event.index, $event.item)"
+                    (shoppingAdd)="shopping.addAsync($event.index, $event.item, $event.requiredAmount)"
                     (shoppingAddAll)="shopping.addAllAsync($event)"
                     (shoppingChange)="shopping.chooseAsync()"
                 />

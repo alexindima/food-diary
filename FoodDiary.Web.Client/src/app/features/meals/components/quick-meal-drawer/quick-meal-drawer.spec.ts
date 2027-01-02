@@ -20,6 +20,7 @@ import { type Recipe, RecipeVisibility } from '../../../../shared/models/recipe.
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { CurrentLocalDayService } from '../../../../shared/platform/current-local-day.service';
+import { RecipePortionDialogService } from '../../../recipes/contracts/recipe-detail';
 import { DAILY_NUTRITION } from '../../../statistics/contracts/daily-nutrition';
 import { MEAL_MANAGE_COMMENT_LIMIT } from '../../lib/manage/meal-manage.config';
 import { MealManageFacade } from '../../lib/manage/meal-manage.facade';
@@ -362,12 +363,27 @@ describe('QuickMealDrawerComponent adding more food', () => {
 });
 
 describe('QuickMealDrawerComponent portion controls', () => {
-    it('prepares the recipe editor for a serving change', async () => {
+    it('opens only the selected recipe portion and invalidates it when the row is removed', async () => {
         const item = createRecipeDraftItem();
-        const { component, mealManageFacade } = await setupComponentAsync([item]);
+        const { component, fixture, mealManageFacade, quickService } = await setupComponentAsync([item]);
+        const pending = new Subject<boolean>();
+        const open = vi.spyOn(TestBed.inject(RecipePortionDialogService), 'openAsync').mockReturnValue(firstValueFrom(pending));
+        quickAction(fixture.nativeElement as HTMLElement, 'QUICK_MEAL.PORTION_NAMED').click();
         component['editPortion'](item);
+        await vi.waitFor(() => {
+            expect(open).toHaveBeenCalledOnce();
+        });
+        const [selectedId, options] = requiredItem(open.mock.calls, 0);
+        expect(selectedId).toBe(recipe.id);
+        expect(options).toMatchObject({ editDraft: true, rowKey: item.key });
+        expect(options?.isCurrent?.()).toBe(true);
+        expect(mealManageFacade.prepareRecipeItemAsync).not.toHaveBeenCalled();
+        component['remove'](item.key);
+        expect(options?.isCurrent?.()).toBe(false);
+        pending.next(false);
         await flushPromisesAsync();
-        expect(mealManageFacade.prepareRecipeItemAsync).toHaveBeenCalledExactlyOnceWith(recipe, RECIPE_SERVINGS);
+        expect(component['editingItemKey']()).toBeNull();
+        expect(quickService.updateItem).not.toHaveBeenCalled();
     });
     it('ignores stale and canceled product portions and prevents overlapping edits', async () => {
         const item: QuickMealItem = { key: 'product', type: 'product', product, amount: PRODUCT_AMOUNT };
@@ -826,6 +842,7 @@ async function setupComponentAsync(items: QuickMealItem[]): Promise<{
                 provideTranslateTesting(),
                 { provide: QuickMealService, useValue: quickService },
                 { provide: MealManageFacade, useValue: mealManageFacade },
+                { provide: RecipePortionDialogService, useValue: { openAsync: vi.fn() } },
                 { provide: RecipeLookupService, useValue: { getById: vi.fn() } },
                 {
                     provide: FdUiDialogService,

@@ -21,6 +21,7 @@ import { ShoppingListAddFacade } from '../../../shopping-lists/contracts/shoppin
 import { PublicRecipeService } from '../../api/public-recipe.service';
 import { publicRecipeFixture } from '../../lib/public-recipe.test-helper';
 import { PublicRecipesFacade } from '../../lib/public-recipes.facade';
+import { RecipePortionDialogService } from '../../lib/recipe-portion-dialog.service';
 import type { PublicRecipe } from '../../models/public-recipe.data';
 import { type PublicRecipePageData, publicRecipeResolver } from '../../resolvers/public-recipe.resolver';
 import { PublicRecipeDetailComponent } from './public-detail';
@@ -29,7 +30,9 @@ const PREP_ONLY_MINUTES = 12;
 const COOK_ONLY_MINUTES = 25;
 
 const authenticated = signal(false);
-const facade = { isFavorite: vi.fn(() => of(false)), saveAsync: vi.fn(), addToDiaryAsync: vi.fn() };
+const facade = { isFavorite: vi.fn(() => of(false)), saveAsync: vi.fn() };
+const portionDialog = { openAsync: vi.fn() };
+const setShoppingScope = vi.fn();
 const dialog = { openAsync: vi.fn() };
 const browser = { getOrigin: vi.fn<() => string | undefined>(), copyTextAsync: vi.fn() };
 const getById = vi.fn<PublicRecipeService['getById']>();
@@ -40,7 +43,7 @@ beforeEach(() => {
     browser.copyTextAsync.mockResolvedValue(undefined);
     dialog.openAsync.mockResolvedValue(null);
     facade.saveAsync.mockResolvedValue(undefined);
-    facade.addToDiaryAsync.mockResolvedValue('added');
+    portionDialog.openAsync.mockResolvedValue(true);
     getById.mockImplementation(id =>
         of(
             id === 'other-recipe'
@@ -72,6 +75,7 @@ beforeEach(() => {
             provideTranslateTesting(),
             { provide: AuthService, useValue: { isAuthenticated: authenticated } },
             { provide: PublicAuthDialogService, useValue: dialog },
+            { provide: RecipePortionDialogService, useValue: portionDialog },
             { provide: BrowserWindowService, useValue: browser },
             { provide: PublicRecipeService, useValue: { getById } },
         ],
@@ -83,8 +87,8 @@ beforeEach(() => {
                 {
                     provide: ShoppingListAddFacade,
                     useValue: {
-                        setScope: vi.fn(),
-                        isAdded: (): boolean => false,
+                        setScope: setShoppingScope,
+                        addedAmount: (): number | undefined => undefined,
                         busy: signal(false),
                         target: signal(null),
                         message: signal(null),
@@ -93,6 +97,16 @@ beforeEach(() => {
             ],
         },
     });
+});
+
+it('resets shopping progress when the ingredients change under the same recipe id', () => {
+    const fixture = TestBed.createComponent(PublicRecipeDetailComponent);
+    const recipe = publicRecipeFixture();
+    for (const servingRevision of ['original', 'updated']) {
+        fixture.componentRef.setInput('seo', { recipe: { ...recipe, servingRevision }, error: null } satisfies PublicRecipePageData);
+        fixture.detectChanges();
+        expect(setShoppingScope).toHaveBeenLastCalledWith(`${recipe.id}:${servingRevision}`, recipe.name);
+    }
 });
 
 describe('Public recipe actions when the route selects another recipe', () => {
@@ -315,7 +329,7 @@ it('ignores a competing diary action in the same turn as Save and allows it afte
     save.click();
     add.click();
     expect(facade.saveAsync).toHaveBeenCalledOnce();
-    expect(facade.addToDiaryAsync).not.toHaveBeenCalled();
+    expect(portionDialog.openAsync).not.toHaveBeenCalled();
     harness.detectChanges();
     expect(add.disabled).toBe(true);
 
@@ -326,7 +340,7 @@ it('ignores a competing diary action in the same turn as Save and allows it afte
     expect(add.disabled).toBe(false);
     add.click();
     await harness.fixture.whenStable();
-    expect(facade.addToDiaryAsync).toHaveBeenCalledExactlyOnceWith('recipe', 1, expect.objectContaining({ revision: undefined }));
+    expect(portionDialog.openAsync).toHaveBeenCalledExactlyOnceWith('recipe', expect.objectContaining({ expectedRevision: undefined }));
 });
 
 function recipeAction(harness: RouterTestingHarness, label: string): HTMLButtonElement {
@@ -610,8 +624,8 @@ it('expires a pending diary selection when the route changes', async () => {
     authenticated.set(true);
     const harness = await RouterTestingHarness.create('/explore/recipe');
     let selection: { isCurrent: () => boolean } | undefined;
-    const pending = new Subject<string>();
-    facade.addToDiaryAsync.mockImplementationOnce(async (_id: string, _count: number, chosen: { isCurrent: () => boolean }) => {
+    const pending = new Subject<boolean>();
+    portionDialog.openAsync.mockImplementationOnce(async (_id: string, chosen: { isCurrent: () => boolean }) => {
         selection = chosen;
         return firstValueFrom(pending);
     });
@@ -619,13 +633,13 @@ it('expires a pending diary selection when the route changes', async () => {
     expect(selection?.isCurrent()).toBe(true);
     await harness.navigateByUrl('/explore/other-recipe');
     expect(selection?.isCurrent()).toBe(false);
-    pending.next('added');
+    pending.next(true);
     await harness.fixture.whenStable();
     expect(harness.routeNativeElement?.textContent).not.toContain('PUBLIC_RECIPES.ADDED');
 });
 
 describe('Adding a public recipe to the meal draft', () => {
-    it('adds one serving even after the user increases the batch size for cooking', async () => {
+    it('keeps the consumed portion independent from the batch size for cooking', async () => {
         authenticated.set(true);
         getById.mockReturnValueOnce(of({ ...publicRecipeFixture(), servingRevision: 'shown' }));
         const harness = await RouterTestingHarness.create('/explore/recipe');
@@ -639,21 +653,68 @@ describe('Adding a public recipe to the meal draft', () => {
         recipeAction(harness, 'PUBLIC_RECIPES.ADD_DIARY').click();
         await harness.fixture.whenStable();
         harness.detectChanges();
-        expect(facade.addToDiaryAsync).toHaveBeenCalledExactlyOnceWith('recipe', 1, expect.objectContaining({ revision: 'shown' }));
+        expect(portionDialog.openAsync).toHaveBeenCalledExactlyOnceWith(
+            'recipe',
+            expect.objectContaining({
+                expectedRevision: 'shown',
+                recommendedServings: undefined,
+            }),
+        );
         expect(harness.routeNativeElement?.textContent).toContain('PUBLIC_RECIPES.ADDED');
         expect(dialog.openAsync).not.toHaveBeenCalled();
     });
-    it('asks to refresh changed serving details without announcing a successful addition', async () => {
+    it.each([
+        { recipeId: 'recipe', servingRevision: 'shown', expected: 0.75 },
+        { recipeId: 'other-recipe', servingRevision: 'shown', expected: undefined },
+        { recipeId: 'recipe', servingRevision: 'old', expected: undefined },
+    ])(
+        'passes the suggestion only for the matching catalog version ($recipeId, $servingRevision)',
+        async ({ recipeId, servingRevision, expected }) => {
+            authenticated.set(true);
+            getById.mockReturnValueOnce(of({ ...publicRecipeFixture(), servingRevision: 'shown' }));
+            const harness = await RouterTestingHarness.create('/explore');
+            await TestBed.inject(Router).navigate(['/explore/recipe'], { info: { recipeId, servingRevision, recommendedPortions: 0.75 } });
+            harness.detectChanges();
+            recipeAction(harness, 'PUBLIC_RECIPES.ADD_DIARY').click();
+            await harness.fixture.whenStable();
+            expect(portionDialog.openAsync).toHaveBeenCalledExactlyOnceWith(
+                'recipe',
+                expect.objectContaining({
+                    expectedRevision: 'shown',
+                    recommendedServings: expected,
+                }),
+            );
+        },
+    );
+});
+
+describe('Public recipe portion selection and guest access', () => {
+    it.each([true, false])('continues to the portion picker only after successful guest sign-in (%s)', async signedIn => {
+        const closed = new Subject<void>();
+        dialog.openAsync.mockResolvedValueOnce({ afterClosed: () => closed });
+        const harness = await RouterTestingHarness.create('/explore/recipe');
+        recipeAction(harness, 'PUBLIC_RECIPES.ADD_DIARY').click();
+        await harness.fixture.whenStable();
+        expect(dialog.openAsync).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ returnUrl: '/explore/recipe' }));
+        expect(portionDialog.openAsync).not.toHaveBeenCalled();
+        authenticated.set(signedIn);
+        closed.next();
+        closed.complete();
+        await harness.fixture.whenStable();
+        expect(portionDialog.openAsync).toHaveBeenCalledTimes(signedIn ? 1 : 0);
+    });
+    it('does not announce a successful addition after cancelling the portion dialog', async () => {
         authenticated.set(true);
-        facade.addToDiaryAsync.mockResolvedValueOnce('changed');
+        portionDialog.openAsync.mockResolvedValueOnce(false);
         const harness = await RouterTestingHarness.create('/explore/recipe');
         recipeAction(harness, 'PUBLIC_RECIPES.ADD_DIARY').click();
         await harness.fixture.whenStable();
         harness.detectChanges();
-        expect(harness.routeNativeElement?.textContent).toContain('NUTRITION_COMPLETENESS.DRAFT_SOURCE_CHANGED');
+        expect(portionDialog.openAsync).toHaveBeenCalledOnce();
         expect(harness.routeNativeElement?.textContent).not.toContain('PUBLIC_RECIPES.ADDED');
     });
     it('keeps the hero serving count in sync and updates its label when the language changes', async () => {
+        getById.mockReturnValueOnce(of({ ...publicRecipeFixture(), unknownNutrients: ['Fiber'] }));
         const harness = await RouterTestingHarness.create('/explore/recipe');
         harness.routeNativeElement?.querySelector<HTMLButtonElement>('[aria-label="PUBLIC_RECIPES.MORE"]')?.click();
         harness.detectChanges();

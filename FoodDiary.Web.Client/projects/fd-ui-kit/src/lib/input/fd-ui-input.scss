@@ -311,6 +311,13 @@
     border-radius: var(--fd-radius-pill);
 }
 
+.fd-ui-input--appearance-quantity .fd-ui-input__control {
+    text-align: center;
+    font-size: var(--fd-text-section-title-size);
+    font-weight: var(--fd-font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
 .fd-ui-input--appearance-inline-edit .fd-ui-input__control-wrap {
     padding-left: var(--fd-space-control-inline-edit-padding-x);
     padding-right: var(--fd-space-control-inline-edit-padding-x);

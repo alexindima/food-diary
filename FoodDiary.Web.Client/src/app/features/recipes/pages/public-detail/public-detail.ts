@@ -24,6 +24,7 @@ import { PublicStepsComponent } from '../../components/public-steps/public-steps
 import { recipeImages } from '../../lib/public-recipe.utils';
 import { PublicRecipesFacade } from '../../lib/public-recipes.facade';
 import { recipeIllustration } from '../../lib/recipe-illustration';
+import { RecipePortionDialogService } from '../../lib/recipe-portion-dialog.service';
 import type { PublicRecipe } from '../../models/public-recipe.data';
 import type { PublicRecipePageData } from '../../resolvers/public-recipe.resolver';
 
@@ -53,6 +54,7 @@ export class PublicRecipeDetailComponent {
     private readonly route = inject(ActivatedRoute);
     private readonly router = inject(Router);
     private readonly facade = inject(PublicRecipesFacade);
+    private readonly portionDialog = inject(RecipePortionDialogService);
     private readonly auth = inject(AuthService);
     private readonly authDialog = inject(PublicAuthDialogService);
     private readonly reportDialog = inject(RecipeReportDialogService);
@@ -62,14 +64,11 @@ export class PublicRecipeDetailComponent {
     private readonly translate = inject(TranslateService);
     private readonly destroyRef = inject(DestroyRef);
 
-    protected readonly addedIngredients = computed(
+    protected readonly addedAmounts = computed(
         () =>
-            new Set(
-                this.recipe()
-                    ?.steps.flatMap(step => step.ingredients)
-                    .map((_, index) => index)
-                    .filter(index => this.shopping.isAdded(index)),
-            ),
+            this.recipe()
+                ?.steps.flatMap(step => step.ingredients)
+                .map((_, index) => this.shopping.addedAmount(index)) ?? [],
     );
     private qrDialogActive = false;
     private closeQrDialog?: () => void;
@@ -140,9 +139,10 @@ export class PublicRecipeDetailComponent {
             }
         });
         effect(onCleanup => {
-            this.servings.set(this.recipe()?.servings ?? 1);
+            const recipe = this.recipe();
+            this.servings.set(recipe?.servings ?? 1);
             this.shareUrl.set(null);
-            this.shopping.setScope(this.recipe()?.id ?? '', this.recipe()?.name ?? '');
+            this.shopping.setScope(recipe === null ? '' : `${recipe.id}:${recipe.servingRevision ?? ''}`, recipe?.name ?? '');
             onCleanup(() => {
                 this.closeQrDialog?.();
             });
@@ -211,12 +211,7 @@ export class PublicRecipeDetailComponent {
                 await this.facade.saveAsync(recipe);
                 this.publishActionResult(action, 'saved');
             } else if (kind === 'diary') {
-                // The ingredient counter scales the batch being cooked, not the amount eaten.
-                const result = await this.facade.addToDiaryAsync(recipe.id, 1, {
-                    revision: recipe.servingRevision,
-                    isCurrent: () => this.isCurrentAction(action),
-                });
-                this.publishActionResult(action, result);
+                await this.choosePortionAsync(action);
             } else {
                 await this.openCommunityDialogAsync(action, pinnedCommentId);
             }
@@ -249,12 +244,29 @@ export class PublicRecipeDetailComponent {
         return this.isCurrentAction(action) && this.auth.isAuthenticated();
     }
 
-    private publishActionResult(action: RecipeAction, result: 'saved' | 'added' | 'changed'): void {
-        if (!this.isCurrentAction(action)) {
-            return;
+    private async choosePortionAsync(action: RecipeAction): Promise<void> {
+        const { recipe } = action;
+        const added = await this.portionDialog.openAsync(recipe.id, {
+            recommendedServings: this.recommendedServings(recipe),
+            expectedRevision: recipe.servingRevision,
+            isCurrent: () => this.isCurrentAction(action),
+        });
+        if (added) {
+            this.publishActionResult(action, 'added');
         }
-        if (result === 'changed') {
-            this.actionMessage.set('NUTRITION_COMPLETENESS.DRAFT_SOURCE_CHANGED');
+    }
+
+    private recommendedServings(recipe: PublicRecipe): number | undefined {
+        const hint = this.router.lastSuccessfulNavigation()?.extras.info;
+        if (!isRecord(hint) || hint['recipeId'] !== recipe.id || hint['servingRevision'] !== recipe.servingRevision) {
+            return undefined;
+        }
+        const portions = hint['recommendedPortions'];
+        return typeof portions === 'number' && Number.isFinite(portions) && portions > 0 ? portions : undefined;
+    }
+
+    private publishActionResult(action: RecipeAction, result: 'saved' | 'added'): void {
+        if (!this.isCurrentAction(action)) {
             return;
         }
         if (result === 'saved') {

@@ -1,8 +1,13 @@
 @use 'variables' as variables;
 
 .recipe-summary {
-    grid-template-columns: min(26%, 6.5rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
+}
+
+.recipe-summary__body {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .recipe-summary__body .fd-row {
@@ -60,11 +65,13 @@ dd {
     font-weight: var(--fd-text-action-weight);
 }
 
-@media #{variables.$media-xs} {
+@media #{variables.$media-phone} {
     .recipe-summary {
-        grid-template-columns: min(23%, 6.5rem) minmax(0, 1fr);
+        grid-template-columns: min(27%, 6.5rem) minmax(0, 1fr);
     }
+}
 
+@media #{variables.$media-xs} {
     .recipe-summary__body .fd-row {
         gap: var(--fd-space-card-inline-gap);
     }

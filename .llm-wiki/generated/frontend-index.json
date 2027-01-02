@@ -8,20 +8,20 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3795,
-    "symbols": 1250,
+    "typescriptFiles": 3804,
+    "symbols": 1254,
     "routes": 123,
     "features": 48,
-    "specs": 1162,
+    "specs": 1164,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 777,
+      "Component": 779,
       "Directive": 31,
-      "Facade": 119,
+      "Facade": 120,
       "Other": 62,
       "Pipe": 8,
-      "Service": 252
+      "Service": 253
     }
   },
   "features": [
@@ -1333,6 +1333,7 @@
         "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-meal-balance.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-meal.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-product-portion.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/meals/lib/quick/quick-recipe-portion.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/recipe-serving/recipe-display-amount.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/recipe-serving/recipe-serving-weight.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/repeat-day/meal-repeat-day-undo.service.spec.ts",
@@ -1777,6 +1778,10 @@
         "RecipeNutritionBreakdownComponent",
         "RecipeNutritionEditorComponent",
         "RecipeNutritionFormManager",
+        "RecipePortionBalanceComponent",
+        "RecipePortionComponent",
+        "RecipePortionDialogService",
+        "RecipePortionFacade",
         "RecipePublicationDialogComponent",
         "RecipePublicationNoticeComponent",
         "RecipePublicationService",
@@ -1870,6 +1875,7 @@
         "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-list.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-manage.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-navigation.service.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-portion-dialog.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-publication.service.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-select.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-servings.utils.spec.ts",
@@ -8670,7 +8676,21 @@
       "role": "Component",
       "selector": "fd-recipe-detail",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-detail/recipe-detail.ts",
-      "line": 54
+      "line": 57
+    },
+    {
+      "name": "RecipePortionBalanceComponent",
+      "role": "Component",
+      "selector": "fd-recipe-portion-balance",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-portion/recipe-portion-balance.ts",
+      "line": 41
+    },
+    {
+      "name": "RecipePortionComponent",
+      "role": "Component",
+      "selector": "fd-recipe-portion",
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-portion/recipe-portion.ts",
+      "line": 31
     },
     {
       "name": "RecipePublicationNoticeComponent",
@@ -8866,7 +8886,7 @@
       "role": "Component",
       "selector": "fd-public-ingredients",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/public-ingredients/public-ingredients.ts",
-      "line": 35
+      "line": 41
     },
     {
       "name": "PublicRecipeNavigationComponent",
@@ -8880,7 +8900,7 @@
       "role": "Component",
       "selector": "fd-public-nutrition",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/public-nutrition/public-nutrition.ts",
-      "line": 16
+      "line": 18
     },
     {
       "name": "PublicStepsComponent",
@@ -8981,6 +9001,13 @@
       "line": 21
     },
     {
+      "name": "RecipePortionFacade",
+      "role": "Facade",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/detail/recipe-portion.facade.ts",
+      "line": 36
+    },
+    {
       "name": "RecipeFavoritesPickerFacade",
       "role": "Facade",
       "selector": null,
@@ -9006,7 +9033,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/public-recipes.facade.ts",
-      "line": 19
+      "line": 12
     },
     {
       "name": "RecipeClipboardSuggestion",
@@ -9042,6 +9069,13 @@
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-navigation.service.ts",
       "line": 9
+    },
+    {
+      "name": "RecipePortionDialogService",
+      "role": "Service",
+      "selector": null,
+      "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-portion-dialog.service.ts",
+      "line": 22
     },
     {
       "name": "RecipePublicationService",
@@ -9132,7 +9166,7 @@
       "role": "Component",
       "selector": "fd-public-recipe-detail",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-detail/public-detail.ts",
-      "line": 50
+      "line": 51
     },
     {
       "name": "ClientTasksService",
@@ -11535,8 +11569,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 6571,
-      "russianProperties": 6571,
+      "englishProperties": 6590,
+      "russianProperties": 6590,
       "countsMatch": true
     },
     {

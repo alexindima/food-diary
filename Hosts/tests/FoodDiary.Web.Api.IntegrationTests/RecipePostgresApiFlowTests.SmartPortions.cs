@@ -6,6 +6,57 @@ namespace FoodDiary.Web.Api.IntegrationTests;
 
 public sealed partial class RecipePostgresApiFlowTests {
     [RequiresDockerFact]
+    public async Task PublicRecipe_DiaryRevisionMatchesTheViewerAcrossDetailCatalogAndSearchAsync() {
+        using HttpClient owner = factory.CreateClient();
+        AuthenticationResponseCookies.ApplyBrowserSession(owner, await RegisterAndGetBrowserSessionAsync(owner));
+        using HttpClient guest = factory.CreateClient();
+        using HttpClient reader = factory.CreateClient();
+        AuthenticationResponseCookies.ApplyBrowserSession(reader, await RegisterAndGetBrowserSessionAsync(reader));
+
+        Guid productId = (await CreateIngredientProductAsync(owner)).Id;
+        string name = $"Published oats {Guid.NewGuid():N}";
+        Guid recipeId = await CreateRecipeAsync(owner, productId, name);
+        string path = $"/api/v1/recipes/{recipeId}";
+        var ingredient = new { productId, amount = 200, publicName = "Oats", publicUnit = "g" };
+        var steps = new[] { new { description = "Mix", ingredients = new[] { ingredient } } };
+        using HttpResponseMessage published = await owner.PatchAsJsonAsync(await EditorRoute.ForCurrentAsync(owner, path),
+            new { visibility = "Public", servings = 2, calculateNutritionAutomatically = true, steps });
+        await AssertStatusCodeAsync(HttpStatusCode.OK, published);
+
+        string ownerRevision = await ReadServingRevisionAsync(owner, recipeId);
+        string readerRevision = await ReadServingRevisionAsync(reader, recipeId);
+        Assert.NotEqual(ownerRevision, readerRevision, StringComparer.Ordinal);
+        const string catalog = "/api/v1/recipes/public";
+        foreach ((HttpClient client, string expected) in new[] { (owner, ownerRevision), (reader, readerRevision), (guest, readerRevision) }) {
+            JsonElement detail = await client.GetFromJsonAsync<JsonElement>($"{catalog}/{recipeId}");
+            JsonElement page = await client.GetFromJsonAsync<JsonElement>($"{catalog}?search={Uri.EscapeDataString(name)}");
+            using HttpResponseMessage filtered = await client.PostAsJsonAsync($"{catalog}/search", new { search = name, maxCaloriesPerServing = 500 });
+            await AssertStatusCodeAsync(HttpStatusCode.OK, filtered);
+            JsonElement search = await filtered.Content.ReadFromJsonAsync<JsonElement>();
+            foreach (JsonElement item in new[] { detail, Assert.Single(page["data"].EnumerateArray()), Assert.Single(search["data"].EnumerateArray()) }) {
+                JsonElement publishedIngredient = item["steps"][0]["ingredients"][0];
+                Assert.Multiple(
+                    () => Assert.Equal(expected, item.GetProperty("servingRevision").GetString()),
+                    () => Assert.Equal(JsonValueKind.Null, item.GetProperty("cookedWeightGrams").ValueKind),
+                    () => Assert.Equal(JsonValueKind.Null, publishedIngredient.GetProperty("productId").ValueKind),
+                    () => Assert.Equal("Oats", publishedIngredient.GetProperty("name").GetString()));
+            }
+        }
+
+        using HttpResponseMessage changed = await owner.PatchAsJsonAsync(await EditorRoute.ForCurrentAsync(owner, path),
+            new { cookedWeightGrams = 160, calculateNutritionAutomatically = true, steps });
+        await AssertStatusCodeAsync(HttpStatusCode.OK, changed);
+        using HttpResponseMessage stale = await owner.PostAsJsonAsync("/api/v1/meals",
+            MealWith(new { recipeId, amount = 0.5, expectedRecipeRevision = ownerRevision }));
+        await AssertStatusCodeAsync(HttpStatusCode.Conflict, stale);
+        JsonElement refreshed = await owner.GetFromJsonAsync<JsonElement>($"{catalog}/{recipeId}");
+        string? revision = refreshed.GetProperty("servingRevision").GetString();
+        Assert.Equal(await ReadServingRevisionAsync(reader, recipeId), revision);
+        JsonElement saved = await PostMeasuredMealAsync(owner, new { recipeId, amount = 0.5, expectedRecipeRevision = revision });
+        Assert.Equal(100, saved.GetProperty("totalCalories").GetDouble());
+    }
+
+    [RequiresDockerFact]
     public async Task SmartPortions_RejectsStaleYieldThenLogsTheRefreshedPortionAndKeepsItsSnapshotAsync() {
         using HttpClient publisher = factory.CreateClient();
         AuthenticationResponseCookies.ApplyBrowserSession(publisher, await RegisterAndGetBrowserSessionAsync(publisher));

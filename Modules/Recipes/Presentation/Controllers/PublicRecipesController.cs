@@ -16,18 +16,20 @@ namespace FoodDiary.Modules.Recipes.Presentation.Controllers;
 [Route("api/v{version:apiVersion}/recipes/public")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class PublicRecipesController(ISender mediator) : BaseApiController(mediator) {
+    private Guid? ViewerId => User.Identity?.IsAuthenticated == true ? User.GetUserGuid() : null;
+
     [HttpGet]
     [ProducesResponseType<PagedHttpResponse<PublicRecipeHttpResponse>>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     public Task<IActionResult> GetPage([FromQuery] PublicRecipesHttpQuery query) =>
-        HandleOk(query.ToQuery(),
+        HandleOk(query.ToQuery(ViewerId),
             static page => page.ToHttpResponse());
 
     [HttpPost("search")]
     [ProducesResponseType<PagedHttpResponse<PublicRecipeHttpResponse>>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     public Task<IActionResult> Search([FromBody] PublicRecipeSearchHttpRequest request) =>
-        HandleOk(request.ToQuery(User.Identity?.IsAuthenticated == true ? User.GetUserGuid() : null),
+        HandleOk(request.ToQuery(ViewerId),
             static page => page.ToHttpResponse());
 
     [HttpGet("categories")]
@@ -39,5 +41,5 @@ public sealed class PublicRecipesController(ISender mediator) : BaseApiControlle
     [HttpGet("{id:guid}")]
     [ProducesResponseType<PublicRecipeHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
-    public Task<IActionResult> GetById(Guid id) => HandleOk(id.ToPublicRecipeQuery(), static recipe => recipe.ToHttpResponse());
+    public Task<IActionResult> GetById(Guid id) => HandleOk(id.ToPublicRecipeQuery(ViewerId), static recipe => recipe.ToHttpResponse());
 }

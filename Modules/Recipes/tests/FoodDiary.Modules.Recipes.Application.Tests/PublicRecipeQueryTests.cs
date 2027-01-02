@@ -1,5 +1,6 @@
 using FoodDiary.Application.Contracts.Common.Models;
 using FoodDiary.Domain.Primitives;
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Recipes.Application.Mappings;
 using FoodDiary.Modules.Recipes.Application.Models;
 using FoodDiary.Modules.Recipes.Application.Queries.GetPublicRecipe;
@@ -126,18 +127,20 @@ public sealed class PublicRecipeQueryTests {
         IRecipeOverviewReadService read = Substitute.For<IRecipeOverviewReadService>();
         read.GetByIdsWithUsageAsync(Arg.Any<IEnumerable<RecipeId>>(), UserId.Empty, includePublic: true, Arg.Any<CancellationToken>())
             .Returns(new Dictionary<RecipeId, RecipeOverviewReadItem> { [recipe.Id] = TestRecipeOverview.From(recipe, recipe.UserId) });
-        GetPublicRecipeQueryHandler handler = new(read, new TestReadSnapshot());
+        IRecipeNutritionReadService nutrition = Substitute.For<IRecipeNutritionReadService>();
+        GetPublicRecipeQueryHandler handler = new(read, nutrition, new TestReadSnapshot());
 
-        Result<PublicRecipeModel> result = await handler.Handle(new GetPublicRecipeQuery(recipe.Id.Value), CancellationToken.None);
+        Result<PublicRecipeModel> result = await handler.Handle(new GetPublicRecipeQuery(recipe.Id.Value, recipe.UserId.Value), CancellationToken.None);
 
         Assert.Equal(expectedSuccess, result.IsSuccess);
+        Assert.Empty(nutrition.ReceivedCalls());
         await read.Received(1).GetByIdsWithUsageAsync(Arg.Any<IEnumerable<RecipeId>>(), UserId.Empty, includePublic: true, Arg.Any<CancellationToken>());
     }
 
     [Fact]
     public async Task Detail_EmptyIdIsNotFoundWithoutQuery() {
         IRecipeOverviewReadService read = Substitute.For<IRecipeOverviewReadService>();
-        GetPublicRecipeQueryHandler handler = new(read, new TestReadSnapshot());
+        GetPublicRecipeQueryHandler handler = new(read, Substitute.For<IRecipeNutritionReadService>(), new TestReadSnapshot());
         Result<PublicRecipeModel> result = await handler.Handle(new GetPublicRecipeQuery(Guid.Empty), CancellationToken.None);
         Assert.True(result.IsFailure);
         Assert.Empty(read.ReceivedCalls());
@@ -160,12 +163,52 @@ public sealed class PublicRecipeQueryTests {
     }
 
     [Fact]
-    public void Projection_HidesPrivateIngredientDetailsButPreservesTextAndGallery() {
-        var recipe = Recipe.Create(UserId.New(), "Soup", 2, comment: "secret note");
-        RecipeOverviewIngredientReadItem source = new(Id: Guid.NewGuid(), Amount: 100, ProductId: Guid.NewGuid(), ProductName: "Secret product", ProductBaseUnit: "g", ProductBaseAmount: 100,
+    public async Task Catalog_UsesOneViewerBatchForUnweighedRedactedServingsAndKeepsUnknownFields() {
+        var viewer = UserId.New();
+        IRecipeOverviewReadService read = Substitute.For<IRecipeOverviewReadService>();
+        IRecipeNutritionReadService nutrition = Substitute.For<IRecipeNutritionReadService>();
+        var recipe = Recipe.Create(viewer, "Soup", 2, visibility: Visibility.Public);
+        RecipeOverviewReadItem first = TestRecipeOverview.From(recipe, UserId.Empty) with {
+            UnknownNutrients = ProductNutrient.Proteins,
+            MissingIngredientCount = 1,
+            Steps = [new(Guid.NewGuid(), 1, Title: null, "Boil", ImageUrl: null, ImageAssetId: null, [HiddenIngredient() with { ProductBaseUnit = null }])],
+        };
+        RecipeOverviewReadItem weighed = first with { Id = RecipeId.New(), CookedWeightGrams = 200 };
+        RecipeOverviewReadItem last = first with { Id = RecipeId.New() };
+        read.GetPagedAsync(UserId.Empty, includePublic: true, 1, 20, Arg.Any<RecipeQueryFilters>(), Arg.Any<CancellationToken>())
+            .Returns(((IReadOnlyList<RecipeOverviewReadItem>)[first, weighed, last], 3));
+        nutrition.GetAccessibleByIdsAsync(Arg.Any<IEnumerable<RecipeId>>(), viewer, Arg.Any<CancellationToken>())
+            .Returns(new Dictionary<RecipeId, RecipeNutritionSnapshot> {
+                [first.Id] = Snapshot(first, "first"),
+                [last.Id] = Snapshot(last, "last"),
+            });
+        var query = new GetPublicRecipesQuery(1, 20, Search: null, Category: null, MaxTotalTime: null, ViewerId: viewer.Value);
+        var handler = new GetPublicRecipesQueryHandler(read, nutrition, new TestReadSnapshot());
+        IReadOnlyList<PublicRecipeModel> items = ResultAssert.Success(await handler.Handle(query, CancellationToken.None)).Data;
+        Assert.Equal(["first", weighed.ServingRevision, "last"], items.Select(item => item.ServingRevision), StringComparer.Ordinal);
+        Assert.All(items, item => Assert.Multiple(
+            () => Assert.Equal("proteinsPerBase", Assert.Single(item.UnknownNutrients!)),
+            () => Assert.Equal(1, item.MissingIngredientCount),
+            () => Assert.Null(item.Steps[0].Ingredients[0].ProductId)));
+        await nutrition.Received(1).GetAccessibleByIdsAsync(
+            Arg.Is<IEnumerable<RecipeId>>(ids => ids.SequenceEqual(new[] { first.Id, last.Id })), viewer, Arg.Any<CancellationToken>());
+        Assert.Single(nutrition.ReceivedCalls());
+
+        static RecipeNutritionSnapshot Snapshot(RecipeOverviewReadItem item, string revision) =>
+            new(item.Id, item.Name, item.ImageUrl, item.Servings, item.TotalCalories, item.TotalProteins,
+                item.TotalFats, item.TotalCarbs, item.TotalFiber, item.TotalAlcohol, item.UnknownNutrients, revision);
+    }
+
+    private static RecipeOverviewIngredientReadItem HiddenIngredient() =>
+        new(Id: Guid.NewGuid(), Amount: 100, ProductId: Guid.NewGuid(), ProductName: "Secret product", ProductBaseUnit: "g", ProductBaseAmount: 100,
             ProductCaloriesPerBase: 42, ProductProteinsPerBase: 1, ProductFatsPerBase: 2, ProductCarbsPerBase: 3, ProductFiberPerBase: 4, ProductAlcoholPerBase: 0,
             NestedRecipeId: null, NestedRecipeName: null, NestedRecipeServings: null, NestedRecipeTotalCalories: null, NestedRecipeTotalProteins: null,
             NestedRecipeTotalFats: null, NestedRecipeTotalCarbs: null, NestedRecipeTotalFiber: null, NestedRecipeTotalAlcohol: null, ProductIsAccessible: false);
+
+    [Fact]
+    public void Projection_HidesPrivateIngredientDetailsButPreservesTextAndGallery() {
+        var recipe = Recipe.Create(UserId.New(), "Soup", 2, comment: "secret note");
+        RecipeOverviewIngredientReadItem source = HiddenIngredient();
         RecipeOverviewReadItem overview = TestRecipeOverview.From(recipe, recipe.UserId) with {
             MissingIngredientCount = 2,
             Steps = [new RecipeOverviewStepReadItem(Guid.NewGuid(), 1, "Cook", "Boil", "https://example.com/step.jpg", Guid.NewGuid(),

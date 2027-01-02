@@ -1,51 +1,96 @@
 @use 'variables' as variables;
-
-.recipe-detail__header h2 {
+:host [hidden] {
+    display: none;
+}
+.recipe-detail__header {
+    align-items: center;
+    width: 100%;
+    gap: var(--fd-space-card-section-gap);
+}
+.title {
     flex: 1;
-    margin: 0;
     min-width: 0;
     overflow-wrap: anywhere;
+}
+h2 {
+    margin: 0 0 var(--fd-space-card-tight-gap);
     font-size: var(--fd-text-section-title-size);
     line-height: var(--fd-text-section-title-line-height);
 }
-
+.cover {
+    width: clamp(4rem, 15vw, 6.25rem);
+    flex: none;
+}
 .recipe-detail__header .fd-favorite-button {
     --fd-favorite-target-size: var(--fd-size-control-touch);
 }
-
-.recipe-detail__plate {
-    aspect-ratio: 1;
-    background: var(--fd-bg-brand-tint) center/contain no-repeat;
-    border-radius: var(--fd-radius-lg);
+.ingredients {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: var(--fd-space-card-section-gap);
 }
-
 .recipe-detail__actions {
     width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
 }
-
+.total {
+    display: grid;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
 .recipe-detail__meal {
     margin-inline-start: auto;
 }
-
 @media #{variables.$media-phone} {
-    .recipe-detail {
-        --fd-space-card-compact-gap: var(--fd-space-card-item-gap);
+    :host {
+        --fd-dialog-max-height: calc(100dvh - var(--fd-space-card-section-gap));
+        --fd-dialog-max-height-detail: var(--fd-dialog-max-height);
     }
-
-    .recipe-detail__header h2 {
+    .ingredients {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .recipe-detail__header {
+        gap: var(--fd-space-card-tight-gap);
+    }
+    h2 {
         font-size: var(--fd-text-card-title-size);
         line-height: var(--fd-text-card-title-line-height);
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .cover {
+        width: 3.5rem;
+        margin-inline-end: var(--fd-space-card-inline-gap);
+    }
+    .total {
+        font-size: var(--fd-text-caption-size);
+    }
+    .recipe-detail__actions {
+        flex-wrap: nowrap;
+        gap: var(--fd-space-card-inline-gap);
     }
 }
 
-@media #{variables.$media-compact} {
-    .recipe-detail__meal {
-        flex: 1;
-    }
-}
-
-@media #{variables.$media-xs} {
-    .recipe-detail__shop-label {
+@media (max-width: 23rem) {
+    .cover {
         display: none;
+    }
+    .recipe-detail__actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .recipe-detail__meal {
+        width: 100%;
+    }
+    .total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--fd-space-card-inline-gap);
+        flex-wrap: wrap;
     }
 }

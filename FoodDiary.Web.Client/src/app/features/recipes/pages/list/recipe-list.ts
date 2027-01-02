@@ -446,7 +446,7 @@ export class RecipeListComponent {
     }
 
     protected onAddToMeal(recipe: Recipe): void {
-        this.recipeListFacade.addToMeal(recipe);
+        void this.openRecipeAsync(recipe);
     }
 
     protected onRecipeFavoriteToggle(recipe: Recipe): void {
