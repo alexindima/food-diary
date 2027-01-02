@@ -32,16 +32,12 @@ export class AiDailyBalanceComponent {
             }
             return {
                 date,
+                fetchDay: this.fetchDay,
                 zone: this.zone() ?? new Intl.DateTimeFormat().resolvedOptions().timeZone,
                 revision: this.invalidation.statisticsVersion(),
             };
         },
-        stream: ({ params }) => {
-            if (this.fetchDay === null) {
-                throw new Error('Daily nutrition unavailable');
-            }
-            return this.fetchDay(params.date, params.zone);
-        },
+        stream: ({ params }) => params.fetchDay(params.date, params.zone),
     });
     protected readonly balance = computed(() => {
         if (!this.day.hasValue() || this.day.isLoading()) {

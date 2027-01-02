@@ -15,6 +15,7 @@ import { type Recipe, RecipeVisibility } from '../../models/recipe.data';
 import { utcInstant } from '../../models/semantics/date-value';
 import { entityId } from '../../models/semantics/entity-id';
 import { ItemSelectDialogComponent } from './item-select-dialog';
+import { injectItemPickerFilters } from './item-select-dialog-lib/item-picker-filters';
 import { ItemPickerSelection, pickerNutrition } from './item-select-dialog-lib/item-picker-selection';
 import type { ItemSelectDialogData, ItemSelectResult } from './item-select-dialog-lib/item-select-dialog.types';
 
@@ -183,8 +184,12 @@ describe('Combined ingredient picker', () => {
         click('.cancel button');
         expect(picked).toHaveBeenCalledExactlyOnceWith(null);
     });
-    it('accepts text only if enabled, trimmed and no chosen foods would be lost', () => {
-        const { host, click, picked } = rendered({ allowText: true, multiple: true });
+});
+
+describe('Ingredient picker modes', () => {
+    it.each([true, false])('accepts text only if enabled, trimmed and no chosen foods would be lost (multiple=%s)', multiple => {
+        const { host, click, picked } = rendered({ allowText: true, multiple });
+        expect(host.textContent).toContain(multiple ? 'ITEM_PICKER.ADD_TITLE' : 'RECIPE_MANAGE.INGREDIENT_PICKER_TITLE');
         const text = '.extra fd-ui-button:last-child';
         const input = '.item-picker__search input';
         const tooLong = 257;
@@ -192,6 +197,8 @@ describe('Combined ingredient picker', () => {
         expect(requiredPickerElement(host, text, HTMLElement).hidden).toBe(true);
         changeSearch(host, input, '   ');
         expect(requiredPickerElement(host, text, HTMLElement).hidden).toBe(true);
+        requiredPickerElement(host, text, HTMLElement).dispatchEvent(new Event('click'));
+        expect(picked).not.toHaveBeenCalled();
         changeSearch(host, input, '  vanilla  ');
         click(`${text} button`);
         expect(picked).toHaveBeenCalledExactlyOnceWith({ type: 'Text', name: 'vanilla' });
@@ -223,6 +230,119 @@ describe('Combined ingredient picker', () => {
         expect(picked).not.toHaveBeenCalled();
         requiredPickerElement(host, confirm, HTMLButtonElement).click();
         expect(picked).toHaveBeenCalledExactlyOnceWith({ type: 'Recipe', recipe, amount: 1 });
+    });
+    it('cancels the embedded selection even if its scrolling container is detached', () => {
+        setup();
+        const fixture = TestBed.createComponent(ItemSelectDialogComponent);
+        fixture.componentRef.setInput('embedded', true);
+        const cancelled = vi.fn();
+        fixture.componentInstance.cancelled.subscribe(cancelled);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        const picker = requiredPickerElement(host, '.item-picker', HTMLElement);
+        picker.remove();
+        changeSearch(picker, '.item-picker__search input', 'apple');
+        requiredPickerElement(host, '.cancel button', HTMLButtonElement).click();
+        expect(cancelled).toHaveBeenCalledOnce();
+    });
+});
+
+describe('Catalog boundaries and unavailable actions', () => {
+    it('separates recent results from the catalog and falls back when a thumbnail fails', () => {
+        const { products } = setup();
+        const recent = { ...product, productType: null, imageUrl: 'https://example.org/apple.jpg' };
+        products.mockReturnValueOnce(of({ recentItems: [recent], allProducts: pickerPage([recent]) }));
+        openRenderedPicker({});
+        const host = requiredPickerElement(document, 'fd-item-select-dialog', HTMLElement);
+        expect(host.querySelector('.heading')?.textContent).toContain('MEAL_PICKER.TABS.RECENT');
+        expect(host.querySelector('.results h4')?.textContent).toContain('ITEM_PICKER.CATALOG');
+        const row = requiredPickerElement(host, details, HTMLButtonElement);
+        const image = requiredPickerElement(row, 'img', HTMLImageElement);
+        image.dispatchEvent(new Event('error'));
+        TestBed.tick();
+        expect(row.querySelector('img')).toBeNull();
+        expect(row.querySelector('.fallback')).not.toBeNull();
+        expect(row.textContent).toContain(product.name);
+    });
+
+    it('can read a partial initial catalog when either preview source is absent', () => {
+        const { products, recipes } = setup();
+        products.mockReturnValueOnce(of(null));
+        const ref = openRenderedPicker({});
+        expect(document.querySelector(details)?.textContent).toContain(recipe.name);
+        ref.close();
+        TestBed.tick();
+        recipes.mockReturnValueOnce(of(null));
+        openRenderedPicker({});
+        expect(document.querySelector(details)?.textContent).toContain(product.name);
+    });
+
+    it('keeps a locked product slot in place if the new product has incompatible units', () => {
+        const open = vi.fn().mockReturnValue({ afterClosed: () => of(product) });
+        const { host, picked, click } = rendered({ lockInitialTab: true, requiredUnit: MeasurementUnit.ML }, open);
+        expect(host.textContent).toContain('MEAL_MANAGE.ITEM_SELECT_DIALOG.PRODUCT_TITLE');
+        click('.extra button');
+        expect(host.querySelector('[role=alert]')?.textContent).toContain('ITEM_PICKER.WRONG_UNIT');
+        expect(host.querySelector('.picked')).toBeNull();
+        expect(picked).not.toHaveBeenCalled();
+    });
+
+    it('ignores stale creation and confirmation events after switching to a recipe-only replacement', () => {
+        const open = vi.fn();
+        const { host, picked, click } = rendered({ initialTab: 'Recipe', occupiedRecipe: recipe }, open);
+        expect(host.querySelector(confirm)?.textContent).toContain('ITEM_PICKER.REPLACE');
+        expect(requiredPickerElement(host, confirm, HTMLButtonElement).disabled).toBe(true);
+        requiredPickerElement(host, '.extra fd-ui-button', HTMLElement).dispatchEvent(new Event('click'));
+        requiredPickerElement(host, '.item-picker__confirm', HTMLElement).dispatchEvent(new Event('click'));
+        expect(open).not.toHaveBeenCalled();
+        expect(picked).not.toHaveBeenCalled();
+        click('.favorite button');
+        expect(host.querySelector('.heading')?.textContent).toContain('MEAL_PICKER.TABS.FAVORITES');
+    });
+
+    it('defaults to a combined catalog when hosted without dialog data', () => {
+        setup();
+        const fixture = TestBed.createComponent(ItemSelectDialogComponent);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelectorAll(details)).toHaveLength(2);
+        expect(host.textContent).toContain(product.name);
+        expect(host.textContent).toContain(recipe.name);
+    });
+});
+
+describe('Picker filters', () => {
+    it('keeps filters per tab, includes cleared options and ignores a dismissed dialog', () => {
+        const open = vi.fn();
+        TestBed.configureTestingModule({ providers: [{ provide: FdUiDialogService, useValue: { open } }] });
+        const filters = TestBed.runInInjectionContext(injectItemPickerFilters);
+        filters.open('all');
+        expect(open).not.toHaveBeenCalled();
+        expect(filters.active()).toEqual({ all: false, products: false, recipes: false });
+        const defaults = { caloriesFrom: null, caloriesTo: null, hasImage: null, onlyMine: false };
+        const selected = { ...defaults, productTypes: [ProductType.Fruit], onlyMine: true };
+        const quick = { ...defaults, category: 'dessert', maxTotalTime: null };
+        const apply = (tab: 'products' | 'recipes', result: object | null | undefined): void => {
+            open.mockReturnValueOnce({ afterClosed: () => of(result), close: vi.fn() });
+            filters.open(tab);
+        };
+        apply('products', selected);
+        expect(filters.active()).toEqual({ all: false, products: true, recipes: false });
+        apply('products', null);
+        expect(open.mock.lastCall?.[1]).toMatchObject({ data: selected });
+        expect(filters.query('products')).toMatchObject({ productFilters: { productTypes: [ProductType.Fruit] }, onlyMine: true });
+        apply('recipes', quick);
+        expect(filters.active().recipes).toBe(true);
+        apply('recipes', undefined);
+        expect(open.mock.lastCall?.[1]).toMatchObject({ data: { ...quick, perServing: true } });
+        expect(filters.query('recipes')).toMatchObject({ onlyMine: false, recipeFilters: { category: quick.category } });
+        apply('recipes', { ...quick, category: null, maxTotalTime: 20 });
+        expect(filters.active().recipes).toBe(true);
+        apply('products', { ...defaults, productTypes: [], hasImage: false });
+        expect(filters.active().products).toBe(true);
+        apply('products', { ...defaults, productTypes: [] });
+        expect(filters.active().products).toBe(false);
+        expect(filters.query('all')).toEqual({});
     });
 });
 
@@ -260,6 +380,52 @@ describe('Creating a product while choosing ingredients', () => {
 });
 
 describe('Selection constraints', () => {
+    it('reopens a selected row without duplicating it and restores servings for the edited recipe', () => {
+        const selection = new ItemPickerSelection();
+        selection.options.set({ initialTab: 'Recipe', initialRecipeId: recipe.id, initialAmount: SERVINGS, lockInitialTab: true });
+        expect(selection.blocked(fruit)).toBe('ITEM_PICKER.UNAVAILABLE');
+        selection.select(breakfast);
+        selection.select(breakfast);
+        expect(selection.expanded()).toBeNull();
+        selection.select(breakfast);
+        expect(selection.expanded()).toBe(breakfast.key);
+        expect(selection.confirmed()).toEqual([{ type: 'Recipe', recipe, amount: SERVINGS }]);
+        selection.select(breakfast, true);
+        selection.options.set({ initialRecipeId: recipe.id });
+        selection.select(breakfast);
+        expect(selection.confirmed()[0]?.amount).toBe(1);
+        selection.options.set({ lockInitialTab: true });
+        expect(selection.confirmed()).toEqual([]);
+    });
+
+    it('resumes in matching units and increments pieces by one after clearing the field', () => {
+        const selection = new ItemPickerSelection();
+        const piece = { ...fruit, product: { ...product, baseUnit: MeasurementUnit.PCS } };
+        selection.options.set({ requiredUnit: MeasurementUnit.PCS, initialAmount: SERVINGS });
+        selection.select(piece);
+        expect(selection.confirmed()[0]?.amount).toBe(SERVINGS);
+        selection.change(piece.key, null);
+        selection.step(piece, 1);
+        expect(selection.confirmed()[0]?.amount).toBe(1);
+        selection.step(piece, -1);
+        expect(selection.confirmed()[0]?.amount).toBe(1);
+    });
+
+    it('retains unknown nutrition across rows and handles quantities cleared during entry', () => {
+        const selection = new ItemPickerSelection();
+        selection.options.set({ multiple: true });
+        selection.select({ ...fruit, product: { ...product, unknownNutrients: ['caloriesPerBase'] } });
+        selection.select(breakfast);
+        expect(selection.total().calories).toBeNull();
+        selection.select(fruit, true);
+        expect(selection.expanded()).toBe(breakfast.key);
+        expect(selection.total().calories).toBe(pickerNutrition(breakfast, 1).calories);
+        const manual = { ...breakfast, recipe: { ...recipe, isNutritionAutoCalculated: false } };
+        expect(pickerNutrition(manual, 1).calories).toBe(pickerNutrition(breakfast, 1).calories);
+        for (const entry of [fruit, breakfast, manual]) {
+            expect(pickerNutrition(entry, null).calories).toBeNull();
+        }
+    });
     it('uses preferred portions and only applies manual recipe totals to manual recipes', () => {
         const selection = new ItemPickerSelection();
         const preferredPortionAmount = 70;
@@ -272,6 +438,9 @@ describe('Selection constraints', () => {
             manualCalories / SERVINGS,
         );
     });
+});
+
+describe('Ingredient picker validation', () => {
     it('rejects incompatible units, occupied slots, excluded recipes, duplicate products and extra items', () => {
         const selection = new ItemPickerSelection();
         selection.options.set({ requiredUnit: MeasurementUnit.ML });

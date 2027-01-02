@@ -235,6 +235,61 @@ const firstOverview = {
     snapshot: 's1',
 };
 describe('Notification inbox pages', () => {
+    it('looks up unread ids for the selected task, including notifications outside the current page', async () => {
+        const pending = firstValueFrom(service.unreadTaskNotifications(entityId<'client-task'>('task-id')));
+        httpMock.expectOne(`${baseUrl}/tasks/task-id/unread`).flush(['first', 'older']);
+        expect(await pending).toEqual(['first', 'older']);
+    });
+
+    it.each(['continuation', 'refresh'])('restarts a %s when the server advances a feed snapshot between pages', async phase => {
+        service.ensureNotificationsLoaded();
+        TestBed.tick();
+        expect(service.canMarkAll()).toBe(false);
+        httpMock.expectOne(`${baseUrl}/overview`).flush(firstOverview);
+        expect(service.canMarkAll()).toBe(true);
+        const next = (): ReturnType<typeof httpMock.expectOne> => httpMock.expectOne(req => req.params.get('cursor') === 'page-2');
+        service.loadMore();
+        TestBed.tick();
+        if (phase === 'refresh') {
+            next().flush({ ...firstOverview, items: [{ ...firstNotice, id: 'old' }], nextCursor: null });
+            service.refreshNotifications();
+            TestBed.tick();
+            httpMock.expectOne(`${baseUrl}/overview`).flush({ ...firstOverview, snapshot: 's2', version: 'v2' });
+        }
+        const latest = { ...firstOverview, snapshot: 's3', version: 'v3', nextCursor: null };
+        next().flush({ ...latest, items: [{ ...firstNotice, id: 'discarded' }] });
+        await waitForAsyncTasksAsync();
+        TestBed.tick();
+        expect(service.notifications().map(item => item.id)).not.toContain('discarded');
+        httpMock.expectOne(`${baseUrl}/overview`).flush({ ...latest, items: [{ ...firstNotice, id: 'latest' }] });
+        expect(service.notifications().map(item => item.id)).toEqual(['latest']);
+    });
+
+    it('preserves other section counts when an older server omits a category total', () => {
+        const filter = { category: 'diary', unreadOnly: false } as const;
+        service.setFeedFilter(filter);
+        TestBed.tick();
+        const page = { ...firstOverview, unreadByCategory: { other: 1 }, nextCursor: null };
+        httpMock.expectOne(request => request.params.get('category') === 'diary').flush(page);
+        service.setFeedFilter({ ...filter });
+        TestBed.tick();
+        httpMock.expectNone(request => request.url.endsWith('/overview'));
+        service.markAsRead(firstNotice.id).subscribe();
+        httpMock.expectOne(request => request.method === 'PUT').flush(null);
+        expect(service.unreadByCategory()).toEqual({ diary: 0, other: 1 });
+        service.refreshNotifications();
+        TestBed.tick();
+        httpMock.expectOne(request => request.url.endsWith('/overview')).flush({ ...page, snapshot: 's2', version: 'v2' });
+        service.markAllRead().subscribe();
+        httpMock.expectOne(request => request.method === 'PUT').flush(null);
+        expect(service.unreadByCategory()).toEqual({ diary: 0, other: 1 });
+        expect(service.unreadCount()).toBe(page.unreadCount);
+        TestBed.tick();
+        httpMock.expectOne(request => request.url.endsWith('/overview')).flush({ ...page, items: [], unreadCount: 1 });
+    });
+});
+
+describe('Notification inbox page recovery', () => {
     it('retries the failed continuation and retains the same depth after bulk and remote reads', async () => {
         service.ensureNotificationsLoaded();
         TestBed.tick();

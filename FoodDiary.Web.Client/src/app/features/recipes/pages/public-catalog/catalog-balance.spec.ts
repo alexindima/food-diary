@@ -14,12 +14,12 @@ const day = { calorieGoal: 1800, calories: 650, protein: 30, fat: 20, carbs: 80 
 
 async function renderBalanceAsync(): Promise<{
     fixture: ComponentFixture<CatalogBalanceComponent>;
-    remaining: WritableSignal<CatalogNutrition | null>;
+    remaining: WritableSignal<CatalogNutrition | null | 'incomplete'>;
     incompleteDay: WritableSignal<boolean>;
     translate: TranslateService;
     host: HTMLElement;
 }> {
-    const remaining = signal<CatalogNutrition | null>(day);
+    const remaining = signal<CatalogNutrition | null | 'incomplete'>(day);
     const incompleteDay = signal(false);
     TestBed.configureTestingModule({
         providers: [
@@ -47,7 +47,7 @@ async function renderBalanceAsync(): Promise<{
 describe('CatalogBalanceComponent', () => {
     it('explains incomplete diary entries instead of suggesting that the user set new goals', async () => {
         const { fixture, remaining, incompleteDay, host } = await renderBalanceAsync();
-        remaining.set(null);
+        remaining.set('incomplete');
         incompleteDay.set(true);
         fixture.detectChanges();
         expect(host.querySelector('.balance-message')?.textContent).toContain('NUTRITION_COMPLETENESS.DAY_PARTIAL');

@@ -1,5 +1,6 @@
 import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, inject, input, output, viewChild } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import type { FdUiCardSurface } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 
 import { AuthService } from '../../../services/auth.service';
@@ -24,6 +25,7 @@ export class AiInputActionBarComponent {
     public readonly showManualPrefix = input(false);
     public readonly historyLabelKey = input<string | null>('MEALS_PREVIEW.HISTORY_ACTION');
     public readonly mode = input<AiInputBarMode>('emit');
+    public readonly surface = input<FdUiCardSurface>('default');
     public readonly captureMealClock = input<() => AiMealClock>();
     public readonly mealType = input<string | null>(null);
     public readonly inlineMeal = input<string | null>(null);

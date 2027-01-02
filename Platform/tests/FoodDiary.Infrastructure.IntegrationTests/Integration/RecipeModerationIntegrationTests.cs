@@ -10,6 +10,7 @@ using FoodDiary.Modules.Images.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Images.Domain.Entities.Assets;
 using FoodDiary.Modules.Images.Service.Contracts.Common;
 using FoodDiary.Modules.Images.Service.Contracts.Models;
+using FoodDiary.Modules.Favorites.Infrastructure;
 using FoodDiary.Modules.Products.Infrastructure;
 using FoodDiary.Modules.Recipes.Application.Abstractions.Common;
 using FoodDiary.Modules.Recipes.Application.Abstractions.Moderation;
@@ -319,6 +320,7 @@ public sealed partial class RecipeModerationIntegrationTests(PostgresDatabaseFix
             services.AddSingleton(mistral);
         }
         services.AddProductsPersistence();
+        services.AddFavoritesModule();
         services.AddGamificationModule();
         services.AddRecipesModule().AddRecipePublicationWorker(configuration);
         services.AddReadModelComposition();

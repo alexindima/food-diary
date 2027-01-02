@@ -40,7 +40,7 @@ import { resolvePaginationPage } from '../../../../shared/navigation/pagination-
 import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { NutritionDataInvalidationService } from '../../../../shared/state/nutrition-data-invalidation.service';
 import { afterOwnedDialogClosed } from '../../../../shared/ui/after-owned-dialog-closed';
-import { openFavoriteFoods } from '../../../meals/contracts/favorite-foods';
+import { openFavoriteFoods } from '../../../meals/contracts/open-favorite-foods';
 import { QuickMealService } from '../../../meals/contracts/quick-meal';
 import { FavoriteProductService } from '../../api/favorite-product.service';
 import { ProductService } from '../../api/product.service';

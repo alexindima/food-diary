@@ -5,13 +5,14 @@ import { provideRouter, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { firstValueFrom, of, Subject } from 'rxjs';
+import { firstValueFrom, of, Subject, throwError } from 'rxjs';
 import { assert, describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../testing/translate-testing.module';
 import { MS_PER_MINUTE } from '../../../shared/lib/time.constants';
 import type { ClientTask } from '../../../shared/models/dietologist.data';
+import type { NotificationFilter } from '../../../shared/models/notification.data';
 import { decodeNotificationKind } from '../../../shared/models/notification-kind';
 import { utcInstant } from '../../../shared/models/semantics/date-value';
 import { entityId } from '../../../shared/models/semantics/entity-id';
@@ -32,6 +33,9 @@ type NotificationsDialogTestContext = {
         refreshNotifications: ReturnType<typeof vi.fn>;
         markAsRead: ReturnType<typeof vi.fn>;
         unreadTaskNotifications: ReturnType<typeof vi.fn>;
+        setFeedFilter: ReturnType<typeof vi.fn>;
+        loadMore: ReturnType<typeof vi.fn>;
+        notificationsChangedVersion: ReturnType<typeof signal<number>>;
         hasMore: ReturnType<typeof signal<boolean>>;
         unreadByCategory: ReturnType<typeof signal<{ dietitian?: number }>>;
         notifications: ReturnType<typeof signal<NotificationItem[]>>;
@@ -45,9 +49,14 @@ type NotificationsDialogTestContext = {
 function setupNotificationsDialog(notifications: NotificationItem[], task: ClientTask | null = null): NotificationsDialogTestContext {
     const dialogRef = { close: vi.fn() };
     const rows = signal(notifications);
+    const feedFilter = signal<NotificationFilter>({ category: null, unreadOnly: false });
     const notificationService = {
         unreadByCategory: signal({}),
-        feedFilter: signal({ category: null, unreadOnly: false }),
+        feedFilter,
+        setFeedFilter: vi.fn((filter: NotificationFilter) => {
+            feedFilter.set(filter);
+        }),
+        loadMore: vi.fn(),
         notificationsChangedVersion: signal(0),
         canMarkAll: signal(true),
         hasMore: signal(false),
@@ -265,6 +274,145 @@ describe('Notifications inbox bulk acknowledgment', () => {
     });
 });
 
+describe('Notifications inbox filters and swipes', () => {
+    it('deducts only unread swipes and removes staged rows from unread-only mode', () => {
+        const notice: NotificationItem = { ...createInvitationNotification(), category: 'dietitian' };
+        const second = createRecommendationNotification();
+        const { component, notificationService } = setupNotificationsDialog([notice, second]);
+        component['swipeRead']({ ...notice, isRead: true });
+        expect(component['unreadCount']()).toBe(2);
+        component['swipeRead'](notice);
+        expect(component['unreadCount']()).toBe(1);
+        expect(
+            component['days']()
+                .flatMap(day => day.items)
+                .find(row => row.notification.id === notice.id)?.notification.isRead,
+        ).toBe(true);
+        notificationService.unreadByCategory.set({ dietitian: 2 });
+        component['selectSection']('dietitian');
+        expect(component['selectedSection']()?.unreadCount).toBe(1);
+        component['setUnreadOnly'](true);
+        expect(notificationService.setFeedFilter).toHaveBeenLastCalledWith({ category: 'dietitian', unreadOnly: true });
+        expect(component['days']().flatMap(day => day.items.map(row => row.notification.id))).toEqual([second.id]);
+        component['loadMore']();
+        expect(notificationService.loadMore).toHaveBeenCalledOnce();
+        component['swipeRead'](second);
+        component['selectSection'](null);
+        expect(component['unreadCount']()).toBe(0);
+        expect(component['days']()).toEqual([]);
+    });
+
+    it('marks one row without navigating away from its current section', () => {
+        const notice = createInvitationNotification();
+        const { component, notificationService, router } = setupNotificationsDialog([notice]);
+        component['markAsRead'](notice);
+        expect(notificationService.markAsRead).toHaveBeenCalledExactlyOnceWith(notice.id);
+        expect(router.navigateByUrl).not.toHaveBeenCalled();
+    });
+});
+
+function taskDueAt(due: Date): ClientTask {
+    return {
+        id: entityId<'client-task'>('t1'),
+        title: 'Walk',
+        clientUserId: entityId<'user'>('client'),
+        dietologistUserId: entityId<'user'>('dietitian'),
+        dietologistFirstName: 'Anna',
+        status: 'Open',
+        isOverdue: false,
+        createdAtUtc: utcInstant(new Date().toISOString()),
+        dueAtUtc: utcInstant(due.toISOString()),
+        statusChangedAtUtc: null,
+        details: null,
+    };
+}
+
+describe('Notifications inbox deadline refresh', () => {
+    it('skips opening a pending task and ignores a read row in an older lookup result', () => {
+        const task = taskDueAt(new Date(Date.now() + MS_PER_MINUTE));
+        const notice = {
+            ...createInvitationNotification(),
+            type: decodeNotificationKind('NewClientTask'),
+            targetUrl: '/recommendations?taskId=t1',
+        };
+        const { component, fixture, notificationService, router } = setupNotificationsDialog([notice], task);
+        const lookup = new Subject<string[]>();
+        notificationService.hasMore.set(true);
+        notificationService.unreadByCategory.set({ dietitian: 2 });
+        notificationService.unreadTaskNotifications.mockReturnValue(lookup);
+        fixture.detectChanges();
+        component['openTask']();
+        expect(router.navigateByUrl).not.toHaveBeenCalled();
+        notificationService.notifications.set([{ ...notice, isRead: true }]);
+        lookup.next([notice.id, 'earlier']);
+        fixture.detectChanges();
+        component['openTask']();
+        expect(notificationService.markAsRead).toHaveBeenCalledExactlyOnceWith('earlier');
+        expect(router.navigateByUrl).toHaveBeenCalledWith(notice.targetUrl);
+    });
+    it('applies tomorrow, section and read filters, then removes a task after its deadline', () => {
+        vi.useFakeTimers();
+        try {
+            vi.setSystemTime(new Date('2026-10-12T23:59:30'));
+            const task = taskDueAt(new Date(Date.now() + MS_PER_MINUTE));
+            const { component, fixture, notificationService } = setupNotificationsDialog([], task);
+            notificationService.hasMore.set(true);
+            fixture.detectChanges();
+            expect(component['featuredTask']()?.deadline).toBe('NOTIFICATIONS.DUE_TOMORROW');
+            expect(component['featuredTask']()?.subtitle).toBe('NOTIFICATIONS.TASK_BY');
+            component['selectSection']('other');
+            expect(component['featuredTask']()).toBeNull();
+            component['selectSection']('dietitian');
+            component['setUnreadOnly'](true);
+            expect(component['featuredTask']()).toBeNull();
+            component['setUnreadOnly'](false);
+            expect(component['featuredTask']()?.deadline).toBe('NOTIFICATIONS.DUE_TOMORROW');
+            vi.advanceTimersByTime(MS_PER_MINUTE * 2);
+            fixture.detectChanges();
+            expect(component['featuredTask']()).toBeNull();
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+});
+
+describe('Notifications inbox task failures', () => {
+    it('keeps rows available after the next task request fails and retries on the next revision', () => {
+        const task = taskDueAt(new Date(Date.now() + MS_PER_MINUTE));
+        const { component, fixture, notificationService } = setupNotificationsDialog([createInvitationNotification()], task);
+        const lookup = vi.mocked(TestBed.inject(NEXT_NOTIFICATION_TASK));
+        lookup.mockReturnValueOnce(throwError(() => new Error('offline')));
+        notificationService.notificationsChangedVersion.set(1);
+        fixture.detectChanges();
+        expect(component['featuredTask']()).toBeNull();
+        expect(component['days']()).toHaveLength(1);
+        notificationService.notificationsChangedVersion.set(2);
+        fixture.detectChanges();
+        expect(component['featuredTask']()?.title).toBe(task.title);
+    });
+    it('still navigates and acknowledges visible reminders if lookup for earlier pages fails', () => {
+        const task = taskDueAt(new Date(Date.now() + MS_PER_MINUTE));
+        const notice = {
+            ...createInvitationNotification(),
+            type: decodeNotificationKind('NewClientTask'),
+            targetUrl: '/recommendations?taskId=t1',
+        };
+        const { component, fixture, notificationService, router } = setupNotificationsDialog([notice], task);
+        const toast = vi.spyOn(TestBed.inject(FdUiToastService), 'error');
+        notificationService.hasMore.set(true);
+        notificationService.unreadByCategory.set({ dietitian: 2 });
+        notificationService.unreadTaskNotifications.mockReturnValue(throwError(() => new Error('offline')));
+        fixture.detectChanges();
+        notificationService.notificationsChangedVersion.set(1);
+        fixture.detectChanges();
+        expect(notificationService.unreadTaskNotifications).toHaveBeenCalledTimes(2);
+        component['openTask']();
+        expect(toast).toHaveBeenCalledWith('NOTIFICATIONS.MARK_READ_ERROR');
+        expect(notificationService.markAsRead).toHaveBeenCalledExactlyOnceWith(notice.id);
+        expect(router.navigateByUrl).toHaveBeenCalledWith(notice.targetUrl);
+    });
+});
+
 describe('Notifications inbox task and snapshot', () => {
     it('acknowledges both the visible reminder and a linked notice beyond page one', () => {
         const task: ClientTask = {
@@ -418,6 +566,18 @@ describe('Notifications inbox row actions', () => {
 });
 
 describe('Notifications inbox destination ownership', () => {
+    it('does not close an already dismissed inbox when navigation finishes', async () => {
+        const { fixture, component, dialogRef, router } = setupNotificationsDialog([]);
+        const navigation = new Subject<boolean>();
+        const pending = firstValueFrom(navigation);
+        router.navigateByUrl.mockReturnValueOnce(pending);
+        component['openSettings']();
+        fixture.destroy();
+        navigation.next(true);
+        await pending;
+        expect(router.navigateByUrl).toHaveBeenCalledOnce();
+        expect(dialogRef.close).not.toHaveBeenCalled();
+    });
     it.each(['success', 'failure'] as const)('ignores the former destination when its acknowledgement ends in %s', async outcome => {
         const older = createInvitationNotification();
         const newer = createRecommendationNotification();

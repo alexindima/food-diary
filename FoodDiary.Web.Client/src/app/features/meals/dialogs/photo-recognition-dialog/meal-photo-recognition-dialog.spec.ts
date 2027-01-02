@@ -578,6 +578,14 @@ describe('Meal photo recovered jobs and editor controls', () => {
             }),
         );
     });
+    it('ignores retry and submit before recognition has supplied a result', async () => {
+        const { component } = await setupComponentAsync();
+        await component['retryNutritionAsync']();
+        component['addToMeal']();
+        expect(aiFoodService.calculateNutrition).not.toHaveBeenCalled();
+        expect(dialogRef.close).not.toHaveBeenCalled();
+    });
+
     it('allows retry after a nutrition network failure', async () => {
         aiFoodService.calculateNutrition.mockReturnValueOnce(throwError(() => new Error('offline')));
         const { component } = await setupComponentAsync();

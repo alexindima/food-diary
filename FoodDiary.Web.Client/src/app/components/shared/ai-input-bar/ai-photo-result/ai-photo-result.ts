@@ -170,8 +170,8 @@ export class AiPhotoResultComponent {
     protected readonly zone = computed(() => this.state?.initialMealTimeZone ?? this.initialMealTimeZone());
     protected readonly pickedType = linkedSignal(() => normalizeMealType(this.state?.initialMealType?.() ?? this.initialMealType()));
     protected readonly mealType = computed(() => {
-        const [hour, minute] = this.detailsTime().split(':').map(Number);
-        return this.pickedType() ?? resolveMealTypeByClock(hour ?? 0, minute ?? 0);
+        const [hour, minute] = this.detailsTime().split(':');
+        return this.pickedType() ?? resolveMealTypeByClock(Number(hour), Number(minute ?? 0));
     });
     protected changeType(value: string): void {
         this.pickedType.set(normalizeMealType(value));

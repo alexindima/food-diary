@@ -2,7 +2,7 @@ import { HttpStatusCode, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, type TestRequest } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { assert, expect, it, vi } from 'vitest';
@@ -139,7 +139,7 @@ it('dismisses a failed comparison on period change and prevents a stale retry', 
     expect(toasts.toasts().filter(item => !item.leaving)).toHaveLength(0);
     http.verify();
 });
-it('keeps last measurements during refresh and removes them on an empty response', async () => {
+it('keeps measurements during a same-period refresh and removes them on an empty response', async () => {
     const http = configureReportHttp();
     const harness = await RouterTestingHarness.create(REPORT_ROUTE);
     request(http).flush({ ...summary, nutrition: [] });
@@ -147,17 +147,43 @@ it('keeps last measurements during refresh and removes them on an empty response
     request(http).flush(EMPTY);
     harness.detectChanges();
     const facade = harness.routeDebugElement?.injector.get(StatisticsFacade);
-    expect(facade?.measures().weight).toEqual([WEIGHT_KG, null]);
-    await TestBed.inject(Router).navigateByUrl('/statistics?range=week');
+    assert.isDefined(facade);
+    expect(facade.measures().weight).toEqual([WEIGHT_KG, null]);
+    facade.reload();
     harness.detectChanges();
-    expect(facade?.isLoading()).toBe(true);
-    expect(facade?.measures().weight).toEqual([WEIGHT_KG, null]);
+    expect(facade.isLoading()).toBe(true);
+    expect(facade.measures().weight).toEqual([WEIGHT_KG, null]);
+    const refreshed = request(http);
+    expect(refreshed.request.params.get('bodyDateFrom')).toBe(FROM_DAY);
+    expect(refreshed.request.params.get('bodyDateTo')).toBe(TO_DAY);
+    refreshed.flush(EMPTY);
+    harness.detectChanges();
+    request(http).flush(EMPTY);
+    harness.detectChanges();
+    expect(facade.measures().weight).toEqual([null, null]);
+    http.verify();
+});
+it('hides measurements from the previous dates while loading a different period', async () => {
+    const http = configureReportHttp();
+    const harness = await RouterTestingHarness.create(REPORT_ROUTE);
+    request(http).flush(summary);
+    harness.detectChanges();
+    request(http).flush(EMPTY);
+    harness.detectChanges();
+    const facade = harness.routeDebugElement?.injector.get(StatisticsFacade);
+    assert.isDefined(facade);
+    expect(facade.measures().weight).toEqual([WEIGHT_KG, null]);
+    await harness.navigateByUrl('/statistics?range=week');
+    expect(facade.isLoading()).toBe(true);
+    expect(facade.hasStatisticsResponse()).toBe(false);
+    expect(facade.measures().weight).not.toContain(WEIGHT_KG);
     request(http).flush(EMPTY);
     harness.detectChanges();
     request(http).flush(EMPTY);
     harness.detectChanges();
-    expect(facade?.measures().weight.length).toBeGreaterThan(0);
-    expect(facade?.measures().weight.every(value => value === null)).toBe(true);
+    expect(facade.hasStatisticsResponse()).toBe(true);
+    expect(facade.measures().weight.length).toBeGreaterThan(0);
+    expect(facade.measures().weight.every(value => value === null)).toBe(true);
     http.verify();
 });
 it('cancels stale reports and comparisons and starts a fresh request on return', async () => {

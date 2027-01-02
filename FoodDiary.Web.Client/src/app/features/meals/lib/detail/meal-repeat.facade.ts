@@ -17,7 +17,8 @@ import { matchTargetMeals } from '../repeat-day/meal-repeat-day.preview';
 import { MealRepeatDayUndoService } from '../repeat-day/meal-repeat-day-undo.service';
 import { MealDetailFacade } from './meal-detail.facade';
 import { buildRepeatRows, calculateRepeatNutrition } from './meal-repeat-preview';
-import { type MealRepeatSelectionRequest, REPEAT_MAX, REPEAT_STEP, repeatFailure, scaledAmount, totalGrams } from './meal-repeat-selection';
+import { REPEAT_MAX, REPEAT_STEP, repeatFailure, scaledAmount, totalGrams } from './meal-repeat-selection';
+import type { MealRepeatSelectionRequest } from './meal-repeat-selection.types';
 
 const MAX_AMOUNT = 1_000_000;
 
@@ -91,8 +92,9 @@ export class MealRepeatFacade {
     });
     public readonly nutrition = computed(() => calculateRepeatNutrition(this.meal, this.rows(), this.amounts(), this.servings()));
     public readonly grams = computed(() => totalGrams(this.rows(), this.amounts(), this.servings()));
+    private readonly revision = this.meal.revision ?? '';
     public readonly validation = computed(() => {
-        if ((this.meal.revision?.trim().length ?? 0) === 0) {
+        if (this.revision.trim().length === 0) {
             return 'MEAL_REPEAT.CHANGED';
         }
         if (this.form().invalid() || this.instant() === null) {
@@ -114,7 +116,7 @@ export class MealRepeatFacade {
             targetDate: utcInstant(date.toISOString()),
             mealType: type,
             timeZoneId: this.zone,
-            expectedRevision: this.meal.revision ?? '',
+            expectedRevision: this.revision,
             servings: amounts === null ? this.servings() : 1,
             items: amounts === null ? undefined : Array.from(amounts, ([id, amount]) => ({ id, amount })),
             allowDuplicate: false,

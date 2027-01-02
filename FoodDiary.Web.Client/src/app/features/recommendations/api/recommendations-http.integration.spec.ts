@@ -5,6 +5,7 @@ import { firstValueFrom, tap } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { environment } from '../../../../environments/environment';
+import { SKIP_GLOBAL_LOADING } from '../../../constants/global-loading-context.tokens';
 import { COLLECTION_PAGE_SIZE } from '../../../shared/api/load-paged-collection';
 import type { ApiErrorHttpResponse } from '../../../shared/api/sdk/generated/model/api-error-http-response';
 import type { ClientTaskHttpResponse } from '../../../shared/api/sdk/generated/model/client-task-http-response';
@@ -206,6 +207,19 @@ describe('Recommendation history HTTP contract', () => {
 });
 
 describe('Client task HTTP contract', () => {
+    it('maps an empty plan and keeps silent task reads out of global loading', async () => {
+        const plan = firstValueFrom(tasks.getPlan({ fromUtc: utcInstant(CREATED_AT), toUtc: utcInstant(DUE_AT) }));
+        http.expectOne(request => request.url === `${TASKS_URL}/plan`).flush({ hasTasks: false, scheduled: [], undated: [] });
+        await expect(plan).resolves.toMatchObject({ nearest: null });
+        const result = firstValueFrom(tasks.getPage(1, { archived: false }, PLAN_PAGE_SIZE, { silent: true }));
+        const request = http.expectOne(candidate => candidate.url === TASKS_URL);
+        expect(request.request.context.get(SKIP_GLOBAL_LOADING)).toBe(true);
+        request.flush([]);
+        await expect(result).resolves.toEqual([]);
+    });
+});
+
+describe('Client task pagination and mapping', () => {
     it('maps all plan sections and continues a full calendar from page two', async () => {
         const week = { fromUtc: utcInstant(CREATED_AT), toUtc: utcInstant(DUE_AT) };
         const pending = firstValueFrom(tasks.getPlan(week));

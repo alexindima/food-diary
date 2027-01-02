@@ -459,6 +459,7 @@ describe('Public recipe QR dialog ownership', () => {
         expect(open).not.toHaveBeenCalled();
         expect(browser.copyTextAsync).not.toHaveBeenCalled();
         expect(host.querySelector('.recipe-share-actions')).toBeNull();
+        expect(fixture.componentInstance['addedAmounts']()).toEqual([]);
     });
 
     it('does not open the lazy QR dialog after the recipe view is destroyed', async () => {
@@ -664,16 +665,17 @@ describe('Adding a public recipe to the meal draft', () => {
         expect(dialog.openAsync).not.toHaveBeenCalled();
     });
     it.each([
-        { recipeId: 'recipe', servingRevision: 'shown', expected: 0.75 },
-        { recipeId: 'other-recipe', servingRevision: 'shown', expected: undefined },
-        { recipeId: 'recipe', servingRevision: 'old', expected: undefined },
+        { recipeId: 'recipe', servingRevision: 'shown', recommendedPortions: 0.75, expected: 0.75 },
+        { recipeId: 'recipe', servingRevision: 'shown', recommendedPortions: 0, expected: undefined },
+        { recipeId: 'other-recipe', servingRevision: 'shown', recommendedPortions: 0.75, expected: undefined },
+        { recipeId: 'recipe', servingRevision: 'old', recommendedPortions: 0.75, expected: undefined },
     ])(
-        'passes the suggestion only for the matching catalog version ($recipeId, $servingRevision)',
-        async ({ recipeId, servingRevision, expected }) => {
+        'passes a positive suggestion only for the matching catalog version ($recipeId, $servingRevision, $expected)',
+        async ({ recipeId, servingRevision, recommendedPortions, expected }) => {
             authenticated.set(true);
             getById.mockReturnValueOnce(of({ ...publicRecipeFixture(), servingRevision: 'shown' }));
             const harness = await RouterTestingHarness.create('/explore');
-            await TestBed.inject(Router).navigate(['/explore/recipe'], { info: { recipeId, servingRevision, recommendedPortions: 0.75 } });
+            await TestBed.inject(Router).navigate(['/explore/recipe'], { info: { recipeId, servingRevision, recommendedPortions } });
             harness.detectChanges();
             recipeAction(harness, 'PUBLIC_RECIPES.ADD_DIARY').click();
             await harness.fixture.whenStable();
@@ -976,3 +978,22 @@ function shoppingAction(harness: RouterTestingHarness, action: string): HTMLButt
     }
     return button;
 }
+
+it('does not open the linked discussion if the recipe disappeared while the route was being consumed', async () => {
+    authenticated.set(true);
+    const open = vi.fn();
+    TestBed.overrideProvider(FdUiDialogService, { useValue: { open } });
+    const pending = new Subject<boolean>();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockReturnValueOnce(firstValueFrom(pending));
+    const fixture = TestBed.createComponent(PublicRecipeDetailComponent);
+    fixture.componentRef.setInput('seo', { recipe: publicRecipeFixture(), error: null } satisfies PublicRecipePageData);
+    fixture.componentRef.setInput('section', 'comments');
+    fixture.detectChanges();
+    expect(navigate).toHaveBeenCalledOnce();
+    fixture.componentRef.setInput('seo', { recipe: null, error: 'not-found' } satisfies PublicRecipePageData);
+    fixture.detectChanges();
+    pending.next(true);
+    await fixture.whenStable();
+    await vi.dynamicImportSettled();
+    expect(open).not.toHaveBeenCalled();
+});

@@ -28,7 +28,8 @@ public sealed class FavoriteMealsRestoreControllerTests {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
         };
 
-        OkObjectResult result = Assert.IsType<OkObjectResult>(await controller.Lookup(owner, [meal]));
+        var request = new LookupFavoriteMealsHttpQuery { MealIds = [meal] };
+        OkObjectResult result = Assert.IsType<OkObjectResult>(await controller.Lookup(owner, request));
         LookupFavoriteMealsQuery query = Assert.IsType<LookupFavoriteMealsQuery>(sent);
         FavoriteMealLookupHttpResponse row = Assert.Single(Assert.IsType<FavoriteMealLookupHttpResponse[]>(result.Value));
         Assert.Multiple(

@@ -205,6 +205,21 @@ describe('Recipe portion confirmation', () => {
 });
 
 describe('Recipe portion conflicts', () => {
+    it('starts enabled without a tab, and ignores a missing quantity or detached row', () => {
+        draft.addRecipe(bowl);
+        const [row] = draft.items();
+        if (row === undefined) {
+            throw new Error('Missing recipe');
+        }
+        const editor = TestBed.runInInjectionContext(() => injectRecipePortionDraft(recipe, amount, mode));
+        expect(editor.valid()).toBe(true);
+        amount.set(null);
+        expect(editor.nutrition().calories).toBeNull();
+        draft.removeItem(row.key);
+        expect(editor.currentAmount()).toBe(0);
+        expect(draft.setRecipePortionWithUndo(row, bowl, HALF, 'replace')).toBe(false);
+    });
+
     it('rejects changes after review, invalid combined quantities, and a missing draft row', () => {
         expect(open(quickRecipeKey(bowl)).apply(bowl)).toBe(false);
         const first = open();

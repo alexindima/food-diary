@@ -120,8 +120,10 @@ export function injectRecipePortionDraft(
         saving: draft.isSaving,
         apply(fresh): boolean {
             const final = totalAmount();
+            const entered = amount();
             if (
                 final === null ||
+                entered === null ||
                 !valid() ||
                 (fresh.servingRevision ?? '').length === 0 ||
                 quickRecipeKey(fresh) !== quickRecipeKey(recipe())
@@ -132,7 +134,7 @@ export function injectRecipePortionDraft(
                 return draft.addRecipe(fresh, final);
             }
             // replaceItem merges an already-present current revision once on its own.
-            return draft.setRecipePortionWithUndo(original, fresh, merge() === undefined ? final : (amount() ?? 0), mode());
+            return draft.setRecipePortionWithUndo(original, fresh, merge() === undefined ? final : entered, mode());
         },
         remove(): boolean {
             if (original === undefined || conflict() || draft.isSaving()) {

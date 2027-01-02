@@ -71,10 +71,14 @@ export class ProductPortionComponent {
     protected readonly presets = computed(() => portionPresets(this.product()));
     protected readonly amount = computed(() => this.fields()().value());
     protected readonly step = computed(() => (this.product().baseUnit === MeasurementUnit.PCS ? PIECE_STEP : METRIC_STEP));
-    protected readonly noDecrease = computed(() => !isConsumedQuantity(this.amount()) || (this.amount() ?? 0) <= this.step());
-    protected readonly noIncrease = computed(
-        () => !isConsumedQuantity(this.amount()) || (this.amount() ?? 0) + this.step() > MAXIMUM_CONSUMED_QUANTITY,
-    );
+    protected readonly noDecrease = computed(() => {
+        const amount = this.amount();
+        return !isConsumedQuantity(amount) || amount <= this.step();
+    });
+    protected readonly noIncrease = computed(() => {
+        const amount = this.amount();
+        return !isConsumedQuantity(amount) || amount + this.step() > MAXIMUM_CONSUMED_QUANTITY;
+    });
     protected choose(value: number): void {
         if (this.loading()) {
             return;

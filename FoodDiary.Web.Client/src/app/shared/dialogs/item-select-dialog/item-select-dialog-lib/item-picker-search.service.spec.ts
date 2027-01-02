@@ -127,6 +127,7 @@ describe('ItemPickerSearchService request lifecycle', () => {
         expect(search.entries()).toBe(first);
         search.retry();
         expect(search.error()).toBe(false);
+        search.retry();
         expect(search.entries().map(item => item.key)).toEqual(['recipe:shared', 'product:shared', 'recipe:other']);
         expect(search.recentCount()).toBe(1);
         expect(search.hasMore()).toBe(false);

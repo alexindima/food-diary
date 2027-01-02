@@ -17,7 +17,7 @@ import type { PageOf } from '../../../shared/models/page-of.data';
 import type { UtcInstant } from '../../../shared/models/semantics/date-value';
 import type { MealId } from '../../../shared/models/semantics/entity-id';
 import { BrowserPerformanceService } from '../../../shared/platform/browser-performance.service';
-import type { MealRepeatSelectionRequest } from '../lib/detail/meal-repeat-selection';
+import type { MealRepeatSelectionRequest } from '../lib/detail/meal-repeat-selection.types';
 import type { MealRepeatDayReceipt, MealRepeatDayRequest } from '../lib/repeat-day/meal-repeat-day.types';
 import { MEAL_API_DEFAULT_FAVORITE_LIMIT } from './meal-api.config';
 

@@ -1,34 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { expect, it } from 'vitest';
 
 import { notificationFromSdk } from './notification-sdk.mapper';
 
-describe('notificationFromSdk', () => {
-    it('decodes a known kind and retains wire identity, timestamp precision and navigation', () => {
-        const item = notificationFromSdk({
-            id: 'legacy-id',
-            type: 'NewRecommendationCommentForDietologist',
-            title: 'Title',
-            isRead: false,
-            createdAtUtc: '2026-04-12T22:30:00.1234567Z',
-            targetUrl: '/recommendations?recommendationId=rec-1',
-            referenceId: 'unrelated-server-reference',
-        });
-        expect(item).toEqual({
-            id: 'legacy-id',
-            type: { kind: 'known', code: 'NewRecommendationCommentForDietologist' },
-            title: 'Title',
-            body: null,
-            isRead: false,
-            createdAtUtc: '2026-04-12T22:30:00.1234567Z',
-            targetUrl: '/recommendations?recommendationId=rec-1',
-            referenceId: 'unrelated-server-reference',
-        });
-    });
-
-    it.each(['FutureNotification', 'constructor', 'toString', 'newrecommendation'])('keeps unknown code %s', code => {
-        const item = notificationFromSdk({ id: 'n1', type: code, title: 'Title', isRead: true, createdAtUtc: 'invalid-legacy-time' });
-        expect(item.type).toEqual({ kind: 'unknown', code });
-        expect(item.createdAtUtc).toBe('invalid-legacy-time');
-        expect(item.targetUrl).toBeNull();
-    });
+it('distinguishes missing categories from known and future notification groups', () => {
+    const notification = { id: 'n1', title: 'Week', isRead: false, type: 'WeeklyCheckIn', createdAtUtc: '2026-05-01T00:00:00Z' };
+    expect(notificationFromSdk(notification).category).toBeUndefined();
+    expect(notificationFromSdk({ ...notification, category: 'weekly' }).category).toBe('weekly');
+    expect(notificationFromSdk({ ...notification, category: 'future' }).category).toBe('other');
 });

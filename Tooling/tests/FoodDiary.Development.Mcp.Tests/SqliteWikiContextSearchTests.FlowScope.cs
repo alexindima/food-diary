@@ -82,6 +82,34 @@ public sealed partial class SqliteWikiContextSearchTests {
     }
 
     [Fact]
+    public async Task ExpandFlowScopeAsync_KeepsJobClientWhenUploadAndRelatedHandlersCompeteForSpace() {
+        CreateFlowSearchFixture();
+        ExecuteBatchFixtureSql("""
+            WITH ids(id) AS (VALUES (8),(9),(10),(11),(12),(13))
+            INSERT INTO files SELECT id, 'Modules/Inventory/Application/Queries/StockReport' || id || 'Handler.cs' FROM ids;
+            INSERT INTO file_tokens SELECT id, 'StockReservationService' FROM files WHERE id >= 8;
+            INSERT INTO context_search
+                SELECT 'code',path,path,path,'csharp','StockReport','stock handler service' FROM files WHERE id >= 8;
+            INSERT INTO context_search_identity(rowid,path,title) SELECT rowid,path,title FROM context_search WHERE rowid > 7;
+            """);
+        const string upload = "FoodDiary.Web.Client/src/app/image-upload.service.ts";
+        DevelopmentFlowScope result = await new SqliteWikiContextSearch(_fixtureRoot, new WikiRuntimeTelemetry()).ExpandFlowScopeAsync(
+            "Trace the stock background job from upload to client",
+            [upload, "FoodDiary.Web.Client/src/app/import.service.ts", "Modules/Images/Application/UploadResult.cs",
+                StockFrontend, StockHandler, StockRepository],
+            ["stock", "upload", "job"], includeTests: false, "fixture-change-set", CancellationToken.None);
+
+        Assert.Multiple(
+            () => Assert.True(result.Ready, result.UnavailableReason),
+            () => Assert.True(result.Truncated),
+            () => Assert.Contains(upload, result.Paths, StringComparer.Ordinal),
+            () => Assert.Contains(StockFrontend, result.Paths, StringComparer.Ordinal),
+            () => Assert.Contains(StockHandler, result.Paths, StringComparer.Ordinal),
+            () => Assert.Contains(StockWorker, result.Paths, StringComparer.Ordinal),
+            () => Assert.InRange(result.Paths.Count, 1, 12));
+    }
+
+    [Fact]
     public async Task ExpandFlowScopeAsync_PrefersTheMatchingFeatureAmongFormsOfTheSameKind() {
         CreateFlowSearchFixture();
         const string other = "FoodDiary.Web.Client/src/app/product-manage-form.ts";

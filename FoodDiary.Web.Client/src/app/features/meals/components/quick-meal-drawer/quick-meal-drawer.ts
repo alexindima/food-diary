@@ -44,14 +44,10 @@ import { getDateInputValue } from '../../lib/meal-date-input.utils';
 import { type QuickMealItem, QuickMealService, quickProductKey, quickRecipeKey } from '../../lib/quick/quick-meal.service';
 import { quickMealDisplayNutrition, quickMealItemNutrition } from '../../lib/quick/quick-meal-nutrition';
 import { recipeServingsFromInput, servingUnitKey } from '../../lib/recipe-serving/recipe-display-amount';
-import type { MealItemFormValues } from '../manage/meal-manage-lib/meal-manage.types';
+import type { MealItemFormValues, MealManualItemDialogResult } from '../manage/meal-manage-lib/meal-manage.types';
 import { createMealItemValue } from '../manage/meal-manage-lib/meal-manage-form.mapper';
 import { buildMealTypeSelectOptions } from '../manage/meal-manage-lib/meal-manage-options.mapper';
-import {
-    MealManualItemDialogComponent,
-    type MealManualItemDialogData,
-    type MealManualItemDialogResult,
-} from '../manage/meal-manual-item-dialog/meal-manual-item-dialog';
+import { MealManualItemDialogComponent, type MealManualItemDialogData } from '../manage/meal-manual-item-dialog/meal-manual-item-dialog';
 import { quickMealImage } from './quick-meal-display';
 import { QuickMealSummaryComponent } from './quick-meal-summary';
 

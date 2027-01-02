@@ -178,6 +178,21 @@ describe('MealManualItemDialogComponent product selection', () => {
 });
 
 describe('MealManualItemDialogComponent portion selection', () => {
+    it('keeps calories unknown without a source and preserves the entered portion when refreshing the same product', async () => {
+        const { component, fixture, dialogRef } = await setupComponentAsync({ amount: LEGACY_AMOUNT });
+        expect(component['portionCalories']()).toBeNull();
+        const product = createProduct();
+        embeddedPicker(fixture).foodSelected.emit({ type: 'Product', product, amount: LEGACY_AMOUNT });
+        fixture.detectChanges();
+        component['onProductSelected']({ ...product, name: 'Updated name' });
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('.meal-manual-item-dialog__source-name')?.textContent).toBe('Updated name');
+        expect(host.querySelector<HTMLInputElement>('input[type="number"]')?.valueAsNumber).toBe(LEGACY_AMOUNT);
+        dialogAction(host, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_SAVE').click();
+        expect(dialogRef.close).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ amount: LEGACY_AMOUNT }));
+    });
+
     it.each([0.01, 0.25])('preserves an unmeasured recipe draft of %s servings when reselected', async amount => {
         const recipe = createRecipe();
         const { fixture, component, dialogRef } = await setupComponentAsync({ recipe, amount: 1, servingWeightAvailable: false });

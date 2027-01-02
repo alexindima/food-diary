@@ -18,6 +18,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import {
     FdUiButtonComponent,
+    type FdUiCardSurface,
     FdUiCardSurfaceDirective,
     FdUiHintDirective,
     FdUiIconComponent,
@@ -116,6 +117,7 @@ export class AiInputBarComponent {
     public readonly active = input(true);
     public readonly clearToken = input(0);
     public readonly mode = input<AiInputBarMode>('emit');
+    public readonly surface = input<FdUiCardSurface>('default');
     public readonly captureMealClock = input<() => AiMealClock>();
     public readonly mealType = input<string | null>(null);
     public readonly inlineMeal = input<string | null>(null);

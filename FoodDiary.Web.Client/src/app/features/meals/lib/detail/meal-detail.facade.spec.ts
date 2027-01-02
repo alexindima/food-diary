@@ -89,6 +89,15 @@ beforeEach(() => {
 });
 
 describe('MealDetailFacade favorite state', () => {
+    it('restores a usable default when the initial favorite check fails', () => {
+        favoriteMealService.isFavorite.mockReturnValue(throwError(() => new Error('offline')));
+        facade.initialize({ ...meal, isFavorite: undefined });
+        TestBed.tick();
+        expect(favoriteMealService.isFavorite).toHaveBeenCalledWith(meal.id);
+        expect(facade.isFavorite()).toBe(false);
+        expect(facade.isFavoriteLoading()).toBe(false);
+    });
+
     it('should initialize favorite state from meal and backend check', () => {
         favoriteMealService.isFavorite.mockReturnValue(of(true));
 

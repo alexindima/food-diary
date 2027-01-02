@@ -33,10 +33,11 @@ function preview(row: FavoriteFood, amount: number): FoodAmount {
 }
 
 function gramsPerServing(food: FavoriteFood): number | null {
-    if ('recipeId' in food && (food.cookedWeightGrams ?? 0) > 0 && food.servings > 0) {
-        return (food.cookedWeightGrams ?? 0) / food.servings;
+    if ('productId' in food) {
+        return null;
     }
-    return null;
+    const weight = food.cookedWeightGrams ?? 0;
+    return weight > 0 && food.servings > 0 ? weight / food.servings : null;
 }
 
 export type PortionRow = Choice & {
@@ -174,8 +175,9 @@ const PRODUCT_STEP = 10;
 const WEIGHT_STEP = 5;
 const SERVING_STEP = 0.25;
 export function portionEditor(row: PortionRow, grams: boolean): { unit: string; ratio: number; step: number; presets: number[] } {
-    const useGrams = grams && row.ratio !== null;
-    const ratio = useGrams ? (row.ratio ?? 1) : 1;
+    const { ratio: gramsPerPortion } = row;
+    const useGrams = grams && gramsPerPortion !== null;
+    const ratio = useGrams ? gramsPerPortion : 1;
     const base = 'productId' in row.food ? row.food.defaultPortionAmount : ratio;
     const step = 'productId' in row.food ? (row.food.baseUnit === 'PCS' ? 1 : PRODUCT_STEP) : useGrams ? WEIGHT_STEP : SERVING_STEP;
     return {

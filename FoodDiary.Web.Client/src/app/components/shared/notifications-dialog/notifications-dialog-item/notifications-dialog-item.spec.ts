@@ -40,7 +40,13 @@ describe('NotificationsDialogItemComponent', () => {
         const startX = 150;
         const endX = 70;
         const scrollY = 100;
+        item['move'](pointer(endX, 0));
+        item['start'](new PointerEvent('pointerdown', { isPrimary: true, pointerType: 'mouse', pointerId: 1, clientX: startX }));
+        item['finish'](pointer(endX, 0));
         item['start'](pointer(startX, 0));
+        item['finish'](pointer(startX - 1, 0));
+        item['start'](pointer(startX, 0));
+        item['move'](pointer(startX - 1, 0));
         item['move'](pointer(startX, scrollY));
         item['finish'](pointer(endX, scrollY));
         item['start'](pointer(startX, 0));

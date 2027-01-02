@@ -469,8 +469,19 @@ describe('MealPlanListFacade pagination', () => {
         mealPlanService.getPage.mockReset();
         mealPlanService.getPage.mockReturnValue(of(createPage(1, MULTI_PAGE_TOTAL)));
     });
+    it('retains the visible cards only during a refresh of the same page', async () => {
+        await waitForAsync(() => listFacade.totalItems() === MULTI_PAGE_TOTAL);
+        TestBed.tick();
+        const visible = listFacade.plans();
+        const refresh = new Subject<PageOf<MealPlanSummary>>();
+        mealPlanService.getPage.mockReturnValueOnce(refresh);
+        listFacade.retryPlans();
+        await waitForAsync(() => listFacade.isLoading());
+        expect(listFacade.plans()).toBe(visible);
+        refresh.next(createPage(1, MULTI_PAGE_TOTAL));
+        refresh.complete();
+    });
     it('keeps pagination while loading and retries the requested page after failure', async () => {
-        mealPlanService.getPage.mockReturnValueOnce(of(createPage(1, MULTI_PAGE_TOTAL)));
         await waitForAsync(() => listFacade.totalItems() === MULTI_PAGE_TOTAL);
         const pending = new Subject<PageOf<MealPlanSummary>>();
         mealPlanService.getPage.mockReturnValueOnce(pending);
@@ -490,7 +501,6 @@ describe('MealPlanListFacade pagination', () => {
     });
 
     it('resets pagination on filtering and ignores a late response from the previous filter', async () => {
-        mealPlanService.getPage.mockReturnValueOnce(of(createPage(1, MULTI_PAGE_TOTAL)));
         await waitForAsync(() => listFacade.totalItems() === MULTI_PAGE_TOTAL);
         const stalePage = new Subject<PageOf<MealPlanSummary>>();
         mealPlanService.getPage.mockReturnValueOnce(stalePage);

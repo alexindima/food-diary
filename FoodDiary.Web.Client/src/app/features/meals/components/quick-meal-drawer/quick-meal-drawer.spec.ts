@@ -5,6 +5,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { FdUiConfirmDialogComponent } from 'fd-ui-kit/dialog/fd-ui-confirm-dialog';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiPieChartComponent } from 'fd-ui-kit/pie-chart/fd-ui-pie-chart';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { firstValueFrom, of, Subject } from 'rxjs';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
@@ -28,8 +29,7 @@ import { type QuickMealDetails, type QuickMealItem, QuickMealService } from '../
 import { QuickMealBalanceFacade } from '../../lib/quick/quick-meal-balance.facade';
 import type { QuickMealBalance } from '../../lib/quick/quick-meal-nutrition';
 import { servingMassFromObservation, UNKNOWN_SERVING_MASS } from '../../lib/recipe-serving/recipe-display-amount';
-import type { CommittedMealItemFormValues } from '../manage/meal-manage-lib/meal-manage.types';
-import type { MealManualItemDialogResult } from '../manage/meal-manual-item-dialog/meal-manual-item-dialog';
+import type { CommittedMealItemFormValues, MealManualItemDialogResult } from '../manage/meal-manage-lib/meal-manage.types';
 import { QuickMealDrawerComponent } from './quick-meal-drawer';
 import { QuickMealPanelComponent } from './quick-meal-panel';
 import { QuickMealSummaryComponent } from './quick-meal-summary';
@@ -76,6 +76,7 @@ const recipe: Recipe = {
 };
 
 type QuickMealServiceMock = {
+    addItems: ReturnType<typeof vi.fn>;
     addProductWithUndo: ReturnType<typeof vi.fn>;
     addRecipe: ReturnType<typeof vi.fn>;
     clear: ReturnType<typeof vi.fn>;
@@ -341,6 +342,27 @@ describe('QuickMealDrawerComponent adding more food', () => {
         expect(quickService.saveDraft).not.toHaveBeenCalled();
     });
 
+    it('adds a product and a recipe in one undoable operation, converting recipe grams to servings', async () => {
+        const { component, quickService } = await setupComponentAsync([createRecipeDraftItem()]);
+        mockEditDialogResult({
+            sourceType: MealSourceType.Product,
+            product,
+            recipe: null,
+            amount: PRODUCT_AMOUNT,
+            recipeMass: UNKNOWN_SERVING_MASS,
+            additional: [createRecipeDialogResult(RECIPE_GRAMS)],
+        });
+        component['edit'](null);
+        await flushPromisesAsync();
+        expect(quickService.addItems).toHaveBeenCalledExactlyOnceWith([
+            { key: 'product-product-1', type: 'product', product, amount: PRODUCT_AMOUNT },
+            createRecipeDraftItem(),
+        ]);
+        expect(quickService.addProductWithUndo).not.toHaveBeenCalled();
+        expect(quickService.addRecipe).not.toHaveBeenCalled();
+        expect(quickService.updateItem).not.toHaveBeenCalled();
+    });
+
     it('converts the grams from the add dialog into servings without replacing a row', async () => {
         const { component, quickService } = await setupComponentAsync([createRecipeDraftItem()]);
         mockEditDialogResult(createRecipeDialogResult(RECIPE_GRAMS));
@@ -359,6 +381,51 @@ describe('QuickMealDrawerComponent adding more food', () => {
         closed.next(createRecipeDialogResult(RECIPE_GRAMS));
         await flushPromisesAsync();
         expect(quickService.addRecipe).not.toHaveBeenCalled();
+    });
+});
+
+describe('QuickMealDrawerComponent canceled portion dialogs', () => {
+    it('does not open a product or recipe portion if the row disappeared during lazy loading', async () => {
+        const drink: QuickMealItem = { key: 'product', type: 'product', product, amount: PRODUCT_AMOUNT };
+        const dish = createRecipeDraftItem();
+        const { component, quickService } = await setupComponentAsync([drink, dish]);
+        const openProduct = vi.spyOn(TestBed.inject(FdUiDialogService), 'open');
+        const openRecipe = vi.spyOn(TestBed.inject(RecipePortionDialogService), 'openAsync');
+        for (const item of [drink, dish]) {
+            component['editPortion'](item);
+            expect(component['editingItemKey']()).toBe(item.key);
+            component['remove'](item.key);
+            await flushPromisesAsync();
+        }
+        expect(component['editingItemKey']()).toBeNull();
+        expect(openProduct).not.toHaveBeenCalled();
+        expect(openRecipe).not.toHaveBeenCalled();
+        expect(quickService.items()).toEqual([]);
+    });
+    it.each([true, false])('reports a failed portion request only while its row is current (removed=%s)', async removed => {
+        const item: QuickMealItem = { key: 'product', type: 'product', product, amount: PRODUCT_AMOUNT };
+        const { component, quickService } = await setupComponentAsync([item]);
+        const reportError = vi.spyOn(TestBed.inject(FdUiToastService), 'error');
+        const pending = new Subject<never>();
+        const open = vi.fn().mockReturnValue({ close: vi.fn(), afterClosed: () => pending });
+        TestBed.inject(FdUiDialogService).open = open;
+        component['editPortion'](item);
+        await vi.waitFor(() => {
+            expect(pending.observed).toBe(true);
+        });
+        if (removed) {
+            component['remove'](item.key);
+        }
+        pending.error(new Error('Portion unavailable'));
+        await flushPromisesAsync();
+
+        if (removed) {
+            expect(reportError).not.toHaveBeenCalled();
+        } else {
+            expect(reportError).toHaveBeenCalledExactlyOnceWith('ERRORS.LOAD_FAILED_TITLE');
+        }
+        expect(component['editingItemKey']()).toBeNull();
+        expect(quickService.updateItem).not.toHaveBeenCalled();
     });
 });
 
@@ -841,6 +908,7 @@ async function setupComponentAsync(items: QuickMealItem[]): Promise<{
             providers: [
                 provideTranslateTesting(),
                 { provide: QuickMealService, useValue: quickService },
+                { provide: FdUiToastService, useValue: { error: vi.fn() } },
                 { provide: MealManageFacade, useValue: mealManageFacade },
                 { provide: RecipePortionDialogService, useValue: { openAsync: vi.fn() } },
                 { provide: RecipeLookupService, useValue: { getById: vi.fn() } },
@@ -869,6 +937,7 @@ function createQuickMealServiceMock(items: QuickMealItem[]): QuickMealServiceMoc
     const itemSignal = signal(items);
     return {
         addRecipe: vi.fn(),
+        addItems: vi.fn(),
         addProductWithUndo: vi.fn(),
         clear: vi.fn(() => {
             itemSignal.set([]);

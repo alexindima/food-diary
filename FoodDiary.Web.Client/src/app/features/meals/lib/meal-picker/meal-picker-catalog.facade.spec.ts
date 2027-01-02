@@ -76,6 +76,9 @@ describe('Manual meal composition', () => {
         selection.undoScan();
         expect(selection.items()).toEqual([milk]);
         expect(selection.undo()).toBeNull();
+        selection.undoScan();
+        selection.set({ ...milk, amount: 0 });
+        expect(selection.items()).toEqual([milk]);
         expect(selection.acceptScan({ ...milk, amount: Number.NaN })).toBe(false);
         expect(selection.items()).toEqual([milk]);
     });
@@ -137,9 +140,26 @@ afterEach(() => {
 });
 
 describe('MealPickerCatalogFacade tabs and portions', () => {
-    it('uses revision-aware keys, valid preferred and last quantities, then the default', () => {
+    it('ignores invalid codes and stale retry and load-more actions on a finished page', () => {
         const { catalog, products, recipes } = setup();
         catalog.start();
+        const previous = catalog.entries();
+        catalog.lookupBarcode('not a code');
+        catalog.retry();
+        catalog.loadMore();
+        expect(catalog.entries()).toBe(previous);
+        expect(catalog.barcodeStatus()).toBe('idle');
+        expect(products.byBarcode).not.toHaveBeenCalled();
+        expect(products.recentPortions).toHaveBeenCalledOnce();
+        expect(recipes.scoped).toHaveBeenCalledOnce();
+    });
+
+    it('uses revision-aware keys, valid preferred and last quantities, then the default', () => {
+        const { catalog, products, recipes } = setup();
+        expect(catalog.barcodeCount()).toBe(0);
+        catalog.start();
+        catalog.setSearch('');
+        catalog.clearBarcode();
         expect(catalog.entries()).toEqual([
             { key: 'product-milk-v2', product: PRODUCT, recipe: null, amount: PRODUCT.preferredPortionAmount },
             { key: 'recipe-pudding-vabc', product: null, recipe: RECIPE, amount: 1 },
@@ -314,6 +334,15 @@ describe('MealPickerCatalogFacade exact barcode lookup', () => {
         expect(catalog.barcodeStatus()).toBe('local');
         expect(catalog.barcodeCount()).toBe(1);
         expect(external).not.toHaveBeenCalled();
+    });
+
+    it('rejects a different external barcode without offering the unrelated item for import', () => {
+        const { catalog, external } = setup();
+        external.mockReturnValueOnce(of({ ...externalProduct, barcode: '99999999' }));
+        catalog.lookupBarcode(BARCODE);
+        expect(catalog.barcodeStatus()).toBe('error');
+        expect(catalog.externalProduct()).toBeNull();
+        expect(catalog.entries()).toEqual([]);
     });
 
     it('distinguishes network failure from no external match and passes the code to manual creation', async () => {

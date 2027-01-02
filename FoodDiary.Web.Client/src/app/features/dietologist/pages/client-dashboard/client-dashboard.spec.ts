@@ -2331,6 +2331,35 @@ function getLastDashboardPeriod(): { dateFrom: Date; dateTo?: Date } | undefined
 }
 
 describe('Client dashboard task notifications', () => {
+    it('does not clear a new selection when the previous deep link fails', () => {
+        const { task, firstPage } = createOverviewScenario();
+        const pending = new Subject<ClientTask[]>();
+        dietologistService.getTasksForClient
+            .mockReturnValueOnce(of(firstPage))
+            .mockReturnValueOnce(pending)
+            .mockReturnValueOnce(of([task]));
+        createComponent('client-1');
+        fixture.componentRef.setInput('taskId', 'older');
+        fixture.detectChanges();
+        fixture.componentRef.setInput('taskId', task.id);
+        fixture.detectChanges();
+        pending.error(new Error('late failure'));
+        expect(component['selectedTask']()?.id).toBe(task.id);
+        expect(toastService.error).not.toHaveBeenCalled();
+    });
+
+    it('handles a failed deep link and clears the selection when route values disappear', () => {
+        createComponent('client-1');
+        dietologistService.getTasksForClient.mockReturnValueOnce(throwError(() => new Error('offline')));
+        fixture.componentRef.setInput('taskId', ['older', 'ignored']);
+        fixture.detectChanges();
+        expect(dietologistService.getTasksForClient).toHaveBeenLastCalledWith('client-1', 1, undefined, 'older');
+        expect(component['selectedTaskId']()).toBeNull();
+        expect(toastService.error).toHaveBeenCalledWith('DIETOLOGIST.CLIENT_DASHBOARD.PARTIAL_LOAD_ERROR');
+        fixture.componentRef.setInput('taskId', []);
+        expect(component.taskId()).toBeNull();
+    });
+
     it('opens the requested task outside the loaded page and ignores an older response after another selection', () => {
         const { task, firstPage } = createOverviewScenario();
         const pending = new Subject<ClientTask[]>();

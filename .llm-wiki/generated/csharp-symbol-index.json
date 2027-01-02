@@ -8,15 +8,15 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5916,
-    "symbols": 5905,
+    "sourceFiles": 5918,
+    "symbols": 5907,
     "interfaceImplementationLinks": 272,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
       "class": 2964,
       "enum": 91,
       "interface": 538,
-      "record": 2136,
+      "record": 2138,
       "record class": 5,
       "record struct": 161,
       "struct": 1,
@@ -36,7 +36,7 @@
       "Mapping": 4,
       "Options": 86,
       "Other": 2657,
-      "Query": 371,
+      "Query": 373,
       "QueryHandler": 278,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
@@ -18146,6 +18146,13 @@
       "line": 6
     },
     {
+      "name": "LookupFavoriteMealsHttpQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Favorites/Presentation/Features/FavoriteMeals/Requests/LookupFavoriteMealsHttpQuery.cs",
+      "line": 5
+    },
+    {
       "name": "FavoriteProductsController",
       "kind": "class",
       "role": "Controller",
@@ -18207,6 +18214,13 @@
       "role": "Query",
       "path": "Modules/Favorites/Presentation/Features/FavoriteRecipes/Requests/GetFavoriteRecipePageHttpQuery.cs",
       "line": 6
+    },
+    {
+      "name": "LookupFavoriteRecipesHttpQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Favorites/Presentation/Features/FavoriteRecipes/Requests/LookupFavoriteRecipesHttpQuery.cs",
+      "line": 5
     },
     {
       "name": "UpdateFavoriteRecipeHttpRequest",

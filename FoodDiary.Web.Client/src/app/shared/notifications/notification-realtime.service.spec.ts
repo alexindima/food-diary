@@ -136,6 +136,10 @@ describe('NotificationRealtimeService connection guards', () => {
         expect(notificationService.refreshNotifications).not.toHaveBeenCalled();
         expect(service.connected()).toBe(true);
 
+        notificationService.notificationsRequested.set(true);
+        signalrMock.triggerReconnected();
+        expect(notificationService.refreshNotifications).toHaveBeenCalledExactlyOnceWith({ supersedePending: true });
+
         signalrMock.triggerClose();
 
         expect(service.connected()).toBe(false);

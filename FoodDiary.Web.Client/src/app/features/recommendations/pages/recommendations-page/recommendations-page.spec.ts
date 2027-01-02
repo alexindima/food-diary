@@ -155,6 +155,49 @@ describe('Recommendation card loading', () => {
 });
 
 describe('Initial task plan', () => {
+    it('retries only the failed lists after the nearest task has recovered', async () => {
+        const { api, fixture, plan } = setup();
+        api.taskPlan.mockReturnValueOnce(throwError(() => new Error('offline')));
+        fixture.detectChanges();
+        await fixture.whenStable();
+        plan.nearest.reload();
+        await fixture.whenStable();
+        expect(plan.nearest.value()).toEqual(task);
+        plan.retry();
+        await fixture.whenStable();
+        expect(api.taskPlan).toHaveBeenCalledOnce();
+        expect(plan.tasks.rows()).toEqual([task]);
+        expect(plan.dates()).toEqual([task]);
+    });
+
+    it('continues the undated list with the same filter on page two', async () => {
+        const { api, fixture, plan } = setup();
+        const undated = Array.from({ length: PLAN_PAGE_SIZE }, (_, i) => ({ ...task, id: entityId<'client-task'>(`undated-${i}`) }));
+        api.taskPlan.mockReturnValue(of({ ...emptyPlan, nearest: task, undated }));
+        fixture.detectChanges();
+        await fixture.whenStable();
+        plan.tasks.next();
+        expect(api.taskPage).toHaveBeenCalledWith(2, { archived: false, undatedOnly: true });
+        expect(plan.tasks.rows()).toHaveLength(PLAN_PAGE_SIZE + 1);
+    });
+
+    it('rechecks history when the inbox empties again', async () => {
+        const { api, fixture, plan } = setup();
+        api.taskPlan.mockReturnValue(of(emptyPlan));
+        api.advicePage.mockReturnValue(of([]));
+        fixture.detectChanges();
+        await fixture.whenStable();
+        api.advicePage.mockReturnValueOnce(of([advice]));
+        plan.advice.reload();
+        await fixture.whenStable();
+        plan.advice.reload();
+        await fixture.whenStable();
+        expect(api.taskPage).toHaveBeenCalledWith(1, { archived: false }, 1);
+        expect(plan.showLists()).toBe(true);
+    });
+});
+
+describe('Task plan snapshot recovery', () => {
     it('retries a failed entry as one request and clears all section errors', async () => {
         const { api, fixture, plan } = setup();
         api.taskPlan.mockReturnValueOnce(throwError(() => new Error('offline')));

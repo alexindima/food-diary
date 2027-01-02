@@ -650,7 +650,7 @@ describe('AdminUserPageComponent actions and navigation', () => {
 
 describe('AdminUserPageComponent account ownership', () => {
     it('clears the account without issuing a request when its route segment disappears', async () => {
-        const { fixture, routeSegments, usersService } = await createContextAsync();
+        const { component, fixture, routeSegments, usersService } = await createContextAsync();
         await fixture.whenStable();
         expect(host(fixture).querySelector('h1')?.textContent).toContain(baseUser.email);
         routeSegments.next([]);
@@ -659,6 +659,7 @@ describe('AdminUserPageComponent account ownership', () => {
 
         expect(host(fixture).querySelector('fd-admin-load-error')).toBeInstanceOf(HTMLElement);
         expect(host(fixture).querySelector('h1')).toBeNull();
+        expect(component['details']()).toBeNull();
         expect(usersService.getUser).toHaveBeenCalledOnce();
     });
 

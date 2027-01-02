@@ -37,11 +37,11 @@ internal sealed class FavoriteProductSourceReadService(IProductOverviewReadServi
             item.IsOwnedByCurrentUser,
             item.BaseUnit,
             item.DefaultPortionAmount) {
-                MeasurementRevision = item.MeasurementRevision,
-                UnknownNutrients = ProductNutrientFields.Format(item.UnknownNutrients),
-                BaseAmount = item.BaseAmount,
-                ImageUrls = item.Images.Select(image => image.ImageUrl).ToList(),
-                UsdaEnglishName = item.UsdaEnglishName,
-            });
+            MeasurementRevision = item.MeasurementRevision,
+            UnknownNutrients = ProductNutrientFields.Format(item.UnknownNutrients),
+            BaseAmount = item.BaseAmount,
+            ImageUrls = item.Images.Select(image => image.ImageUrl).ToList(),
+            UsdaEnglishName = item.UsdaEnglishName,
+        });
     }
 }

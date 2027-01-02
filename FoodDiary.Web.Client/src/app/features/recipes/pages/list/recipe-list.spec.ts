@@ -593,6 +593,9 @@ describe('RecipeListComponent rendered catalogue', () => {
         expect(facade.loadFavorites).not.toHaveBeenCalled();
         expect(facade.requestView).not.toHaveBeenCalled();
 
+        if (data.changed === undefined) {
+            throw new Error('Expected a recipe favorites change handler');
+        }
         data.changed();
         expect(facade.requestView).toHaveBeenCalledExactlyOnceWith({
             page: SECOND_PAGE,

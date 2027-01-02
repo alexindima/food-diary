@@ -282,7 +282,7 @@ it('replaces the diary URL when deleting the last meal moves the results to page
         redraw(harness);
         expect(document.querySelector('fd-meal-detail')).not.toBeNull();
     });
-    clickMealOverlayAction('fd-meal-detail', 'MEAL_DETAIL.DELETE_BUTTON');
+    requiredButton(document, 'fd-meal-detail button[aria-label="MEAL_DETAIL.DELETE_BUTTON"]').click();
     redraw(harness);
     clickMealOverlayAction('fd-confirm-delete-dialog', 'CONFIRM_DELETE.CONFIRM');
 

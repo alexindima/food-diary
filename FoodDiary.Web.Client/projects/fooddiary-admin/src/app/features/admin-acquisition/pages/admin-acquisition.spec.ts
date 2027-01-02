@@ -97,6 +97,26 @@ describe('AdminAcquisitionComponent', () => {
     });
 });
 
+it('advances the rolling report when refreshed after UTC midnight', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+        vi.setSystemTime(new Date('2024-02-29T23:59:59Z'));
+        const getRange = vi.fn((params: Record<string, string | number>) => of(createRange(createSummary(), params)));
+        const fixture = await createReportingFixtureAsync(getRange);
+        await fixture.fixture.whenStable();
+        expect(getRange).toHaveBeenLastCalledWith(expect.objectContaining({ toUtc: '2024-03-01T00:00:00.000Z' }));
+
+        vi.setSystemTime(new Date('2024-03-01T00:00:01Z'));
+        fixture.routeNativeElement?.querySelector<HTMLButtonElement>('.admin-acquisition__toolbar-actions > fd-ui-button button')?.click();
+        await fixture.fixture.whenStable();
+        expect(getRange).toHaveBeenLastCalledWith(
+            expect.objectContaining({ fromUtc: '2024-02-01T00:00:00Z', toUtc: '2024-03-02T00:00:00.000Z' }),
+        );
+    } finally {
+        vi.useRealTimers();
+    }
+});
+
 describe('Acquisition reporting boundaries', () => {
     it('hides stale journal results and aborts the pending leap-day report when the URL range becomes invalid', async () => {
         const pending = new Subject<MarketingAttributionRange>();

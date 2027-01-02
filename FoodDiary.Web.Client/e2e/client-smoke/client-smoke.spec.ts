@@ -4729,7 +4729,8 @@ const PHONE_MEASUREMENT_HEIGHTS = {
     modern: { empty: 186, populated: 254 },
     classic: { empty: 196, populated: 264 },
 };
-const DESKTOP_MEASUREMENT_HEIGHT = 274;
+// 248px overview, 3px heading inset, 12px bottom padding and two 1px borders.
+const DESKTOP_MEASUREMENT_HEIGHT = 265;
 
 async function expectMeasurementLayoutAsync(card: Locator, mobile: boolean, height: number): Promise<void> {
     const action = card.locator('.weight-trend-card__action button');

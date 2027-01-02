@@ -1,5 +1,6 @@
 import { type Signal, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
@@ -13,12 +14,14 @@ import { provideTranslateTesting } from '../../../../../../testing/translate-tes
 import { AuthService } from '../../../../../services/auth.service';
 import { UserService } from '../../../../../shared/api/user.service';
 import { DAILY_NUTRITION } from '../../../../../shared/lib/daily-nutrition';
-import { MeasurementUnit, type Product, ProductVisibility } from '../../../../../shared/models/product.data';
+import { MeasurementUnit, type Product, ProductType, ProductVisibility } from '../../../../../shared/models/product.data';
 import { entityId } from '../../../../../shared/models/semantics/entity-id';
 import { MAXIMUM_CONSUMED_QUANTITY } from '../../../../../shared/models/semantics/meal-quantity';
-import { QuickMealService } from '../../../../meals/contracts/quick-meal';
+import { type ProductPortionDraft, QuickMealService } from '../../../../meals/contracts/quick-meal';
 import { FavoriteProductService } from '../../../api/favorite-product.service';
 import { ProductService } from '../../../api/product.service';
+import { ProductPortionComponent } from '../../../dialogs/product-portion-dialog/product-portion-dialog';
+import { ProductPortionBalanceComponent } from '../product-portion-balance/product-portion-balance';
 import { ProductDetailComponent } from './product-detail';
 
 const product: Product = {
@@ -60,7 +63,8 @@ type DetailTest = {
     input: HTMLInputElement;
     submit: HTMLButtonElement;
     component: ProductDetailComponent;
-    service: { addProductWithUndo: Spy; setProductPortionWithUndo: Spy };
+    service: { addProductWithUndo: Spy; setProductPortionWithUndo: Spy; removeItem: Spy };
+    clearDraft: () => void;
     fixture: ComponentFixture<ProductDetailComponent>;
     row: { product: Product };
     enter: (value: string) => void;
@@ -116,8 +120,93 @@ async function setupAsync(overrides: Partial<Product> = {}, amount = 0, edit = f
         input.dispatchEvent(new Event('input', { bubbles: true }));
         fixture.detectChanges();
     };
-    return { root, source, dialog, input, submit, component, service, fixture, row, enter, readDay, getById };
+    const clearDraft = (): void => {
+        service.items.set([]);
+        service.hasItems.set(false);
+    };
+    return { root, source, dialog, input, submit, component, service, fixture, row, enter, readDay, getById, clearDraft };
 }
+
+describe('Product details in the draft', () => {
+    it.each([
+        { productType: ProductType.Dairy, category: 'Fruit', expected: 'DAIRY' },
+        { productType: null, category: 'milk', expected: 'DAIRY' },
+        { productType: null, category: null, expected: 'UNKNOWN' },
+    ])('expands the product information for $productType / $category', async ({ productType, category, expected }) => {
+        const { root, fixture } = await setupAsync({ productType, category });
+        const details = requiredItem(root.querySelectorAll('details'), 0);
+        details.open = true;
+        details.dispatchEvent(new Event('toggle'));
+        fixture.detectChanges();
+        expect(details.textContent).toContain(`PRODUCT_MANAGE.PRODUCT_TYPE_OPTIONS.${expected}`);
+    });
+    it('starts with one unit when every portion amount is invalid', async () => {
+        const { input } = await setupAsync({ baseAmount: 0, defaultPortionAmount: 0 });
+        expect(input.value).toBe('1');
+    });
+    it('removes exactly the reviewed row and closes the dialog', async () => {
+        const { component, service, dialog } = await setupAsync({}, existing);
+        component['remove']();
+        expect(service.removeItem).toHaveBeenCalledExactlyOnceWith('product-one');
+        expect(dialog.close).toHaveBeenCalledOnce();
+    });
+    it('refuses removal when the original row has disappeared', async () => {
+        const { component, service, dialog, fixture, submit, clearDraft } = await setupAsync({}, existing);
+        clearDraft();
+        fixture.detectChanges();
+        expect(component['error']()).toBe('PRODUCT_PORTION.CONFLICT');
+        expect(submit.disabled).toBe(true);
+        component['remove']();
+        expect(service.removeItem).not.toHaveBeenCalled();
+        expect(dialog.close).not.toHaveBeenCalled();
+    });
+    it('rejects picks during loading and does not step an invalid entry or exceed the limit', async () => {
+        const { fixture, component, source } = await setupAsync({}, 0, false, true);
+        const portion = fixture.debugElement.query(By.directive(ProductPortionComponent)).injector.get(ProductPortionComponent);
+        portion['choose'](savedAmount);
+        expect(component['amount']()).toBeNull();
+        source.next(product);
+        source.complete();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        component['amount'].set(null);
+        portion['adjust'](1);
+        expect(component['amount']()).toBeNull();
+        portion['choose'](MAXIMUM_CONSUMED_QUANTITY);
+        portion['adjust'](1);
+        expect(component['amount']()).toBe(MAXIMUM_CONSUMED_QUANTITY);
+    });
+    it.each([true, false])('shows over-goal amounts without fabricating meters when goals are missing (today=%s)', async today => {
+        const { component } = await setupAsync();
+        const draft = component['draft'];
+        const preview = TestBed.createComponent(ProductPortionBalanceComponent);
+        preview.componentRef.setInput('loading', false);
+        preview.componentRef.setInput('draft', {
+            ...draft,
+            today: signal(today),
+            goals: signal(null),
+            remaining: signal({ ...goals, calories: -25 }),
+            nutrition: signal({ ...draft.nutrition(), proteins: null }),
+        } satisfies ProductPortionDraft);
+        const balance = preview.componentInstance['balance']();
+        expect(balance?.title).toBe(today ? 'PRODUCT_PORTION.OVER' : 'PRODUCT_PORTION.OVER_DATE');
+        expect(balance?.energy).toMatchObject({ remaining: 25, exceeded: true, base: 0, portion: 0, total: null });
+        expect(balance?.macros[0]).toMatchObject({ base: 0, portion: 0, total: null });
+    });
+});
+
+describe('Product portion limits', () => {
+    it('distinguishes an oversized combined portion from an invalid individual entry', async () => {
+        const { component, submit, enter } = await setupAsync({}, existing);
+        enter(String(MAXIMUM_CONSUMED_QUANTITY));
+        expect(component['error']()).toBe('MEAL_MANAGE.MAX_AMOUNT_ERROR');
+        expect(submit.disabled).toBe(true);
+    });
+    it('shows a partial balance for products without enough nutrition to calculate the remaining target', async () => {
+        const { root } = await setupAsync({ unknownNutrients: ['proteinsPerBase'] });
+        expect(root.textContent).toContain('PRODUCT_PORTION.PARTIAL');
+    });
+});
 
 describe('Product details and portion', () => {
     it('keeps both the previous amount and the new portion visible and changes the day preview only once', async () => {

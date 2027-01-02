@@ -35,6 +35,7 @@ it('preserves a resolved day, even without goals, only for the same day and prof
     TestBed.inject(NutritionDataInvalidationService).reportMealMutation();
     TestBed.tick();
     expect(facade.loading()).toBe(true);
+    expect(facade.remaining()).toBeNull();
     expect(facade.displayed()).toBeNull();
     today.set(new Date('2026-12-02T00:00:00'));
     TestBed.tick();
@@ -110,4 +111,22 @@ describe('CatalogGoalsFacade', () => {
         owner.set(null);
         expect(facade.remaining()).toBeNull();
     });
+});
+
+it('keeps the balance unresolved when the daily nutrition request returns no content', async () => {
+    const readDay = vi.fn(() => of(undefined));
+    TestBed.configureTestingModule({
+        providers: [
+            CatalogGoalsFacade,
+            { provide: AuthService, useValue: { isAuthenticated: (): boolean => true, getUserId: (): string => 'owner' } },
+            { provide: UserService, useValue: { user: signal({ id: 'owner', timeZoneId: 'UTC' }) } },
+            { provide: DAILY_NUTRITION, useValue: readDay },
+        ],
+    });
+    const facade = TestBed.inject(CatalogGoalsFacade);
+    await stabilizeAsync();
+    expect(readDay).toHaveBeenCalledOnce();
+    expect(facade.loading()).toBe(false);
+    expect(facade.displayed()).toBeUndefined();
+    expect(facade.remaining()).toBeNull();
 });

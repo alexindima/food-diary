@@ -143,13 +143,18 @@ describe('recognition history deletion', () => {
             imageAssetId: entityId<'image-asset'>('asset'),
             imageUrl: publicImageUrl('photo.jpg'),
             description: null,
-            createdOnUtc: utcInstant(''),
-            updatedOnUtc: utcInstant(''),
+            createdOnUtc: utcInstant('2026-09-25T00:00:00Z'),
+            updatedOnUtc: utcInstant('2026-09-25T00:00:00Z'),
             vision: null,
             nutrition: null,
             errorCode: null,
             nutritionErrorCode: null,
         };
+        listRecognitions.mockReturnValueOnce(of(pageOf([{ ...job, isProductLabel: true }])));
+        fixture.componentRef.setInput('productLabel', true);
+        fixture.componentInstance['load']();
+        fixture.detectChanges();
+        expect((fixture.nativeElement as HTMLElement).textContent).toContain('AI_RECOGNITION.UNKNOWN_PRODUCT');
         fixture.componentInstance['remove'](job);
         expect(deleteRecognition).not.toHaveBeenCalled();
     });

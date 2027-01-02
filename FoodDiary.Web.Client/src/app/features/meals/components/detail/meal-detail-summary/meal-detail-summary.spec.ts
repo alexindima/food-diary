@@ -17,6 +17,25 @@ const DEFAULT_TOTAL_CALORIES = 500;
 const DEFAULT_UNKNOWN_QUALITY_SCORE = 50;
 
 describe('MealDetailSummaryComponent', () => {
+    it('hides unknown totals, retains custom macros and requires a complete grade', async () => {
+        const { component, fixture } = await setupComponentAsync({
+            meal: createMeal({ qualityScore: QUALITY_SCORE, qualityGrade: null, unknownNutrients: ['caloriesPerBase', 'proteinsPerBase'] }),
+            macroSummaryBlocks: ['GENERAL.NUTRIENTS.PROTEIN', 'OTHER'].map(labelKey => ({
+                labelKey,
+                value: QUALITY_SCORE,
+                unitKey: 'GENERAL.UNITS.G',
+                color: '#111',
+                percent: 40,
+            })),
+        });
+        fixture.detectChanges();
+        expect(component['calories']()).toBeNull();
+        expect(component['shownMacros']().map(row => row.value)).toEqual([null, QUALITY_SCORE]);
+        expect(component['showQuality']()).toBe(false);
+    });
+});
+
+describe('Meal detail summary display', () => {
     it('updates calories, macros and item amounts when the language changes', async () => {
         const values = { calories: 1234, protein: 6.5, amount: 50.5 };
         const { fixture } = await setupComponentAsync({

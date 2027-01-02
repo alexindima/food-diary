@@ -5,6 +5,7 @@
 >
     <fd-ai-input-action-bar
         mode="create"
+        surface="widget"
         [isProcessing]="isAiMealSaving()"
         [clearToken]="aiMealClearToken()"
         (mealCreateRequested)="mealCreateRequested.emit($event)"

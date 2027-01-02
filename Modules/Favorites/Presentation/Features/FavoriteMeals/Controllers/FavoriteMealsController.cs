@@ -23,8 +23,8 @@ public sealed class FavoriteMealsController(ISender mediator) : AuthorizedContro
     [HttpGet("lookup")]
     [ProducesResponseType<FavoriteMealLookupHttpResponse[]>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
-    public Task<IActionResult> Lookup([FromCurrentUser] Guid userId, [FromQuery] Guid[] mealIds) =>
-        HandleOk(mealIds.ToLookupQuery(userId), static value => value.ToHttpResponse());
+    public Task<IActionResult> Lookup([FromCurrentUser] Guid userId, [FromQuery] LookupFavoriteMealsHttpQuery query) =>
+        HandleOk(query.MealIds.ToLookupQuery(userId), static value => value.ToHttpResponse());
 
     [HttpGet("check/{mealId:guid}")]
     [ProducesResponseType<bool>(StatusCodes.Status200OK)]

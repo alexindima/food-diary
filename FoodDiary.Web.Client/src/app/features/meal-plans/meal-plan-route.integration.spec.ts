@@ -17,6 +17,7 @@ import { entityId } from '../../shared/models/semantics/entity-id';
 import type { ShoppingList } from '../../shared/models/shopping-list.data';
 import { NUTRITION_GOAL_LOOKUP } from '../goals/contracts/nutrition-goal-lookup';
 import { QuickMealService } from '../meals/contracts/quick-meal';
+import { PRODUCT_LOOKUP, type ProductLookup } from '../products/contracts/product-lookup';
 import { RECIPE_LOOKUP, type RecipeLookup } from '../recipes/contracts/recipe-lookup';
 import { MealPlanService } from './api/meal-plan.service';
 import { MealPlanDiaryFacade } from './lib/meal-plan-diary.facade';
@@ -127,6 +128,7 @@ function setupMealPlans(getRecipe = vi.fn<RecipeLookup['getById']>()): MealPlans
                         args[2] === 1 ? of(cataloguePage(PERSONAL_PLAN, 1)) : api.getPage(...args),
                 },
             },
+            { provide: PRODUCT_LOOKUP, useValue: vi.fn<ProductLookup>() },
             { provide: RECIPE_LOOKUP, useValue: { getById: getRecipe } },
         ],
     });

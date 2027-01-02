@@ -355,7 +355,7 @@
         color: var(--btn-emphasis);
     }
 
-    &:focus-visible {
+    &:focus-visible:where(:not(.fd-ui-button--appearance-inline-action)) {
         outline: none;
 
         .fd-ui-button__content {
@@ -377,6 +377,11 @@
     min-width: 0;
     min-height: 0;
     padding: 0;
+
+    &:focus-visible {
+        outline: var(--fd-outline-focus-strong);
+        outline-offset: var(--fd-outline-offset);
+    }
 
     &:is(:active, .fd-ui-button--touch-pressed) {
         --btn-emphasis: var(--fd-button-inline-active-color);

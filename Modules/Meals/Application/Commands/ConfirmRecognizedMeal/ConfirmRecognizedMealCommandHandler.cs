@@ -112,9 +112,20 @@ public sealed class ConfirmRecognizedMealCommandHandler(
 
     private static string Fingerprint(CreateMealCommand meal) {
         byte[] input = JsonSerializer.SerializeToUtf8Bytes(new {
-            meal.Date, meal.MealType, meal.Comment, meal.ImageAssetId, meal.AiSessions,
-            meal.IsNutritionAutoCalculated, meal.ManualCalories, meal.ManualProteins, meal.ManualFats,
-            meal.ManualCarbs, meal.ManualFiber, meal.ManualAlcohol, meal.PreMealSatietyLevel, meal.PostMealSatietyLevel,
+            meal.Date,
+            meal.MealType,
+            meal.Comment,
+            meal.ImageAssetId,
+            meal.AiSessions,
+            meal.IsNutritionAutoCalculated,
+            meal.ManualCalories,
+            meal.ManualProteins,
+            meal.ManualFats,
+            meal.ManualCarbs,
+            meal.ManualFiber,
+            meal.ManualAlcohol,
+            meal.PreMealSatietyLevel,
+            meal.PostMealSatietyLevel,
         });
         return "v1:" + Convert.ToHexStringLower(SHA256.HashData(input));
     }

@@ -49,7 +49,7 @@ import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
 import { scrollElementIntoView } from '../../../../shared/ui/scroll/scroll-element-into-view';
-import { openFavoriteFoods } from '../../../meals/contracts/favorite-foods';
+import { openFavoriteFoods } from '../../../meals/contracts/open-favorite-foods';
 import { RecipeDetailActionResult } from '../../components/detail/recipe-detail-lib/recipe-detail.types';
 import { RecipeLibraryCardSkeletonComponent } from '../../components/list/recipe-list-sections/recipe-list-results/recipe-library-card-skeleton';
 import { RecipeListRecentSkeletonComponent } from '../../components/list/recipe-list-sections/recipe-list-results/recipe-list-recent-skeleton';

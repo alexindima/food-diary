@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "summary": {
     "components": 792,
-    "componentsWithoutDirectSpecs": 346,
-    "inputs": 2748,
+    "componentsWithoutDirectSpecs": 344,
+    "inputs": 2750,
     "outputs": 913,
     "apiCalls": 397,
     "templatesWithTranslations": 604,
@@ -16745,7 +16745,7 @@
         }
       ],
       "outputs": [],
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-picker/meal-picker.spec.ts"
     },
     {
       "class": "MealPickerPortionComponent",
@@ -22475,7 +22475,7 @@
       ],
       "inputs": [],
       "outputs": [],
-      "specPath": null
+      "specPath": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-portion/recipe-portion-balance.spec.ts"
     },
     {
       "class": "RecipePortionComponent",
@@ -23248,6 +23248,11 @@
           "required": false
         },
         {
+          "name": "surface",
+          "type": "FdUiCardSurface",
+          "required": false
+        },
+        {
           "name": "captureMealClock",
           "type": "() => AiMealClock",
           "required": false
@@ -23322,6 +23327,11 @@
         {
           "name": "mode",
           "type": "AiInputBarMode",
+          "required": false
+        },
+        {
+          "name": "surface",
+          "type": "FdUiCardSurface",
           "required": false
         },
         {
@@ -42157,7 +42167,8 @@
       "inputsUsed": [
         "clearToken",
         "isProcessing",
-        "mode"
+        "mode",
+        "surface"
       ],
       "outputsHandled": [
         "manualAction",
@@ -42217,7 +42228,8 @@
         "inlineMeal",
         "isProcessing",
         "mealType",
-        "mode"
+        "mode",
+        "surface"
       ],
       "outputsHandled": [
         "mealCreateRequested",

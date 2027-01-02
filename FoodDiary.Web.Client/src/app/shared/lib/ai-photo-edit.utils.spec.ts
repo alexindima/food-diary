@@ -63,6 +63,11 @@ function createEditableItem(overrides: Partial<AiEditableFoodItem> = {}): AiEdit
 }
 
 describe('reviewed serving alignment', () => {
+    it('refuses invalid macros and leaves an empty result empty without estimates', () => {
+        const invalid = { ...requiredItem(nutrition.items, 0), name: 'Apple', calories: -1 };
+        expect(reconcileAiNutrition([resultItem], { ...nutrition, items: [invalid] })).toBeNull();
+        expect(buildAiEditableItems([], null, () => 'unused')).toEqual([]);
+    });
     it('reserves the exact portion before rescaling the remaining same-named estimate', () => {
         const apple = { ...requiredItem(nutrition.items, 0), name: 'Apple' };
         const adjusted = reconcileAiNutrition([resultItem, { ...resultItem, amount: 120 }], {

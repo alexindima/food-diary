@@ -89,6 +89,7 @@ import type {
     MacroBarState,
     MealFormValues,
     MealItemFormValues,
+    MealManualItemDialogResult,
     NutritionMode,
 } from './meal-manage-lib/meal-manage.types';
 import {
@@ -101,11 +102,7 @@ import {
 } from './meal-manage-lib/meal-manage-form.mapper';
 import { buildMealTypeSelectOptions, type MealSatietyControlName } from './meal-manage-lib/meal-manage-options.mapper';
 import { MEAL_MANAGE_TOUR } from './meal-manage-tour';
-import {
-    MealManualItemDialogComponent,
-    type MealManualItemDialogData,
-    type MealManualItemDialogResult,
-} from './meal-manual-item-dialog/meal-manual-item-dialog';
+import { MealManualItemDialogComponent, type MealManualItemDialogData } from './meal-manual-item-dialog/meal-manual-item-dialog';
 import { MealNutritionCompactComponent } from './meal-nutrition-sidebar/meal-nutrition-compact';
 import { MealNutritionSidebarComponent } from './meal-nutrition-sidebar/meal-nutrition-sidebar';
 import { MealSatietyCardComponent } from './meal-satiety-card/meal-satiety-card';

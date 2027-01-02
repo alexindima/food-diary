@@ -2083,12 +2083,16 @@ describe('PushNotificationService notification clicks', () => {
         vi.restoreAllMocks();
     });
 
-    it.each([true, false])('leaves click navigation to the worker but records the receipt (focused=%s)', async active => {
+    it.each([
+        { active: true, action: '' },
+        { active: false, action: '' },
+        { active: true, action: 'review' },
+    ])('leaves click navigation to the worker but records the receipt (focused=$active, action=$action)', async ({ active, action }) => {
         focused = active;
         const notificationId = '11111111-1111-1111-1111-111111111111';
         const targetUrl = '/fasting?intent=check-in&sessionId=earlier';
-        const onActionClick = { default: { operation: 'navigateLastFocusedOrOpen', url: targetUrl } };
-        notificationClicks$.next({ action: '', notification: { data: { targetUrl, notificationId, userId: 'user-a', onActionClick } } });
+        const onActionClick = { [action === '' ? 'default' : action]: { operation: 'navigateLastFocusedOrOpen', url: targetUrl } };
+        notificationClicks$.next({ action, notification: { data: { targetUrl, notificationId, userId: 'user-a', onActionClick } } });
         await vi.waitFor(() => {
             expect(notificationService.markAsRead).toHaveBeenCalledExactlyOnceWith(notificationId);
         });

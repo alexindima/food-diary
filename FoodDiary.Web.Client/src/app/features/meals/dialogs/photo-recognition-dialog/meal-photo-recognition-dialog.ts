@@ -242,26 +242,18 @@ export class MealPhotoRecognitionDialogComponent {
     }
 
     protected addToMeal(): void {
-        if (!this.canAddToMeal()) {
+        const nutrition = this.sessionNutrition();
+        if (nutrition === null || !this.canAddToMeal()) {
             return;
         }
-        const session = this.buildSessionPayload();
-        if (session === null) {
-            return;
-        }
-        this.dialogRef?.close(session);
+        this.dialogRef?.close(this.buildSessionPayload(nutrition));
     }
 
     protected close(): void {
         this.dialogRef?.close(null);
     }
 
-    private buildSessionPayload(): MealAiSessionManageDto | null {
-        const nutrition = this.sessionNutrition();
-        if (nutrition === null) {
-            return null;
-        }
-
+    private buildSessionPayload(nutrition: FoodNutritionResponse): MealAiSessionManageDto {
         return {
             imageAssetId: this.selection()?.assetId ?? null,
             imageUrl: this.selection()?.url ?? null,

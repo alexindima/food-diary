@@ -47,8 +47,8 @@ import { LocalizedTourDefinitionService } from '../../../../shared/tours/localiz
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
 import { scrollElementIntoView } from '../../../../shared/ui/scroll/scroll-element-into-view';
 import { DiaryPlanComponent } from '../../../meal-plans/contracts/diary-plan';
-import { openFavoriteFoods } from '../../contracts/favorite-foods';
 import { MEAL_DEVELOPMENT_TOOLS } from '../../contracts/meal-development-tools';
+import { openFavoriteFoods } from '../../contracts/open-favorite-foods';
 import { AiMealCreateFacade } from '../../lib/ai/ai-meal-create.facade';
 import { calendarDay, diaryWeekStart, isDiaryHistory, shiftDay } from '../../lib/list/diary-calendar';
 import { injectDiaryRepeatSuggestion } from '../../lib/list/diary-repeat-suggestion';

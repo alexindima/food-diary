@@ -96,9 +96,12 @@ async function checkWidthAsync(detail: Locator): Promise<void> {
 }
 
 async function checkIngredientsAsync(page: Page, detail: Locator): Promise<void> {
-    const gallery = detail.locator('.gallery-cover');
+    await checkWidthAsync(detail);
+    await detail.getByRole('radio', { name: 'Ингредиенты' }).click();
+    const ingredients = detail.getByRole('region', { name: 'Ингредиенты' });
+    const gallery = ingredients.locator('.gallery-cover');
     await expect(gallery.locator('.gallery-counter')).toHaveText('1 / 2');
-    await expect(detail.locator('.gallery-thumbs')).toHaveCount(0);
+    await expect(ingredients.locator('.gallery-thumbs')).toHaveCount(0);
     await gallery.click();
     const viewer = page.locator('fd-ui-image-preview-dialog');
     await expect(viewer).toContainText('1 / 2');
@@ -107,7 +110,7 @@ async function checkIngredientsAsync(page: Page, detail: Locator): Promise<void>
     await page.keyboard.press('Escape');
     await expect(viewer).toHaveCount(0);
 
-    const first = detail.locator('.recipe-detail__list-row').first();
+    const first = ingredients.locator('.recipe-detail__list-row').first();
     const label = first.locator('label');
     await expect(label).toBeVisible();
     const target = await label.boundingBox();
@@ -115,7 +118,7 @@ async function checkIngredientsAsync(page: Page, detail: Locator): Promise<void>
     expect(target?.height).toBeGreaterThanOrEqual(touchHeight);
     expect(row?.height).toBeLessThanOrEqual(touchHeight + 1);
     await checkWidthAsync(detail);
-    await detail.locator('.portion-control button').last().click();
+    await ingredients.locator('.portion-control button').last().click();
     await expect(first.locator('strong')).toContainText('30');
     await label.click();
     await expect(first.locator('input')).toBeChecked();

@@ -293,7 +293,7 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
             recipe.ManualCalories, recipe.ManualProteins, recipe.ManualFats, recipe.ManualCarbs,
             recipe.ManualFiber, recipe.ManualAlcohol, recipe.Visibility, 0, recipe.CreatedOnUtc,
             Array.Empty<RecipeOverviewStepReadItem>(), Array.Empty<RecipeImageReadItem>()) {
-                PickerIngredients = recipe.Steps
+            PickerIngredients = recipe.Steps
                     .SelectMany(step => step.Ingredients, (step, item) => new { step.StepNumber, Item = item })
                     .OrderBy(row => row.StepNumber).ThenBy(row => row.Item.Position)
                     .SelectMany(row => context.Products.AsNoTracking().Where(product => product.Id == row.Item.ProductId).DefaultIfEmpty(),
@@ -317,13 +317,13 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
                             row.Item.NestedRecipe != null ? row.Item.NestedRecipe.TotalFiber : null,
                             row.Item.NestedRecipe != null ? row.Item.NestedRecipe.TotalAlcohol : null,
                             ProductIsAccessible: true, NestedRecipeIsAccessible: true) {
-                                UnknownNutrients = (product != null ? product.UnknownNutrients : ProductNutrient.None)
+                            UnknownNutrients = (product != null ? product.UnknownNutrients : ProductNutrient.None)
                                     | (row.Item.NestedRecipe != null ? row.Item.NestedRecipe.UnknownNutrients : ProductNutrient.None)
                                     | (row.Item.TextName != null ? ProductNutrientFields.All : ProductNutrient.None),
-                                NestedRecipeMissingIngredientCount = row.Item.NestedRecipe != null ? row.Item.NestedRecipe.MissingIngredientCount : 0,
-                            })
+                            NestedRecipeMissingIngredientCount = row.Item.NestedRecipe != null ? row.Item.NestedRecipe.MissingIngredientCount : 0,
+                        })
                     .ToList(),
-            });
+        });
 
     private async Task<IReadOnlyDictionary<Guid, double?>> ReadNestedMassesAsync(
         IEnumerable<RecipeOverviewReadRow> rows, UserId viewer, CancellationToken cancellationToken) {

@@ -1287,6 +1287,25 @@ describe('MealManageForm manual item dialog', () => {
         expect(component['mealFormModel']().items).toEqual([a, b]);
     });
 
+    it('keeps a manual meal outside the automatic calorie balance and restricts edits to the selected row', async () => {
+        const { component, openDialog } = await setupComponentAsync();
+        setValidManualMeal(component);
+        const original = requiredItem(component['mealFormModel']().items, 0);
+        const next = createMealItemValue({ ...createEmptyProductSnapshot(), id: entityId<'product'>('oats') }, null, PRODUCT_AMOUNT);
+        component['patchMealFormModel']({ items: [original, createMealItemValue()] });
+        openDialog.mockReturnValueOnce({ afterClosed: () => of(next) });
+        component['onItemSourceClick'](1);
+        await waitForAsyncTasksAsync();
+        expect(openDialog.mock.lastCall?.[1]).toMatchObject({ data: { edit: false, picker: { calorieOffset: null } } });
+        expect(component['mealFormModel']().items).toEqual([original, next]);
+        const edited = { ...original, amount: PRODUCT_AMOUNT + 1 };
+        openDialog.mockReturnValueOnce({ afterClosed: () => of({ ...edited, additional: [next] }) });
+        component['onItemSourceClick'](0);
+        await waitForAsyncTasksAsync();
+        expect(openDialog.mock.lastCall?.[1]).toMatchObject({ data: { edit: true } });
+        expect(component['mealFormModel']().items).toEqual([edited, next]);
+    });
+
     it.each([true, false])('updates an item only when selection is accepted=%s', async accepted => {
         const { component, fixture } = await setupComponentAsync();
         const original = createMealItemValue(

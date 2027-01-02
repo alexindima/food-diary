@@ -6,9 +6,11 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
-import type { FoodNutritionResponse, FoodVisionItem } from '../../../../shared/models/ai.data';
+import type { FoodClarificationOption, FoodNutritionResponse, FoodVisionItem } from '../../../../shared/models/ai.data';
+import { AiPhotoReviewComponent } from '../ai-photo-review/ai-photo-review';
 import { AiPhotoResultComponent } from './ai-photo-result';
 import type { AiPhotoEditApplied } from './ai-photo-result-lib/ai-photo-result.types';
+import { answerQuestion, maxPortion, resizeMeal } from './ai-photo-result-lib/ai-portion';
 
 const HALF_AMOUNT = 50;
 const HALF_CALORIES = 77.5;
@@ -74,6 +76,141 @@ async function setupAiPhotoResultAsync(): Promise<AiPhotoResultTestContext> {
 
     return { component, fixture, translateService };
 }
+
+const oil: FoodClarificationOption = {
+    action: 'add',
+    label: 'Oil',
+    nameLocal: 'Oil',
+    nameEn: 'oil',
+    amount: 10,
+    unit: 'g',
+    nutrition: { ...requiredItem(NUTRITION.items, 0), name: 'oil', amount: 10, calories: 90 },
+};
+const missingOil = { ...oil, amount: 0 };
+
+describe('recognition portion changes', () => {
+    it('rejects unusable amounts and unmatched nutrition instead of dropping an ingredient', () => {
+        for (const amount of [0, Number.NaN, maxPortion + 1]) {
+            expect(resizeMeal(VISION_ITEMS, NUTRITION, () => amount)).toBeNull();
+        }
+        const unmatched = { ...NUTRITION, items: [] };
+        expect(resizeMeal(VISION_ITEMS, unmatched, () => HALF_AMOUNT)).toBeNull();
+        expect(answerQuestion(VISION_ITEMS, unmatched, { itemIndex: 0, choice: oil, portion: 1, previousAddition: undefined })).toBeNull();
+    });
+
+    it('keeps the confirmed amount for a replacement only in the same unit', () => {
+        const replacement: FoodClarificationOption = { ...oil, action: 'replace' };
+        const args = { itemIndex: 0, choice: replacement, portion: 0.5, previousAddition: undefined };
+        expect(answerQuestion(VISION_ITEMS, NUTRITION, args)?.items).toMatchObject([{ nameEn: 'oil', amount: ORIGINAL_AMOUNT }]);
+        for (const nutrition of [null, undefined, { ...requiredItem(NUTRITION.items, 0), amount: 0 }, oil.nutrition]) {
+            const changed = answerQuestion(VISION_ITEMS, NUTRITION, { ...args, choice: { ...replacement, unit: 'ml', nutrition } });
+            expect(changed).toMatchObject({ items: [{ unit: 'ml', amount: 5 }], nutrition: null });
+        }
+    });
+
+    it('removes a middle addition and keeps later answers aligned when revisiting a question', async () => {
+        const { component, fixture } = await setupAiPhotoResultAsync();
+        const sauce = { ...oil, nameEn: 'sauce' };
+        const seeds = { ...oil, nameEn: 'seeds' };
+        fixture.componentRef.setInput(
+            'clarifications',
+            [oil, sauce, seeds].map(choice => ({ itemIndex: 0, question: choice.nameEn, options: [choice] })),
+        );
+        let latest = VISION_ITEMS;
+        component.editApplied.subscribe(update => {
+            latest = update.items;
+            fixture.componentRef.setInput('results', latest);
+            fixture.componentRef.setInput('nutrition', update.nutrition);
+        });
+        const answer = (step: number, choice: FoodClarificationOption): void => {
+            component['answer']({ step, choice });
+            fixture.detectChanges();
+        };
+        fixture.detectChanges();
+        answer(0, missingOil);
+        expect(latest).toHaveLength(1);
+        answer(0, oil);
+        answer(1, sauce);
+        answer(2, seeds);
+        answer(1, missingOil);
+        expect(latest.map(item => item.nameEn)).toEqual(['egg', 'oil', 'seeds']);
+        answer(2, { ...seeds, amount: HALF_AMOUNT });
+        expect(latest).toMatchObject([{ nameEn: 'egg' }, { nameEn: 'oil' }, { nameEn: 'seeds', amount: HALF_AMOUNT }]);
+        answer(0, { ...oil, action: 'replace', nameEn: 'omelette' });
+        expect(latest[0]?.nameEn).toBe('omelette');
+    });
+});
+
+describe('recognition review changes', () => {
+    it('skips an optional question without changing the meal and ignores stale or out-of-bounds choices', async () => {
+        const { fixture, component } = await setupAiPhotoResultAsync();
+        const edit = vi.fn();
+        component.editApplied.subscribe(edit);
+        fixture.componentRef.setInput('clarifications', [{ itemIndex: 1, question: 'Oil?', options: [oil] }]);
+        fixture.componentRef.setInput('results', [{ ...VISION_ITEMS[0], centerX: 0.5, centerY: 0.5 }]);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        photoButton(host, 'fd-ai-clarifications button').click();
+        fixture.detectChanges();
+        expect(host.textContent).toContain('AI_REVIEW.REVISIT');
+        component['answer']({ step: 0, choice: oil });
+        fixture.componentRef.setInput('clarifications', null);
+        fixture.detectChanges();
+        component['answer']({ step: 0, choice: oil });
+        expect(host.querySelector('.choices')).toBeNull();
+        expect(edit).not.toHaveBeenCalled();
+    });
+
+    it('keeps the meal unchanged for repeated selections, stale updates and excessive portions', async () => {
+        const { component, fixture } = await setupAiPhotoResultAsync();
+        const edit = vi.fn();
+        component.editApplied.subscribe(edit);
+        component['changePortion']('1');
+        fixture.componentRef.setInput('isProcessing', true);
+        component['changeAmount']({ index: 0, amount: HALF_AMOUNT });
+        fixture.componentRef.setInput('isProcessing', false);
+        fixture.componentRef.setInput('results', [
+            ...VISION_ITEMS,
+            { ...VISION_ITEMS[0], amount: maxPortion + 1, nameEn: 'milk', unit: 'ml' },
+        ]);
+        fixture.componentRef.setInput('nutrition', {
+            ...NUTRITION,
+            items: [...NUTRITION.items, { ...NUTRITION.items[0], name: 'milk', unit: 'ml' }],
+        });
+        fixture.detectChanges();
+        component['changePortion']('2');
+        component['changeAmount']({ index: 0, amount: HALF_AMOUNT });
+        expect(edit).not.toHaveBeenCalled();
+        expect(component['fraction']()).toBe(1);
+        expect((fixture.nativeElement as HTMLElement).querySelector('.ai-photo-result__products-calories + .fd-ui-caption')).toBeNull();
+    });
+
+    it('retains a manually selected meal after a time change', async () => {
+        const { component, fixture } = await setupAiPhotoResultAsync();
+        fixture.componentRef.setInput('nutrition', null);
+        component['updateDetailsTime']('12');
+        expect(component['mealType']()).toBe('LUNCH');
+        expect(component['dayCalories']()).toBe(0);
+        component['changeType']('BREAKFAST');
+        component['updateDetailsTime']('18:30');
+        const submit = vi.fn();
+        component.addToMeal.subscribe(submit);
+        component['emitAddToMeal']();
+        expect(submit).toHaveBeenCalledWith(expect.objectContaining({ mealType: 'BREAKFAST', time: '18:30' }));
+    });
+
+    it('rejects a late confirmation from the previous photo while a replacement is uploading', () => {
+        TestBed.configureTestingModule({ imports: [AiPhotoReviewComponent], providers: [provideTranslateTesting()] });
+        const fixture = TestBed.createComponent(AiPhotoReviewComponent);
+        fixture.componentRef.setInput('imageUrl', 'blob:preview');
+        fixture.componentRef.setInput('isPreparing', true);
+        fixture.componentRef.setInput('errorKey', null);
+        const confirmed = vi.fn();
+        fixture.componentInstance.confirmed.subscribe(confirmed);
+        fixture.componentInstance['confirm']();
+        expect(confirmed).not.toHaveBeenCalled();
+    });
+});
 
 describe('recognition review', () => {
     it('scales the estimate to the visible amount, keeps the pin and rejects an invalid weight', async () => {

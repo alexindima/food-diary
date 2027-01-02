@@ -687,6 +687,13 @@ describe('MealService missing snapshot fields', () => {
 });
 
 describe('MealService day repeat receipts', () => {
+    it('undoes a recognition through its operation id and validates the acknowledgement', async () => {
+        const undo = firstValueFrom(service.undoRecognition('recognition-1'));
+        const request = httpMock.expectOne({ method: 'POST', url: `${BASE_URL}/recognitions/recognition-1/undo` });
+        request.flush({ status: 'Undone' });
+        await expect(undo).resolves.toBeUndefined();
+    });
+
     const batch = {
         sourceDate: '2026-03-03',
         targetDate: '2026-03-04',

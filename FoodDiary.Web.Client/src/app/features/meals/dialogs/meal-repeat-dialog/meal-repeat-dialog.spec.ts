@@ -5,12 +5,13 @@ import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
-import { createEmptyProductSnapshot, type Meal, mealItemFromStored } from '../../../../shared/models/meal.data';
+import { createEmptyProductSnapshot, createEmptyRecipeSnapshot, type Meal, mealItemFromStored } from '../../../../shared/models/meal.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { MealService } from '../../api/meal.service';
 import { MealDetailFacade } from '../../lib/detail/meal-detail.facade';
 import { MealRepeatFacade } from '../../lib/detail/meal-repeat.facade';
+import { repeatFailure, totalGrams } from '../../lib/detail/meal-repeat-selection';
 import type { MealRepeatDayReceipt } from '../../lib/repeat-day/meal-repeat-day.types';
 import { MealRepeatDayUndoService } from '../../lib/repeat-day/meal-repeat-day-undo.service';
 import { MealRepeatDialogComponent } from './meal-repeat-dialog';
@@ -47,10 +48,11 @@ const receipt: MealRepeatDayReceipt = { count: 1, undoToken: 'token', undoDeadli
 function setup(
     source = meal,
     existing: Meal[] = [],
+    useDefaults = false,
 ): {
     fixture: ComponentFixture<MealRepeatDialogComponent>;
     vm: MealRepeatFacade;
-    details: { repeat: ReturnType<typeof vi.fn> };
+    details: { repeat: ReturnType<typeof vi.fn>; close: ReturnType<typeof vi.fn> };
     service: { repeatSelection: ReturnType<typeof vi.fn<MealService['repeatSelection']>>; queryOverview: ReturnType<typeof vi.fn> };
     unlock: ReturnType<typeof vi.fn>;
     undo: { offer: ReturnType<typeof vi.fn> };
@@ -61,7 +63,10 @@ function setup(
     const undo = { offer: vi.fn() };
     const service = {
         queryOverview: vi.fn(() =>
-            of({ allMeals: { data: existing }, daySummaries: [{ date: '2026-12-31', totalCalories: 735, calorieGoal: 2000 }] }),
+            of({
+                allMeals: { data: existing },
+                daySummaries: useDefaults ? [] : [{ date: '2026-12-31', totalCalories: 735, calorieGoal: 2000 }],
+            }),
         ),
         repeatSelection: vi.fn<MealService['repeatSelection']>(() => of(receipt)),
     };
@@ -72,7 +77,7 @@ function setup(
             MealRepeatFacade,
             {
                 provide: FD_UI_DIALOG_DATA,
-                useValue: { ...source, displayZone: 'Asia/Kathmandu', repeatDate: new Date('2026-12-31T00:00:00') },
+                useValue: useDefaults ? source : { ...source, displayZone: 'Asia/Kathmandu', repeatDate: new Date('2026-12-31T00:00:00') },
             },
             { provide: FdUiDialogRef, useValue: ref },
             { provide: MealDetailFacade, useValue: details },
@@ -86,6 +91,85 @@ function setup(
     const vm = TestBed.inject(MealRepeatFacade);
     return { service, details, vm, undo, unlock, fixture };
 }
+
+describe('Meal repeat feedback', () => {
+    it.each([
+        ['Product.NotAccessible', 'UNAVAILABLE'],
+        ['Recipe.NotAccessible', 'UNAVAILABLE'],
+        ['Recipe.ServingConflict', 'RECIPE_CHANGED'],
+        ['Product.MeasurementConflict', 'MEASUREMENT_CHANGED'],
+        ['Idempotency.InProgress', 'IN_PROGRESS'],
+        ['Meal.Duplicate', 'DUPLICATE'],
+    ])('explains a %s rejection', (error, message) => {
+        expect(repeatFailure(new HttpErrorResponse({ error: { error } }))).toBe(`MEAL_REPEAT.${message}`);
+    });
+
+    it('distinguishes a missing source from a transport failure', () => {
+        expect(repeatFailure(new HttpErrorResponse({ status: 404 }))).toBe('MEAL_REPEAT.CHANGED');
+        expect(repeatFailure(new HttpErrorResponse({ status: 503 }))).toBe('MEAL_REPEAT.FAILED');
+        expect(repeatFailure(new Error('offline'))).toBe('MEAL_REPEAT.FAILED');
+        expect(totalGrams([], null, 1)).toBeNull();
+    });
+
+    it('keeps only selected amounts in the weight and lets the user restore a removed ingredient', () => {
+        const { vm, fixture } = setup();
+        const root = fixture.nativeElement as HTMLElement;
+        const expanded = vm.expanded();
+        root.querySelector<HTMLButtonElement>('.items__toggle')?.click();
+        expect(vm.expanded()).toBe(!expanded);
+        vm.select('Рис', false);
+        expect(vm.grams()).toBe(AVOCADO);
+        vm.select('Рис', true);
+        expect(vm.grams()).toBe(AVOCADO + RICE);
+        vm.changeAmount('Рис', 'invalid');
+        expect(vm.grams()).toBeNull();
+        expect(vm.validation()).toBe('MEAL_REPEAT.INVALID_AMOUNT');
+        expect(vm.match()).toBeNull();
+    });
+
+    it('keeps unknown weight and calories unavailable for a single recipe', () => {
+        const recipe = { ...createEmptyRecipeSnapshot(), name: 'Soup', servings: 1, unknownNutrients: ['caloriesPerBase'] as const };
+        const { fixture, vm } = setup({
+            ...meal,
+            unknownNutrients: ['caloriesPerBase'],
+            items: [
+                mealItemFromStored({ mealId: id, id: entityId<'meal-item'>('soup') }, 1, {
+                    product: null,
+                    recipe: { ...recipe, unknownNutrients: [...recipe.unknownNutrients] },
+                }),
+            ],
+        });
+        expect(fixture.componentInstance['title']()).toBe('Soup');
+        expect(fixture.componentInstance['calories']).toBeNull();
+        expect(vm.choices()[0]?.calories).toBeNull();
+        expect(vm.grams()).toBeNull();
+    });
+
+    it('blocks legacy entries without a revision and uses local defaults when the target day is missing', async () => {
+        const { fixture, vm, service } = setup({ ...meal, revision: undefined, mealType: null }, [], true);
+        await fixture.whenStable();
+        expect(vm.day.error()).toBeDefined();
+        expect(vm.target()).toBeUndefined();
+        expect(vm.validation()).toBe('MEAL_REPEAT.CHANGED');
+        vm.save();
+        expect(service.repeatSelection).not.toHaveBeenCalled();
+    });
+
+    it('requires a valid time and type and reports an empty selection', () => {
+        const { vm } = setup();
+        vm.select('Рис', false);
+        vm.select('Авокадо', false);
+        expect(vm.validation()).toBe('MEAL_REPEAT.EMPTY');
+        vm.reset();
+        vm.form.mealType().value.set(null);
+        expect(vm.validation()).toBe('MEAL_REPEAT.REQUIRED');
+        vm.form.time().value.set(null);
+        expect(vm.match()).toBeNull();
+        vm.form.date().value.set(null);
+        TestBed.tick();
+        expect(vm.day.status()).toBe('idle');
+    });
+});
 
 describe('Repeat a meal from the diary', () => {
     it('retains the profile clock, scales the entire meal and offers undo only after success', async () => {
@@ -114,10 +198,12 @@ describe('Repeat a meal from the diary', () => {
         const { vm, service, fixture } = setup(meal, [meal]);
         await fixture.whenStable();
         expect(vm.match()).toBe('duplicate');
+        expect(fixture.componentInstance['notice']()).toBe('MEAL_REPEAT.DUPLICATE');
         vm.select('Авокадо', false);
         vm.changeAmount('Рис', EDITED_AMOUNT);
         vm.setServings(HALF);
         expect(vm.match()).toBe('occupied');
+        expect(fixture.componentInstance['notice']()).toBe('MEAL_REPEAT.OCCUPIED');
         expect(vm.choices()[0]?.amount).toBe(EDITED_AMOUNT * HALF);
         vm.save();
         expect(service.repeatSelection).toHaveBeenCalledWith(
@@ -171,11 +257,13 @@ describe('Meal repeat validation and saving', () => {
         expect(service.repeatSelection).not.toHaveBeenCalled();
     });
     it('locks dismissal and prevents double submission while a save is pending', () => {
-        const { vm, service, unlock } = setup();
+        const { vm, service, unlock, fixture, details } = setup();
         const pending = new Subject<MealRepeatDayReceipt>();
         service.repeatSelection.mockReturnValueOnce(pending);
         vm.save();
         vm.save();
+        fixture.componentInstance['close']();
+        expect(details.close).not.toHaveBeenCalled();
         expect(service.repeatSelection).toHaveBeenCalledTimes(1);
         expect(unlock).not.toHaveBeenCalled();
         pending.complete();

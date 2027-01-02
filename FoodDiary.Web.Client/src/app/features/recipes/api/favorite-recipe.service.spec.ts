@@ -167,3 +167,12 @@ describe('FavoriteRecipeService mutation failures', () => {
         await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.ServiceUnavailable });
     });
 });
+
+it('propagates a serving revision conflict without erasing the reviewed portion', async () => {
+    const favorite = createFavoriteRecipe();
+    const pending = firstValueFrom(service.update(favorite.id, null, 'reviewed'));
+    const request = httpMock.expectOne({ method: 'PUT', url: `${BASE_URL}/${favorite.id}` });
+    expect(request.request.body).toEqual({ preferredServings: null, expectedServingRevision: 'reviewed' });
+    request.flush({}, { status: HttpStatusCode.Conflict, statusText: 'Conflict' });
+    await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.Conflict });
+});

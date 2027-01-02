@@ -1688,16 +1688,6 @@
       "identityScope": "file"
     },
     {
-      "id": "lookup-service-intent",
-      "queryTerms": ["lookup"],
-      "minimumMatches": 1,
-      "identityTerms": ["lookup", "service"],
-      "minimumIdentityMatches": 2,
-      "score": 500,
-      "directOnly": true,
-      "identityScope": "file"
-    },
-    {
       "id": "scheduler-intent",
       "queryTerms": ["schedule"],
       "minimumMatches": 1,
@@ -2289,6 +2279,20 @@
       "excludedQueryTerms": ["budget", "governed", "context", "jobmanager"]
     },
     {
+      "id": "lookup-service-intent",
+      "queryTerms": ["lookup"],
+      "minimumMatches": 1,
+      "excludedQueryTerms": ["favorite", "favorites"],
+      "candidateTerms": ["lookup", "service"],
+      "minimumCandidateMatches": 2,
+      "minimumQueryIdentityMatches": 2,
+      "affinityDirectOnly": false,
+      "pathSuffixes": ["LookupService.cs"],
+      "score": 500,
+      "identityScope": "file",
+      "excludeTests": true
+    },
+    {
       "id": "backend-read-service-role",
       "queryTerms": ["read", "load", "loads"],
       "minimumMatches": 1,
@@ -2299,7 +2303,7 @@
       "scorePerQueryIdentityMatch": 45,
       "maximumQueryIdentityScore": 180,
       "identityScope": "file",
-      "changeTypes": ["Backend"],
+      "changeTypes": ["Backend", "Database"],
       "excludeTests": true,
       "excludedPathPrefixes": ["FoodDiary.Application.Abstractions/"],
       "excludedQueryTerms": ["job", "background", "http", "response", "maximum", "size", "update", "preferences"]
@@ -2448,6 +2452,7 @@
     {
       "id": "frontend-api-service-role",
       "queryTerms": ["frontend", "angular", "admin", "client", "api", "service", "manage", "load", "loads", "update", "updates", "user", "profile"],
+      "excludedQueryTerms": ["jwt", "metadata"],
       "minimumMatches": 3,
       "candidateTerms": ["service"],
       "minimumCandidateMatches": 1,
@@ -3199,7 +3204,7 @@
       "scorePerQueryIdentityMatch": 100,
       "maximumQueryIdentityScore": 400,
       "identityScope": "identity",
-      "affinityDirectOnly": false,
+      "affinityDirectOnly": true,
       "changeTypes": ["Database"],
       "recordTypes": ["code"],
       "pathPrefixes": ["FoodDiary.Infrastructure/Migrations/"],

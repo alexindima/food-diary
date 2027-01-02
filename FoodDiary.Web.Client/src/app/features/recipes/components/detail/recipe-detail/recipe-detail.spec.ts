@@ -2,11 +2,13 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
-import { of } from 'rxjs';
+import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import { of, Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { requiredItem } from '../../../../../../testing/required-item';
@@ -16,8 +18,11 @@ import { type Recipe, RecipeVisibility } from '../../../../../shared/models/reci
 import { recipeIngredientFromStored } from '../../../../../shared/models/recipe-ingredient';
 import { utcInstant } from '../../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../../shared/models/semantics/entity-id';
+import { ViewportService } from '../../../../../shared/platform/viewport.service';
+import { QuickMealService } from '../../../../meals/contracts/quick-meal';
 import { ShoppingListAddFacade } from '../../../../shopping-lists/contracts/shopping-list-add';
 import { RecipeService } from '../../../api/recipe.service';
+import { RecipePortionComponent } from '../recipe-portion/recipe-portion';
 import { RecipeDetailComponent } from './recipe-detail';
 
 const PREP_TIME_MINUTES = 10;
@@ -127,6 +132,7 @@ const mockRecipeService = {
     duplicate: vi.fn().mockReturnValue(of({ ...mockRecipe, id: entityId<'recipe'>('2'), name: 'Test Recipe (Copy)' })),
 };
 
+const mobile = signal(false);
 const shoppingTarget = signal<{ name: string } | null>(null);
 const mockShopping = {
     setScope: vi.fn(),
@@ -140,6 +146,7 @@ const mockShopping = {
 beforeEach(async () => {
     vi.clearAllMocks();
     shoppingTarget.set(null);
+    mobile.set(false);
 
     await TestBed.configureTestingModule({
         imports: [RecipeDetailComponent],
@@ -149,6 +156,7 @@ beforeEach(async () => {
             provideHttpClient(),
             provideHttpClientTesting(),
             { provide: DAILY_NUTRITION, useValue: vi.fn() },
+            { provide: ViewportService, useValue: { isMobile: mobile } },
             { provide: FD_UI_DIALOG_DATA, useValue: mockRecipe },
             { provide: FdUiDialogRef, useValue: mockDialogRef },
             { provide: FdUiDialogService, useValue: mockFdDialogService },
@@ -422,4 +430,132 @@ describe('RecipeDetailComponent actions', () => {
     it('should build macro blocks', () => {
         expect(component['viewModel']().macroBlocks).toHaveLength(EXPECTED_MACRO_BLOCK_COUNT);
     });
+});
+
+describe('Portion controls in the recipe dialog', () => {
+    it('switches from mobile cooking to the portion tab before attempting to add anything', async () => {
+        mobile.set(true);
+        component['activeTab'].set('cook');
+        expect(requiredItem(component['tabs'](), 2)).toMatchObject({ value: 'cook', icon: undefined });
+        await component['onAddToMealAsync']();
+        expect(component['inPortion']()).toBe(true);
+        expect(mockRecipeService.getById).not.toHaveBeenCalled();
+    });
+    it('disables confirmation on empty input and steps in grams from a blank field', async () => {
+        const portion = component['portion'];
+        const measured = { ...mockRecipe, cookedWeightGrams: 800 };
+        portion.recipe.set(measured);
+        portion.input.set(null);
+        portion.switchUnit('grams');
+        fixture.detectChanges();
+        const picker = fixture.debugElement.query(By.directive(RecipePortionComponent)).injector.get(RecipePortionComponent);
+        expect(picker['decreaseDisabled']()).toBe(true);
+        expect(picker['choices']()[0]?.label).toBe(BASE_AMOUNT);
+        expect(portion.selectedLabel()).toBe('—');
+        expect(portion.error()).toBe('RECIPE_PORTION.INVALID');
+        await component['onAddToMealAsync']();
+        await portion.applyAsync();
+        expect(mockRecipeService.getById).not.toHaveBeenCalled();
+        portion.stepBy(1);
+        const step = 10;
+        expect(portion.input()).toBe(step);
+        portion.stepBy(1);
+        expect(picker['decreaseDisabled']()).toBe(false);
+        expect(portion.input()).toBe(step * 2);
+        portion.recipe.set({ ...measured, servings: 0 });
+        expect(portion.grams()).toBeNull();
+        expect(portion.amount()).toBe(step * 2);
+        const half = 0.5;
+        expect(picker['choices']()[0]?.label).toBe(half);
+        expect(portion.draft.valid()).toBe(false);
+    });
+    it('reports a conflict if the open recipe no longer matches the captured draft', () => {
+        const portion = component['portion'];
+        portion.recipe.set({ ...mockRecipe, id: entityId<'recipe'>('other') });
+        fixture.detectChanges();
+        expect(portion.error()).toBe('RECIPE_PORTION.CONFLICT');
+        expect(component['disabled']()).toBe(true);
+    });
+});
+
+describe('Validating a recipe snapshot on submit', () => {
+    it('does not submit a selection modified while fetching the current recipe', async () => {
+        const portion = component['portion'];
+        const pending = new Subject<Recipe>();
+        const apply = vi.spyOn(portion.draft, 'apply');
+        mockRecipeService.getById.mockReturnValueOnce(pending);
+        const saving = portion.applyAsync();
+        portion.choose(2);
+        pending.next(mockRecipe);
+        await saving;
+        expect(apply).not.toHaveBeenCalled();
+        expect(portion.checking()).toBe(false);
+        expect(mockDialogRef.close).not.toHaveBeenCalled();
+    });
+    it('cancels a pending lookup when its dialog is destroyed', async () => {
+        const pending = new Subject<Recipe>();
+        mockRecipeService.getById.mockReturnValueOnce(pending);
+        const portion = component['portion'];
+        const apply = vi.spyOn(portion.draft, 'apply');
+        const saving = portion.applyAsync();
+        fixture.destroy();
+        await saving;
+        expect(apply).not.toHaveBeenCalled();
+        expect(pending.observed).toBe(false);
+        expect(portion.checking()).toBe(false);
+    });
+    it('reports invalid server snapshots and draft conflicts without closing the dialog', async () => {
+        const portion = component['portion'];
+        const apply = vi.spyOn(portion.draft, 'apply').mockReturnValue(false);
+        const error = vi.spyOn(TestBed.inject(FdUiToastService), 'error');
+        mockRecipeService.getById.mockReturnValueOnce(of({ ...mockRecipe, servingRevision: '' }));
+        await portion.applyAsync();
+        expect(error).toHaveBeenCalledWith('ERRORS.LOAD_FAILED_MESSAGE');
+        expect(apply).not.toHaveBeenCalled();
+        await portion.applyAsync();
+        expect(error).toHaveBeenLastCalledWith('RECIPE_PORTION.CONFLICT');
+        expect(mockDialogRef.close).not.toHaveBeenCalled();
+    });
+});
+
+it('keeps the reviewed servings and requires replacement when a saved draft recipe loses its cooked weight', async () => {
+    const draft = TestBed.inject(QuickMealService);
+    const measured = { ...mockRecipe, cookedWeightGrams: 800 };
+    expect(draft.addRecipe(measured)).toBe(true);
+    draft.updateDetails({ date: '2026-01-12', time: '12:00' });
+    const second = TestBed.createComponent(RecipeDetailComponent);
+    const portion = second.componentInstance['portion'];
+    vi.spyOn(portion.draft, 'mealType').mockReturnValue(undefined);
+    portion.recipe.set(measured);
+    portion.switchUnit('grams');
+    const chosen = 1.5;
+    portion.choose(chosen);
+    second.detectChanges();
+    const control = second.debugElement.query(By.directive(RecipePortionComponent)).injector.get(RecipePortionComponent);
+    expect(control['meal']()).toBe('');
+    expect(control['date']()).toBe('2026-01-12');
+    expect(portion.mode()).toBe('add');
+    mockRecipeService.getById.mockReturnValueOnce(of({ ...mockRecipe, servingRevision: 'recalculated' }));
+    await portion.applyAsync();
+    expect(portion.unit()).toBe('servings');
+    expect(portion.input()).toBe(chosen);
+    expect(portion.mode()).toBe('replace');
+    expect(draft.items()[0]?.amount).toBe(1);
+    expect(mockDialogRef.close).not.toHaveBeenCalled();
+    draft.clear();
+});
+
+it('opens a restored draft at its original amount and labels the replacement with the current meal type', () => {
+    const draft = TestBed.inject(QuickMealService);
+    expect(draft.addRecipe({ ...mockRecipe, servingRevision: 'archived' }, 2)).toBe(true);
+    draft.updateDetails({ mealType: 'DINNER' });
+    const restored = TestBed.createComponent(RecipeDetailComponent);
+    restored.detectChanges();
+    const portion = restored.componentInstance['portion'];
+    expect(portion.draft.stale()).toBe(true);
+    expect(portion.amount()).toBe(2);
+    expect(portion.mode()).toBe('replace');
+    expect(restored.componentInstance['actionLabel']()).toBe('RECIPE_PORTION.REPLACE_WITH');
+    expect((restored.nativeElement as HTMLElement).querySelector('.existing')?.textContent).toContain('MEAL_TYPES.DINNER');
+    draft.clear();
 });

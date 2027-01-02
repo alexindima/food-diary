@@ -633,7 +633,7 @@ describe('Premium trial confirmation and rejected actions', () => {
             TestBed.resetTestingModule();
             expect(close).toHaveBeenCalledOnce();
         } else if (action === 'switch') {
-            currentAccount = 'replacement';
+            currentAccount.set('replacement');
         }
         result.next(action !== 'dismiss');
         expect(billingService.startPremiumTrial).not.toHaveBeenCalled();
@@ -834,7 +834,7 @@ describe('Premium account changes', () => {
         const { component } = setupComponent();
         await settleAsync();
         await component['startCheckoutAsync']('monthly', 'paddle');
-        currentAccount = 'other';
+        currentAccount.set('other');
         retryAction.next();
         await settleAsync();
         expect(billingService.createCheckoutSession).toHaveBeenCalledOnce();
@@ -1470,7 +1470,7 @@ describe('PremiumAccessPageComponent Paddle transaction failures and SSR', () =>
 
 const afterTrial = vi.fn();
 const afterPremium = vi.fn();
-let currentAccount: string | null;
+const currentAccount = signal<string | null>(null);
 let checkoutOwner: string | null;
 
 function paidOverview(): BillingOverview {
@@ -1493,7 +1493,7 @@ function resetMocks(): void {
     openTrialDialog.mockReset().mockReturnValue({ afterClosed: () => of(true), close: vi.fn() });
     afterTrial.mockClear();
     afterPremium.mockClear();
-    currentAccount = 'owner';
+    currentAccount.set('owner');
     checkoutOwner = null;
     miniApp = false;
     openInvoice = vi.fn().mockResolvedValue('cancelled');
@@ -1568,7 +1568,7 @@ function getPremiumAccessPageProviders(platformId: 'browser' | 'server'): unknow
                 openTransactionCheckoutAsync: paddleOpen,
             },
         },
-        { provide: WeeklyAnalysisInvitationService, useValue: { account: (): string | null => currentAccount, afterTrial, afterPremium } },
+        { provide: WeeklyAnalysisInvitationService, useValue: { account: currentAccount, afterTrial, afterPremium } },
         {
             provide: BrowserStorageService,
             useValue: {
@@ -1683,7 +1683,7 @@ describe('Premium access invitation lifecycle', () => {
         billingService.getOverview.mockReturnValue(pending);
         const { component } = setupComponent();
         expect(component['cardLoading']()).toBe('initial');
-        currentAccount = 'replacement';
+        currentAccount.set('replacement');
         pending.next(createOverview());
         pending.complete();
         await settleAsync();
@@ -1721,7 +1721,7 @@ describe('Premium weekly invitation after payment', () => {
         const { component } = setupComponent();
         await settleAsync();
         const request = component['startCheckoutAsync']('monthly', 'paddle');
-        currentAccount = 'other';
+        currentAccount.set('other');
         await request;
         expect(fakeDocument.location.href).toBe('');
         expect(checkoutOwner).toBeNull();
@@ -1777,7 +1777,7 @@ describe('Premium invitation on checkout return', () => {
     it('drops the invitation after the session changes owner during refresh', async () => {
         queryParams = { checkout: 'success' };
         authService.refreshSession.mockImplementation(() => {
-            currentAccount = 'other';
+            currentAccount.set('other');
             return refreshPremium();
         });
         billingService.getOverview.mockReturnValue(of(paidOverview()));

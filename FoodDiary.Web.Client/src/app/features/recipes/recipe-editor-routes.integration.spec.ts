@@ -105,6 +105,7 @@ const recipePhotoPreviews: HttpInterceptorFn = (request, next) => {
 };
 
 beforeEach(() => {
+    stubScrollIntoView();
     readRecipe.mockReset().mockReturnValue(of(RECIPE));
     loadRecipes.mockReset().mockReturnValue(of(OVERVIEW));
     createRecipe.mockReset().mockReturnValue(of(RECIPE));
@@ -530,8 +531,16 @@ it(
         const harness = await RouterTestingHarness.create(ADD_RECIPE);
         const router = TestBed.inject(Router);
         const draftName = 'Unsaved soup';
-        typeText(recipeName(harness), draftName);
+        await harness.fixture.whenStable();
+        const name = recipeName(harness);
+        name.focus();
+        typeText(name, draftName);
+        name.blur();
         harness.detectChanges();
+        await harness.fixture.whenStable();
+        const leaving = new Event('beforeunload', { cancelable: true });
+        window.dispatchEvent(leaving);
+        expect(leaving.defaultPrevented).toBe(true);
 
         const stay = router.navigateByUrl(RECIPES);
         await chooseRecipeConfirmationAsync(harness, 'UNSAVED_CHANGES.STAY');
@@ -884,7 +893,6 @@ it('binds the resolved owned recipe to the lazy edit form', async () => {
 });
 
 it('shows Other for a legacy recipe with no category and saves the selected category', async () => {
-    stubScrollIntoView();
     const stored: Recipe = { ...confirmedRecipe(), language: 'en', category: null };
     readRecipe.mockReturnValueOnce(of(stored));
     updateRecipe.mockReturnValueOnce(of({ ...stored, category: 'desserts' }));
@@ -1057,7 +1065,6 @@ it('reports native recipe validation errors through the registered editor until 
 });
 
 it('preserves the draft on publication cancel and converts only the private ingredient on retry', async () => {
-    stubScrollIntoView();
     const { stored, privateFood, publicFood } = publicationRecipeFixture();
     const seasoning = { textName: 'Sea salt', amountText: 'to taste', amount: 0 };
     const recipeWithSeasoning: Recipe = {
@@ -1135,7 +1142,6 @@ it.each([
         servings: UPDATED_SERVINGS,
     },
 ])('rejects stale recipe publication after Back ($choiceName)', async ({ choice, servings }) => {
-    stubScrollIntoView();
     const { stored, privateFood, publicFood } = publicationRecipeFixture();
     const current: Recipe = { ...stored, visibility: RecipeVisibility.Public };
     const earlier: Recipe = {
@@ -1970,7 +1976,6 @@ it('preserves a stored text ingredient with no amount and accepts explicit zero 
 });
 
 it.each(['calories', 'proteins'] as const)('keeps incomplete manual %s out of the save payload until corrected', async nutrient => {
-    stubScrollIntoView();
     const stored = confirmedRecipe();
     readRecipe.mockReturnValueOnce(of(stored));
     updateRecipe.mockReturnValueOnce(of(stored));
@@ -2752,7 +2757,11 @@ async function chooseRecipeConfirmationAsync(harness: RouterTestingHarness, labe
         () => {
             TestBed.tick();
             harness.detectChanges();
-            return recipeTextButton(document.querySelector('fd-confirm-delete-dialog'), label);
+            const dialog = document.querySelector('fd-confirm-delete-dialog');
+            expect(dialog?.textContent, `Expected a confirmation on ${TestBed.inject(Router).url}`).toContain(label);
+            const button = recipeTextButton(dialog, label);
+            expect(button.disabled).toBe(false);
+            return button;
         },
         { timeout: LAZY_DIALOG_READY_TIMEOUT_MS },
     );

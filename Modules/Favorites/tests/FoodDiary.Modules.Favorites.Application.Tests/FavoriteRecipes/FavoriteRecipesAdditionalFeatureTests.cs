@@ -37,8 +37,14 @@ public sealed class FavoriteRecipesAdditionalFeatureTests {
         var repository = new InMemoryFavoriteRecipeRepository(recipe);
         IFavoriteRecipeSourceReadService sources = Substitute.For<IFavoriteRecipeSourceReadService>();
         var source = new FavoriteRecipeSourceModel("Rice", ImageUrl: null, 300, ManualCalories: null, 2, 15, 5, 1) {
-            TotalProteins = 20, TotalFats = 7, TotalCarbs = 30, TotalFiber = 4, TotalAlcohol = 2,
-            UnknownNutrients = ["Fiber"], CookedWeightGrams = 350, ServingRevision = "v1",
+            TotalProteins = 20,
+            TotalFats = 7,
+            TotalCarbs = 30,
+            TotalFiber = 4,
+            TotalAlcohol = 2,
+            UnknownNutrients = ["Fiber"],
+            CookedWeightGrams = 350,
+            ServingRevision = "v1",
         };
         sources.GetAccessibleAsync(recipe.Id, owner, Arg.Any<CancellationToken>()).Returns(Result.Success(source));
         var add = new AddFavoriteRecipeCommandHandler(repository, sources, CreateCurrentUserAccessService());

@@ -170,6 +170,7 @@ describe('MealListFacade', () => {
     registerListRaceTests();
     registerLateMutationTests();
     registerLateRepeatTests();
+    registerFavoriteRepeatRaceTests();
     registerDetailActionTests();
     registerDetailFavoriteRefreshTests();
     registerDetachedDetailResultTests();
@@ -707,6 +708,42 @@ function registerLateMutationTests(): void {
 }
 
 function registerLateRepeatTests(): void {
+    it('does not open details when the view changes during lazy loading', async () => {
+        const pending = facade.handleMealDetailsAsync(createMeal(), emptyMealFilters());
+        facade.noteOverviewRequested(DEFAULT_PAGE, emptyMealFilters({ search: 'new' }));
+        await expect(pending).resolves.toBe(false);
+        expect(vi.spyOn(TestBed.inject(FdUiDialogService), 'open')).not.toHaveBeenCalled();
+    });
+
+    it.each(['Edit', 'Delete', 'Repeat', 'stale'] as const)(
+        'routes %s from favorite details to the originating diary only',
+        async action => {
+            const closed = new Subject<MealDetailActionResult>();
+            const dialogs = TestBed.inject(FdUiDialogService);
+            vi.spyOn(dialogs, 'open').mockReturnValue({ afterClosed: () => closed } as unknown as ReturnType<typeof dialogs.open>);
+            const favorite = createFavorite({ mealRevision: 'seen' });
+            const refresh = vi.fn();
+            const navigate = vi.spyOn(TestBed.inject(NavigationService), 'navigateToMealEditAsync');
+            const pending = firstValueFrom(facade.repeatMeal(favorite, { date: new Date() }, emptyMealFilters(), refresh), {
+                defaultValue: undefined,
+            });
+            await vi.dynamicImportSettled();
+            expect(closed.observed).toBe(true);
+            if (action === 'stale') {
+                facade.noteOverviewRequested(DEFAULT_PAGE, emptyMealFilters({ search: 'new' }));
+            }
+            closed.next(new MealDetailActionResult(favorite.mealId, action === 'stale' ? 'Delete' : action));
+            closed.complete();
+            await expect(pending).resolves.toBe(action === 'Repeat' ? true : undefined);
+            expect(facade.repeatedAt()).toBeNull();
+            expect(navigate).toHaveBeenCalledTimes(action === 'Edit' ? 1 : 0);
+            expect(mealService.deleteById).toHaveBeenCalledTimes(action === 'Delete' ? 1 : 0);
+            expect(refresh).toHaveBeenCalledTimes(action === 'Delete' ? 1 : 0);
+        },
+    );
+}
+
+function registerFavoriteRepeatRaceTests(): void {
     it('ignores a late favorite read once the diary view changes', async () => {
         const pending = new Subject<Meal>();
         mealService.getById.mockReturnValue(pending);

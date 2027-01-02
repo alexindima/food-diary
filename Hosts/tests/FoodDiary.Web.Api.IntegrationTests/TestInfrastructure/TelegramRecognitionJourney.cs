@@ -43,7 +43,19 @@ internal static class TelegramRecognitionJourney {
         Assert.Equal(HttpStatusCode.OK, completed.StatusCode);
         using var job = JsonDocument.Parse(await completed.Content.ReadAsStringAsync());
         Assert.Equal("Succeeded", job.RootElement.GetProperty("status").GetString());
-        Assert.Equal(52, job.RootElement["nutrition"]["calories"].GetDecimal());
+        // The provider estimated 75 g and 25 g in reverse order. The job must return
+        // the original vision rows with nutrients rescaled to 40 g and 120 g.
+        JsonElement nutrition = job.RootElement["nutrition"];
+        JsonElement items = nutrition["items"];
+        Assert.Multiple(
+            () => Assert.Equal(83.2m, nutrition["calories"].GetDecimal()),
+            () => Assert.Equal(2, items.GetArrayLength()),
+            () => Assert.Equal("Pear", items[0]["name"].GetString()),
+            () => Assert.Equal(40m, items[0]["amount"].GetDecimal()),
+            () => Assert.Equal(20.8m, items[0]["calories"].GetDecimal()),
+            () => Assert.Equal("apple", items[1]["name"].GetString()),
+            () => Assert.Equal(120m, items[1]["amount"].GetDecimal()),
+            () => Assert.Equal(62.4m, items[1]["calories"].GetDecimal()));
         await VerifyUsageAsync(client);
     }
 

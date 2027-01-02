@@ -1,18 +1,7 @@
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 
 import { getStringProperty } from '../../../../shared/lib/unknown-value.utils';
-import type { UtcInstant } from '../../../../shared/models/semantics/date-value';
 import type { RepeatRow } from './meal-repeat-preview';
-
-export type MealRepeatSelectionRequest = {
-    targetDate: UtcInstant;
-    mealType: string;
-    timeZoneId: string;
-    expectedRevision: string;
-    servings: number;
-    items?: Array<{ id: string; amount: number }>;
-    allowDuplicate: boolean;
-};
 
 export const REPEAT_STEP = 0.25;
 export const REPEAT_MAX = 5;

@@ -13,6 +13,12 @@ const RESULT_DATE = '2026-05-02';
 const RESULT_TIME = '23:50';
 
 describe('AiMealCreateService', () => {
+    it('forwards undo with the confirmed operation id', () => {
+        const { service, mealService } = setupService();
+        service.undo('recorded').subscribe();
+        expect(mealService.undoRecognition).toHaveBeenCalledExactlyOnceWith('recorded');
+    });
+
     it('maps AI input result and creates a meal through the API', () => {
         const { service, mealService } = setupService();
 
@@ -82,9 +88,10 @@ describe('AiMealCreateService', () => {
 
 function setupService(): {
     service: AiMealCreateService;
-    mealService: { create: ReturnType<typeof vi.fn> };
+    mealService: { create: ReturnType<typeof vi.fn>; undoRecognition: ReturnType<typeof vi.fn> };
 } {
     const mealService = {
+        undoRecognition: vi.fn(() => of(undefined)),
         create: vi.fn(() => of(createMeal())),
     };
 

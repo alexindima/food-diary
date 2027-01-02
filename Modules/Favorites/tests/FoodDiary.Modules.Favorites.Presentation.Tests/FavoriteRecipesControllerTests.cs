@@ -26,7 +26,8 @@ public sealed class FavoriteRecipesControllerTests {
         var favorite = new FavoriteRecipeLinkModel(Guid.NewGuid(), Guid.NewGuid(), 1.25, "revision");
         IRequest<Result<IReadOnlyList<FavoriteRecipeLinkModel>>>? sent = null;
         ISender sender = SubstituteSender.Create(Result.Success<IReadOnlyList<FavoriteRecipeLinkModel>>([favorite]), request => sent = request);
-        OkObjectResult ok = Assert.IsType<OkObjectResult>(await CreateController(sender).Lookup(userId, [favorite.RecipeId]));
+        var request = new LookupFavoriteRecipesHttpQuery { RecipeIds = [favorite.RecipeId] };
+        OkObjectResult ok = Assert.IsType<OkObjectResult>(await CreateController(sender).Lookup(userId, request));
         LookupFavoriteRecipesQuery query = Assert.IsType<LookupFavoriteRecipesQuery>(sent);
         Assert.Equal(userId, query.UserId);
         Assert.Equal(favorite.RecipeId, Assert.Single(query.RecipeIds));
@@ -38,7 +39,10 @@ public sealed class FavoriteRecipesControllerTests {
     public async Task Update_PreservesNullResetAndExpectedRevisionAsync() {
         var owner = Guid.NewGuid();
         FavoriteRecipeModel favorite = CreateFavorite() with {
-            ServingRevision = "revision", UnknownNutrients = ["Fiber"], CookedWeightGrams = 350, TotalAlcohol = 3,
+            ServingRevision = "revision",
+            UnknownNutrients = ["Fiber"],
+            CookedWeightGrams = 350,
+            TotalAlcohol = 3,
         };
         IRequest<Result<FavoriteRecipeModel>>? sent = null;
         ISender sender = SubstituteSender.Create(Result.Success(favorite), request => sent = request);

@@ -16,6 +16,13 @@ const food = {
 };
 /* eslint-disable @typescript-eslint/no-magic-numbers -- Pixel sizes and crop coordinates are fixtures for the placement geometry. */
 describe('photo pins', () => {
+    it('falls back to the bounded centre when there is only room for one marker', () => {
+        const pins = placeFoodPins([food, { ...food, number: 2 }], 1, { w: 42, h: 42 });
+        expect(pins.map(({ x, y }) => [x, y])).toEqual([
+            [50, 50],
+            [50, 50],
+        ]);
+    });
     it('projects the cropped portrait onto the mobile pane', () => {
         const [pin] = placeFoodPins([{ ...food, centerY: 60 }], 0.75, { w: 300, h: 160 });
         expect(pin?.y).toBeCloseTo(75);

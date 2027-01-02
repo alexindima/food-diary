@@ -87,7 +87,7 @@ export class NotificationsDialogComponent {
     protected readonly sections = computed(() => notificationSections(this.visibleCounts().total, this.visibleCounts().counts));
     protected readonly selectedSection = computed(() => {
         const key = this.service.feedFilter().category;
-        return key !== null ? (this.sections().find(option => option.key === key) ?? null) : null;
+        return key === null ? null : this.sections().find(option => option.key === key);
     });
     protected readonly unreadCount = computed(() => this.selectedSection()?.unreadCount ?? this.visibleCounts().total);
 

@@ -33,6 +33,17 @@ export type MealItemFormValues = {
     originalRecipeServings?: RecipeServings;
 };
 
+export type SelectedMealSource =
+    | { sourceType: MealSourceType.Product; product: Product; recipe: null }
+    | { sourceType: MealSourceType.Recipe; product: null; recipe: Recipe };
+
+export type MealManualItemDialogResult = SelectedMealSource & {
+    additional?: MealManualItemDialogResult[];
+    amount: number;
+    recipeMass: ServingMassResult;
+    originalRecipeServings?: RecipeServings;
+};
+
 export type CommittedMealItemFormValues = MealItemFormValues & ({ recipe: null } | { recipe: Recipe; amount: number });
 
 export type CommittedMealFormValues = Omit<MealFormValues, 'items'> & { items: CommittedMealItemFormValues[] };

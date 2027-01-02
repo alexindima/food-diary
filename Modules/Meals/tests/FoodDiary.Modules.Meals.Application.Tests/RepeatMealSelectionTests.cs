@@ -175,7 +175,9 @@ public sealed class RepeatMealSelectionTests {
             .Returns(call => call.ArgAt<IEnumerable<RecipeId>>(0).ToDictionary(id => id, id => recipes[id]));
         Lock(source);
         RepeatMealSelectionCommand command = _command with {
-            MealId = source.Id.Value, ExpectedRevision = source.GetEditRevision(), Items = [new(chosen.Id.Value, 0.75)],
+            MealId = source.Id.Value,
+            ExpectedRevision = source.GetEditRevision(),
+            Items = [new(chosen.Id.Value, 0.75)],
         };
         ResultAssert.Success(await _handler.Handle(command, CancellationToken.None));
         Meal copy = WrittenMeal();

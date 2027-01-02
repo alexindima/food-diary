@@ -85,6 +85,7 @@ it('shows the labeled install action in the compact menu and restores focus to i
     }
     expect(action.textContent).toContain('PUBLIC_SITE.INSTALL');
     action.click();
+    await vi.dynamicImportSettled();
     await vi.waitFor(() => {
         expect(open).toHaveBeenCalledExactlyOnceWith(PublicInstallInstructionsComponent, {
             size: 'sm',

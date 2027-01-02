@@ -228,8 +228,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "a2bfe2dc7ad70f7c06239afa7ecbc14b319717b0b8590a87012c06c9106315d2",
-          "reviewReason": "Checked regenerated project and symbol inventories, handler links, Angular selectors and test references after meal selection and portion changes. The catalogs reflect new handlers and components under existing modules. All 2591 architecture tests pass. Lookup rules, dependency checks and the interpretation of structural hotspots are unchanged."
+          "sha256": "715be3bdb8d8ebcfc7f2c6d4530d972fd9ba6f277547728472837a366579b9fa",
+          "reviewReason": "Checked the new direct picker tests, reduction from 346 to 344 components without direct specs, and the updated source and complexity inventories. Separating meal contracts removes import cycles without changing how the reports measure or prioritize findings."
         },
         {
           "path": "docs/architecture/module-dependencies.json",
@@ -242,10 +242,10 @@
           "reviewReason": "Checked regenerated project and symbol inventories, handler links, Angular selectors and test references after meal selection and portion changes. The catalogs reflect new handlers and components under existing modules. All 2591 architecture tests pass. Lookup rules, dependency checks and the interpretation of structural hotspots are unchanged."
         }
       ],
-      "reason": "Checked regenerated project and symbol inventories, handler links, Angular selectors and test references after meal selection and portion changes. The catalogs reflect new handlers and components under existing modules. All 2591 architecture tests pass. Lookup rules, dependency checks and the interpretation of structural hotspots are unchanged.",
-      "baseRef": "01827a4f13a56a66e423edd5f8ede69d68254c87",
-      "gitHead": "6248b562ed172366f50726046d42430170930461",
-      "reviewedAtUtc": "2027-01-02T07:44:30.6549351Z"
+      "reason": "Checked the new direct picker tests, reduction from 346 to 344 components without direct specs, and the updated source and complexity inventories. Separating meal contracts removes import cycles without changing how the reports measure or prioritize findings.",
+      "baseRef": "origin/master",
+      "gitHead": "9033f18fc8eb24c0640d278ffd54f7c1210ccf82",
+      "reviewedAtUtc": "2027-01-02T08:33:37.5513499Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -254,19 +254,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/backend-contract-index.json",
-          "sha256": "e5d630a64f12b2a26b4fccec15e4a2fe26e8d2f9dd7abb4c31e75a4da853c2d6",
-          "reviewReason": "Checked regenerated project and symbol inventories, handler links, Angular selectors and test references after meal selection and portion changes. The catalogs reflect new handlers and components under existing modules. All 2591 architecture tests pass. Lookup rules, dependency checks and the interpretation of structural hotspots are unchanged."
+          "sha256": "7daaff78e23e8dbf23a63893dc73358fc34a2e28340544e9075a627ee99ab602",
+          "reviewReason": "Verified the favorite meal and recipe lookup query DTOs and the optional dashboard surface inputs in the generated lists. Query names are preserved in the HTTP contract, verified by the API snapshot tests. The documentation still describes the current fields for request types and Angular inputs."
         },
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "771b7656c8ba817aa661af48dd9cd773c1459f2de51cb849b9b5d9b03d13da2e",
-          "reviewReason": "Checked regenerated project and symbol inventories, handler links, Angular selectors and test references after meal selection and portion changes. The catalogs reflect new handlers and components under existing modules. All 2591 architecture tests pass. Lookup rules, dependency checks and the interpretation of structural hotspots are unchanged."
+          "sha256": "78ffab35d2e5e8b31515e4123ef7fbe24bd391c152c49c66a7b78d1f7f935f63",
+          "reviewReason": "Verified the favorite meal and recipe lookup query DTOs and the optional dashboard surface inputs in the generated lists. Query names are preserved in the HTTP contract, verified by the API snapshot tests. The documentation still describes the current fields for request types and Angular inputs."
         }
       ],
-      "reason": "Checked regenerated project and symbol inventories, handler links, Angular selectors and test references after meal selection and portion changes. The catalogs reflect new handlers and components under existing modules. All 2591 architecture tests pass. Lookup rules, dependency checks and the interpretation of structural hotspots are unchanged.",
-      "baseRef": "01827a4f13a56a66e423edd5f8ede69d68254c87",
-      "gitHead": "6248b562ed172366f50726046d42430170930461",
-      "reviewedAtUtc": "2027-01-02T07:44:32.3914987Z"
+      "reason": "Verified the favorite meal and recipe lookup query DTOs and the optional dashboard surface inputs in the generated lists. Query names are preserved in the HTTP contract, verified by the API snapshot tests. The documentation still describes the current fields for request types and Angular inputs.",
+      "baseRef": "origin/master",
+      "gitHead": "9033f18fc8eb24c0640d278ffd54f7c1210ccf82",
+      "reviewedAtUtc": "2027-01-02T08:33:42.6205505Z"
     },
     {
       "pageId": "system.configuration-index",
@@ -333,8 +333,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/frontend-contract-index.json",
-          "sha256": "00da828dedcfd147307d2b578c67bb777c39242fe63e59571a9a11c30d70051e",
-          "reviewReason": "Checked regenerated project and symbol inventories, handler links, Angular selectors and test references after meal selection and portion changes. The catalogs reflect new handlers and components under existing modules. All 2591 architecture tests pass. Lookup rules, dependency checks and the interpretation of structural hotspots are unchanged."
+          "sha256": "17d08437f437f209d198185d028c4781e4bdae622c63f271746b9b82c29a0758",
+          "reviewReason": "Verified the favorite meal and recipe lookup query DTOs and the optional dashboard surface inputs in the generated lists. Query names are preserved in the HTTP contract, verified by the API snapshot tests. The documentation still describes the current fields for request types and Angular inputs."
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiFrontendContractIndex.ps1",
@@ -347,10 +347,10 @@
           "reviewReason": "The facade adds optional command counts and help selection. Neither changes the Angular projection, query views or freshness inputs."
         }
       ],
-      "reason": "Checked regenerated project and symbol inventories, handler links, Angular selectors and test references after meal selection and portion changes. The catalogs reflect new handlers and components under existing modules. All 2591 architecture tests pass. Lookup rules, dependency checks and the interpretation of structural hotspots are unchanged.",
-      "baseRef": "01827a4f13a56a66e423edd5f8ede69d68254c87",
-      "gitHead": "6248b562ed172366f50726046d42430170930461",
-      "reviewedAtUtc": "2027-01-02T07:44:35.2857233Z"
+      "reason": "Verified the favorite meal and recipe lookup query DTOs and the optional dashboard surface inputs in the generated lists. Query names are preserved in the HTTP contract, verified by the API snapshot tests. The documentation still describes the current fields for request types and Angular inputs.",
+      "baseRef": "origin/master",
+      "gitHead": "9033f18fc8eb24c0640d278ffd54f7c1210ccf82",
+      "reviewedAtUtc": "2027-01-02T08:33:43.8590671Z"
     },
     {
       "pageId": "system.frontend-index",
@@ -421,19 +421,19 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/csharp-symbol-index.json",
-          "sha256": "771b7656c8ba817aa661af48dd9cd773c1459f2de51cb849b9b5d9b03d13da2e",
-          "reviewReason": "Checked regenerated project and symbol inventories, handler links, Angular selectors and test references after meal selection and portion changes. The catalogs reflect new handlers and components under existing modules. All 2591 architecture tests pass. Lookup rules, dependency checks and the interpretation of structural hotspots are unchanged."
+          "sha256": "78ffab35d2e5e8b31515e4123ef7fbe24bd391c152c49c66a7b78d1f7f935f63",
+          "reviewReason": "Checked the new direct picker tests, reduction from 346 to 344 components without direct specs, and the updated source and complexity inventories. Separating meal contracts removes import cycles without changing how the reports measure or prioritize findings."
         },
         {
           "path": ".llm-wiki/generated/quality-index.json",
-          "sha256": "1b2d3ea02879e16c719b0e424512064231f6094d0b309168ff31943b7a0359f0",
-          "reviewReason": "Checked regenerated project and symbol inventories, handler links, Angular selectors and test references after meal selection and portion changes. The catalogs reflect new handlers and components under existing modules. All 2591 architecture tests pass. Lookup rules, dependency checks and the interpretation of structural hotspots are unchanged."
+          "sha256": "89ff3e1d4f330c568ba250a2babebb11f34fcf4a43ca7319de7abb952cfa00a9",
+          "reviewReason": "Checked the new direct picker tests, reduction from 346 to 344 components without direct specs, and the updated source and complexity inventories. Separating meal contracts removes import cycles without changing how the reports measure or prioritize findings."
         }
       ],
-      "reason": "Checked regenerated project and symbol inventories, handler links, Angular selectors and test references after meal selection and portion changes. The catalogs reflect new handlers and components under existing modules. All 2591 architecture tests pass. Lookup rules, dependency checks and the interpretation of structural hotspots are unchanged.",
-      "baseRef": "01827a4f13a56a66e423edd5f8ede69d68254c87",
-      "gitHead": "6248b562ed172366f50726046d42430170930461",
-      "reviewedAtUtc": "2027-01-02T07:44:36.3598075Z"
+      "reason": "Checked the new direct picker tests, reduction from 346 to 344 components without direct specs, and the updated source and complexity inventories. Separating meal contracts removes import cycles without changing how the reports measure or prioritize findings.",
+      "baseRef": "origin/master",
+      "gitHead": "9033f18fc8eb24c0640d278ffd54f7c1210ccf82",
+      "reviewedAtUtc": "2027-01-02T08:33:39.2468606Z"
     },
     {
       "pageId": "system.repository-catalog",
@@ -488,8 +488,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "4115d43996ad384961a0894561d3ff3420a4b5d93a303509f6c59bde50864186",
-          "reviewReason": "Compared runtime-topology with master. Only source fingerprint and file count changed, from 5869 to 5917 files. Service, worker and deployment entries are identical."
+          "sha256": "9e2d7c55ee85fbce27e6927a64008ea26248c81e343ae90bf05e528395b0a53b",
+          "reviewReason": "Compared runtime inventories. Adding two query DTOs changes only the source fingerprint and file count. No host, provider, worker, route, or deployment behavior changed."
         },
         {
           "path": "docker-compose.yml",
@@ -512,10 +512,10 @@
           "reviewReason": "Reviewed the production-only env_file for both API slots and JobManager with Compose and updated the weekly analysis section to distinguish local off defaults, public admission, and explicit operator overrides documented in BLUE_GREEN_DEPLOYMENT."
         }
       ],
-      "reason": "Compared runtime-topology with master. Only source fingerprint and file count changed, from 5869 to 5917 files. Service, worker and deployment entries are identical.",
-      "baseRef": "01827a4f13a56a66e423edd5f8ede69d68254c87",
-      "gitHead": "6248b562ed172366f50726046d42430170930461",
-      "reviewedAtUtc": "2027-01-02T07:44:50.4495587Z"
+      "reason": "Compared runtime inventories. Adding two query DTOs changes only the source fingerprint and file count. No host, provider, worker, route, or deployment behavior changed.",
+      "baseRef": "origin/master",
+      "gitHead": "9033f18fc8eb24c0640d278ffd54f7c1210ccf82",
+      "reviewedAtUtc": "2027-01-02T08:33:44.9783151Z"
     },
     {
       "pageId": "system.sensitive-data-index",
@@ -648,8 +648,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "a2bfe2dc7ad70f7c06239afa7ecbc14b319717b0b8590a87012c06c9106315d2",
-          "reviewReason": "Checked regenerated project and symbol inventories, handler links, Angular selectors and test references after meal selection and portion changes. The catalogs reflect new handlers and components under existing modules. All 2591 architecture tests pass. Lookup rules, dependency checks and the interpretation of structural hotspots are unchanged."
+          "sha256": "715be3bdb8d8ebcfc7f2c6d4530d972fd9ba6f277547728472837a366579b9fa",
+          "reviewReason": "Checked the new direct picker tests, reduction from 346 to 344 components without direct specs, and the updated source and complexity inventories. Separating meal contracts removes import cycles without changing how the reports measure or prioritize findings."
         },
         {
           "path": "docs/architecture/backend-modules.json",
@@ -662,10 +662,10 @@
           "reviewReason": "Checked regenerated project and symbol inventories, handler links, Angular selectors and test references after meal selection and portion changes. The catalogs reflect new handlers and components under existing modules. All 2591 architecture tests pass. Lookup rules, dependency checks and the interpretation of structural hotspots are unchanged."
         }
       ],
-      "reason": "Checked regenerated project and symbol inventories, handler links, Angular selectors and test references after meal selection and portion changes. The catalogs reflect new handlers and components under existing modules. All 2591 architecture tests pass. Lookup rules, dependency checks and the interpretation of structural hotspots are unchanged.",
-      "baseRef": "01827a4f13a56a66e423edd5f8ede69d68254c87",
-      "gitHead": "6248b562ed172366f50726046d42430170930461",
-      "reviewedAtUtc": "2027-01-02T07:44:42.0638810Z"
+      "reason": "Checked the new direct picker tests, reduction from 346 to 344 components without direct specs, and the updated source and complexity inventories. Separating meal contracts removes import cycles without changing how the reports measure or prioritize findings.",
+      "baseRef": "origin/master",
+      "gitHead": "9033f18fc8eb24c0640d278ffd54f7c1210ccf82",
+      "reviewedAtUtc": "2027-01-02T08:33:40.4974277Z"
     },
     {
       "pageId": "workflow-backend-contract-review",
@@ -736,6 +736,16 @@
       "pageSha256": "9c2535ddd4e67c9ce99b428526e50af4029c66165846c7fc0a93383168f620ca",
       "sources": [
         {
+          "path": ".llm-wiki/evals/context-search-unseen-20260826.json",
+          "sha256": "cb1dee03b092c6e9aeaf65fcab64f87f30104e60e54a9d94a66e2d5593e8fa9b",
+          "reviewReason": "Checked the worker client priority and lookup-service affinity changes against the graph and query workflows. The USDA response test now points at the live API spec. All 22 search corpora passed top-ten and parity checks. Graph identity, context proof and query commands are unchanged."
+        },
+        {
+          "path": ".llm-wiki/policies/context-search-ranking.json",
+          "sha256": "4aa96e637caaad86be79fc791e6a8eb8082192827762355c3dc971f0914970f6",
+          "reviewReason": "Checked the worker client priority and lookup-service affinity changes against the graph and query workflows. The USDA response test now points at the live API spec. All 22 search corpora passed top-ten and parity checks. Graph identity, context proof and query commands are unchanged."
+        },
+        {
           "path": ".llm-wiki/tools/code-graph.mjs",
           "sha256": "39debed2aa748da217b5a9371a6983643526bdde2880649ebea203496a2e65e6",
           "reviewReason": "Reviewed the graph and SQLite changes against the new catalog metadata and the dashboard filename checks. Both readers limit Angular filename candidates. Edge semantics, repository path ownership and query commands still match the guide."
@@ -752,14 +762,14 @@
         },
         {
           "path": "FoodDiary.Development.Mcp/Wiki/SqliteWikiContextSearch.cs",
-          "sha256": "ec3a9bbebfa31b29990547623751b214349b15191943a2c6dd4a16907aeae303",
-          "reviewReason": "Checked feature selection against the meal and photo flow evaluations and the new shared-root regression. Fully matched terms now win a tie before path frequency. The reader still selects one anchor, searches the same bounded batch and follows up to two graph hops."
+          "sha256": "0accebf0467b14532f9c8b916e9cf56d373031e3d2e4e45ea33ab0cbf4738abe",
+          "reviewReason": "Checked the worker client priority and lookup-service affinity changes against the graph and query workflows. The USDA response test now points at the live API spec. All 22 search corpora passed top-ten and parity checks. Graph identity, context proof and query commands are unchanged."
         }
       ],
-      "reason": "Checked feature selection against the meal and photo flow evaluations and the new shared-root regression. Fully matched terms now win a tie before path frequency. The reader still selects one anchor, searches the same bounded batch and follows up to two graph hops.",
+      "reason": "Checked the worker client priority and lookup-service affinity changes against the graph and query workflows. The USDA response test now points at the live API spec. All 22 search corpora passed top-ten and parity checks. Graph identity, context proof and query commands are unchanged.",
       "baseRef": "origin/master",
-      "gitHead": "94915ff5aa8ff54c7a44a41f7b9bf51cd5e5ad26",
-      "reviewedAtUtc": "2027-01-01T01:39:13.9206977Z"
+      "gitHead": "9033f18fc8eb24c0640d278ffd54f7c1210ccf82",
+      "reviewedAtUtc": "2027-01-02T08:30:11.4227783Z"
     },
     {
       "pageId": "workflow-confidence-ledger",
@@ -1742,8 +1752,8 @@
       "sources": [
         {
           "path": ".llm-wiki/generated/runtime-topology.json",
-          "sha256": "4115d43996ad384961a0894561d3ff3420a4b5d93a303509f6c59bde50864186",
-          "reviewReason": "Compared runtime-topology with master. Only source fingerprint and file count changed, from 5869 to 5917 files. Service, worker and deployment entries are identical."
+          "sha256": "9e2d7c55ee85fbce27e6927a64008ea26248c81e343ae90bf05e528395b0a53b",
+          "reviewReason": "Compared runtime inventories. Adding two query DTOs changes only the source fingerprint and file count. No host, provider, worker, route, or deployment behavior changed."
         },
         {
           "path": ".llm-wiki/policies/change-policies.json",
@@ -1756,10 +1766,10 @@
           "reviewReason": "The topology reader keeps its inventory, normalized text and culture-aware final ordering. Sharing the bounded worker loop with raw worktree hashing leaves its freshness semantics unchanged."
         }
       ],
-      "reason": "Compared runtime-topology with master. Only source fingerprint and file count changed, from 5869 to 5917 files. Service, worker and deployment entries are identical.",
-      "baseRef": "01827a4f13a56a66e423edd5f8ede69d68254c87",
-      "gitHead": "6248b562ed172366f50726046d42430170930461",
-      "reviewedAtUtc": "2027-01-02T07:44:51.3010806Z"
+      "reason": "Compared runtime inventories. Adding two query DTOs changes only the source fingerprint and file count. No host, provider, worker, route, or deployment behavior changed.",
+      "baseRef": "origin/master",
+      "gitHead": "9033f18fc8eb24c0640d278ffd54f7c1210ccf82",
+      "reviewedAtUtc": "2027-01-02T08:33:46.3242478Z"
     },
     {
       "pageId": "workflow-security-review",
@@ -1768,8 +1778,8 @@
       "sources": [
         {
           "path": ".llm-wiki/policies/context-search-ranking.json",
-          "sha256": "2a13004bb1c3658beb2b30cae4bb90c75d4473234f2a1b9e5ca496f3d56af1b9",
-          "reviewReason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged."
+          "sha256": "4aa96e637caaad86be79fc791e6a8eb8082192827762355c3dc971f0914970f6",
+          "reviewReason": "The ranking policy narrows lookup candidates and excludes JWT and metadata queries from the affected affinity. It does not change the authentication boundary, the need to validate source evidence or the review steps. The security review procedure remains current."
         },
         {
           "path": ".llm-wiki/tools/Build-LlmWikiQualityIndex.ps1",
@@ -1787,10 +1797,10 @@
           "reviewReason": "The shared form role affects ordering and the logging index now finds sensitive-looking structured properties across type boundaries. Both remain source review leads under the existing security review process."
         }
       ],
-      "reason": "Checked both readers and the shared policy. Alternative stems contribute once to path and title affinity. Direct query identities still inform the meal nutrition boost. Both readers passed the frozen comparison corpora with the existing thresholds. Graph schema, permissions, storage and review workflows are unchanged.",
-      "baseRef": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "gitHead": "ca99e5459d4c0096dc596fe1593e6254353ddde9",
-      "reviewedAtUtc": "2026-12-31T00:32:27.2960291Z"
+      "reason": "The ranking policy narrows lookup candidates and excludes JWT and metadata queries from the affected affinity. It does not change the authentication boundary, the need to validate source evidence or the review steps. The security review procedure remains current.",
+      "baseRef": "origin/master",
+      "gitHead": "9033f18fc8eb24c0640d278ffd54f7c1210ccf82",
+      "reviewedAtUtc": "2027-01-02T08:30:16.2345159Z"
     },
     {
       "pageId": "workflow-similar-task-plan-reuse",
@@ -2143,9 +2153,19 @@
       "pageSha256": "05a690cadefe90f4ffbb0dec408bf3b1d6aad5eef495ac7bf2158fc26367d3ce",
       "sources": [
         {
+          "path": ".llm-wiki/evals/context-search-unseen-20260826.json",
+          "sha256": "cb1dee03b092c6e9aeaf65fcab64f87f30104e60e54a9d94a66e2d5593e8fa9b",
+          "reviewReason": "Checked the worker client priority and lookup-service affinity changes against the graph and query workflows. The USDA response test now points at the live API spec. All 22 search corpora passed top-ten and parity checks. Graph identity, context proof and query commands are unchanged."
+        },
+        {
           "path": ".llm-wiki/generated/repository-catalog.json",
           "sha256": "ee1981327cc9ada7ff2fb73a3d9e52987dfd10425dd4a4ccdfbbaada1986f3b2",
           "reviewReason": "Checked regenerated project and symbol inventories, handler links, Angular selectors and test references after meal selection and portion changes. The catalogs reflect new handlers and components under existing modules. All 2591 architecture tests pass. Lookup rules, dependency checks and the interpretation of structural hotspots are unchanged."
+        },
+        {
+          "path": ".llm-wiki/policies/context-search-ranking.json",
+          "sha256": "4aa96e637caaad86be79fc791e6a8eb8082192827762355c3dc971f0914970f6",
+          "reviewReason": "Checked the worker client priority and lookup-service affinity changes against the graph and query workflows. The USDA response test now points at the live API spec. All 22 search corpora passed top-ten and parity checks. Graph identity, context proof and query commands are unchanged."
         },
         {
           "path": ".llm-wiki/tools/code-graph.mjs",
@@ -2163,10 +2183,10 @@
           "reviewReason": "Compared the two search implementations and the Russian dashboard template regression check. The query still uses the same context interface and limits, with the template now included in the candidates."
         }
       ],
-      "reason": "Checked regenerated project and symbol inventories, handler links, Angular selectors and test references after meal selection and portion changes. The catalogs reflect new handlers and components under existing modules. All 2591 architecture tests pass. Lookup rules, dependency checks and the interpretation of structural hotspots are unchanged.",
-      "baseRef": "01827a4f13a56a66e423edd5f8ede69d68254c87",
-      "gitHead": "6248b562ed172366f50726046d42430170930461",
-      "reviewedAtUtc": "2027-01-02T07:44:43.0143533Z"
+      "reason": "Checked the worker client priority and lookup-service affinity changes against the graph and query workflows. The USDA response test now points at the live API spec. All 22 search corpora passed top-ten and parity checks. Graph identity, context proof and query commands are unchanged.",
+      "baseRef": "origin/master",
+      "gitHead": "9033f18fc8eb24c0640d278ffd54f7c1210ccf82",
+      "reviewedAtUtc": "2027-01-02T08:30:14.0649955Z"
     },
     {
       "pageId": "workflow.review-diff",

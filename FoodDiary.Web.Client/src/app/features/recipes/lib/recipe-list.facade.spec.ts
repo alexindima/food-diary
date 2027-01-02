@@ -938,3 +938,18 @@ describe('Filtered collection after unpinning', () => {
         expect(request.mock.calls.at(-1)?.[0]).toMatchObject({ scope: 'favorites', page: 2, filters: { search: 'soup' } });
     });
 });
+
+it('uses the underlying recipe id and rejects a stale count after deleting a favorite during refresh', async () => {
+    const favorite = createFavoriteRecipe();
+    await expect(firstValueFrom(facade.getFavoriteRecipe(favorite))).resolves.toBe(recipe);
+    expect(recipeService.getById).toHaveBeenCalledExactlyOnceWith(favorite.recipeId);
+    const obsolete = new Subject<{ totalItems: number }>();
+    favoriteRecipeService.getPage.mockReturnValueOnce(obsolete).mockReturnValueOnce(of({ totalItems: 0 }));
+    facade.loadFavorites().subscribe();
+    expect(facade.isFavoritesLoadingMore()).toBe(true);
+    await firstValueFrom(facade.removeFavorite(favorite));
+    expect(favoriteRecipeService.getPage).toHaveBeenCalledTimes(2);
+    obsolete.next({ totalItems: 1 });
+    expect(facade.favoriteTotalCount()).toBe(0);
+    expect(facade.isFavoritesLoadingMore()).toBe(false);
+});

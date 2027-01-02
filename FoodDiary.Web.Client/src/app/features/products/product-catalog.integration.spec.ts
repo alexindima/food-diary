@@ -724,6 +724,9 @@ describe('Saved portions in the product catalog', () => {
             expect(openDialog).toHaveBeenCalledOnce();
         });
         const { data } = requiredItem(openDialog.mock.calls, 0)[1] as { data: FavoriteFoodsData };
+        if (data.changed === undefined) {
+            throw new Error('Expected a product favorites change handler');
+        }
         const removeSelector = '.product-catalog__favorite button[aria-label^="PRODUCT_DETAIL.REMOVE_FAVORITE"]';
         products.queryOverview.mockReturnValueOnce(of(overview(null)));
         data.changed();

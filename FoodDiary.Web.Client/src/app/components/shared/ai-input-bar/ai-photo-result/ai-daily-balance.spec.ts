@@ -1,5 +1,5 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
@@ -26,6 +26,27 @@ async function renderBalanceAsync(
     return { fixture, read, host: fixture.nativeElement as HTMLElement };
 }
 describe('recognized meal daily balance', () => {
+    it('uses the browser zone when omitted and never draws a percentage for a zero target', async () => {
+        const pending = new Subject<DailyNutritionResult>();
+        const read = vi.fn(() => pending);
+        TestBed.configureTestingModule({
+            imports: [AiDailyBalanceComponent],
+            providers: [provideTranslateTesting(), { provide: DAILY_NUTRITION, useValue: read }],
+        });
+        const fixture = TestBed.createComponent(AiDailyBalanceComponent);
+        const host = fixture.nativeElement as HTMLElement;
+        fixture.componentRef.setInput('date', '2026-05-21');
+        fixture.componentRef.setInput('calories', originalCalories);
+        fixture.detectChanges();
+        expect(host.textContent).toContain('AI_REVIEW.BALANCE_LOADING');
+        expect(read).toHaveBeenCalledExactlyOnceWith(expect.any(Date), new Intl.DateTimeFormat().resolvedOptions().timeZone);
+        pending.next({ calorieGoal: 0, calories: 0, protein: 0, carbs: 0, fat: 0 });
+        pending.complete();
+        await fixture.whenStable();
+        fixture.detectChanges();
+        expect(host.querySelector('.track')).toBeNull();
+        expect(host.querySelector('strong.over')?.textContent).toContain(String(originalCalories));
+    });
     it('shows the signed after-meal budget without fetching again when servings change', async () => {
         const { fixture, host, read } = await renderBalanceAsync({ calorieGoal: 2200, calories: 1160, protein: 40, carbs: 50, fat: 25 });
         expect(host.querySelector('strong')?.textContent).toContain('626');

@@ -136,6 +136,27 @@ it('requests camera access with a rendered preview before playing an immediately
 });
 
 describe('Barcode scanner camera errors', () => {
+    it('pauses playback and reports a camera failure when the live track ends', async () => {
+        const camera = createCamera();
+        vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+        const { host, detectChanges } = await openScannerAsync(camera.browserWindow);
+        await vi.waitFor(() => {
+            expect(camera.hasPendingFrame()).toBe(true);
+        });
+        const video = scannerVideo(host);
+        Object.defineProperty(video, 'paused', { value: false });
+        const pause = vi.spyOn(video, 'pause').mockImplementation(() => undefined);
+        const [track] = camera.stream.getTracks();
+        track?.onended?.(new Event('ended'));
+        detectChanges();
+        expect(host.textContent).toContain('BARCODE_SCANNER.CAMERA_ERROR');
+        expect(camera.hasPendingFrame()).toBe(false);
+        expect(pause).toHaveBeenCalledOnce();
+        expect(camera.stop).toHaveBeenCalledOnce();
+    });
+});
+
+describe('Barcode scanner startup errors', () => {
     it('offers a retry when permission is denied and only starts scanning after permission is granted', async () => {
         const camera = createCamera();
         vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
@@ -280,6 +301,62 @@ describe('Barcode scanner frame lifecycle', () => {
 });
 
 describe('Embedded barcode camera', () => {
+    it('neither restarts a live camera for another cancellation signal nor resumes after cancellation', async () => {
+        const camera = createCamera();
+        vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+        await TestBed.configureTestingModule({
+            imports: [BarcodeCameraComponent],
+            providers: [provideTranslateTesting(), { provide: BrowserWindowService, useValue: camera.browserWindow }],
+        }).compileComponents();
+        const fixture = TestBed.createComponent(BarcodeCameraComponent);
+        const { componentRef } = fixture;
+        fixture.detectChanges();
+        await vi.waitFor(() => {
+            expect(camera.hasPendingFrame()).toBe(true);
+        });
+        componentRef.setInput('cancellation', new AbortController().signal);
+        fixture.detectChanges();
+        expect(camera.browserWindow.createBarcodeDetector).toHaveBeenCalledOnce();
+        const timeout = camera.browserWindow.setTimeout.mock.calls.at(-1)?.[0];
+        const frame = camera.browserWindow.requestAnimationFrame.mock.calls.at(-1)?.[0];
+        expect(timeout).toBeDefined();
+        expect(frame).toBeDefined();
+        componentRef.setInput('cancellation', AbortSignal.abort());
+        fixture.detectChanges();
+        timeout?.();
+        frame?.(0);
+        expect(fixture.componentInstance['failure']()).toBeNull();
+        expect(camera.detect).not.toHaveBeenCalled();
+        expect(camera.stop).toHaveBeenCalledOnce();
+        expect(camera.hasPendingFrame()).toBe(false);
+    });
+
+    it('does not submit a manual code twice while the first item is being reviewed', async () => {
+        await TestBed.configureTestingModule({
+            imports: [BarcodeCameraComponent],
+            providers: [provideTranslateTesting()],
+        }).compileComponents();
+        const fixture = TestBed.createComponent(BarcodeCameraComponent);
+        const { componentInstance } = fixture;
+        const scanned = vi.fn();
+        componentInstance.scanned.subscribe(scanned);
+        fixture.detectChanges();
+        for (const code of [BARCODE.rawValue, '0012345678905']) {
+            componentInstance['field']().value.set(code);
+            componentInstance['submitCode']();
+        }
+        expect(scanned).toHaveBeenCalledExactlyOnceWith(BARCODE.rawValue);
+        fixture.componentRef.setInput('paused', true);
+        fixture.detectChanges();
+        fixture.componentRef.setInput('paused', false);
+        fixture.detectChanges();
+        componentInstance['field']().value.set('0012345678905');
+        componentInstance['submitCode']();
+        expect(scanned).toHaveBeenCalledTimes(2);
+    });
+});
+
+describe('Consecutive barcode scans', () => {
     it('ignores unrelated codes, freezes the preview and waits until a previous item has left the frame', async () => {
         const camera = createCamera();
         const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
@@ -611,7 +688,8 @@ function createCamera(): {
     const timers = new Map<number, () => void>();
     let lastFrameId = 0;
     const stop = vi.fn();
-    const stream = { getTracks: () => [{ stop }] } as unknown as MediaStream;
+    const track = { stop };
+    const stream = { getTracks: () => [track] } as unknown as MediaStream;
     const detect = vi.fn<BarcodeDetector['detect']>();
     const browserWindow = {
         createBarcodeDetector: vi.fn<BrowserWindowService['createBarcodeDetector']>().mockReturnValue({ detect }),

@@ -116,7 +116,9 @@ for (const uiStyle of ['modern', 'classic'] as const) {
             }
             await page.getByRole('radio', { name: 'Мои', exact: true }).click();
             await expect(recent).toHaveCount(0);
-            await expect(page.locator('.product-list__results')).toHaveAttribute('aria-busy', 'false');
+            const results = page.locator('.product-list__results');
+            await expect(results.locator('.product-catalog__row')).toHaveCount(products.length);
+            await expect(results.locator('[aria-busy="true"]')).toHaveCount(0);
             await checkListAsync(page, wideTablet, 'table');
             await page.locator('.product-catalog__add button').first().click({ trial: true });
         });

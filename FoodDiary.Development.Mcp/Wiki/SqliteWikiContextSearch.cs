@@ -143,6 +143,11 @@ public sealed class SqliteWikiContextSearch : IWikiContextSearch, IWikiFlowScope
             }
             if (path is not null) { selected.Add(path); }
         }
+        // An upload helper may already fill the frontend stage. Keep the job's
+        // own client ahead of secondary handlers so the result path stays visible.
+        if (requestsWorker) {
+            selected.AddRange(focusedFrontend.Where(IsPrimary).Take(1));
+        }
         // Detailed multi-stage requests get room for intermediate commands and
         // workers; ordinary client/server navigation retains its ten-path budget.
         int limit = includeTests || requestsWorker ? 12 : 10;

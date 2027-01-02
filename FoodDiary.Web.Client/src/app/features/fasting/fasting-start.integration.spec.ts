@@ -5,7 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
-import { NEVER, of, Subject } from 'rxjs';
+import { NEVER, of, Subject, throwError } from 'rxjs';
 import { afterEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../testing/translate-testing.module';
@@ -209,6 +209,32 @@ describe('Fasting setup and start', () => {
 });
 
 describe('Fasting check-in links', () => {
+    it('reports a failed history request while the session link still owns the page', async () => {
+        const { loadAsync, toast, getHistory } = await openRouteAsync(CHECK_IN_URL);
+        getHistory.mockReturnValue(throwError(() => new Error('offline')));
+        await loadAsync(session());
+        expect(toast.error).toHaveBeenCalledWith('FASTING.REQUEST_ERROR');
+    });
+
+    it.each([true, false])('ignores a late session lookup after leaving the page (failed=%s)', async failed => {
+        const { harness, loadAsync, toast, getHistory } = await openRouteAsync(CHECK_IN_URL);
+        const history = new Subject<FastingOverview['history']>();
+        getHistory.mockReturnValue(history);
+        await loadAsync(session());
+        expect(getHistory).toHaveBeenCalledOnce();
+        await harness.navigateByUrl('/fasting?source=new');
+        if (failed) {
+            history.error(new Error('offline'));
+        } else {
+            history.next(overview(session()).history);
+        }
+        await harness.fixture.whenStable();
+        expect(toast.error).not.toHaveBeenCalled();
+        expect(document.querySelector('fd-fasting-session-details-dialog')).toBeNull();
+    });
+});
+
+describe('Fasting reminder navigation', () => {
     it('keeps the reminder pending when navigation fails to clear the one-time intent', async () => {
         const { loadAsync, toast } = await openRouteAsync(CHECK_IN_URL);
         const router = TestBed.inject(Router);
@@ -228,6 +254,14 @@ describe('Fasting check-in links', () => {
         expect(getHistory).toHaveBeenCalledExactlyOnceWith({ sessionId: id, page: 1, limit: 1 });
         expect(document.querySelector('fd-fasting-session-details-dialog')?.textContent).toContain('Earlier session');
         expect(TestBed.inject(Router).url).toBe('/fasting?source=push');
+    });
+
+    it('silently consumes completion links without a session id', async () => {
+        const { loadAsync, getHistory, toast } = await openRouteAsync('/fasting?intent=session-complete');
+        await loadAsync(session());
+        expect(TestBed.inject(Router).url).toBe('/fasting');
+        expect(getHistory).not.toHaveBeenCalled();
+        expect(toast.info).not.toHaveBeenCalled();
     });
 
     it('never substitutes the most recent session for a missing one', async () => {

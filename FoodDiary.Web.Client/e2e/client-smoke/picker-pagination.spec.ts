@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Locator, test } from '@playwright/test';
 
 import { installClientAuthApiAsync } from '../support/auth-flow-fixtures';
 import { fixtureUuid, jsonFixture, OpenApiFixtures } from '../support/openapi-fixtures.mjs';
@@ -6,7 +6,10 @@ import { fixtureUuid, jsonFixture, OpenApiFixtures } from '../support/openapi-fi
 const contract = new OpenApiFixtures();
 const TOTAL_PAGES = 3;
 
-function productPage(page: number, limit: number): object {
+function productPage(url: string): object {
+    const query = new URL(url).searchParams;
+    const page = Number(query.get('page') ?? query.get('Page'));
+    const limit = Number(query.get('limit') ?? query.get('Limit'));
     return {
         data: [
             {
@@ -42,11 +45,9 @@ for (const path of ['/meals/add', '/recipes/add']) {
         const session = await installClientAuthApiAsync(page);
         session.authenticated = true;
         await page.route('**/api/v1/products/overview?*', async route => {
-            const search = new URL(route.request().url()).searchParams;
-            const limit = Number(search.get('limit') ?? search.get('Limit'));
             await route.fulfill(
                 jsonFixture(contract, 'GET', route.request().url(), {
-                    allProducts: productPage(1, limit),
+                    allProducts: productPage(route.request().url()),
                     recentItems: [],
                     favoriteItems: [],
                     favoriteTotalCount: 0,
@@ -54,15 +55,7 @@ for (const path of ['/meals/add', '/recipes/add']) {
             );
         });
         await page.route(/\/api\/v1\/products\?/, async route => {
-            const query = new URL(route.request().url()).searchParams;
-            await route.fulfill(
-                jsonFixture(
-                    contract,
-                    'GET',
-                    route.request().url(),
-                    productPage(Number(query.get('page') ?? query.get('Page')), Number(query.get('limit') ?? query.get('Limit'))),
-                ),
-            );
+            await route.fulfill(jsonFixture(contract, 'GET', route.request().url(), productPage(route.request().url())));
         });
         await page.route('**/api/v1/recipes/overview?*', async route => {
             await route.fulfill(
@@ -76,21 +69,24 @@ for (const path of ['/meals/add', '/recipes/add']) {
             );
         });
         await page.goto(path);
+        const picker =
+            path === '/meals/add' ? page.locator('fd-meal-picker') : page.getByRole('dialog', { name: 'Add ingredients', exact: true });
         if (path === '/meals/add') {
             await page.getByRole('button', { name: 'Manually', exact: true }).click();
-            const picker = page.locator('fd-meal-picker');
             await picker.locator('fd-ui-tabs').getByText('Products', { exact: true }).click();
-            await expect(picker.getByText('Product on page 1', { exact: true })).toBeVisible();
-            await picker.getByRole('button', { name: 'Show more', exact: true }).click();
-            await expect(picker.getByText('Product on page 2', { exact: true })).toBeVisible();
-            await expect(picker.getByText('Product on page 1', { exact: true })).toBeVisible();
-            return;
+        } else {
+            await page.getByRole('button', { name: 'Add first ingredient', exact: true }).click();
         }
-        await page.getByRole('button', { name: 'Add first ingredient', exact: true }).click();
-        const picker = page.getByRole('dialog', { name: 'Choose an ingredient', exact: true });
-        await expect(picker.getByText('Product on page 1', { exact: true })).toBeVisible();
-        await picker.getByRole('button', { name: '2', exact: true }).click();
-        await expect(picker.getByText('Product on page 2', { exact: true }), 'Picker did not display the requested page').toBeVisible();
-        await expect(picker.getByRole('button', { name: '2', exact: true })).toHaveAttribute('aria-current', 'page');
+        const product = (name: string): Locator =>
+            path === '/meals/add'
+                ? picker.getByText(name, { exact: true })
+                : picker.getByRole('button', { name: `Add ${name}`, exact: true });
+        const first = product('Product on page 1');
+        const second = product('Product on page 2');
+        await expect(first).toBeVisible();
+        await expect(second).toHaveCount(0);
+        await picker.getByRole('button', { name: 'Show more', exact: true }).click();
+        await expect(second, 'Picker did not display the requested page').toBeVisible();
+        await expect(first, 'Loading more products should preserve the previous page').toBeVisible();
     });
 }

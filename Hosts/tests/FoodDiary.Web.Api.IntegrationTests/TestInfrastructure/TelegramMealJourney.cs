@@ -27,26 +27,26 @@ internal static class TelegramMealJourney {
         using var meal = JsonDocument.Parse(await detail.Content.ReadAsStringAsync());
         JsonElement session = Assert.Single(meal.RootElement.GetProperty("aiSessions").EnumerateArray());
         JsonElement items = session.GetProperty("items");
-        JsonElement apple = Assert.Single(items.EnumerateArray(), item => string.Equals(item.GetProperty("nameEn").GetString(), "Apple", StringComparison.Ordinal));
+        JsonElement apple = Assert.Single(items.EnumerateArray(), item => string.Equals(item.GetProperty("nameEn").GetString(), "apple", StringComparison.Ordinal));
         JsonElement pear = Assert.Single(items.EnumerateArray(), item => string.Equals(item.GetProperty("nameEn").GetString(), "Pear", StringComparison.Ordinal));
         Assert.Multiple(
             () => Assert.Equal(occurredAt, meal.RootElement.GetProperty("date").GetDateTime()),
             () => Assert.Equal(assetId, meal.RootElement.GetProperty("imageAssetId").GetGuid()),
-            () => Assert.Equal(52, meal.RootElement.GetProperty("totalCalories").GetDouble()),
+            () => Assert.Equal(83.2, meal.RootElement.GetProperty("totalCalories").GetDouble()),
             () => Assert.Equal(2, items.GetArrayLength()),
             () => Assert.Equal("Яблоко", apple.GetProperty("nameLocal").GetString()),
-            () => Assert.Equal(75, apple.GetProperty("amount").GetDouble()),
-            () => Assert.Equal(39, apple.GetProperty("calories").GetDouble()),
+            () => Assert.Equal(120, apple.GetProperty("amount").GetDouble()),
+            () => Assert.Equal(62.4, apple.GetProperty("calories").GetDouble()),
             () => Assert.Equal("Груша", pear.GetProperty("nameLocal").GetString()),
-            () => Assert.Equal(25, pear.GetProperty("amount").GetDouble()),
-            () => Assert.Equal(13, pear.GetProperty("calories").GetDouble()));
+            () => Assert.Equal(40, pear.GetProperty("amount").GetDouble()),
+            () => Assert.Equal(20.8, pear.GetProperty("calories").GetDouble()));
         using HttpResponseMessage conflict = await client.PostAsJsonAsync(route, new { OccurredAtUtc = occurredAt.AddHours(1) });
         Assert.Equal(HttpStatusCode.Conflict, conflict.StatusCode);
         using HttpResponseMessage replay = await client.PostAsJsonAsync(route, new { OccurredAtUtc = occurredAt });
         Assert.Equal(HttpStatusCode.OK, replay.StatusCode);
         using var repeated = JsonDocument.Parse(await replay.Content.ReadAsStringAsync());
         Assert.Equal(mealId, repeated.RootElement.GetProperty("mealId").GetGuid());
-        await VerifyStatisticsAsync(client, expectedMeals: 1, expectedCalories: 52);
+        await VerifyStatisticsAsync(client, expectedMeals: 1, expectedCalories: 83.2);
         await VerifyOtherUserCannotAccessAsync(otherUserClient, route, mealId, occurredAt);
         using HttpResponseMessage undo = await client.PostAsync($"{route}/undo", content: null);
         Assert.Equal(HttpStatusCode.OK, undo.StatusCode);

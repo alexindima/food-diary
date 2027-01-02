@@ -24,10 +24,10 @@ public sealed record MealSummaryReadModel(
     public static Expression<Func<Meal, MealSummaryReadModel>> Projection { get; } = meal => new MealSummaryReadModel(
         meal.Date, meal.MealType, meal.TotalCalories, meal.TotalProteins, meal.TotalFats, meal.TotalCarbs,
         meal.Items.Count + meal.AiSessions.SelectMany(session => session.Items).Count(item => item.Resolution != MealAiItemResolution.Rejected)) {
-            Id = meal.Id,
-            ImageUrl = meal.ImageUrl,
-            TotalFiber = meal.TotalFiber,
-            UnknownNutrients = !meal.IsNutritionAutoCalculated ? ProductNutrient.None :
+        Id = meal.Id,
+        ImageUrl = meal.ImageUrl,
+        TotalFiber = meal.TotalFiber,
+        UnknownNutrients = !meal.IsNutritionAutoCalculated ? ProductNutrient.None :
                 (meal.Items.Any(item => item.SnapshotBaseAmount == null || item.SnapshotCaloriesPerBase == null ||
                     (item.SnapshotUnknownNutrients & ProductNutrient.Calories) != ProductNutrient.None) ? ProductNutrient.Calories : ProductNutrient.None) |
                 (meal.Items.Any(item => item.SnapshotBaseAmount == null || item.SnapshotProteinsPerBase == null ||
@@ -40,5 +40,5 @@ public sealed record MealSummaryReadModel(
                     (item.SnapshotUnknownNutrients & ProductNutrient.Fiber) != ProductNutrient.None) ? ProductNutrient.Fiber : ProductNutrient.None) |
                 (meal.Items.Any(item => item.SnapshotBaseAmount == null || item.SnapshotAlcoholPerBase == null ||
                     (item.SnapshotUnknownNutrients & ProductNutrient.Alcohol) != ProductNutrient.None) ? ProductNutrient.Alcohol : ProductNutrient.None),
-        };
+    };
 }

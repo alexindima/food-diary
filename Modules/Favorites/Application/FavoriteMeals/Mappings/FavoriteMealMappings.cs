@@ -18,9 +18,9 @@ public static class FavoriteMealMappings {
             source.TotalFats,
             source.TotalCarbs,
             source.ItemCount) {
-                TotalFiber = source.TotalFiber,
-                UnknownNutrients = source.UnknownNutrients,
-            };
+            TotalFiber = source.TotalFiber,
+            UnknownNutrients = source.UnknownNutrients,
+        };
 
     public static FavoriteMealModel ToModel(this FavoriteMealReadModel favorite) =>
         new(
@@ -35,10 +35,10 @@ public static class FavoriteMealMappings {
             favorite.TotalFats,
             favorite.TotalCarbs,
             favorite.ItemCount) {
-                ItemImageUrls = favorite.ItemImageUrls.Concat(favorite.AiImageUrls).Distinct(StringComparer.Ordinal).Take(4).ToArray(),
-                ImageUrl = favorite.ImageUrl,
-                TotalFiber = favorite.TotalFiber,
-                UnknownNutrients = favorite.UnknownNutrients,
-                ItemNames = favorite.ItemNames.Concat(favorite.AiItemNames).Distinct(StringComparer.Ordinal).Take(4).ToArray(),
-            };
+            ItemImageUrls = favorite.ItemImageUrls.Concat(favorite.AiImageUrls).Distinct(StringComparer.Ordinal).Take(4).ToArray(),
+            ImageUrl = favorite.ImageUrl,
+            TotalFiber = favorite.TotalFiber,
+            UnknownNutrients = favorite.UnknownNutrients,
+            ItemNames = favorite.ItemNames.Concat(favorite.AiItemNames).Distinct(StringComparer.Ordinal).Take(4).ToArray(),
+        };
 }

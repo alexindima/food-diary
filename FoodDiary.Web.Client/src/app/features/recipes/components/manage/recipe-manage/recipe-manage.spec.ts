@@ -6,6 +6,7 @@ import { provideRouter } from '@angular/router';
 import { firstValueFrom, type Observable, of, Subject } from 'rxjs';
 import { assert, describe, expect, it, vi } from 'vitest';
 
+import { stubScrollIntoView } from '../../../../../../testing/dom-testing';
 import { requiredItem } from '../../../../../../testing/required-item';
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { recipeFromSdk } from '../../../../../shared/api/sdk/recipe-sdk.mapper';
@@ -1515,6 +1516,7 @@ async function setupComponentAsync(
     overrides: Partial<RecipeManageFacadeMock> = {},
     developmentScreens?: { attach: (screen: DevelopmentScreen) => () => void },
 ): Promise<RecipeManageSetup> {
+    stubScrollIntoView();
     const facade = createRecipeManageFacadeMock(overrides);
 
     await TestBed.configureTestingModule({
@@ -1867,4 +1869,16 @@ describe('optional step ingredients', () => {
         component['removeIngredientFromStep']({ stepIndex: 0, ingredientIndex: 0 });
         expect(component['areStepsValid']()).toBe(true);
     });
+});
+
+it('ignores an empty multi-select result without adding blank ingredients or dirtying the recipe', async () => {
+    const { component, facade } = await setupComponentAsync({
+        openItemSelectionDialog: vi.fn().mockReturnValue(of({ type: 'Multiple', items: [] })),
+    });
+    const previous = component['recipeFormModel']();
+    facade.calculateAutoSummary.mockClear();
+    component['pickIngredient']();
+    expect(component['recipeFormModel']()).toBe(previous);
+    expect(component['recipeSignalForm']().dirty()).toBe(false);
+    expect(facade.calculateAutoSummary).not.toHaveBeenCalled();
 });

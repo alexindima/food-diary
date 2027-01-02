@@ -103,6 +103,7 @@
       "manualProteins",
       "missingIngredientCount",
       "name",
+      "preferredServings",
       "prepTime",
       "publicationReason",
       "publicationRevisionId",

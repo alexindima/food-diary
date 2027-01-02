@@ -111,10 +111,10 @@ public sealed class FavoriteMealQuery(ICompositionReadContext context) : IFavori
                 row.Source.TotalFats,
                 row.Source.TotalCarbs,
                 row.Source.ItemCount) {
-                    TotalFiber = row.Source.TotalFiber,
-                    ImageUrl = row.Source.ImageUrl,
-                    UnknownNutrients = ProductNutrientFields.Format(row.Source.UnknownNutrients),
-                })
+                TotalFiber = row.Source.TotalFiber,
+                ImageUrl = row.Source.ImageUrl,
+                UnknownNutrients = ProductNutrientFields.Format(row.Source.UnknownNutrients),
+            })
             .ToListAsync(cancellationToken);
     }
 }

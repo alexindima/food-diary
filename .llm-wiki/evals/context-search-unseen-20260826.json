@@ -674,10 +674,10 @@
     {
       "id": "unseen-v2-070",
       "cohort": "frontend",
-      "query": "client interface for nutrition database micronutrient mapper tests",
+      "query": "client interface for USDA daily micronutrient response mapping tests",
       "changeType": "Frontend",
       "expectedPaths": [
-        "FoodDiary.Web.Client/src/app/features/usda/lib/usda-micronutrient.mapper.spec.ts"
+        "FoodDiary.Web.Client/src/app/features/usda/api/usda.service.spec.ts"
       ]
     },
     {

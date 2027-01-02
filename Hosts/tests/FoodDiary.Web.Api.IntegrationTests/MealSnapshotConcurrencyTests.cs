@@ -290,7 +290,11 @@ public sealed class MealSnapshotConcurrencyTests(PostgresApiWebApplicationFactor
         Assert.Contains("count(", race.EditSql, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("\"MealItems\"", race.EditSql, StringComparison.Ordinal);
         Assert.DoesNotContain("\"Comment\"", race.EditSql, StringComparison.Ordinal);
-        Assert.DoesNotContain("\"MealAiSessions\"", race.EditSql, StringComparison.Ordinal);
+        // Count accepted AI items in the same statement without fetching descriptions or session notes.
+        Assert.Contains("\"MealAiSessions\"", race.EditSql, StringComparison.Ordinal);
+        Assert.Contains("\"Resolution\"", race.EditSql, StringComparison.Ordinal);
+        Assert.DoesNotContain("\"NameEn\"", race.EditSql, StringComparison.Ordinal);
+        Assert.DoesNotContain("\"Notes\"", race.EditSql, StringComparison.Ordinal);
         Assert.Multiple(
             () => Assert.Equal(150, favorite.TotalCalories),
             () => Assert.Equal(10, favorite.TotalProteins),

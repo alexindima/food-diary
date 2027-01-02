@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "contracts": 2119,
+    "contracts": 2121,
     "ambiguousContracts": 38,
-    "consumerEdges": 22073,
-    "productionConsumerEdges": 12390,
-    "testConsumerEdges": 9683,
-    "consumedContracts": 2119,
+    "consumerEdges": 22077,
+    "productionConsumerEdges": 12392,
+    "testConsumerEdges": 9685,
+    "consumedContracts": 2121,
     "unconsumedContracts": 0
   },
   "contracts": [
@@ -24798,6 +24798,23 @@
       "collisionClassification": "unique"
     },
     {
+      "name": "LookupFavoriteMealsHttpQuery",
+      "roles": [
+        "Query"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Favorites/Presentation/Features/FavoriteMeals/Requests/LookupFavoriteMealsHttpQuery.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
       "name": "LookupFavoriteMealsQuery",
       "roles": [
         "Query"
@@ -24810,6 +24827,23 @@
       ],
       "definitionPaths": [
         "Modules/Favorites/Application/FavoriteMeals/Queries/LookupFavoriteMeals/LookupFavoriteMealsQuery.cs"
+      ],
+      "ambiguous": false,
+      "collisionClassification": "unique"
+    },
+    {
+      "name": "LookupFavoriteRecipesHttpQuery",
+      "roles": [
+        "Query"
+      ],
+      "kinds": [
+        "record"
+      ],
+      "areas": [
+        "FoodDiary"
+      ],
+      "definitionPaths": [
+        "Modules/Favorites/Presentation/Features/FavoriteRecipes/Requests/LookupFavoriteRecipesHttpQuery.cs"
       ],
       "ambiguous": false,
       "collisionClassification": "unique"
@@ -221760,6 +221794,32 @@
       "referenceCount": 3
     },
     {
+      "contract": "LookupFavoriteMealsHttpQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Favorites/Presentation/Features/FavoriteMeals/Requests/LookupFavoriteMealsHttpQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Favorites/Presentation/Features/FavoriteMeals/Controllers/FavoriteMealsController.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "LookupFavoriteMealsHttpQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Favorites/Presentation/Features/FavoriteMeals/Requests/LookupFavoriteMealsHttpQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Favorites/tests/FoodDiary.Modules.Favorites.Presentation.Tests/FavoriteMealsRestoreControllerTests.cs",
+      "isTest": true,
+      "referenceCount": 1
+    },
+    {
       "contract": "LookupFavoriteMealsQuery",
       "roles": [
         "Query"
@@ -221836,6 +221896,32 @@
       "consumerPath": "Modules/Favorites/tests/FoodDiary.Modules.Favorites.Presentation.Tests/FavoriteMealsRestoreControllerTests.cs",
       "isTest": true,
       "referenceCount": 2
+    },
+    {
+      "contract": "LookupFavoriteRecipesHttpQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Favorites/Presentation/Features/FavoriteRecipes/Requests/LookupFavoriteRecipesHttpQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Favorites/Presentation/Features/FavoriteRecipes/Controllers/FavoriteRecipesController.cs",
+      "isTest": false,
+      "referenceCount": 1
+    },
+    {
+      "contract": "LookupFavoriteRecipesHttpQuery",
+      "roles": [
+        "Query"
+      ],
+      "definitionPaths": [
+        "Modules/Favorites/Presentation/Features/FavoriteRecipes/Requests/LookupFavoriteRecipesHttpQuery.cs"
+      ],
+      "consumerArea": "FoodDiary",
+      "consumerPath": "Modules/Favorites/tests/FoodDiary.Modules.Favorites.Presentation.Tests/FavoriteRecipesControllerTests.cs",
+      "isTest": true,
+      "referenceCount": 1
     },
     {
       "contract": "LookupFavoriteRecipesQuery",

@@ -39,8 +39,8 @@ public sealed class FavoriteMealSourceReadService(IMealProjectionReadRepository 
                 meal.TotalFats,
                 meal.TotalCarbs,
                 meal.ItemCount) {
-                    TotalFiber = meal.TotalFiber,
-                    UnknownNutrients = ProductNutrientFields.Format(meal.UnknownNutrients),
-                };
+                TotalFiber = meal.TotalFiber,
+                UnknownNutrients = ProductNutrientFields.Format(meal.UnknownNutrients),
+            };
     }
 }

@@ -28,8 +28,8 @@ public sealed class FavoriteRecipesController(ISender mediator) : AuthorizedCont
     [HttpGet("lookup")]
     [ProducesResponseType<IReadOnlyList<FavoriteRecipeLookupHttpResponse>>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
-    public Task<IActionResult> Lookup([FromCurrentUser] Guid userId, [FromQuery] Guid[] recipeIds) =>
-        HandleOk(recipeIds.ToLookupQuery(userId), static items => items.Select(item => item.ToHttpResponse()).ToArray());
+    public Task<IActionResult> Lookup([FromCurrentUser] Guid userId, [FromQuery] LookupFavoriteRecipesHttpQuery query) =>
+        HandleOk(query.RecipeIds.ToLookupQuery(userId), static items => items.Select(item => item.ToHttpResponse()).ToArray());
 
     [HttpPost]
     [ProducesResponseType<FavoriteRecipeHttpResponse>(StatusCodes.Status200OK)]

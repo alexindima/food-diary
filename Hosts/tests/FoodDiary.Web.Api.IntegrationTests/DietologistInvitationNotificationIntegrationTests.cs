@@ -86,7 +86,7 @@ public sealed class DietologistInvitationNotificationIntegrationTests(ApiWebAppl
         NotificationPayload notification = Assert.Single(notifications, x => string.Equals(x.Type, "DietologistInvitationAccepted", StringComparison.Ordinal));
         Assert.Equal("DietologistInvitationAccepted", notification.Type);
         Assert.Equal(relationship.InvitationId.ToString(), notification.ReferenceId);
-        Assert.Equal("/profile", notification.TargetUrl);
+        Assert.Equal("/profile?section=dietologist", notification.TargetUrl);
         Assert.False(notification.IsRead);
         Assert.False(string.IsNullOrWhiteSpace(notification.Title));
     }
@@ -108,7 +108,7 @@ public sealed class DietologistInvitationNotificationIntegrationTests(ApiWebAppl
         NotificationPayload notification = Assert.Single(notifications, x => string.Equals(x.Type, "DietologistInvitationDeclined", StringComparison.Ordinal));
         Assert.Equal("DietologistInvitationDeclined", notification.Type);
         Assert.Equal(relationship.InvitationId.ToString(), notification.ReferenceId);
-        Assert.Equal("/profile", notification.TargetUrl);
+        Assert.Equal("/profile?section=dietologist", notification.TargetUrl);
         Assert.False(notification.IsRead);
         Assert.False(string.IsNullOrWhiteSpace(notification.Title));
     }

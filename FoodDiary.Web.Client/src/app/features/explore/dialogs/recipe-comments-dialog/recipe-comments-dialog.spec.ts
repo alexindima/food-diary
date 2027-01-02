@@ -90,6 +90,23 @@ it('explains an unavailable target after a successful read without marking anoth
     expect(host.querySelector('article.is-pinned')).toBeNull();
 });
 
+it('blocks paging while sending a comment and keeps the draft on failure', () => {
+    const pending = new Subject<RecipeComment>();
+    createComment.mockReturnValue(pending);
+    const fixture = TestBed.createComponent(RecipeCommentsDialogComponent);
+    fixture.detectChanges();
+    const component = fixture.componentInstance;
+    component['draft'].set({ text: 'Retry this' });
+    component['submit']();
+    component['loadNext']();
+    expect(getComments).toHaveBeenCalledOnce();
+    const error = vi.spyOn(TestBed.inject(FdUiToastService), 'error');
+    pending.error(new Error('offline'));
+    expect(error).toHaveBeenCalledWith('PUBLIC_RECIPES.ACTION_ERROR');
+    expect(component['draft']().text).toBe('Retry this');
+    expect(component['submitting']()).toBe(false);
+});
+
 it('submits one trimmed reply and keeps comments unique when the next page overlaps', () => {
     const pending = new Subject<RecipeComment>();
     createComment.mockReturnValue(pending);

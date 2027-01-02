@@ -394,6 +394,8 @@ describe('ProductListFacade search', () => {
         expect(local.productData.items().map(product => product.id)).toEqual(['query-product']);
         expect(openFoodFactsService.search).not.toHaveBeenCalled();
         expect(local.offProducts()).toEqual([]);
+        expect(local.offLoading()).toBe(false);
+        expect(local.offError()).toBe(false);
     });
 
     it('keeps a mobile search visible with a query and closes an empty search after switching viewport', () => {
@@ -490,6 +492,29 @@ describe('ProductListFacade search results', () => {
 });
 
 describe('ProductListFacade favorites', () => {
+    it('keeps the stored portion if the server returns an existing favorite', () => {
+        const product = createProduct({ isFavorite: false });
+        facade.productData.setData(createPage([product]));
+        favoriteProductService.add.mockReturnValueOnce(
+            of(createFavoriteProduct({ hasPreferredPortion: true, preferredPortionAmount: 150 })),
+        );
+        facade.onProductFavoriteToggle(product);
+        expect(facade.productData.items()[0]).toMatchObject({ isFavorite: true, preferredPortionAmount: 150 });
+    });
+
+    it.each(['missing', 'wrong product', 'removed'])('handles a %s favorite after a refreshed lookup', scenario => {
+        const product = createProduct({ isFavorite: true, favoriteProductId: null });
+        facade.productData.setData(createPage([product]));
+        const removed = scenario === 'removed';
+        const id = scenario === 'wrong product' ? entityId<'product'>('different') : product.id;
+        productService.getById.mockReturnValueOnce(of({ ...product, id, isFavorite: !removed }));
+        facade.onProductFavoriteToggle(product);
+        expect(favoriteProductService.remove).not.toHaveBeenCalled();
+        expect(facade.favoriteLoadingIds().size).toBe(0);
+        expect(facade.productData.items()[0]?.isFavorite).toBe(!removed);
+        expect(toastService.error.mock.calls).toEqual(removed ? [] : [['PRODUCT_FAVORITES.REMOVE_ERROR']]);
+    });
+
     it('adds favorite product, syncs product state, and reloads favorites', () => {
         const product = createProduct({ id: entityId<'product'>('product-1'), isFavorite: false, favoriteProductId: null });
         facade.productData.setData(createPage([product]));
@@ -528,6 +553,48 @@ describe('Product creation from the catalog', () => {
         dialogService.open.mockReturnValue({ afterClosed: () => of(new ProductDetailActionResult(source.id, 'Duplicate', false)) });
         await facade.handleProductDetailsAsync(source);
         expect(navigationService.navigateToProductAddAsync).toHaveBeenCalledWith({ state: { copyFrom: source } });
+    });
+});
+
+describe('ProductListFacade disposed page', () => {
+    it('does not show a dialog error toast after the owning route has been destroyed', async () => {
+        const page = createEnvironmentInjector([ProductListFacade], TestBed.inject(EnvironmentInjector));
+        const catalog = page.get(ProductListFacade);
+        const closed = new Subject<void>();
+        dialogService.open.mockReturnValueOnce({ afterClosed: () => closed, close: vi.fn() });
+        const result = catalog.handleProductDetailsAsync(createProduct());
+        await vi.waitFor(() => {
+            expect(closed.observed).toBe(true);
+        });
+        closed.error(new Error('interrupted'));
+        page.destroy();
+        expect(await result).toBe(false);
+        expect(toastService.error).not.toHaveBeenCalled();
+    });
+
+    it('discards failed page correction after leaving the list', async () => {
+        const initial = readProductListQuery(convertToParamMap({ page: '2' }));
+        const writeAsync = vi.fn().mockRejectedValue(new Error('navigation cancelled'));
+        const page = createEnvironmentInjector(
+            [ProductListFacade, { provide: PRODUCT_LIST_QUERY_STATE, useValue: { initial, changes: new Subject(), writeAsync } }],
+            TestBed.inject(EnvironmentInjector),
+        );
+        productService.queryOverview.mockReturnValueOnce(
+            of({
+                allProducts: { ...createPage([]), page: 2 },
+                recentItems: [],
+                favoriteItems: [],
+                favoriteTotalCount: 0,
+            }),
+        );
+        productService.query.mockReturnValueOnce(of({ ...createPage([]), page: 2 }));
+        const catalog = page.get(ProductListFacade);
+        const fail = vi.spyOn(catalog.productData, 'fail');
+        TestBed.tick();
+        page.destroy();
+        expect(writeAsync).toHaveBeenCalledWith({ ...initial, page: 1 }, { replaceUrl: true });
+        await TestBed.inject(ApplicationRef).whenStable();
+        expect(fail).not.toHaveBeenCalled();
     });
 });
 
@@ -797,6 +864,9 @@ describe('ProductListFacade request lifecycle', () => {
         const options = requiredItem(dialogService.open.mock.calls, 0)[1] as { data: FavoriteFoodsData };
         expect(options.data.tab).toBe('products');
         expect(productService.queryOverview).not.toHaveBeenCalled();
+        if (options.data.changed === undefined) {
+            throw new Error('Expected a product favorites change handler');
+        }
         options.data.changed();
         TestBed.tick();
         expect(productService.queryOverview).toHaveBeenCalledOnce();

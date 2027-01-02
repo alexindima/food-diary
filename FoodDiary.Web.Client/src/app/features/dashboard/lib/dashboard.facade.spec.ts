@@ -1088,6 +1088,16 @@ describe('DashboardFacade meal mutations (1)', () => {
 });
 
 describe('DashboardFacade meal mutations (2)', () => {
+    it('does not navigate when a repeat lands on the currently selected profile day', async () => {
+        const { facade, snapshot } = setupFacade(() => ({ timeZoneId: 'Pacific/Kiritimati' }));
+        const meal = createMeal();
+        snapshot.meals.items.push(meal);
+        facade.initialize(new Date('2026-03-15T00:00:00'));
+        TestBed.tick();
+        mockMealDialog({ action: 'Repeat', id: meal.id, repeatedAt: '2026-03-14T12:30:00Z' });
+        expect(await facade.openMealDetailsAsync(meal.id)).toBeUndefined();
+    });
+
     it('opens with the selected profile day and returns the saved day without resubmitting the meal', async () => {
         const zone = 'Pacific/Kiritimati';
         const { facade, snapshot } = setupFacade(() => ({ timeZoneId: zone }));

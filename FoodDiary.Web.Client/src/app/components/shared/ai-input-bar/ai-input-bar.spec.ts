@@ -688,6 +688,17 @@ describe('AiInputActionBarComponent drafts', () => {
     });
 });
 describe('AiInputActionBarComponent meal entry', () => {
+    it('applies the widget finish only when requested by the dashboard', async () => {
+        await configureAiInputBarAsync({ isPremium: false, speechSupported: true });
+        const fixture = TestBed.createComponent(AiInputActionBarComponent);
+        fixture.detectChanges();
+        const composer = selectRecognitionControl(fixture, '.ai-input-bar__composer', HTMLDivElement);
+        expect(composer.classList).toContain('fd-ui-card-surface');
+        expect(composer.classList).not.toContain('fd-ui-card-surface--widget');
+        fixture.componentRef.setInput('surface', 'widget');
+        fixture.detectChanges();
+        expect(composer.classList).toContain('fd-ui-card-surface--widget');
+    });
     it.each([
         { isPremium: false, mode: 'create' },
         { isPremium: false, mode: 'emit' },
@@ -726,7 +737,9 @@ describe('AiInputActionBarComponent meal entry', () => {
         expect(manual.disabled).toBe(true);
         expect(history.disabled).toBe(true);
     });
+});
 
+describe('AiInputActionBarComponent meal prompt', () => {
     it('shows the meal context at rest and an example while typing without changing the accessible name', async () => {
         const { fixture } = await setupAiInputBarAsync('create');
         fixture.detectChanges();
@@ -799,6 +812,8 @@ describe('AiInputBarComponent diary time', () => {
         fixture.detectChanges();
         expect(clock).not.toHaveBeenCalled();
         component['voiceText'].set('eggs');
+        await component['submitTextAsync']();
+        expect(component['textClock']()?.original).toBe(original);
         await component['submitTextAsync']();
         expect(component['textClock']()?.original).toBe(original);
         await component['onTextReanalyzeAsync']();
@@ -1089,12 +1104,67 @@ describe('Premium prompts from the rendered AI composer', () => {
 });
 
 describe('AiInputBarComponent recognition recovery', () => {
+    it('retries only a failed nutrition calculation and ignores repeated retries after success', async () => {
+        const { component, aiFoodService, fixture } = await setupAiInputBarAsync();
+        fixture.detectChanges();
+        aiFoodService.calculateNutrition.mockReturnValueOnce(throwError(() => new Error('offline')));
+        component['voiceText'].set('eggs');
+        await component['submitTextAsync']();
+        expect(component['textNutrition']()).toBeNull();
+        await component['onTextRetryNutritionAsync']();
+        await component['onTextRetryNutritionAsync']();
+        expect(component['textNutrition']()).toEqual(NUTRITION);
+        expect(aiFoodService.parseFoodText).toHaveBeenCalledOnce();
+        expect(aiFoodService.calculateNutrition).toHaveBeenCalledTimes(2);
+    });
+
+    it('rejects a pending retry when the user has dismissed the text review', async () => {
+        const { component, aiFoodService, fixture } = await setupAiInputBarAsync();
+        fixture.detectChanges();
+        aiFoodService.calculateNutrition.mockReturnValueOnce(throwError(() => new Error('offline')));
+        component['voiceText'].set('eggs');
+        await component['submitTextAsync']();
+        const retry = component['onTextRetryNutritionAsync']();
+        component['dismissTextResult']();
+        await retry;
+        expect(aiFoodService.calculateNutrition).toHaveBeenCalledOnce();
+        expect(component['textNutrition']()).toBeNull();
+    });
+
+    it('ignores photo confirmations during and after dismissal', async () => {
+        const { component, aiFoodService, fixture } = await setupAiInputBarAsync();
+        fixture.detectChanges();
+        component['onPhotoSelected'](imageSelection('https://example.com/photo.jpg', 'asset-1'));
+        const confirmation = component['onPhotoConfirmedAsync']('');
+        component['dismissPhotoResult']();
+        await confirmation;
+        await component['onPhotoConfirmedAsync']('');
+        expect(aiFoodService.analyzeFoodImage).not.toHaveBeenCalled();
+    });
+
+    it('stops dictation and defaults an edited result without a submitted query to text', async () => {
+        const { component, fixture, speechRecognition } = await setupAiInputBarAsync('emit', { speechSupported: true });
+        const emit = vi.fn<(value: AiInputBarResult) => void>();
+        component.mealRecognized.subscribe(emit);
+        fixture.detectChanges();
+        await component['toggleMicAsync']();
+        expect(speechRecognition.isListening()).toBe(true);
+        component['onTextEditApplied']({ items: VISION_ITEMS, nutrition: NUTRITION });
+        component['onTextAddToMeal'](MEAL_DETAILS);
+        expect(emit).toHaveBeenCalledWith(expect.objectContaining({ source: 'Text' }));
+        expect(speechRecognition.isListening()).toBe(false);
+    });
+});
+
+describe('AiInputBarComponent saved meal recovery', () => {
     it('recalculates only nutrition for a saved meal and retains its original description and operation', async () => {
         const { component, aiFoodService, dialogService, fixture } = await setupAiInputBarAsync('create');
         const create = vi.fn<(value: AiInputBarResult) => void>();
         component.mealCreateRequested.subscribe(create);
         const job = { ...RECENT_JOB, description: 'egg without oil', nutrition: null, nutritionErrorCode: 'Ai.CalculationFailed' };
         dialogService.open.mockReturnValueOnce({ afterClosed: () => of(job) });
+        const review = TestBed.createComponent(AiPhotoResultComponent);
+        dialogService.open.mockReturnValueOnce({ componentInstance: review.componentInstance, close: vi.fn(), afterClosed: () => NEVER });
         aiFoodService.resumeRecognition.mockReturnValueOnce(
             of({
                 items: VISION_ITEMS,
@@ -1104,7 +1174,8 @@ describe('AiInputBarComponent recognition recovery', () => {
         fixture.detectChanges();
         component['openRecognitionHistory']();
         expect(aiFoodService.calculateNutrition).not.toHaveBeenCalled();
-        await component['retryNutritionAsync'](component['recognition'].photo);
+        review.componentInstance.retryNutritionRequested.emit();
+        await fixture.whenStable();
         expect(aiFoodService.calculateNutrition).toHaveBeenCalledExactlyOnceWith({ items: VISION_ITEMS });
         expect(aiFoodService.analyzeFoodImage).not.toHaveBeenCalled();
         component['onPhotoAddToMeal']({ ...MEAL_DETAILS, mealType: 'DINNER' });

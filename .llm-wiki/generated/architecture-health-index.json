@@ -12,7 +12,7 @@
     "unconsumedBackendContracts": 0,
     "selectorUnreferencedComponents": 131,
     "routedStandaloneComponents": 79,
-    "componentsWithoutDirectSpecs": 346,
+    "componentsWithoutDirectSpecs": 344,
     "criticalSymbolsWithoutTestReferences": 67,
     "explicitDebtMarkers": 14
   },
@@ -8817,25 +8817,6 @@
       "specPath": null
     },
     {
-      "class": "MealPickerComponent",
-      "selector": "fd-meal-picker",
-      "feature": "meals",
-      "path": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-picker/meal-picker.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-picker/meal-picker.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-picker/meal-picker.scss"
-      ],
-      "inputs": [
-        {
-          "name": "context",
-          "type": "MealPickerContext",
-          "required": true
-        }
-      ],
-      "outputs": [],
-      "specPath": null
-    },
-    {
       "class": "MealPickerPortionComponent",
       "selector": "fd-meal-picker-portion",
       "feature": "meals",
@@ -11225,19 +11206,6 @@
       "specPath": null
     },
     {
-      "class": "RecipePortionBalanceComponent",
-      "selector": "fd-recipe-portion-balance",
-      "feature": "recipes",
-      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-portion/recipe-portion-balance.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-portion/recipe-portion-balance.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-portion/recipe-portion-balance.scss"
-      ],
-      "inputs": [],
-      "outputs": [],
-      "specPath": null
-    },
-    {
       "class": "RecipePortionComponent",
       "selector": "fd-recipe-portion",
       "feature": "recipes",
@@ -11532,6 +11500,11 @@
         {
           "name": "mode",
           "type": "AiInputBarMode",
+          "required": false
+        },
+        {
+          "name": "surface",
+          "type": "FdUiCardSurface",
           "required": false
         },
         {

@@ -176,6 +176,7 @@ describe('MealDetailComponent item previews', () => {
     it('should include ai items in item count and preview', async () => {
         const meal: Meal = {
             ...mockMeal,
+            isNutritionAutoCalculated: false,
             items: [
                 {
                     id: entityId<'meal-item'>('item-1'),
@@ -200,7 +201,7 @@ describe('MealDetailComponent item previews', () => {
                             nameEn: 'AI item',
                             nameLocal: 'ИИ позиция',
                             amount: BASE_AMOUNT,
-                            unit: 'g',
+                            unit: 'ml',
                             calories: 0,
                             proteins: 0,
                             fats: 0,
@@ -216,6 +217,7 @@ describe('MealDetailComponent item previews', () => {
         const customComponent = await createComponentAsync(meal);
 
         expect(customComponent['viewModel']().itemPreview).toHaveLength(2);
+        expect(customComponent['items']()[1]).toMatchObject({ calories: null, grams: null });
         expect(customComponent['viewModel']().itemPreview.map(item => item.name)).toEqual(['Manual item', 'ИИ позиция']);
     });
 });

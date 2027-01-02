@@ -102,6 +102,17 @@ afterEach(() => {
 });
 
 describe('Product portion preview', () => {
+    it('shows the remaining budget before adding food even without a goal breakdown', async () => {
+        readDay.mockReturnValue(of({ ...balance, goals: undefined }));
+        const editor = open();
+        await settleAsync();
+        expect(editor.before()?.calories).toBe(balance.calories);
+        expect(editor.goals()).toBeNull();
+        draft.addProduct(food, INITIAL);
+        expect(editor.currentAmount()).toBe(0);
+        expect(editor.conflict()).toBe(true);
+    });
+
     it('uses the current day for an empty draft and keeps the same daily read when editing quantities', async () => {
         draft.updateDetails({ date: '2025-01-01' });
         const editor = open();
@@ -138,6 +149,7 @@ describe('Product portion preview', () => {
         expect(editor.hasOtherItems()).toBe(true);
         expect(editor.remaining()?.calories).toBe(WITH_SECOND_OVER);
         mode.set('replace');
+        expect(editor.before()?.calories).toBe(PORTION_CALORIES);
         expect(editor.totalAmount()).toBe(INPUT);
         expect(editor.remaining()?.calories).toBe(0);
         expect(draft.items().map(row => row.amount)).toEqual([INITIAL, EXTRA]);
@@ -210,6 +222,20 @@ describe('Product portion balance availability', () => {
 });
 
 describe('Product portion changes', () => {
+    it('keeps an unchanged row and refuses writes against a removed draft row', () => {
+        expect(draft.addItems([])).toBe(false);
+        draft.addProduct(food, INITIAL);
+        const [row] = draft.items();
+        if (row === undefined) {
+            throw new Error('Missing product');
+        }
+        expect(draft.setProductPortionWithUndo(row, food, INITIAL, 'replace')).toBe(true);
+        expect(draft.items()[0]).toBe(row);
+        draft.removeItem(row.key);
+        expect(draft.setProductPortionWithUndo(row, food, INPUT, 'replace')).toBe(false);
+        expect(draft.items()).toEqual([]);
+    });
+
     it('offers one undo for a merge, a replacement and removal of the final row', () => {
         draft.addProduct(food, INITIAL);
         draft.updateDetails({ date: '2026-03-12', comment: 'Note' });

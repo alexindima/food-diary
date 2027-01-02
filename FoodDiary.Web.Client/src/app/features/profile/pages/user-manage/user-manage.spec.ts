@@ -105,6 +105,17 @@ describe('UserManageComponent fasting reminder deep link', () => {
 });
 
 describe('UserManageComponent guided tour', () => {
+    it('leaves the notification destination pending if the panel is not mounted', async () => {
+        await createComponentAsync(null, profileSaveUser());
+        const host = fixture.nativeElement as HTMLElement;
+        host.querySelector('details[data-profile-settings="notifications"]')?.remove();
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate');
+        navigate.mockClear();
+        fixture.componentRef.setInput('section', 'notifications');
+        fixture.detectChanges();
+        expect(navigate).not.toHaveBeenCalled();
+    });
+
     it('opens the existing security panel on return from a Facebook connection', async () => {
         await createComponentAsync(null, profileSaveUser());
         const host = fixture.nativeElement as HTMLElement;

@@ -25,7 +25,7 @@ import { LocalizedNumberPipe } from '../../../../../shared/i18n/localized-number
 import { parseLocalDateInputValue } from '../../../../../shared/lib/local-date.utils';
 import { MealPickerCatalogFacade, type MealPickerTab } from '../../../lib/meal-picker/meal-picker-catalog.facade';
 import { type MealPickerContext, MealPickerSelectionFacade, pickerItem } from '../../../lib/meal-picker/meal-picker-selection.facade';
-import type { MealManualItemDialogResult } from '../meal-manual-item-dialog/meal-manual-item-dialog';
+import type { MealManualItemDialogResult } from '../meal-manage-lib/meal-manage.types';
 import { MealPickerResultsComponent } from './meal-picker-results';
 import { MealPickerSummaryComponent } from './meal-picker-summary';
 

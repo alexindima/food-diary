@@ -96,6 +96,10 @@ public sealed class RecipeNutritionReadIntegrationTests(PostgresDatabaseFixture 
                     item.TotalAlcohol, item.UnknownNutrients, item.ServingRevision) {
                     TotalGrams = item.CookedWeightGrams ?? RecipeServingRevision.TotalGrams(
                         item.Steps.SelectMany(step => step.Ingredients).Select(ingredient => (ingredient.Amount, ingredient.ProductBaseUnit))),
+                    CookedWeightGrams = item.CookedWeightGrams,
+                    PrepTime = item.PrepTime,
+                    CookTime = item.CookTime,
+                    IngredientCount = item.Steps.Sum(step => step.Ingredients.Count),
                     MissingIngredientCount = item.MissingIngredientCount,
                 }, actual[item.Id]);
             }

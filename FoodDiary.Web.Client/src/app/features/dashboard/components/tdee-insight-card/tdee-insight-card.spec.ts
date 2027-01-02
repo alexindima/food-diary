@@ -246,6 +246,8 @@ describe('TDEE details and goal panel', () => {
         fixture.componentRef.setInput('isApplyingGoal', false);
         fixture.componentRef.setInput('insight', { ...INSIGHT, currentCalorieTarget: null });
         component['onApplyGoal']();
+        fixture.componentRef.setInput('insight', null);
+        component['onApplyGoal']();
         expect(applied).not.toHaveBeenCalled();
     });
 });

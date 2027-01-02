@@ -341,3 +341,15 @@ function createRecipe(overrides: Partial<Recipe> = {}): Recipe {
         ...overrides,
     };
 }
+
+it('does not infer zero fiber or alcohol from instruction-only steps', () => {
+    const recipe = createRecipe({
+        totalFiber: null,
+        totalAlcohol: null,
+        isNutritionAutoCalculated: true,
+        steps: [{ id: 'empty', stepNumber: 1, instruction: 'Serve', ingredients: [] }],
+    });
+    const result = buildRecipeDetailViewModel(recipe, 'Unknown');
+    expect(result.fiber).toBeNull();
+    expect(result.alcohol).toBeNull();
+});

@@ -165,10 +165,9 @@ describe('Product catalog WebMCP editor navigation', () => {
         await screen.setFiltersAsync({ search: 'Pear' });
         harness.detectChanges();
         expect(filtered.observed).toBe(true);
-        expect(harness.routeNativeElement?.querySelector('.product-list__content[inert] fd-product-catalog')?.textContent).toContain(
-            PREVIOUS_RESULT,
-        );
-        expect(harness.routeNativeElement?.querySelector('fd-page-skeleton')).toBeNull();
+        const results = harness.routeNativeElement?.querySelector('.product-list__results');
+        expect(results?.querySelector('[aria-busy="true"] [inert] fd-page-skeleton fd-product-catalog')).toBeInstanceOf(Element);
+        expect(results?.textContent).not.toContain(PREVIOUS_RESULT);
         expect(registry.read()?.data).toMatchObject({ filters: { search: 'Pear' }, loading: true });
         await expect(screen.openEntityAsync(previousProduct.id)).rejects.toThrow('ID is not in the current product list');
         expect(getById).not.toHaveBeenCalled();
@@ -176,6 +175,7 @@ describe('Product catalog WebMCP editor navigation', () => {
         filtered.next(productPage(currentProduct));
         filtered.complete();
         harness.detectChanges();
+        expect(results?.querySelector('[aria-busy="true"], fd-page-skeleton')).toBeNull();
         expect(harness.routeNativeElement?.textContent).toContain(OWNING_RESULT);
         expect(harness.routeNativeElement?.textContent).not.toContain(PREVIOUS_RESULT);
         await expect(screen.openEntityAsync(previousProduct.id)).rejects.toThrow('ID is not in the current product list');

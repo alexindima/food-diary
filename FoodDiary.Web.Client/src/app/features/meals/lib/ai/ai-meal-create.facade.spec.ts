@@ -36,6 +36,15 @@ const AI_RESULT: AiInputBarResult = {
 };
 
 describe('AiMealCreateFacade', () => {
+    it('refreshes an uncertain diary and reports a failed undo', () => {
+        const { facade, action, aiMealCreateService, invalidation, toastService } = setupFacade(of(createMeal()));
+        aiMealCreateService.undo.mockReturnValue(throwError(() => new Error('offline')));
+        facade.createFromAiResult({ ...AI_RESULT, operationId: 'first' }).subscribe();
+        action.next();
+        expect(toastService.error).toHaveBeenCalledWith('AI_REVIEW.UNDO_ERROR');
+        expect(invalidation.dashboardVersion()).toBe(2);
+    });
+
     it('undoes the confirmed recognition only once and refreshes the diary', () => {
         const { facade, action, aiMealCreateService, invalidation } = setupFacade(of(createMeal()));
         facade.createFromAiResult({ ...AI_RESULT, operationId: 'first' }).subscribe();
@@ -54,7 +63,9 @@ describe('AiMealCreateFacade', () => {
         expect(toastService.error).toHaveBeenCalledWith(key);
         expect(facade.clearToken()).toBe(0);
     });
+});
 
+describe('AI meal save status', () => {
     it('sets saving state and increments clear token only after successful create', () => {
         const meal = createMeal();
         const { facade, aiMealCreateService, invalidation } = setupFacade(of(meal));

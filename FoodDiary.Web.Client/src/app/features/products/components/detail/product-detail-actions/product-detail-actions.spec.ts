@@ -32,6 +32,16 @@ function setup(
 }
 
 describe('Product detail menu', () => {
+    it('keeps the portion menu available outside the catalog only for eligible actions', () => {
+        const { fixture, actions } = setup(false, 0);
+        fixture.componentRef.setInput('catalog', false);
+        fixture.componentRef.setInput('inDraft', false);
+        expect(actions['hasMenu']()).toBe(true);
+        fixture.componentRef.setInput('amount', null);
+        expect(actions['hasMenu']()).toBe(false);
+        fixture.componentRef.setInput('inDraft', true);
+        expect(actions['hasMenu']()).toBe(true);
+    });
     it.each([
         [true, 0, true],
         [false, 0, false],

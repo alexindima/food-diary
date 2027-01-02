@@ -30,13 +30,13 @@ public static class FavoriteProductMappings {
             product.BaseUnit.ToString(),
             favorite.PreferredPortionAmount ?? product.DefaultPortionAmount,
             product.DefaultPortionAmount) {
-                HasPreferredPortion = favorite.PreferredPortionAmount.HasValue,
-                MeasurementRevision = product.MeasurementRevision,
-                BaseAmount = product.BaseAmount,
-                UnknownNutrients = product.UnknownNutrients,
-                ImageUrls = product.ImageUrls,
-                UsdaEnglishName = product.UsdaEnglishName,
-            };
+            HasPreferredPortion = favorite.PreferredPortionAmount.HasValue,
+            MeasurementRevision = product.MeasurementRevision,
+            BaseAmount = product.BaseAmount,
+            UnknownNutrients = product.UnknownNutrients,
+            ImageUrls = product.ImageUrls,
+            UsdaEnglishName = product.UsdaEnglishName,
+        };
     }
 
     public static FavoriteProductModel ToModel(this FavoriteProductReadModel favorite) {
@@ -72,12 +72,12 @@ public static class FavoriteProductMappings {
             favorite.BaseUnit.ToString(),
             favorite.PreferredPortionAmount ?? favorite.DefaultPortionAmount,
             favorite.DefaultPortionAmount) {
-                HasPreferredPortion = favorite.PreferredPortionAmount.HasValue,
-                MeasurementRevision = favorite.MeasurementRevision,
-                BaseAmount = favorite.BaseAmount,
-                UnknownNutrients = ProductNutrientFields.Format(favorite.UnknownNutrients),
-                ImageUrls = favorite.ImageUrls,
-                UsdaEnglishName = favorite.UsdaEnglishName,
-            };
+            HasPreferredPortion = favorite.PreferredPortionAmount.HasValue,
+            MeasurementRevision = favorite.MeasurementRevision,
+            BaseAmount = favorite.BaseAmount,
+            UnknownNutrients = ProductNutrientFields.Format(favorite.UnknownNutrients),
+            ImageUrls = favorite.ImageUrls,
+            UsdaEnglishName = favorite.UsdaEnglishName,
+        };
     }
 }
