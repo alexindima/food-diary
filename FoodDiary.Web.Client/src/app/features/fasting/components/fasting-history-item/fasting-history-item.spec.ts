@@ -34,8 +34,13 @@ describe('FastingHistoryItemComponent', () => {
         fixture.componentInstance['historyToggle'].subscribe(historyToggle);
         const element = getElement(fixture);
 
-        getButtonByText(element, 'FASTING.SHOW_CHECK_IN_CHART').click();
-        getButtonByText(element, 'FASTING.SHOW_CHECK_INS').click();
+        const chart = getButtonByText(element, 'FASTING.SHOW_CHECK_IN_CHART');
+        const toggle = getButtonByText(element, 'FASTING.SHOW_CHECK_INS');
+        expect(chart.classList.contains('fd-ui-button--appearance-inline-action')).toBe(true);
+        expect(toggle.classList.contains('fd-ui-button--appearance-inline-action')).toBe(true);
+        expect(toggle.getAttribute('aria-expanded')).toBe('false');
+        chart.click();
+        toggle.click();
 
         expect(chartOpen).toHaveBeenCalledWith(fixture.componentInstance['historyItem']().session);
         expect(historyToggle).toHaveBeenCalledWith('session-1');
@@ -76,8 +81,8 @@ function getElement(fixture: ComponentFixture<FastingHistoryItemComponent>): HTM
     return fixture.nativeElement as HTMLElement;
 }
 
-function getButtonByText(element: HTMLElement, text: string): HTMLElement {
-    const button = Array.from(element.querySelectorAll<HTMLElement>('fd-ui-button')).find(item => item.textContent.includes(text));
+function getButtonByText(element: HTMLElement, text: string): HTMLButtonElement {
+    const button = Array.from(element.querySelectorAll('button')).find(item => item.textContent.includes(text));
     if (button === undefined) {
         throw new Error(`Button with text "${text}" was not found.`);
     }

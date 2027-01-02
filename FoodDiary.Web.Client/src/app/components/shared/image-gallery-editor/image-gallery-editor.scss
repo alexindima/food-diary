@@ -108,13 +108,6 @@
     .recognition-photos__preview,
     .recognition-photos__empty {
         display: grid;
-        --fd-button-height: 100%;
-        --fd-button-height-explicit: 100%;
-        --fd-button-width: 100%;
-        --fd-button-min-width: 0;
-        --fd-button-padding-x: 0;
-        --fd-button-transform-hover: none;
-        --fd-button-transform-active: none;
     }
     .recognition-photos__preview {
         position: absolute;

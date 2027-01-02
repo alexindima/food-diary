@@ -48,6 +48,7 @@
             </select>
             <fd-ui-button
                 class="ai-photo-result__edit-remove"
+                appearance="remove-icon"
                 variant="danger"
                 fill="text"
                 icon="delete"
@@ -63,6 +64,14 @@
         }
     }
 </div>
-<fd-ui-button class="ai-photo-result__edit-add" variant="secondary" appearance="dashed" fullWidth (click)="itemAdded.emit()">
-    + {{ 'MEAL_MANAGE.PHOTO_AI_DIALOG.ADD_ITEM' | translate }}
+<fd-ui-button
+    class="ai-photo-result__edit-add"
+    variant="secondary"
+    appearance="dashed"
+    fill="outline"
+    fullWidth
+    icon="add"
+    (click)="itemAdded.emit()"
+>
+    {{ 'MEAL_MANAGE.PHOTO_AI_DIALOG.ADD_ITEM' | translate }}
 </fd-ui-button>

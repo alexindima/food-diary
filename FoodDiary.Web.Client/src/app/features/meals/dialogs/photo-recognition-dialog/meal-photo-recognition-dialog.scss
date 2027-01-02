@@ -197,11 +197,14 @@
 }
 
 .photo-ai-dialog__edit-list {
+    container: photo-edit-list / inline-size;
     padding: var(--fd-space-card-section-gap);
 }
 
 .photo-ai-dialog__edit-row {
-    grid-template-columns: 28px minmax(0, 2fr) minmax(0, 0.8fr) minmax(0, 0.7fr) minmax(0, 1fr) 28px;
+    grid-template-columns: var(--fd-size-control-xxs) minmax(0, 2fr) minmax(0, 0.8fr) minmax(0, 0.7fr) minmax(0, 1fr) var(
+            --fd-size-control-touch
+        );
     padding: var(--fd-space-card-item-gap) var(--fd-space-card-section-gap);
     border-radius: var(--photo-ai-field-radius);
     border: var(--fd-border-width) solid var(--photo-ai-border);
@@ -228,70 +231,15 @@
     text-align: right;
 }
 
-.photo-ai-dialog__edit-remove {
-    --fd-button-width: var(--fd-size-control-xs);
-    --fd-button-min-width: var(--fd-size-control-xs);
-    --fd-button-height: var(--fd-size-control-xs);
-    --fd-button-height-explicit: var(--fd-size-control-xs);
-    --fd-button-padding-x: 0;
-    --fd-button-background-default: transparent;
-    --fd-button-background-hover: transparent;
-    --fd-button-background-active: transparent;
-    --fd-button-border-default: transparent;
-    --fd-button-border-hover: transparent;
-    --fd-button-border-active: transparent;
-    --fd-button-text-default: var(--fd-color-slate-400);
-    --fd-button-text-hover: var(--fd-color-danger);
-    --fd-button-text-active: var(--fd-color-danger);
-    --fd-button-shadow-default: var(--fd-shadow-none);
-    --fd-button-shadow-hover: var(--fd-shadow-none);
-    --fd-button-shadow-active: var(--fd-shadow-none);
-    --fd-button-transform-hover: none;
-    --fd-button-transform-active: none;
-    --fd-button-icon-size: var(--fd-size-icon-md);
-}
-
 .photo-ai-dialog__edit-add {
     margin-top: var(--fd-space-card-item-gap);
     --fd-button-height: var(--fd-size-control-md-plus);
-    --fd-button-height-explicit: var(--fd-size-control-md-plus);
     --fd-button-border-radius: var(--fd-radius-pill);
-    --fd-button-text-default: var(--fd-color-slate-500);
-    --fd-button-text-hover: var(--fd-color-slate-700);
-    --fd-button-text-active: var(--fd-color-slate-700);
 }
 
 .photo-ai-dialog__title-actions {
     padding-left: var(--fd-space-card-inline-gap);
     margin-left: auto;
-}
-
-.photo-ai-dialog__edit-toggle {
-    --fd-button-font-size: var(--fd-text-action-size);
-    --fd-button-font-weight: var(--fd-text-action-weight);
-}
-
-.photo-ai-dialog__action-button {
-    --fd-button-width: var(--fd-size-control-xs);
-    --fd-button-min-width: var(--fd-size-control-xs);
-    --fd-button-height: var(--fd-size-control-xs);
-    --fd-button-height-explicit: var(--fd-size-control-xs);
-    --fd-button-padding-x: 0;
-    --fd-button-background-default: transparent;
-    --fd-button-background-hover: transparent;
-    --fd-button-background-active: transparent;
-    --fd-button-border-default: transparent;
-    --fd-button-border-hover: transparent;
-    --fd-button-border-active: transparent;
-    --fd-button-text-default: var(--fd-color-slate-400);
-    --fd-button-text-hover: var(--fd-color-slate-500);
-    --fd-button-text-active: var(--fd-color-slate-500);
-    --fd-button-shadow-default: var(--fd-shadow-none);
-    --fd-button-shadow-hover: var(--fd-shadow-none);
-    --fd-button-shadow-active: var(--fd-shadow-none);
-    --fd-button-transform-hover: none;
-    --fd-button-transform-active: none;
-    --fd-button-icon-size: var(--fd-size-icon-md);
 }
 
 .photo-ai-dialog__table {
@@ -441,13 +389,26 @@
     .photo-ai-dialog__nutrition-bar {
         width: 100%;
     }
+}
 
+@container photo-edit-list (width < 34rem) {
     .photo-ai-dialog__edit-row {
-        grid-template-columns: 28px minmax(0, 1fr) minmax(72px, 0.7fr) minmax(72px, 0.7fr) 28px;
+        grid-template-columns: var(--fd-size-control-xxs) repeat(2, minmax(0, 1fr)) var(--fd-size-control-touch);
+        padding-inline: var(--fd-space-card-inline-gap);
+    }
+
+    .photo-ai-dialog__edit-field--name,
+    .photo-ai-dialog__edit-field--amount,
+    .photo-ai-dialog__edit-field--unit {
+        grid-column: span 2;
     }
 
     .photo-ai-dialog__edit-field--resolution {
-        grid-column: 2 / 5;
+        grid-column: 1 / -1;
+    }
+
+    .photo-ai-dialog__edit-remove {
+        grid-area: 1 / 4;
     }
 }
 @media (prefers-reduced-motion: reduce) {

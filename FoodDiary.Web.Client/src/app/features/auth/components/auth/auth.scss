@@ -5,10 +5,8 @@
     width: min(100%, 520px);
 
     --fd-button-height: var(--fd-size-control-touch);
-    --fd-button-height-explicit: auto;
     --fd-button-font-size: var(--fd-text-body-sm-size);
     --fd-button-border-radius: var(--fd-radius-lg);
-    --fd-button-white-space: normal;
 
     &__field[hidden] {
         display: none;
@@ -51,42 +49,11 @@
         align-self: flex-start;
         max-width: 100%;
         margin-top: calc(var(--fd-space-card-tight-gap) - var(--fd-space-card-item-gap));
-        --fd-button-width: auto;
-        --fd-button-white-space: normal;
-        --fd-button-min-width: auto;
-        --fd-button-height: auto;
-        --fd-button-height-explicit: auto;
-        --fd-button-padding-x: 0;
-        --fd-button-text-padding-x: 0;
-        --fd-button-border-radius: 0;
-        --fd-button-font-size: var(--fd-text-body-sm-size);
         --fd-button-line-height: var(--fd-text-body-sm-line-height);
         --fd-button-font-weight: var(--fd-font-weight-medium);
-        --fd-button-secondary-text-background-default: transparent;
-        --fd-button-secondary-text-background-hover: transparent;
-        --fd-button-secondary-text-background-active: transparent;
-        --fd-button-secondary-text-border-default: transparent;
-        --fd-button-secondary-text-border-hover: transparent;
-        --fd-button-secondary-text-border-active: transparent;
-        --fd-button-secondary-text-text-default: var(--fd-color-primary-700);
-        --fd-button-secondary-text-text-hover: var(--fd-color-primary-800);
-        --fd-button-secondary-text-text-active: var(--fd-color-primary-800);
-        --fd-button-text-hover: var(--fd-color-primary-800);
-        --fd-button-text-active: var(--fd-color-primary-800);
-        --fd-button-shadow-default: var(--fd-shadow-none);
-        --fd-button-shadow-hover: var(--fd-shadow-none);
-        --fd-button-shadow-active: var(--fd-shadow-none);
-        --fd-button-transform-hover: none;
-        --fd-button-transform-active: none;
-
-        :deep(.fd-ui-button) {
-            text-decoration: none;
-            text-underline-offset: 0.18em;
-        }
-
-        :deep(.fd-ui-button:hover .fd-ui-button__label) {
-            text-decoration: underline;
-        }
+        --fd-button-inline-color: var(--fd-color-primary-700);
+        --fd-button-inline-hover-color: var(--fd-color-primary-800);
+        --fd-button-inline-active-color: var(--fd-color-primary-800);
     }
 
     &__link--center,
@@ -127,6 +94,5 @@
 
     &__actions {
         min-width: 0;
-        --fd-button-white-space: normal;
     }
 }

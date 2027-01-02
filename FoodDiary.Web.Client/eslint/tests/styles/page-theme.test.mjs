@@ -4,6 +4,7 @@ import { test } from 'node:test';
 
 import stylelint from 'stylelint';
 
+import { ruleName as presetRule } from '../../../stylelint-rules/no-button-preset-copy.js';
 import { ruleName } from '../../../stylelint-rules/no-page-theme-overrides.js';
 import { clientRoot } from '../../scopes.js';
 
@@ -77,4 +78,61 @@ test('theme owners, nested components and explicit shell exceptions remain indep
     ]) {
         assert.deepEqual(await lint(file, `.example { ${property}: inherit; }\n.panel { --fd-radius-card: 0; }`), [[ruleName, 2]], file);
     }
+});
+
+const nested = [
+    'src/app/components/shared/ai-input-bar/ai-input-bar.scss',
+    'src/app/features/auth/components/auth/auth.scss',
+    'projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users-table.scss',
+];
+
+test('component styles reject unused hooks, missing reads and unsupported deep selectors', async () => {
+    const code = [
+        '.chip { --fd-icon-color: currentcolor; }',
+        '.tabs { --fd-segmented-toggle-gap: 0; }',
+        '.action { --fd-button-secondary-text-hover: currentcolor; }',
+        '.active { --fd-button-secondary-text-text-active: currentcolor; }',
+        '.hint fd-ui-icon { font-size: var(--fd-text-page-title-size); }',
+        '.link { :deep(.fd-ui-button__label) { display: inline-flex; } }',
+        '.remove { --fd-button-text-hover: var(--fd-color-danger); }',
+        '.caption { font-size: var(--fd-text-page-title-mobile-size); }',
+        '.icon { --fd-icon-size: var(--fd-size-icon-sm); }',
+        '.inline { --fd-button-inline-hover-color: var(--fd-color-text-strong); }',
+    ].join('\n');
+    for (const file of nested) {
+        assert.deepEqual(
+            await lint(file, code),
+            [
+                [ruleName, 1],
+                [ruleName, 2],
+                [ruleName, 3],
+                [ruleName, 4],
+                [ruleName, 5],
+                ['selector-pseudo-class-no-unknown', 6],
+            ],
+            file,
+        );
+    }
+});
+
+test('shared appearances own the complete thumbnail, remove icon and inline action presets', async () => {
+    const code = [
+        '.photo { --fd-button-height: 100%; --fd-button-height-explicit: 100%; --fd-button-width: 100%; --fd-button-min-width: 0; --fd-button-padding-x: 0; --fd-button-transform-hover: none; --fd-button-transform-active: none; }',
+        '.remove { --fd-button-background-hover: transparent; --fd-button-background-active: transparent; --fd-button-border-default: transparent; --fd-button-text-hover: var(--fd-color-danger); --fd-button-text-active: var(--fd-color-danger); --fd-button-shadow-hover: var(--fd-shadow-none); }',
+        '.link { --fd-button-text-padding-x: 0; --fd-button-secondary-text-background-default: transparent; --fd-button-secondary-text-background-hover: transparent; --fd-button-secondary-text-background-active: transparent; --fd-button-secondary-text-border-default: transparent; --fd-button-shadow-default: var(--fd-shadow-none); }',
+        '.details { --fd-button-height: 100%; --fd-button-height-explicit: 100%; --fd-button-width: 100%; --fd-button-min-width: 0; --fd-button-padding-x: 0; .aux { --fd-button-transform-hover: none; --fd-button-transform-active: none; } }',
+        '.saved { --fd-button-secondary-text-background-hover: transparent; --fd-button-secondary-text-background-active: transparent; }',
+    ].join('\n');
+    for (const file of nested) {
+        assert.deepEqual(
+            await lint(file, code),
+            [
+                [presetRule, 1],
+                [presetRule, 2],
+                [presetRule, 3],
+            ],
+            file,
+        );
+    }
+    assert.deepEqual(await lint('projects/fd-ui-kit/src/lib/button/fd-ui-button.scss', code), []);
 });

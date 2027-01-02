@@ -634,7 +634,7 @@ Primary solid fill pairs the theme's primary 700–900 gradient shades with its 
 - `type?: 'button' | 'submit' | 'reset'`
 - `variant?: 'primary' | 'secondary' | 'danger' | 'info' | 'ghost' | 'outline'`
 - `fill?: 'solid' | 'outline' | 'text' | 'ghost'`
-- `appearance?: 'default' | 'toolbar' | 'toggle-icon' | 'tinted' | 'action-row' | 'compact-action' | 'card-action' | 'dashed' | 'plain-icon' | 'muted-icon' | 'brand-action' | 'ai-action' | 'chip' | 'filter-chip'`
+- `appearance?: 'default' | 'toolbar' | 'toggle-icon' | 'tinted' | 'action-row' | 'inline-action' | 'remove-icon' | 'thumbnail' | 'ai-capture' | 'compact-action' | 'card-action' | 'dashed' | 'plain-icon' | 'muted-icon' | 'brand-action' | 'ai-action' | 'chip' | 'filter-chip'`
 - `contentFeedback?: boolean` (default `false`) for secondary buttons
 - `size?: 'xs' | 'sm' | 'md' | 'lg'`
 - `icon?: string` (icon name)
@@ -654,6 +654,12 @@ Primary solid fill pairs the theme's primary 700–900 gradient shades with its 
 Use these inputs for native button semantics. Host `[attr.aria-*]` bindings describe the component wrapper.
 
 Use `appearance="tinted"` for a text action with a subtle background. Use `appearance="action-row"` with `fill="text"`, `fullWidth` and `stretchContent` for a settings row. For an icon that switches views, use `appearance="toggle-icon"` with `variant="secondary"`, `fill="text"`, `ariaLabel` and `ariaPressed`. The pressed state controls the highlight.
+
+Use `appearance="inline-action"` on a secondary text button to keep the surface clear when hovering or pressing. The label and icon share keyboard focus. Override `--fd-button-inline-color`, `--fd-button-inline-hover-color` and `--fd-button-inline-active-color` on the host when the action needs a distinct tone.
+
+Use `appearance="remove-icon"` with `variant="danger"`, `fill="text"`, `icon="delete"` and a descriptive `ariaLabel`. Reserve a full touch target in the parent grid. Both inline and remove actions enable content feedback automatically.
+
+Use `appearance="thumbnail"` with text fill inside a sized image cell. The native control fills the cell without moving on hover or press. Use `appearance="ai-capture"` with the secondary variant for camera and microphone controls. The microphone's `ariaPressed` switches its palette during recording. Keep icon-only actions accessible via `ariaLabel`.
 
 Use `cardAction` for standard card buttons. Choose `outline` for initial actions or `tinted` for recurring actions. Both use a compact primary outline. The inline `primary` action is a small solid button. Use `primary` and `secondary` with `fullWidth` in paired columns for a 32px phone surface and 44px desktop control. Leave `appearance`, `size`, `variant` and `fill` to the preset. The existing button retains focus, loading and accessibility behavior.
 

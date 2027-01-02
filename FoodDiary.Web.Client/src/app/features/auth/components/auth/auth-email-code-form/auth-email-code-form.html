@@ -92,6 +92,7 @@
             [class.auth__link]="!sent()"
             [class.auth__link--center]="!sent()"
             [fill]="sent() ? 'outline' : 'text'"
+            [appearance]="sent() ? 'default' : 'inline-action'"
             [fullWidth]="true"
             [disabled]="busy()"
             [disabledReason]="'COMMON.LOADING' | translate"

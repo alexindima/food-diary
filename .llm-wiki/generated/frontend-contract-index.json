@@ -47574,10 +47574,11 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-details-panel/ai-photo-details-panel.html",
       "occurrences": 2,
       "inputsUsed": [
+        "appearance",
+        "ariaExpanded",
         "disabled",
         "disabledReason",
         "fill",
-        "size",
         "variant"
       ],
       "outputsHandled": []
@@ -47606,6 +47607,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result-actions/ai-photo-result-actions.html",
       "occurrences": 3,
       "inputsUsed": [
+        "appearance",
         "ariaLabel",
         "disabled",
         "disabledReason",
@@ -47624,10 +47626,10 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-photo-result/ai-photo-result-header.html",
       "occurrences": 2,
       "inputsUsed": [
+        "appearance",
         "ariaLabel",
         "fill",
         "icon",
-        "size",
         "variant"
       ],
       "outputsHandled": []
@@ -47850,6 +47852,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/image-gallery-editor/image-gallery-editor.html",
       "occurrences": 2,
       "inputsUsed": [
+        "appearance",
         "ariaDescribedBy",
         "ariaLabel",
         "disabled",
@@ -48030,9 +48033,9 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/components/shared/notice-banner/notice-banner.html",
       "occurrences": 1,
       "inputsUsed": [
+        "appearance",
         "fill",
         "loading",
-        "size",
         "type",
         "variant"
       ],
@@ -48215,6 +48218,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth-address/auth-address.html",
       "occurrences": 1,
       "inputsUsed": [
+        "appearance",
         "ariaLabel",
         "disabled",
         "disabledReason",
@@ -48314,6 +48318,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/components/auth/auth.html",
       "occurrences": 1,
       "inputsUsed": [
+        "appearance",
         "disabled",
         "disabledReason",
         "fill",
@@ -49762,6 +49767,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-history-item/fasting-history-item.html",
       "occurrences": 2,
       "inputsUsed": [
+        "appearance",
         "ariaControls",
         "ariaExpanded",
         "fill",
@@ -50986,6 +50992,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/photo-recognition-dialog/meal-photo-result-actions/meal-photo-result-actions.html",
       "occurrences": 2,
       "inputsUsed": [
+        "appearance",
         "ariaLabel",
         "disabled",
         "fill",
@@ -61071,7 +61078,8 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-picker/meal-picker-summary.html",
       "occurrences": 2,
       "inputsUsed": [
-        "name"
+        "name",
+        "size"
       ],
       "outputsHandled": []
     },

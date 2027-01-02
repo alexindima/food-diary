@@ -5,7 +5,7 @@
             <div class="photo-ai-dialog__edit-handle fd-inline-center" cdkDragHandle>
                 <fd-ui-icon name="drag_indicator" />
             </div>
-            <div class="fd-stack fd-gap-card-inline fd-min-w-0">
+            <div class="photo-ai-dialog__edit-field--name fd-stack fd-gap-card-inline fd-min-w-0">
                 <label class="fd-ui-caption" [attr.for]="`saved-ai-${item.id}-name`">{{
                     'MEAL_MANAGE.PHOTO_AI_DIALOG.FIELD_NAME' | translate: { row: i + 1 }
                 }}</label>
@@ -19,7 +19,7 @@
                     (input)="updateItem(i, 'name', nameInput.value)"
                 />
             </div>
-            <div class="fd-stack fd-gap-card-inline fd-min-w-0">
+            <div class="photo-ai-dialog__edit-field--amount fd-stack fd-gap-card-inline fd-min-w-0">
                 <label class="fd-ui-caption" [attr.for]="`saved-ai-${item.id}-amount`">{{
                     'MEAL_MANAGE.PHOTO_AI_DIALOG.FIELD_AMOUNT' | translate: { row: i + 1 }
                 }}</label>
@@ -34,7 +34,7 @@
                     (input)="updateItem(i, 'amount', amountInput.value)"
                 />
             </div>
-            <div class="fd-stack fd-gap-card-inline fd-min-w-0">
+            <div class="photo-ai-dialog__edit-field--unit fd-stack fd-gap-card-inline fd-min-w-0">
                 <label class="fd-ui-caption" [attr.for]="`saved-ai-${item.id}-unit`">{{
                     'MEAL_MANAGE.PHOTO_AI_DIALOG.FIELD_UNIT' | translate: { row: i + 1 }
                 }}</label>
@@ -70,6 +70,7 @@
             </div>
             <fd-ui-button
                 class="photo-ai-dialog__edit-remove"
+                appearance="remove-icon"
                 variant="danger"
                 fill="text"
                 icon="delete"
@@ -89,6 +90,7 @@
     type="button"
     class="photo-ai-dialog__edit-add"
     appearance="dashed"
+    fullWidth
     variant="secondary"
     fill="outline"
     icon="add"

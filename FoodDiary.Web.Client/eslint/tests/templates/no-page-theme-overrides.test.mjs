@@ -68,3 +68,56 @@ test('static, lazy and shared page templates inherit the theme, including newly 
         assert.deepEqual(lint(file, template), [], file);
     }
 });
+
+test('nested views validate literal style names and references without applying the page density rule', async () => {
+    const eslint = new ESLint();
+    const template = [
+        '<div [style.--fd-button-secondary-text-hover]="color()"></div>',
+        '<div style="--fd-icon-color: currentcolor"></div>',
+        `<div [ngStyle]="{ '--fd-segmented-toggle-gap': gap() }"></div>`,
+        `<div [style.font-size]="'var(--fd-text-page-title-size)'"></div>`,
+        '<div style="color: var(--fd-button-secondary-text-text-active)"></div>',
+        '<div [style.--fd-radius-card]="radius()"></div>',
+        '<div [style.--fd-fasting-day-progress]="progress()"></div>',
+        '<fd-ui-button [style.--fd-button-text-hover]="color()" />',
+        '<span [title]="\'var(--fd-text-page-title-size)\'"></span>',
+    ].join('\n');
+    for (const file of [
+        'src/app/components/shared/ai-input-bar/ai-input-bar.html',
+        'src/app/features/cycle-tracking/pages/cycle-history-card/cycle-history-card.html',
+        'projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users-table.html',
+    ]) {
+        const config = await eslint.calculateConfigForFile(file);
+        assert.equal(config.rules['local/no-page-theme-overrides'][0], 2, file);
+        assert.deepEqual(
+            lint(file, template),
+            [
+                ['button', 1, 6],
+                ['unused', 2, 6],
+                ['unused', 3, 6],
+                ['unused', 4, 6],
+                ['unused', 5, 6],
+            ],
+            file,
+        );
+    }
+    assert.deepEqual(lint('projects/fd-ui-kit/src/lib/button/fd-ui-button.html', template), []);
+});
+
+test('secondary text actions reject the solid palette only for explicit variant and fill', () => {
+    const button = (inputs, property) => `<fd-ui-button [style.--fd-button-${property}]="value()" ${inputs} />`;
+    const text = 'variant="secondary" fill="text"';
+    const template = [
+        button(text, 'secondary-background-hover'),
+        button(`[variant]="'secondary'" [fill]="'text'"`, 'secondary-text-default'),
+        button(text, 'secondary-text-background-active'),
+        button(text, 'secondary-text-text-default'),
+        button(text, 'text-hover'),
+        button('variant="secondary" fill="outline"', 'secondary-background-hover'),
+        button('variant="secondary" [fill]="fill()"', 'secondary-background-hover'),
+    ].join('\n');
+    assert.deepEqual(lint(client, template), [
+        ['palette', 1, 15],
+        ['palette', 2, 15],
+    ]);
+});

@@ -15,10 +15,5 @@
 }
 .choices fd-ui-button {
     flex: 1 1 auto;
-    --fd-button-width: 100%;
     max-width: 100%;
-    --fd-button-height: auto;
-    --fd-button-min-width: 0;
-    --fd-button-padding-x: var(--fd-space-card-item-gap);
-    white-space: normal;
 }

@@ -370,6 +370,54 @@
     }
 }
 
+.fd-ui-button--appearance-inline-action {
+    --fd-button-secondary-text-text-default: var(--fd-button-inline-color);
+    --btn-emphasis: var(--fd-button-inline-hover-color);
+    border: 0;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+
+    &:is(:active, .fd-ui-button--touch-pressed) {
+        --btn-emphasis: var(--fd-button-inline-active-color);
+    }
+
+    .fd-ui-button__label {
+        display: inline-flex;
+        align-items: center;
+        gap: inherit;
+    }
+}
+
+.fd-ui-button--appearance-remove-icon {
+    --btn-emphasis: var(--fd-color-red-600);
+    width: var(--fd-size-control-touch);
+    min-width: var(--fd-size-control-touch);
+    min-height: var(--fd-size-control-touch);
+    padding: 0;
+    border: 0;
+}
+
+.fd-ui-button--appearance-thumbnail {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 100%;
+    padding: 0;
+    --fd-button-transform-hover: none;
+    --fd-button-transform-active: none;
+}
+
+.fd-ui-button--appearance-ai-capture {
+    padding: 0;
+    --fd-button-disabled-opacity: 0.4;
+    --fd-button-shadow-default: var(--fd-shadow-none);
+    --fd-button-shadow-hover: var(--fd-shadow-none);
+    --fd-button-shadow-active: var(--fd-shadow-none);
+    --fd-button-transform-hover: none;
+    --fd-button-transform-active: none;
+}
+
 .fd-ui-button--size-sm {
     --fd-button-height: var(--fd-size-control-sm);
     --fd-button-padding-x: var(--fd-space-card-item-gap);

@@ -22,8 +22,13 @@ const REORDERED_AMOUNTS = ['60', '120', '85'];
 const NUTRIENTS = { protein: 0, fat: 0, carbs: 0, fiber: 0, alcohol: 0 };
 const DRAG_ACTIVATION_PIXELS = 12;
 const DROP_UPPER_FRACTION = 0.25;
+const NARROW_PHONE = 320;
+const PHONE = 390;
+const TABLET = 820;
+const DESKTOP = 1440;
+const EDITOR_FIELDS = 4;
 
-test.use({ serviceWorkers: 'block', viewport: { width: 1440, height: 1080 } });
+test.use({ serviceWorkers: 'block', viewport: { width: DESKTOP, height: 1080 } });
 
 test('reorders the shared recognition result by dragging and applying the draft', async ({ page, baseURL }) => {
     const unexpected = await authenticateRecognitionOrderAsync(page, baseURL);
@@ -71,8 +76,9 @@ test('reorders the shared recognition result by dragging and applying the draft'
     expect(unexpected()).toEqual([]);
 });
 
-test('keeps a dragged order after saving and reopening a meal recognition', async ({ page, baseURL }) => {
-    const unexpected = await authenticateRecognitionOrderAsync(page, baseURL);
+async function openSavedRecognitionAsync(
+    page: Page,
+): Promise<{ rows: Locator; names: Locator; dialog: Locator; editRecognition: Locator }> {
     await page.route(`**/api/v1/meals/${MEAL_ID}`, async route => {
         await route.fulfill(jsonFixture(contract, 'GET', route.request().url(), savedMealRecognition()));
     });
@@ -87,6 +93,40 @@ test('keeps a dragged order after saving and reopening a meal recognition', asyn
     const rows = dialog.locator('.photo-ai-dialog__edit-row');
     await expectDraftOrderAsync(rows, ORIGINAL_ORDER);
 
+    return { rows, names, dialog, editRecognition };
+}
+
+for (const uiStyle of ['modern', 'classic'] as const) {
+    test(`saved recognition keeps delete targets clear of fields in ${uiStyle}`, async ({ page, baseURL }) => {
+        const unexpected = await authenticateRecognitionOrderAsync(page, baseURL, uiStyle);
+        const { rows } = await openSavedRecognitionAsync(page);
+        await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
+        const first = rows.first();
+        const remove = first.getByRole('button', { name: 'Delete', exact: true });
+        await expect(first.locator('input, select')).toHaveCount(EDITOR_FIELDS);
+        for (const width of [NARROW_PHONE, PHONE, TABLET, DESKTOP]) {
+            await page.setViewportSize({ width, height: 900 });
+            await expect(remove).toHaveCSS('width', '44px');
+            await expect(remove).toHaveCSS('height', '44px');
+            const fits = await first.evaluate(row => {
+                const target = row.querySelector('button')?.getBoundingClientRect();
+                if (target === undefined || row.scrollWidth > row.clientWidth + 1) {
+                    return false;
+                }
+                return Array.from(row.querySelectorAll('input, select')).every(field => {
+                    const rect = field.getBoundingClientRect();
+                    return rect.right <= target.left || rect.top >= target.bottom;
+                });
+            });
+            expect(fits, `Delete target and fields at ${width}px`).toBe(true);
+        }
+        expect(unexpected()).toEqual([]);
+    });
+}
+
+test('keeps a dragged order after saving and reopening a meal recognition', async ({ page, baseURL }) => {
+    const unexpected = await authenticateRecognitionOrderAsync(page, baseURL);
+    const { rows, names, dialog, editRecognition } = await openSavedRecognitionAsync(page);
     await dragRecognitionItemAsync(page, rows.last(), rows.first());
     await expectDraftOrderAsync(rows, REORDERED, REORDERED_AMOUNTS);
     await dialog.getByRole('button', { name: 'Save', exact: true }).click();
@@ -99,7 +139,11 @@ test('keeps a dragged order after saving and reopening a meal recognition', asyn
     expect(unexpected()).toEqual([]);
 });
 
-async function authenticateRecognitionOrderAsync(page: Page, baseURL: string | undefined): Promise<() => string[]> {
+async function authenticateRecognitionOrderAsync(
+    page: Page,
+    baseURL: string | undefined,
+    uiStyle: 'modern' | 'classic' = 'modern',
+): Promise<() => string[]> {
     if (baseURL === undefined) {
         throw new Error('The recognition smoke test requires the local client base URL.');
     }
@@ -114,7 +158,7 @@ async function authenticateRecognitionOrderAsync(page: Page, baseURL: string | u
         externalRequests.push(url.origin);
         await route.abort('blockedbyclient');
     });
-    const user = userFixture({ aiConsentAcceptedAt: RECOGNIZED_AT });
+    const user = userFixture({ aiConsentAcceptedAt: RECOGNIZED_AT, uiStyle });
     const api = await installClientAuthApiAsync(page, user);
     await page.route('**/api/v1/auth/session', async route => {
         await route.fulfill(

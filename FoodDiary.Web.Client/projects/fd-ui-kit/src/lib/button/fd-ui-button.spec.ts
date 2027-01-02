@@ -353,3 +353,55 @@ describe('FdUiButtonComponent rendering', () => {
         expect((icon.componentInstance as FdUiIconComponent).name()).toBe('add');
     });
 });
+
+describe('Shared button appearances', () => {
+    it.each([
+        { appearance: 'inline-action', variant: 'secondary' },
+        { appearance: 'remove-icon', variant: 'danger' },
+    ])('keeps feedback on the content for $appearance and clears it when switching appearance', ({ appearance, variant }) => {
+        const { button, fixture } = setupButton();
+        fixture.componentRef.setInput('variant', variant);
+        fixture.componentRef.setInput('fill', 'text');
+        fixture.componentRef.setInput('appearance', appearance);
+        fixture.componentRef.setInput('ariaLabel', 'Edit item');
+        fixture.detectChanges();
+        const control = button();
+        expect(control.classList).toContain('fd-ui-button--content-feedback');
+        expect(control.getAttribute('aria-label')).toBe('Edit item');
+        fixture.componentRef.setInput('appearance', 'default');
+        fixture.detectChanges();
+        expect(button()).toBe(control);
+        expect(control.classList).not.toContain('fd-ui-button--content-feedback');
+    });
+
+    it('uses the pressed state to switch capture colors and restores the regular palette on reuse', () => {
+        const { button, fixture } = setupButton();
+        fixture.componentRef.setInput('variant', 'secondary');
+        fixture.componentRef.setInput('appearance', 'ai-capture');
+        for (const pressed of [false, true, false]) {
+            fixture.componentRef.setInput('ariaPressed', pressed);
+            fixture.detectChanges();
+            const control = button();
+            const tone = pressed ? 'danger' : 'ai';
+            expect(control.getAttribute('aria-pressed')).toBe(String(pressed));
+            expect(control.style.getPropertyValue('--btn-bg')).toBe(`var(--fd-bg-${tone}-button-surface)`);
+            expect(control.style.getPropertyValue('--btn-bg-active')).toBe(`var(--fd-bg-${tone}-button-surface-active)`);
+            expect(control.style.getPropertyValue('--btn-fg-hover')).toBe(pressed ? 'var(--fd-color-red-600)' : 'var(--btn-fg)');
+        }
+        fixture.componentRef.setInput('appearance', 'default');
+        fixture.detectChanges();
+        expect(button().style.getPropertyValue('--btn-bg')).toBe('var(--fd-button-secondary-background-default)');
+    });
+
+    it('keeps the dashed surface and the secondary disabled and hover states', () => {
+        const { button, fixture } = setupButton();
+        fixture.componentRef.setInput('variant', 'secondary');
+        fixture.componentRef.setInput('appearance', 'dashed');
+        fixture.detectChanges();
+        const palette = button().style;
+        expect(palette.getPropertyValue('--btn-bg')).toBe('');
+        expect(palette.getPropertyValue('--btn-fg')).toBe('');
+        expect(palette.getPropertyValue('--btn-bg-hover')).toBe('var(--fd-button-secondary-background-hover)');
+        expect(palette.getPropertyValue('--btn-bg-disabled')).toBe('var(--fd-button-secondary-background-disabled)');
+    });
+});

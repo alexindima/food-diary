@@ -139,7 +139,8 @@ h3 {
         &--restore {
             --history-hover: var(--hydration-wash);
             --fd-button-secondary-text-text-default: var(--hydration-ink);
-            --fd-button-secondary-text-text-hover: var(--hydration-ink);
+            --fd-button-text-hover: var(--hydration-ink);
+            --fd-button-text-active: var(--hydration-ink);
             --fd-button-secondary-text-background-hover: transparent;
             --fd-button-secondary-text-background-active: transparent;
             --fd-button-text-padding-x: var(--fd-space-card-section-gap);

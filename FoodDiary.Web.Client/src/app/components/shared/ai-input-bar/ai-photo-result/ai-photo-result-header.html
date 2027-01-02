@@ -9,9 +9,10 @@
                 | translate;
         <fd-ui-button
             class="ai-photo-result__annotation-toggle"
+            appearance="muted-icon"
+            contentFeedback
             variant="secondary"
             fill="text"
-            size="sm"
             [icon]="annotationsVisible() ? 'visibility_off' : 'visibility'"
             [ariaLabel]="hint"
             [fdUiHint]="hint"
@@ -20,6 +21,8 @@
     }
     <fd-ui-button
         class="ai-photo-result__dismiss"
+        appearance="muted-icon"
+        contentFeedback
         variant="secondary"
         fill="text"
         icon="close"

@@ -46,6 +46,7 @@
                 <div class="ai-input-bar__capture" [inert]="hasText">
                     <fd-ui-button
                         class="ai-input-bar__action-btn"
+                        appearance="ai-capture"
                         variant="secondary"
                         fill="solid"
                         icon="photo_camera"
@@ -59,13 +60,13 @@
                     @if (isSpeechSupported) {
                         <fd-ui-button
                             class="ai-input-bar__action-btn"
+                            appearance="ai-capture"
                             variant="secondary"
                             fill="solid"
                             iconSize="lg"
                             fdUiHintPosition="bottom"
                             [icon]="microphoneIcon()"
                             [ariaPressed]="isListening()"
-                            [class.ai-input-bar__action-btn--mic-active]="isListening()"
                             [disabled]="isMicrophoneDisabled()"
                             [disabledReason]="isMicrophoneDisabled() ? ('DISABLED_HINTS.OPERATION_BUSY' | translate) : null"
                             [fdUiHint]="'MEAL_LIST.VOICE_MIC_TITLE' | translate"

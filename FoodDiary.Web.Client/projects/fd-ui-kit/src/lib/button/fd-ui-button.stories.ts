@@ -71,6 +71,22 @@ export const ContentFeedback: Story = {
     }),
 };
 
+export const InlineAndPhotoActions: Story = {
+    render: () => ({
+        template: `
+            <div class="fd-row fd-wrap fd-align-center fd-gap-card-group">
+                <fd-ui-button appearance="inline-action" variant="secondary" fill="text" icon="schedule">Meal details</fd-ui-button>
+                <fd-ui-button appearance="remove-icon" variant="danger" fill="text" icon="delete" ariaLabel="Remove item" />
+                <fd-ui-button appearance="ai-capture" variant="secondary" icon="photo_camera" ariaLabel="Take photo" />
+                <fd-ui-button appearance="ai-capture" variant="secondary" icon="mic" [ariaPressed]="true" ariaLabel="Recording" />
+                <fd-ui-button appearance="thumbnail" fill="text" ariaLabel="Enlarge photo">
+                    <span class="fd-ui-caption">Photo preview</span>
+                </fd-ui-button>
+                <fd-ui-button appearance="dashed" variant="secondary" icon="add">Add item</fd-ui-button>
+            </div>`,
+    }),
+};
+
 export const TextActions: Story = {
     render: () => ({
         template: `<div class="fd-grid fd-gap-card-item">

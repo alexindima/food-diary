@@ -69,8 +69,13 @@ describe('NoticeBannerComponent action', () => {
         const actionSpy = vi.fn();
         component['action'].subscribe(actionSpy);
 
-        const actionBtn = el.querySelector<HTMLButtonElement>('.fd-notice__action');
-        actionBtn?.click();
+        const actionBtn = el.querySelector('.fd-notice__action button');
+        if (!(actionBtn instanceof HTMLButtonElement)) {
+            throw new Error('Expected a notice action');
+        }
+        expect(actionBtn.classList.contains('fd-ui-button--appearance-inline-action')).toBe(true);
+        expect(actionBtn.classList.contains('fd-ui-button--text')).toBe(true);
+        actionBtn.click();
 
         expect(actionSpy).toHaveBeenCalledOnce();
     });

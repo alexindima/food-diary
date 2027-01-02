@@ -37,6 +37,7 @@
                         class="fasting__history-toggle fasting__history-toggle--muted"
                         variant="secondary"
                         fill="text"
+                        appearance="inline-action"
                         (click)="chartOpen.emit(session)"
                     >
                         {{ 'FASTING.SHOW_CHECK_IN_CHART' | translate }}
@@ -47,6 +48,7 @@
                     class="fasting__history-toggle"
                     variant="secondary"
                     fill="text"
+                    appearance="inline-action"
                     [ariaExpanded]="item.isExpanded"
                     [ariaControls]="item.checkInRegionId"
                     (click)="historyToggle.emit(session.id)"

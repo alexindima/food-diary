@@ -72,6 +72,27 @@ describe('AuthEmailCodeFormComponent', () => {
         await fixture.whenStable();
         expect(verify).toHaveBeenCalledOnce();
     });
+});
+
+describe('Email challenge navigation', () => {
+    it('switches the password action from an inline link to an outlined button after sending the code', async () => {
+        const { fixture, host, response } = startRequest();
+        const selector = '[data-testid="password-entry"] button';
+        const button = host.querySelector(selector);
+        if (!(button instanceof HTMLButtonElement)) {
+            throw new Error('Expected the password action');
+        }
+        expect(button.classList.contains('fd-ui-button--appearance-inline-action')).toBe(true);
+        expect(button.classList.contains('fd-ui-button--text')).toBe(true);
+        response.next('success');
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(host.querySelector(selector)).toBe(button);
+        expect(button.classList.contains('fd-ui-button--appearance-inline-action')).toBe(false);
+        expect(button.classList.contains('fd-ui-button--outline')).toBe(true);
+        expect(button.disabled).toBe(false);
+    });
 
     it('keeps the requested address when navigation arrives before the busy state is rendered', async () => {
         const { fixture, host, response, request } = startRequest();

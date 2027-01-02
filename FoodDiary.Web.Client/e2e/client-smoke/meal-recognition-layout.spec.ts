@@ -153,9 +153,28 @@ async function checkPortionsAsync(result: Locator): Promise<void> {
     await expect(calories).toContainText(String(nutrition.calories));
 }
 
+async function openDetailsAsync(toggle: Locator, width: number): Promise<void> {
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    if (width === desktop) {
+        const page = toggle.page();
+        const transparent = 'rgba(0, 0, 0, 0)';
+        await toggle.hover();
+        await expect(toggle).toHaveCSS('background-color', transparent);
+        await page.mouse.down();
+        try {
+            await expect(toggle).toHaveCSS('background-color', transparent);
+        } finally {
+            await page.mouse.up();
+        }
+    } else {
+        await toggle.tap();
+    }
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+}
+
 async function checkDetailsAsync(result: Locator, width: number): Promise<void> {
     const toggle = result.locator('.ai-photo-result__details-toggle button');
-    await toggle.click();
+    await openDetailsAsync(toggle, width);
     const details = result.locator('.ai-photo-result__details-inner');
     const mealType = details.locator('fd-ui-segmented-toggle').getByRole('radio', { name: 'Обед', exact: true });
     await mealType.click();
@@ -199,6 +218,9 @@ async function checkEditorAsync(result: Locator, width: number): Promise<void> {
     await result.getByRole('button', { name: 'Редактировать', exact: true }).click();
     const rows = result.locator('.ai-photo-result__edit-row');
     await expect(rows).toHaveCount(portions.length);
+    const remove = rows.first().getByRole('button');
+    await expect(remove).toHaveCSS('width', '44px');
+    await expect(remove).toHaveCSS('height', '44px');
     const amount = rows.first().getByRole('spinbutton');
     await expect(amount).toHaveValue('120');
     expect(await amount.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);

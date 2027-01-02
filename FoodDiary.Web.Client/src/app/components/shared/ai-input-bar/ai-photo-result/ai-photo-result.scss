@@ -410,87 +410,14 @@ fd-ai-clarifications:empty {
     text-align: right;
 }
 
-.ai-photo-result__edit-remove {
-    --fd-button-width: var(--fd-size-control-touch);
-    --fd-button-min-width: var(--fd-size-control-touch);
-    --fd-button-height: var(--fd-size-control-touch);
-    --fd-button-height-explicit: var(--fd-size-control-touch);
-    --fd-button-padding-x: 0;
-    --fd-button-background-default: transparent;
-    --fd-button-background-hover: transparent;
-    --fd-button-background-active: transparent;
-    --fd-button-border-default: transparent;
-    --fd-button-border-hover: transparent;
-    --fd-button-border-active: transparent;
-    --fd-button-text-default: var(--fd-color-danger);
-    --fd-button-text-hover: var(--fd-color-danger);
-    --fd-button-text-active: var(--fd-color-danger);
-    --fd-button-shadow-default: var(--fd-shadow-none);
-    --fd-button-shadow-hover: var(--fd-shadow-none);
-    --fd-button-shadow-active: var(--fd-shadow-none);
-    --fd-button-transform-hover: none;
-    --fd-button-transform-active: none;
-    --fd-button-icon-size: var(--fd-text-section-title-size);
-}
-
 .ai-photo-result__edit-add {
-    --fd-button-width: 100%;
-    --fd-button-min-width: 100%;
     --fd-button-height: var(--fd-size-control-compact);
-    --fd-button-height-explicit: var(--fd-size-control-compact);
-    --fd-button-border-radius: var(--fd-radius-pill);
-    --fd-button-padding-x: var(--fd-space-card-group-gap);
     --fd-button-font-size: var(--fd-text-caption-size);
-    --fd-button-font-weight: var(--fd-text-action-weight);
-    --fd-button-secondary-text-default: var(--fd-color-text-muted);
-    --fd-button-secondary-text-hover: var(--fd-color-text);
-    --fd-button-secondary-text-active: var(--fd-color-text);
-    --fd-button-secondary-border-default: var(--fd-color-border-brand-surface);
-    --fd-button-secondary-border-hover: var(--fd-color-border-strong);
-    --fd-button-secondary-border-active: var(--fd-color-border-strong);
-    --fd-button-secondary-background-default: var(--fd-bg-brand-surface-soft);
-    --fd-button-secondary-background-hover: var(--fd-bg-brand-surface-medium);
-    --fd-button-secondary-background-active: var(--fd-bg-brand-surface-strong);
-    --fd-button-shadow-default: var(--fd-shadow-none);
-    --fd-button-shadow-hover: var(--fd-shadow-none);
-    --fd-button-shadow-active: var(--fd-shadow-none);
-    --fd-button-transform-hover: none;
-    --fd-button-transform-active: none;
+    --fd-button-border-radius: var(--fd-radius-pill);
 }
 
 .portion[hidden] {
     display: none;
-}
-
-.ai-photo-result__details-toggle {
-    --fd-button-width: auto;
-    --fd-button-min-width: auto;
-    --fd-button-height: auto;
-    --fd-button-height-explicit: auto;
-    --fd-button-padding-x: 0;
-    --fd-button-border-radius: 0;
-    --fd-button-font-size: var(--fd-text-body-sm-size);
-    --fd-button-font-weight: var(--fd-text-action-weight);
-    --fd-button-secondary-background-default: transparent;
-    --fd-button-secondary-background-hover: transparent;
-    --fd-button-secondary-background-active: transparent;
-    --fd-button-secondary-border-default: transparent;
-    --fd-button-secondary-border-hover: transparent;
-    --fd-button-secondary-border-active: transparent;
-    --fd-button-secondary-text-default: var(--fd-color-text);
-    --fd-button-secondary-text-hover: var(--fd-color-text-strong);
-    --fd-button-secondary-text-active: var(--fd-color-text-strong);
-    --fd-button-shadow-default: var(--fd-shadow-none);
-    --fd-button-shadow-hover: var(--fd-shadow-none);
-    --fd-button-shadow-active: var(--fd-shadow-none);
-    --fd-button-transform-hover: none;
-    --fd-button-transform-active: none;
-
-    :deep(.fd-ui-button__label) {
-        display: inline-flex;
-        align-items: center;
-        gap: var(--fd-space-card-inline-gap);
-    }
 }
 
 .ai-photo-result__details {
@@ -528,10 +455,6 @@ fd-ai-clarifications:empty {
     overflow: auto;
     padding: var(--fd-space-card-item-gap);
 }
-.ai-photo-result__submit-action {
-    --fd-button-height-explicit: var(--fd-size-control-md);
-    --fd-button-padding-x: var(--fd-space-card-content-gap);
-}
 .ai-photo-result__actions {
     --fd-actions-gap: var(--fd-space-card-item-gap);
     flex-wrap: wrap;
@@ -561,7 +484,6 @@ fd-ai-clarifications:empty {
 @container meal-result (width < 21rem) {
     .ai-photo-result__submit-action {
         flex: auto;
-        --fd-button-width: 100%;
     }
 }
 @media (pointer: coarse) {

@@ -4,8 +4,10 @@
             @if (showDetails()) {
                 <fd-ui-button
                     class="ai-photo-result__details-toggle"
+                    appearance="inline-action"
                     variant="secondary"
                     fill="text"
+                    [ariaExpanded]="isExpanded()"
                     [disabled]="toggleDisabled()"
                     [disabledReason]="toggleDisabled() ? ('DISABLED_HINTS.SELECT_RECOGNITION' | translate) : null"
                     (click)="detailsToggle.emit()"
@@ -18,7 +20,7 @@
             }
             <fd-ui-button
                 class="ai-photo-result__submit-action"
-                size="sm"
+                fullWidth
                 variant="primary"
                 [disabled]="submitDisabled()"
                 [disabledReason]="submitDisabled() ? ('DISABLED_HINTS.SELECT_RECOGNITION' | translate) : null"

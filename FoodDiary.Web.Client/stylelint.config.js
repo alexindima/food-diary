@@ -2,6 +2,7 @@
 import { pageLayoutTokens } from './eslint/utils/page-theme.js';
 import designTokenValues, { primitiveSpacing } from './stylelint-rules/design-token-values.js';
 import disableCommentReason from './stylelint-rules/disable-comment-reason.js';
+import noButtonPresetCopy from './stylelint-rules/no-button-preset-copy.js';
 import noCardActionOverrides from './stylelint-rules/no-card-action-overrides.js';
 import noComponentFileSuffix from './stylelint-rules/no-component-file-suffix.js';
 import noDashboardLoadingOverlay from './stylelint-rules/no-dashboard-loading-overlay.js';
@@ -76,6 +77,7 @@ export default {
     plugins: [
         designTokenValues,
         disableCommentReason,
+        noButtonPresetCopy,
         noCardActionOverrides,
         noComponentFileSuffix,
         noDashboardLoadingOverlay,
@@ -164,12 +166,7 @@ export default {
         'selector-max-universal': 0,
         'selector-disallowed-list': forbiddenSelectors,
         'selector-not-notation': null,
-        'selector-pseudo-class-no-unknown': [
-            true,
-            {
-                ignorePseudoClasses: ['deep'],
-            },
-        ],
+        'selector-pseudo-class-no-unknown': true,
         'keyframes-name-pattern': '^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$',
         'food-diary/design-token-values': true,
         'food-diary/disable-comment-reason': true,
@@ -190,12 +187,16 @@ export default {
             rules: { 'food-diary/no-widget-surface-copy': true, 'food-diary/no-empty-state-overrides': true },
         },
         {
+            files: ['src/app/**/*.{css,scss}', 'projects/fooddiary-admin/src/app/**/*.{css,scss}'],
+            rules: { 'food-diary/no-page-theme-overrides': true, 'food-diary/no-button-preset-copy': true },
+        },
+        {
             files: [
                 'src/app/features/**/*.{css,scss}',
                 'projects/fooddiary-admin/src/app/features/**/*.{css,scss}',
                 'projects/fooddiary-admin/src/app/shared/admin-records.scss',
             ],
-            rules: { 'food-diary/no-page-theme-overrides': true, 'selector-disallowed-list': forbiddenFeatureSelectors },
+            rules: { 'selector-disallowed-list': forbiddenFeatureSelectors },
         },
         {
             // The dashboard shell aligns illustrated widgets with the shared phone card inset.

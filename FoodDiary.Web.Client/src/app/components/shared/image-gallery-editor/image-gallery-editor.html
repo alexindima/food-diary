@@ -11,6 +11,7 @@
             <div class="recognition-photos__item" [class.recognition-photos__item--scanning]="scanning() && $first">
                 <fd-ui-button
                     #photoTrigger
+                    appearance="thumbnail"
                     class="recognition-photos__preview"
                     fill="text"
                     [ariaLabel]="'PRODUCT_AI_DIALOG.PHOTO_ACTIONS' | translate: { index: $index + 1 }"
@@ -86,6 +87,7 @@
             @let error = uploadError();
             @for (slot of emptySlots(); track slot) {
                 <fd-ui-button
+                    appearance="thumbnail"
                     class="recognition-photos__empty"
                     variant="secondary"
                     fill="text"

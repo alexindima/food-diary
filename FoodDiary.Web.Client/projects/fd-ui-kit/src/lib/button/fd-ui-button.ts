@@ -42,6 +42,27 @@ export type FdUiCardAction = keyof typeof cardActions;
 const outline = buttonPalette('outline', true);
 const ghost = buttonPalette('ghost', true);
 const secondary = buttonPalette('secondary');
+const dashed = Object.fromEntries(Object.entries(secondary).filter(([key]) => !['--btn-bg', '--btn-border', '--btn-fg'].includes(key)));
+
+function capturePalette(recording: boolean): Readonly<Record<string, string>> {
+    const tone = recording ? 'danger' : 'ai';
+    return {
+        '--btn-bg': `var(--fd-bg-${tone}-button-surface)`,
+        '--btn-bg-hover': `var(--fd-bg-${tone}-button-surface-hover)`,
+        '--btn-bg-active': `var(--fd-bg-${tone}-button-surface-active)`,
+        '--btn-bg-disabled': 'var(--btn-bg)',
+        '--btn-border': recording ? 'var(--fd-color-border-danger-button)' : 'transparent',
+        '--btn-border-hover': `var(--fd-color-border-${tone}-button-hover)`,
+        '--btn-border-active': `var(--fd-color-border-${tone}-button-active)`,
+        '--btn-border-disabled': 'var(--btn-border)',
+        '--btn-fg': recording ? 'var(--fd-color-danger)' : 'var(--fd-button-capture-color)',
+        '--btn-fg-hover': recording ? 'var(--fd-color-red-600)' : 'var(--btn-fg)',
+        '--btn-fg-active': 'var(--btn-fg-hover)',
+        '--btn-fg-disabled': recording ? 'var(--btn-fg)' : 'var(--fd-color-ai-strong)',
+    };
+}
+const capture = capturePalette(false);
+const recording = capturePalette(true);
 const info = buttonPalette('info');
 const palettes = {
     primary: { solid: null, outline, text: ghost },
@@ -105,7 +126,10 @@ export class FdUiButtonComponent {
                   appearance: this.appearance(),
               };
     });
-    private readonly useContentFeedback = computed(() => this.contentFeedback() && this.presentation().variant === 'secondary');
+    private readonly useContentFeedback = computed(() => {
+        const { appearance, variant } = this.presentation();
+        return appearance === 'inline-action' || appearance === 'remove-icon' || (this.contentFeedback() && variant === 'secondary');
+    });
     private readonly touchPressed = signal(false);
     protected readonly effectiveAriaDescribedBy = computed(() => {
         const tokens = [this.ariaDescribedBy(), this.hintDescription()].filter(Boolean).join(' ').split(/\s+/).filter(Boolean);
@@ -131,6 +155,12 @@ export class FdUiButtonComponent {
 
     protected readonly palette = computed(() => {
         const { variant, appearance } = this.presentation();
+        if (appearance === 'ai-capture') {
+            return this.ariaPressed() === true ? recording : capture;
+        }
+        if (appearance === 'dashed' && variant === 'secondary') {
+            return dashed;
+        }
         const palette = variant === 'ghost' ? ghost : variant === 'outline' ? outline : palettes[variant][this.normalizedFill()];
         if (palette === null || appearance !== 'filter-chip') {
             return palette;
@@ -217,6 +247,10 @@ export type FdUiButtonAppearance =
     | 'toggle-icon'
     | 'tinted'
     | 'action-row'
+    | 'inline-action'
+    | 'remove-icon'
+    | 'thumbnail'
+    | 'ai-capture'
     | 'compact-action'
     | 'card-action'
     | 'dashed'

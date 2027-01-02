@@ -86,9 +86,6 @@
     @media #{variables.$media-phone} {
         &__type {
             --fd-text-caption-size: var(--fd-text-body-xs-size);
-            --fd-segmented-toggle-item-min-width: 0;
-            --fd-segmented-toggle-item-min-width-sm: 0;
-            --fd-segmented-toggle-gap: 0;
         }
         &__desktop-date,
         &__cancel-button {

@@ -74,8 +74,15 @@ describe('AiPhotoEditListComponent', () => {
         fixture.componentInstance['itemAdded'].subscribe(addSpy);
         fixture.detectChanges();
 
-        (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.ai-photo-result__edit-remove')?.click();
-        (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.ai-photo-result__edit-add')?.click();
+        const host = fixture.nativeElement as HTMLElement;
+        const remove = host.querySelector('.ai-photo-result__edit-remove button');
+        const add = host.querySelector('.ai-photo-result__edit-add button');
+        expect(remove).toBeInstanceOf(HTMLButtonElement);
+        expect(add).toBeInstanceOf(HTMLButtonElement);
+        expect(remove?.classList).toContain('fd-ui-button--appearance-remove-icon');
+        expect(add?.classList).toContain('fd-ui-button--appearance-dashed');
+        (remove as HTMLButtonElement).click();
+        (add as HTMLButtonElement).click();
 
         expect(removeSpy).toHaveBeenCalledWith(0);
         expect(addSpy).toHaveBeenCalledOnce();

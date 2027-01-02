@@ -15,12 +15,16 @@
                 }
                 {{ 'AI_REVIEW.STEP' | translate: { current: step() + 1, count: questions().length } }}
             </div>
-            <fd-ui-button variant="secondary" fill="text" size="sm" (click)="advance()">{{ 'AI_REVIEW.SKIP' | translate }}</fd-ui-button>
+            <fd-ui-button variant="secondary" fill="text" size="sm" contentFeedback (click)="advance()">{{
+                'AI_REVIEW.SKIP' | translate
+            }}</fd-ui-button>
         </div>
         <strong>{{ q.question }}</strong>
         <div class="choices">
             @for (choice of q.options; track choice) {
-                <fd-ui-button variant="secondary" fill="outline" size="sm" (click)="advance(choice)">{{ choice.label }}</fd-ui-button>
+                <fd-ui-button variant="secondary" fill="outline" size="sm" fullWidth (click)="advance(choice)">{{
+                    choice.label
+                }}</fd-ui-button>
             }
         </div>
     </section>

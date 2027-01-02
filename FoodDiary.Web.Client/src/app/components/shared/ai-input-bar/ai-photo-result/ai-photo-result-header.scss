@@ -14,27 +14,3 @@
     margin: 0;
     overflow-wrap: anywhere;
 }
-
-.ai-photo-result__dismiss {
-    --fd-button-width: var(--fd-size-control-xxs);
-    --fd-button-min-width: var(--fd-size-control-xxs);
-    --fd-button-height: var(--fd-size-control-xxs);
-    --fd-button-height-explicit: var(--fd-size-control-xxs);
-    --fd-button-padding-x: 0;
-    --fd-button-border-radius: var(--fd-radius-sm);
-    --fd-button-background-default: transparent;
-    --fd-button-background-hover: var(--fd-bg-danger-surface-hover);
-    --fd-button-background-active: var(--fd-bg-danger-surface-active);
-    --fd-button-border-default: transparent;
-    --fd-button-border-hover: transparent;
-    --fd-button-border-active: transparent;
-    --fd-button-text-default: var(--fd-color-text-muted);
-    --fd-button-text-hover: var(--fd-color-danger);
-    --fd-button-text-active: var(--fd-color-danger);
-    --fd-button-shadow-default: var(--fd-shadow-none);
-    --fd-button-shadow-hover: var(--fd-shadow-none);
-    --fd-button-shadow-active: var(--fd-shadow-none);
-    --fd-button-transform-hover: none;
-    --fd-button-transform-active: none;
-    --fd-button-icon-size: var(--fd-text-section-title-size);
-}

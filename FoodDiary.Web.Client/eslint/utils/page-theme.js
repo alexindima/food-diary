@@ -22,6 +22,7 @@ export const pageLayoutTokens = [
 const relativeFile = file => relative(clientRoot, file).replaceAll('\\', '/');
 const appPath = /^(?:projects\/fooddiary-admin\/)?src\/app\//;
 const pagePath = /\/pages\//;
+const unusedHooks = new Set(['--fd-icon-color', '--fd-segmented-toggle-gap', '--fd-text-page-title-size']);
 let pageOwners;
 let buttonProperties;
 
@@ -45,14 +46,10 @@ function indexPageOwners() {
     return result;
 }
 
+export const isAppSource = file => Boolean(file && appPath.test(relativeFile(file)));
+
 export function isPageSource(file) {
-    if (!file) {
-        return false;
-    }
     const name = relativeFile(file);
-    if (!appPath.test(name)) {
-        return false;
-    }
     if (!pagePath.test(name)) {
         // Audit and bug reports share a page stylesheet. ProductListPage inherits its view.
         return (
@@ -78,11 +75,15 @@ function buttonTokens() {
     ]);
 }
 
-export function pageThemeViolation(property) {
+export function themeViolation(property, isPage) {
+    if (unusedHooks.has(property)) {
+        return 'unused';
+    }
     if (
-        property === '--fd-page-actions-gap' ||
-        pageLayoutTokens.includes(property) ||
-        /^--fd-(?:space|size|radius|text|color|font|bg|border|shadow|transform|transition|layout)-/.test(property)
+        isPage &&
+        (property === '--fd-page-actions-gap' ||
+            pageLayoutTokens.includes(property) ||
+            /^--fd-(?:space|size|radius|text|color|font|bg|border|shadow|transform|transition|layout)-/.test(property))
     ) {
         return 'theme';
     }
@@ -90,6 +91,18 @@ export function pageThemeViolation(property) {
         buttonProperties ??= buttonTokens();
         if (!buttonProperties.has(property)) {
             return 'button';
+        }
+    }
+    return null;
+}
+
+// CSS reads follow the same spelling as declarations. Reading the theme is always allowed.
+export function invalidReference(value) {
+    if (typeof value === 'string' && value.includes('--fd-')) {
+        for (const [, name] of value.matchAll(/\bvar\(\s*(--fd-[\w-]+)\s*(?=[,)])/g)) {
+            if (themeViolation(name, false)) {
+                return name;
+            }
         }
     }
     return null;

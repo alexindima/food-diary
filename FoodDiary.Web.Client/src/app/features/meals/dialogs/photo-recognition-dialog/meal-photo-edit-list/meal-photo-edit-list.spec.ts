@@ -104,6 +104,11 @@ describe('MealPhotoEditListComponent editing controls', () => {
 
         fixture.detectChanges();
         const buttons = fixture.debugElement.queryAll(By.directive(FdUiButtonComponent));
+        const remove = requiredItem(buttons, 0).injector.get(FdUiButtonComponent);
+        const add = requiredItem(buttons, 1).injector.get(FdUiButtonComponent);
+        expect(remove.appearance()).toBe('remove-icon');
+        expect(remove.variant()).toBe('danger');
+        expect(add.appearance()).toBe('dashed');
         requiredItem(buttons, 0).triggerEventHandler('click');
         requiredItem(buttons, 1).triggerEventHandler('click');
 
