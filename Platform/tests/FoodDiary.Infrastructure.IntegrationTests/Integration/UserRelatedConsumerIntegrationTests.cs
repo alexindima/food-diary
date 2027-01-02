@@ -78,18 +78,18 @@ public sealed class UserRelatedConsumerIntegrationTests(PostgresDatabaseFixture 
         await context.SaveChangesAsync();
         context.ChangeTracker.Clear();
         var repository = new RecipeCommentRepository(context.RecipeComments, new UserRelatedDataReadService(context.Users));
-        var original = await repository.GetPagedReadModelsByRecipeAsync(recipe.Id, 1, 30);
-        var target = new RecipeCommentId(original.Items[^1].Id);
+        (IReadOnlyList<RecipeCommentReadModel> original, _) = await repository.GetPagedReadModelsByRecipeAsync(recipe.Id, 1, 30);
+        var target = new RecipeCommentId(original[^1].Id);
 
-        var first = await repository.GetPagedReadModelsByRecipeAsync(recipe.Id, 1, 20, target);
-        var second = await repository.GetPagedReadModelsByRecipeAsync(recipe.Id, 2, 20, target);
-        var missing = await repository.GetPagedReadModelsByRecipeAsync(recipe.Id, 1, 20, unrelated.Id);
+        (IReadOnlyList<RecipeCommentReadModel> first, int total) = await repository.GetPagedReadModelsByRecipeAsync(recipe.Id, 1, 20, target);
+        (IReadOnlyList<RecipeCommentReadModel> second, _) = await repository.GetPagedReadModelsByRecipeAsync(recipe.Id, 2, 20, target);
+        (IReadOnlyList<RecipeCommentReadModel> missing, _) = await repository.GetPagedReadModelsByRecipeAsync(recipe.Id, 1, 20, unrelated.Id);
 
         Assert.Multiple(
-            () => Assert.Equal(23, first.Total),
-            () => Assert.Equal(target.Value, first.Items[0].Id),
-            () => Assert.Equal(original.Items.SkipLast(1), first.Items.Skip(1).Concat(second.Items)),
-            () => Assert.Equal(original.Items.Take(20), missing.Items),
+            () => Assert.Equal(23, total),
+            () => Assert.Equal(target.Value, first[0].Id),
+            () => Assert.Equal(original.SkipLast(1), first.Skip(1).Concat(second)),
+            () => Assert.Equal(original.Take(20), missing),
             () => Assert.Empty(context.ChangeTracker.Entries()));
     }
 

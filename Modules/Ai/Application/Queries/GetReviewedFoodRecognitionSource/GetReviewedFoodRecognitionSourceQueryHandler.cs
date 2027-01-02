@@ -12,11 +12,13 @@ namespace FoodDiary.Modules.Ai.Application.Queries.GetReviewedFoodRecognitionSou
 public sealed class GetReviewedFoodRecognitionSourceQueryHandler(IFoodRecognitionJobReader jobs)
     : IRequestHandler<GetReviewedFoodRecognitionSourceQuery, Result<Guid>> {
     public async Task<Result<Guid>> Handle(GetReviewedFoodRecognitionSourceQuery request, CancellationToken cancellationToken) {
-        if (request.UserId == Guid.Empty || request.JobId == Guid.Empty) {
+        Guid ownerId = request.UserId;
+        Guid recognitionId = request.JobId;
+        if (ownerId == Guid.Empty || recognitionId == Guid.Empty) {
             return Result.Failure<Guid>(AiErrors.RecognitionNotFound());
         }
-        FoodRecognitionJobModel? job = await jobs.GetAsync(new UserId(request.UserId), new FoodRecognitionJobId(request.JobId), cancellationToken);
-        if (job is null || job.UserId != request.UserId || job.Id != request.JobId) {
+        FoodRecognitionJobModel? job = await jobs.GetAsync(new UserId(ownerId), new FoodRecognitionJobId(recognitionId), cancellationToken);
+        if (job is null || job.UserId != ownerId || job.Id != recognitionId) {
             return Result.Failure<Guid>(AiErrors.RecognitionNotFound());
         }
         FoodRecognitionStatus status = FoodRecognitionLifecycle.Decode(job.Status);

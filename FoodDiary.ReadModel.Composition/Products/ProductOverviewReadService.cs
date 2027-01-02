@@ -28,7 +28,7 @@ public sealed class ProductOverviewReadService(ICompositionReadContext context) 
         int pageSize = PaginationPolicy.NormalizePageSize(limit, defaultPageSize: 1);
 
         string? search = string.IsNullOrWhiteSpace(filters.Search) ? null : EscapeLikePattern(filters.Search.Trim());
-        IQueryable<Product> visible = CreateBaseQuery(userId, includePublic);
+        IQueryable<Product> visible = CreateBaseQuery(userId, includePublic).AsNoTracking();
         IQueryable<Product> query = filters.Barcode is { } barcode
             ? visible.Where(product => product.Barcode == barcode)
             : ApplyFilters(visible, userId, filters, search);
@@ -53,7 +53,7 @@ public sealed class ProductOverviewReadService(ICompositionReadContext context) 
 
     public async Task<ProductOverviewReadItem?> GetDetailAsync(
         ProductId id, UserId userId, DateTime asOfUtc, CancellationToken cancellationToken = default) {
-        ProductOverviewReadRow? row = await ProjectRows(CreateBaseQuery(userId, includePublic: true)
+        ProductOverviewReadRow? row = await ProjectRows(CreateBaseQuery(userId, includePublic: true).AsNoTracking()
                 .Where(product => product.Id == id))
             .SingleOrDefaultAsync(cancellationToken);
         if (row is null) {
@@ -81,7 +81,7 @@ public sealed class ProductOverviewReadService(ICompositionReadContext context) 
         UserId userId, DateTime asOfUtc, int limit, ProductId[]? productIds, CancellationToken cancellationToken) {
         // RecentItems also tracks non-diary usage and can outlive a deleted or edited meal.
         // Rank actual diary lines before loading product details in the same read snapshot.
-        IQueryable<Product> products = CreateBaseQuery(userId, includePublic: true);
+        IQueryable<Product> products = CreateBaseQuery(userId, includePublic: true).AsNoTracking();
         if (productIds is not null) {
             products = products.Where(product => Enumerable.Contains(productIds, product.Id));
         }

@@ -9,6 +9,8 @@ internal static class RepositoryFileDiscovery {
             yield break;
         }
 
+        // Local Playwright previews can contain full copies of the client tree.
+        string playwrightOutput = Path.Combine(root, "output", "playwright");
         var pending = new Stack<string>();
         pending.Push(root);
         while (pending.TryPop(out string? directory)) {
@@ -18,7 +20,8 @@ internal static class RepositoryFileDiscovery {
 
             foreach (string child in Directory.EnumerateDirectories(directory)) {
                 string name = Path.GetFileName(child);
-                if (name.Equals(".git", StringComparison.OrdinalIgnoreCase) ||
+                if (child.Equals(playwrightOutput, StringComparison.OrdinalIgnoreCase) ||
+                    name.Equals(".git", StringComparison.OrdinalIgnoreCase) ||
                     name.Equals(".artifacts", StringComparison.OrdinalIgnoreCase) ||
                     name.Equals("bin", StringComparison.OrdinalIgnoreCase) ||
                     name.Equals("obj", StringComparison.OrdinalIgnoreCase) ||

@@ -32362,11 +32362,11 @@
     },
     {
       "path": "Modules/Ai/Application/Queries/GetReviewedFoodRecognitionSource/GetReviewedFoodRecognitionSourceQueryHandler.cs",
-      "nonBlankLines": 32,
+      "nonBlankLines": 34,
       "decisionPoints": 12,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 20.64
+      "structuralRiskScore": 20.68
     },
     {
       "path": "Modules/Ai/Application/Queries/GetUserAiUsageSummary/GetUserAiUsageSummaryQuery.cs",
@@ -53210,11 +53210,11 @@
     },
     {
       "path": "Modules/Meals/Application/Commands/RepeatMealSelection/RepeatMealSelectionCommandHandler.cs",
-      "nonBlankLines": 99,
+      "nonBlankLines": 104,
       "decisionPoints": 34,
       "criticalSymbols": 1,
       "unreferencedCriticalSymbols": 0,
-      "structuralRiskScore": 54.98
+      "structuralRiskScore": 55.08
     },
     {
       "path": "Modules/Meals/Application/Commands/RepeatMealSelection/RepeatMealSelectionItem.cs",
@@ -73627,7 +73627,7 @@
       "name": "RepeatMealSelectionCommandHandler",
       "role": "CommandHandler",
       "path": "Modules/Meals/Application/Commands/RepeatMealSelection/RepeatMealSelectionCommandHandler.cs",
-      "line": 19,
+      "line": 20,
       "testReferenceCount": 1,
       "testReferences": [
         "Modules/Meals/tests/FoodDiary.Modules.Meals.Application.Tests/RepeatMealSelectionTests.cs"

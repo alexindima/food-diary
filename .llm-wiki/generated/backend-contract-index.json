@@ -226177,7 +226177,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Meals/Application/Commands/RepeatMealSelection/RepeatMealSelectionCommandHandler.cs",
       "isTest": false,
-      "referenceCount": 4
+      "referenceCount": 5
     },
     {
       "contract": "MealId",
@@ -293933,7 +293933,7 @@
       "consumerArea": "FoodDiary",
       "consumerPath": "Modules/Ai/Application/Queries/GetReviewedFoodRecognitionSource/GetReviewedFoodRecognitionSourceQueryHandler.cs",
       "isTest": false,
-      "referenceCount": 5
+      "referenceCount": 3
     },
     {
       "contract": "UserId",

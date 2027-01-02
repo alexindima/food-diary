@@ -1842,10 +1842,11 @@
         "entity:MealPlanMeal",
         "entity:Product",
         "entity:Recipe",
+        "entity:RecipeIngredient",
         "entity:RecipeStep",
         "entity:User"
       ],
-      "reason": "ADR 0038 covers no-tracking SQL reads of recipe usage counts, author first names and nested serving masses. Filtering public recipes by favorites checks membership for the current viewer without expanding recipe visibility."
+      "reason": "ADR 0038 covers no-tracking SQL reads of recipe usage counts, author first names and nested serving masses. The picker projects ordered recipe ingredients to compute nutrition and serving revisions without materializing aggregates. Filtering public recipes by favorites checks membership for the current viewer without expanding recipe visibility."
     },
     "FoodDiary.ReadModel.Composition/Recipes/RecipeServingSearch.cs": {
       "module": "ReadModelComposition",
