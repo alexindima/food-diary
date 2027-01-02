@@ -168,7 +168,9 @@ describe('Quick meal portion shortcut', () => {
         portion.click();
         TestBed.tick();
         const http = TestBed.inject(HttpTestingController);
-        const lookup = await vi.waitFor(() => http.expectOne(request => request.method === 'GET' && request.url.endsWith(`/api/v1/products/${PRODUCT.id}`)));
+        const lookup = await vi.waitFor(() =>
+            http.expectOne(request => request.method === 'GET' && request.url.endsWith(`/api/v1/products/${PRODUCT.id}`)),
+        );
         lookup.flush(PRODUCT);
         await fixture.whenStable();
         fixture.detectChanges();
@@ -176,7 +178,7 @@ describe('Quick meal portion shortcut', () => {
         expect(editor.textContent).toContain(PRODUCT.name);
         expect(draftSaveButton(host).disabled).toBe(true);
         const input = requiredElement(editor.querySelector<HTMLInputElement>('input'), 'the current product amount');
-        const submit = requiredElement(editor.querySelector<HTMLButtonElement>('button[type="submit"]'),'Save amount');
+        const submit = requiredElement(editor.querySelector<HTMLButtonElement>('button[type="submit"]'), 'Save amount');
         expect(submit.textContent).toContain('PRODUCT_PORTION.SAVE');
         expect(submit.disabled).toBe(true);
         expect(input.value).toBe(String(initialAmount));

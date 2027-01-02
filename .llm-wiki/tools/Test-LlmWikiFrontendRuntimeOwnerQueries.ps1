@@ -22,7 +22,7 @@ $cases = @(
     @{ Query = 'Adjust hydration dashboard card layout'; CandidatePath = 'FoodDiary.Web.Client/src/app/features/dashboard/components/hydration-card/hydration-card.html' }
     @{ Query = 'Improve account settings provider controls'; CandidatePath = $null }
     @{ Query = 'Responsive product autocomplete results'; CandidatePath = $null }
-    @{ Query = 'Dashboard widget header'; CandidatePath = 'FoodDiary.Web.Client/src/app/components/shared/dashboard-widget-header/dashboard-widget-header.ts' }
+    @{ Query = 'Dashboard widget header'; CandidatePath = 'FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card-heading.ts' }
     $multiOwnerCase
     @{ Query = 'Изменить карточку гидратации'; CandidatePath = $null }
     @{ Query = 'frontend surface with no matching owner zyxwv'; CandidatePath = $null }
