@@ -10,7 +10,7 @@ import { FdUiCardTitleDirective } from './fd-ui-card-title.directive';
 
 export type FdUiCardAppearance = 'default' | 'product' | 'recipe' | 'info' | 'general' | 'entry';
 export type FdUiCardTone = 'default' | 'editor' | 'editor-white' | 'editor-gradient' | 'profile';
-export type FdUiCardDensity = 'default' | 'relaxed' | 'compact' | 'profile';
+export type FdUiCardDensity = 'default' | 'relaxed' | 'compact' | 'profile' | 'flush';
 export type FdUiCardAccent = 'default' | 'primary' | 'success';
 export type FdUiCardLayout = 'fill' | 'stack' | 'frame';
 export type FdUiCardHeaderAlign = 'start' | 'center';

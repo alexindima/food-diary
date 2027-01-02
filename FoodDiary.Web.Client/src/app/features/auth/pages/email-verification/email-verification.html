@@ -1,6 +1,6 @@
 @let heading = 'AUTH.VERIFY.TITLE' | translate;
 <section class="email-verify" [attr.aria-label]="heading">
-    <fd-ui-card appearance="entry" class="email-verify__card">
+    <fd-ui-card appearance="entry" density="flush" class="email-verify__card">
         <fd-auth-banner [heading]="heading" [page]="true" />
         <div class="email-verify__body fd-stack fd-gap-card-group" [attr.aria-busy]="isBusy()">
             @if (transferTicket(); as ticket) {

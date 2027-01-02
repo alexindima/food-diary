@@ -634,7 +634,7 @@ Primary solid fill pairs the theme's primary 700–900 gradient shades with its 
 - `type?: 'button' | 'submit' | 'reset'`
 - `variant?: 'primary' | 'secondary' | 'danger' | 'info' | 'ghost' | 'outline'`
 - `fill?: 'solid' | 'outline' | 'text' | 'ghost'`
-- `appearance?: 'default' | 'toolbar' | 'card-action' | 'compact-action' | 'dashed' | 'plain-icon' | 'brand-action' | 'chip' | 'filter-chip'`
+- `appearance?: 'default' | 'toolbar' | 'toggle-icon' | 'tinted' | 'action-row' | 'compact-action' | 'card-action' | 'dashed' | 'plain-icon' | 'muted-icon' | 'brand-action' | 'ai-action' | 'chip' | 'filter-chip'`
 - `contentFeedback?: boolean` (default `false`) for secondary buttons
 - `size?: 'xs' | 'sm' | 'md' | 'lg'`
 - `icon?: string` (icon name)
@@ -652,6 +652,8 @@ Primary solid fill pairs the theme's primary 700–900 gradient shades with its 
 - `ariaDescribedBy?: string | null` (description IDs, combined with a visible `fdUiHint`)
 
 Use these inputs for native button semantics. Host `[attr.aria-*]` bindings describe the component wrapper.
+
+Use `appearance="tinted"` for a text action with a subtle background. Use `appearance="action-row"` with `fill="text"`, `fullWidth` and `stretchContent` for a settings row. For an icon that switches views, use `appearance="toggle-icon"` with `variant="secondary"`, `fill="text"`, `ariaLabel` and `ariaPressed`. The pressed state controls the highlight.
 
 Use `cardAction` for standard card buttons. Choose `outline` for initial actions or `tinted` for recurring actions. Both use a compact primary outline. The inline `primary` action is a small solid button. Use `primary` and `secondary` with `fullWidth` in paired columns for a 32px phone surface and 44px desktop control. Leave `appearance`, `size`, `variant` and `fill` to the preset. The existing button retains focus, loading and accessibility behavior.
 
@@ -690,6 +692,7 @@ Place each slot on a direct child of `fd-ui-card`. Use static attributes. Angula
 
 - `fdUiCardSlot="header"` supplies the full header. Omit `title`, `meta` and `fdUiCardActions` when using it.
 - Children without a slot go into the card body in source order.
+- Use `density="flush"` when the children provide their own spacing, for example a full-width banner followed by a padded form. The card keeps its surface and removes its own padding and gaps. Nested content inherits the normal theme values.
 - `fdUiCardSlot="footer"` places the footer after the body. Add `fdUiCardFooter` to arrange its actions.
 
 **CSS variables**

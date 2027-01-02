@@ -189,6 +189,20 @@ same token. On short pages, unused viewport height is separate from content padd
 
 Use `--fd-space-page-card-gap` or `fd-gap-page-card` for horizontal and vertical gaps between peer cards on every page, including catalog grids and profile sections. It follows the selected UI density: 16–24px in classic and 12–16px in modern. Dashboard gap tokens and the default page-body gap alias this shared value. Keep `--fd-space-card-content-gap` for content inside cards and `--fd-space-page-section-gap` for deliberately separate page sections.
 
+### Page styles and shared controls
+
+Client and admin pages inherit the theme's spacing, typography, radii and surfaces.
+Set layout properties on the feature element that needs them. Apply an illustration
+to its own background so nested cards keep the theme surface. For an edge-to-edge
+auth banner, use `density="flush"` on its card. For a long mobile heading, use
+`compactTitle` on `fd-page-header`. Use `fullWidth` for actions that fill a column.
+
+Prefer a shared button appearance for repeated states. The `button-layout` mixins
+handle a responsive icon group at a page's chosen breakpoint. Keep an accessible
+name on every action when hiding its label. Limit local button tokens to documented
+hooks on the relevant control. ESLint checks template bindings and Stylelint
+checks page styles in both applications.
+
 ### Profile cards
 
 Use the default theme card insets for the profile cover, metrics and settings. Let the cover illustration extend to the border by zeroing the outer profile density padding and applying `--fd-space-card-padding-y` and `--fd-space-card-padding-x` once on the illustrated surface. Keep both the profile stack and the settings grid on `fd-gap-page-card`.

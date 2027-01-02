@@ -8,12 +8,6 @@ fd-user-manage-security-card {
 }
 
 .user-manage {
-    &__header {
-        .fd-page-header {
-            align-items: flex-start;
-        }
-    }
-
     &__card-icon {
         width: var(--fd-size-control-toolbar);
         height: var(--fd-size-control-toolbar);
@@ -149,14 +143,10 @@ fd-user-manage-security-card {
         }
     }
 
-    &__security-heading {
-        --fd-button-font-size: var(--fd-text-body-sm-size);
-
-        h3 {
-            margin: var(--fd-space-card-item-gap) 0;
-            font-size: var(--fd-text-section-title-size);
-            color: var(--fd-color-text-strong);
-        }
+    &__security-heading h3 {
+        margin: var(--fd-space-card-item-gap) 0;
+        font-size: var(--fd-text-section-title-size);
+        color: var(--fd-color-text-strong);
     }
 
     &__security-placeholder {
@@ -208,23 +198,11 @@ fd-user-manage-security-card {
     }
 
     &__security-action {
-        --fd-button-font-size: var(--fd-text-caption-size);
-        --fd-button-font-weight: var(--fd-font-weight-semibold);
-        --fd-button-ghost-background-default: var(--fd-bg-brand-tint);
-        --fd-button-ghost-background-hover: var(--fd-bg-brand-tint-strong);
         max-width: 100%;
         justify-self: end;
     }
 
-    &__security-action:where(fd-ui-button) span {
-        padding-inline: var(--fd-space-card-item-gap);
-    }
-
     &__security-link {
-        --fd-button-text-padding-x: 0;
-        --fd-button-border-width: 0;
-        --fd-button-font-weight: var(--fd-font-weight-regular);
-        --fd-button-ghost-background-hover: var(--fd-bg-brand-tint-subtle);
         display: flex;
         border-block-start: var(--fd-border-muted);
     }

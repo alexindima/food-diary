@@ -27,7 +27,7 @@ function layoutNames(value, kind) {
 
 export function getTemplateLayoutNames(attribute, kind) {
     const [key, name] = (attribute.keySpan?.toString() ?? attribute.name).replace(/^attr\./, '').split('.');
-    if (key !== kind && !(kind === 'class' && key === 'ngClass')) {
+    if (key !== kind && key !== (kind === 'class' ? 'ngClass' : 'ngStyle')) {
         return [];
     }
     return name ? [name] : layoutNames(attribute.value?.ast ?? attribute.value, kind);

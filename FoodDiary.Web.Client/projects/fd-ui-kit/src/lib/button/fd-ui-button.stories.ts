@@ -71,6 +71,26 @@ export const ContentFeedback: Story = {
     }),
 };
 
+export const TextActions: Story = {
+    render: () => ({
+        template: `<div class="fd-grid fd-gap-card-item">
+            <div class="fd-row fd-gap-card-item">
+                <fd-ui-button appearance="tinted" fill="text" size="sm">Connect</fd-ui-button>
+                <fd-ui-button appearance="tinted" variant="ghost" icon="add">New list</fd-ui-button>
+            </div>
+            <fd-ui-button appearance="action-row" fill="text" fullWidth stretchContent>
+                <span class="fd-row fd-justify-between fd-gap-card-item"><strong>Active sessions</strong><span>2</span></span>
+            </fd-ui-button>
+            <div class="fd-row fd-gap-card-inline">
+                <fd-ui-button appearance="toggle-icon" variant="secondary" size="sm" fill="text" icon="grid_view"
+                    ariaLabel="Grid" [ariaPressed]="true" />
+                <fd-ui-button appearance="toggle-icon" variant="secondary" size="sm" fill="text" icon="format_list_bulleted"
+                    ariaLabel="List" [ariaPressed]="false" />
+            </div>
+        </div>`,
+    }),
+};
+
 export const CompactActions: Story = {
     render: () => ({
         template: `<div class="fd-grid fd-gap-card-item" style="grid-template-columns: 1fr 1fr; --fd-button-height: var(--fd-size-control-compact);">

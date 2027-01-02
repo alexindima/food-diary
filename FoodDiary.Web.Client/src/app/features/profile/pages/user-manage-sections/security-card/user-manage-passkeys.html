@@ -50,7 +50,14 @@
             @if (passkeys.loadFailed()) {
                 <p role="alert">{{ 'USER_MANAGE.PASSKEYS.LOAD_FAILED' | translate }}</p>
                 <div class="fd-row">
-                    <fd-ui-button type="button" size="sm" fill="text" class="user-manage__security-action" (click)="passkeys.load()">
+                    <fd-ui-button
+                        type="button"
+                        size="sm"
+                        fill="text"
+                        class="user-manage__security-action"
+                        appearance="tinted"
+                        (click)="passkeys.load()"
+                    >
                         <span>{{ 'USER_MANAGE.ACTIVE_SESSIONS_RELOAD' | translate }}</span>
                     </fd-ui-button>
                 </div>
@@ -100,6 +107,7 @@
                     <fd-ui-button
                         data-testid="passkey-add"
                         class="user-manage__security-action"
+                        appearance="tinted"
                         type="button"
                         size="sm"
                         fill="text"

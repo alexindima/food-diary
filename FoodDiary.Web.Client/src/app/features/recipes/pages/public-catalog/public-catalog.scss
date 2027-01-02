@@ -25,7 +25,9 @@
     max-width: 100%;
 }
 .saved-active {
-    --fd-button-secondary-outline-text-default: var(--fd-color-amber-600);
+    --fd-button-secondary-text-default: var(--fd-color-amber-600);
+    --fd-button-text-hover: var(--fd-color-amber-600);
+    --fd-button-text-active: var(--fd-color-amber-600);
 }
 .catalog-panel {
     padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);

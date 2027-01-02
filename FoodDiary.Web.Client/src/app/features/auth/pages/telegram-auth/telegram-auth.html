@@ -1,6 +1,6 @@
 @let heading = 'AUTH.TELEGRAM.TITLE' | translate;
 <section class="telegram-auth" [attr.aria-label]="heading">
-    <fd-ui-card class="telegram-auth__card" appearance="entry">
+    <fd-ui-card class="telegram-auth__card" appearance="entry" density="flush">
         <fd-auth-banner [heading]="heading" [page]="true" />
         <div class="telegram-auth__body fd-stack fd-gap-card-group">
             @if (facade.errorKey(); as error) {

@@ -101,6 +101,9 @@ for (const style of ['modern', 'classic'] as const) {
 
             await page.goto('/reset-password#userId=e6785a80-61a4-5114-a8db-66feada82a8f&token=layout-fixture');
             const reset = page.locator('form.password-reset__body');
+            const card = page.locator('.password-reset__card .fd-ui-card');
+            await expect(card).toHaveCSS('padding', '0px');
+            await expect(card.locator('.fd-ui-card__content')).toHaveCSS('gap', '0px');
             await expectCardAsync(page, reset, style);
             await expectSingleGapAsync(reset, reset.locator('fd-ui-input').last(), reset.locator('button[type="submit"]'));
         });

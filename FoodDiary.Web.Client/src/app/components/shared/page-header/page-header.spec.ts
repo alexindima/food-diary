@@ -22,6 +22,17 @@ describe('PageHeaderComponent', () => {
         backSpy = vi.spyOn(component.back, 'emit');
     });
 
+    it('opts into the narrow title layout without enabling compact actions', () => {
+        fixture.detectChanges();
+        const el = fixture.nativeElement as HTMLElement;
+        expect(el.classList.contains('fd-page-header--compact-title')).toBe(false);
+        fixture.componentRef.setInput('compactTitle', true);
+        fixture.detectChanges();
+        expect(el.classList.contains('fd-page-header--compact-title')).toBe(true);
+        expect(el.classList.contains('fd-page-header--compact-actions')).toBe(false);
+        expect(el.querySelector('h1')?.textContent).toContain('Page Title');
+    });
+
     it('should render title', () => {
         fixture.detectChanges();
         const el = fixture.nativeElement as HTMLElement;

@@ -214,6 +214,9 @@ export type FdUiButtonFill = 'solid' | 'outline' | 'text' | 'ghost';
 export type FdUiButtonAppearance =
     | 'default'
     | 'toolbar'
+    | 'toggle-icon'
+    | 'tinted'
+    | 'action-row'
     | 'compact-action'
     | 'card-action'
     | 'dashed'

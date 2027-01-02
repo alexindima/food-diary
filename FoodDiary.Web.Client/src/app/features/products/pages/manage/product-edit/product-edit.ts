@@ -8,7 +8,7 @@ import { ProductManageFormComponent } from '../../../components/manage/product-m
     selector: 'fd-product-edit',
     imports: [ProductManageFormComponent],
     templateUrl: './product-edit.html',
-    styleUrls: ['./product-edit.scss', '../../../components/manage/product-manage-form/product-manage-form.scss'],
+    styleUrl: './product-edit.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductEditComponent implements UnsavedEditor {

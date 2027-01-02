@@ -3,7 +3,7 @@
   "summary": {
     "components": 791,
     "componentsWithoutDirectSpecs": 340,
-    "inputs": 2766,
+    "inputs": 2767,
     "outputs": 925,
     "apiCalls": 394,
     "templatesWithTranslations": 604,
@@ -18023,7 +18023,6 @@
       "path": "FoodDiary.Web.Client/src/app/features/products/pages/manage/product-add/product-add.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/products/pages/manage/product-add/product-add.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/products/components/manage/product-manage-form/product-manage-form.scss",
         "FoodDiary.Web.Client/src/app/features/products/pages/manage/product-add/product-add.scss"
       ],
       "inputs": [],
@@ -18491,7 +18490,6 @@
       "path": "FoodDiary.Web.Client/src/app/features/products/pages/manage/product-edit/product-edit.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/products/pages/manage/product-edit/product-edit.html",
       "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/products/components/manage/product-manage-form/product-manage-form.scss",
         "FoodDiary.Web.Client/src/app/features/products/pages/manage/product-edit/product-edit.scss"
       ],
       "inputs": [
@@ -26508,6 +26506,11 @@
         },
         {
           "name": "compactActions",
+          "type": "",
+          "required": false
+        },
+        {
+          "name": "compactTitle",
           "type": "",
           "required": false
         },
@@ -52233,6 +52236,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-facebook.html",
       "occurrences": 1,
       "inputsUsed": [
+        "appearance",
         "ariaLabel",
         "disabled",
         "disabledReason",
@@ -52251,6 +52255,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-passkeys.html",
       "occurrences": 5,
       "inputsUsed": [
+        "appearance",
         "ariaLabel",
         "disabled",
         "disabledReason",
@@ -52270,6 +52275,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-password-method.html",
       "occurrences": 1,
       "inputsUsed": [
+        "appearance",
         "ariaLabel",
         "fill",
         "size",
@@ -52285,6 +52291,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-card.html",
       "occurrences": 2,
       "inputsUsed": [
+        "appearance",
         "ariaControls",
         "ariaDescribedBy",
         "ariaExpanded",
@@ -52306,6 +52313,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-security-link.html",
       "occurrences": 1,
       "inputsUsed": [
+        "appearance",
         "fill",
         "fullWidth",
         "stretchContent",
@@ -52321,6 +52329,7 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/profile/pages/user-manage-sections/security-card/user-manage-telegram-connection.html",
       "occurrences": 2,
       "inputsUsed": [
+        "appearance",
         "ariaLabel",
         "disabled",
         "disabledReason",
@@ -54389,7 +54398,8 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/pages/email-verification-pending/email-verification-pending.html",
       "occurrences": 1,
       "inputsUsed": [
-        "appearance"
+        "appearance",
+        "density"
       ],
       "outputsHandled": []
     },
@@ -54401,7 +54411,8 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/pages/email-verification/email-verification.html",
       "occurrences": 1,
       "inputsUsed": [
-        "appearance"
+        "appearance",
+        "density"
       ],
       "outputsHandled": []
     },
@@ -54423,7 +54434,8 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/pages/password-reset/password-reset.html",
       "occurrences": 1,
       "inputsUsed": [
-        "appearance"
+        "appearance",
+        "density"
       ],
       "outputsHandled": []
     },
@@ -54435,7 +54447,8 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/pages/required-password-change/required-password-change.html",
       "occurrences": 1,
       "inputsUsed": [
-        "appearance"
+        "appearance",
+        "density"
       ],
       "outputsHandled": []
     },
@@ -54447,7 +54460,8 @@
       "consumerPath": "FoodDiary.Web.Client/src/app/features/auth/pages/telegram-auth/telegram-auth.html",
       "occurrences": 1,
       "inputsUsed": [
-        "appearance"
+        "appearance",
+        "density"
       ],
       "outputsHandled": []
     },

@@ -900,6 +900,24 @@ async function checkCardDensityAsync(body: Locator, path: string): Promise<void>
     const gap = await card.evaluate(element => getComputedStyle(element).rowGap);
     expect(Number.parseFloat(gap)).toBeGreaterThan(0);
     await expect(card.locator(':scope > .fd-ui-card__content')).toHaveCSS('row-gap', gap);
+    if (path === '/meals') {
+        const theme = await body
+            .page()
+            .locator('.fd-root__viewport')
+            .evaluate(element => {
+                const style = getComputedStyle(element);
+                return {
+                    radius: style.getPropertyValue('--fd-radius-card').trim(),
+                    compactGap: style.getPropertyValue('--fd-space-card-compact-gap').trim(),
+                    contentGap: style.getPropertyValue('--fd-space-card-content-gap').trim(),
+                };
+            });
+        await expect(card).toHaveCSS('border-radius', theme.radius);
+        expect(gap).toBe(theme.compactGap);
+        expect(await card.evaluate(element => getComputedStyle(element).getPropertyValue('--fd-space-card-content-gap').trim())).toBe(
+            theme.contentGap,
+        );
+    }
 }
 
 async function checkLoadedPageAsync(page: Page, scenario: Scenario, viewport: typeof mobileViewport, style: string | null): Promise<void> {

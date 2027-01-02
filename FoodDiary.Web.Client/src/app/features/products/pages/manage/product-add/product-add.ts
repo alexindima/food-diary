@@ -13,7 +13,7 @@ import type { OpenFoodFactsProduct } from '../../../models/open-food-facts.data'
     selector: 'fd-product-add',
     imports: [ProductManageFormComponent],
     templateUrl: './product-add.html',
-    styleUrls: ['./product-add.scss', '../../../components/manage/product-manage-form/product-manage-form.scss'],
+    styleUrl: './product-add.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductAddComponent implements UnsavedEditor {

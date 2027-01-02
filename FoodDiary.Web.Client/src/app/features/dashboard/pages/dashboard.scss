@@ -93,8 +93,6 @@
         position: relative;
         z-index: 2;
         min-width: 0;
-        --fd-card-hover-transform: var(--fd-transform-card-hover);
-        --fd-card-hover-shadow: var(--fd-shadow-lg);
     }
 
     @media #{variables.$media-desktop} {

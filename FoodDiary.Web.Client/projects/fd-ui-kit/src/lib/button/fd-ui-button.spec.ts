@@ -151,6 +151,55 @@ describe('FdUiButtonComponent card actions', () => {
 
 describe('FdUiButtonComponent classes', () => {
     it.each([
+        { variant: 'primary', size: 'sm' },
+        { variant: 'ghost', size: 'md' },
+    ])('keeps the text palette for tinted $variant actions at size $size', ({ variant, size }) => {
+        const { button, fixture } = setupButton();
+        fixture.componentRef.setInput('variant', variant);
+        fixture.componentRef.setInput('fill', 'text');
+        fixture.componentRef.setInput('size', size);
+        fixture.componentRef.setInput('appearance', 'tinted');
+        fixture.detectChanges();
+
+        expect(button().classList).toContain('fd-ui-button--appearance-tinted');
+        expect(button().classList).toContain(`fd-ui-button--size-${size}`);
+        expect(button().style.getPropertyValue('--btn-bg')).toBe('var(--fd-button-ghost-background-default)');
+        expect(button().style.getPropertyValue('--btn-bg-disabled')).toBe('var(--fd-button-ghost-background-disabled)');
+    });
+
+    it('keeps rich text actions stretched across the row', () => {
+        const { button, fixture } = setupButton();
+        fixture.componentRef.setInput('appearance', 'action-row');
+        fixture.componentRef.setInput('fill', 'text');
+        fixture.componentRef.setInput('fullWidth', true);
+        fixture.componentRef.setInput('stretchContent', true);
+        fixture.detectChanges();
+
+        expect(button().classList).toContain('fd-ui-button--appearance-action-row');
+        expect(button().classList).toContain('fd-ui-button--full-width');
+        expect(button().querySelector<HTMLElement>('.fd-ui-button__label')?.style.width).toBe('100%');
+    });
+
+    it('exposes selection on the named toggle icon without replacing the native button', () => {
+        const { button, fixture } = setupButton();
+        fixture.componentRef.setInput('appearance', 'toggle-icon');
+        fixture.componentRef.setInput('fill', 'text');
+        fixture.componentRef.setInput('variant', 'secondary');
+        fixture.componentRef.setInput('icon', 'grid_view');
+        fixture.componentRef.setInput('ariaLabel', 'Grid');
+        const control = button();
+        for (const pressed of [false, true, false]) {
+            fixture.componentRef.setInput('ariaPressed', pressed);
+            fixture.detectChanges();
+            expect(button()).toBe(control);
+            expect(control.classList).toContain('fd-ui-button--appearance-toggle-icon');
+            expect(control.getAttribute('aria-pressed')).toBe(String(pressed));
+            expect(control.getAttribute('aria-label')).toBe('Grid');
+            expect(control.style.getPropertyValue('--btn-bg')).toBe('var(--fd-button-secondary-text-background-default)');
+        }
+    });
+
+    it.each([
         { input: 'appearance', value: 'toolbar', added: 'appearance-toolbar', removed: 'appearance-default' },
         { input: 'variant', value: 'danger', added: 'danger', removed: 'primary' },
         { input: 'variant', value: 'ghost', added: 'text', removed: 'solid' },

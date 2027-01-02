@@ -12,6 +12,7 @@ import { HeaderActionsOverflowComponent } from '../header-actions-overflow/heade
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         '[class.fd-page-header--compact-actions]': 'compactActions()',
+        '[class.fd-page-header--compact-title]': 'compactTitle()',
         '[class.fd-page-header--with-back]': 'backVisible()',
     },
 })
@@ -19,6 +20,7 @@ export class PageHeaderComponent {
     public readonly title = input.required<string>();
     public readonly subtitle = input<string>();
     public readonly compactActions = input(false);
+    public readonly compactTitle = input(false, { transform: booleanAttribute });
     public readonly backVisible = input(false, { transform: booleanAttribute });
     public readonly backAriaLabel = input('Back');
     public readonly back = output();

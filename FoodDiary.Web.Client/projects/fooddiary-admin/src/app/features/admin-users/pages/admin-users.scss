@@ -6,15 +6,15 @@
     max-width: 100%;
 }
 
+.admin-users__filters {
+    container: admin-user-filters / inline-size;
+}
+
 .admin-users__toolbar {
     display: grid;
     grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto;
     align-items: start;
     gap: var(--fd-space-card-section-gap);
-}
-
-.admin-users__filters {
-    --fd-space-card-content-gap: var(--fd-space-card-section-gap);
 }
 
 .admin-users__chips {
@@ -29,11 +29,7 @@
     gap: var(--fd-space-card-inline-gap);
 }
 
-@media #{variables.$media-tablet} {
-    .admin-users__filters {
-        --fd-space-card-padding-x: var(--fd-space-card-section-gap);
-    }
-
+@container admin-user-filters (max-width: 768px) {
     .admin-users__toolbar {
         grid-template-columns: minmax(0, 1fr) auto;
         column-gap: var(--fd-space-card-item-gap);

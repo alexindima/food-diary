@@ -26,19 +26,8 @@
 }
 
 @media #{variables.$media-tablet} {
-    .lesson-detail {
-        --fd-page-actions-gap: var(--fd-space-card-item-gap);
-
-        &__toolbar::before {
-            background: var(--fd-color-surface-raised);
-            box-shadow: none;
-        }
-    }
-}
-
-@media #{variables.$media-xs} {
-    .lesson-detail__toolbar {
-        --fd-text-page-title-mobile-size: var(--fd-text-body-size);
-        --fd-space-page-header-mobile-column-gap: var(--fd-space-card-inline-gap);
+    .lesson-detail__toolbar::before {
+        background: var(--fd-color-surface-raised);
+        box-shadow: none;
     }
 }

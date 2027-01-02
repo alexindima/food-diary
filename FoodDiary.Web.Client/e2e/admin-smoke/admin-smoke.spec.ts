@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import type { AdminAiUsageSummary } from '../../projects/fooddiary-admin/src/app/features/admin-ai-usage/models/admin-ai-usage.data';
 import type { AdminDashboardOverviewHttpResponse } from '../../projects/fooddiary-admin/src/app/shared/api/sdk/generated/model/admin-dashboard-overview-http-response';
@@ -9,6 +9,8 @@ const DAY_MS = 86_400_000;
 const HTTP_UNAUTHORIZED = 401;
 const GUIDANCE_MOBILE_WIDTH = 390;
 const GUIDANCE_DESKTOP_WIDTH = 1440;
+const USERS_TABLET_WIDTH = 820;
+const USERS_SIDEBAR_BREAKPOINT = 768;
 const GUIDANCE_TIMEOUT_MS = 120_000;
 const FEEDBACK_TOKEN = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
 const MAIL_MESSAGES = '**/api/v1/admin/mail-inbox/messages';
@@ -834,6 +836,30 @@ test.describe('shared Admin reporting period', () => {
     });
 });
 
+async function checkUserFiltersLayoutAsync(toolbar: Locator): Promise<void> {
+    const card = toolbar.locator('.fd-ui-card');
+    const insets: number[] = [];
+    // Switching the sidebar must preserve the theme's fluid inset.
+    for (const width of [USERS_SIDEBAR_BREAKPOINT - 1, USERS_SIDEBAR_BREAKPOINT, USERS_SIDEBAR_BREAKPOINT + 1]) {
+        await toolbar.page().setViewportSize({ width, height: 850 });
+        insets.push(await card.evaluate(element => Number.parseFloat(getComputedStyle(element).paddingLeft)));
+    }
+    expect(Math.max(...insets) - Math.min(...insets)).toBeLessThan(1);
+    const search = toolbar.locator('fd-ui-input');
+    const period = toolbar.locator('fd-admin-period');
+    await toolbar.page().setViewportSize({ width: GUIDANCE_DESKTOP_WIDTH, height: 850 });
+    const top = (element: Element): number => element.getBoundingClientRect().top;
+    expect(await period.evaluate(top)).toEqual(await search.evaluate(top));
+    await toolbar.page().setViewportSize({ width: USERS_TABLET_WIDTH, height: 850 });
+    expect(await period.evaluate(top)).toBeGreaterThan(await search.evaluate(element => element.getBoundingClientRect().bottom));
+    await toolbar.page().setViewportSize({ width: GUIDANCE_MOBILE_WIDTH, height: 850 });
+    const fitsViewport = await toolbar.evaluate(panel => {
+        const bounds = panel.getBoundingClientRect();
+        return bounds.x >= 0 && bounds.right <= document.documentElement.clientWidth && panel.scrollWidth <= panel.clientWidth;
+    });
+    expect(fitsViewport).toBe(true);
+}
+
 test('aligns account status markers and applies advanced filters on desktop and mobile', async ({ page }) => {
     const data = [
         { id: 'confirmed', firstName: 'Анна', lastName: 'Иванова', email: 'confirmed@example.test', isEmailConfirmed: true },
@@ -897,13 +923,8 @@ test('aligns account status markers and applies advanced filters on desktop and 
     await expect(page).toHaveURL(/page=2$/u);
     await expect(confirmed).toBeVisible();
 
-    await page.setViewportSize({ width: GUIDANCE_MOBILE_WIDTH, height: 850 });
     const toolbar = page.locator('.admin-users__filters');
-    const fitsViewport = await toolbar.evaluate(panel => {
-        const bounds = panel.getBoundingClientRect();
-        return bounds.x >= 0 && bounds.right <= document.documentElement.clientWidth && panel.scrollWidth <= panel.clientWidth;
-    });
-    expect(fitsViewport).toBe(true);
+    await checkUserFiltersLayoutAsync(toolbar);
     await openFilters.press('Enter');
     await confirmation.click();
     await page.getByRole('option', { name: 'Нет', exact: true }).click();

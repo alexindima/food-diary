@@ -30,10 +30,6 @@
     &__card {
         @include card(30rem);
         container-type: inline-size;
-        --fd-space-card-padding-y: 0;
-        --fd-space-card-padding-x: 0;
-        --fd-space-card-content-gap: 0;
-        --fd-button-white-space: normal;
     }
 
     fd-auth-banner {

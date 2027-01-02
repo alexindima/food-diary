@@ -279,6 +279,39 @@
     --fd-button-font-weight: var(--fd-text-metric-lg-weight);
 }
 
+.fd-ui-button--appearance-tinted.fd-ui-button--text {
+    --fd-button-ghost-background-default: var(--fd-bg-brand-tint);
+    --fd-button-ghost-background-hover: var(--fd-bg-brand-tint-strong);
+
+    &.fd-ui-button--size-sm {
+        --fd-button-font-size: var(--fd-text-caption-size);
+        --fd-button-font-weight: var(--fd-font-weight-semibold);
+        --fd-button-text-padding-x: calc(var(--fd-space-card-inline-gap) + var(--fd-space-card-item-gap));
+    }
+}
+
+.fd-ui-button--appearance-action-row.fd-ui-button--text {
+    --fd-button-text-padding-x: 0;
+    --fd-button-border-width: 0;
+    --fd-button-font-weight: var(--fd-font-weight-regular);
+    --fd-button-ghost-background-hover: var(--fd-bg-brand-tint-subtle);
+}
+
+.fd-ui-button--appearance-toggle-icon {
+    --fd-button-border-radius: var(--fd-radius-sm);
+
+    &[aria-pressed='true'] {
+        --fd-button-secondary-text-background-default: var(--fd-bg-brand-tint-medium);
+        --fd-button-secondary-text-background-hover: var(--fd-bg-brand-tint-strong);
+        --fd-button-secondary-text-background-active: var(--fd-bg-brand-tint-strong);
+        --fd-button-secondary-text-text-default: var(--fd-color-primary-700);
+    }
+
+    @media #{variables.$media-tablet} {
+        --fd-button-border-radius: var(--fd-radius-md);
+    }
+}
+
 .fd-ui-button--appearance-ai-action.fd-ui-button--primary.fd-ui-button--solid {
     --btn-bg: linear-gradient(135deg, var(--fd-gradient-ai-start), var(--fd-gradient-ai-end));
     --btn-bg-hover: linear-gradient(135deg, var(--fd-gradient-ai-hover-start), var(--fd-gradient-ai-hover-end));

@@ -67,6 +67,16 @@
         padding-bottom: var(--fd-card-density-compact-padding-bottom);
     }
 
+    // A full-width banner and its body own their padding. Nested cards keep the theme.
+    &--density-flush {
+        padding: 0;
+        gap: 0;
+    }
+
+    &--density-flush > &__content {
+        gap: 0;
+    }
+
     &--density-profile {
         gap: var(--fd-space-card-profile-gap);
         padding: var(--fd-space-card-profile-padding);

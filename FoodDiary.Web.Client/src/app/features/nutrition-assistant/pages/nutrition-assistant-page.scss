@@ -1,14 +1,8 @@
-@use 'variables' as variables;
-
 [hidden] {
     display: none;
 }
 .assistant {
     container-type: inline-size;
-
-    @media #{variables.$media-phone} {
-        --fd-space-card-compact-gap: var(--fd-space-card-item-gap);
-    }
 }
 .surface {
     max-width: 54rem;

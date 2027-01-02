@@ -55,18 +55,20 @@
                             <div class="actions" data-tour-id="client-dashboard-recommendations">
                                 <fd-ui-button
                                     data-action="new-advice"
+                                    fullWidth
                                     icon="edit"
                                     [disabled]="recommendationDisabled()"
                                     [disabledReason]="recommendationDisabledReason()"
                                     (click)="openPanel('write')"
                                     >{{ 'CLIENT_CARD.ADVICE' | translate }}</fd-ui-button
                                 >
-                                <fd-ui-button data-action="new-task" icon="add" variant="secondary" (click)="openPanel('task')">{{
+                                <fd-ui-button data-action="new-task" fullWidth icon="add" variant="secondary" (click)="openPanel('task')">{{
                                     'CLIENT_CARD.TASK' | translate
                                 }}</fd-ui-button>
                             </div>
                         </section>
                         <fd-ui-segmented-toggle
+                            class="fd-ui-segmented-toggle-host--compact-touch"
                             appearance="soft"
                             size="compact"
                             data-tour-id="client-dashboard-period"
@@ -319,24 +321,42 @@
             <div class="editor-fields fd-stack fd-gap-card-item">
                 <div class="client-dashboard__date-actions fd-grid fd-gap-card-inline">
                     <div class="client-dashboard__date-presets fd-grid fd-gap-card-inline">
-                        <fd-ui-button type="button" variant="secondary" fill="outline" (click)="showRecentDays(periodPresetDays.week)">
+                        <fd-ui-button
+                            type="button"
+                            variant="secondary"
+                            fill="outline"
+                            fullWidth
+                            (click)="showRecentDays(periodPresetDays.week)"
+                        >
                             {{ 'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.LAST_7' | translate }}
                         </fd-ui-button>
-                        <fd-ui-button type="button" variant="secondary" fill="outline" (click)="showRecentDays(periodPresetDays.twoWeeks)">
+                        <fd-ui-button
+                            type="button"
+                            variant="secondary"
+                            fill="outline"
+                            fullWidth
+                            (click)="showRecentDays(periodPresetDays.twoWeeks)"
+                        >
                             {{ 'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.LAST_14' | translate }}
                         </fd-ui-button>
-                        <fd-ui-button type="button" variant="secondary" fill="outline" (click)="showRecentDays(periodPresetDays.month)">
+                        <fd-ui-button
+                            type="button"
+                            variant="secondary"
+                            fill="outline"
+                            fullWidth
+                            (click)="showRecentDays(periodPresetDays.month)"
+                        >
                             {{ 'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.LAST_30' | translate }}
                         </fd-ui-button>
-                        <fd-ui-button type="button" variant="secondary" fill="outline" (click)="showToday()">
+                        <fd-ui-button type="button" variant="secondary" fill="outline" fullWidth (click)="showToday()">
                             {{ 'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.TODAY' | translate }}
                         </fd-ui-button>
                     </div>
                     <div class="client-dashboard__date-navigation fd-grid fd-gap-card-inline">
-                        <fd-ui-button type="button" variant="secondary" fill="outline" (click)="showPreviousPeriod()">
+                        <fd-ui-button type="button" variant="secondary" fill="outline" fullWidth (click)="showPreviousPeriod()">
                             {{ 'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.PREVIOUS_PERIOD' | translate }}
                         </fd-ui-button>
-                        <fd-ui-button type="button" variant="secondary" fill="outline" (click)="showNextPeriod()">
+                        <fd-ui-button type="button" variant="secondary" fill="outline" fullWidth (click)="showNextPeriod()">
                             {{ 'DIETOLOGIST.CLIENT_DASHBOARD.DATE_FILTER.NEXT_PERIOD' | translate }}
                         </fd-ui-button>
                     </div>

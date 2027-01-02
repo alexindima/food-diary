@@ -1,11 +1,5 @@
-@use 'variables' as variables;
-
 .check-in {
     container-type: inline-size;
-
-    @media #{variables.$media-phone} {
-        --fd-space-card-section-gap: var(--fd-space-card-item-gap);
-    }
 }
 .check-in__grid {
     display: grid;

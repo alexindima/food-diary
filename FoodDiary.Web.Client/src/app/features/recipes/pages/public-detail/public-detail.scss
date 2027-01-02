@@ -118,13 +118,9 @@
     .recipe-share-actions {
         gap: var(--fd-space-card-inline-gap);
     }
-    .recipe-actions fd-ui-button {
+    .recipe-actions {
         --fd-button-font-size: var(--fd-text-body-xs-size);
-        --fd-button-gap: var(--fd-space-card-inline-gap);
         --fd-button-padding-x: var(--fd-space-card-item-gap);
-    }
-    .recipe-actions fd-ui-button[fill='text'] {
-        --fd-button-padding-x: var(--fd-space-card-tight-gap);
     }
 }
 

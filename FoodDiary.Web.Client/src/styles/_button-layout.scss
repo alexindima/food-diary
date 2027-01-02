@@ -1,0 +1,15 @@
+// The page chooses the breakpoint. Keep the accessible name on the button via ariaLabel.
+@mixin icon-only {
+    --fd-button-label-display: none;
+    --fd-button-width: var(--fd-size-control-touch);
+    --fd-button-min-width: var(--fd-size-control-touch);
+    --fd-button-padding-x: 0;
+}
+
+// Share dimensions with neighbouring actions and their loading placeholders.
+@mixin icon-group($width, $height) {
+    --fd-button-width: #{$width};
+    --fd-button-host-width: #{$width};
+    --fd-button-height-explicit: #{$height};
+    --fd-button-touch-min-size: #{$width};
+}

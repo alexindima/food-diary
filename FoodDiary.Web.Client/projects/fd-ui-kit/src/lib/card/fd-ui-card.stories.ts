@@ -42,7 +42,7 @@ const meta: Meta<FdUiCardComponent> = {
         subtle: { control: 'boolean' },
         surface: { control: 'select', options: ['default', 'widget'] },
         layout: { control: 'select', options: ['fill', 'stack', 'frame'] },
-        density: { control: 'select', options: ['default', 'compact', 'relaxed', 'profile'] },
+        density: { control: 'select', options: ['default', 'compact', 'relaxed', 'profile', 'flush'] },
         appearance: {
             control: 'select',
             options: ['default', 'product', 'recipe', 'info', 'general', 'entry'],

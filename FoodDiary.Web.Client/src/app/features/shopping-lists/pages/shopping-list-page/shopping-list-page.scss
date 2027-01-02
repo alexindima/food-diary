@@ -3,11 +3,6 @@
     min-width: 0;
 }
 .shopping-list {
-    &__create {
-        --fd-button-ghost-background-default: var(--fd-bg-brand-tint);
-        --fd-button-ghost-background-hover: var(--fd-bg-brand-tint-strong);
-    }
-
     &__content {
         border: 0;
         padding: 0;

@@ -89,7 +89,10 @@ async function openCatalogAsync(page: Page, uiStyle: 'modern' | 'classic', pendi
     await expect(page.locator('.balance-values')).toBeVisible();
 }
 
-async function gridLayoutAsync(grid: Locator): Promise<{ top: number; rowHeight: number }> {
+async function gridLayoutAsync(grid: Locator, width: number): Promise<{ top: number; rowHeight: number }> {
+    // Angular moves the search template between slots after the viewport media query changes.
+    const slot = width < sidebarStart ? 'fd-page-body' : 'fd-page-header';
+    await expect(grid.page().locator(`${slot} .catalog-search`)).toBeVisible();
     return grid.evaluate(async element => {
         await document.fonts.ready;
         const card = element.querySelector('.catalog-card');
@@ -104,6 +107,21 @@ for (const style of ['modern', 'classic'] as const) {
     test.describe(`Recipe catalog layout ${style}`, () => {
         test.use({ locale: 'ru', timezoneId: 'UTC', serviceWorkers: 'block', hasTouch: true, viewport: { width: desktop, height } });
 
+        test('shows the selected favorites color and restores it when toggled by keyboard', async ({ page }) => {
+            await openCatalogAsync(page, style);
+            const favorites = page.locator('fd-page-header button[aria-pressed]');
+            await expect(favorites).toHaveAttribute('aria-pressed', 'false');
+            const color = await favorites.evaluate(element => getComputedStyle(element).color);
+            await favorites.focus();
+            await page.keyboard.press('Space');
+            await expect(favorites).toHaveAttribute('aria-pressed', 'true');
+            await expect(favorites).not.toHaveCSS('color', color);
+            await expect(favorites).toBeFocused();
+            await page.keyboard.press('Enter');
+            await expect(favorites).toHaveAttribute('aria-pressed', 'false');
+            await expect(favorites).toHaveCSS('color', color);
+        });
+
         test('keeps the top and first row stable while loading without smart portions', async ({ page }) => {
             let release!: () => void;
             const pending = new Promise<void>(resolve => {
@@ -116,7 +134,7 @@ for (const style of ['modern', 'classic'] as const) {
                 await expect(grid.locator('fd-public-recipe-card-skeleton').first()).toBeVisible();
                 for (const width of [narrowPhone, phone, sidebarStart, tablet, desktop]) {
                     await page.setViewportSize({ width, height });
-                    before.set(width, await gridLayoutAsync(grid));
+                    before.set(width, await gridLayoutAsync(grid, width));
                 }
             } finally {
                 release();
@@ -124,7 +142,7 @@ for (const style of ['modern', 'classic'] as const) {
             await expect(grid.locator('fd-public-recipe-card .catalog-result').first()).toBeVisible();
             for (const [width, loading] of before) {
                 await page.setViewportSize({ width, height });
-                const loaded = await gridLayoutAsync(grid);
+                const loaded = await gridLayoutAsync(grid, width);
                 expect(Math.abs(loading.top - loaded.top), `Grid position at ${width}px`).toBeLessThanOrEqual(1);
                 expect(Math.abs(loading.rowHeight - loaded.rowHeight), `First row at ${width}px`).toBeLessThanOrEqual(1);
             }

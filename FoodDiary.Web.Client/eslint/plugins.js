@@ -51,6 +51,7 @@ import formRequiresFormRoot from './rules/templates/form-requires-form-root.js';
 import nativeControlAccessibleName from './rules/templates/native-control-accessible-name.js';
 import noIndexTrackForEditableRows from './rules/templates/no-index-track-for-editable-rows.js';
 import noLabelWrappedControl from './rules/templates/no-label-wrapped-control.js';
+import noPageThemeOverrides from './rules/templates/no-page-theme-overrides.js';
 import noTemplateMethodCall from './rules/templates/no-template-method-call.js';
 import noDuplicateSuiteTitle from './rules/testing/no-duplicate-suite-title.js';
 import noFixedTestDelay from './rules/testing/no-fixed-test-delay.js';
@@ -106,6 +107,7 @@ const localTemplatePlugin = {
         'action-oriented-event-handlers': actionOrientedEventHandlers,
         'dashboard-block-loading': dashboardBlockLoading,
         'fd-page-container-structure': fdPageContainerStructure,
+        'no-page-theme-overrides': noPageThemeOverrides,
         'fd-ui-card-actions': fdUiCardActions,
         'fd-ui-card-header': fdUiCardHeader,
         'fd-ui-card-structure': fdUiCardStructure,

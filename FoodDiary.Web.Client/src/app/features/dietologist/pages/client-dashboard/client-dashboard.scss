@@ -63,7 +63,7 @@ h2 {
     display: grid;
     gap: var(--fd-space-card-item-gap);
     padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
-    --fd-bg-card-surface: linear-gradient(115deg, var(--fd-color-surface) 20%, var(--fd-bg-brand-tint-subtle)), var(--fd-color-surface);
+    background: linear-gradient(115deg, var(--fd-color-surface) 20%, var(--fd-bg-brand-tint-subtle)), var(--fd-color-surface);
 }
 .scene {
     position: absolute;
@@ -121,8 +121,6 @@ h2 {
 }
 .client-dashboard__date-actions {
     margin-block-end: var(--fd-space-card-inline-gap);
-    --fd-button-host-width: 100%;
-    --fd-button-width: 100%;
 }
 
 [hidden],
@@ -145,26 +143,16 @@ h2 {
     background: var(--fd-bg-brand-tint-subtle);
     border-radius: var(--fd-radius-md);
 }
-fd-ui-segmented-toggle {
-    --fd-size-control-sm: calc(var(--fd-size-control-md) + var(--fd-space-card-inline-gap));
-}
 @media (max-width: 960px) {
     .layout {
         grid-template-columns: minmax(0, 1fr);
-    }
-    .hero {
-        padding: var(--fd-space-card-item-gap);
     }
     .identity {
         max-width: 74%;
     }
 }
 @media (max-width: 600px) {
-    .hero {
-        gap: var(--fd-space-card-item-gap);
-    }
     .identity {
-        gap: var(--fd-space-card-item-gap);
         max-width: 80%;
     }
     .avatar {
@@ -181,8 +169,6 @@ fd-ui-segmented-toggle {
     .actions {
         display: grid;
         grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-        --fd-button-host-width: 100%;
-        --fd-button-width: 100%;
         --fd-button-padding-x: var(--fd-space-card-inline-gap);
     }
     .sub {
@@ -193,9 +179,6 @@ fd-ui-segmented-toggle {
     }
     .editor-fields .fd-row {
         align-items: start;
-    }
-    fd-ui-segmented-toggle {
-        --fd-text-caption-size: clamp(0.75rem, 3.34vw, 0.875rem);
     }
 }
 @media (max-width: 360px) {

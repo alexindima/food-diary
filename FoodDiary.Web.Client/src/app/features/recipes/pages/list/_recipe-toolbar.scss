@@ -1,4 +1,5 @@
 @use 'variables' as variables;
+@use 'button-layout';
 
 .recipe-toolbar,
 .recipe-sort,
@@ -23,23 +24,13 @@
 }
 
 .recipe-views {
+    @include button-layout.icon-group(var(--recipe-action-width), var(--recipe-action-height));
     flex: none;
     gap: 0;
     border: var(--fd-border-muted);
     padding: var(--fd-space-card-inline-gap);
     background: var(--fd-bg-surface);
     border-radius: var(--fd-radius-md);
-    --fd-button-width: var(--recipe-action-width);
-    --fd-button-host-width: var(--recipe-action-width);
-    --fd-button-height-explicit: var(--recipe-action-height);
-    --fd-button-touch-min-size: var(--recipe-action-width);
-    --fd-button-border-radius: var(--fd-radius-sm);
-
-    .active {
-        background: var(--fd-bg-brand-tint-medium);
-        border-radius: var(--fd-radius-sm);
-        --fd-button-secondary-text-text-default: var(--fd-color-primary-700);
-    }
 }
 
 .recipe-search {
@@ -90,9 +81,7 @@
 
 @media #{variables.$media-narrow-phone} {
     .recipe-create {
-        --fd-button-label-display: none;
-        --fd-button-width: var(--fd-size-control-touch);
-        --fd-button-min-width: var(--fd-size-control-touch);
+        @include button-layout.icon-only;
     }
 }
 
@@ -107,8 +96,6 @@
 
         fd-ui-segmented-toggle {
             min-width: 0;
-            --fd-segmented-toggle-padding-inline: var(--fd-space-card-inline-gap);
-            --fd-segmented-toggle-item-min-width-sm: 0;
         }
     }
 
@@ -119,6 +106,5 @@
 
     .recipe-views {
         padding: 0;
-        --fd-button-border-radius: var(--fd-radius-md);
     }
 }

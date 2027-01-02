@@ -7,4 +7,5 @@ export const designSystemRules = {
     'local/fd-ui-disabled-reason': 'error',
     'local/fd-ui-empty-state': 'error',
     'local/fd-page-container-structure': 'error',
+    'local/no-page-theme-overrides': 'error',
 };

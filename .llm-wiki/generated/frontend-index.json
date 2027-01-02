@@ -4623,7 +4623,7 @@
       "role": "Component",
       "selector": "fd-page-header",
       "path": "FoodDiary.Web.Client/src/app/components/shared/page-header/page-header.ts",
-      "line": 18
+      "line": 19
     },
     {
       "name": "PageSkeletonComponent",

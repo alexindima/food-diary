@@ -10,6 +10,7 @@ const clientId = 'df5c8427-d6a2-5bf0-94cf-de5001707c03';
 const invitationId = '822dbe9e-71d7-5da5-b6f0-40ac2dc168bf';
 const narrow = { width: 320, height: 680 };
 const metricCount = 4;
+const touchSize = 44;
 const layouts = [
     { width: narrow.width, columns: 1 },
     { width: 390, columns: 1 },
@@ -76,6 +77,20 @@ async function checkCardInsetsAsync(content: Locator): Promise<void> {
     expect(Math.max(...offsets)).toBeLessThan(1);
 }
 
+async function checkButtonWidthsAsync(buttons: Locator): Promise<void> {
+    await expect(buttons.first()).toBeVisible();
+    const differences = await buttons.evaluateAll(controls =>
+        controls.map(control => {
+            const host = control.parentElement;
+            if (host === null) {
+                throw new Error('Expected button host');
+            }
+            return Math.abs(host.getBoundingClientRect().width - control.getBoundingClientRect().width);
+        }),
+    );
+    expect(Math.max(...differences)).toBeLessThan(1);
+}
+
 test.use({ locale: 'ru', timezoneId: 'UTC', serviceWorkers: 'block', hasTouch: true, viewport: narrow });
 
 for (const uiStyle of ['modern', 'classic'] as const) {
@@ -114,8 +129,13 @@ for (const uiStyle of ['modern', 'classic'] as const) {
             await expect(summary.locator('.nutrients .track')).toHaveCount(metricCount);
             await expect(overview.locator('.last-reply')).toBeVisible();
             await expect(overview.locator('.preview')).toBeVisible();
+            const tabs = page.locator('[data-tour-id="client-dashboard-period"] button');
+            await expect(tabs.first()).toBeVisible();
+            await checkButtonWidthsAsync(page.locator('[data-tour-id="client-dashboard-recommendations"] button'));
             for (const { width, columns: expectedColumns } of layouts) {
                 await page.setViewportSize({ width, height: 960 });
+                const heights = await tabs.evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().height));
+                expect(Math.min(...heights), `Tab touch target at ${width}px`).toBeGreaterThanOrEqual(touchSize);
                 await checkCardInsetsAsync(overview.locator('.fd-ui-card__content > :first-child'));
                 const columns = await overview.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length);
                 expect(columns, `Overview at ${width}px`).toBe(expectedColumns);
@@ -129,6 +149,7 @@ for (const uiStyle of ['modern', 'classic'] as const) {
             await expect(dates.last()).toBeVisible();
             for (const { width } of layouts) {
                 await page.setViewportSize({ width, height: 960 });
+                await checkButtonWidthsAsync(page.locator('.client-dashboard__date-actions button'));
                 const overflow = await dates.evaluateAll(inputs => inputs.map(input => input.scrollWidth - input.clientWidth));
                 expect(Math.max(...overflow), `Date field at ${width}px`).toBeLessThanOrEqual(1);
             }

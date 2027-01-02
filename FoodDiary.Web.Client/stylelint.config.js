@@ -1,10 +1,12 @@
 /** @type {import('stylelint').Config} */
+import { pageLayoutTokens } from './eslint/utils/page-theme.js';
 import designTokenValues, { primitiveSpacing } from './stylelint-rules/design-token-values.js';
 import disableCommentReason from './stylelint-rules/disable-comment-reason.js';
 import noCardActionOverrides from './stylelint-rules/no-card-action-overrides.js';
 import noComponentFileSuffix from './stylelint-rules/no-component-file-suffix.js';
 import noDashboardLoadingOverlay from './stylelint-rules/no-dashboard-loading-overlay.js';
 import noEmptyStateOverrides from './stylelint-rules/no-empty-state-overrides.js';
+import noPageThemeOverrides from './stylelint-rules/no-page-theme-overrides.js';
 import noSassUseAsWildcard from './stylelint-rules/no-sass-use-as-wildcard.js';
 import noWidgetSurfaceCopy from './stylelint-rules/no-widget-surface-copy.js';
 import reducedMotion from './stylelint-rules/reduced-motion.js';
@@ -16,23 +18,9 @@ const componentRawColorProperties =
 const rawColorValues = [/#[\dA-Fa-f]{3,8}\b/, /\brgba?\(/, /\bhsla?\(/];
 const fdVarFallbackValue = /var\(--fd-[^),]+,\s*/;
 const forbiddenSelectors = [/::ng-deep/];
+const forbiddenFeatureSelectors = [...forbiddenSelectors, /\.fd-page-header(?:__|--|(?![\w-]))/];
 const spacingProperties = '/^(?:row-gap$|column-gap$|(?:--(?:[\\w-]+-)?)?(?:gap|padding|margin)(?:-|$))/';
 const disallowedProperties = ['float'];
-const pageLayoutTokens = [
-    '--fd-layout-page-content-max-width',
-    '--fd-layout-page-horizontal-padding',
-    '--fd-layout-page-vertical-padding',
-    '--fd-layout-page-section-spacing',
-    '--fd-page-container-padding',
-    '--fd-page-header-gap',
-    '--fd-page-body-gap',
-    '--fd-space-page-body-bottom-padding',
-    '--fd-space-page-header-gap',
-    '--fd-space-page-card-gap',
-    '--fd-space-page-section-gap',
-    '--fd-space-phone-page-card-gap',
-    '--fd-space-phone-card-inset',
-];
 
 // App styles consume the shared page layout. Only the named owners may change individual properties.
 const pageLayoutRules = (...allowed) => ({
@@ -92,6 +80,7 @@ export default {
         noComponentFileSuffix,
         noDashboardLoadingOverlay,
         noEmptyStateOverrides,
+        noPageThemeOverrides,
         noSassUseAsWildcard,
         noWidgetSurfaceCopy,
         reducedMotion,
@@ -199,6 +188,43 @@ export default {
         {
             files: ['src/app/**/*.scss', 'projects/fooddiary-admin/src/app/**/*.scss'],
             rules: { 'food-diary/no-widget-surface-copy': true, 'food-diary/no-empty-state-overrides': true },
+        },
+        {
+            files: [
+                'src/app/features/**/*.{css,scss}',
+                'projects/fooddiary-admin/src/app/features/**/*.{css,scss}',
+                'projects/fooddiary-admin/src/app/shared/admin-records.scss',
+            ],
+            rules: { 'food-diary/no-page-theme-overrides': true, 'selector-disallowed-list': forbiddenFeatureSelectors },
+        },
+        {
+            // The dashboard shell aligns illustrated widgets with the shared phone card inset.
+            files: ['src/app/features/dashboard/pages/_dashboard-shell.scss'],
+            rules: {
+                'food-diary/no-page-theme-overrides': [
+                    true,
+                    {
+                        allow: [
+                            '--fd-space-card-padding-x',
+                            '--fd-space-card-padding-y',
+                            '--fd-space-dashboard-card-inset',
+                            '--fd-space-card-inset-x',
+                            '--fd-space-card-inset-y',
+                            '--fd-space-inline-alert-content-gap',
+                        ],
+                    },
+                ],
+            },
+        },
+        {
+            // Only the nested calendar card consumes this mixin.
+            files: ['src/app/features/cycle-tracking/pages/cycle-calendar-card/_layout.scss'],
+            rules: { 'food-diary/no-page-theme-overrides': [true, { allow: ['--fd-space-card-content-gap'] }] },
+        },
+        {
+            // The reader and its skeleton share a cover illustration.
+            files: ['src/app/features/lessons/pages/detail/_lesson-reader-layout.scss'],
+            rules: { 'food-diary/no-page-theme-overrides': [true, { allow: ['--fd-bg-card-surface'] }] },
         },
         {
             files: ['projects/fd-ui-kit/src/**/*.stories.{ts,html}'],
@@ -356,7 +382,7 @@ export default {
         },
         {
             files: ['src/app/features/dashboard/**/*.scss'],
-            rules: { 'selector-disallowed-list': [...forbiddenSelectors, /\.fd-ui-card(?![\w-])/] },
+            rules: { 'selector-disallowed-list': [...forbiddenFeatureSelectors, /\.fd-ui-card(?![\w-])/] },
         },
         {
             files: [
@@ -885,7 +911,7 @@ export default {
             rules: withoutPrimitiveSpacing(restrictedValueRules, '/^(?!(?:right|bottom)$)/'),
         },
         {
-            files: ['src/app/**/*.{css,scss}'],
+            files: ['src/app/**/*.{css,scss}', 'projects/fooddiary-admin/src/app/**/*.{css,scss}'],
             rules: pageLayoutRules(),
         },
         {

@@ -67,6 +67,16 @@ describe('FdUiCardComponent', () => {
         expect(cardClass).toContain('fd-ui-card--subtle');
     });
 
+    it('can remove the outer insets without changing the theme inherited by projected content', () => {
+        fixture.componentRef.setInput('density', 'flush');
+        fixture.detectChanges();
+        expect(requireElement('.fd-ui-card').classList).toContain('fd-ui-card--density-flush');
+        expect(host().style.getPropertyValue('--fd-space-card-padding-x')).toBe('');
+        fixture.componentRef.setInput('density', 'default');
+        fixture.detectChanges();
+        expect(host().querySelector('.fd-ui-card--density-flush')).toBeNull();
+    });
+
     it('should set appearance class', () => {
         fixture.componentRef.setInput('appearance', 'product');
         fixture.detectChanges();
