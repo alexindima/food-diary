@@ -3,7 +3,6 @@ import { firstValueFrom, type Observable } from 'rxjs';
 
 import type { PageOf } from '../../../shared/models/page-of.data';
 import type { RecipeId } from '../../../shared/models/semantics/entity-id';
-import { entityId } from '../../../shared/models/semantics/entity-id';
 import { FavoriteRecipeService } from '../api/favorite-recipe.service';
 import { PublicRecipeService } from '../api/public-recipe.service';
 import type { PublicRecipe, PublicRecipeFilters } from '../models/public-recipe.data';
@@ -26,6 +25,6 @@ export class PublicRecipesFacade {
     }
 
     public async saveAsync(recipe: PublicRecipe): Promise<void> {
-        await firstValueFrom(this.favorites.add(entityId<'recipe'>(recipe.id), recipe.name));
+        await firstValueFrom(this.favorites.add(recipe.id));
     }
 }

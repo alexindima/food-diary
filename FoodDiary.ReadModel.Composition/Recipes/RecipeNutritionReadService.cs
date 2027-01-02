@@ -12,8 +12,12 @@ using Microsoft.EntityFrameworkCore;
 namespace FoodDiary.ReadModel.Composition.Recipes;
 
 internal sealed class RecipeNutritionReadService(ICompositionReadContext context) : IRecipeNutritionReadService {
-    public async Task<IReadOnlyDictionary<RecipeId, RecipeNutritionSnapshot>> GetAccessibleByIdsAsync(
-        IEnumerable<RecipeId> ids, UserId userId, CancellationToken cancellationToken = default) {
+    public Task<IReadOnlyDictionary<RecipeId, RecipeNutritionSnapshot>> GetAccessibleByIdsAsync(
+        IEnumerable<RecipeId> ids, UserId userId, CancellationToken cancellationToken = default) =>
+        ReadAsync(context, ids, userId, cancellationToken);
+
+    internal static async Task<IReadOnlyDictionary<RecipeId, RecipeNutritionSnapshot>> ReadAsync(
+        ICompositionReadContext context, IEnumerable<RecipeId> ids, UserId userId, CancellationToken cancellationToken) {
         cancellationToken.ThrowIfCancellationRequested();
         RecipeId[] recipeIds = [.. ids.Distinct()];
         if (recipeIds.Length == 0) {
@@ -25,6 +29,7 @@ internal sealed class RecipeNutritionReadService(ICompositionReadContext context
             .Where(recipe => Enumerable.Contains(recipeIds, recipe.Id) && (recipe.UserId == userId || recipe.Visibility == Visibility.Public))
             .Select(recipe => new RecipeRow(
                 recipe.Id, recipe.Name, recipe.ImageUrl, recipe.Servings, recipe.CookedWeightGrams, recipe.IsNutritionAutoCalculated,
+                recipe.PrepTime, recipe.CookTime,
                 new RecipeNutritionValues(recipe.TotalCalories, recipe.TotalProteins, recipe.TotalFats,
                     recipe.TotalCarbs, recipe.TotalFiber, recipe.TotalAlcohol),
                 new RecipeNutritionValues(recipe.ManualCalories, recipe.ManualProteins, recipe.ManualFats,
@@ -76,12 +81,17 @@ internal sealed class RecipeNutritionReadService(ICompositionReadContext context
         return new RecipeNutritionSnapshot(row.Id, row.Name, row.ImageUrl, row.Servings, values.TotalCalories,
             values.TotalProteins, values.TotalFats, values.TotalCarbs, values.TotalFiber, values.TotalAlcohol, unknown, revision) {
             TotalGrams = grams,
+            CookedWeightGrams = row.CookedWeightGrams,
+            PrepTime = row.PrepTime,
+            CookTime = row.CookTime,
+            IngredientCount = row.Steps.Sum(step => step.Count),
             MissingIngredientCount = missing,
         };
     }
 
     private sealed record RecipeRow(
         RecipeId Id, string Name, string? ImageUrl, int Servings, double? CookedWeightGrams, bool AutoCalculate,
+        int? PrepTime, int? CookTime,
         RecipeNutritionValues Stored, RecipeNutritionValues Manual, List<List<IngredientRow>> Steps);
 
     private sealed record IngredientRow(

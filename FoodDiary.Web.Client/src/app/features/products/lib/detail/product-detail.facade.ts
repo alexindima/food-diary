@@ -112,13 +112,17 @@ export class ProductDetailFacade {
         this.dialogRef.close(new ProductDetailActionResult(product.id, 'Duplicate', this.favoriteChanged, this.product()));
     }
 
-    public toggleFavorite(product: Product, amount?: number): void {
+    public toggleFavorite(product: Product): void {
         if (!this.ready() || product.id !== this.product().id) {
             return;
         }
         const current = this.product();
         if (!this.isFavorite()) {
-            this.savePortion(amount ?? current.defaultPortionAmount, false);
+            this.mutate(
+                this.favoriteProductService.add(current.id, undefined, undefined, current.measurementRevision ?? 0),
+                'PRODUCT_FAVORITES.ADD_ERROR',
+                false,
+            );
             return;
         }
         const id = current.favoriteProductId;
@@ -130,8 +134,24 @@ export class ProductDetailFacade {
     }
 
     public rememberPortion(amount: number): void {
-        if (this.ready()) {
-            this.savePortion(amount, true);
+        if (!this.ready() || !isConsumedQuantity(amount)) {
+            return;
+        }
+        const { id, favoriteProductId, measurementRevision = 0, preferredPortionAmount } = this.product();
+        const errorKey = 'PRODUCT_PORTION.REMEMBER_ERROR';
+        if (!this.isFavorite()) {
+            this.mutate(this.favoriteProductService.add(id, undefined, amount, measurementRevision), errorKey, true);
+        } else if (favoriteProductId === undefined || favoriteProductId === null || favoriteProductId.length === 0) {
+            this.retry();
+        } else if (amount !== preferredPortionAmount) {
+            this.mutate(
+                this.favoriteProductService.update(favoriteProductId, null, amount, {
+                    expectedMeasurementRevision: measurementRevision,
+                    preserveName: true,
+                }),
+                errorKey,
+                true,
+            );
         }
     }
 
@@ -147,28 +167,6 @@ export class ProductDetailFacade {
 
     private canManage(product: Product): boolean {
         return this.allowActions && this.ready() && this.product().id === product.id;
-    }
-
-    private savePortion(amount: number, notify: boolean): void {
-        if (!isConsumedQuantity(amount)) {
-            return;
-        }
-        const { id, favoriteProductId, measurementRevision = 0, preferredPortionAmount } = this.product();
-        const errorKey = notify ? 'PRODUCT_PORTION.REMEMBER_ERROR' : 'PRODUCT_FAVORITES.ADD_ERROR';
-        if (!this.isFavorite()) {
-            this.mutate(this.favoriteProductService.add(id, undefined, amount, measurementRevision), errorKey, notify);
-        } else if (favoriteProductId === undefined || favoriteProductId === null || favoriteProductId.length === 0) {
-            this.retry();
-        } else if (amount !== preferredPortionAmount) {
-            this.mutate(
-                this.favoriteProductService.update(favoriteProductId, null, amount, {
-                    expectedMeasurementRevision: measurementRevision,
-                    preserveName: true,
-                }),
-                errorKey,
-                notify,
-            );
-        }
     }
 
     private mutate(request: Observable<FavoriteProduct | null>, errorKey: string, notify: boolean): void {
@@ -190,7 +188,7 @@ export class ProductDetailFacade {
                         ...product,
                         isFavorite: favorite !== null,
                         favoriteProductId: favorite?.id ?? null,
-                        preferredPortionAmount: favorite?.preferredPortionAmount ?? null,
+                        preferredPortionAmount: favorite?.hasPreferredPortion === true ? favorite.preferredPortionAmount : null,
                     };
                     this.details.set(updated);
                     this.favoriteChanged = true;

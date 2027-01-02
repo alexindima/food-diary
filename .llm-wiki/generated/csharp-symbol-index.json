@@ -8,23 +8,23 @@
     "registrations": "Literal AddScoped/AddTransient/AddSingleton service-to-implementation registrations"
   },
   "summary": {
-    "sourceFiles": 5901,
-    "symbols": 5890,
+    "sourceFiles": 5916,
+    "symbols": 5905,
     "interfaceImplementationLinks": 272,
     "dependencyInjectionRegistrations": 91,
     "kinds": {
-      "class": 2957,
+      "class": 2964,
       "enum": 91,
       "interface": 538,
-      "record": 2128,
+      "record": 2136,
       "record class": 5,
       "record struct": 161,
       "struct": 1,
       "union": 9
     },
     "roles": {
-      "Command": 305,
-      "CommandHandler": 295,
+      "Command": 306,
+      "CommandHandler": 296,
       "Configuration": 121,
       "Controller": 132,
       "Entity": 132,
@@ -35,16 +35,16 @@
       "Mapper": 9,
       "Mapping": 4,
       "Options": 86,
-      "Other": 2654,
-      "Query": 369,
-      "QueryHandler": 276,
+      "Other": 2657,
+      "Query": 371,
+      "QueryHandler": 278,
       "ReadModelRepository": 33,
       "ReadRepository": 39,
       "Repository": 111,
-      "Request": 234,
-      "Response": 348,
+      "Request": 235,
+      "Response": 350,
       "Service": 208,
-      "Validator": 248,
+      "Validator": 251,
       "ValueObject": 188,
       "WriteRepository": 47
     }
@@ -2162,7 +2162,7 @@
       "kind": "class",
       "role": "Query",
       "path": "FoodDiary.ReadModel.Composition/Favorites/FavoriteMealQuery.cs",
-      "line": 14
+      "line": 16
     },
     {
       "name": "FavoriteProductQuery",
@@ -2176,7 +2176,7 @@
       "kind": "class",
       "role": "Query",
       "path": "FoodDiary.ReadModel.Composition/Favorites/FavoriteRecipeQuery.cs",
-      "line": 14
+      "line": 16
     },
     {
       "name": "FeatureRolloutReader",
@@ -17299,6 +17299,13 @@
       "line": 8
     },
     {
+      "name": "FavoriteRecipeLinkReadModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Favorites/Application.Abstractions/FavoriteRecipes/Models/FavoriteRecipeLinkReadModel.cs",
+      "line": 3
+    },
+    {
       "name": "FavoriteRecipeReadModel",
       "kind": "record",
       "role": "Other",
@@ -17425,6 +17432,27 @@
       "line": 11
     },
     {
+      "name": "LookupFavoriteMealsQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Favorites/Application/FavoriteMeals/Queries/LookupFavoriteMeals/LookupFavoriteMealsQuery.cs",
+      "line": 6
+    },
+    {
+      "name": "LookupFavoriteMealsQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Favorites/Application/FavoriteMeals/Queries/LookupFavoriteMeals/LookupFavoriteMealsQueryHandler.cs",
+      "line": 12
+    },
+    {
+      "name": "LookupFavoriteMealsQueryValidator",
+      "kind": "class",
+      "role": "Validator",
+      "path": "Modules/Favorites/Application/FavoriteMeals/Queries/LookupFavoriteMeals/LookupFavoriteMealsQueryValidator.cs",
+      "line": 6
+    },
+    {
       "name": "ReadFavoriteMealsQueryHandler",
       "kind": "class",
       "role": "QueryHandler",
@@ -17527,7 +17555,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Favorites/Application/FavoriteProducts/Queries/GetFavoriteProductPage/GetFavoriteProductPageQueryHandler.cs",
-      "line": 13
+      "line": 14
     },
     {
       "name": "GetFavoriteProductPageQueryValidator",
@@ -17628,6 +17656,34 @@
       "line": 12
     },
     {
+      "name": "UpdateFavoriteRecipeCommand",
+      "kind": "record",
+      "role": "Command",
+      "path": "Modules/Favorites/Application/FavoriteRecipes/Commands/UpdateFavoriteRecipe/UpdateFavoriteRecipeCommand.cs",
+      "line": 7
+    },
+    {
+      "name": "UpdateFavoriteRecipeCommandHandler",
+      "kind": "class",
+      "role": "CommandHandler",
+      "path": "Modules/Favorites/Application/FavoriteRecipes/Commands/UpdateFavoriteRecipe/UpdateFavoriteRecipeCommandHandler.cs",
+      "line": 14
+    },
+    {
+      "name": "UpdateFavoriteRecipeCommandValidator",
+      "kind": "class",
+      "role": "Validator",
+      "path": "Modules/Favorites/Application/FavoriteRecipes/Commands/UpdateFavoriteRecipe/UpdateFavoriteRecipeCommandValidator.cs",
+      "line": 5
+    },
+    {
+      "name": "FavoriteRecipePortion",
+      "kind": "class",
+      "role": "Other",
+      "path": "Modules/Favorites/Application/FavoriteRecipes/FavoriteRecipePortion.cs",
+      "line": 9
+    },
+    {
       "name": "FavoriteRecipeMappings",
       "kind": "class",
       "role": "Other",
@@ -17646,7 +17702,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Favorites/Application/FavoriteRecipes/Queries/GetFavoriteRecipePage/GetFavoriteRecipePageQueryHandler.cs",
-      "line": 13
+      "line": 14
     },
     {
       "name": "GetFavoriteRecipePageQueryValidator",
@@ -17682,6 +17738,27 @@
       "role": "QueryHandler",
       "path": "Modules/Favorites/Application/FavoriteRecipes/Queries/IsRecipeFavorite/IsRecipeFavoriteQueryHandler.cs",
       "line": 11
+    },
+    {
+      "name": "LookupFavoriteRecipesQuery",
+      "kind": "record",
+      "role": "Query",
+      "path": "Modules/Favorites/Application/FavoriteRecipes/Queries/LookupFavoriteRecipes/LookupFavoriteRecipesQuery.cs",
+      "line": 7
+    },
+    {
+      "name": "LookupFavoriteRecipesQueryHandler",
+      "kind": "class",
+      "role": "QueryHandler",
+      "path": "Modules/Favorites/Application/FavoriteRecipes/Queries/LookupFavoriteRecipes/LookupFavoriteRecipesQueryHandler.cs",
+      "line": 13
+    },
+    {
+      "name": "LookupFavoriteRecipesQueryValidator",
+      "kind": "class",
+      "role": "Validator",
+      "path": "Modules/Favorites/Application/FavoriteRecipes/Queries/LookupFavoriteRecipes/LookupFavoriteRecipesQueryValidator.cs",
+      "line": 6
     },
     {
       "name": "ReadFavoriteRecipeOverviewQueryHandler",
@@ -17824,6 +17901,13 @@
       "line": 8
     },
     {
+      "name": "FavoriteRecipeLinkModel",
+      "kind": "record",
+      "role": "Other",
+      "path": "Modules/Favorites/Contracts/FavoriteRecipes/Models/FavoriteRecipeLinkModel.cs",
+      "line": 3
+    },
+    {
       "name": "FavoriteRecipeModel",
       "kind": "record",
       "role": "Other",
@@ -17905,7 +17989,7 @@
       "kind": "class",
       "role": "Entity",
       "path": "Modules/Favorites/Domain/Entities/FavoriteRecipes/FavoriteRecipe.cs",
-      "line": 8
+      "line": 9
     },
     {
       "name": "PreferredProductQuantity",
@@ -17985,6 +18069,13 @@
       "line": 3
     },
     {
+      "name": "FavoriteMealLookupHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Favorites/Presentation.Contracts/Features/FavoriteMeals/Responses/FavoriteMealLookupHttpResponse.cs",
+      "line": 3
+    },
+    {
       "name": "FavoriteProductHttpResponse",
       "kind": "record",
       "role": "Response",
@@ -17996,6 +18087,13 @@
       "kind": "record",
       "role": "Response",
       "path": "Modules/Favorites/Presentation.Contracts/Features/FavoriteRecipes/Responses/FavoriteRecipeHttpResponse.cs",
+      "line": 3
+    },
+    {
+      "name": "FavoriteRecipeLookupHttpResponse",
+      "kind": "record",
+      "role": "Response",
+      "path": "Modules/Favorites/Presentation.Contracts/Features/FavoriteRecipes/Responses/FavoriteRecipeLookupHttpResponse.cs",
       "line": 3
     },
     {
@@ -18031,7 +18129,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Favorites/Presentation/Features/FavoriteMeals/Mappings/FavoriteMealHttpMappings.cs",
-      "line": 13
+      "line": 14
     },
     {
       "name": "AddFavoriteMealHttpRequest",
@@ -18080,7 +18178,7 @@
       "kind": "record",
       "role": "Request",
       "path": "Modules/Favorites/Presentation/Features/FavoriteProducts/Requests/UpdateFavoriteProductHttpRequest.cs",
-      "line": 3
+      "line": 5
     },
     {
       "name": "FavoriteRecipesController",
@@ -18094,7 +18192,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Favorites/Presentation/Features/FavoriteRecipes/Mappings/FavoriteRecipeHttpMappings.cs",
-      "line": 10
+      "line": 12
     },
     {
       "name": "AddFavoriteRecipeHttpRequest",
@@ -18109,6 +18207,13 @@
       "role": "Query",
       "path": "Modules/Favorites/Presentation/Features/FavoriteRecipes/Requests/GetFavoriteRecipePageHttpQuery.cs",
       "line": 6
+    },
+    {
+      "name": "UpdateFavoriteRecipeHttpRequest",
+      "kind": "record",
+      "role": "Request",
+      "path": "Modules/Favorites/Presentation/Features/FavoriteRecipes/Requests/UpdateFavoriteRecipeHttpRequest.cs",
+      "line": 5
     },
     {
       "name": "IFeatureRolloutReader",
@@ -25479,7 +25584,7 @@
       "kind": "record",
       "role": "Other",
       "path": "Modules/Meals/Application.Abstractions/Models/MealSummaryReadModel.cs",
-      "line": 5
+      "line": 9
     },
     {
       "name": "PlannedMealEntry",
@@ -26067,7 +26172,7 @@
       "kind": "class",
       "role": "Service",
       "path": "Modules/Meals/Application/Services/FavoriteMealSourceReadService.cs",
-      "line": 11
+      "line": 12
     },
     {
       "name": "IMealNutritionService",
@@ -30484,7 +30589,7 @@
       "kind": "class",
       "role": "Other",
       "path": "Modules/Recipes/Application/Mappings/RecipeOverviewReadMappings.cs",
-      "line": 7
+      "line": 8
     },
     {
       "name": "CatalogRecipeImportResult",
@@ -30680,7 +30785,7 @@
       "kind": "class",
       "role": "QueryHandler",
       "path": "Modules/Recipes/Application/Queries/GetRecipeById/GetRecipeByIdQueryHandler.cs",
-      "line": 18
+      "line": 20
     },
     {
       "name": "GetRecipeByIdQueryValidator",

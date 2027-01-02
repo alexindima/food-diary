@@ -42,12 +42,13 @@
                 </div>
             } @else {
                 <div class="search">
+                    @let searchLabel = (catalog.tab() === 'favorites' ? 'MEAL_PICKER.SEARCH_FAVORITES' : 'MEAL_PICKER.SEARCH') | translate;
                     <fd-ui-input
                         prefixIcon="search"
                         inputMode="search"
                         floatLabel="always"
-                        [placeholder]="'MEAL_PICKER.SEARCH' | translate"
-                        [ariaLabel]="'MEAL_PICKER.SEARCH' | translate"
+                        [placeholder]="searchLabel"
+                        [ariaLabel]="searchLabel"
                         [value]="catalog.search()"
                         [suffixButtonIcon]="catalog.search() ? 'close' : undefined"
                         [suffixButtonAriaLabel]="'MEAL_PICKER.CLEAR' | translate"
@@ -66,7 +67,7 @@
                 </div>
                 <fd-ui-tabs
                     mode="selection"
-                    [hidden]="!!catalog.search()"
+                    [hidden]="!!catalog.search() && catalog.tab() !== 'favorites'"
                     [ariaLabel]="title() | translate"
                     [tabs]="tabs"
                     [selectedValue]="catalog.tab()"

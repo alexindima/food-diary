@@ -1,3 +1,4 @@
+using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Favorites.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Domain.Primitives;
@@ -10,6 +11,8 @@ public sealed class FavoriteRecipe : Entity<FavoriteRecipeId> {
     public UserId UserId { get; private set; }
     public RecipeId RecipeId { get; private set; }
     public string? Name { get; private set; }
+    public double? PreferredServings { get; private set; }
+    public string? PreferredServingRevision { get; private set; }
     public DateTime CreatedAtUtc { get; private set; }
 
     private FavoriteRecipe() {
@@ -43,6 +46,21 @@ public sealed class FavoriteRecipe : Entity<FavoriteRecipeId> {
         }
 
         Name = normalized;
+        SetModified();
+    }
+
+    public void UpdatePreferredServings(RecipeServingQuantity? servings, string? servingRevision) {
+        if (servings is not null) {
+            ArgumentException.ThrowIfNullOrWhiteSpace(servingRevision);
+        }
+
+        string? revision = servings is null ? null : servingRevision;
+        if (PreferredServings == servings?.Value && string.Equals(PreferredServingRevision, revision, StringComparison.Ordinal)) {
+            return;
+        }
+
+        PreferredServings = servings?.Value;
+        PreferredServingRevision = revision;
         SetModified();
     }
 

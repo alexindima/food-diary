@@ -35,6 +35,7 @@ export interface RecipeHttpResponse {
     manualProteins?: number | null;
     missingIngredientCount?: number;
     name?: string;
+    preferredServings?: number | null;
     prepTime?: number | null;
     publicationReason?: string | null;
     publicationRevisionId?: string | null;

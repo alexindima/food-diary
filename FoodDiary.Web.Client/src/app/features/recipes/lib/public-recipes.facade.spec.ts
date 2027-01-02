@@ -42,7 +42,7 @@ it('reads the current favorite state and waits for the save request', async () =
     favorites.add.mockReturnValue(saved);
     const completed = vi.fn();
     const saving = facade.saveAsync(publicRecipeFixture()).then(completed);
-    expect(favorites.add).toHaveBeenCalledWith('recipe', 'Soup');
+    expect(favorites.add).toHaveBeenCalledWith('recipe');
     expect(completed).not.toHaveBeenCalled();
     saved.next();
     saved.complete();

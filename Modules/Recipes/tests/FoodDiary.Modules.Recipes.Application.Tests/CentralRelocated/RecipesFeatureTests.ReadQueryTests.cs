@@ -1,4 +1,7 @@
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects;
+using FoodDiary.Modules.Favorites.Application.FavoriteRecipes.Queries.ReadFavoriteRecipeOverview;
+using FoodDiary.Testing;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Results;
 using FoodDiary.Modules.Recipes.Application.Queries.GetRecipeById;
@@ -107,11 +110,14 @@ public partial class RecipesFeatureTests {
             visibility: Visibility.Private);
         recipe.AddStep(1, "Prepare ingredients");
 
+        var favorite = FavoriteRecipe.Create(user.Id, recipe.Id);
+        var repository = new StubFavoriteRecipeRepository([favorite], recipe);
         var handler = new GetRecipeByIdQueryHandler(
             new OverviewRecipeReadService(recipesByIdWithUsage: new Dictionary<RecipeId, (Recipe Recipe, int UsageCount)> {
                 [recipe.Id] = (recipe, 3),
             }),
-            new StubUserRepository(user), new TestReadSnapshot());
+            new StubUserRepository(user), new TestReadSnapshot(),
+            sender: RequestTestSender.Create(new ReadFavoriteRecipeOverviewQueryHandler(repository)));
 
         Result<RecipeModel> result = await handler.Handle(new GetRecipeByIdQuery(user.Id.Value, recipe.Id.Value, IncludePublic: false), CancellationToken.None);
 
@@ -120,6 +126,13 @@ public partial class RecipesFeatureTests {
         Assert.Equal(3, result.Value.UsageCount);
         Assert.True(result.Value.IsOwnedByCurrentUser);
         Assert.Equal("Private note", result.Value.Comment);
+        Assert.Equal(favorite.Id.Value, result.Value.FavoriteRecipeId);
+        Assert.Null(result.Value.PreferredServings);
+        favorite.UpdatePreferredServings(RecipeServingQuantity.FromServings(0.75), result.Value.ServingRevision);
+        var query = new GetRecipeByIdQuery(user.Id.Value, recipe.Id.Value, IncludePublic: false);
+        Assert.Equal(0.75, ResultAssert.Success(await handler.Handle(query, CancellationToken.None)).PreferredServings);
+        favorite.UpdatePreferredServings(RecipeServingQuantity.FromServings(0.75), "stale");
+        Assert.Null(ResultAssert.Success(await handler.Handle(query, CancellationToken.None)).PreferredServings);
     }
 
     [Fact]

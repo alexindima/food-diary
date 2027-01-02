@@ -77,7 +77,15 @@ function applyFavoriteChanges(recipes: Recipe[], changes: FavoriteChanges): Reci
     }
     return recipes.map(recipe => {
         const favoriteRecipeId = changes.get(recipe.id);
-        return favoriteRecipeId === undefined ? recipe : { ...recipe, isFavorite: favoriteRecipeId !== null, favoriteRecipeId };
+        return favoriteRecipeId === undefined
+            ? recipe
+            : {
+                  ...recipe,
+                  isFavorite: favoriteRecipeId !== null,
+                  favoriteRecipeId,
+                  preferredServings:
+                      favoriteRecipeId !== null && favoriteRecipeId === recipe.favoriteRecipeId ? recipe.preferredServings : undefined,
+              };
     });
 }
 
@@ -440,7 +448,7 @@ export class RecipeListFacade {
             return this.removeRecipeFavorite(recipe);
         }
 
-        return this.favoriteRecipeService.add(recipe.id, recipe.name).pipe(
+        return this.favoriteRecipeService.add(recipe.id).pipe(
             tap(favorite => {
                 this.syncRecipeFavoriteState(recipe.id, favorite.id);
             }),
@@ -482,40 +490,9 @@ export class RecipeListFacade {
             tap(() => {
                 this.favoriteRecipes.update(favorites => favorites.filter(item => item.id !== favorite.id));
                 this.syncRecipeFavoriteState(favorite.recipeId, null);
-                this.applyFavoriteCountDelta(-1);
+                this.decrementFavoriteCount();
             }),
             map(() => void 0),
-        );
-    }
-
-    public addFavoriteToMeal(favorite: FavoriteRecipe): Observable<boolean> {
-        return this.recipeService.getById(favorite.recipeId).pipe(
-            map(recipe => {
-                if (recipe === null) {
-                    return false;
-                }
-                return this.addToMeal(recipe);
-            }),
-            catchError(() => of(false)),
-        );
-    }
-
-    public removePickerFavorite(favorite: FavoriteRecipe): Observable<boolean> {
-        return this.removeFavorite(favorite).pipe(
-            map(() => true),
-            catchError(() => of(false)),
-        );
-    }
-
-    public restorePickerFavorite(favorite: FavoriteRecipe): Observable<boolean> {
-        return this.favoriteRecipeService.add(favorite.recipeId, favorite.name ?? undefined).pipe(
-            tap(restored => {
-                favorite.id = restored.id;
-                this.syncRecipeFavoriteState(favorite.recipeId, restored.id);
-                this.applyFavoriteCountDelta(1);
-            }),
-            map(() => true),
-            catchError(() => of(false)),
         );
     }
 
@@ -527,8 +504,8 @@ export class RecipeListFacade {
         return this.hasSearchValue(search);
     }
 
-    private applyFavoriteCountDelta(delta: 1 | -1): void {
-        this.favoriteTotalCount.update(count => Math.max(0, count + delta));
+    private decrementFavoriteCount(): void {
+        this.favoriteTotalCount.update(count => Math.max(0, count - 1));
         if (this.isFavoritesLoadingMore() || this.pendingOverviewChanges !== null) {
             this.loadFavorites().subscribe();
         }
@@ -546,7 +523,7 @@ export class RecipeListFacade {
         const request$ =
             favoriteId !== null && favoriteId !== undefined && favoriteId.length > 0
                 ? this.favoriteRecipeService.remove(favoriteId)
-                : this.favoriteRecipeService.getLookupPage().pipe(
+                : this.favoriteRecipeService.getLookupPage([recipe.id]).pipe(
                       switchMap(favorites => {
                           const match = favorites.find(favorite => favorite.recipeId === recipe.id);
                           return match === undefined ? of(null) : this.favoriteRecipeService.remove(match.id);

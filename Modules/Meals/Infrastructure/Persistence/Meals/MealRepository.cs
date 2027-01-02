@@ -358,8 +358,7 @@ public sealed class MealRepository(
         }
         return await records.AsNoTracking()
             .Where(meal => meal.Id == id && meal.UserId == userId)
-            .Select(meal => new MealSummaryReadModel(meal.Date, meal.MealType, meal.TotalCalories,
-                meal.TotalProteins, meal.TotalFats, meal.TotalCarbs, meal.Items.Count))
+            .Select(MealSummaryReadModel.Projection)
             .SingleOrDefaultAsync(cancellationToken);
     }
 

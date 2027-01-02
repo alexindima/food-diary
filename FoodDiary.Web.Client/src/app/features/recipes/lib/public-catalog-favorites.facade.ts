@@ -4,13 +4,12 @@ import { Router } from '@angular/router';
 import { finalize, firstValueFrom, map, Subject, tap } from 'rxjs';
 
 import { AuthService } from '../../../services/auth.service';
-import type { FavoriteRecipe } from '../../../shared/models/recipe.data';
-import { entityId } from '../../../shared/models/semantics/entity-id';
+import { entityId, type RecipeId } from '../../../shared/models/semantics/entity-id';
 import { PublicAuthDialogService } from '../../public/contracts/auth-dialog';
-import { FavoriteRecipeService } from '../api/favorite-recipe.service';
+import { FavoriteRecipeService, type RecipeFavoriteLookup } from '../api/favorite-recipe.service';
 import type { PublicRecipe } from '../models/public-recipe.data';
 
-type FavoriteLookup = { session: number; finished: Subject<void>; ready: Promise<void> };
+type FavoriteLookup = { session: number; recipeIds: readonly RecipeId[]; finished: Subject<void>; ready: Promise<void> };
 
 @Injectable()
 export class PublicCatalogFavoritesFacade {
@@ -23,10 +22,10 @@ export class PublicCatalogFavoritesFacade {
     private readonly lookup = rxResource({
         params: this.requestedLookup,
         stream: ({ params }) =>
-            this.api.getLookupPage().pipe(
+            this.api.getLookupPage(params.recipeIds).pipe(
                 tap({
                     next: favorites => {
-                        this.applyLookup(favorites, params.session);
+                        this.applyLookup(favorites, params);
                         params.finished.next();
                     },
                     error: (error: unknown) => {
@@ -39,6 +38,7 @@ export class PublicCatalogFavoritesFacade {
             ),
     });
     private ids = new Map<string, string>();
+    private visibleIds: readonly RecipeId[] = [];
     private session = 0;
     private ownerId: string | null = null;
     private ready: Promise<void> | undefined;
@@ -63,31 +63,43 @@ export class PublicCatalogFavoritesFacade {
         if (this.ownerId === ownerId) {
             return;
         }
-        const session = ++this.session;
+        this.session++;
         this.ownerId = ownerId;
-        this.ids = new Map();
-        this.savedIds.set(new Set());
         this.busyIds.set(new Set());
         this.message.set(null);
+        this.resetLookup();
+    }
 
+    public showRecipes(recipes: readonly PublicRecipe[]): void {
+        const ids = [...new Set(recipes.map(recipe => recipe.id))];
+        if (ids.length === this.visibleIds.length && ids.every((id, index) => id === this.visibleIds[index])) {
+            return;
+        }
+        this.visibleIds = ids;
+        this.resetLookup();
+    }
+
+    private resetLookup(): void {
+        this.ids.clear();
+        this.savedIds.set(new Set());
         const previous = this.requestedLookup();
         this.requestedLookup.set(undefined);
         this.lookup.set(undefined);
         previous?.finished.complete();
         this.ready = undefined;
-        if (ownerId !== null) {
-            this.requestLookup(session);
+        if (this.ownerId !== null && this.visibleIds.length > 0) {
+            this.requestLookup(this.session);
         }
     }
 
     private requestLookup(session: number): FavoriteLookup {
         const finished = new Subject<void>();
         const ready = firstValueFrom(finished, { defaultValue: undefined });
-        const lookup = { session, finished, ready };
+        const lookup = { session, recipeIds: this.visibleIds, finished, ready };
         this.ready = ready;
         this.requestedLookup.set(lookup);
         void ready.catch(() => {
-            if (this.isCurrent(session) && this.ready === ready) {
+            if (this.isCurrentLookup(session, ready)) {
                 this.ready = undefined;
                 this.message.set('PUBLIC_RECIPES.ACTION_ERROR');
             }
@@ -111,13 +123,13 @@ export class PublicCatalogFavoritesFacade {
                 return;
             }
             session = authenticatedSession;
-            if (!this.isCurrent(session)) {
+            if (!this.isVisible(session, recipe.id)) {
                 return;
             }
             this.busyIds.update(ids => new Set([...ids, recipe.id]));
             ready = this.ready ?? this.requestLookup(session).ready;
             await ready;
-            if (!this.isCurrent(session)) {
+            if (!this.isCurrentLookup(session, ready)) {
                 return;
             }
             if (removeId === this.ids.get(recipe.id)) {
@@ -176,19 +188,27 @@ export class PublicCatalogFavoritesFacade {
         const favoriteId = this.ids.get(recipe.id);
         if (favoriteId !== undefined) {
             await firstValueFrom(this.api.remove(entityId<'favorite-recipe'>(favoriteId)));
-            if (!this.isCurrent(session)) {
+            if (!this.isVisible(session, recipe.id)) {
                 return;
             }
             this.ids.delete(recipe.id);
         } else {
-            const favorite = await firstValueFrom(this.api.add(entityId<'recipe'>(recipe.id), recipe.name));
-            if (!this.isCurrent(session)) {
+            const favorite = await firstValueFrom(this.api.add(recipe.id));
+            if (!this.isVisible(session, recipe.id)) {
                 return;
             }
             this.ids.set(recipe.id, favorite.id);
         }
         this.savedIds.set(new Set(this.ids.keys()));
         this.message.set(favoriteId === undefined ? 'PUBLIC_RECIPES.SAVED' : 'PUBLIC_RECIPES.REMOVED');
+    }
+
+    private isVisible(session: number, recipeId: RecipeId): boolean {
+        return this.isCurrent(session) && this.visibleIds.includes(recipeId);
+    }
+
+    private isCurrentLookup(session: number, ready: Promise<void>): boolean {
+        return this.isCurrent(session) && this.ready === ready;
     }
 
     private isCurrent(session: number): boolean {
@@ -201,11 +221,13 @@ export class PublicCatalogFavoritesFacade {
         return session === this.session && !this.destroyRef.destroyed;
     }
 
-    private applyLookup(favorites: readonly FavoriteRecipe[], session: number): void {
-        if (!this.isCurrent(session)) {
+    private applyLookup(favorites: readonly RecipeFavoriteLookup[], lookup: FavoriteLookup): void {
+        if (!this.isCurrent(lookup.session) || this.requestedLookup() !== lookup) {
             return;
         }
-        this.ids = new Map(favorites.map(favorite => [favorite.recipeId, favorite.id]));
+        this.ids = new Map(
+            favorites.filter(favorite => lookup.recipeIds.includes(favorite.recipeId)).map(favorite => [favorite.recipeId, favorite.id]),
+        );
         this.savedIds.set(new Set(this.ids.keys()));
     }
 }

@@ -194,7 +194,7 @@ export class MealDetailFacade {
     }
 
     private removeFavoriteByMealId(mealId: MealId): Observable<void | null> {
-        return this.favoriteMealService.getLookupPage().pipe(
+        return this.favoriteMealService.getLookupPage([mealId]).pipe(
             switchMap(favorites => {
                 const match = favorites.find(favorite => favorite.mealId === mealId);
                 return match === undefined ? of(null) : this.favoriteMealService.remove(match.id);

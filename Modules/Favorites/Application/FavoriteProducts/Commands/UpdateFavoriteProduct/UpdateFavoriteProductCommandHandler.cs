@@ -59,7 +59,9 @@ public sealed class UpdateFavoriteProductCommandHandler(
         if (!command.PreserveName) {
             favorite.UpdateName(command.Name);
         }
-        favorite.UpdatePreferredQuantity(PreferredProductQuantity.FromAmount(command.PreferredPortionAmount), sourceResult.Value.MeasurementRevision);
+        favorite.UpdatePreferredQuantity(
+            command.PreferredPortionAmount is { } amount ? PreferredProductQuantity.FromAmount(amount) : null,
+            sourceResult.Value.MeasurementRevision);
 
         await favoriteProductRepository.UpdateAsync(favorite, cancellationToken);
         return Result.Success(favorite.ToModel(sourceResult.Value));

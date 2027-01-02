@@ -1,0 +1,76 @@
+@let lang = language();
+@let kcal = 'GENERAL.UNITS.KCAL' | translate;
+@let g = 'GENERAL.UNITS.G' | translate;
+@let remove = 'MEAL_DETAIL.REMOVE_FAVORITE' | translate;
+@for (row of foods(); track row.key) {
+    @let unit = row.unit | translate;
+    @let opened = editing() === row.key;
+    @let amount = row.amount | localizedNumber: lang : 0 : 3;
+    <article [class.chosen]="row.selected" [class.open]="opened">
+        <div class="line">
+            <button type="button" class="food" [attr.aria-expanded]="opened" (click)="edit(row)">
+                @if (row.image) {
+                    <img alt="" loading="lazy" [src]="row.image" />
+                } @else {
+                    <span class="fallback"><fd-ui-icon name="restaurant" /></span>
+                }
+                <span class="copy">
+                    <strong>{{ row.name }}</strong>
+                    <small [class.personal]="row.saved">
+                        <fd-ui-icon name="bookmark" [hidden]="!row.saved" />{{ row.caption | translate }}
+                        @if (row.grams !== null) {
+                            · {{ row.grams | localizedNumber: lang : 0 : 1 }} {{ g }}
+                        }
+                        <span class="mobile"> · {{ (row.calories | localizedNumber: lang) || '—' }} {{ kcal }}</span>
+                    </small>
+                </span>
+                <span class="amount">{{ amount }} {{ unit }} <fd-ui-icon [name]="opened ? 'expand_less' : 'expand_more'" /></span>
+                <strong class="energy">{{ (row.calories | localizedNumber: lang) || '—' }} {{ kcal }}</strong>
+            </button>
+            <button
+                type="button"
+                class="star"
+                [attr.data-favorite]="row.food.id"
+                [attr.aria-label]="`${remove} ${row.name}`"
+                (click)="vm.remove(row.food)"
+            >
+                <fd-ui-icon name="star" />
+            </button>
+            <button
+                type="button"
+                class="toggle"
+                [attr.aria-label]="`${('FAVORITE_FOODS.SELECT' | translate)} ${row.name}`"
+                [attr.aria-pressed]="row.selected"
+                (click)="vm.change(row.food, { selected: !row.selected })"
+            >
+                <fd-ui-icon [name]="row.selected ? 'check' : 'add'" />
+            </button>
+        </div>
+        @if (opened) {
+            <fd-favorite-quantity [portion]="row" />
+        }
+        @if (row.existing && row.selected) {
+            <div class="merge">
+                <span
+                    ><fd-ui-icon name="menu_book" /> {{ 'FAVORITE_FOODS.IN_DRAFT' | translate }}
+                    <b>{{ row.existing.amount | localizedNumber: lang : 0 : 3 }} {{ unit }}</b></span
+                >
+                <span class="after"
+                    >→ {{ row.total | localizedNumber: lang : 0 : 3 }} {{ unit }} · {{ (row.combined | localizedNumber: lang) || '—' }}
+                    {{ kcal }}</span
+                >
+                <div class="mode">
+                    <button type="button" [attr.aria-pressed]="!row.replace" (click)="vm.change(row.food, { replace: false })">
+                        {{ 'FAVORITE_FOODS.ADD' | translate }} <span class="mobile">{{ amount }} {{ unit }}</span>
+                    </button>
+                    <button type="button" [attr.aria-pressed]="row.replace" (click)="vm.change(row.food, { replace: true })">
+                        {{ 'FAVORITE_FOODS.REPLACE' | translate }} <span class="mobile">{{ amount }} {{ unit }}</span>
+                    </button>
+                </div>
+            </div>
+        }
+        <small class="warning" role="alert" [hidden]="row.valid || (!row.selected && !opened)">{{
+            (row.stale ? 'FAVORITE_FOODS.STALE' : 'FAVORITE_FOODS.INVALID') | translate
+        }}</small>
+    </article>
+}

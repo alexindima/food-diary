@@ -178,7 +178,7 @@ export class DashboardFacade {
                 ? ((meal.favoriteMealId?.length ?? 0) > 0
                       ? of(meal.favoriteMealId)
                       : this.favoriteMealService
-                            .getLookupPage()
+                            .getLookupPage([mealId])
                             .pipe(map(favorites => favorites.find(favorite => favorite.mealId === mealId)?.id))
                   ).pipe(
                       switchMap(id =>

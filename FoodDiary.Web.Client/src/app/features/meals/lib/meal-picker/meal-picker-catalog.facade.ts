@@ -34,7 +34,7 @@ export class MealPickerCatalogFacade {
     private readonly scanned = signal<string | null>(null);
     private readonly page = signal<PickerPage | null>(null);
     private readonly tabs = new Map<MealPickerTab, PickerPage>();
-    private lastSearch: { text: string; page: PickerPage } | null = null;
+    private lastSearch: { text: string; favorites: boolean; page: PickerPage } | null = null;
     private request?: Subscription;
 
     public readonly tab = signal<MealPickerTab>('recent');
@@ -48,7 +48,7 @@ export class MealPickerCatalogFacade {
     });
     public readonly barcode = computed(() => {
         const text = this.search().trim();
-        return this.scanned() ?? (isProductBarcode(text) ? text : null);
+        return this.scanned() ?? (this.tab() !== 'favorites' && isProductBarcode(text) ? text : null);
     });
     public readonly barcodeCount = computed(() => this.page()?.barcodeCount ?? 0);
     public readonly externalProduct = computed(() => this.page()?.externalProduct ?? null);
@@ -145,7 +145,12 @@ export class MealPickerCatalogFacade {
         this.pause();
         this.error.set(false);
         const search = this.search().trim();
-        const cached = search.length === 0 ? this.tabs.get(this.tab()) : this.lastSearch?.text === search ? this.lastSearch.page : null;
+        const cached =
+            search.length === 0
+                ? this.tabs.get(this.tab())
+                : this.lastSearch?.text === search && this.lastSearch.favorites === (this.tab() === 'favorites')
+                  ? this.lastSearch.page
+                  : null;
         this.page.set(this.barcode() === null ? (cached ?? null) : null);
         if (this.page() === null) {
             this.load(debounce);
@@ -185,7 +190,7 @@ export class MealPickerCatalogFacade {
             return;
         }
         if (query.search.length > 0) {
-            this.lastSearch = { text: query.search, page };
+            this.lastSearch = { text: query.search, favorites: query.tab === 'favorites', page };
         } else {
             this.tabs.set(query.tab, page);
         }

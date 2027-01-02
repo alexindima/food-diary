@@ -15,7 +15,7 @@ namespace FoodDiary.Infrastructure.Migrations
     [ExcludeFromCodeCoverage]
     partial class FoodDiaryDbContextModelSnapshot : ModelSnapshot
     {
-        public override string LastMigrationId => "20270101230817_StoreFavoriteProductMeasurementRevision";
+        public override string LastMigrationId => "20270102062745_StoreFavoriteRecipeServingRevision";
 
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
@@ -2477,6 +2477,13 @@ namespace FoodDiary.Infrastructure.Migrations
                     b.Property<string>("Name")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
+
+                    b.Property<string>("PreferredServingRevision")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<double?>("PreferredServings")
+                        .HasColumnType("double precision");
 
                     b.Property<Guid>("RecipeId")
                         .HasColumnType("uuid");

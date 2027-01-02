@@ -1,4 +1,6 @@
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Recipes.Contracts.Models;
+using FoodDiary.ReadModel.Composition.Recipes;
 using FoodDiary.Modules.Favorites.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Modules.Favorites.Domain.Entities.FavoriteRecipes;
 using FoodDiary.Modules.Favorites.Application.Abstractions.FavoriteRecipes.Common;
@@ -12,6 +14,17 @@ using Microsoft.EntityFrameworkCore;
 namespace FoodDiary.ReadModel.Composition.Favorites;
 
 public sealed class FavoriteRecipeQuery(ICompositionReadContext context) : IFavoriteRecipeQuery {
+    public async Task<IReadOnlyList<FavoriteRecipeLinkReadModel>> GetLinksAsync(
+        UserId userId, IReadOnlyCollection<RecipeId> recipeIds, CancellationToken cancellationToken = default) {
+        if (recipeIds.Count == 0) { return []; }
+        RecipeId[] ids = [.. recipeIds];
+        return await BuildFavoritesQuery(userId, search: null).AsNoTracking()
+            .Where(row => Enumerable.Contains(ids, row.RecipeId))
+            .Select(row => new FavoriteRecipeLinkReadModel(
+                row.Id.Value, row.RecipeId.Value, row.PreferredServings, row.PreferredServingRevision))
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<FavoriteRecipeId>> GetAccessibleIdsAsync(
         UserId userId, FavoriteRecipeId? favoriteId = null,
         IReadOnlyCollection<RecipeId>? sourceIds = null, CancellationToken cancellationToken = default) {
@@ -35,8 +48,24 @@ public sealed class FavoriteRecipeQuery(ICompositionReadContext context) : IFavo
         if (limit == 0) { return ([], total); }
         List<FavoriteRecipeReadModel> items = await Project(userId, query.AsNoTracking().OrderByDescending(row => row.CreatedAtUtc).ThenByDescending(row => row.Id)
             .Skip((page - 1) * limit).Take(limit)).ToListAsync(cancellationToken);
-        return (items, total);
+        // The caller keeps count, page and the serving calculation on one bounded read snapshot.
+        IReadOnlyDictionary<RecipeId, RecipeNutritionSnapshot> servings = await RecipeNutritionReadService.ReadAsync(
+            context, items.Select(item => new RecipeId(item.RecipeId)), userId, cancellationToken);
+        return (items.Select(item => WithServing(item, servings[new RecipeId(item.RecipeId)])).ToArray(), total);
     }
+
+    private static FavoriteRecipeReadModel WithServing(FavoriteRecipeReadModel item, RecipeNutritionSnapshot recipe) =>
+        item with {
+            TotalCalories = recipe.TotalCalories,
+            TotalProteins = recipe.TotalProteins ?? 0,
+            TotalFats = recipe.TotalFats ?? 0,
+            TotalCarbs = recipe.TotalCarbs ?? 0,
+            TotalFiber = recipe.TotalFiber ?? 0,
+            TotalAlcohol = recipe.TotalAlcohol ?? 0,
+            UnknownNutrients = recipe.UnavailableFields,
+            CookedWeightGrams = recipe.CookedWeightGrams,
+            ServingRevision = recipe.ServingRevision,
+        };
 
     public async Task<IReadOnlyList<FavoriteRecipeReadModel>> GetByRecipeIdsReadModelsAsync(UserId userId,
         IReadOnlyCollection<RecipeId> recipeIds, CancellationToken cancellationToken = default) {
@@ -70,6 +99,8 @@ public sealed class FavoriteRecipeQuery(ICompositionReadContext context) : IFavo
             row.Source.Name, row.Source.ImageUrl ?? row.Source.Steps.Where(step => step.ImageUrl != null && step.ImageUrl != "").OrderBy(step => step.StepNumber).Select(step => step.ImageUrl).FirstOrDefault(),
             row.Source.TotalCalories ?? row.Source.ManualCalories, row.Source.Servings, row.Source.PrepTime, row.Source.CookTime,
             row.Source.Steps.Sum(step => step.Ingredients.Count)) {
+            StoredServings = row.Favorite.PreferredServings,
+            StoredServingRevision = row.Favorite.PreferredServingRevision,
             TotalProteins = row.Source.ManualProteins ?? row.Source.TotalProteins ?? 0,
             TotalFats = row.Source.ManualFats ?? row.Source.TotalFats ?? 0,
             TotalCarbs = row.Source.ManualCarbs ?? row.Source.TotalCarbs ?? 0,

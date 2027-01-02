@@ -175,6 +175,10 @@ public sealed class CollectionEndpointPaginationTests {
         string[] sourceFiles = [.. SourceScanner.SourceFiles(presentationRoots)];
         Dictionary<string, string> requestSources = BuildRequestSourceIndex(sourceFiles);
         var reviewedBoundedEndpoints = new HashSet<string>(StringComparer.Ordinal) {
+            // LookupFavoriteMeals and LookupFavoriteRecipes validate 1..PaginationPolicy.MaxPageSize IDs.
+            // Each lookup is owner-scoped and returns at most one star per distinct requested ID.
+            "Modules/Favorites/Presentation/Features/FavoriteMeals/Controllers/FavoriteMealsController.cs#Lookup",
+            "Modules/Favorites/Presentation/Features/FavoriteRecipes/Controllers/FavoriteRecipesController.cs#Lookup",
             "Modules/Admin/Presentation/Controllers/AdminAiPromptsController.cs#GetRevisions",
             "Modules/Admin/Presentation/Controllers/AdminAiPromptsController.cs#GetScenarios",
             "Modules/Admin/Presentation/Controllers/AdminEmailTemplatesController.cs#GetRevisions",

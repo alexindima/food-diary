@@ -108,7 +108,11 @@ public sealed class HttpWritePolicyTests {
         "CycleLogsController.UpsertFactor", "CyclesController.UpdateSettings", "CyclesController.UpdateConsent",
         "MenstrualEpisodesController.UpdateMenstrualEpisode", "DietologistAttentionController.SetAttentionSignalState",
         "RecommendationTemplatesController.Update", "ExercisesController.Update",
-        "FavoriteProductsController.Update", "HydrationEntriesController.Update", "AdminMealPlansController.Update",
+        "FavoriteProductsController.Update",
+        // Set an absolute serving quantity or clear it with explicit null on this owner's favorite.
+        // ExpectedServingRevision in the body guards the recipe basis. The last preference edit wins.
+        "FavoriteRecipesController.Update",
+        "HydrationEntriesController.Update", "AdminMealPlansController.Update",
         "ShoppingListsController.Update", "NotificationPushController.UpsertWebPushSubscription",
         "NotificationsController.UpdateNotificationPreferences", "ProductsController.Update", "RecipeCommentsController.Update",
         "UserPrivacyController.UpdatePrivacy",

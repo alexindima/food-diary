@@ -91,6 +91,7 @@ public sealed class FavoriteMealHttpMappingsTests {
             ItemImageUrls = ["https://example.com/rice.jpg"],
             ImageUrl = "https://example.com/meal.jpg",
             TotalFiber = 7.5,
+            UnknownNutrients = ["fiberPerBase"],
             ItemNames = ["Rice"],
         };
 
@@ -100,6 +101,7 @@ public sealed class FavoriteMealHttpMappingsTests {
             () => Assert.Equal(new[] { "https://example.com/rice.jpg" }, response.ItemImageUrls),
             () => Assert.Equal("https://example.com/meal.jpg", response.ImageUrl),
             () => Assert.Equal(7.5, response.TotalFiber),
+            () => Assert.Equal(model.UnknownNutrients, response.UnknownNutrients),
             () => Assert.Equal("source-revision", response.MealRevision),
             () => Assert.Equal(new[] { "Rice" }, response.ItemNames),
             () => Assert.Equal(id, response.Id),

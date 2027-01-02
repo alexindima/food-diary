@@ -8,6 +8,6 @@ public record UpdateFavoriteProductCommand(
     Guid? UserId,
     Guid FavoriteProductId,
     string? Name,
-    double PreferredPortionAmount,
+    double? PreferredPortionAmount,
     int? ExpectedMeasurementRevision = null,
     bool PreserveName = false) : ICommand<Result<FavoriteProductModel>>, IUserRequest;

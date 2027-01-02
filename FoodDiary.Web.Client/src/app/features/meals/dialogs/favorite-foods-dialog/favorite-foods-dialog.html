@@ -1,0 +1,125 @@
+@let busy = vm.pending();
+@let count = vm.selected().length;
+@let kcal = 'GENERAL.UNITS.KCAL' | translate;
+@let title = 'MEAL_PICKER.TABS.FAVORITES' | translate;
+@let query = 'MEAL_PICKER.SEARCH_FAVORITES' | translate;
+@let remove = 'MEAL_DETAIL.REMOVE_FAVORITE' | translate;
+<fd-ui-dialog size="md" bodyScrollInset="edge" [title]="title" [disableClose]="busy">
+    <div fdUiDialogHeader class="heading">
+        <span class="mark"><fd-ui-icon name="star" /></span>
+        <div class="copy">
+            <h2>{{ title }}</h2>
+            <small>{{ date() | calendarDate: 'mediumDate' : language() }} · {{ `MEAL_TYPES.${vm.when().mealType}` | translate }}</small>
+        </div>
+        <fd-ui-button
+            icon="close"
+            variant="secondary"
+            size="sm"
+            fill="text"
+            [disabled]="busy"
+            [disabledReason]="'MEAL_FAVORITES.BUSY' | translate"
+            [ariaLabel]="'COMMON.CLOSE' | translate"
+            (click)="close()"
+        />
+    </div>
+    <div class="content" [attr.inert]="busy || null">
+        <div class="controls">
+            <fd-ui-input
+                prefixIcon="search"
+                floatLabel="always"
+                inputMode="search"
+                [ariaLabel]="query"
+                [placeholder]="query"
+                [maxLength]="128"
+                [value]="vm.search()"
+                [suffixButtonIcon]="vm.search() ? 'close' : undefined"
+                [suffixButtonAriaLabel]="'MEAL_PICKER.CLEAR' | translate"
+                (valueChange)="search($event)"
+                (suffixButtonClicked)="search('')"
+            />
+            <fd-ui-segmented-toggle
+                appearance="soft"
+                size="compact"
+                [stackOnNarrow]="false"
+                [fullWidth]="true"
+                [shrinkItems]="true"
+                [options]="tabs"
+                [selectedValue]="vm.tab()"
+                [ariaLabel]="title"
+                (selectedValueChange)="tab($event)"
+            />
+        </div>
+        <div class="subhead">
+            <span
+                ><fd-ui-icon name="bookmark" />{{
+                    (vm.tab() === 'meals' && !vm.selectedOnly() ? 'FAVORITE_FOODS.REPEAT_TITLE' : 'FAVORITE_FOODS.PORTIONS') | translate
+                }}</span
+            >
+            <button
+                type="button"
+                class="link"
+                [hidden]="count === 0"
+                [attr.aria-pressed]="vm.selectedOnly()"
+                (click)="vm.selectedOnly.set(!vm.selectedOnly())"
+            >
+                <fd-ui-icon name="checklist" /> {{ (vm.selectedOnly() ? 'FAVORITE_FOODS.ALL' : 'FAVORITE_FOODS.SELECTED') | translate }}
+                <b class="badge">{{ count }}</b>
+            </button>
+        </div>
+        @if (vm.removed()[0]; as undo) {
+            <div class="undo" role="status">
+                <span>{{ 'MEAL_FAVORITES.REMOVED' | translate }} · {{ undo.label ?? ('FAVORITE_FOODS.MEAL' | translate) }}</span>
+                <button type="button" class="link" (click)="vm.undo(undo)">{{ 'MEAL_FAVORITES.UNDO' | translate }}</button>
+            </div>
+        }
+        @if (vm.loading() && !vm.selectedOnly()) {
+            <p class="empty" role="status">{{ 'MEAL_FAVORITES.LOADING' | translate }}</p>
+        } @else if (vm.failed() && !vm.selectedOnly()) {
+            <p class="empty" role="alert">
+                {{ 'MEAL_FAVORITES.LOAD_ERROR' | translate }}
+                <button type="button" class="link" (click)="vm.refresh()">{{ 'MEAL_FAVORITES.RETRY' | translate }}</button>
+            </p>
+        } @else {
+            <fd-favorite-rows />
+            @for (meal of meals(); track meal.row.id) {
+                <div class="line meal">
+                    <img alt="" [src]="meal.image" />
+                    <div class="copy">
+                        <strong>{{ meal.row.name || (meal.label | translate) }}</strong>
+                        <small>
+                            {{ meal.description ? `${meal.description} · ` : '' }}
+                            {{ 'FAVORITE_FOODS.COUNT' | translate: { count: meal.row.itemCount } }} ·
+                            {{ (meal.calories | localizedNumber: language()) || '—' }} {{ kcal }}</small
+                        >
+                    </div>
+                    <button
+                        type="button"
+                        class="star"
+                        [attr.data-favorite]="meal.row.id"
+                        [attr.aria-label]="`${remove} ${meal.row.name || (meal.label | translate)}`"
+                        (click)="vm.remove(meal.row)"
+                    >
+                        <fd-ui-icon name="star" />
+                    </button>
+                    <button type="button" class="repeat" (click)="repeat($index)">
+                        {{ 'FAVORITE_FOODS.REPEAT' | translate }} <fd-ui-icon name="chevron_right" />
+                    </button>
+                </div>
+            }
+            <div class="empty" [hidden]="vm.rows().length || meals().length">
+                <span class="mark"><fd-ui-icon name="star" /></span
+                >{{ (vm.search() ? 'MEAL_FAVORITES.NO_RESULTS' : 'FAVORITE_FOODS.EMPTY') | translate }}
+            </div>
+            @let result = vm.list();
+            @if (!vm.selectedOnly() && result && result.count > vm.size) {
+                <fd-ui-pagination
+                    [length]="result.count"
+                    [pageSize]="vm.size"
+                    [pageIndex]="result.page - 1"
+                    (pageIndexChange)="page($event + 1)"
+                />
+            }
+        }
+    </div>
+    <div fdUiDialogFooter class="footer"><fd-favorite-summary (apply)="commit()" /></div
+></fd-ui-dialog>

@@ -238,6 +238,9 @@ export class PublicRecipeCatalogComponent {
             if (data === null || this.pendingDraft()) {
                 return;
             }
+            untracked(() => {
+                this.favorites.showRecipes(data.page.data);
+            });
             const currentPage = readPaginationPage(this.page() ?? null);
             const valid = resolvePaginationPage(currentPage, data.page.totalPages);
             const filters = this.routeFilters();

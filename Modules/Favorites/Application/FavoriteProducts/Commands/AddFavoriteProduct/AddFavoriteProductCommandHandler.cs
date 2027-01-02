@@ -53,7 +53,7 @@ public sealed class AddFavoriteProductCommandHandler(
 
         var favorite = FavoriteProduct.CreateWithPreferredQuantity(
             userId, productId, command.Name,
-            PreferredProductQuantity.FromAmount(command.PreferredPortionAmount ?? product.DefaultPortionAmount),
+            command.PreferredPortionAmount is { } amount ? PreferredProductQuantity.FromAmount(amount) : null,
             product.MeasurementRevision);
         await favoriteProductRepository.AddAsync(favorite, cancellationToken);
 

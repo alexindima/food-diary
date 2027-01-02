@@ -16,6 +16,8 @@ using FoodDiary.Modules.Recipes.Contracts.Common;
 using FoodDiary.Modules.Users.Access.Contracts.Common;
 using FoodDiary.Modules.Users.Contracts.Common;
 using FoodDiary.Modules.Favorites.Application.FavoriteRecipes.Commands.AddFavoriteRecipe;
+using FoodDiary.Modules.Favorites.Application.FavoriteRecipes.Commands.UpdateFavoriteRecipe;
+using FoodDiary.Modules.Favorites.Application.FavoriteRecipes.Queries.LookupFavoriteRecipes;
 using FoodDiary.Modules.Favorites.Application.FavoriteRecipes.Commands.RemoveFavoriteRecipe;
 using FoodDiary.Modules.Favorites.Application.FavoriteRecipes.Queries.GetFavoriteRecipes;
 using FoodDiary.Modules.Favorites.Application.FavoriteRecipes.Queries.IsRecipeFavorite;
@@ -28,6 +30,85 @@ namespace FoodDiary.Modules.Favorites.Application.Tests.FavoriteRecipes;
 
 [ExcludeFromCodeCoverage]
 public sealed class FavoriteRecipesAdditionalFeatureTests {
+    [Fact]
+    public async Task PreferredServings_CreateReplaceAndClearKeepTheAliasAndCurrentNutritionAsync() {
+        var owner = UserId.New();
+        Recipe recipe = CreateRecipe(owner, "Rice");
+        var repository = new InMemoryFavoriteRecipeRepository(recipe);
+        IFavoriteRecipeSourceReadService sources = Substitute.For<IFavoriteRecipeSourceReadService>();
+        var source = new FavoriteRecipeSourceModel("Rice", ImageUrl: null, 300, ManualCalories: null, 2, 15, 5, 1) {
+            TotalProteins = 20, TotalFats = 7, TotalCarbs = 30, TotalFiber = 4, TotalAlcohol = 2,
+            UnknownNutrients = ["Fiber"], CookedWeightGrams = 350, ServingRevision = "v1",
+        };
+        sources.GetAccessibleAsync(recipe.Id, owner, Arg.Any<CancellationToken>()).Returns(Result.Success(source));
+        var add = new AddFavoriteRecipeCommandHandler(repository, sources, CreateCurrentUserAccessService());
+        var command = new AddFavoriteRecipeCommand(owner.Value, recipe.Id.Value, "Alias", 1.25, "v1");
+        ResultAssert.Failure(await add.Handle(command with { ExpectedServingRevision = "stale" }, CancellationToken.None));
+        Assert.Null(repository.AddedFavorite);
+        FavoriteRecipeModel added = ResultAssert.Success(await add.Handle(command, CancellationToken.None));
+        Assert.Equal(1.25, added.PreferredServings);
+        Assert.Equal(20, added.TotalProteins);
+        Assert.Equal(7, added.TotalFats);
+        Assert.Equal(30, added.TotalCarbs);
+        Assert.Equal(4, added.TotalFiber);
+        Assert.Equal(2, added.TotalAlcohol);
+        Assert.Equal(350, added.CookedWeightGrams);
+        Assert.Equal("Fiber", Assert.Single(added.UnknownNutrients));
+
+        var edit = new UpdateFavoriteRecipeCommandHandler(repository, sources, CreateCurrentUserAccessService());
+        var change = new UpdateFavoriteRecipeCommand(owner.Value, added.Id, 0.75, "v1");
+        ResultAssert.Failure(await edit.Handle(change with { UserId = Guid.NewGuid() }, CancellationToken.None));
+        ResultAssert.Failure(await edit.Handle(change with { ExpectedServingRevision = null }, CancellationToken.None));
+        ResultAssert.Failure(await edit.Handle(change with { PreferredServings = 0 }, CancellationToken.None));
+        Assert.Equal(1.25, repository.AddedFavorite!.PreferredServings);
+        FavoriteRecipeModel updated = ResultAssert.Success(await edit.Handle(change, CancellationToken.None));
+        Assert.Equal(0.75, updated.PreferredServings);
+        Assert.Equal("Alias", updated.Name);
+        sources.GetAccessibleAsync(recipe.Id, owner, Arg.Any<CancellationToken>()).Returns(Result.Success(source with { ServingRevision = "v2" }));
+        UpdateFavoriteRecipeCommand clear = change with { PreferredServings = null };
+        Result<FavoriteRecipeModel> stale = await edit.Handle(clear, CancellationToken.None);
+        Assert.Equal(ErrorKind.Conflict, stale.Error.Kind);
+        Assert.Equal(0.75, repository.AddedFavorite.PreferredServings);
+        FavoriteRecipeModel cleared = ResultAssert.Success(await edit.Handle(clear with { ExpectedServingRevision = "v2" }, CancellationToken.None));
+        Assert.Null(cleared.PreferredServings);
+        Assert.Null(repository.AddedFavorite.PreferredServingRevision);
+        Assert.Equal("v2", cleared.ServingRevision);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(1000001)]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    public void PreferredServings_RejectsInvalidCount(double servings) {
+        var add = new AddFavoriteRecipeCommand(Guid.NewGuid(), Guid.NewGuid(), Name: null, servings, "v1");
+        var edit = new UpdateFavoriteRecipeCommand(add.UserId, Guid.NewGuid(), servings, "v1");
+        Assert.False(new AddFavoriteRecipeCommandValidator().Validate(add).IsValid);
+        Assert.False(new UpdateFavoriteRecipeCommandValidator().Validate(edit).IsValid);
+    }
+
+    [Fact]
+    public async Task Lookup_BoundsRequestsAndReadsDistinctOwnerLinksOnlyAsync() {
+        var owner = UserId.New();
+        var recipe = RecipeId.New();
+        var query = new LookupFavoriteRecipesQuery(owner.Value, [recipe.Value, recipe.Value]);
+        var validator = new LookupFavoriteRecipesQueryValidator();
+        Assert.True((await validator.ValidateAsync(query)).IsValid);
+        Assert.False((await validator.ValidateAsync(query with { RecipeIds = [] })).IsValid);
+        Assert.False((await validator.ValidateAsync(query with { RecipeIds = [Guid.Empty] })).IsValid);
+        Assert.False((await validator.ValidateAsync(query with { RecipeIds = Enumerable.Repeat(recipe.Value, 101).ToArray() })).IsValid);
+        IFavoriteRecipeQuery repository = Substitute.For<IFavoriteRecipeQuery>();
+        var link = new FavoriteRecipeLinkReadModel(Guid.NewGuid(), recipe.Value, 0.25, "v1");
+        repository.GetLinksAsync(owner, Arg.Is<IReadOnlyCollection<RecipeId>>(ids => ids.Single() == recipe),
+            Arg.Any<CancellationToken>()).Returns(new[] { link });
+        var lookup = new LookupFavoriteRecipesQueryHandler(repository, CreateCurrentUserAccessService());
+        FavoriteRecipeLinkModel result = Assert.Single(ResultAssert.Success(await lookup.Handle(query, CancellationToken.None)));
+        Assert.Equal(link.Id, result.Id);
+        Assert.Equal(recipe.Value, result.RecipeId);
+        Assert.Single(repository.ReceivedCalls());
+    }
+
     [Fact]
     public async Task AddFavoriteRecipe_WithAccessibleRecipe_PersistsAndReturnsModel() {
         var user = User.Create("favorite-recipe@example.com", "hash");

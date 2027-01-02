@@ -358,6 +358,7 @@ export const createEmptyRecipeSnapshot = (): Recipe => ({
 });
 
 export type FavoriteMeal = {
+    unknownNutrients?: string[] | null;
     mealRevision?: string | null;
     itemImageUrls?: string[];
     imageUrl?: string | null;

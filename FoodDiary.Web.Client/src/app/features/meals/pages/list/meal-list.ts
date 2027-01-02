@@ -21,7 +21,7 @@ import type { FdUiDateRangeValue } from 'fd-ui-kit';
 import { fdUiCardLoading, FdUiHintDirective, FdUiSegmentedToggleComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { catchError, debounceTime, defaultIfEmpty, EMPTY, filter, finalize, from, Subject, switchMap, tap } from 'rxjs';
+import { catchError, debounceTime, defaultIfEmpty, EMPTY, filter, from, Subject, switchMap, tap } from 'rxjs';
 
 import { ActiveFiltersComponent } from '../../../../components/shared/active-filters/active-filters';
 import { AiInputActionBarComponent } from '../../../../components/shared/ai-input-bar/ai-input-action-bar';
@@ -39,14 +39,15 @@ import {
 } from '../../../../shared/lib/local-date.utils';
 import { resolveAppLocale } from '../../../../shared/lib/locale.constants';
 import { isRecord } from '../../../../shared/lib/unknown-value.utils';
-import type { FavoriteMeal, Meal } from '../../../../shared/models/meal.data';
+import type { Meal } from '../../../../shared/models/meal.data';
 import { injectProfileCalendarDay, profileDayFormatter } from '../../../../shared/platform/profile-calendar-day';
-import { profileInputFields, profileMealInstant } from '../../../../shared/platform/profile-instant';
+import { profileMealInstant } from '../../../../shared/platform/profile-instant';
 import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
 import { scrollElementIntoView } from '../../../../shared/ui/scroll/scroll-element-into-view';
 import { DiaryPlanComponent } from '../../../meal-plans/contracts/diary-plan';
+import { openFavoriteFoods } from '../../contracts/favorite-foods';
 import { MEAL_DEVELOPMENT_TOOLS } from '../../contracts/meal-development-tools';
 import { AiMealCreateFacade } from '../../lib/ai/ai-meal-create.facade';
 import { calendarDay, diaryWeekStart, isDiaryHistory, shiftDay } from '../../lib/list/diary-calendar';
@@ -62,7 +63,6 @@ import {
     writeMealListQuery,
 } from '../../lib/list/meal-list-query';
 import { MealListRouteStateFacade } from '../../lib/list/meal-list-route-state.facade';
-import { mealTypeForClock } from '../../lib/meal-date-input.utils';
 import type { MealRepeatDayDialogData, MealRepeatDayResult } from '../../lib/repeat-day/meal-repeat-day.types';
 import { DiarySearchComponent } from './diary-search';
 import { DiarySummaryComponent } from './diary-summary';
@@ -408,41 +408,21 @@ export class MealListComponent {
         });
     }
 
-    protected async openFavoritesAsync(): Promise<void> {
+    protected openFavorites(): void {
         this.rememberEditorOrigin();
-        const { MealFavoritesPickerComponent } = await import('../../dialogs/meal-favorites-picker/meal-favorites-picker');
-        if (this.destroyRef.destroyed) {
-            return;
-        }
-        const picker = this.fdDialogService.open(MealFavoritesPickerComponent, {
-            preset: 'list',
-            size: 'md',
-            data: {
-                initialMealType: mealTypeForClock(profileInputFields(new Date(), this.zone()).time),
-                remove: (favorite: FavoriteMeal) => this.mealListFacade.removeFavoriteRequest(favorite),
-                restore: (favorite: FavoriteMeal) => this.mealListFacade.restoreFavoriteRequest(favorite),
-                repeat: (favorite: FavoriteMeal, mealType: string, refresh: () => void) =>
-                    this.mealListFacade.repeatMeal(favorite, { date: this.repeatDay(), mealType }, this.structuredFilters, refresh),
-            },
+        const day = this.repeatDay();
+        openFavoriteFoods(this.fdDialogService, this.destroyRef, {
+            tab: 'overview',
+            day,
+            zone: this.zone(),
+            removeMeal: favorite => this.mealListFacade.removeFavoriteRequest(favorite),
+            restoreMeal: favorite => this.mealListFacade.restoreFavoriteRequest(favorite),
+            repeat: (favorite, refresh) => this.mealListFacade.repeatMeal(favorite, { date: day }, this.structuredFilters, refresh),
+        }).subscribe(repeated => {
+            if (repeated === true) {
+                this.followRepeatedMeal();
+            }
         });
-        const unregisterClose = this.destroyRef.onDestroy(() => {
-            picker.close();
-        });
-        picker
-            .afterClosed()
-            .pipe(
-                takeUntilDestroyed(this.destroyRef),
-                finalize(() => {
-                    if (!this.destroyRef.destroyed) {
-                        unregisterClose();
-                    }
-                }),
-            )
-            .subscribe(added => {
-                if (added === true) {
-                    this.followRepeatedMeal();
-                }
-            });
     }
 
     protected onMealFavoriteToggle(meal: Meal): void {

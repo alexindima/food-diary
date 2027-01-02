@@ -6030,6 +6030,15 @@ const FAVORITES_PAGE_SIZE = 10;
 const FAVORITES_SEARCH_MATCHES = 4;
 const RESTORE_PATH_OFFSET = -2;
 
+function favoriteFoodsDialog(page: Page): Locator {
+    return page.locator('fd-favorite-foods-dialog');
+}
+
+async function expectFavoritesTabAsync(dialog: Locator, label: string): Promise<void> {
+    await expect(dialog.getByRole('heading', { name: 'Favorites', exact: true })).toBeVisible();
+    await expect(dialog.getByRole('radio', { name: label, exact: true })).toBeChecked();
+}
+
 test.describe('meal favorites regression', () => {
     for (const width of [FAVORITES_MOBILE_WIDTH, FAVORITES_DESKTOP_WIDTH]) {
         test(`independent inline undo, retry and pagination at ${width}px`, async ({ page }) => {
@@ -6039,29 +6048,52 @@ test.describe('meal favorites regression', () => {
             await mockFavoritePickerJourneyAsync(page);
             await page.goto('/meals');
             await page.locator('fd-meal-list').getByRole('button', { name: 'Favorites', exact: true }).click();
-            const dialog = page.getByRole('dialog', { name: 'Add from favorites', exact: true });
-            const rows = dialog.locator('fd-favorite-meal-row');
-            await expect(rows).toHaveCount(FAVORITES_PAGE_SIZE);
-            await rows.nth(0).getByRole('button', { name: 'Remove from favorites', exact: true }).click();
-            await expect(rows.nth(0).getByRole('button', { name: 'Undo: Favorite 1' })).toBeFocused();
-            await rows.nth(1).getByRole('button', { name: 'Remove from favorites', exact: true }).click();
-            await expect(dialog.locator('.favorite-row__undo')).toHaveCount(2);
-            await rows.nth(0).getByRole('button', { name: 'Undo: Favorite 1' }).click();
-            await expect(rows.nth(0)).toContainText('Could not restore the meal');
-            await rows.nth(0).getByRole('button', { name: 'Undo: Favorite 1' }).click();
-            await expect(rows.nth(0).getByRole('button', { name: 'Remove from favorites', exact: true })).toBeFocused();
-            await expect(dialog.locator('.favorite-row__undo')).toHaveCount(1);
-            await dialog.getByRole('button', { name: '2', exact: true }).click();
-            await expect(dialog.locator('.favorite-row__undo')).toHaveCount(0);
+            const dialog = favoriteFoodsDialog(page);
+            const rows = dialog.locator('.line.meal');
+            const first = dialog.getByRole('button', { name: 'Remove from favorites Favorite 1', exact: true });
+            const second = dialog.getByRole('button', { name: 'Remove from favorites Favorite 2', exact: true });
+            const undo = dialog.getByRole('button', { name: 'Undo', exact: true });
+            await expectFavoritesTabAsync(dialog, 'Overview');
             await expect(rows).toHaveCount(1);
-            await dialog.getByRole('textbox').fill('Favorite 1');
+            await expect(rows.first()).toContainText('Rice, Chicken');
+            await expect(rows.first()).toContainText('— kcal');
+            await expect(rows.first().getByRole('button', { name: 'Repeat' })).toBeVisible();
+            await dialog.getByRole('radio', { name: 'Meals', exact: true }).click();
+            await expect(rows).toHaveCount(FAVORITES_PAGE_SIZE);
+            await second.click();
+            await expect(undo).toBeFocused();
+            await expect(dialog.locator('.undo')).toContainText('Favorite 2');
+            await first.click();
+            await expect(dialog.locator('.undo')).toContainText('Favorite 1');
+            await expect(first).toHaveCount(0);
+            await expect(second).toHaveCount(0);
+            await undo.click();
+            await expect(dialog.getByRole('alert')).toContainText('Could not restore the meal');
+            await expect(dialog.locator('.undo')).toContainText('Favorite 1');
+            await undo.click();
+            await expect(first).toBeFocused();
+            await expect(dialog.locator('.undo')).toContainText('Favorite 2');
+            await undo.click();
+            await expect(second).toBeFocused();
+            await expect(undo).toHaveCount(0);
+            await second.click();
+            await expect(undo).toBeFocused();
+            await dialog.getByRole('button', { name: '2', exact: true }).click();
+            await expect(rows).toHaveCount(1);
+            await expect(rows.first()).toContainText('Favorite 12');
+            await expect(dialog.locator('.undo')).toContainText('Favorite 2');
+            await dialog.getByPlaceholder('Search favorites').fill('Favorite 1');
             await expect(rows).toHaveCount(FAVORITES_SEARCH_MATCHES);
             await expect(rows.first()).toContainText('Favorite 1');
             expect(await dialog.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(false);
             await dialog.getByRole('button', { name: 'Close', exact: true }).click();
             await page.locator('fd-meal-list').getByRole('button', { name: 'Favorites', exact: true }).click();
-            await expect(dialog.locator('.favorite-row__undo')).toHaveCount(0);
+            await expectFavoritesTabAsync(dialog, 'Overview');
+            await expect(undo).toHaveCount(0);
+            await dialog.getByRole('radio', { name: 'Meals', exact: true }).click();
             await expect(rows).toHaveCount(FAVORITES_PAGE_SIZE);
+            await expect(first).toBeVisible();
+            await expect(second).toHaveCount(0);
         });
     }
 });
@@ -6069,7 +6101,7 @@ test.describe('meal favorites regression', () => {
 async function mockFavoritePickerJourneyAsync(page: Page): Promise<void> {
     const favorites = Array.from({ length: 12 }, (_, index) => ({
         id: fixtureUuid(`favorite-${index + 1}`),
-        mealId: `m${index + 1}`,
+        mealId: fixtureUuid(`meal-favorite-source-${index + 1}`),
         mealRevision: `revision-${index + 1}`,
         name: `Favorite ${index + 1}`,
         itemNames: ['Rice', 'Chicken'],
@@ -6081,6 +6113,7 @@ async function mockFavoritePickerJourneyAsync(page: Page): Promise<void> {
         totalFats: 20,
         totalCarbs: 50,
         totalFiber: 5,
+        unknownNutrients: index === 0 ? ['caloriesPerBase'] : null,
         itemCount: 2,
     }));
     const removed = new Set<string>();
@@ -6090,6 +6123,14 @@ async function mockFavoritePickerJourneyAsync(page: Page): Promise<void> {
     );
     await page.route('**/api/v1/favorite-meals/**', async route => {
         const url = new URL(route.request().url());
+        if (url.pathname.endsWith('/lookup')) {
+            const ids = new Set(url.searchParams.getAll('mealIds'));
+            const matches = favorites
+                .filter(item => ids.has(item.mealId) && !removed.has(item.id))
+                .map(({ id, mealId }) => ({ id, mealId }));
+            await route.fulfill({ json: matches });
+            return;
+        }
         if (url.pathname.endsWith('/page')) {
             const pageNumber = Number(url.searchParams.get('page'));
             const limit = Number(url.searchParams.get('limit'));
@@ -6563,6 +6604,9 @@ function createRecipeRedesignFixtures(): {
         createdAtUtc: '2026-07-01T10:00:00.000Z',
         imageUrl: TEST_IMAGE_URLS[0],
         servings: 2,
+        servingRevision: 'roasted-bowl-revision',
+        preferredServings: 1.5,
+        cookedWeightGrams: 400,
         totalCalories: 640,
         totalProteins: 24,
         totalFats: 18,
@@ -6582,8 +6626,10 @@ async function mockRecipeDetailAsync(page: Page, recipe: Record<string, unknown>
 }
 
 async function verifyRecipeSummaryAsync(page: Page, detail: Locator): Promise<void> {
-    await expect(detail.getByRole('radio')).toHaveCount(2);
-    const about = detail.locator('summary');
+    await expect(detail.getByRole('radio', { name: 'My portion', exact: true })).toBeChecked();
+    await detail.getByRole('radio', { name: 'Ingredients', exact: true }).click();
+    const summary = detail.locator('fd-recipe-detail-summary');
+    const about = summary.locator('summary');
     await about.click();
     const qualityHelp = detail.getByRole('button', { name: 'How healthiness is calculated', exact: true });
     await qualityHelp.click();
@@ -6591,7 +6637,7 @@ async function verifyRecipeSummaryAsync(page: Page, detail: Locator): Promise<vo
     await expect(qualityHelp).toHaveAttribute('aria-describedby', /fd-ui-hint-/u);
     await expect(detail.locator('.nutrient-badges__explanation')).toHaveCount(0);
     await qualityHelp.click();
-    await expect(detail.locator('details dl dd')).toHaveCount(MEAL_DIALOG_MACRO_COUNT);
+    await expect(summary.locator('details dl dd')).toHaveCount(MEAL_DIALOG_MACRO_COUNT);
     await about.click();
     await expect(detail.locator('.recipe-detail__list-row')).toHaveCount(MEAL_DIALOG_ITEM_COUNT);
     await expect(detail).toContainText('Ingredient 1');
@@ -6638,6 +6684,7 @@ async function mockRecipeFavoritesAsync(page: Page, initial: RecipeFavorite): Pr
                 'AddFavoriteRecipeHttpRequest',
                 request.postDataJSON() as AddFavoriteRecipeHttpRequest,
             );
+            expect(body).toMatchObject({ preferredServings: 1.5, expectedServingRevision: 'roasted-bowl-revision' });
             state.writes.push({ method, path, recipeId: body.recipeId });
             state.removed = false;
             favorite = {
@@ -6650,6 +6697,12 @@ async function mockRecipeFavoritesAsync(page: Page, initial: RecipeFavorite): Pr
         } else {
             throw new Error(`Unexpected favorite recipe request: ${method} ${path}`);
         }
+    });
+    await page.route('**/api/v1/favorite-recipes/lookup**', async route => {
+        const request = route.request();
+        const requested = new URL(request.url()).searchParams.getAll('recipeIds');
+        const matches = !state.removed && requested.includes(favorite.recipeId) ? [{ id: favorite.id, recipeId: favorite.recipeId }] : [];
+        await route.fulfill(jsonFixture(fixtureContract, 'GET', request.url(), matches));
     });
     return state;
 }
@@ -6721,32 +6774,40 @@ test.describe('recipe redesign regression', () => {
             const detail = page.locator('fd-recipe-detail');
             await verifyRecipeSummaryAsync(page, detail);
             await page.screenshot({ path: testInfo.outputPath(`recipe-summary-${width}.png`) });
-            await detail.getByRole('radio').nth(1).click();
+            await detail.getByRole('radio', { name: 'Cook', exact: true }).click();
             const checklist = detail.locator('fd-recipe-cooking-checklist');
             await expect(checklist).toContainText('Mix and roast.');
             await checklist.locator('fd-ui-checkbox label').click();
             await expect(checklist.locator('fd-ui-checkbox input')).toBeChecked();
-            await detail.getByRole('radio').first().click();
+            await detail.getByRole('radio', { name: 'Ingredients', exact: true }).click();
             await expect(detail.locator('fd-recipe-detail-ingredient-preview input').first()).toBeChecked();
             await page.keyboard.press('Escape');
             await expect(detail).toHaveCount(0);
             try {
                 await page.locator('.recipe-toolbar').getByRole('radio').nth(1).click();
-                await expect(page.locator('.recipe-loader')).toBeVisible();
-                await expect(page.locator('fd-recipe-list-results')).toHaveAttribute('inert', '');
-                await expect(card).toBeVisible();
+                await expect(page.locator('.recipe-region').getByRole('status', { name: 'Loading' })).toBeVisible();
+                await expect(page.locator('.recipe-region .fd-ui-card__content')).toHaveAttribute('inert', '');
+                await expect(page.locator('fd-recipe-library-card-skeleton').first()).toBeVisible();
             } finally {
                 refresh.release();
             }
-            await expect(page.locator('.recipe-loader')).toBeHidden();
+            await expect(page.locator('.recipe-region [aria-busy="true"]')).toHaveCount(0);
+            await expect(card).toBeVisible();
             expect(requests).toEqual(['mine', 'favorites']);
             await page.locator('.recipe-favorites button').click();
-            const picker = page.locator('fd-recipe-favorites-picker');
-            await expect(picker).toContainText('Rice, Carrots');
-            const row = picker.locator('fd-favorite-recipe-row');
+            const picker = favoriteFoodsDialog(page);
+            await expectFavoritesTabAsync(picker, 'Recipes');
+            const row = picker.getByRole('article').filter({ hasText: 'Roasted vegetable bowl' });
             await expect(row.locator('img')).toHaveAttribute('src', TEST_IMAGE_URLS[0]);
-            const remove = row.getByRole('button', { name: 'Remove from favorites', exact: true });
-            const undo = row.getByRole('button', { name: /Undo/ });
+            await expect(row).toContainText('My portion');
+            await expect(row).toContainText('300 g');
+            await row.locator('.food').click();
+            await expect(row).toContainText('Rice, Carrots');
+            await row.getByRole('button', { name: 'In grams', exact: true }).click();
+            await expect(row.locator('.stepper input')).toHaveValue('300');
+            await row.locator('.food').click();
+            const remove = row.getByRole('button', { name: 'Remove from favorites Roasted vegetable bowl', exact: true });
+            const undo = picker.getByRole('button', { name: 'Undo', exact: true });
             for (const id of [fixtures.favorite.id, RESTORED_FAVORITE_ID]) {
                 await remove.click();
                 await expect(undo).toBeVisible();
@@ -6757,7 +6818,7 @@ test.describe('recipe redesign regression', () => {
                 expect(state.writes.at(-1)).toEqual({ method: 'POST', path: RECIPE_FAVORITES_PATH, recipeId: recipe['id'] });
             }
             expect(state.writes.map(write => write.method)).toEqual(['DELETE', 'POST', 'DELETE', 'POST']);
-            expect(state.pageRequests).toBe(1);
+            expect(state.pageRequests).toBe(1 + state.writes.length);
             expect(await picker.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
             await page.screenshot({ path: testInfo.outputPath(`recipe-favorites-${width}.png`) });
             await page.keyboard.press('Escape');
@@ -6773,59 +6834,119 @@ async function expectCatalogProductAsync(card: Locator): Promise<void> {
     await expect(card).not.toContainText('To diary');
 }
 
+const YOGURT_DEFAULT_PORTION = 100;
+const YOGURT_SAVED_PORTION = 150;
+const YOGURT_PAGE_REQUESTS = 5;
+
+async function mockFavoriteDayBalanceAsync(page: Page): Promise<void> {
+    const date = '2026-12-27';
+    await page.clock.setFixedTime(new Date(`${date}T12:00:00Z`));
+    const summary = {
+        nutrition: [
+            {
+                dateFrom: `${date}T00:00:00Z`,
+                dateTo: `${date}T23:59:59Z`,
+                totalCalories: 1550,
+                totalProteins: 96,
+                totalFats: 50,
+                totalCarbs: 140,
+                totalFiber: 15,
+                averageProteins: 96,
+                averageFats: 50,
+                averageCarbs: 140,
+                averageFiber: 15,
+            },
+        ],
+        days: [{ date, calorieGoal: 2000, proteinGoal: 120, fatGoal: 70, carbGoal: 230, waterByTimeMl: [0, 0, 0, 0, 0], meals: [] }],
+        weight: [],
+        waist: [],
+    };
+    await page.route('**/api/v1/statistics/summary**', async route =>
+        route.fulfill(jsonFixture(fixtureContract, 'GET', route.request().url(), summary)),
+    );
+}
+
+async function mockProductFavoritesAsync(page: Page): Promise<{ requests: number }> {
+    const product = { ...createOwnedProduct(), isFavorite: true, favoriteProductId: fixtureUuid('yogurt-favorite') };
+    let favorite = {
+        ...product,
+        id: product.favoriteProductId,
+        productId: 'bd8133e3-7167-5e38-9214-f975aac717db',
+        productName: 'Greek yogurt',
+        createdAtUtc: '2026-04-19T00:00:00Z',
+        name: null,
+        preferredPortionAmount: YOGURT_SAVED_PORTION,
+        hasPreferredPortion: true,
+        measurementRevision: 3,
+    };
+    let removed = false;
+    const state = { requests: 0 };
+    await page.route('**/api/v1/products/overview**', async route => {
+        expect(new URL(route.request().url()).searchParams.get('favoriteLimit')).toBe('0');
+        await route.fulfill({
+            json: {
+                recentItems: [],
+                allProducts: { data: [product], page: 1, limit: 10, totalPages: 1, totalItems: 1 },
+                favoriteItems: [],
+                favoriteTotalCount: removed ? 0 : 1,
+            },
+        });
+    });
+    await page.route('**/api/v1/products/bd8133e3-7167-5e38-9214-f975aac717db', async route => route.fulfill({ json: product }));
+    await page.route('**/api/v1/favorite-products**', async route => {
+        const url = new URL(route.request().url());
+        if (url.pathname.endsWith('/page')) {
+            state.requests++;
+            expect(url.searchParams.get('limit')).toBe('10');
+            await route.fulfill({
+                json: { data: removed ? [] : [favorite], page: 1, limit: 10, totalPages: 1, totalItems: removed ? 0 : 1 },
+            });
+        } else if (route.request().method() === 'PUT') {
+            expect(url.pathname).toBe(`/api/v1/favorite-products/${favorite.id}`);
+            const reset = favorite.hasPreferredPortion;
+            expect(route.request().postDataJSON()).toMatchObject({
+                expectedMeasurementRevision: favorite.measurementRevision,
+                preserveName: true,
+                ...(reset ? { resetPreferredPortion: true } : { preferredPortionAmount: YOGURT_SAVED_PORTION }),
+            });
+            expect(route.request().postDataJSON()).not.toHaveProperty(reset ? 'preferredPortionAmount' : 'resetPreferredPortion');
+            favorite = {
+                ...favorite,
+                preferredPortionAmount: reset ? YOGURT_DEFAULT_PORTION : YOGURT_SAVED_PORTION,
+                hasPreferredPortion: !reset,
+            };
+            await route.fulfill({ json: favorite });
+        } else if (route.request().method() === 'DELETE') {
+            removed = true;
+            await route.fulfill({ status: 204 });
+        } else if (route.request().method() === 'POST') {
+            expect(route.request().postDataJSON()).toMatchObject({
+                productId: favorite.productId,
+                preferredPortionAmount: YOGURT_SAVED_PORTION,
+                expectedMeasurementRevision: favorite.measurementRevision,
+            });
+            removed = false;
+            favorite = { ...favorite, id: fixtureUuid('restored-yogurt-favorite') };
+            await route.fulfill({ json: favorite });
+        } else {
+            await route.fulfill({ json: true });
+        }
+    });
+    return state;
+}
+
 test.describe('product redesign regression', () => {
     for (const width of MEAL_DIALOG_VIEWPORTS) {
         test(`product details and favorite undo at ${width}px`, async ({ page }, testInfo) => {
             await page.setViewportSize({ width, height: 900 });
             await authenticateUserAsync(page);
             await mockAuthenticatedClientApiAsync(page);
-            const product = { ...createOwnedProduct(), isFavorite: true, favoriteProductId: 'pf1' };
-            let favorite = {
-                ...product,
-                id: 'pf1',
-                productId: 'bd8133e3-7167-5e38-9214-f975aac717db',
-                productName: 'Greek yogurt',
-                createdAtUtc: '2026-04-19T00:00:00Z',
-                name: null,
-                preferredPortionAmount: 150,
-            };
-            let removed = false;
-            let requests = 0;
-            await page.route('**/api/v1/products/overview**', async route => {
-                expect(new URL(route.request().url()).searchParams.get('favoriteLimit')).toBe('0');
-                await route.fulfill({
-                    json: {
-                        recentItems: [],
-                        allProducts: { data: [product], page: 1, limit: 10, totalPages: 1, totalItems: 1 },
-                        favoriteItems: [],
-                        favoriteTotalCount: 1,
-                    },
-                });
-            });
-            await page.route('**/api/v1/products/bd8133e3-7167-5e38-9214-f975aac717db', async route => route.fulfill({ json: product }));
-            await page.route('**/api/v1/favorite-products**', async route => {
-                const url = new URL(route.request().url());
-                if (url.pathname.endsWith('/page')) {
-                    requests++;
-                    expect(url.searchParams.get('limit')).toBe('10');
-                    await route.fulfill({
-                        json: { data: removed ? [] : [favorite], page: 1, limit: 10, totalPages: 1, totalItems: removed ? 0 : 1 },
-                    });
-                } else if (route.request().method() === 'DELETE') {
-                    removed = true;
-                    await route.fulfill({ status: 204 });
-                } else if (route.request().method() === 'POST') {
-                    removed = false;
-                    favorite = { ...favorite, id: 'pf2' };
-                    await route.fulfill({ json: favorite });
-                } else {
-                    await route.fulfill({ json: true });
-                }
-            });
+            await mockFavoriteDayBalanceAsync(page);
+            const state = await mockProductFavoritesAsync(page);
             await page.goto('/products');
             const card = page.locator('.product-catalog__row').first();
             await expectCatalogProductAsync(card);
-            expect(requests).toBe(0);
+            expect(state.requests).toBe(0);
             await expect(card.locator('fd-product-thumbnail fd-ui-icon')).toBeVisible();
             await page.screenshot({ path: testInfo.outputPath(`products-${width}.png`) });
             await card.locator('.product-catalog__open').click();
@@ -6839,14 +6960,31 @@ test.describe('product redesign regression', () => {
             await page.keyboard.press('Escape');
             await page.getByRole('radio', { name: 'Favorites 1', exact: true }).click();
             await page.getByRole('button', { name: 'Saved portions' }).click();
-            const picker = page.locator('fd-product-favorites-picker');
-            const row = picker.locator('fd-favorite-product-row');
-            await expect(row).toContainText('Greek yogurt');
-            await row.getByRole('button', { name: 'Remove from favorites', exact: true }).click();
-            await expect(row.getByRole('button', { name: /Undo/ })).toBeVisible();
-            await row.getByRole('button', { name: /Undo/ }).click();
-            await expect(row.getByRole('button', { name: 'Remove from favorites', exact: true })).toBeVisible();
-            expect(requests).toBe(1);
+            const picker = favoriteFoodsDialog(page);
+            await expectFavoritesTabAsync(picker, 'Products');
+            const row = picker.getByRole('article').filter({ hasText: 'Greek yogurt' });
+            const remove = row.getByRole('button', { name: 'Remove from favorites Greek yogurt', exact: true });
+            await expect(row).toContainText('My portion');
+            await expect(row.locator('.food .fallback')).toBeVisible();
+            await remove.click();
+            const undo = picker.getByRole('button', { name: 'Undo', exact: true });
+            await expect(undo).toBeVisible();
+            await undo.click();
+            await expect(remove).toBeVisible();
+            await expect(row.locator('.amount')).toContainText('150 g');
+            await row.locator('.food').click();
+            await row.getByRole('button', { name: 'Reset', exact: true }).click();
+            await expect(row).toContainText('Default portion');
+            await expect(row.locator('.amount')).toContainText('100 g');
+            await row.locator('.food').click();
+            await row.getByRole('button', { name: '150 g', exact: true }).click();
+            await expect(row).toContainText('Just this time');
+            await expect(picker.locator('.summary .macros')).toContainText('Remaining 308 kcal');
+            await row.getByRole('button', { name: 'Remember', exact: true }).click();
+            await expect(row).toContainText('My portion');
+            await expect(row.locator('.amount')).toContainText('150 g');
+            await expect(picker.getByRole('button', { name: /Add to draft/ })).toBeEnabled();
+            expect(state.requests).toBe(YOGURT_PAGE_REQUESTS);
             expect(await picker.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
             await page.screenshot({ path: testInfo.outputPath(`product-favorites-${width}.png`) });
         });

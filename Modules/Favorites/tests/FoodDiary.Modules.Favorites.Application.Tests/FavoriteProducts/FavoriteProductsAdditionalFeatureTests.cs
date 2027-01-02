@@ -55,10 +55,13 @@ public sealed class FavoriteProductsAdditionalFeatureTests {
     }
 
     [Theory]
-    [InlineData(1_000_000, 0, true)]
-    [InlineData(1_000_001, 0, false)]
-    [InlineData(10, -1, false)]
-    public async Task FavoritePortions_ValidateQuantityAndRevision(double amount, int revision, bool valid) {
+    [InlineData(null, 0, true)]
+    [InlineData(0d, 0, false)]
+    [InlineData(double.NaN, 0, false)]
+    [InlineData(1_000_000d, 0, true)]
+    [InlineData(1_000_001d, 0, false)]
+    [InlineData(10d, -1, false)]
+    public async Task FavoritePortions_ValidateQuantityAndRevision(double? amount, int revision, bool valid) {
         var add = new AddFavoriteProductCommand(Guid.NewGuid(), Guid.NewGuid(), Name: null, amount, revision);
         var update = new UpdateFavoriteProductCommand(Guid.NewGuid(), Guid.NewGuid(), Name: null, amount, revision);
         Assert.Equal(valid, (await new AddFavoriteProductCommandValidator().ValidateAsync(add)).IsValid);
@@ -83,6 +86,41 @@ public sealed class FavoriteProductsAdditionalFeatureTests {
         Assert.Equal(125, favorite.PreferredPortionAmount);
         await repository.DidNotReceiveWithAnyArgs().UpdateAsync(default!, default);
     }
+    [Fact]
+    public async Task StarAndReset_KeepProductWithoutPinningItsCurrentDefaultAsync() {
+        var user = User.Create("star-only@example.com", "hash");
+        Product product = CreateProduct(user.Id, "Pear");
+        var repository = new InMemoryFavoriteProductRepository(product);
+        ICurrentUserAccessService access = CreateCurrentUserAccessService(user);
+        var add = new AddFavoriteProductCommandHandler(repository, repository, access);
+        var update = new UpdateFavoriteProductCommandHandler(repository, access, repository);
+        FavoriteProductModel star = ResultAssert.Success(await add.Handle(
+            new AddFavoriteProductCommand(user.Id.Value, product.Id.Value, "Snack", PreferredPortionAmount: null), CancellationToken.None));
+        FavoriteProduct stored = Assert.IsType<FavoriteProduct>(repository.AddedFavorite);
+        Assert.Multiple(
+            () => Assert.Null(stored.PreferredMeasurementRevision),
+            () => Assert.Null(stored.PreferredPortionAmount),
+            () => Assert.Equal(100, star.PreferredPortionAmount),
+            () => Assert.False(star.HasPreferredPortion));
+
+        var set = new UpdateFavoriteProductCommand(user.Id.Value, star.Id, Name: null, 100, PreserveName: true);
+        FavoriteProductModel preferred = ResultAssert.Success(await update.Handle(set, CancellationToken.None));
+        Assert.Multiple(
+            () => Assert.True(preferred.HasPreferredPortion),
+            () => Assert.Equal(100, stored.PreferredPortionAmount),
+            () => Assert.Equal(preferred.MeasurementRevision, stored.PreferredMeasurementRevision));
+
+        FavoriteProductModel reset = ResultAssert.Success(await update.Handle(set with { PreferredPortionAmount = null }, CancellationToken.None));
+        Assert.Multiple(
+            () => Assert.Equal(star.Id, reset.Id),
+            () => Assert.Equal("Snack", reset.Name),
+            () => Assert.False(reset.HasPreferredPortion),
+            () => Assert.Equal(100, reset.PreferredPortionAmount),
+            () => Assert.Null(stored.PreferredMeasurementRevision),
+            () => Assert.Null(stored.PreferredPortionAmount),
+            () => Assert.False(repository.DeleteCalled));
+    }
+
     [Fact]
     public async Task AddFavoriteProduct_WithAccessibleProduct_PersistsAndReturnsModel() {
         var user = User.Create("favorite-product@example.com", "hash");

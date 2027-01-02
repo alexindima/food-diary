@@ -24,16 +24,16 @@ import {
     plannedMealTypeFromStored,
     plannedServings,
 } from '../src/app/features/meal-plans/models/meal-plan-values';
+import type { FavoriteMealService } from '../src/app/features/meals/api/favorite-meal.service';
 import type { MealService } from '../src/app/features/meals/api/meal.service';
 import type { MealActions } from '../src/app/features/meals/contracts/meal-actions';
-import type { MealFavoritesPickerFacade } from '../src/app/features/meals/lib/favorites/meal-favorites-picker.facade';
+import type { FavoriteProductService } from '../src/app/features/products/api/favorite-product.service';
 import type { PublicProductService } from '../src/app/features/products/api/public-product.service';
-import type { ProductFavoritesPickerFacade } from '../src/app/features/products/lib/favorites/product-favorites-picker.facade';
 import type { ActiveSessionsService } from '../src/app/features/profile/api/active-sessions.service';
 import type { ActiveSessionsFacade } from '../src/app/features/profile/lib/active-sessions.facade';
 import type { SessionRevocation } from '../src/app/features/profile/models/active-session.model';
+import type { FavoriteRecipeService } from '../src/app/features/recipes/api/favorite-recipe.service';
 import type { PublicRecipeService } from '../src/app/features/recipes/api/public-recipe.service';
-import type { RecipeFavoritesPickerFacade } from '../src/app/features/recipes/lib/favorites/recipe-favorites-picker.facade';
 import type { ShoppingListFacade } from '../src/app/features/shopping-lists/lib/shopping-list.facade';
 import type { ShoppingListItemsPanelComponent } from '../src/app/features/shopping-lists/pages/shopping-list-items-panel/shopping-list-items-panel';
 import type { WeeklyCheckInService } from '../src/app/features/weekly-check-in/api/weekly-check-in.service';
@@ -346,9 +346,9 @@ function actionAndLookupMeanings(ports: {
     panel: ShoppingListItemsPanelComponent;
     sessions: ActiveSessionsService;
     sessionState: ActiveSessionsFacade;
-    recipeFavorites: RecipeFavoritesPickerFacade;
-    productFavorites: ProductFavoritesPickerFacade;
-    mealFavorites: MealFavoritesPickerFacade;
+    recipeFavorites: FavoriteRecipeService;
+    productFavorites: FavoriteProductService;
+    mealFavorites: FavoriteMealService;
     recipes: RecipeLookupService;
     products: PublicProductService;
     publicRecipes: PublicRecipeService;
@@ -384,13 +384,13 @@ function actionAndLookupMeanings(ports: {
     // @ts-expect-error A single-session state requires a refresh-session identity.
     const invalidSingle: SessionRevocation = { kind: 'single', sessionId: recipe };
     // @ts-expect-error A source recipe ID is distinct from the favorite row ID.
-    ports.recipeFavorites.markRestored(recipe);
+    void ports.recipeFavorites.remove(recipe);
     // @ts-expect-error Product favorite IDs cannot address recipe favorite state.
-    ports.recipeFavorites.markRemoved(entityId<'favorite-product'>('favorite'));
+    void ports.recipeFavorites.remove(entityId<'favorite-product'>('favorite'));
     // @ts-expect-error Recipe favorite IDs cannot address product favorite state.
-    ports.productFavorites.markRemoved(entityId<'favorite-recipe'>('favorite'));
+    void ports.productFavorites.remove(entityId<'favorite-recipe'>('favorite'));
     // @ts-expect-error Diary meal IDs cannot address meal favorite state.
-    ports.mealFavorites.markRemoved(entityId<'meal'>('meal'));
+    void ports.mealFavorites.remove(entityId<'meal'>('meal'));
     // @ts-expect-error The recipe lookup does not accept product IDs.
     void ports.recipes.getById(product);
     // @ts-expect-error Public product reads do not accept recipe IDs.

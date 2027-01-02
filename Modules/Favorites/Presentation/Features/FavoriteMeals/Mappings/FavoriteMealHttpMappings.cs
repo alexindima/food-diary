@@ -1,5 +1,6 @@
 using FoodDiary.Modules.Favorites.Application.FavoriteMeals.Commands.RestoreFavoriteMeal;
 using FoodDiary.Modules.Favorites.Application.FavoriteMeals.Queries.GetFavoriteMealPage;
+using FoodDiary.Modules.Favorites.Application.FavoriteMeals.Queries.LookupFavoriteMeals;
 using FoodDiary.Modules.Favorites.Application.FavoriteMeals.Commands.AddFavoriteMeal;
 using FoodDiary.Modules.Favorites.Application.FavoriteMeals.Commands.RemoveFavoriteMeal;
 using FoodDiary.Modules.Favorites.Contracts.FavoriteMeals.Models;
@@ -11,6 +12,15 @@ using FoodDiary.Modules.Favorites.Presentation.Contracts.Features.FavoriteMeals.
 namespace FoodDiary.Modules.Favorites.Presentation.Features.FavoriteMeals.Mappings;
 
 public static class FavoriteMealHttpMappings {
+    extension(Guid[] mealIds) {
+        public LookupFavoriteMealsQuery ToLookupQuery(Guid userId) => new(userId, mealIds);
+    }
+
+    extension(IReadOnlyDictionary<Guid, Guid> favorites) {
+        public FavoriteMealLookupHttpResponse[] ToHttpResponse() =>
+            [.. favorites.Select(entry => new FavoriteMealLookupHttpResponse(entry.Key, entry.Value))];
+    }
+
     extension(AddFavoriteMealHttpRequest request) {
         public AddFavoriteMealCommand ToCommand(Guid userId) =>
                 new(userId, request.MealId, request.Name);
@@ -50,6 +60,7 @@ public static class FavoriteMealHttpMappings {
                     ItemImageUrls = model.ItemImageUrls,
                     ImageUrl = model.ImageUrl,
                     TotalFiber = model.TotalFiber,
+                    UnknownNutrients = model.UnknownNutrients,
                     ItemNames = model.ItemNames,
                 };
     }

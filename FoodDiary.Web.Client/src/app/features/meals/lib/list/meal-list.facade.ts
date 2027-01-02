@@ -246,7 +246,7 @@ export class MealListFacade {
 
     public repeatMeal(
         favorite: FavoriteMeal,
-        target: { date: Date; mealType: string },
+        target: { date: Date; mealType?: string },
         filters: MealListStructuredFilters,
         refreshPicker: () => void,
     ): Observable<boolean> {

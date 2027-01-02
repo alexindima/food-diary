@@ -152,7 +152,7 @@ describe('RecipeListFacade favorites', () => {
 
         facade.toggleRecipeFavorite(notFavoriteRecipe).subscribe();
 
-        expect(favoriteRecipeService.add).toHaveBeenCalledWith('recipe-1', 'Recipe');
+        expect(favoriteRecipeService.add).toHaveBeenCalledWith('recipe-1');
         expect(favoriteRecipeService.getPage).toHaveBeenCalledWith(1, 1);
         expect(facade.recipeData.items()[0]).toEqual(expect.objectContaining({ isFavorite: true, favoriteRecipeId: 'favorite-1' }));
         expect(facade.favoriteLoadingIds().size).toBe(0);
@@ -278,7 +278,7 @@ describe('RecipeListFacade favorite count freshness', () => {
         expect(facade.favoriteTotalCount()).toBe(2);
     });
 
-    it('keeps picker undo visible and reconciles the total after a pending count is superseded', () => {
+    it('discards an older count while a favorite toggle is refreshing the total', () => {
         const previous = new Subject<{ totalItems: number }>();
         const refreshed = new Subject<{ totalItems: number }>();
         const refreshedTotal = 3;
@@ -286,13 +286,11 @@ describe('RecipeListFacade favorite count freshness', () => {
         facade.favoriteTotalCount.set(1);
         facade.loadFavorites().subscribe();
 
-        const result = vi.fn();
-        facade.restorePickerFavorite(createFavoriteRecipe()).subscribe(result);
-        expect(result).toHaveBeenCalledExactlyOnceWith(true);
-        expect(facade.favoriteTotalCount()).toBe(2);
-        previous.next({ totalItems: 1 });
+        facade.toggleRecipeFavorite(recipe).subscribe();
+        previous.next({ totalItems: 2 });
         previous.complete();
-        expect(facade.favoriteTotalCount()).toBe(2);
+        expect(facade.favoriteTotalCount()).toBe(1);
+        expect(facade.isFavoritesLoadingMore()).toBe(true);
 
         refreshed.next({ totalItems: refreshedTotal });
         refreshed.complete();
@@ -503,59 +501,40 @@ describe('RecipeListFacade actions', () => {
     });
 });
 
-describe('RecipeListFacade favorite picker', () => {
-    it('restores the new server identity and uses it for the next removal', async () => {
-        const favorite = createFavoriteRecipe();
-        favoriteRecipeService.add.mockReturnValueOnce(of({ ...favorite, id: entityId<'favorite-recipe'>('restored-id') }));
-        facade.recentRecipes.set([{ ...recipe, isFavorite: false, id: recipe.id, createdAt: utcInstant(recipe.createdAt) }]);
-        expect(await firstValueFrom(facade.restorePickerFavorite(favorite))).toBe(true);
-        expect(favorite.id).toBe('restored-id');
-        expect(facade.favoriteTotalCount()).toBe(1);
-        expect(facade.recentRecipes()[0]).toMatchObject({ isFavorite: true, favoriteRecipeId: 'restored-id' });
-        expect(await firstValueFrom(facade.removePickerFavorite(favorite))).toBe(true);
-        expect(favoriteRecipeService.remove).toHaveBeenCalledWith('restored-id');
-        expect(facade.favoriteTotalCount()).toBe(0);
+describe('RecipeListFacade favorite portions', () => {
+    it('clears the removed portion and uses the new server id when a recipe is saved again', async () => {
+        const saved = { ...recipe, isFavorite: true, favoriteRecipeId: createFavoriteRecipe().id, preferredServings: 1.25 };
+        const other = { ...saved, id: entityId<'recipe'>('another-recipe'), favoriteRecipeId: entityId<'favorite-recipe'>('other') };
+        facade.recipeData.setData({ data: [saved, other], page: 1, limit: PAGE_LIMIT, totalPages: 1, totalItems: 2 });
+        facade.recentRecipes.set([other, saved]);
+        favoriteRecipeService.add.mockReturnValueOnce(of({ ...createFavoriteRecipe(), id: entityId<'favorite-recipe'>('new-id') }));
+
+        await firstValueFrom(facade.toggleRecipeFavorite(saved));
+
+        const removed = requiredItem(facade.recipeData.items(), 0);
+        expect(removed.preferredServings).toBeUndefined();
+        expect(requiredItem(facade.recentRecipes(), 1).preferredServings).toBeUndefined();
+        await firstValueFrom(facade.toggleRecipeFavorite(removed));
+        const added = requiredItem(facade.recentRecipes(), 1);
+        expect(added.favoriteRecipeId).toBe('new-id');
+        expect(added.preferredServings).toBeUndefined();
+        expect(facade.recipeData.items()).toEqual([added, other]);
+        expect(facade.recentRecipes()).toEqual([other, added]);
+        await firstValueFrom(facade.toggleRecipeFavorite(added));
+        expect(favoriteRecipeService.remove).toHaveBeenLastCalledWith('new-id');
     });
 
-    it('keeps identity and counts intact when restore or removal fails', async () => {
-        const favorite = createFavoriteRecipe();
+    it('keeps the saved portion and count intact when removal fails', async () => {
+        const saved = { ...recipe, isFavorite: true, favoriteRecipeId: createFavoriteRecipe().id, preferredServings: 0.75 };
         facade.favoriteTotalCount.set(1);
-        favoriteRecipeService.add.mockReturnValueOnce(throwError(() => new Error('offline')));
+        facade.recentRecipes.set([saved]);
         favoriteRecipeService.remove.mockReturnValueOnce(throwError(() => new Error('offline')));
-        expect(await firstValueFrom(facade.restorePickerFavorite(favorite))).toBe(false);
-        expect(await firstValueFrom(facade.removePickerFavorite(favorite))).toBe(false);
-        expect(favorite.id).toBe('favorite-1');
+
+        await firstValueFrom(facade.toggleRecipeFavorite(saved));
+
+        expect(facade.recentRecipes()).toEqual([saved]);
         expect(facade.favoriteTotalCount()).toBe(1);
-    });
-
-    it('adds only an accessible recipe and permits retry after lookup failure', async () => {
-        const favorite = createFavoriteRecipe();
-        recipeService.getById.mockReturnValueOnce(of(null));
-        expect(await firstValueFrom(facade.addFavoriteToMeal(favorite))).toBe(false);
-        expect(quickMealService.addRecipe).not.toHaveBeenCalled();
-        expect(await firstValueFrom(facade.addFavoriteToMeal(favorite))).toBe(true);
-        expect(quickMealService.addRecipe).toHaveBeenCalledExactlyOnceWith(recipe);
-    });
-
-    it('keeps the favorites picker open when the draft refuses the additional serving', async () => {
-        quickMealService.addRecipe.mockReturnValueOnce(false);
-        expect(await firstValueFrom(facade.addFavoriteToMeal(createFavoriteRecipe()))).toBe(false);
-        expect(quickMealService.addRecipe).toHaveBeenCalledExactlyOnceWith(recipe);
-    });
-
-    it('restores a favorite without a custom label and synchronizes the matching recipe only', async () => {
-        const favorite = { ...createFavoriteRecipe(), name: null };
-        const anotherRecipe = { ...recipe, id: entityId<'recipe'>('another-recipe') };
-        facade.recipeData.setData({ data: [recipe, anotherRecipe], page: 1, limit: PAGE_LIMIT, totalPages: 1, totalItems: 2 });
-        facade.recentRecipes.set([anotherRecipe, recipe]);
-
-        expect(await firstValueFrom(facade.restorePickerFavorite(favorite))).toBe(true);
-
-        expect(favoriteRecipeService.add).toHaveBeenCalledExactlyOnceWith(recipe.id, undefined);
-        const restoredRecipe = { ...recipe, isFavorite: true, favoriteRecipeId: favorite.id };
-        expect(facade.recipeData.items()).toEqual([restoredRecipe, anotherRecipe]);
-        expect(facade.recentRecipes()).toEqual([anotherRecipe, restoredRecipe]);
-        expect(facade.favoriteTotalCount()).toBe(1);
+        expect(favoriteRecipeService.getPage).not.toHaveBeenCalled();
     });
 });
 
@@ -609,7 +588,7 @@ describe('RecipeListFacade deletion and favorite reconciliation', () => {
         });
     });
 
-    it('reconciles a picker mutation while the latest catalog read is still pending', () => {
+    it('reconciles a favorite removal while the latest catalog read is still pending', () => {
         const stale = new Subject<RecipeOverview>();
         const current = new Subject<RecipeOverview>();
         recipeService.queryOverview.mockReturnValueOnce(stale).mockReturnValueOnce(current);
@@ -618,7 +597,7 @@ describe('RecipeListFacade deletion and favorite reconciliation', () => {
         olderRead.subscribe();
 
         stale.complete();
-        facade.removePickerFavorite(createFavoriteRecipe()).subscribe();
+        facade.toggleRecipeFavorite({ ...recipe, isFavorite: true, favoriteRecipeId: createFavoriteRecipe().id }).subscribe();
 
         expect(favoriteRecipeService.getPage).toHaveBeenCalledOnce();
         expect(facade.recipeData.isLoading()).toBe(true);
@@ -926,13 +905,6 @@ describe('RecipeListFacade recovery and navigation', () => {
         await firstValueFrom(facade.loadFavorites());
         expect(facade.favoriteTotalCount()).toBe(2);
         expect(facade.isFavoritesLoadingMore()).toBe(false);
-    });
-
-    it('does not add a meal when recipe resolution fails', async () => {
-        recipeService.getById.mockReturnValueOnce(throwError(() => new Error('offline')));
-        expect(await firstValueFrom(facade.addFavoriteToMeal(createFavoriteRecipe()))).toBe(false);
-        expect(quickMealService.addRecipe).not.toHaveBeenCalled();
-        expect(await firstValueFrom(facade.getFavoriteRecipe(createFavoriteRecipe()))).toEqual(recipe);
     });
 
     it('opens filters with current values and returns cancellation unchanged', async () => {

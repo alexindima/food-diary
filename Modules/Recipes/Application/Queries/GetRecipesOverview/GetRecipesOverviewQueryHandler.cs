@@ -116,7 +116,7 @@ public sealed class GetRecipesOverviewQueryHandler(
         filters.HasImage.HasValue || filters.Serving is { IsActive: true } ||
         filters.CaloriesFrom.HasValue || filters.CaloriesTo.HasValue;
 
-    private static RecipeId ToFavoriteRecipeId(FavoriteRecipeModel favorite) =>
+    private static RecipeId ToFavoriteRecipeId(FavoriteRecipeLinkModel favorite) =>
         new(favorite.RecipeId);
 
     private static RecipeOverviewOptions CreateOptions(GetRecipesOverviewQuery query, UserId userId) =>
@@ -145,13 +145,13 @@ public sealed class GetRecipesOverviewQueryHandler(
 
     private static RecipeModel[] ToRecipeModels(
         IEnumerable<RecipeOverviewReadItem> recipes,
-        IReadOnlyDictionary<RecipeId, FavoriteRecipeModel> favoritesByRecipeId) =>
+        IReadOnlyDictionary<RecipeId, FavoriteRecipeLinkModel> favoritesByRecipeId) =>
         [.. recipes.Select(recipe => ToRecipeModel(recipe, favoritesByRecipeId))];
 
     private static RecipeModel ToRecipeModel(
         RecipeOverviewReadItem recipe,
-        IReadOnlyDictionary<RecipeId, FavoriteRecipeModel> favoritesByRecipeId) {
-        FavoriteRecipeModel? favorite = favoritesByRecipeId.GetValueOrDefault(recipe.Id);
-        return recipe.ToModel(favorite is not null, favorite?.Id);
+        IReadOnlyDictionary<RecipeId, FavoriteRecipeLinkModel> favoritesByRecipeId) {
+        FavoriteRecipeLinkModel? favorite = favoritesByRecipeId.GetValueOrDefault(recipe.Id);
+        return recipe.ToModel().WithFavorite(favorite);
     }
 }

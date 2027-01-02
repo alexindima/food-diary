@@ -63,6 +63,8 @@
         "name": "FavoriteRecipes",
         "operations": {
             "GET /api/v{version}/favorite-recipes/page": "getFavoriteRecipesPage",
+            "GET /api/v{version}/favorite-recipes/lookup": "getFavoriteRecipesLookup",
+            "PUT /api/v{version}/favorite-recipes/{id}": "putFavoriteRecipesById",
             "GET /api/v{version}/favorite-recipes/check/{recipeId}": "getFavoriteRecipesCheckByRecipeId",
             "POST /api/v{version}/favorite-recipes": "postFavoriteRecipes",
             "DELETE /api/v{version}/favorite-recipes/{id}": "deleteFavoriteRecipesById"
@@ -99,6 +101,7 @@
         "name": "FavoriteMeals",
         "operations": {
             "GET /api/v{version}/favorite-meals/page": "getFavoriteMealsPage",
+            "GET /api/v{version}/favorite-meals/lookup": "getFavoriteMealsLookup",
             "GET /api/v{version}/favorite-meals/check/{mealId}": "getFavoriteMealsCheckByMealId",
             "POST /api/v{version}/favorite-meals": "postFavoriteMeals",
             "POST /api/v{version}/favorite-meals/{id}/restore": "postFavoriteMealsByIdRestore",

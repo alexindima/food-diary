@@ -61,10 +61,11 @@ export class FavoriteProductService {
     public update(
         id: FavoriteProductId,
         name: string | null,
-        preferredPortionAmount: number,
+        preferredPortionAmount: number | null,
         options?: { expectedMeasurementRevision: number; preserveName: boolean },
     ): Observable<FavoriteProduct> {
-        const updateFavoriteProductHttpRequest = { name, preferredPortionAmount, ...options };
+        const portion = preferredPortionAmount === null ? { resetPreferredPortion: true } : { preferredPortionAmount };
+        const updateFavoriteProductHttpRequest = { name, ...portion, ...options };
         return this.sdk.client
             .putFavoriteProductsById(
                 { version: this.sdk.version, id, updateFavoriteProductHttpRequest },

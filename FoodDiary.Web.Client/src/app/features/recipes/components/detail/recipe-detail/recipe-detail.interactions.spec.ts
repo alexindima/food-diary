@@ -186,8 +186,17 @@ it('preserves the exact eaten amount across unit switches and independent cookin
     http.verify();
 });
 
+it('opens with the saved portion independently of the cooking yield', async () => {
+    const preferredServings = 0.75;
+    const { fixture, http } = await renderDetailsAsync(recipe({ preferredServings }));
+    http.expectOne({ method: 'GET', url: `${FAVORITES_API}/check/${RECIPE_ID}` }).flush(true);
+    expect(fixture.componentInstance['portion'].input()).toBe(preferredServings);
+    expect(fixture.componentInstance['servings']()).toBe(SERVINGS);
+    http.verify();
+});
+
 it('keeps the catalog recommendation in servings when the cooked weight is unknown', async () => {
-    const data = { ...recipe({ servingRevision: 'r1' }), recommendedServings: 1.25, expectedRevision: 'r1' };
+    const data = { ...recipe({ servingRevision: 'r1', preferredServings: 0.75 }), recommendedServings: 1.25, expectedRevision: 'r1' };
     const { fixture, http } = await renderDetailsAsync(data);
     http.expectOne({ method: 'GET', url: `${FAVORITES_API}/check/${RECIPE_ID}` }).flush(false);
     const portion = fixture.componentInstance['portion'];

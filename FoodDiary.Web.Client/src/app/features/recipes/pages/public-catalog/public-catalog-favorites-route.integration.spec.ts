@@ -10,14 +10,13 @@ import { environment } from '../../../../../environments/environment';
 import { waitForAsyncTasksAsync } from '../../../../../testing/async-testing';
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
-import type { FavoriteRecipeHttpResponse } from '../../../../shared/api/sdk/generated/model/favorite-recipe-http-response';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { CatalogDiaryFacade } from '../../lib/catalog-diary.facade';
 import { CatalogGoalsFacade } from '../../lib/catalog-goals.facade';
 import { publicRecipeFixture } from '../../lib/public-recipe.test-helper';
 import { PublicRecipeCatalogComponent } from './public-catalog';
 
-const lookupUrl = `${environment.apiUrls.favoriteRecipes}/page`;
+const lookupUrl = `${environment.apiUrls.favoriteRecipes}/lookup`;
 
 afterEach(() => {
     TestBed.inject(HttpTestingController).verify();
@@ -59,29 +58,22 @@ it('keeps current favorites usable after canceling the earlier account catalog l
     const owner = signal(entityId<'user'>('00000000-0000-4000-8000-000000000510'));
     const recipe = { ...publicRecipeFixture(), id: entityId<'recipe'>('00000000-0000-4000-8000-000000000520') };
     const currentFavoriteId = entityId<'favorite-recipe'>('00000000-0000-4000-8000-000000000530');
-    const currentFavorite: FavoriteRecipeHttpResponse = {
-        id: currentFavoriteId,
-        recipeId: recipe.id,
-        recipeName: recipe.name,
-        createdAtUtc: '2026-10-13T12:00:00Z',
-        servings: recipe.servings,
-        ingredientCount: 0,
-    };
+    const currentFavorite = { id: currentFavoriteId, recipeId: recipe.id };
     configureCatalog(owner);
     const http = TestBed.inject(HttpTestingController);
     const harness = await RouterTestingHarness.create('/explore?maxTotalTime=30');
     for (const bundle of http.match(request => request.method === 'GET' && request.url.startsWith('./assets/i18n/'))) {
         bundle.flush({});
     }
-    const previousLookup = http.expectOne(
-        request => request.method === 'GET' && request.url === lookupUrl && request.params.get('page') === '1',
-    );
+    http.expectNone(request => request.url === lookupUrl);
 
     const catalog = http.expectOne(request => request.method === 'GET' && request.url === `${environment.apiUrls.recipes}/public`);
     expect(catalog.request.params.get('maxTotalTime')).toBe('30');
     catalog.flush({ data: [recipe], page: 1, limit: 20, totalPages: 1, totalItems: 1 });
     await waitForAsyncTasksAsync();
     harness.detectChanges();
+    const previousLookup = http.expectOne(request => request.method === 'GET' && request.url === lookupUrl);
+    expect(previousLookup.request.params.getAll('recipeIds')).toEqual([recipe.id]);
     const root = harness.routeNativeElement;
     if (root === null) {
         throw new Error('Catalog route did not render');
@@ -95,13 +87,9 @@ it('keeps current favorites usable after canceling the earlier account catalog l
 
     owner.set(entityId<'user'>('00000000-0000-4000-8000-000000000540'));
     harness.detectChanges();
-    http.expectOne(request => request.method === 'GET' && request.url === lookupUrl && request.params.get('page') === '1').flush({
-        data: [currentFavorite],
-        page: 1,
-        limit: 100,
-        totalPages: 1,
-        totalItems: 1,
-    });
+    http.expectOne(request => request.method === 'GET' && request.url === lookupUrl && request.params.get('recipeIds') === recipe.id).flush(
+        [currentFavorite],
+    );
     await waitForAsyncTasksAsync();
     harness.detectChanges();
     expect(favoriteButton.getAttribute('aria-label')).toBe('PUBLIC_RECIPES.UNSAVE');

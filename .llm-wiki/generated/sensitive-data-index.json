@@ -6,12 +6,12 @@
     "externalTransfers": "An external HTTP destination and sensitive parameters in the same integration client. This is a provider-sharing review lead, not proof of every runtime payload."
   },
   "summary": {
-    "candidateFields": 2178,
+    "candidateFields": 2185,
     "credential": 203,
     "identity": 241,
-    "health": 1057,
+    "health": 1063,
     "financial": 225,
-    "privateContent": 452,
+    "privateContent": 453,
     "boundaryFiles": 290,
     "potentialLoggingLeads": 8,
     "externalTransferLeads": 4
@@ -3249,35 +3249,35 @@
       "name": "CookedWeightGrams",
       "type": "double?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeNutritionReadService.cs",
-      "line": 84
+      "line": 93
     },
     {
       "category": "health",
       "name": "CookedWeightGrams",
       "type": "double?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 443
+      "line": 493
     },
     {
       "category": "health",
       "name": "TotalCalories",
       "type": "double?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 444
+      "line": 494
     },
     {
       "category": "health",
       "name": "IsNutritionAutoCalculated",
       "type": "bool",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 450
+      "line": 500
     },
     {
       "category": "health",
       "name": "ManualCalories",
       "type": "double?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 451
+      "line": 501
     },
     {
       "category": "health",
@@ -5780,6 +5780,13 @@
     },
     {
       "category": "health",
+      "name": "CookedWeightGrams",
+      "type": "double?",
+      "path": "Modules/Favorites/Application.Abstractions/FavoriteRecipes/Models/FavoriteRecipeReadModel.cs",
+      "line": 25
+    },
+    {
+      "category": "health",
       "name": "TotalCalories",
       "type": "double",
       "path": "Modules/Favorites/Contracts/FavoriteMeals/Models/FavoriteMealModel.cs",
@@ -5822,6 +5829,13 @@
     },
     {
       "category": "health",
+      "name": "CookedWeightGrams",
+      "type": "double?",
+      "path": "Modules/Favorites/Contracts/FavoriteRecipes/Models/FavoriteRecipeModel.cs",
+      "line": 21
+    },
+    {
+      "category": "health",
       "name": "TotalCalories",
       "type": "double?",
       "path": "Modules/Favorites/Contracts/FavoriteRecipes/Models/FavoriteRecipeSourceModel.cs",
@@ -5833,6 +5847,13 @@
       "type": "double?",
       "path": "Modules/Favorites/Contracts/FavoriteRecipes/Models/FavoriteRecipeSourceModel.cs",
       "line": 7
+    },
+    {
+      "category": "health",
+      "name": "CookedWeightGrams",
+      "type": "double?",
+      "path": "Modules/Favorites/Contracts/FavoriteRecipes/Models/FavoriteRecipeSourceModel.cs",
+      "line": 18
     },
     {
       "category": "health",
@@ -5854,6 +5875,13 @@
       "type": "double?",
       "path": "Modules/Favorites/Presentation.Contracts/Features/FavoriteRecipes/Responses/FavoriteRecipeHttpResponse.cs",
       "line": 10
+    },
+    {
+      "category": "health",
+      "name": "CookedWeightGrams",
+      "type": "double?",
+      "path": "Modules/Favorites/Presentation.Contracts/Features/FavoriteRecipes/Responses/FavoriteRecipeHttpResponse.cs",
+      "line": 21
     },
     {
       "category": "health",
@@ -6105,7 +6133,7 @@
       "name": "TotalCalories",
       "type": "double",
       "path": "Modules/Meals/Application.Abstractions/Models/MealSummaryReadModel.cs",
-      "line": 8
+      "line": 12
     },
     {
       "category": "health",
@@ -7362,6 +7390,13 @@
     },
     {
       "category": "health",
+      "name": "CookedWeightGrams",
+      "type": "double?",
+      "path": "Modules/Recipes/Contracts/Models/RecipeNutritionSnapshot.cs",
+      "line": 20
+    },
+    {
+      "category": "health",
       "name": "ProductCaloriesPerBase",
       "type": "double?",
       "path": "Modules/Recipes/Contracts/Models/RecipeOverviewIngredientReadItem.cs",
@@ -7401,6 +7436,13 @@
       "type": "double?",
       "path": "Modules/Recipes/Contracts/Models/RecipeOverviewReadItem.cs",
       "line": 41
+    },
+    {
+      "category": "health",
+      "name": "IngredientWeightGrams",
+      "type": "double?",
+      "path": "Modules/Recipes/Contracts/Models/RecipeOverviewReadItem.cs",
+      "line": 43
     },
     {
       "category": "health",
@@ -12230,28 +12272,28 @@
       "name": "ImageUrl",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeNutritionReadService.cs",
-      "line": 84
+      "line": 93
     },
     {
       "category": "privateContent",
       "name": "Comment",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 436
+      "line": 486
     },
     {
       "category": "privateContent",
       "name": "ImageUrl",
       "type": "string?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 438
+      "line": 488
     },
     {
       "category": "privateContent",
       "name": "ImageAssetId",
       "type": "ImageAssetId?",
       "path": "FoodDiary.ReadModel.Composition/Recipes/RecipeOverviewReadService.cs",
-      "line": 439
+      "line": 489
     },
     {
       "category": "privateContent",
@@ -13581,7 +13623,7 @@
       "name": "ImageUrls",
       "type": "IReadOnlyList<string>",
       "path": "Modules/Favorites/Presentation.Contracts/Features/FavoriteProducts/Responses/FavoriteProductHttpResponse.cs",
-      "line": 28
+      "line": 29
     },
     {
       "category": "privateContent",
@@ -13659,6 +13701,13 @@
       "type": "string?",
       "path": "Modules/Meals/Application.Abstractions/Models/MealRecipeSourceReadModel.cs",
       "line": 7
+    },
+    {
+      "category": "privateContent",
+      "name": "ImageUrl",
+      "type": "string?",
+      "path": "Modules/Meals/Application.Abstractions/Models/MealSummaryReadModel.cs",
+      "line": 18
     },
     {
       "category": "privateContent",
@@ -16271,7 +16320,7 @@
         "health",
         "privateContent"
       ],
-      "fieldCount": 2
+      "fieldCount": 3
     },
     {
       "path": "Modules/Identity/Application.Abstractions/Authentication/Abstractions/TelegramOidcIdentity.cs",

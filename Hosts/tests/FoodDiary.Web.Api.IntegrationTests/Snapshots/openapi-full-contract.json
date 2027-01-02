@@ -15315,6 +15315,60 @@
       ]
     },
     {
+      "Path": "/api/v{version}/favorite-meals/lookup",
+      "Operations": [
+        {
+          "Method": "get",
+          "HasRequestBody": false,
+          "ResponseCodes": [
+            "200",
+            "400",
+            "401",
+            "500"
+          ],
+          "SuccessResponses": [
+            {
+              "StatusCode": "200",
+              "MediaType": "application/json",
+              "Type": "array",
+              "Nullable": false,
+              "ItemReference": "#/components/schemas/FavoriteMealLookupHttpResponse"
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/json",
+              "Type": "array",
+              "Nullable": false,
+              "ItemReference": "#/components/schemas/FavoriteMealLookupHttpResponse"
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/plain",
+              "Type": "array",
+              "Nullable": false,
+              "ItemReference": "#/components/schemas/FavoriteMealLookupHttpResponse"
+            }
+          ],
+          "QueryParameters": [
+            {
+              "Name": "mealIds",
+              "Location": "query",
+              "Required": false,
+              "Type": "array"
+            }
+          ],
+          "PathParameters": [
+            {
+              "Name": "version",
+              "Location": "path",
+              "Required": true,
+              "Type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "Path": "/api/v{version}/favorite-meals/page",
       "Operations": [
         {
@@ -15873,6 +15927,60 @@
       ]
     },
     {
+      "Path": "/api/v{version}/favorite-recipes/lookup",
+      "Operations": [
+        {
+          "Method": "get",
+          "HasRequestBody": false,
+          "ResponseCodes": [
+            "200",
+            "400",
+            "401",
+            "500"
+          ],
+          "SuccessResponses": [
+            {
+              "StatusCode": "200",
+              "MediaType": "application/json",
+              "Type": "array",
+              "Nullable": false,
+              "ItemReference": "#/components/schemas/FavoriteRecipeLookupHttpResponse"
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/json",
+              "Type": "array",
+              "Nullable": false,
+              "ItemReference": "#/components/schemas/FavoriteRecipeLookupHttpResponse"
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/plain",
+              "Type": "array",
+              "Nullable": false,
+              "ItemReference": "#/components/schemas/FavoriteRecipeLookupHttpResponse"
+            }
+          ],
+          "QueryParameters": [
+            {
+              "Name": "recipeIds",
+              "Location": "query",
+              "Required": false,
+              "Type": "array"
+            }
+          ],
+          "PathParameters": [
+            {
+              "Name": "version",
+              "Location": "path",
+              "Required": true,
+              "Type": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "Path": "/api/v{version}/favorite-recipes/page",
       "Operations": [
         {
@@ -15956,6 +16064,75 @@
             "403",
             "404",
             "500"
+          ],
+          "PathParameters": [
+            {
+              "Name": "id",
+              "Location": "path",
+              "Required": true,
+              "Type": "string",
+              "Format": "uuid"
+            },
+            {
+              "Name": "version",
+              "Location": "path",
+              "Required": true,
+              "Type": "string"
+            }
+          ]
+        },
+        {
+          "Method": "put",
+          "HasRequestBody": true,
+          "RequestBody": {
+            "Required": false,
+            "Content": [
+              {
+                "MediaType": "application/*\u002Bjson",
+                "Reference": "#/components/schemas/UpdateFavoriteRecipeHttpRequest",
+                "Nullable": false
+              },
+              {
+                "MediaType": "application/json",
+                "Reference": "#/components/schemas/UpdateFavoriteRecipeHttpRequest",
+                "Nullable": false
+              },
+              {
+                "MediaType": "text/json",
+                "Reference": "#/components/schemas/UpdateFavoriteRecipeHttpRequest",
+                "Nullable": false
+              }
+            ]
+          },
+          "ResponseCodes": [
+            "200",
+            "400",
+            "401",
+            "403",
+            "404",
+            "409",
+            "413",
+            "500"
+          ],
+          "SuccessResponses": [
+            {
+              "StatusCode": "200",
+              "MediaType": "application/json",
+              "Reference": "#/components/schemas/FavoriteRecipeHttpResponse",
+              "Nullable": false
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/json",
+              "Reference": "#/components/schemas/FavoriteRecipeHttpResponse",
+              "Nullable": false
+            },
+            {
+              "StatusCode": "200",
+              "MediaType": "text/plain",
+              "Reference": "#/components/schemas/FavoriteRecipeHttpResponse",
+              "Nullable": false
+            }
           ],
           "PathParameters": [
             {
@@ -26584,9 +26761,22 @@
       "Name": "AddFavoriteRecipeHttpRequest",
       "Properties": [
         {
+          "Name": "expectedServingRevision",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "name",
           "Required": false,
           "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "preferredServings",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
           "Nullable": true
         },
         {
@@ -38018,6 +38208,13 @@
           "Type": "number",
           "Format": "double",
           "Nullable": false
+        },
+        {
+          "Name": "unknownNutrients",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemType": "string"
         }
       ]
     },
@@ -38057,6 +38254,25 @@
           "Required": false,
           "Type": "integer",
           "Format": "int32",
+          "Nullable": false
+        }
+      ]
+    },
+    {
+      "Name": "FavoriteMealLookupHttpResponse",
+      "Properties": [
+        {
+          "Name": "id",
+          "Required": false,
+          "Type": "string",
+          "Format": "uuid",
+          "Nullable": false
+        },
+        {
+          "Name": "mealId",
+          "Required": false,
+          "Type": "string",
+          "Format": "uuid",
           "Nullable": false
         }
       ]
@@ -38142,6 +38358,12 @@
           "Required": false,
           "Type": "number",
           "Format": "double",
+          "Nullable": false
+        },
+        {
+          "Name": "hasPreferredPortion",
+          "Required": false,
+          "Type": "boolean",
           "Nullable": false
         },
         {
@@ -38276,6 +38498,13 @@
       "Name": "FavoriteRecipeHttpResponse",
       "Properties": [
         {
+          "Name": "cookedWeightGrams",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
           "Name": "createdAtUtc",
           "Required": false,
           "Type": "string",
@@ -38316,6 +38545,13 @@
           "Nullable": true
         },
         {
+          "Name": "preferredServings",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
           "Name": "recipeId",
           "Required": false,
           "Type": "string",
@@ -38329,10 +38565,23 @@
           "Nullable": true
         },
         {
+          "Name": "servingRevision",
+          "Required": false,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
           "Name": "servings",
           "Required": false,
           "Type": "integer",
           "Format": "int32",
+          "Nullable": false
+        },
+        {
+          "Name": "totalAlcohol",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
           "Nullable": false
         },
         {
@@ -38376,6 +38625,13 @@
           "Type": "integer",
           "Format": "int32",
           "Nullable": true
+        },
+        {
+          "Name": "unknownNutrients",
+          "Required": false,
+          "Type": "array",
+          "Nullable": true,
+          "ItemType": "string"
         }
       ]
     },
@@ -38415,6 +38671,25 @@
           "Required": false,
           "Type": "integer",
           "Format": "int32",
+          "Nullable": false
+        }
+      ]
+    },
+    {
+      "Name": "FavoriteRecipeLookupHttpResponse",
+      "Properties": [
+        {
+          "Name": "id",
+          "Required": false,
+          "Type": "string",
+          "Format": "uuid",
+          "Nullable": false
+        },
+        {
+          "Name": "recipeId",
+          "Required": false,
+          "Type": "string",
+          "Format": "uuid",
           "Nullable": false
         }
       ]
@@ -43764,6 +44039,13 @@
           "Nullable": true
         },
         {
+          "Name": "preferredServings",
+          "Required": false,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
+        },
+        {
           "Name": "prepTime",
           "Required": false,
           "Type": "integer",
@@ -47449,6 +47731,30 @@
           "Required": false,
           "Type": "boolean",
           "Nullable": false
+        },
+        {
+          "Name": "resetPreferredPortion",
+          "Required": false,
+          "Type": "boolean",
+          "Nullable": false
+        }
+      ]
+    },
+    {
+      "Name": "UpdateFavoriteRecipeHttpRequest",
+      "Properties": [
+        {
+          "Name": "expectedServingRevision",
+          "Required": true,
+          "Type": "string",
+          "Nullable": true
+        },
+        {
+          "Name": "preferredServings",
+          "Required": true,
+          "Type": "number",
+          "Format": "double",
+          "Nullable": true
         }
       ]
     },

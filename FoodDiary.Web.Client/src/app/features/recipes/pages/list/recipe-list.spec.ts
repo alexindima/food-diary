@@ -19,11 +19,8 @@ import { type FavoriteRecipe, type Recipe, type RecipeFilters, RecipeVisibility 
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { ViewportService } from '../../../../shared/platform/viewport.service';
+import type { FavoriteFoodsData } from '../../../meals/contracts/favorite-foods';
 import { RecipeDetailActionResult } from '../../components/detail/recipe-detail-lib/recipe-detail.types';
-import {
-    RecipeFavoritesPickerComponent,
-    type RecipeFavoritesPickerData,
-} from '../../dialogs/recipe-favorites-picker/recipe-favorites-picker';
 import { RecipeListRouteStateFacade } from '../../lib/list/recipe-list-route-state.facade';
 import { RecipeListFacade } from '../../lib/recipe-list.facade';
 import { RecipeListComponent } from './recipe-list';
@@ -288,7 +285,6 @@ function setupComponent(options: SetupOptions = {}): { fixture: ComponentFixture
 
 type RecipeListFacadeMock = Omit<
     RecipeListFacade,
-    | 'addFavoriteToMeal'
     | 'addToMeal'
     | 'getFavoriteRecipe'
     | 'getRecipeDetailAsync'
@@ -301,12 +297,9 @@ type RecipeListFacadeMock = Omit<
     | 'navigateToAddRecipeAsync'
     | 'openFilters'
     | 'removeFavorite'
-    | 'removePickerFavorite'
     | 'requestView'
-    | 'restorePickerFavorite'
     | 'toggleRecipeFavorite'
 > & {
-    addFavoriteToMeal: ReturnType<typeof vi.fn<RecipeListFacade['addFavoriteToMeal']>>;
     addToMeal: ReturnType<typeof vi.fn>;
     getFavoriteRecipe: ReturnType<typeof vi.fn>;
     getRecipeDetailAsync: ReturnType<typeof vi.fn>;
@@ -317,9 +310,7 @@ type RecipeListFacadeMock = Omit<
     navigateToAddRecipeAsync: ReturnType<typeof vi.fn>;
     openFilters: ReturnType<typeof vi.fn>;
     removeFavorite: ReturnType<typeof vi.fn>;
-    removePickerFavorite: ReturnType<typeof vi.fn<RecipeListFacade['removePickerFavorite']>>;
     requestView: ReturnType<typeof vi.fn<RecipeListFacade['requestView']>>;
-    restorePickerFavorite: ReturnType<typeof vi.fn<RecipeListFacade['restorePickerFavorite']>>;
     toggleRecipeFavorite: ReturnType<typeof vi.fn>;
 };
 
@@ -334,7 +325,6 @@ function createRecipeListFacadeMock(): RecipeListFacadeMock {
     });
 
     return {
-        addFavoriteToMeal: vi.fn<RecipeListFacade['addFavoriteToMeal']>().mockReturnValue(of(true)),
         addToMeal: vi.fn(),
         allRecipesSectionItems: signal([createRecipe()]),
         allRecipesSectionLabelKey: signal('RECIPE_LIST.ALL_RECIPES'),
@@ -364,10 +354,8 @@ function createRecipeListFacadeMock(): RecipeListFacadeMock {
         recipeData,
         recentRecipes: signal<Recipe[]>([]),
         removeFavorite: vi.fn().mockReturnValue(of(void 0)),
-        removePickerFavorite: vi.fn<RecipeListFacade['removePickerFavorite']>().mockReturnValue(of(true)),
         requestProvenance: signal(null),
         requestView: vi.fn<RecipeListFacade['requestView']>(),
-        restorePickerFavorite: vi.fn<RecipeListFacade['restorePickerFavorite']>().mockReturnValue(of(false)),
         canShowRecentSection: signal(true),
         showRecentSection: signal(true),
         toggleRecipeFavorite: vi.fn().mockReturnValue(of(void 0)),
@@ -387,19 +375,6 @@ function createRecipe(overrides: Partial<Recipe> = {}): Recipe {
         imageUrl: null,
         steps: [],
         ...overrides,
-    };
-}
-
-function createFavoriteRecipe(): FavoriteRecipe {
-    return {
-        id: entityId<'favorite-recipe'>('favorite-1'),
-        recipeId: entityId<'recipe'>('recipe-1'),
-        name: 'Recipe',
-        createdAtUtc: utcInstant('2026-01-01T00:00:00Z'),
-        recipeName: 'Recipe',
-        servings: 1,
-        totalTimeMinutes: null,
-        ingredientCount: 0,
     };
 }
 
@@ -582,16 +557,18 @@ describe('RecipeListComponent presentation state', () => {
         expect(facade.requestView).toHaveBeenCalledTimes(1);
     });
 
-    it('opens the favorites picker lazily without querying every favorite', () => {
-        const { component } = setupComponent();
+    it('does not open a lazy favorites dialog if the recipe list is destroyed during import', async () => {
+        const { component, fixture } = setupComponent();
         component['toggleFavorites']();
-        expect(dialogService.open).toHaveBeenCalledTimes(1);
+        fixture.destroy();
+        await vi.dynamicImportSettled();
+        expect(dialogService.open).not.toHaveBeenCalled();
         expect(facade.loadFavorites).not.toHaveBeenCalled();
     });
 });
 
 describe('RecipeListComponent rendered catalogue', () => {
-    it('opens the favorites picker from favorite management and delegates its three operations', async () => {
+    it('opens the recipes tab lazily and refreshes the active favorites page on a change', async () => {
         const savedCount = 3;
         facade.favoriteTotalCount.set(savedCount);
         const { fixture } = setupComponent();
@@ -599,19 +576,30 @@ describe('RecipeListComponent rendered catalogue', () => {
         fixture.detectChanges();
         const button = recipeListButton(fixture, '.recipe-favorites button');
         expect(button.textContent).toContain('RECIPE_LIST.MANAGE_FAVORITES');
+        facade.recipeData.setData({
+            data: [createRecipe()],
+            page: SECOND_PAGE,
+            limit: PAGE_SIZE,
+            totalItems: PAGE_SIZE + 1,
+            totalPages: SECOND_PAGE,
+        });
+        facade.requestView.mockClear();
         button.click();
-
-        expect(dialogService.open).toHaveBeenCalledTimes(1);
-        expect(requiredItem(dialogService.open.mock.calls, 0)[0]).toBe(RecipeFavoritesPickerComponent);
-        const { data } = requiredItem(dialogService.open.mock.calls, 0)[1] as { data: RecipeFavoritesPickerData };
-        const favorite = createFavoriteRecipe();
-        expect(await firstValueFrom(data.repeat(favorite))).toBe(true);
-        expect(await firstValueFrom(data.remove(favorite))).toBe(true);
-        expect(await firstValueFrom(data.restore(favorite))).toBe(false);
-        expect(facade.addFavoriteToMeal).toHaveBeenCalledExactlyOnceWith(favorite);
-        expect(facade.removePickerFavorite).toHaveBeenCalledExactlyOnceWith(favorite);
-        expect(facade.restorePickerFavorite).toHaveBeenCalledExactlyOnceWith(favorite);
+        expect(dialogService.open).not.toHaveBeenCalled();
+        await vi.dynamicImportSettled();
+        expect(dialogService.open).toHaveBeenCalledOnce();
+        const { data } = requiredItem(dialogService.open.mock.calls, 0)[1] as { data: FavoriteFoodsData };
+        expect(data.tab).toBe('recipes');
         expect(facade.loadFavorites).not.toHaveBeenCalled();
+        expect(facade.requestView).not.toHaveBeenCalled();
+
+        data.changed();
+        expect(facade.requestView).toHaveBeenCalledExactlyOnceWith({
+            page: SECOND_PAGE,
+            limit: PAGE_SIZE,
+            filters: emptyRecipeFilters(),
+            scope: 'favorites',
+        });
     });
 
     it('refreshes the clicked card before opening it and stays on the list if it is unavailable', async () => {
@@ -736,16 +724,16 @@ describe('Recipe collection transitions', () => {
         await component['editAsync'](createRecipe({ isOwnedByCurrentUser: true }));
         expect(facade.navigateToEditRecipeAsync).toHaveBeenCalledExactlyOnceWith('recipe-1');
     });
-    it('refreshes after a changed favorite count when the picker closes', () => {
+    it('does not reload on favorites dismissal when no change was reported', async () => {
         const { component } = setupComponent();
-        const closed = new Subject<void>();
+        const closed = new Subject<boolean>();
         dialogService.open.mockReturnValue({ afterClosed: () => closed });
         component['toggleFavorites']();
-        closed.next();
-        expect(facade.requestView).toHaveBeenCalledTimes(1);
-        facade.favoriteTotalCount.set(1);
-        closed.next();
-        expect(facade.requestView).toHaveBeenCalledTimes(2);
+        await vi.dynamicImportSettled();
+        expect(dialogService.open).toHaveBeenCalledOnce();
+        closed.next(false);
+        closed.complete();
+        expect(facade.requestView).toHaveBeenCalledOnce();
     });
     it('refreshes a favorite change reported before detail dismissal', async () => {
         const { component } = setupComponent();

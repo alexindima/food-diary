@@ -16,7 +16,7 @@ export const RECENT_PRODUCTS = new InjectionToken<RecentProducts>('RecentProduct
 
 export type ProductPicker = {
     recentPortions: (limit: number) => Observable<Product[]>;
-    favorites: (page: number, limit: number) => Observable<PageOf<Product>>;
+    favorites: (page: number, limit: number, search?: string) => Observable<PageOf<Product>>;
     products: (page: number, limit: number, search?: string) => Observable<PageOf<Product>>;
     byBarcode: (barcode: string, page: number, limit: number) => Observable<PageOf<Product>>;
 };

@@ -1,10 +1,18 @@
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
+using FoodDiary.Modules.Favorites.Contracts.FavoriteRecipes.Models;
 using FoodDiary.Modules.Recipes.Contracts.Models;
 using FoodDiary.Modules.Recipes.Application.Models;
 
 namespace FoodDiary.Modules.Recipes.Application.Mappings;
 
 public static class RecipeOverviewReadMappings {
+    public static RecipeModel WithFavorite(this RecipeModel model, FavoriteRecipeLinkModel? favorite) =>
+        favorite is null ? model : model with {
+            IsFavorite = true,
+            FavoriteRecipeId = favorite.Id,
+            PreferredServings = favorite.ServingsFor(model.ServingRevision),
+        };
+
     public static RecipeModel ToModel(
         this RecipeOverviewReadItem recipe,
         bool isFavorite = false,

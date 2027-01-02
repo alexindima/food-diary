@@ -12,4 +12,9 @@ public static class FavoriteRecipeErrors {
         "FavoriteRecipe.AlreadyExists",
         "This recipe is already in favorites.",
         Kind: ErrorKind.Conflict);
+
+    public static Error ServingChanged => new(
+        "FavoriteRecipe.ServingChanged",
+        "The recipe serving has changed. Reload the recipe and choose a portion again.",
+        Kind: ErrorKind.Conflict);
 }

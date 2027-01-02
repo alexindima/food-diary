@@ -13,4 +13,5 @@ export interface UpdateFavoriteProductHttpRequest {
     name?: string | null;
     preferredPortionAmount?: number;
     preserveName?: boolean;
+    resetPreferredPortion?: boolean;
 }

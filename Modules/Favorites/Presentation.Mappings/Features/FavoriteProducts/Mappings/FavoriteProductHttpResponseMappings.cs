@@ -30,6 +30,7 @@ public static class FavoriteProductHttpResponseMappings {
                     model.DefaultPortionAmount) {
                         ImageUrls = model.ImageUrls,
                         BaseAmount = model.BaseAmount,
+                        HasPreferredPortion = model.HasPreferredPortion,
                         MeasurementRevision = model.MeasurementRevision,
                         UnknownNutrients = model.UnknownNutrients,
                     };

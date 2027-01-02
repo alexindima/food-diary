@@ -1,4 +1,5 @@
 using FoodDiary.Application.Contracts.Common.Models;
+using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
 using FoodDiary.Modules.Favorites.Contracts.FavoriteProducts.Models;
 using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Authentication.Contracts.Authentication.Common;
@@ -13,6 +14,17 @@ namespace FoodDiary.Modules.Favorites.Application.Tests.FavoriteProducts;
 
 [ExcludeFromCodeCoverage]
 public sealed class GetFavoriteProductPageTests {
+    [ExcludeFromCodeCoverage]
+    private sealed class TestSnapshot : IReadSnapshotExecutor {
+        public int Calls { get; private set; }
+
+        public Task<T> ExecuteAsync<T>(ReadSnapshotBudget budget, Func<CancellationToken, Task<T>> operation,
+            CancellationToken cancellationToken = default) {
+            Calls++;
+            return operation(cancellationToken);
+        }
+    }
+
     [Fact]
     public async Task ResolvesOwnerAndForwardsPageSearchAndCancellationAsync() {
         var owner = UserId.New();
@@ -22,11 +34,14 @@ public sealed class GetFavoriteProductPageTests {
         IFavoriteProductQuery repository = Substitute.For<IFavoriteProductQuery>();
         var item = new FavoriteProductReadModel(Guid.NewGuid(), Guid.NewGuid(), owner.Value, Name: null, DateTime.UtcNow, "Rice", Brand: null, Barcode: null, Comment: null, "https://example.com/rice.jpg", CaloriesPerBase: 100, ProteinsPerBase: 2, FatsPerBase: 1, CarbsPerBase: 20, FiberPerBase: 7.5, AlcoholPerBase: 0, ProductType.Grain, MeasurementUnit.G, PreferredPortionAmount: 150, DefaultPortionAmount: 100, owner.Value);
         repository.GetPageReadModelsAsync(owner, 2, 10, "rice", cancellation.Token).Returns((new[] { item }, 23));
-        var handler = new GetFavoriteProductPageQueryHandler(repository, access);
+        var snapshot = new TestSnapshot();
+        var handler = new GetFavoriteProductPageQueryHandler(repository, access, snapshot);
         PagedResponse<FavoriteProductModel> result = ResultAssert.Success(await handler.Handle(new GetFavoriteProductPageQuery(owner.Value, 2, 10, " rice "), cancellation.Token));
         Assert.Multiple(
             () => Assert.Equal("https://example.com/rice.jpg", result.Data.Single().ImageUrl),
             () => Assert.Equal(7.5, result.Data.Single().FiberPerBase),
+            () => Assert.True(result.Data.Single().HasPreferredPortion),
+            () => Assert.Equal(1, snapshot.Calls),
             () => Assert.Equal(23, result.TotalItems),
             () => Assert.Equal(3, result.TotalPages),
             () => Assert.Equal(2, result.Page));
@@ -39,7 +54,7 @@ public sealed class GetFavoriteProductPageTests {
         ICurrentUserAccessService access = Substitute.For<ICurrentUserAccessService>();
         access.EnsureCanAccessAsync(owner, Arg.Any<CancellationToken>()).Returns(AuthenticationErrors.InvalidToken);
         IFavoriteProductQuery repository = Substitute.For<IFavoriteProductQuery>();
-        var handler = new GetFavoriteProductPageQueryHandler(repository, access);
+        var handler = new GetFavoriteProductPageQueryHandler(repository, access, new TestSnapshot());
         ResultAssert.Failure(await handler.Handle(new GetFavoriteProductPageQuery(owner.Value), CancellationToken.None));
         Assert.Empty(repository.ReceivedCalls());
     }

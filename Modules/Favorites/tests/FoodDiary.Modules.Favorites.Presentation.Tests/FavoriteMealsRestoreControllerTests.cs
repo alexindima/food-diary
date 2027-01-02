@@ -1,6 +1,7 @@
 using FoodDiary.Application.Contracts.Common.Models;
 using FoodDiary.Presentation.Api.Responses;
 using FoodDiary.Modules.Favorites.Application.FavoriteMeals.Queries.GetFavoriteMealPage;
+using FoodDiary.Modules.Favorites.Application.FavoriteMeals.Queries.LookupFavoriteMeals;
 using FoodDiary.Modules.Favorites.Presentation.Features.FavoriteMeals.Requests;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Favorites.Application.FavoriteMeals.Commands.RestoreFavoriteMeal;
@@ -16,6 +17,27 @@ namespace FoodDiary.Modules.Favorites.Presentation.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class FavoriteMealsRestoreControllerTests {
+    [Fact]
+    public async Task LookupMapsSourceAndFavoriteIdsWithoutFetchingAWholePageAsync() {
+        var owner = Guid.NewGuid();
+        var meal = Guid.NewGuid();
+        var favorite = Guid.NewGuid();
+        IRequest<Result<IReadOnlyDictionary<Guid, Guid>>>? sent = null;
+        IReadOnlyDictionary<Guid, Guid> matches = new Dictionary<Guid, Guid> { [meal] = favorite };
+        var controller = new FavoriteMealsController(SubstituteSender.Create(Result.Success(matches), request => sent = request)) {
+            ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
+        };
+
+        OkObjectResult result = Assert.IsType<OkObjectResult>(await controller.Lookup(owner, [meal]));
+        LookupFavoriteMealsQuery query = Assert.IsType<LookupFavoriteMealsQuery>(sent);
+        FavoriteMealLookupHttpResponse row = Assert.Single(Assert.IsType<FavoriteMealLookupHttpResponse[]>(result.Value));
+        Assert.Multiple(
+            () => Assert.Equal(owner, query.UserId),
+            () => Assert.Equal(meal, Assert.Single(query.MealIds)),
+            () => Assert.Equal(meal, row.MealId),
+            () => Assert.Equal(favorite, row.Id));
+    }
+
     [Fact]
     public async Task GetPage_PreservesOwnerSearchPaginationAndMeal() {
         var owner = Guid.NewGuid();

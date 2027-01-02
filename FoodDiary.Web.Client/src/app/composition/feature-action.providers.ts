@@ -11,6 +11,7 @@ import { CALORIE_GOAL_ACTIONS } from '../features/goals/contracts/calorie-goal-a
 import { NUTRITION_GOAL_LOOKUP, type NutritionGoalLookup } from '../features/goals/contracts/nutrition-goal-lookup';
 import { PROFILE_GOAL_ACTIONS, type ProfileGoalActions } from '../features/goals/contracts/profile-goal-actions';
 import { HYDRATION_ACTIONS, type HydrationActions } from '../features/hydration/contracts/hydration-actions';
+import { FAVORITE_PRODUCTS, FAVORITE_RECIPES, type PortionActions } from '../features/meals/contracts/favorite-foods';
 import { FAVORITE_MEAL_ACTIONS, type FavoriteMealActions, MEAL_ACTIONS, type MealActions } from '../features/meals/contracts/meal-actions';
 import type { NutritionAssistantService } from '../features/nutrition-assistant/api/nutrition-assistant.service';
 import {
@@ -26,7 +27,9 @@ import {
     type ExternalBarcodeLookup,
     INGREDIENT_PRODUCTS,
     type IngredientProducts,
+    PRODUCT_LOOKUP,
     PRODUCT_PICKER,
+    type ProductLookup,
     type ProductPicker,
     RECENT_PRODUCTS,
     type RecentProducts,
@@ -47,6 +50,8 @@ import { USDA_PRODUCT_LINK, type UsdaProductLink } from '../features/usda/contra
 import { FeatureAccessService } from '../shared/api/feature-access.service';
 import { type PlanLookup, READ_SUBSCRIPTION_PLAN } from '../shared/auth/subscription-plan.service';
 import type { ClientTask } from '../shared/models/dietologist.data';
+import type { FavoriteProduct } from '../shared/models/product.data';
+import type { FavoriteRecipe } from '../shared/models/recipe.data';
 import { entityId } from '../shared/models/semantics/entity-id';
 import { NEXT_NOTIFICATION_TASK, type NextNotificationTask } from '../shared/notifications/notification-task';
 import { lazyFeatureAction } from './lazy-feature-action';
@@ -88,6 +93,46 @@ function provideFeatureActions<T, A>(provide: InjectionToken<A>, load: () => Pro
 }
 // Bind capabilities to their owning implementation only at the composition root.
 export const FEATURE_ACTION_PROVIDERS: Provider[] = [
+    provideFeatureActions(
+        FAVORITE_PRODUCTS,
+        async () => {
+            const { FavoriteProductService } = await import('../features/products/api/favorite-product.service');
+            return FavoriteProductService;
+        },
+        (run): PortionActions<FavoriteProduct> => ({
+            page: (page, limit, search) => run(api => api.getPage(page, limit, search)),
+            save: (row, amount) =>
+                run(api =>
+                    api.update(row.id, null, amount, { expectedMeasurementRevision: row.measurementRevision ?? 0, preserveName: true }),
+                ),
+            remove: row => run(api => api.remove(row.id)),
+            restore: row =>
+                run(api =>
+                    api.add(
+                        row.productId,
+                        row.name ?? undefined,
+                        row.hasPreferredPortion === true ? row.preferredPortionAmount : undefined,
+                        row.measurementRevision ?? 0,
+                    ),
+                ),
+        }),
+    ),
+    provideFeatureActions(
+        FAVORITE_RECIPES,
+        async () => {
+            const { FavoriteRecipeService } = await import('../features/recipes/api/favorite-recipe.service');
+            return FavoriteRecipeService;
+        },
+        (run): PortionActions<FavoriteRecipe> => ({
+            page: (page, limit, search) => run(api => api.getPage(page, limit, search)),
+            save: (row, amount) => run(api => api.update(row.id, amount, row.servingRevision ?? '')),
+            remove: row => run(api => api.remove(row.id)),
+            restore: row =>
+                run(api =>
+                    api.add(row.recipeId, row.name ?? undefined, row.preferredServings ?? undefined, row.servingRevision ?? undefined),
+                ),
+        }),
+    ),
     provideFeatureActions(
         NEXT_NOTIFICATION_TASK,
         loadClientTasksAsync,
@@ -159,15 +204,22 @@ export const FEATURE_ACTION_PROVIDERS: Provider[] = [
             query =>
                 run(service => service.queryOverview({ ...query, picker: true, favoriteLimit: 0 })),
     ),
+    provideFeatureActions(
+        PRODUCT_LOOKUP,
+        loadProductsAsync,
+        (run): ProductLookup =>
+            id =>
+                run(service => service.getById(id)),
+    ),
     provideFeatureActions(PRODUCT_PICKER, loadProductsAsync, (run): ProductPicker => ({
         recentPortions: limit =>
             run(service =>
                 service.queryOverview({ page: 1, limit: 1, repeatPortionsOnly: true, recentLimit: limit, favoriteLimit: 0 }),
             ).pipe(map(result => result.recentItems)),
-        favorites: (page, limit) =>
-            run(service => service.queryOverview({ page, limit, favoritesOnly: true, recentLimit: 1, favoriteLimit: 0 })).pipe(
-                map(result => result.allProducts),
-            ),
+        favorites: (page, limit, search) =>
+            run(service =>
+                service.queryOverview({ page, limit, filters: { search }, favoritesOnly: true, recentLimit: 1, favoriteLimit: 0 }),
+            ).pipe(map(result => result.allProducts)),
         products: (page, limit, search) => run(service => service.query(page, limit, { search }, true)),
         byBarcode: (barcode, page, limit) => run(service => service.queryByBarcode(barcode, page, limit)),
     })),
@@ -185,8 +237,8 @@ export const FEATURE_ACTION_PROVIDERS: Provider[] = [
         getById: id => run(service => service.getById(entityId<'recipe'>(id))),
     })),
     provideFeatureActions(RECIPE_PICKER, loadRecipesAsync, (run): RecipePicker => ({
-        scoped: (scope, page, limit) =>
-            run(service => service.queryOverview({ page, limit, scope, recentLimit: 1, favoriteLimit: 0 })).pipe(
+        scoped: (scope, page, limit, search) =>
+            run(service => service.queryOverview({ page, limit, filters: { search }, scope, recentLimit: 1, favoriteLimit: 0 })).pipe(
                 map(result => result.allRecipes),
             ),
         recipes: (page, limit, search) => run(service => service.queryForPicker(page, limit, { search }, true)),
@@ -220,7 +272,7 @@ export const FEATURE_ACTION_PROVIDERS: Provider[] = [
             return FavoriteMealService;
         },
         (run): FavoriteMealActions => ({
-            getLookupPage: () => run(service => service.getLookupPage()),
+            getLookupPage: mealIds => run(service => service.getLookupPage(mealIds)),
             add: mealId => run(service => service.add(mealId)),
             remove: id => run(service => service.remove(id)),
         }),

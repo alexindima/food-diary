@@ -1,5 +1,7 @@
 using FoodDiary.Modules.Favorites.Application.FavoriteRecipes.Queries.GetFavoriteRecipePage;
 using FoodDiary.Modules.Favorites.Application.FavoriteRecipes.Commands.AddFavoriteRecipe;
+using FoodDiary.Modules.Favorites.Application.FavoriteRecipes.Commands.UpdateFavoriteRecipe;
+using FoodDiary.Modules.Favorites.Application.FavoriteRecipes.Queries.LookupFavoriteRecipes;
 using FoodDiary.Modules.Favorites.Application.FavoriteRecipes.Commands.RemoveFavoriteRecipe;
 using FoodDiary.Modules.Favorites.Application.FavoriteRecipes.Queries.GetFavoriteRecipes;
 using FoodDiary.Modules.Favorites.Application.FavoriteRecipes.Queries.IsRecipeFavorite;
@@ -14,7 +16,16 @@ public static class FavoriteRecipeHttpMappings {
 
     extension(AddFavoriteRecipeHttpRequest request) {
         public AddFavoriteRecipeCommand ToCommand(Guid userId) =>
-                new(userId, request.RecipeId, request.Name);
+            new(userId, request.RecipeId, request.Name, request.PreferredServings, request.ExpectedServingRevision);
+    }
+
+    extension(UpdateFavoriteRecipeHttpRequest request) {
+        public UpdateFavoriteRecipeCommand ToCommand(Guid userId, Guid favoriteId) =>
+            new(userId, favoriteId, request.PreferredServings, request.ExpectedServingRevision);
+    }
+
+    extension(Guid[] recipeIds) {
+        public LookupFavoriteRecipesQuery ToLookupQuery(Guid userId) => new(userId, recipeIds);
     }
 
     extension(Guid id) {

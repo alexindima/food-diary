@@ -27,10 +27,15 @@ import type { PageOf } from '../../../../shared/models/page-of.data';
 import { utcInstant } from '../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
 import { BrowserPerformanceService } from '../../../../shared/platform/browser-performance.service';
+import { PRODUCT_LOOKUP } from '../../../products/contracts/product-lookup';
+import { RECIPE_LOOKUP } from '../../../recipes/contracts/recipe-lookup';
+import { DAILY_NUTRITION } from '../../../statistics/contracts/daily-nutrition';
 import { FavoriteMealService } from '../../api/favorite-meal.service';
 import { MealService } from '../../api/meal.service';
+import { FAVORITE_PRODUCTS, FAVORITE_RECIPES } from '../../contracts/favorite-foods';
 import { MealListFacade } from '../../lib/list/meal-list.facade';
 import { MealListRouteStateFacade } from '../../lib/list/meal-list-route-state.facade';
+import { QuickMealService } from '../../lib/quick/quick-meal.service';
 import { MealListComponent } from './meal-list';
 import { MealDayMacrosComponent } from './meal-list-sections/meal-day-macros';
 import { MealListContentComponent } from './meal-list-sections/meal-list-content/meal-list-content';
@@ -738,7 +743,7 @@ describe('Meal diary stale favorite recovery', () => {
                 favoriteTotalCount: 1,
             }),
         );
-        const remove = requireButton(document, 'fd-meal-detail button[aria-label="MEAL_DETAIL.REMOVE_FAVORITE"]');
+        const remove = requireButton(document, 'fd-meal-detail button[aria-label^="MEAL_DETAIL.REMOVE_FAVORITE"]');
         remove.click();
         harness.detectChanges();
 
@@ -763,13 +768,13 @@ describe('Meal diary favorite repeat recovery', () => {
         vi.useRealTimers();
     });
 
-    it('keeps the chosen type after a failed read or cancelled repeat and scrolls after success', async () => {
+    it('keeps the original type despite the current morning clock after a failed read or cancelled repeat and scrolls after success', async () => {
         const now = new Date('2026-05-04T08:00:00');
         vi.useFakeTimers({ toFake: ['Date'] });
         vi.setSystemTime(now);
-        const diary = await renderMealDiaryAsync();
+        const diary = await renderMealDiaryAsync({ mealType: 'DINNER' });
         const { harness, meal, mealService } = diary;
-        const favorite = createFavorite({ mealId: meal.id, name: 'Saved breakfast' });
+        const favorite = createFavorite({ mealId: meal.id, name: 'Saved dinner', mealType: 'DINNER' });
         const repeated = createMockMeal({ id: entityId<'meal'>('repeated-favorite'), mealType: 'DINNER' });
         mealService.getById.mockReturnValueOnce(of(null));
         const picker = await openRenderedFavoritesPickerAsync(diary, favorite);
@@ -779,29 +784,16 @@ describe('Meal diary favorite repeat recovery', () => {
         }
         const scroll = vi.fn();
         list.scrollIntoView = scroll;
-        const type = requireButton(picker, 'fd-ui-select button[aria-haspopup="listbox"]');
-        expect(type.textContent).toContain('MEAL_TYPES.BREAKFAST');
-        type.click();
-        harness.detectChanges();
-        const dinner = Array.from(document.querySelectorAll<HTMLButtonElement>('button[role="option"]')).find(
-            option => option.textContent.trim() === 'MEAL_TYPES.DINNER',
-        );
-        if (dinner === undefined) {
-            throw new Error('Expected Dinner in the meal type picker');
-        }
-        dinner.click();
-        harness.detectChanges();
-
-        clickDetailAction('fd-meal-favorites-picker', 'MEAL_FAVORITES.ADD');
+        requireButton(picker, '.repeat').click();
         harness.detectChanges();
         expect(picker.querySelector('[role="alert"]')?.textContent).toBe('MEAL_FAVORITES.ADD_ERROR');
-        expect(type.textContent).toContain('MEAL_TYPES.DINNER');
+        expect(picker.querySelector('.meal strong')?.textContent).toContain('Saved dinner');
         expect(mealService.queryOverview).toHaveBeenCalledOnce();
         expect(scroll).not.toHaveBeenCalled();
 
         mealService.queryOverview.mockImplementation((_page, _limit, filters) => emptyRepeatPreview(filters.diaryDate));
         const openRepeatAsync = async (): Promise<void> => {
-            clickDetailAction('fd-meal-favorites-picker', 'MEAL_FAVORITES.ADD');
+            requireButton(picker, '.repeat').click();
             await waitForRepeatAsync(harness);
         };
         await openRepeatAsync();
@@ -810,9 +802,9 @@ describe('Meal diary favorite repeat recovery', () => {
             harness.detectChanges();
             expect(document.querySelector('fd-meal-detail')).toBeNull();
             expect(picker.isConnected).toBe(true);
-            expect(picker.querySelector('[role="alert"]')).toBeNull();
+            expect(picker.querySelector('[role="alert"]:not([hidden])')).toBeNull();
         });
-        expect(type.textContent).toContain('MEAL_TYPES.DINNER');
+        expect(picker.querySelector('.meal strong')?.textContent).toContain('Saved dinner');
         expect(mealService.repeatSelection).not.toHaveBeenCalled();
         await openRepeatAsync();
         mealService.queryOverview.mockReturnValue(of(createOverview([meal, repeated])));
@@ -848,26 +840,29 @@ describe('Meal diary favorite undo ownership', () => {
             harness.routeNativeElement?.querySelector('.meal-list__favorite-count:not([hidden])');
         expect(badge()?.textContent).toBe('1');
 
-        requireButton(picker, 'button[aria-label="MEAL_DETAIL.REMOVE_FAVORITE"]').click();
+        requireButton(picker, 'button[aria-label^="MEAL_DETAIL.REMOVE_FAVORITE"]').click();
         harness.detectChanges();
         expect(picker.querySelector('[role="status"]')?.textContent).toContain('MEAL_FAVORITES.REMOVED');
         expect(badge()).toBeNull();
-        clickDetailAction('fd-meal-favorites-picker', 'MEAL_FAVORITES.UNDO');
+        requireButton(picker, '.undo button').click();
         harness.detectChanges();
 
-        expect(picker.querySelector('[role="status"]')?.textContent).toContain('MEAL_FAVORITES.RESTORE_ERROR');
+        expect(picker.querySelector('[role="alert"]')?.textContent).toContain('MEAL_FAVORITES.RESTORE_ERROR');
         expect(badge()).toBeNull();
         expect(picker.querySelector('[role="status"]')?.textContent).toContain(favorite.name);
-        expect(requireButton(picker, '.favorite-row__undo button').disabled).toBe(false);
+        expect(requireButton(picker, '.undo button').disabled).toBe(false);
         expect(harness.routeNativeElement?.querySelector('fd-meal-card button[aria-label^="MEAL_DETAIL.ADD_FAVORITE"]')).toBeInstanceOf(
             HTMLButtonElement,
         );
 
-        clickDetailAction('fd-meal-favorites-picker', 'MEAL_FAVORITES.UNDO');
+        requireButton(picker, '.undo button').click();
         harness.detectChanges();
-        expect(picker.querySelector('.favorite-row__undo')).toBeNull();
+        expect(picker.querySelector('.undo')).toBeNull();
         expect(badge()?.textContent).toBe('1');
-        expect(picker.querySelector('.favorite-row__heading strong')?.textContent).toBe(favorite.name);
+        await vi.waitFor(() => {
+            harness.detectChanges();
+            expect(picker.querySelector('.meal .copy strong')?.textContent).toBe(favorite.name);
+        });
         expect(favoriteService.remove).toHaveBeenCalledExactlyOnceWith(favorite.id);
         expect(favoriteService.restore.mock.calls).toEqual([[favorite.id], [favorite.id]]);
         expect(harness.routeNativeElement?.querySelector('fd-meal-card button[aria-label^="MEAL_DETAIL.REMOVE_FAVORITE"]')).toBeInstanceOf(
@@ -884,9 +879,9 @@ describe('Meal diary favorite undo ownership', () => {
         favoriteService.restore.mockReturnValueOnce(pendingUndo);
         const picker = await openRenderedFavoritesPickerAsync(diary, favorite);
 
-        requireButton(picker, 'button[aria-label="MEAL_DETAIL.REMOVE_FAVORITE"]').click();
+        requireButton(picker, 'button[aria-label^="MEAL_DETAIL.REMOVE_FAVORITE"]').click();
         harness.detectChanges();
-        clickDetailAction('fd-meal-favorites-picker', 'MEAL_FAVORITES.UNDO');
+        requireButton(picker, '.undo button').click();
         harness.detectChanges();
         expect(pendingUndo.observed).toBe(true);
 
@@ -913,7 +908,9 @@ async function openRenderedFavoritesPickerAsync(
     requireButton(route, '[data-tour-id="meal-list-favorites"] button').click();
     await vi.dynamicImportSettled();
     harness.detectChanges();
-    const picker = document.querySelector<HTMLElement>('fd-meal-favorites-picker');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    const picker = document.querySelector<HTMLElement>('fd-favorite-foods-dialog');
     if (picker === null) {
         throw new Error('Expected meal favorites picker');
     }
@@ -990,6 +987,21 @@ async function renderMealDiaryAsync(
             { provide: AuthService, useValue: { isAuthenticated: signal(true), isPremium: signal(false), getUserId: (): null => null } },
             { provide: MealService, useValue: mealService },
             { provide: FavoriteMealService, useValue: favoriteService },
+            { provide: FAVORITE_PRODUCTS, useValue: { page: vi.fn(() => of({ data: [] })) } },
+            { provide: FAVORITE_RECIPES, useValue: { page: vi.fn(() => of({ data: [] })) } },
+            { provide: PRODUCT_LOOKUP, useValue: vi.fn() },
+            { provide: RECIPE_LOOKUP, useValue: {} },
+            { provide: DAILY_NUTRITION, useValue: vi.fn() },
+            {
+                provide: QuickMealService,
+                useValue: {
+                    captureDraftSession: vi.fn(() => signal(true)),
+                    createDefaultDetails: vi.fn(() => ({ date: '2026-12-22', time: '09:00', suggestedMealType: 'BREAKFAST' })),
+                    items: signal([]),
+                    hasItems: signal(false),
+                    isSaving: signal(false),
+                },
+            },
             { provide: BreakpointObserver, useValue: mockBreakpointObserver },
         ],
     });
@@ -1140,15 +1152,15 @@ function registerFavoritesPickerWiringTests(context: TestContext): void {
         await vi.dynamicImportSettled();
         const options = context.mockFdDialogService.open.mock.calls.at(-1)?.[1] as {
             data: {
-                remove: (item: FavoriteMeal) => Observable<boolean>;
-                restore: (item: FavoriteMeal) => Observable<boolean>;
-                repeat: (item: FavoriteMeal, mealType: string) => Observable<boolean>;
+                removeMeal: (item: FavoriteMeal) => Observable<boolean>;
+                restoreMeal: (item: FavoriteMeal) => Observable<boolean>;
+                repeat: (item: FavoriteMeal, refresh: () => void) => Observable<boolean>;
             };
         };
-        options.data.remove(favorite).subscribe();
-        options.data.restore(favorite).subscribe();
+        options.data.removeMeal(favorite).subscribe();
+        options.data.restoreMeal(favorite).subscribe();
         mockDialogRef.afterClosed.mockReturnValueOnce(of({ action: 'Repeat', id: favorite.mealId, repeatedAt: favorite.mealDate }));
-        await expect(firstValueFrom(options.data.repeat(favorite, 'DINNER'))).resolves.toBe(true);
+        await expect(firstValueFrom(options.data.repeat(favorite, vi.fn()))).resolves.toBe(true);
         expect(context.mockFavoriteMealService.remove).toHaveBeenCalledWith('favorite-1');
         expect(context.mockFavoriteMealService.restore).toHaveBeenCalledWith('favorite-1');
         expect(context.mockMealService.getById).toHaveBeenCalledExactlyOnceWith('meal-1');
@@ -1156,7 +1168,7 @@ function registerFavoritesPickerWiringTests(context: TestContext): void {
             expect.any(Function),
             expect.objectContaining({
                 preset: 'detail',
-                data: expect.objectContaining({ repeatType: 'DINNER', startInRepeat: true, revision: 'saved-revision' }) as unknown,
+                data: expect.objectContaining({ repeatType: undefined, startInRepeat: true, revision: 'saved-revision' }) as unknown,
             }),
         );
         expect(scroll).not.toHaveBeenCalled();

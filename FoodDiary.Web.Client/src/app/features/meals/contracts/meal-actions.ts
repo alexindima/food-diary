@@ -11,7 +11,7 @@ export type MealActions = {
 };
 
 export type FavoriteMealActions = {
-    getLookupPage: () => Observable<FavoriteMeal[]>;
+    getLookupPage: (mealIds: readonly MealId[]) => Observable<Array<Pick<FavoriteMeal, 'id' | 'mealId'>>>;
     add: (mealId: MealId) => Observable<FavoriteMeal>;
     remove: (id: FavoriteMealId) => Observable<void>;
 };

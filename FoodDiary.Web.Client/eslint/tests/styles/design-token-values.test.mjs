@@ -834,20 +834,15 @@ for (const directory of [
     'components/shared/nutrient-badges',
     'features/explore/dialogs/recipe-comments-dialog',
     'features/explore/dialogs/report-dialog',
-    'features/products/components/favorite-product-row',
     'features/products/components/list/product-list-filters-dialog',
-    'features/products/dialogs/product-favorites-picker',
     'features/products/dialogs/product-list-dialog',
     'features/products/dialogs/product-portion-dialog',
     'features/products/dialogs/public-product-preview',
-    'features/recipes/components/favorite-recipe-row',
     'features/recipes/components/list/recipe-list-filters-dialog',
     'features/recipes/dialogs/catalog-portion',
-    'features/recipes/dialogs/recipe-favorites-picker',
     'features/recipes/dialogs/recipe-select-dialog',
     'features/recipes/dialogs/recipe-weight',
     'shared/dialogs/item-select-dialog',
-    'shared/ui/favorites',
 ]) {
     test(`${directory} uses card spacing and keeps dialog and nutrient offsets in their owners`, async () => {
         const root = join(app, directory);

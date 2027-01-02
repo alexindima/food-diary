@@ -30,51 +30,20 @@ afterEach(() => {
     httpMock.verify();
 });
 
-describe('FavoriteRecipeService lookup pagination', () => {
-    it('collects favorites beyond the first lookup page and emits only the complete list', () => {
-        const firstPage = Array.from({ length: 100 }, (_, index) => ({
-            ...createFavoriteRecipe(),
-            id: entityId<'favorite-recipe'>(`favorite-${index.toString()}`),
-            recipeId: entityId<'recipe'>(`recipe-${index.toString()}`),
-        }));
-        const lastFavorite = {
-            ...createFavoriteRecipe(),
-            id: entityId<'favorite-recipe'>('last-favorite'),
-            recipeId: entityId<'recipe'>('last-recipe'),
-        };
-        const next = vi.fn();
-        service.getLookupPage().subscribe(next);
-
-        httpMock
-            .expectOne(req => req.url === `${BASE_URL}/page` && req.params.get('page') === '1' && req.params.get('limit') === '100')
-            .flush({ data: firstPage, page: 1, limit: 100, totalPages: 2, totalItems: 101 });
-        expect(next).not.toHaveBeenCalled();
-
-        httpMock
-            .expectOne(req => req.url === `${BASE_URL}/page` && req.params.get('page') === '2' && req.params.get('limit') === '100')
-            .flush({ data: [lastFavorite], page: 2, limit: 100, totalPages: 2, totalItems: 101 });
-        expect(next).toHaveBeenCalledExactlyOnceWith([...firstPage, lastFavorite]);
-    });
-
-    it('does not expose a partial lookup when a later favorites page fails', () => {
-        const next = vi.fn();
-        const error = vi.fn();
-        service.getLookupPage().subscribe({ next, error });
-        httpMock
-            .expectOne(req => req.url === `${BASE_URL}/page` && req.params.get('page') === '1')
-            .flush({ data: [createFavoriteRecipe()], page: 1, limit: 100, totalPages: 2, totalItems: 101 });
-        expect(next).not.toHaveBeenCalled();
-        httpMock
-            .expectOne(req => req.url === `${BASE_URL}/page` && req.params.get('page') === '2')
-            .flush({}, { status: HttpStatusCode.ServiceUnavailable, statusText: 'Unavailable' });
-        expect(next).not.toHaveBeenCalled();
-        expect(error).toHaveBeenCalledWith(expect.objectContaining({ status: HttpStatusCode.ServiceUnavailable }));
-    });
-});
-
 describe('FavoriteRecipeService', () => {
     it('requests a trimmed search and preserves pagination and nutrition metadata', async () => {
-        const data = [{ ...createFavoriteRecipe(), totalFiber: 8, ingredientNames: ['Rice'] }];
+        const data = [
+            {
+                ...createFavoriteRecipe(),
+                totalFiber: 8,
+                ingredientNames: ['Rice'],
+                preferredServings: 0.5,
+                servingRevision: 'r2',
+                cookedWeightGrams: 220,
+                totalAlcohol: 0,
+                unknownNutrients: ['fiber'],
+            },
+        ];
         const expected = { data, page: 2, limit: 10, totalItems: 12, totalPages: 2 };
         const pending = firstValueFrom(service.getPage(2, undefined, '  Rice  '));
         const request = httpMock.expectOne(req => req.url === `${BASE_URL}/page`);
@@ -93,28 +62,43 @@ describe('FavoriteRecipeService', () => {
         await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.ServiceUnavailable });
     });
 
-    it('gets all favorite recipes', async () => {
-        const favorites = [createFavoriteRecipe()];
-
-        const pending = firstValueFrom(service.getLookupPage());
-
-        const req = httpMock.expectOne(request => request.url === `${BASE_URL}/page` && request.params.get('limit') === '100');
+    it('looks up only distinct recipe ids on the visible page', async () => {
+        const { id, recipeId } = createFavoriteRecipe();
+        const other = entityId<'recipe'>('second');
+        const pending = firstValueFrom(service.getLookupPage([recipeId, other, recipeId]));
+        const req = httpMock.expectOne(request => request.url === `${BASE_URL}/lookup`);
         expect(req.request.method).toBe('GET');
-        req.flush({ data: favorites, page: 1, limit: 100, totalPages: 1, totalItems: 1 });
-        await expect(pending).resolves.toEqual(favorites);
+        expect(req.request.params.getAll('recipeIds')).toEqual([recipeId, other]);
+        req.flush([{ id, recipeId }]);
+        await expect(pending).resolves.toEqual([{ id, recipeId }]);
+        await expect(firstValueFrom(service.getLookupPage([]))).resolves.toEqual([]);
     });
 
-    it('propagates lookup failures', () => {
-        const next = vi.fn();
-        const error = vi.fn();
-        service.getLookupPage().subscribe({ next, error });
-
-        const req = httpMock.expectOne(request => request.url === `${BASE_URL}/page` && request.params.get('limit') === '100');
-        req.flush('Server Error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
-        expect(next).not.toHaveBeenCalled();
-        expect(error).toHaveBeenCalledWith(expect.objectContaining({ status: HttpStatusCode.InternalServerError }));
+    it('propagates lookup failures without clearing stars', async () => {
+        const pending = firstValueFrom(service.getLookupPage([createFavoriteRecipe().recipeId]));
+        httpMock
+            .expectOne(req => req.url === `${BASE_URL}/lookup`)
+            .flush({}, { status: HttpStatusCode.ServiceUnavailable, statusText: 'Unavailable' });
+        await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.ServiceUnavailable });
     });
 
+    it('saves and clears a portion against the reviewed serving revision', async () => {
+        const favorite = { ...createFavoriteRecipe(), servingRevision: 'r2', preferredServings: 1.5 };
+        const saved = firstValueFrom(service.add(favorite.recipeId, undefined, favorite.preferredServings, favorite.servingRevision));
+        const add = httpMock.expectOne(BASE_URL);
+        expect(add.request.body).toEqual({ recipeId: favorite.recipeId, preferredServings: 1.5, expectedServingRevision: 'r2' });
+        add.flush(favorite);
+        await expect(saved).resolves.toEqual(favorite);
+        const reset = firstValueFrom(service.update(favorite.id, null, favorite.servingRevision));
+        const update = httpMock.expectOne(`${BASE_URL}/${favorite.id}`);
+        expect(update.request.method).toBe('PUT');
+        expect(update.request.body).toEqual({ preferredServings: null, expectedServingRevision: 'r2' });
+        update.flush({ ...favorite, preferredServings: null });
+        await expect(reset).resolves.toMatchObject({ preferredServings: null });
+    });
+});
+
+describe('Favorite recipe stars', () => {
     it('checks favorite state', async () => {
         const pending = firstValueFrom(service.isFavorite(entityId<'recipe'>('recipe-1')));
 

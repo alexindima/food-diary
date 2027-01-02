@@ -2,22 +2,9 @@ import { inject, Injector, type Provider, type Type } from '@angular/core';
 
 import type { PlannedMealService } from '../features/meals/api/planned-meal.service';
 import { PLANNED_MEAL_ACTIONS, type PlannedMealActions } from '../features/meals/contracts/planned-meal-actions';
-import type { ProductService } from '../features/products/api/product.service';
-import { PRODUCT_LOOKUP, type ProductLookup } from '../features/products/contracts/product-lookup';
 import { lazyFeatureAction } from './lazy-feature-action';
 
 export const MEAL_PLAN_PROVIDERS: Provider[] = [
-    {
-        provide: PRODUCT_LOOKUP,
-        useFactory: (): ProductLookup => {
-            const injector = inject(Injector);
-            const loadAsync = async (): Promise<Type<ProductService>> => {
-                const { ProductService } = await import('../features/products/api/product.service');
-                return ProductService;
-            };
-            return id => lazyFeatureAction(injector, loadAsync, service => service.getById(id));
-        },
-    },
     {
         provide: PLANNED_MEAL_ACTIONS,
         useFactory: (): PlannedMealActions => {

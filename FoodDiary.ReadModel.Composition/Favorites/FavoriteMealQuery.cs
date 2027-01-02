@@ -1,5 +1,7 @@
 using FoodDiary.Domain.Primitives;
+using FoodDiary.Modules.Meals.Application.Abstractions.Models;
 using FoodDiary.Modules.Meals.Domain.Contracts.Enums;
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Modules.Products.Domain.Entities;
 using FoodDiary.Modules.Recipes.Domain.Entities;
 using FoodDiary.Modules.Favorites.Application.Abstractions.FavoriteMeals.Common;
@@ -48,12 +50,16 @@ public sealed class FavoriteMealQuery(ICompositionReadContext context) : IFavori
                     (EF.Functions.ILike(item.NameLocal ?? "", term, "\\") || EF.Functions.ILike(item.NameEn, term, "\\")))));
         }
         int total = await rows.CountAsync(cancellationToken);
-        List<FavoriteMealReadModel> items = await rows.OrderByDescending(row => row.Favorite.CreatedAtUtc).ThenByDescending(row => row.Favorite.Id)
+        List<FavoriteMealReadModel> items = await rows
+            .Join(Summaries(userId), row => row.Meal.Id, summary => summary.Id,
+                (row, summary) => new { row.Favorite, row.Meal, Summary = summary })
+            .OrderByDescending(row => row.Favorite.CreatedAtUtc).ThenByDescending(row => row.Favorite.Id)
             .Skip((page - 1) * limit).Take(limit)
             .Select(row => new FavoriteMealReadModel(row.Favorite.Id.Value, row.Favorite.MealId.Value, row.Favorite.Name,
                 row.Favorite.CreatedAtUtc, row.Meal.Date, row.Meal.MealType == null ? null : row.Meal.MealType.ToString(),
-                row.Meal.TotalCalories, row.Meal.TotalProteins, row.Meal.TotalFats, row.Meal.TotalCarbs, row.Meal.Items.Count) {
+                row.Meal.TotalCalories, row.Meal.TotalProteins, row.Meal.TotalFats, row.Meal.TotalCarbs, row.Summary.ItemCount) {
                 TotalFiber = row.Meal.TotalFiber,
+                UnknownNutrients = ProductNutrientFields.Format(row.Summary.UnknownNutrients),
                 ItemImageUrls = row.Meal.Items.OrderBy(item => item.CreatedOnUtc).ThenBy(item => item.Id)
                     .Select(item => item.SnapshotImageUrl
                         ?? products.Where(product => product.Id == item.ProductId).Select(product => product.ImageUrl).FirstOrDefault()
@@ -77,6 +83,9 @@ public sealed class FavoriteMealQuery(ICompositionReadContext context) : IFavori
         return (items, total);
     }
 
+    private IQueryable<MealSummaryReadModel> Summaries(UserId userId) =>
+        context.Meals.AsNoTracking().Where(meal => meal.UserId == userId).Select(MealSummaryReadModel.Projection);
+
     private async Task<IReadOnlyList<FavoriteMealReadModel>> ReadItemsAsync(
         UserId userId, int limit, CancellationToken cancellationToken) {
         if (limit == 0) {
@@ -85,10 +94,11 @@ public sealed class FavoriteMealQuery(ICompositionReadContext context) : IFavori
         return await context.FavoriteMeals
             .AsNoTracking()
             .Where(f => f.UserId == userId)
-            .OrderByDescending(f => f.CreatedAtUtc)
-            .ThenByDescending(f => f.Id)
+            .Join(Summaries(userId), favorite => favorite.MealId, source => source.Id,
+                (favorite, source) => new { Favorite = favorite, Source = source })
+            .OrderByDescending(row => row.Favorite.CreatedAtUtc)
+            .ThenByDescending(row => row.Favorite.Id)
             .Take(limit)
-            .Join(context.Meals.AsNoTracking().Where(meal => meal.UserId == userId), favorite => favorite.MealId, source => source.Id, (favorite, source) => new { Favorite = favorite, Source = source })
             .Select(row => new FavoriteMealReadModel(
                 row.Favorite.Id.Value,
                 row.Favorite.MealId.Value,
@@ -100,7 +110,11 @@ public sealed class FavoriteMealQuery(ICompositionReadContext context) : IFavori
                 row.Source.TotalProteins,
                 row.Source.TotalFats,
                 row.Source.TotalCarbs,
-                row.Source.Items.Count) { TotalFiber = row.Source.TotalFiber, ImageUrl = row.Source.ImageUrl })
+                row.Source.ItemCount) {
+                    TotalFiber = row.Source.TotalFiber,
+                    ImageUrl = row.Source.ImageUrl,
+                    UnknownNutrients = ProductNutrientFields.Format(row.Source.UnknownNutrients),
+                })
             .ToListAsync(cancellationToken);
     }
 }

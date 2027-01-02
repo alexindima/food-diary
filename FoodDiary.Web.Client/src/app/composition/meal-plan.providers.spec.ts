@@ -9,13 +9,14 @@ import { PRODUCT_LOOKUP } from '../features/products/contracts/product-lookup';
 import { MeasurementUnit } from '../shared/models/product.data';
 import { calendarDate } from '../shared/models/semantics/date-value';
 import { entityId } from '../shared/models/semantics/entity-id';
+import { FEATURE_ACTION_PROVIDERS } from './feature-action.providers';
 import { MEAL_PLAN_PROVIDERS } from './meal-plan.providers';
 
 describe('Meal plan providers', () => {
     it('looks up the product by owner ID only when its draft action is subscribed', async () => {
         const id = entityId<'product'>('milk');
         const api = { getById: vi.fn(() => of(null)) };
-        TestBed.configureTestingModule({ providers: [...MEAL_PLAN_PROVIDERS, { provide: ProductService, useValue: api }] });
+        TestBed.configureTestingModule({ providers: [...FEATURE_ACTION_PROVIDERS, { provide: ProductService, useValue: api }] });
         const pending = TestBed.inject(PRODUCT_LOOKUP)(id);
         expect(api.getById).not.toHaveBeenCalled();
         await expect(firstValueFrom(pending)).resolves.toBeNull();

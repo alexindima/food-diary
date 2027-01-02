@@ -53,7 +53,9 @@ export class RecipePortionFacade {
     public readonly grams = computed(() => cookedGramsPerServing(this.recipe()));
     public readonly mode = signal<'add' | 'replace'>('add');
     public readonly unit = signal<Unit>('servings');
-    public readonly input = signal<number | null>(this.recommended() ?? 1);
+    public readonly input = signal<number | null>(
+        this.recommended() ?? (isConsumedQuantity(this.initial.preferredServings) ? this.initial.preferredServings : 1),
+    );
     public readonly fields = form(this.input);
     public readonly step = computed(() => (this.unit() === 'grams' ? GRAMS_STEP : SERVING_STEP));
     private readonly factor = computed(() => (this.unit() === 'grams' ? (this.grams() ?? 1) : 1));

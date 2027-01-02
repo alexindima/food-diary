@@ -133,12 +133,13 @@ describe('Product detail read', () => {
 });
 
 describe('Product detail favorite mutations', () => {
-    it('adds with reviewed units, updates every subscriber and removes via the returned id', () => {
+    it('stars without saving a portion or alias and removes via the returned id', () => {
         open();
         facade.toggleFavorite(current);
-        expect(favorites.add).toHaveBeenCalledExactlyOnceWith(current.id, undefined, DEFAULT_PORTION_AMOUNT, current.measurementRevision);
-        expect(changes).toHaveBeenCalledWith({ product: starred, wasFavorite: false });
-        expect(facade.product()).toEqual(starred);
+        expect(favorites.add).toHaveBeenCalledExactlyOnceWith(current.id, undefined, undefined, current.measurementRevision);
+        const withoutPortion = { ...starred, preferredPortionAmount: null };
+        expect(changes).toHaveBeenCalledWith({ product: withoutPortion, wasFavorite: false });
+        expect(facade.product()).toEqual(withoutPortion);
         facade.toggleFavorite(current);
         expect(favorites.remove).toHaveBeenCalledExactlyOnceWith(saved.id);
         expect(facade.product().preferredPortionAmount).toBeNull();
@@ -148,7 +149,7 @@ describe('Product detail favorite mutations', () => {
     it('remembers a changed portion without overwriting the name or changing the favorite count', () => {
         const amount = 150;
         open(starred);
-        favorites.update.mockReturnValueOnce(of({ ...saved, preferredPortionAmount: amount }));
+        favorites.update.mockReturnValueOnce(of({ ...saved, hasPreferredPortion: true, preferredPortionAmount: amount }));
         facade.rememberPortion(amount);
         expect(favorites.update).toHaveBeenCalledExactlyOnceWith(saved.id, null, amount, {
             expectedMeasurementRevision: current.measurementRevision,

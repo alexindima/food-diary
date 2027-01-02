@@ -22,6 +22,7 @@ public sealed record FavoriteProductHttpResponse(
     string BaseUnit,
     double PreferredPortionAmount,
     double DefaultPortionAmount) {
+    public bool HasPreferredPortion { get; init; }
     public int MeasurementRevision { get; init; }
     public double BaseAmount { get; init; }
     public IReadOnlyList<string>? UnknownNutrients { get; init; }

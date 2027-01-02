@@ -1,12 +1,21 @@
 using System.Data;
 using System.Data.Common;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
+using FoodDiary.Application.Contracts.Common.Models;
 using FoodDiary.Domain.Primitives;
 using FoodDiary.Infrastructure.Persistence;
 using FoodDiary.Mediator;
 using FoodDiary.Modules.Favorites.Application.FavoriteMeals.Commands.AddFavoriteMeal;
 using FoodDiary.Modules.Favorites.Application.FavoriteMeals.Queries.GetFavoriteMealPage;
+using FoodDiary.Modules.Favorites.Application.FavoriteMeals.Queries.GetFavoriteMeals;
+using FoodDiary.Modules.Favorites.Application.FavoriteMeals.Queries.LookupFavoriteMeals;
 using FoodDiary.Modules.Favorites.Contracts.FavoriteMeals.Models;
+using FoodDiary.Modules.Favorites.Application.FavoriteProducts.Commands.AddFavoriteProduct;
+using FoodDiary.Modules.Favorites.Application.FavoriteProducts.Commands.RemoveFavoriteProduct;
+using FoodDiary.Modules.Favorites.Application.FavoriteProducts.Queries.GetFavoriteProductPage;
+using FoodDiary.Modules.Favorites.Contracts.FavoriteProducts.Models;
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
+using FoodDiary.Modules.Products.Domain.Entities;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.AdoptMealPlan;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.GenerateShoppingList;
 using FoodDiary.Modules.MealPlanning.Application.MealPlans.Commands.SaveCatalogMealPlan;
@@ -299,6 +308,37 @@ public sealed class MealSnapshotConcurrencyTests(PostgresApiWebApplicationFactor
     }
 
     [RequiresDockerFact]
+    public async Task FavoriteProductPageDuringDelete_KeepsCountAndPortionOnSameVersionAsync() {
+        var race = new AfterFirstRead("FavoriteProducts");
+        await using WebApplicationFactory<Program> host = WithInterceptor(race);
+        await using AsyncServiceScope writer = host.Services.CreateAsyncScope();
+        FoodDiaryDbContext db = writer.ServiceProvider.GetRequiredService<FoodDiaryDbContext>();
+        var user = User.Create($"favorite-product-{Guid.NewGuid():N}@example.com", "test");
+        var food = Product.Create(user.Id, "Pear", MeasurementUnit.G, 100, 120, 45, 1, 1, 8, 0, 0);
+        db.AddRange(user, food);
+        await db.SaveChangesAsync();
+        ISender commands = writer.ServiceProvider.GetRequiredService<ISender>();
+        FavoriteProductModel star = ResultAssert.Success(await commands.Send(
+            new AddFavoriteProductCommand(user.Id.Value, food.Id.Value, "Snack", PreferredPortionAmount: null), CancellationToken.None));
+        race.Edit = async token =>
+            ResultAssert.Success(await commands.Send(new RemoveFavoriteProductCommand(user.Id.Value, star.Id), token));
+        await using AsyncServiceScope reader = host.Services.CreateAsyncScope();
+        ISender sender = reader.ServiceProvider.GetRequiredService<ISender>();
+        var query = new GetFavoriteProductPageQuery(user.Id.Value);
+        PagedResponse<FavoriteProductModel> page = ResultAssert.Success(await sender.Send(query, CancellationToken.None));
+        FavoriteProductModel row = Assert.Single(page.Data);
+        Assert.Multiple(
+            () => Assert.True(race.Edited),
+            () => Assert.Equal(IsolationLevel.RepeatableRead, race.Isolation),
+            () => Assert.Equal(1, page.TotalItems),
+            () => Assert.Equal(star.Id, row.Id),
+            () => Assert.False(star.HasPreferredPortion),
+            () => Assert.False(row.HasPreferredPortion),
+            () => Assert.Equal(120, row.PreferredPortionAmount));
+        Assert.Empty(ResultAssert.Success(await sender.Send(query, CancellationToken.None)).Data);
+    }
+
+    [RequiresDockerFact]
     public async Task FavoritePageDuringEdit_KeepsOriginalVersionAndRefusesStaleRepeatAsync() {
         var race = new AfterFirstRead("FavoriteMeals");
         await using WebApplicationFactory<Program> host = WithInterceptor(race);
@@ -308,16 +348,28 @@ public sealed class MealSnapshotConcurrencyTests(PostgresApiWebApplicationFactor
         var recipe = Recipe.Create(user.Id, "First", 1);
         var meal = Meal.Create(user.Id, new DateTime(2026, 1, 1, 10, 0, 0, DateTimeKind.Utc), MealType.Lunch);
         MealItem item = meal.AddRecipe(recipe.Id, RecipeServingQuantity.FromServings(1));
+        item.ApplyRecipeSnapshot("First", imageUrl: null, 1, 98, 9.7, 4.8, 1, totalFiber: null, 0);
         meal.AddAiSession(imageAssetId: null, AiRecognitionSource.Text, meal.Date, notes: null, [
             MealAiItemData.Create("Pear", nameLocal: null, 100, "g", 52, 0.3, 0.2, 14, 2.4, 0),
             MealAiItemData.Create("Banana", nameLocal: null, 120, "g", 105, 1, 0, 27, 3, 0, resolution: MealAiItemResolution.Rejected),
         ]);
-        meal.ApplyNutrition(new MealNutritionUpdate(150, 10, 5, 15, 2, 0, IsAutoCalculated: false));
+        meal.ApplyNutrition(new MealNutritionUpdate(150, 10, 5, 15, 2.4, 0, IsAutoCalculated: true));
         db.AddRange(user, recipe, meal);
         await db.SaveChangesAsync();
         string original = meal.GetEditRevision();
-        ResultAssert.Success(await writer.ServiceProvider.GetRequiredService<ISender>().Send(
+        FavoriteMealModel created = ResultAssert.Success(await writer.ServiceProvider.GetRequiredService<ISender>().Send(
             new AddFavoriteMealCommand(user.Id.Value, meal.Id.Value, "Lunch"), CancellationToken.None));
+        Assert.Multiple(
+            () => Assert.Equal(2, created.ItemCount),
+            () => Assert.Equal(2.4, created.TotalFiber),
+            () => Assert.Equal(["fiberPerBase"], created.UnknownNutrients));
+        ISender commands = writer.ServiceProvider.GetRequiredService<ISender>();
+        FavoriteMealModel listed = Assert.Single(ResultAssert.Success(await commands.Send(
+            new GetFavoriteMealsQuery(user.Id.Value), CancellationToken.None)));
+        Assert.Equal(created.UnknownNutrients, listed.UnknownNutrients);
+        IReadOnlyDictionary<Guid, Guid> lookup = ResultAssert.Success(await commands.Send(
+            new LookupFavoriteMealsQuery(user.Id.Value, [meal.Id.Value, Guid.NewGuid()]), CancellationToken.None));
+        Assert.Equal(created.Id, lookup[meal.Id.Value]);
         race.Edit = async token => {
             item.UpdateRecipeServings(RecipeServingQuantity.FromServings(2));
             meal.ApplyNutrition(new MealNutritionUpdate(300, 20, 10, 30, 4, 0, IsAutoCalculated: false));
@@ -331,10 +383,13 @@ public sealed class MealSnapshotConcurrencyTests(PostgresApiWebApplicationFactor
         Assert.Equal(IsolationLevel.RepeatableRead, race.Isolation);
         Assert.Equal(150, row.TotalCalories);
         Assert.Equal(original, row.MealRevision);
+        Assert.Equal(created.ItemCount, row.ItemCount);
+        Assert.Equal(created.UnknownNutrients, row.UnknownNutrients);
         Assert.DoesNotContain("Banana", row.ItemNames, StringComparer.Ordinal);
         Assert.Empty(ResultAssert.Success(await sender.Send(query with { Search = "Banana" }, CancellationToken.None)).Data);
         FavoriteMealModel updated = Assert.Single(ResultAssert.Success(await sender.Send(query, CancellationToken.None)).Data);
         Assert.Equal(300, updated.TotalCalories);
+        Assert.Null(updated.UnknownNutrients);
         Assert.Equal(meal.GetEditRevision(), updated.MealRevision);
         Assert.NotEqual(original, updated.MealRevision, StringComparer.Ordinal);
         ResultAssert.Failure(await sender.Send(new RepeatMealCommand(user.Id.Value, meal.Id.Value,

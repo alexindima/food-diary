@@ -73,6 +73,7 @@ describe('FavoriteMealService', () => {
         const stored = {
             ...favoriteMeal,
             itemNames: ['Roasted peppers', 'Brown rice'],
+            unknownNutrients: ['fiber'],
             itemImageUrls: ['https://cdn.example.test/peppers.jpg', 'https://cdn.example.test/rice.jpg'],
         };
         const unnamed = {
@@ -89,37 +90,25 @@ describe('FavoriteMealService', () => {
     });
 });
 
-describe('FavoriteMealService mutations and legacy reads', () => {
-    it('should get all favorite meals', async () => {
-        const pending = firstValueFrom(service.getLookupPage());
-        const req = httpMock.expectOne(request => request.url === `${BASE_URL}/page` && request.params.get('limit') === '100');
+describe('FavoriteMealService mutations and lookups', () => {
+    it('checks only distinct meal ids when resolving a missing favorite id', async () => {
+        const { id, mealId } = favoriteMeal;
+        const other = entityId<'meal'>('second');
+        const pending = firstValueFrom(service.getLookupPage([mealId, mealId, other]));
+        const req = httpMock.expectOne(request => request.url === `${BASE_URL}/lookup`);
+        expect(req.request.params.getAll('mealIds')).toEqual([mealId, other]);
         expect(req.request.method).toBe('GET');
-        req.flush({ data: [favoriteMeal], page: 1, limit: 100, totalPages: 1, totalItems: 1 });
-        await expect(pending).resolves.toEqual([favoriteMeal]);
+        req.flush([{ id, mealId }]);
+        await expect(pending).resolves.toEqual([{ id, mealId }]);
+        await expect(firstValueFrom(service.getLookupPage([]))).resolves.toEqual([]);
     });
 
-    it('loads every bounded page for lookup consumers', async () => {
-        const secondFavorite = { ...favoriteMeal, id: entityId<'favorite-meal'>('favorite-2'), mealId: entityId<'meal'>('meal-2') };
-        const pending = firstValueFrom(service.getLookupPage());
-
+    it('propagates lookup failures', async () => {
+        const pending = firstValueFrom(service.getLookupPage([favoriteMeal.mealId]));
         httpMock
-            .expectOne(request => request.url === `${BASE_URL}/page` && request.params.get('page') === '1')
-            .flush({ data: [favoriteMeal], page: 1, limit: 100, totalPages: 2, totalItems: 2 });
-        httpMock
-            .expectOne(request => request.url === `${BASE_URL}/page` && request.params.get('page') === '2')
-            .flush({ data: [secondFavorite], page: 2, limit: 100, totalPages: 2, totalItems: 2 });
-        await expect(pending).resolves.toEqual([favoriteMeal, secondFavorite]);
-    });
-
-    it('propagates lookup failures', () => {
-        const next = vi.fn();
-        const error = vi.fn();
-        service.getLookupPage().subscribe({ next, error });
-
-        const req = httpMock.expectOne(request => request.url === `${BASE_URL}/page` && request.params.get('limit') === '100');
-        req.flush('Server Error', { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
-        expect(next).not.toHaveBeenCalled();
-        expect(error).toHaveBeenCalledWith(expect.objectContaining({ status: HttpStatusCode.InternalServerError }));
+            .expectOne(request => request.url === `${BASE_URL}/lookup`)
+            .flush({}, { status: HttpStatusCode.InternalServerError, statusText: 'Internal Server Error' });
+        await expect(pending).rejects.toMatchObject({ status: HttpStatusCode.InternalServerError });
     });
 
     it('should check favorite state by meal id', async () => {

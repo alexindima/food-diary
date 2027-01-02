@@ -9,19 +9,24 @@
  */
 
 export interface FavoriteRecipeHttpResponse {
+    cookedWeightGrams?: number | null;
     createdAtUtc?: string;
     id?: string;
     imageUrl?: string | null;
     ingredientCount?: number;
     ingredientNames?: Array<string>;
     name?: string | null;
+    preferredServings?: number | null;
     recipeId?: string;
     recipeName?: string;
+    servingRevision?: string | null;
     servings?: number;
+    totalAlcohol?: number;
     totalCalories?: number | null;
     totalCarbs?: number;
     totalFats?: number;
     totalFiber?: number;
     totalProteins?: number;
     totalTimeMinutes?: number | null;
+    unknownNutrients?: Array<string>;
 }

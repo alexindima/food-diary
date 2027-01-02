@@ -39,7 +39,6 @@ export class ProductDetailActionsComponent {
     );
     protected readonly available = computed(() => !this.busy() && !this.detail.failed());
     protected readonly validAmount = computed(() => isConsumedQuantity(this.amount()));
-    protected readonly canStar = computed(() => this.available() && (this.detail.isFavorite() || this.validAmount()));
     protected readonly canRemember = computed(
         () => this.available() && this.validAmount() && this.detail.product().preferredPortionAmount !== this.amount(),
     );

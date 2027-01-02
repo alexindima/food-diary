@@ -8,4 +8,13 @@ public sealed record FavoriteRecipeSourceModel(
     int Servings,
     int? PrepTime,
     int? CookTime,
-    int IngredientCount);
+    int IngredientCount) {
+    public double TotalProteins { get; init; }
+    public double TotalFats { get; init; }
+    public double TotalCarbs { get; init; }
+    public double TotalFiber { get; init; }
+    public double TotalAlcohol { get; init; }
+    public string? ServingRevision { get; init; }
+    public double? CookedWeightGrams { get; init; }
+    public IReadOnlyList<string> UnknownNutrients { get; init; } = [];
+}

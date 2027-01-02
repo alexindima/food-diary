@@ -3,6 +3,7 @@ import { forkJoin, map, type Observable, of, switchMap } from 'rxjs';
 import type { PageOf } from '../../../../shared/models/page-of.data';
 import type { Product } from '../../../../shared/models/product.data';
 import type { Recipe } from '../../../../shared/models/recipe.data';
+import { isConsumedQuantity } from '../../../../shared/models/semantics/meal-quantity';
 import type { ExternalBarcodeLookup, OpenFoodFactsProduct, ProductPicker } from '../../../products/contracts/product-lookup';
 import type { RecipePicker } from '../../../recipes/contracts/recipe-lookup';
 import { resolveQuickProductAmount } from '../quick/quick-meal.config';
@@ -28,7 +29,12 @@ export function productPickerEntry(product: Product): MealPickerEntry {
 }
 
 function recipePickerEntry(recipe: Recipe): MealPickerEntry {
-    return { key: quickRecipeKey(recipe), recipe, product: null, amount: 1 };
+    return {
+        key: quickRecipeKey(recipe),
+        recipe,
+        product: null,
+        amount: isConsumedQuantity(recipe.preferredServings) ? recipe.preferredServings : 1,
+    };
 }
 
 function appendPage(previous: MealPickerEntry[], products: Product[], recipes: Recipe[]): MealPickerEntry[] {
@@ -58,7 +64,7 @@ function readProducts(source: ProductPicker, query: PickerQuery, page: number | 
         return of(null);
     }
     if (query.search.length > 0) {
-        return source.products(page, PAGE_SIZE, query.search);
+        return query.tab === 'favorites' ? source.favorites(page, PAGE_SIZE, query.search) : source.products(page, PAGE_SIZE, query.search);
     }
     switch (query.tab) {
         case 'favorites': {
@@ -83,7 +89,9 @@ function readRecipes(source: RecipePicker, query: PickerQuery, page: number | nu
         return of(null);
     }
     if (query.search.length > 0) {
-        return source.recipes(page, PAGE_SIZE, query.search);
+        return query.tab === 'favorites'
+            ? source.scoped('favorites', page, PAGE_SIZE, query.search)
+            : source.recipes(page, PAGE_SIZE, query.search);
     }
     switch (query.tab) {
         case 'recent':

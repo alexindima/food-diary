@@ -1,0 +1,56 @@
+@let lang = language(); @let row = portion(); @let unit = row.unit | translate; @let editor = controls();
+@let value = row.amount * editor.ratio;
+<div class="edit">
+    <small class="ingredients" [hidden]="!ingredients()">{{ ingredients() }}</small>
+    <div class="presets">
+        @for (preset of editor.presets; track preset) {
+            <button type="button" [attr.aria-pressed]="preset === value" (click)="amount(row, preset)">
+                {{ preset | localizedNumber: lang : 0 : 3 }} {{ editor.unit | translate }}
+            </button>
+        }
+    </div>
+    <div class="stepper">
+        <button
+            type="button"
+            [disabled]="value <= editor.step"
+            [attr.aria-label]="'FAVORITE_FOODS.LESS' | translate"
+            (click)="amount(row, value - editor.step)"
+        >
+            <fd-ui-icon name="remove" />
+        </button>
+        <fd-ui-input
+            type="number"
+            inputMode="decimal"
+            [localizedNumber]="true"
+            [selectOnFocus]="true"
+            [ariaLabel]="'MEAL_MANAGE.ADD_ITEM_ROW.AMOUNT' | translate"
+            [suffixText]="editor.unit | translate"
+            [value]="displayAmount()"
+            (valueChange)="amount(row, $event)"
+        />
+        <button type="button" [attr.aria-label]="'FAVORITE_FOODS.MORE' | translate" (click)="amount(row, value + editor.step)">
+            <fd-ui-icon name="add" />
+        </button>
+    </div>
+    <div class="choices">
+        <small
+            >{{ (row.saved ? 'FAVORITE_FOODS.PERSONAL' : 'FAVORITE_FOODS.DEFAULT') | translate }} ·
+            {{ row.standard | localizedNumber: lang : 0 : 3 }} {{ unit }}</small
+        >
+        @if (row.ratio !== null) {
+            <button type="button" class="link" (click)="grams.set(!grams())">
+                {{ (grams() ? 'FAVORITE_FOODS.BY_SERVINGS' : 'FAVORITE_FOODS.BY_WEIGHT') | translate }}
+            </button>
+        }
+        @if (row.saved) {
+            <button type="button" class="link" (click)="vm.save(row, true)">
+                {{ 'FAVORITE_FOODS.RESET' | translate }}
+            </button>
+        }
+        @if (!row.saved || row.amount !== row.standard) {
+            <button type="button" class="link" [disabled]="!row.valid" (click)="vm.save(row)">
+                <fd-ui-icon name="bookmark" />{{ 'FAVORITE_FOODS.SAVE' | translate }}
+            </button>
+        }
+    </div>
+</div>

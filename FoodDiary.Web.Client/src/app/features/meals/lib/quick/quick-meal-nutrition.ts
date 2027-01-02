@@ -1,5 +1,5 @@
 import { roundNutrient } from '../../../../shared/lib/nutrition-form.utils';
-import { type Product, readProductNutrient } from '../../../../shared/models/product.data';
+import { type Product, type ProductNutrient, readProductNutrient } from '../../../../shared/models/product.data';
 import type { Recipe } from '../../../../shared/models/recipe.data';
 import type { QuickMealItem } from './quick-meal.service';
 
@@ -9,7 +9,10 @@ type Nutrition = Record<Nutrient, number | null>;
 export type QuickMealBalance = Record<Exclude<Nutrient, 'fiber'>, number>;
 
 type ScaledNutrition = Nutrition & { alcohol: number | null };
-type FoodAmount = { amount: number } & ({ type: 'product'; product: Product } | { type: 'recipe'; recipe: Recipe });
+export type FoodAmount = { amount: number } & (
+    | { type: 'product'; product: Pick<Product, ProductNutrient | 'unknownNutrients' | 'baseAmount'> }
+    | { type: 'recipe'; recipe: RecipeTotals & Pick<Recipe, 'servings'> }
+);
 const UNKNOWN: ScaledNutrition = { calories: null, proteins: null, fats: null, carbs: null, fiber: null, alcohol: null };
 
 export function hasQuickMealBalanceData(total: Nutrition): total is Nutrition & QuickMealBalance {
@@ -76,7 +79,7 @@ export function scaledRecipeNutrition(recipe: RecipeTotals, ratio: number): Scal
     };
 }
 
-export function quickMealDisplayNutrition(items: readonly QuickMealItem[]): Nutrition {
+export function quickMealDisplayNutrition(items: readonly FoodAmount[]): Nutrition {
     const total: Nutrition = { calories: 0, proteins: 0, fats: 0, carbs: 0, fiber: 0 };
     for (const item of items) {
         const values = scaledMealItemNutrition(item);

@@ -37,6 +37,7 @@ public sealed record RecipeModel(
     bool IsFavorite,
     Guid? FavoriteRecipeId) {
     public double? CookedWeightGrams { get; init; }
+    public double? PreferredServings { get; init; }
     public string? ServingRevision { get; init; }
     public string? Revision { get; init; }
     public IReadOnlyList<string>? UnknownNutrients { get; init; }

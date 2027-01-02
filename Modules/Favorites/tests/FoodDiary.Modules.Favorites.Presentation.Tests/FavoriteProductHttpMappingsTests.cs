@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+using System.Text.Json;
 using FoodDiary.Modules.Favorites.Presentation.Mappings.Features.FavoriteProducts.Mappings;
 using FoodDiary.Modules.Favorites.Presentation.Features.FavoriteProducts.Mappings;
 using FoodDiary.Modules.Favorites.Application.FavoriteProducts.Commands.AddFavoriteProduct;
@@ -27,6 +29,26 @@ public sealed class FavoriteProductHttpMappingsTests {
             () => Assert.Equal("Breakfast", command.Name),
             () => Assert.Equal(4, command.ExpectedMeasurementRevision),
             () => Assert.Equal(120, command.PreferredPortionAmount));
+    }
+
+    [Fact]
+    public void UpdateFavoriteProductRequest_RequiresExplicitResetAndRejectsConflictingAmounts() {
+        UpdateFavoriteProductHttpRequest? request = JsonSerializer.Deserialize<UpdateFavoriteProductHttpRequest>(
+            """{"resetPreferredPortion":true,"preserveName":true}""", JsonSerializerOptions.Web);
+        Assert.NotNull(request);
+        Assert.Empty(request.Validate(new ValidationContext(request)));
+        UpdateFavoriteProductCommand command = request.ToCommand(Guid.NewGuid(), Guid.NewGuid());
+        Assert.Multiple(
+            () => Assert.True(command.PreserveName),
+            () => Assert.Null(command.PreferredPortionAmount));
+        UpdateFavoriteProductHttpRequest conflicting = request with { PreferredPortionAmount = 150 };
+        Assert.Single(conflicting.Validate(new ValidationContext(conflicting)));
+        UpdateFavoriteProductHttpRequest? missing = JsonSerializer.Deserialize<UpdateFavoriteProductHttpRequest>("{}", JsonSerializerOptions.Web);
+        Assert.NotNull(missing);
+        UpdateFavoriteProductCommand omitted = missing.ToCommand(Guid.NewGuid(), Guid.NewGuid());
+        Assert.False(new UpdateFavoriteProductCommandValidator().Validate(omitted).IsValid);
+        Assert.Throws<JsonException>(() =>
+            JsonSerializer.Deserialize<UpdateFavoriteProductHttpRequest>("""{"preferredPortionAmount":null}""", JsonSerializerOptions.Web));
     }
 
     [Fact]
@@ -88,7 +110,7 @@ public sealed class FavoriteProductHttpMappingsTests {
             IsOwnedByCurrentUser: true,
             BaseUnit: "100g",
             PreferredPortionAmount: 150,
-            DefaultPortionAmount: 100);
+            DefaultPortionAmount: 100) { HasPreferredPortion = true };
 
         FavoriteProductHttpResponse response = model.ToHttpResponse();
 
@@ -113,6 +135,7 @@ public sealed class FavoriteProductHttpMappingsTests {
             () => Assert.True(response.IsOwnedByCurrentUser),
             () => Assert.Equal("100g", response.BaseUnit),
             () => Assert.Equal(150, response.PreferredPortionAmount),
+            () => Assert.True(response.HasPreferredPortion),
             () => Assert.Equal(100, response.DefaultPortionAmount));
     }
 }

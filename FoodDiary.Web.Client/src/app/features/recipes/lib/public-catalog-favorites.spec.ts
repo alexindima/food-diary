@@ -39,9 +39,34 @@ beforeEach(() => {
         ],
     });
     favorites = TestBed.inject(PublicCatalogFavoritesFacade);
+    favorites.showRecipes([publicRecipeFixture()]);
     TestBed.tick();
 });
 describe('PublicCatalogFavoritesFacade discovery recovery', () => {
+    it('only checks the visible page and cancels stale lookups on pagination', async () => {
+        favorites.showRecipes([]);
+        authenticated.set(true);
+        TestBed.tick();
+        expect(api.getLookupPage).not.toHaveBeenCalled();
+
+        const first = new Subject<FavoriteRecipe[]>();
+        api.getLookupPage.mockReturnValueOnce(first).mockReturnValueOnce(of([{ id: 'saved', recipeId: 'second' }]));
+        favorites.showRecipes([publicRecipeFixture(), publicRecipeFixture()]);
+        TestBed.tick();
+        expect(api.getLookupPage).toHaveBeenCalledExactlyOnceWith(['recipe']);
+        expect(first.observed).toBe(true);
+        const second = { ...publicRecipeFixture(), id: entityId<'recipe'>('second') };
+        favorites.showRecipes([second]);
+        TestBed.tick();
+        expect(first.observed).toBe(false);
+        favorites.showRecipes([second]);
+        TestBed.tick();
+        await waitForAsyncTasksAsync();
+        expect(api.getLookupPage).toHaveBeenCalledTimes(2);
+        expect(api.getLookupPage).toHaveBeenLastCalledWith(['second']);
+        expect([...favorites.savedIds()]).toEqual(['second']);
+    });
+
     it('does not load or write favorites until the authenticated account has an owner ID', async () => {
         account.set(null);
         authenticated.set(true);
@@ -132,6 +157,7 @@ describe('PublicCatalogFavoritesFacade lookup ownership', () => {
         const second = new Subject<FavoriteRecipe>();
         const recipe = publicRecipeFixture();
         const otherRecipe = { ...recipe, id: entityId<'recipe'>('other-recipe') };
+        favorites.showRecipes([recipe, otherRecipe]);
         api.add.mockReturnValueOnce(first).mockReturnValueOnce(second);
         authenticated.set(true);
         TestBed.tick();
@@ -157,6 +183,7 @@ describe('PublicCatalogFavoritesFacade lookup ownership', () => {
     });
 
     it.each(['success', 'error'] as const)('ignores a lookup %s after the account changes and before its effect runs', async outcome => {
+        favorites.showRecipes([{ ...publicRecipeFixture(), id: entityId<'recipe'>('new-recipe') }]);
         const previous = new Subject<FavoriteRecipe[]>();
         api.getLookupPage.mockReturnValueOnce(previous).mockReturnValueOnce(of([{ id: 'new', recipeId: 'new-recipe' }]));
         authenticated.set(true);
@@ -191,6 +218,7 @@ describe('PublicCatalogFavoritesFacade lookup ownership', () => {
 
 describe('PublicCatalogFavoritesFacade account replacement', () => {
     it('replaces the private saved map when the authenticated account changes', async () => {
+        favorites.showRecipes([publicRecipeFixture(), { ...publicRecipeFixture(), id: entityId<'recipe'>('bob-recipe') }]);
         api.getLookupPage.mockReturnValueOnce(of([{ id: 'alice-favorite', recipeId: 'recipe' }]));
         authenticated.set(true);
         TestBed.tick();
@@ -205,7 +233,7 @@ describe('PublicCatalogFavoritesFacade account replacement', () => {
         });
         await favorites.toggleAsync(publicRecipeFixture());
         expect(api.remove).not.toHaveBeenCalled();
-        expect(api.add).toHaveBeenCalledExactlyOnceWith('recipe', 'Soup');
+        expect(api.add).toHaveBeenCalledExactlyOnceWith('recipe');
     });
 
     it('does not transfer an action awaiting the previous account lookup to its replacement', async () => {
@@ -299,7 +327,7 @@ describe('PublicCatalogFavoritesFacade login ownership', () => {
         });
         const action = favorites.toggleAsync(publicRecipeFixture());
         await vi.waitFor(() => {
-            expect(api.getLookupPage).toHaveBeenCalledExactlyOnceWith();
+            expect(api.getLookupPage).toHaveBeenCalledExactlyOnceWith(['recipe']);
         });
         lookup.next([]);
         lookup.complete();
@@ -356,8 +384,8 @@ describe('PublicCatalogFavoritesFacade', () => {
             return { afterClosed: (): Observable<boolean> => of(true) };
         });
         await favorites.toggleAsync(publicRecipeFixture());
-        expect(api.add).toHaveBeenCalledWith('recipe', 'Soup');
-        expect(api.getLookupPage).toHaveBeenCalledExactlyOnceWith();
+        expect(api.add).toHaveBeenCalledWith('recipe');
+        expect(api.getLookupPage).toHaveBeenCalledExactlyOnceWith(['recipe']);
         expect(favorites.savedIds().has('recipe')).toBe(true);
         await favorites.toggleAsync(publicRecipeFixture());
         expect(api.remove).toHaveBeenCalledWith('favorite-id');

@@ -1,5 +1,5 @@
 @let item = detail.product();
-@let reason = (busy() ? 'DISABLED_HINTS.OPERATION_BUSY' : 'PRODUCT_PORTION.CHOOSE') | translate;
+@let reason = (busy() ? 'DISABLED_HINTS.OPERATION_BUSY' : 'ERRORS.LOAD_FAILED_MESSAGE') | translate;
 <fd-ui-button
     class="product-detail__favorite-btn fd-favorite-button fd-inline-center"
     type="button"
@@ -10,11 +10,11 @@
     [icon]="detail.isFavorite() ? 'star' : 'star_border'"
     [class.fd-favorite-button--active]="detail.isFavorite()"
     [ariaPressed]="detail.isFavorite()"
-    [disabled]="!canStar()"
+    [disabled]="!available()"
     [disabledReason]="reason"
     [fdUiHint]="favoriteLabel() | translate"
     [ariaLabel]="favoriteLabel() | translate"
-    (click)="detail.toggleFavorite(item, amount() ?? undefined)"
+    (click)="detail.toggleFavorite(item)"
 />
 <fd-ui-button
     class="product-detail__more"

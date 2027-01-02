@@ -485,6 +485,10 @@ public partial class RecipesFeatureTests {
 
     [ExcludeFromCodeCoverage]
     private sealed class StubFavoriteRecipeRepository(IReadOnlyList<FavoriteRecipe> favorites, Recipe? source = null) : IFavoriteRecipeRepository, IFavoriteRecipeQuery {
+        public Task<IReadOnlyList<FavoriteRecipeLinkReadModel>> GetLinksAsync(UserId userId, IReadOnlyCollection<RecipeId> recipeIds, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<FavoriteRecipeLinkReadModel>>([.. favorites.Where(item => item.UserId == userId && recipeIds.Contains(item.RecipeId))
+                .Select(item => new FavoriteRecipeLinkReadModel(item.Id.Value, item.RecipeId.Value, item.PreferredServings, item.PreferredServingRevision))]);
+
         public Task<FavoriteRecipe> AddAsync(FavoriteRecipe favorite, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task DeleteAsync(FavoriteRecipe favorite, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<FavoriteRecipe?> GetByIdAsync(FavoriteRecipeId id, UserId userId, bool asTracking = false, CancellationToken cancellationToken = default) => throw new NotSupportedException();

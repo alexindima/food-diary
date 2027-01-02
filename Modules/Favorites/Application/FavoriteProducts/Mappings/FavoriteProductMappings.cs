@@ -30,6 +30,7 @@ public static class FavoriteProductMappings {
             product.BaseUnit.ToString(),
             favorite.PreferredPortionAmount ?? product.DefaultPortionAmount,
             product.DefaultPortionAmount) {
+                HasPreferredPortion = favorite.PreferredPortionAmount.HasValue,
                 MeasurementRevision = product.MeasurementRevision,
                 BaseAmount = product.BaseAmount,
                 UnknownNutrients = product.UnknownNutrients,

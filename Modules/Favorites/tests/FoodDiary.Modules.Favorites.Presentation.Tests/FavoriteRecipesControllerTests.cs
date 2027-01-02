@@ -4,6 +4,8 @@ using FoodDiary.Modules.Favorites.Application.FavoriteRecipes.Queries.GetFavorit
 using FoodDiary.Presentation.Api.Tests;
 using FoodDiary.Results;
 using FoodDiary.Modules.Favorites.Application.FavoriteRecipes.Commands.AddFavoriteRecipe;
+using FoodDiary.Modules.Favorites.Application.FavoriteRecipes.Commands.UpdateFavoriteRecipe;
+using FoodDiary.Modules.Favorites.Application.FavoriteRecipes.Queries.LookupFavoriteRecipes;
 using FoodDiary.Modules.Favorites.Application.FavoriteRecipes.Commands.RemoveFavoriteRecipe;
 using FoodDiary.Modules.Favorites.Contracts.FavoriteRecipes.Models;
 using FoodDiary.Modules.Favorites.Application.FavoriteRecipes.Queries.IsRecipeFavorite;
@@ -18,6 +20,39 @@ namespace FoodDiary.Modules.Favorites.Presentation.Tests;
 
 [ExcludeFromCodeCoverage]
 public sealed class FavoriteRecipesControllerTests {
+    [Fact]
+    public async Task Lookup_OnlyReturnsFavoriteAndRecipeIdsAsync() {
+        var userId = Guid.NewGuid();
+        var favorite = new FavoriteRecipeLinkModel(Guid.NewGuid(), Guid.NewGuid(), 1.25, "revision");
+        IRequest<Result<IReadOnlyList<FavoriteRecipeLinkModel>>>? sent = null;
+        ISender sender = SubstituteSender.Create(Result.Success<IReadOnlyList<FavoriteRecipeLinkModel>>([favorite]), request => sent = request);
+        OkObjectResult ok = Assert.IsType<OkObjectResult>(await CreateController(sender).Lookup(userId, [favorite.RecipeId]));
+        LookupFavoriteRecipesQuery query = Assert.IsType<LookupFavoriteRecipesQuery>(sent);
+        Assert.Equal(userId, query.UserId);
+        Assert.Equal(favorite.RecipeId, Assert.Single(query.RecipeIds));
+        Assert.Equal(new FavoriteRecipeLookupHttpResponse(favorite.Id, favorite.RecipeId),
+            Assert.Single(Assert.IsType<FavoriteRecipeLookupHttpResponse[]>(ok.Value)));
+    }
+
+    [Fact]
+    public async Task Update_PreservesNullResetAndExpectedRevisionAsync() {
+        var owner = Guid.NewGuid();
+        FavoriteRecipeModel favorite = CreateFavorite() with {
+            ServingRevision = "revision", UnknownNutrients = ["Fiber"], CookedWeightGrams = 350, TotalAlcohol = 3,
+        };
+        IRequest<Result<FavoriteRecipeModel>>? sent = null;
+        ISender sender = SubstituteSender.Create(Result.Success(favorite), request => sent = request);
+        var request = new UpdateFavoriteRecipeHttpRequest(PreferredServings: null, "revision");
+        OkObjectResult ok = Assert.IsType<OkObjectResult>(await CreateController(sender).Update(favorite.Id, owner, request));
+        Assert.Equal(new UpdateFavoriteRecipeCommand(owner, favorite.Id, PreferredServings: null, "revision"), Assert.IsType<UpdateFavoriteRecipeCommand>(sent));
+        FavoriteRecipeHttpResponse response = Assert.IsType<FavoriteRecipeHttpResponse>(ok.Value);
+        Assert.Null(response.PreferredServings);
+        Assert.Equal("revision", response.ServingRevision);
+        Assert.Equal(350, response.CookedWeightGrams);
+        Assert.Equal(3, response.TotalAlcohol);
+        Assert.Equal("Fiber", Assert.Single(response.UnknownNutrients));
+    }
+
     [Fact]
     public async Task GetPage_SendsQueryAndReturnsFavorites() {
         FavoriteRecipeModel favorite = CreateFavorite();

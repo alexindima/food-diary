@@ -7,4 +7,7 @@ public sealed record FavoriteMealSourceModel(
     double TotalProteins,
     double TotalFats,
     double TotalCarbs,
-    int ItemCount);
+    int ItemCount) {
+    public double TotalFiber { get; init; }
+    public IReadOnlyList<string>? UnknownNutrients { get; init; }
+}

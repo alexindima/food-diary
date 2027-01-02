@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { HttpErrorResponse, type HttpRequest, HttpStatusCode, provideHttpClient } from '@angular/common/http';
+import { HttpErrorResponse, HttpStatusCode, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, type TestRequest } from '@angular/common/http/testing';
 import { ChangeDetectionStrategy, Component, type Provider, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -31,7 +31,6 @@ import { BarcodeScannerComponent } from '../../components/shared/barcode-scanner
 import { APP_SEARCH_DEBOUNCE_MS } from '../../config/runtime-ui.tokens';
 import { AuthService } from '../../services/auth.service';
 import { NavigationService } from '../../services/navigation.service';
-import type { FavoriteProductHttpResponse } from '../../shared/api/sdk/generated/model/favorite-product-http-response';
 import type { ProductHttpResponse } from '../../shared/api/sdk/generated/model/product-http-response';
 import { UserService } from '../../shared/api/user.service';
 import type { PageOf } from '../../shared/models/page-of.data';
@@ -48,6 +47,7 @@ import { entityId } from '../../shared/models/semantics/entity-id';
 import { BrowserWindowService } from '../../shared/platform/browser-window.service';
 import { ViewportService } from '../../shared/platform/viewport.service';
 import { NutritionDataInvalidationService } from '../../shared/state/nutrition-data-invalidation.service';
+import type { FavoriteFoodsData } from '../meals/contracts/favorite-foods';
 import { QuickMealService } from '../meals/contracts/quick-meal';
 import { DAILY_NUTRITION } from '../statistics/contracts/daily-nutrition';
 import { USDA_PRODUCT_LINK } from '../usda/contracts/usda-product-link';
@@ -56,7 +56,6 @@ import { OpenFoodFactsService } from './api/open-food-facts.service';
 import { ProductService } from './api/product.service';
 import { ProductDetailActionResult } from './components/detail/product-detail-lib/product-detail.types';
 import { ProductAddDialogComponent } from './dialogs/product-add-dialog/product-add-dialog';
-import { ProductFavoritesPickerComponent } from './dialogs/product-favorites-picker/product-favorites-picker';
 import { ProductListDialogComponent } from './dialogs/product-list-dialog/product-list-dialog';
 import { ProductListFacade } from './lib/list/product-list.facade';
 import productRoutes from './product.routes';
@@ -705,234 +704,55 @@ describe('Routed catalog stale and pending favorite state', () => {
     });
 });
 
-function openFavoritesPicker(harness: RouterTestingHarness): HTMLElement {
-    button(catalogRoot(harness), '.product-list__favorites-trigger button').click();
-    TestBed.tick();
-    const picker = document.querySelector('fd-product-favorites-picker');
-    if (!(picker instanceof HTMLElement)) {
-        throw new TypeError('Expected the favorites dialog to open');
-    }
-    return picker;
-}
-
-function configureFavoritesPicker(): CatalogFixture {
-    vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }));
-    onTestFinished(() => {
-        vi.unstubAllGlobals();
-    });
-    const catalog = configureCatalog(true);
-    const favorite = favoriteFor(CATALOG_ITEM);
-    catalog.readFavorites.mockReturnValue(
-        of({
-            data: [favorite],
-            page: 1,
-            limit: PAGE_SIZE,
-            totalPages: 1,
-            totalItems: 1,
-        }),
-    );
-    return catalog;
-}
-
-describe('Rendered catalog favorites picker', () => {
-    it('restores a favorite with no custom name and uses the restored id on the next removal', async () => {
-        const { products, removeFavorite, addFavorite } = configureFavoritesPicker();
+describe('Saved portions in the product catalog', () => {
+    it('refreshes the current favorites list and count after removal and undo, including the new favorite id', async () => {
+        const { products, openDialog, removeFavorite } = configureCatalog();
         const favorite = favoriteFor(CATALOG_ITEM);
-        const restored = {
-            ...favorite,
-            id: entityId<'favorite-product'>('restored-olive-oil'),
-        };
-        const starred: Product = {
-            ...CATALOG_ITEM,
-            isFavorite: true,
-            favoriteProductId: favorite.id,
-        };
-        products.queryOverview.mockReturnValueOnce(
-            of({
-                allProducts: page([starred]),
-                recentItems: [starred],
-                favoriteItems: [favorite],
-                favoriteTotalCount: 1,
-            }),
-        );
-        removeFavorite.mockReturnValue(of(void 0));
-        addFavorite.mockReturnValue(of(restored));
-        const harness = await RouterTestingHarness.create('/products');
+        const restored = { ...favorite, id: entityId<'favorite-product'>('restored-olive-oil') };
+        const overview = (row: FavoriteProduct | null): ProductOverview => ({
+            allProducts: page(row === null ? [] : [{ ...CATALOG_ITEM, isFavorite: true, favoriteProductId: row.id }]),
+            recentItems: [],
+            favoriteItems: row === null ? [] : [row],
+            favoriteTotalCount: row === null ? 0 : 1,
+        });
+        products.queryOverview.mockReturnValueOnce(of(overview(favorite)));
+        const harness = await RouterTestingHarness.create('/products?favoritesOnly=true');
         const host = catalogRoot(harness);
-        const picker = openFavoritesPicker(harness);
-        const removeSelector = 'button[aria-label^="PRODUCT_DETAIL.REMOVE_FAVORITE"]';
-
-        button(picker, removeSelector).click();
+        await waitForCatalogAsync(harness, CATALOG_ITEM.name);
+        button(host, '.product-list__favorites-trigger button').click();
+        await vi.waitFor(() => {
+            expect(openDialog).toHaveBeenCalledOnce();
+        });
+        const { data } = requiredItem(openDialog.mock.calls, 0)[1] as { data: FavoriteFoodsData };
+        const removeSelector = '.product-catalog__favorite button[aria-label^="PRODUCT_DETAIL.REMOVE_FAVORITE"]';
+        products.queryOverview.mockReturnValueOnce(of(overview(null)));
+        data.changed();
         TestBed.tick();
-        expect(removeFavorite).toHaveBeenCalledExactlyOnceWith(favorite.id);
         expect(favoriteCount(host)).toBe('0');
         expect(host.querySelector(removeSelector)).toBeNull();
-
-        dialogButton(picker, 'PRODUCT_FAVORITES.UNDO').click();
-        TestBed.tick();
-        expect(addFavorite).toHaveBeenCalledExactlyOnceWith(favorite.productId, undefined, favorite.preferredPortionAmount, 0);
+        products.queryOverview.mockReturnValueOnce(of(overview(restored)));
+        data.changed();
+        await waitForCatalogAsync(harness, CATALOG_ITEM.name);
         expect(favoriteCount(host)).toBe('1');
-        expect(host.querySelector(removeSelector)).not.toBeNull();
-
-        button(picker, removeSelector).click();
-        expect(removeFavorite).toHaveBeenLastCalledWith(restored.id);
+        expect(products.queryOverview.mock.lastCall?.[0].favoritesOnly).toBe(true);
+        removeFavorite.mockReturnValueOnce(of(undefined));
+        button(host, removeSelector).click();
+        expect(removeFavorite).toHaveBeenCalledExactlyOnceWith(restored.id);
     });
 
-    it('keeps an inaccessible favorite in the picker and uses the current product when access returns', async () => {
-        const { products, addToMeal } = configureFavoritesPicker();
-        const harness = await RouterTestingHarness.create('/products');
-        const picker = openFavoritesPicker(harness);
-        const currentProduct: Product = {
-            ...CATALOG_ITEM,
-            name: 'Olive oil with updated packaging',
-            isFavorite: true,
-            favoriteProductId: favoriteFor(CATALOG_ITEM).id,
-            preferredPortionAmount: favoriteFor(CATALOG_ITEM).preferredPortionAmount,
-            imageUrl: '/current-front.jpg',
-            images: [
-                { imageAssetId: null, imageUrl: '/current-front.jpg' },
-                { imageAssetId: null, imageUrl: '/current-back.jpg' },
-            ],
-        };
-        products.getById.mockReturnValueOnce(of(null)).mockReturnValueOnce(of(currentProduct));
-
-        dialogButton(picker, 'PRODUCT_FAVORITES.ADD').click();
-        TestBed.tick();
-        expect(picker.querySelector('[role="alert"]')?.textContent.trim()).toBe('PRODUCT_FAVORITES.ADD_ERROR');
-        expect(addToMeal).not.toHaveBeenCalled();
-
-        dialogButton(picker, 'PRODUCT_FAVORITES.ADD').click();
-        TestBed.tick();
-        expect(products.getById).toHaveBeenCalledTimes(2);
-        expect(addToMeal).toHaveBeenCalledExactlyOnceWith(currentProduct, favoriteFor(CATALOG_ITEM).preferredPortionAmount);
-        expect(picker.isConnected).toBe(false);
-    });
-});
-
-describe('Catalog favorites picker ownership', () => {
-    it('closes the picker and cancels a pending add when the user leaves the catalog', async () => {
-        const { products, addToMeal } = configureFavoritesPicker();
-        const pending = new Subject<Product | null>();
-        products.getById.mockReturnValueOnce(pending);
-        const harness = await RouterTestingHarness.create('/products');
-        const picker = openFavoritesPicker(harness);
-
-        try {
-            dialogButton(picker, 'PRODUCT_FAVORITES.ADD').click();
-            expect(pending.observed).toBe(true);
-
-            await harness.navigateByUrl('/other');
-            expect(catalogRoot(harness).textContent).toContain('Other page');
-            await vi.waitFor(() => {
-                expect(picker.isConnected).toBe(false);
-            });
-            expect(pending.observed).toBe(false);
-            pending.next(CATALOG_ITEM);
-            pending.complete();
-            expect(addToMeal).not.toHaveBeenCalled();
-        } finally {
-            TestBed.inject(FdUiDialogService).closeAll();
-        }
-    });
-});
-
-const OLIVE_OIL_FAVORITE = {
-    id: 'acdc8816-aebf-42f3-8203-4c334b9e7074',
-    productId: 'acdc8816-aebf-42f3-8203-4c334b9e7075',
-    productName: 'Olive oil',
-    createdAtUtc: '2026-05-01T00:00:00Z',
-    baseUnit: 'G',
-    defaultPortionAmount: 100,
-    preferredPortionAmount: 100,
-    caloriesPerBase: 884,
-    proteinsPerBase: 0,
-    fatsPerBase: 100,
-    carbsPerBase: 0,
-    fiberPerBase: 0,
-    alcoholPerBase: 0,
-    qualityScore: 80,
-    qualityGrade: 'green',
-    isOwnedByCurrentUser: true,
-} satisfies FavoriteProductHttpResponse;
-
-describe('Catalog favorites search and removal', () => {
-    it('keeps a removed favorite out of a search typed just before removal', async () => {
-        TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
-        TestBed.overrideProvider(FavoriteProductService, { useFactory: () => new FavoriteProductService() });
-        configureFavoritesPicker();
-        const http = TestBed.inject(HttpTestingController);
-        const dialogs = TestBed.inject(FdUiDialogService);
-        onTestFinished(() => {
-            dialogs.closeAll();
-            http.verify();
+    it('closes the saved portions dialog on leaving the product catalog', async () => {
+        const { openDialog } = configureCatalog();
+        const closed = new Subject<boolean>();
+        const close = vi.fn();
+        openDialog.mockReturnValueOnce({ afterClosed: () => closed, close });
+        const harness = await RouterTestingHarness.create('/products?favoritesOnly=true');
+        button(catalogRoot(harness), '.product-list__favorites-trigger button').click();
+        await vi.waitFor(() => {
+            expect(closed.observed).toBe(true);
         });
-
-        const harness = await RouterTestingHarness.create('/products');
-        const picker = openFavoritesPicker(harness);
-        const url = environment.apiUrls.favoriteProducts;
-        const search = 'oil';
-        const searchDelayMs = 300;
-        const favorite = OLIVE_OIL_FAVORITE;
-        const remaining = {
-            ...favorite,
-            id: 'acdc8816-aebf-42f3-8203-4c334b9e7076',
-            productId: 'acdc8816-aebf-42f3-8203-4c334b9e7077',
-            productName: 'Sesame oil',
-        };
-        const isPage = (request: HttpRequest<unknown>, term: string): boolean =>
-            request.method === 'GET' && request.url === `${url}/page` && request.params.get('search') === term;
-        const flushPage = (request: TestRequest, entries: FavoriteProductHttpResponse[]): void => {
-            expect(request.request.params.get('page')).toBe('1');
-            expect(request.request.params.get('limit')).toBe(String(PAGE_SIZE));
-            request.flush({ data: entries, page: 1, limit: PAGE_SIZE, totalItems: entries.length, totalPages: 1 });
-        };
-        flushPage(
-            http.expectOne(request => isPage(request, '')),
-            [favorite, remaining],
-        );
-        TestBed.tick();
-
-        const input = picker.querySelector('fd-ui-input input');
-        if (!(input instanceof HTMLInputElement)) {
-            throw new Error('Expected a real favorites search input');
-        }
-        const remove = button(picker, 'fd-favorite-product-row button[aria-label^="PRODUCT_DETAIL.REMOVE_FAVORITE"]');
-        expect(remove.disabled).toBe(false);
-        expect(picker.textContent).toContain(favorite.productName);
-        vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] });
-        onTestFinished(() => {
-            vi.useRealTimers();
-        });
-
-        input.value = search;
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-        remove.click();
-        const removal = http.expectOne({ method: 'DELETE', url: `${url}/${favorite.id}` });
-        TestBed.tick();
-        expect(input.disabled).toBe(true);
-
-        await vi.advanceTimersByTimeAsync(searchDelayMs);
-        const earlySearches = http.match(request => isPage(request, search));
-        for (const request of earlySearches) {
-            flushPage(request, [favorite, remaining]);
-        }
-        TestBed.tick();
-
-        removal.flush(null, { status: HttpStatusCode.NoContent, statusText: 'No Content' });
-        TestBed.tick();
-        await vi.advanceTimersByTimeAsync(0);
-        const releasedSearches = http.match(request => isPage(request, search));
-        for (const request of releasedSearches) {
-            flushPage(request, [remaining]);
-        }
-        TestBed.tick();
-
-        const titles = Array.from(picker.querySelectorAll('fd-favorite-product-row strong'), title => title.textContent.trim());
-        expect(titles).toEqual([remaining.productName]);
-        expect(input.value).toBe(search);
-        expect(input.disabled).toBe(false);
-        expect(earlySearches).toHaveLength(0);
-        expect(releasedSearches).toHaveLength(1);
+        await harness.navigateByUrl('/other');
+        expect(closed.observed).toBe(false);
+        expect(close).toHaveBeenCalledOnce();
     });
 });
 
@@ -955,6 +775,7 @@ describe('Catalog favorite count freshness', () => {
             throw new Error('Product details are missing');
         }
         button(detail, '.product-detail__favorite-btn button').click();
+        expect(addFavorite).toHaveBeenCalledExactlyOnceWith(CATALOG_ITEM.id, undefined, undefined, 0);
         TestBed.tick();
         expect(favoriteCount(host)).toBe('2');
         expect(host.querySelector('.product-catalog__favorite button[aria-label^="PRODUCT_DETAIL.REMOVE_FAVORITE"]')).toBeInstanceOf(
@@ -1008,151 +829,6 @@ describe('Catalog favorite load recovery', () => {
             [1, 1],
         ]);
         expect(showError).toHaveBeenCalledOnce();
-    });
-
-    it('retries a failed favorites request from its alert and reports a subsequent empty search', async () => {
-        const { readFavorites } = configureFavoritesPicker();
-        const initial = new Subject<PageOf<FavoriteProduct>>();
-        readFavorites.mockReturnValueOnce(initial);
-        const harness = await RouterTestingHarness.create('/products');
-        const picker = openFavoritesPicker(harness);
-        expect(picker.textContent).toContain('PRODUCT_FAVORITES.LOADING');
-        expect(initial.observed).toBe(true);
-        initial.error(new Error('Favorites temporarily unavailable'));
-
-        await vi.waitFor(() => {
-            TestBed.tick();
-            expect(picker.querySelector('[role="alert"]')?.textContent.trim()).toBe('PRODUCT_FAVORITES.LOAD_ERROR');
-        });
-        expect(picker.querySelector('fd-favorite-product-row')).toBeNull();
-        dialogButton(picker, 'PRODUCT_FAVORITES.RETRY').click();
-        TestBed.tick();
-
-        expect(readFavorites.mock.calls).toEqual([
-            [1, PAGE_SIZE, ''],
-            [1, PAGE_SIZE, ''],
-        ]);
-        expect(picker.querySelector('[role="alert"]')).toBeNull();
-        expect(picker.querySelector('fd-favorite-product-row')?.textContent).toContain(CATALOG_ITEM.name);
-        const input = picker.querySelector<HTMLInputElement>('input');
-        if (input === null) {
-            throw new Error('Expected the favorites search input');
-        }
-        readFavorites.mockReturnValueOnce(of({ data: [], page: 1, limit: PAGE_SIZE, totalItems: 0, totalPages: 1 }));
-        input.value = '  missing product  ';
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-        await vi.waitFor(() => {
-            TestBed.tick();
-            expect(picker.textContent).toContain('PRODUCT_FAVORITES.NO_RESULTS');
-        });
-
-        expect(readFavorites).toHaveBeenLastCalledWith(1, PAGE_SIZE, 'missing product');
-        expect(picker.querySelector('fd-favorite-product-row')).toBeNull();
-        expect(picker.querySelector('[role="alert"]')).toBeNull();
-    });
-});
-
-describe('Catalog favorite row presentation', () => {
-    it('shows nutrients for the saved portion and keeps missing measurements distinct from zero', async () => {
-        const { readFavorites } = configureFavoritesPicker();
-        const favorite: FavoriteProduct = { ...favoriteFor(CATALOG_ITEM), unknownNutrients: ['proteinsPerBase'] };
-        readFavorites.mockReturnValue(of({ data: [favorite], page: 1, limit: PAGE_SIZE, totalItems: 1, totalPages: 1 }));
-        const harness = await RouterTestingHarness.create('/products');
-        const picker = openFavoritesPicker(harness);
-        expect(picker.querySelector('.favorite-row__calories')?.textContent).toContain('180');
-        expect(picker.querySelector('.favorite-row__content')?.textContent).toContain('150');
-        expect(picker.querySelector('.nutrient-badges__chip--protein .nutrient-badges__chip-value')?.textContent).toContain('—');
-        expect(picker.querySelector('.nutrient-badges__chip--fiber .nutrient-badges__chip-value')?.textContent).toContain('0');
-    });
-    it('keeps the saved name after a failed photo and leaves an unsuccessful undo available for retry', async () => {
-        const { readFavorites, removeFavorite, addFavorite } = configureFavoritesPicker();
-        const favorite = { ...favoriteFor(CATALOG_ITEM), name: '  Pantry oil  ', imageUrl: '/saved-oil.jpg' };
-        readFavorites.mockReturnValue(of({ data: [favorite], page: 1, limit: PAGE_SIZE, totalItems: 1, totalPages: 1 }));
-        removeFavorite.mockReturnValue(of(void 0));
-        addFavorite.mockReturnValueOnce(throwError(() => new Error('Restore temporarily unavailable'))).mockReturnValue(of(favorite));
-        const harness = await RouterTestingHarness.create('/products');
-        const picker = openFavoritesPicker(harness);
-        const row = picker.querySelector('fd-favorite-product-row');
-        const image = row?.querySelector('img');
-        if (row === null || image === undefined || image === null) {
-            throw new Error('Expected a favorites row with its saved photo');
-        }
-        expect(row.querySelector('strong')?.textContent.trim()).toBe('Pantry oil');
-        expect(image.getAttribute('src')).toBe('/saved-oil.jpg');
-
-        image.dispatchEvent(new Event('error'));
-        TestBed.tick();
-
-        expect(row.querySelector('img')).toBeNull();
-        expect(row.querySelector('.favorite-row__media fd-ui-icon')).not.toBeNull();
-        expect(row.querySelector('strong')?.textContent.trim()).toBe('Pantry oil');
-
-        button(picker, 'button[aria-label^="PRODUCT_DETAIL.REMOVE_FAVORITE"]').click();
-        TestBed.tick();
-        dialogButton(picker, 'PRODUCT_FAVORITES.UNDO').click();
-        TestBed.tick();
-
-        const status = row.querySelector('[role="status"]')?.textContent;
-        expect(status).toContain('PRODUCT_FAVORITES.RESTORE_ERROR');
-        expect(status).toContain('Pantry oil');
-        dialogButton(picker, 'PRODUCT_FAVORITES.UNDO').click();
-        TestBed.tick();
-
-        expect(addFavorite).toHaveBeenCalledTimes(2);
-        expect(row.querySelector('[role="status"]')).toBeNull();
-        expect(row.querySelector('strong')?.textContent.trim()).toBe('Pantry oil');
-    });
-});
-
-describe('Catalog favorite undo pagination', () => {
-    it('still reaches the last page when undo restores a favorite under a new ID', async () => {
-        const { readFavorites, removeFavorite, addFavorite, products } = configureFavoritesPicker();
-        const lastPage = 3;
-        const favorites = Array.from({ length: PAGE_SIZE * 2 + 1 }, (_, index) =>
-            favoriteFor(makeProduct(`saved-${index + 1}`, `Saved product ${index + 1}`)),
-        );
-        const firstOnSecondPage = requiredItem(favorites, PAGE_SIZE);
-        const originalId = firstOnSecondPage.id;
-        products.getById.mockReturnValueOnce(of(makeProduct(firstOnSecondPage.productId, firstOnSecondPage.productName)));
-        const replacement = { ...firstOnSecondPage, id: entityId<'favorite-product'>('restored-page-two-favorite') };
-        readFavorites.mockImplementation((current = 1, limit = PAGE_SIZE) => {
-            const offset = (current - 1) * limit;
-            return of({
-                data: favorites.slice(offset, offset + limit),
-                page: current,
-                limit,
-                totalItems: favorites.length,
-                totalPages: lastPage,
-            });
-        });
-        removeFavorite.mockReturnValue(of(void 0));
-        addFavorite.mockReturnValue(of(replacement));
-        const harness = await RouterTestingHarness.create('/products');
-        const picker = openFavoritesPicker(harness);
-
-        dialogButton(picker, 'PAGINATION.NEXT').click();
-        TestBed.tick();
-        expect(readFavorites).toHaveBeenLastCalledWith(2, PAGE_SIZE, '');
-        expect(picker.querySelector('fd-favorite-product-row strong')?.textContent.trim()).toBe(firstOnSecondPage.productName);
-
-        button(picker, 'button[aria-label^="PRODUCT_DETAIL.REMOVE_FAVORITE"]').click();
-        TestBed.tick();
-        expect(removeFavorite).toHaveBeenCalledExactlyOnceWith(originalId);
-        dialogButton(picker, 'PRODUCT_FAVORITES.UNDO').click();
-        TestBed.tick();
-        expect(addFavorite).toHaveBeenCalledExactlyOnceWith(
-            firstOnSecondPage.productId,
-            undefined,
-            firstOnSecondPage.preferredPortionAmount,
-            0,
-        );
-
-        dialogButton(picker, 'PAGINATION.NEXT').click();
-        TestBed.tick();
-
-        expect(readFavorites).toHaveBeenLastCalledWith(lastPage, PAGE_SIZE, '');
-        expect(picker.querySelector('[aria-current="page"]')?.textContent.trim()).toBe(String(lastPage));
-        expect(picker.querySelector('fd-favorite-product-row strong')?.textContent.trim()).toBe(favorites.at(-1)?.productName);
     });
 });
 
@@ -1726,10 +1402,15 @@ describe('Catalog external suggestions', () => {
 describe('Product dialog actions', () => {
     it('opens the current favorites picker from the catalog’s favorites button', async () => {
         const { openDialog } = configureCatalog();
-        const harness = await RouterTestingHarness.create('/products');
+        const harness = await RouterTestingHarness.create('/products?favoritesOnly=true');
         button(catalogRoot(harness), '.product-list__favorites-trigger button').click();
 
-        expect(openDialog).toHaveBeenCalledExactlyOnceWith(ProductFavoritesPickerComponent, expect.objectContaining({ size: 'md' }));
+        await vi.waitFor(() => {
+            expect(openDialog).toHaveBeenCalledOnce();
+            const { data } = requiredItem(openDialog.mock.calls, 0)[1] as { data: FavoriteFoodsData };
+            expect(data.tab).toBe('products');
+            expect(typeof data.changed).toBe('function');
+        });
     });
 
     it('releases a pending product detail result when the catalog route is left', async () => {

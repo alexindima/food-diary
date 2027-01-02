@@ -19,10 +19,9 @@ public sealed class ReadFavoriteRecipeOverviewTests {
         using var cancellation = new CancellationTokenSource();
         IFavoriteRecipeQuery queries = Substitute.For<IFavoriteRecipeQuery>();
         FavoriteRecipeReadModel[] preview = [];
-        var item = new FavoriteRecipeReadModel(Guid.NewGuid(), ids[0].Value, Name: null, DateTime.UtcNow,
-            "Rice", ImageUrl: null, 100, 2, PrepTime: null, CookTime: null, 1);
+        var item = new FavoriteRecipeLinkReadModel(Guid.NewGuid(), ids[0].Value, 1.25, "v1");
         queries.GetPageReadModelsAsync(owner, 1, expectedLimit, search: null, cancellation.Token).Returns((preview, 1000));
-        queries.GetByRecipeIdsReadModelsAsync(owner, ids, cancellation.Token).Returns(new[] { item });
+        queries.GetLinksAsync(owner, ids, cancellation.Token).Returns(new[] { item });
         var handler = new ReadFavoriteRecipeOverviewQueryHandler(queries);
 
         FavoriteRecipeOverviewModel result = await handler.Handle(new ReadFavoriteRecipeOverviewQuery(owner, ids, requestedLimit), cancellation.Token);
@@ -30,9 +29,11 @@ public sealed class ReadFavoriteRecipeOverviewTests {
         Assert.Multiple(
             () => Assert.Equal(1000, result.Total),
             () => Assert.Empty(result.Preview),
+            () => Assert.Equal(1.25, result.Items.Single().ServingsFor("v1")),
+            () => Assert.Null(result.Items.Single().ServingsFor("v2")),
             () => Assert.Equal(ids[0].Value, Assert.Single(result.Items).RecipeId));
         await queries.Received(1).GetPageReadModelsAsync(owner, 1, expectedLimit, search: null, cancellation.Token);
-        await queries.Received(1).GetByRecipeIdsReadModelsAsync(owner, ids, cancellation.Token);
+        await queries.Received(1).GetLinksAsync(owner, ids, cancellation.Token);
         await queries.DidNotReceive().GetAllReadModelsAsync(Arg.Any<UserId>(), Arg.Any<CancellationToken>());
     }
 }

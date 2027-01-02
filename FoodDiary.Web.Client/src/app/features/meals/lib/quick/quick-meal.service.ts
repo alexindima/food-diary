@@ -50,7 +50,7 @@ import {
 
 export type { QuickMealDetails, QuickMealDraft, QuickMealItem } from './quick-meal-session';
 
-export function quickProductKey(product: Product): string {
+export function quickProductKey(product: Pick<Product, 'id' | 'measurementRevision'>): string {
     const revision = product.measurementRevision ?? 0;
     return revision === 0 ? `product-${product.id}` : `product-${product.id}-v${revision}`;
 }
@@ -64,7 +64,7 @@ export function matchesProductMeasurement(row: QuickMealItem, product: Product):
     );
 }
 
-export function quickRecipeKey(recipe: Recipe): string {
+export function quickRecipeKey(recipe: Pick<Recipe, 'id' | 'servingRevision'>): string {
     const revision = recipe.servingRevision ?? '';
     return revision.length === 0 ? `recipe-${recipe.id}` : `recipe-${recipe.id}-v${revision}`;
 }
@@ -475,7 +475,7 @@ export class QuickMealService {
         this.createOperation = draft.operation;
     }
 
-    private hasValidKeys(items: QuickMealItem[]): boolean {
+    private hasValidKeys(items: readonly QuickMealItem[]): boolean {
         const keys = new Set(items.map(item => item.key));
         return (
             keys.size === items.length &&
@@ -501,6 +501,27 @@ export class QuickMealService {
 
     private upsertItem(item: QuickMealItem): boolean {
         return this.addItems([item]);
+    }
+
+    /** The quantities include any existing amounts the user chose to keep. */
+    public applyFavoritePortions(original: readonly QuickMealItem[], portions: readonly QuickMealItem[], seed: QuickMealDraft): boolean {
+        if (this.isSaving() || this.draftOwner !== this.owner() || this.items() !== original || portions.length === 0) {
+            return false;
+        }
+        if (!this.hasValidKeys(portions) || !portions.every(item => this.validAmount(item.amount))) {
+            return false;
+        }
+        const next = new Map(original.map(item => [item.key, item]));
+        for (const item of portions) {
+            next.set(item.key, { ...item, flashId: ++this.nextFlashId });
+        }
+        this.offerUndo('add');
+        if (original.length === 0) {
+            this.detailsSignal.set(seed);
+        }
+        this.itemsSignal.set([...next.values()]);
+        this.persistDraft();
+        return true;
     }
 
     public addItems(additions: readonly QuickMealItem[]): boolean {
@@ -580,8 +601,7 @@ export class QuickMealService {
         return isExistingMealLocalDateTime(date, time) ? new Date(`${date}T${time}`) : new Date();
     }
 
-    private createDefaultDetails(): QuickMealDraft {
-        const now = new Date();
+    public createDefaultDetails(now = new Date()): QuickMealDraft {
         return {
             suggestedMealType: resolveMealTypeByTime(now),
             date: getDateInputValue(now),

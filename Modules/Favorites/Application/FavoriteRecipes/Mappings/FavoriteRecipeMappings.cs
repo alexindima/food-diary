@@ -5,6 +5,9 @@ using FoodDiary.Modules.Favorites.Domain.Entities.FavoriteRecipes;
 namespace FoodDiary.Modules.Favorites.Application.FavoriteRecipes.Mappings;
 
 public static class FavoriteRecipeMappings {
+    public static FavoriteRecipeLinkModel ToModel(this FavoriteRecipeLinkReadModel link) =>
+        new(link.Id, link.RecipeId, link.PreferredServings, link.PreferredServingRevision);
+
     public static FavoriteRecipeModel ToModel(this FavoriteRecipe favorite, FavoriteRecipeSourceModel recipe) {
         int totalTime = (recipe.PrepTime ?? 0) + (recipe.CookTime ?? 0);
 
@@ -18,7 +21,18 @@ public static class FavoriteRecipeMappings {
             recipe.TotalCalories ?? recipe.ManualCalories,
             recipe.Servings,
             totalTime > 0 ? totalTime : null,
-            recipe.IngredientCount);
+            recipe.IngredientCount) {
+            TotalProteins = recipe.TotalProteins,
+            TotalFats = recipe.TotalFats,
+            TotalCarbs = recipe.TotalCarbs,
+            TotalFiber = recipe.TotalFiber,
+            TotalAlcohol = recipe.TotalAlcohol,
+            UnknownNutrients = recipe.UnknownNutrients,
+            CookedWeightGrams = recipe.CookedWeightGrams,
+            ServingRevision = recipe.ServingRevision,
+            PreferredServings = string.Equals(recipe.ServingRevision, favorite.PreferredServingRevision, StringComparison.Ordinal)
+                ? favorite.PreferredServings : null,
+        };
     }
 
     public static FavoriteRecipeModel ToModel(this FavoriteRecipeReadModel favorite) {
@@ -39,6 +53,11 @@ public static class FavoriteRecipeMappings {
             TotalFats = favorite.TotalFats,
             TotalCarbs = favorite.TotalCarbs,
             TotalFiber = favorite.TotalFiber,
+            TotalAlcohol = favorite.TotalAlcohol,
+            UnknownNutrients = favorite.UnknownNutrients,
+            CookedWeightGrams = favorite.CookedWeightGrams,
+            ServingRevision = favorite.ServingRevision,
+            PreferredServings = favorite.PreferredServings,
             IngredientNames = favorite.IngredientNames,
         };
     }

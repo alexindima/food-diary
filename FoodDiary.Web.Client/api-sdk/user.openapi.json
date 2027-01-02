@@ -95,9 +95,18 @@
             "AddFavoriteRecipeHttpRequest": {
                 "additionalProperties": false,
                 "properties": {
+                    "expectedServingRevision": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "name": {
                         "nullable": true,
                         "type": "string"
+                    },
+                    "preferredServings": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
                     },
                     "recipeId": {
                         "format": "uuid",
@@ -4184,6 +4193,13 @@
                     "totalProteins": {
                         "format": "double",
                         "type": "number"
+                    },
+                    "unknownNutrients": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "nullable": true,
+                        "type": "array"
                     }
                 },
                 "type": "object"
@@ -4212,6 +4228,20 @@
                     "totalPages": {
                         "format": "int32",
                         "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "FavoriteMealLookupHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "mealId": {
+                        "format": "uuid",
+                        "type": "string"
                     }
                 },
                 "type": "object"
@@ -4265,6 +4295,9 @@
                     "fiberPerBase": {
                         "format": "double",
                         "type": "number"
+                    },
+                    "hasPreferredPortion": {
+                        "type": "boolean"
                     },
                     "id": {
                         "format": "uuid",
@@ -4354,6 +4387,11 @@
             "FavoriteRecipeHttpResponse": {
                 "additionalProperties": false,
                 "properties": {
+                    "cookedWeightGrams": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
                     "createdAtUtc": {
                         "format": "date-time",
                         "type": "string"
@@ -4380,6 +4418,11 @@
                         "nullable": true,
                         "type": "string"
                     },
+                    "preferredServings": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
                     "recipeId": {
                         "format": "uuid",
                         "type": "string"
@@ -4387,9 +4430,17 @@
                     "recipeName": {
                         "type": "string"
                     },
+                    "servingRevision": {
+                        "nullable": true,
+                        "type": "string"
+                    },
                     "servings": {
                         "format": "int32",
                         "type": "integer"
+                    },
+                    "totalAlcohol": {
+                        "format": "double",
+                        "type": "number"
                     },
                     "totalCalories": {
                         "format": "double",
@@ -4416,6 +4467,12 @@
                         "format": "int32",
                         "nullable": true,
                         "type": "integer"
+                    },
+                    "unknownNutrients": {
+                        "items": {
+                            "type": "string"
+                        },
+                        "type": "array"
                     }
                 },
                 "type": "object"
@@ -4444,6 +4501,20 @@
                     "totalPages": {
                         "format": "int32",
                         "type": "integer"
+                    }
+                },
+                "type": "object"
+            },
+            "FavoriteRecipeLookupHttpResponse": {
+                "additionalProperties": false,
+                "properties": {
+                    "id": {
+                        "format": "uuid",
+                        "type": "string"
+                    },
+                    "recipeId": {
+                        "format": "uuid",
+                        "type": "string"
                     }
                 },
                 "type": "object"
@@ -8012,6 +8083,11 @@
                     "name": {
                         "type": "string"
                     },
+                    "preferredServings": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    },
                     "prepTime": {
                         "format": "int32",
                         "nullable": true,
@@ -10412,8 +10488,26 @@
                     },
                     "preserveName": {
                         "type": "boolean"
+                    },
+                    "resetPreferredPortion": {
+                        "type": "boolean"
                     }
                 },
+                "type": "object"
+            },
+            "UpdateFavoriteRecipeHttpRequest": {
+                "additionalProperties": false,
+                "properties": {
+                    "expectedServingRevision": {
+                        "type": "string"
+                    },
+                    "preferredServings": {
+                        "format": "double",
+                        "nullable": true,
+                        "type": "number"
+                    }
+                },
+                "required": ["expectedServingRevision", "preferredServings"],
                 "type": "object"
             },
             "UpdateGoalsHttpRequest": {
@@ -34573,6 +34667,112 @@
                 "tags": ["FavoriteMeals"]
             }
         },
+        "/api/v{version}/favorite-meals/lookup": {
+            "get": {
+                "operationId": "getFavoriteMealsLookup",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "mealIds",
+                        "schema": {
+                            "items": {
+                                "format": "uuid",
+                                "type": "string"
+                            },
+                            "type": "array"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "version",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/FavoriteMealLookupHttpResponse"
+                                    },
+                                    "type": "array"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/FavoriteMealLookupHttpResponse"
+                                    },
+                                    "type": "array"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/FavoriteMealLookupHttpResponse"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "Bearer": []
+                    },
+                    {
+                        "BrowserSession": []
+                    }
+                ],
+                "tags": ["FavoriteMeals"]
+            }
+        },
         "/api/v{version}/favorite-meals/page": {
             "get": {
                 "operationId": "getFavoriteMealsPage",
@@ -35774,6 +35974,112 @@
                 "tags": ["FavoriteRecipes"]
             }
         },
+        "/api/v{version}/favorite-recipes/lookup": {
+            "get": {
+                "operationId": "getFavoriteRecipesLookup",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "recipeIds",
+                        "schema": {
+                            "items": {
+                                "format": "uuid",
+                                "type": "string"
+                            },
+                            "type": "array"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "version",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/FavoriteRecipeLookupHttpResponse"
+                                    },
+                                    "type": "array"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/FavoriteRecipeLookupHttpResponse"
+                                    },
+                                    "type": "array"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/FavoriteRecipeLookupHttpResponse"
+                                    },
+                                    "type": "array"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "Bearer": []
+                    },
+                    {
+                        "BrowserSession": []
+                    }
+                ],
+                "tags": ["FavoriteRecipes"]
+            }
+        },
         "/api/v{version}/favorite-recipes/page": {
             "get": {
                 "operationId": "getFavoriteRecipesPage",
@@ -35955,6 +36261,190 @@
                             }
                         },
                         "description": "Not Found"
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Internal Server Error"
+                    }
+                },
+                "security": [
+                    {
+                        "Bearer": []
+                    },
+                    {
+                        "BrowserSession": []
+                    }
+                ],
+                "tags": ["FavoriteRecipes"]
+            },
+            "put": {
+                "operationId": "putFavoriteRecipesById",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "id",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "version",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/*+json": {
+                            "schema": {
+                                "allOf": [
+                                    {
+                                        "$ref": "#/components/schemas/UpdateFavoriteRecipeHttpRequest"
+                                    }
+                                ]
+                            }
+                        },
+                        "application/json": {
+                            "schema": {
+                                "allOf": [
+                                    {
+                                        "$ref": "#/components/schemas/UpdateFavoriteRecipeHttpRequest"
+                                    }
+                                ]
+                            }
+                        },
+                        "text/json": {
+                            "schema": {
+                                "allOf": [
+                                    {
+                                        "$ref": "#/components/schemas/UpdateFavoriteRecipeHttpRequest"
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FavoriteRecipeHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FavoriteRecipeHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FavoriteRecipeHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "OK"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Bad Request"
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Unauthorized"
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Not Found"
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            },
+                            "text/plain": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Conflict"
+                    },
+                    "413": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiErrorHttpResponse"
+                                }
+                            }
+                        },
+                        "description": "Payload Too Large"
                     },
                     "500": {
                         "content": {

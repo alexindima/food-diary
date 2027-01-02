@@ -32,6 +32,7 @@ public sealed class GetFavoriteMealPageTests {
             ItemImageUrls = ["https://example.com/rice.jpg"],
             ImageUrl = "https://example.com/meal.jpg",
             TotalFiber = 7.5,
+            UnknownNutrients = ["fiberPerBase"],
             ItemNames = ["Rice"],
             AiItemNames = ["Rice", "Coffee"],
         };
@@ -45,6 +46,7 @@ public sealed class GetFavoriteMealPageTests {
             () => Assert.Equal(new[] { "https://example.com/rice.jpg", "https://example.com/ai.jpg" }, result.Data.Single().ItemImageUrls),
             () => Assert.Equal("https://example.com/meal.jpg", result.Data.Single().ImageUrl),
             () => Assert.Equal(7.5, result.Data.Single().TotalFiber),
+            () => Assert.Equal(item.UnknownNutrients, result.Data.Single().UnknownNutrients),
             () => Assert.Equal("meal-version", result.Data.Single().MealRevision),
             () => Assert.Equal(23, result.TotalItems),
             () => Assert.Equal(3, result.TotalPages),

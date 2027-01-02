@@ -17,7 +17,7 @@ public sealed class UpdateFavoriteProductCommandValidator : AbstractValidator<Up
         RuleFor(x => x.PreferredPortionAmount)
             .GreaterThan(0)
             .LessThanOrEqualTo(ProductUnitQuantity.MaxValue)
-            .Must(value => !double.IsNaN(value) && !double.IsInfinity(value))
+            .Must(value => value is null || double.IsFinite(value.Value))
             .WithErrorCode("Validation.Invalid")
             .WithMessage("Preferred portion amount must be a positive finite number.");
     }

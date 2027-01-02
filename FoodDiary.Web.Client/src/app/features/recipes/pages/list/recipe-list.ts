@@ -44,11 +44,12 @@ import { connectDevelopmentScreen, DevelopmentToolError } from '../../../../shar
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { resolveRecipeImageUrl } from '../../../../shared/lib/recipe-image.util';
 import { getNumberProperty, isRecord } from '../../../../shared/lib/unknown-value.utils';
-import type { FavoriteRecipe, Recipe } from '../../../../shared/models/recipe.data';
+import type { Recipe } from '../../../../shared/models/recipe.data';
 import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { LocalizedTourDefinitionService } from '../../../../shared/tours/localized-tour-definition.service';
 import { FdPageContainerDirective } from '../../../../shared/ui/layout/page-container.directive';
 import { scrollElementIntoView } from '../../../../shared/ui/scroll/scroll-element-into-view';
+import { openFavoriteFoods } from '../../../meals/contracts/favorite-foods';
 import { RecipeDetailActionResult } from '../../components/detail/recipe-detail-lib/recipe-detail.types';
 import { RecipeLibraryCardSkeletonComponent } from '../../components/list/recipe-list-sections/recipe-list-results/recipe-library-card-skeleton';
 import { RecipeListRecentSkeletonComponent } from '../../components/list/recipe-list-sections/recipe-list-results/recipe-list-recent-skeleton';
@@ -56,7 +57,6 @@ import {
     type RecipeListEmptyState,
     RecipeListResultsComponent,
 } from '../../components/list/recipe-list-sections/recipe-list-results/recipe-list-results';
-import { RecipeFavoritesPickerComponent } from '../../dialogs/recipe-favorites-picker/recipe-favorites-picker';
 import { recipeFilterChips } from '../../lib/list/recipe-list-filter-chips';
 import {
     readRecipeListQuery,
@@ -454,23 +454,12 @@ export class RecipeListComponent {
     }
 
     protected toggleFavorites(): void {
-        const before = this.favoriteTotalCount();
-        this.fdDialogService
-            .open(RecipeFavoritesPickerComponent, {
-                size: 'md',
-                data: {
-                    repeat: (favorite: FavoriteRecipe) => this.recipeListFacade.addFavoriteToMeal(favorite),
-                    remove: (favorite: FavoriteRecipe) => this.recipeListFacade.removePickerFavorite(favorite),
-                    restore: (favorite: FavoriteRecipe) => this.recipeListFacade.restorePickerFavorite(favorite),
-                },
-            })
-            .afterClosed()
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe(() => {
-                if (before !== this.favoriteTotalCount()) {
-                    this.reloadCurrentPage();
-                }
-            });
+        openFavoriteFoods(this.fdDialogService, this.destroyRef, {
+            tab: 'recipes',
+            changed: () => {
+                this.reloadCurrentPage();
+            },
+        }).subscribe();
     }
 
     private scrollToTop(): void {

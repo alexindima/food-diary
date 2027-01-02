@@ -189,7 +189,7 @@ export class RecipeDetailFacade {
         const request$ =
             favoriteId !== null && favoriteId.length > 0
                 ? this.favoriteRecipeService.remove(entityId<'favorite-recipe'>(favoriteId))
-                : this.favoriteRecipeService.getLookupPage().pipe(
+                : this.favoriteRecipeService.getLookupPage([recipe.id]).pipe(
                       switchMap(favorites => {
                           const match = favorites.find(favorite => favorite.recipeId === recipe.id);
                           return match === undefined ? of(null) : this.favoriteRecipeService.remove(match.id);

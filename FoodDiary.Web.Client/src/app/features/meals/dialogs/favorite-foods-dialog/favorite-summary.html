@@ -1,0 +1,57 @@
+@let lang = language();
+@let busy = vm.pending();
+@let count = vm.selected().length;
+@let kcal = 'GENERAL.UNITS.KCAL' | translate;
+@let g = 'GENERAL.UNITS.G' | translate;
+<div class="footer">
+    <small class="warning" role="alert" [hidden]="!vm.error()">{{ vm.error() | translate }}</small>
+    <div class="breakdown" [hidden]="!expanded()">
+        @for (line of vm.projection().lines; track line.key) {
+            <div>
+                <span>{{ line.name }}</span><b>{{ line.entry.amount | localizedNumber: lang : 0 : 3 }} {{ line.unit | translate }}</b>
+            </div>
+        }
+    </div>
+
+    <div class="summary" [hidden]="!vm.projection().lines.length && vm.tab() === 'meals'">
+        @if (vm.projection().lines.length) {
+            <div class="copy" aria-live="polite">
+                <button type="button" class="totals" [attr.aria-expanded]="expanded()" (click)="expanded.set(!expanded())">
+                    <span
+                        >{{ (count ? 'FAVORITE_FOODS.WILL_BE' : 'FAVORITE_FOODS.IN_DRAFT') | translate }}
+                        <fd-ui-icon [name]="expanded() ? 'expand_less' : 'expand_more'"
+                    /></span>
+                    <strong>{{ (vm.valid() ? (vm.totals().calories | localizedNumber: lang) : '') || '—' }} {{ kcal }}</strong>
+                </button>
+                <div class="macros">
+                    @for (macro of macros; track macro.key) {
+                        <small
+                            ><b [class]="macro.key">{{ macro.short | translate }}</b>
+                            {{ (vm.valid() ? (vm.totals()[macro.key] | localizedNumber: lang : 0 : 1) : '') || '—' }} {{ g }}</small
+                        >
+                    }
+                    <small [hidden]="vm.remaining() === null"
+                        >{{ ((vm.remaining() ?? 0) < 0 ? 'FAVORITE_FOODS.OVER' : 'FAVORITE_FOODS.LEFT') | translate }}
+                        {{ remaining() | localizedNumber: lang }} {{ kcal }}</small
+                    >
+                    <button type="button" class="link" [hidden]="!vm.balance.failed()" (click)="vm.balance.refresh()">
+                        {{ 'FAVORITE_FOODS.RETRY_BALANCE' | translate }}
+                    </button>
+                    <small [hidden]="vm.balance.loading() || vm.balance.failed() || vm.remaining() !== null">{{
+                        'FAVORITE_FOODS.INCOMPLETE' | translate
+                    }}</small>
+                </div>
+            </div>
+        } @else {
+            <small class="copy">{{ 'FAVORITE_FOODS.HINT' | translate }}</small>
+        }
+        <fd-ui-button
+            [disabled]="!vm.canApply()"
+            [disabledReason]="(count ? 'FAVORITE_FOODS.INVALID' : 'FAVORITE_FOODS.HINT') | translate"
+            [loading]="busy"
+            (click)="apply.emit()"
+            >{{ 'FAVORITE_FOODS.APPLY' | translate }}
+            <b class="badge" [hidden]="!count">{{ count }}</b>
+        </fd-ui-button>
+    </div>
+</div>

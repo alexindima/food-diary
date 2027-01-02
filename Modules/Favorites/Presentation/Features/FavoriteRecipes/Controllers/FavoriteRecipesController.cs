@@ -25,12 +25,26 @@ public sealed class FavoriteRecipesController(ISender mediator) : AuthorizedCont
     public Task<IActionResult> IsFavorite(Guid recipeId, [FromCurrentUser] Guid userId) =>
         HandleOk(recipeId.ToIsFavoriteQuery(userId), static value => value);
 
+    [HttpGet("lookup")]
+    [ProducesResponseType<IReadOnlyList<FavoriteRecipeLookupHttpResponse>>(StatusCodes.Status200OK)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    public Task<IActionResult> Lookup([FromCurrentUser] Guid userId, [FromQuery] Guid[] recipeIds) =>
+        HandleOk(recipeIds.ToLookupQuery(userId), static items => items.Select(item => item.ToHttpResponse()).ToArray());
+
     [HttpPost]
     [ProducesResponseType<FavoriteRecipeHttpResponse>(StatusCodes.Status200OK)]
     [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
     [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
     public Task<IActionResult> Add([FromCurrentUser] Guid userId, [FromBody] AddFavoriteRecipeHttpRequest request) =>
         HandleOk(request.ToCommand(userId), static value => value.ToHttpResponse());
+
+    [HttpPut("{id:guid}")]
+    [ProducesResponseType<FavoriteRecipeHttpResponse>(StatusCodes.Status200OK)]
+    [ProducesApiErrorResponse(StatusCodes.Status400BadRequest)]
+    [ProducesApiErrorResponse(StatusCodes.Status404NotFound)]
+    [ProducesApiErrorResponse(StatusCodes.Status409Conflict)]
+    public Task<IActionResult> Update(Guid id, [FromCurrentUser] Guid userId, [FromBody] UpdateFavoriteRecipeHttpRequest request) =>
+        HandleOk(request.ToCommand(userId, id), static value => value.ToHttpResponse());
 
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

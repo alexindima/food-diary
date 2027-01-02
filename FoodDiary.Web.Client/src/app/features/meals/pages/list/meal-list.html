@@ -84,8 +84,12 @@
                                 iconSize="sm"
                                 icon="star"
                                 [ariaLabel]="'MEAL_LIST.FAVORITES' | translate"
-                                [fdUiHint]="'MEAL_LIST.FAVORITES' | translate"
-                                (click)="openFavoritesAsync()"
+                                [fdUiHint]="
+                                    favoriteTotalCount()
+                                        ? ('FAVORITE_FOODS.DIARY_HINT' | translate: { count: favoriteTotalCount() })
+                                        : ('MEAL_LIST.FAVORITES' | translate)
+                                "
+                                (click)="openFavorites()"
                             >
                                 <span class="meal-list__favorite-label">{{ 'MEAL_LIST.FAVORITES' | translate }}</span>
                                 <span class="meal-list__favorite-count" [hidden]="favoriteTotalCount() === 0">{{

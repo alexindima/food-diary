@@ -20,7 +20,8 @@ public static class FavoriteProductHttpMappings {
 
     extension(UpdateFavoriteProductHttpRequest request) {
         public UpdateFavoriteProductCommand ToCommand(Guid userId, Guid favoriteProductId) =>
-                new(userId, favoriteProductId, request.Name, request.PreferredPortionAmount, request.ExpectedMeasurementRevision, request.PreserveName);
+            new(userId, favoriteProductId, request.Name, request.ResetPreferredPortion ? null : request.PreferredPortionAmount,
+                request.ExpectedMeasurementRevision, request.PreserveName);
     }
 
     extension(Guid id) {

@@ -1,20 +1,18 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { catchError, EMPTY, expand, map, type Observable, reduce } from 'rxjs';
+import { catchError, map, type Observable, of } from 'rxjs';
 
 import { environment } from '../../../../environments/environment';
 import { favoriteMealFromSdk } from '../../../shared/api/sdk/favorite-sdk.mapper';
 import { FavoriteMealsSdk } from '../../../shared/api/sdk/generated/api/favorite-meals.service';
 import { createSdkConnection } from '../../../shared/api/sdk/sdk-connection';
-import { sdkPage } from '../../../shared/api/sdk/sdk-response';
+import { requireSdkFields, sdkPage } from '../../../shared/api/sdk/sdk-response';
 import { rethrowApiError } from '../../../shared/lib/api-error.utils';
 import type { FavoriteMeal } from '../../../shared/models/meal.data';
 import type { PageOf } from '../../../shared/models/page-of.data';
-import type { FavoriteMealId, MealId } from '../../../shared/models/semantics/entity-id';
+import { entityId, type FavoriteMealId, type MealId } from '../../../shared/models/semantics/entity-id';
 
 const FAVORITE_PAGE_SIZE = 10;
-
-const LOOKUP_PAGE_SIZE = 100;
 
 @Service()
 export class FavoriteMealService {
@@ -30,10 +28,17 @@ export class FavoriteMealService {
         );
     }
 
-    public getLookupPage(): Observable<FavoriteMeal[]> {
-        return this.getPage(1, LOOKUP_PAGE_SIZE).pipe(
-            expand(page => (page.page < page.totalPages ? this.getPage(page.page + 1, LOOKUP_PAGE_SIZE) : EMPTY)),
-            reduce((items, page) => [...items, ...page.data], [] as FavoriteMeal[]),
+    public getLookupPage(mealIds: readonly MealId[]): Observable<Array<Pick<FavoriteMeal, 'id' | 'mealId'>>> {
+        if (mealIds.length === 0) {
+            return of([]);
+        }
+        return this.sdk.client.getFavoriteMealsLookup({ version: this.sdk.version, mealIds: [...new Set(mealIds)] }).pipe(
+            map(rows =>
+                rows.map(row => {
+                    const value = requireSdkFields(row, ['id', 'mealId']);
+                    return { id: entityId<'favorite-meal'>(value.id), mealId: entityId<'meal'>(value.mealId) };
+                }),
+            ),
             catchError((error: unknown) => rethrowApiError('Get favorite meals error', error)),
         );
     }

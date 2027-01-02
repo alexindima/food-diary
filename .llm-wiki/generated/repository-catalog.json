@@ -20,7 +20,7 @@
     "extractedApplicationModules": 37,
     "backendBusinessModules": 37,
     "controllers": 129,
-    "endpoints": 451,
+    "endpoints": 454,
     "agentGuides": 304,
     "documentationPages": 268
   },
@@ -5843,6 +5843,7 @@
           "Modules/Meals/Domain.Contracts/FoodDiary.Modules.Meals.Domain.Contracts.csproj",
           "Modules/Products/Domain.Contracts/FoodDiary.Modules.Products.Domain.Contracts.csproj",
           "Modules/Products/FoodQuality/FoodDiary.Modules.Products.FoodQuality.csproj",
+          "Modules/Recipes/Domain.Contracts/FoodDiary.Modules.Recipes.Domain.Contracts.csproj",
           "Modules/Users/Access.Contracts/FoodDiary.Modules.Users.Access.Contracts.csproj",
           "Modules/Users/Domain.Contracts/FoodDiary.Modules.Users.Domain.Contracts.csproj",
           "Shared/FoodDiary.Application.Contracts/FoodDiary.Application.Contracts.csproj",
@@ -17775,23 +17776,28 @@
           },
           {
             "verb": "GET",
-            "route": "/api/v{version:apiVersion}/favorite-meals/check/{mealId:guid}",
+            "route": "/api/v{version:apiVersion}/favorite-meals/lookup",
             "line": 23
+          },
+          {
+            "verb": "GET",
+            "route": "/api/v{version:apiVersion}/favorite-meals/check/{mealId:guid}",
+            "line": 29
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/favorite-meals",
-            "line": 28
+            "line": 34
           },
           {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/favorite-meals/{id:guid}/restore",
-            "line": 35
+            "line": 41
           },
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/favorite-meals/{id:guid}",
-            "line": 43
+            "line": 49
           }
         ]
       },
@@ -17843,14 +17849,24 @@
             "line": 23
           },
           {
+            "verb": "GET",
+            "route": "/api/v{version:apiVersion}/favorite-recipes/lookup",
+            "line": 28
+          },
+          {
             "verb": "POST",
             "route": "/api/v{version:apiVersion}/favorite-recipes",
-            "line": 28
+            "line": 34
+          },
+          {
+            "verb": "PUT",
+            "route": "/api/v{version:apiVersion}/favorite-recipes/{id:guid}",
+            "line": 41
           },
           {
             "verb": "DELETE",
             "route": "/api/v{version:apiVersion}/favorite-recipes/{id:guid}",
-            "line": 35
+            "line": 49
           }
         ]
       },

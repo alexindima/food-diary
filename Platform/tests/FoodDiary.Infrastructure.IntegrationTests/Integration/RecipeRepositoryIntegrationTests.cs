@@ -412,6 +412,46 @@ public sealed class RecipeRepositoryIntegrationTests(PostgresDatabaseFixture dat
     }
 
     [RequiresDockerFact]
+    public async Task FavoriteRecipeServing_UsesTheCurrentDetailRevisionAndPreservesUnknownNutrients() {
+        await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
+        var owner = User.Create($"portion-{Guid.NewGuid():N}@example.com", "hash");
+        var author = User.Create($"author-{Guid.NewGuid():N}@example.com", "hash");
+        var recipe = Recipe.Create(author.Id, "Public soup", 2, visibility: Visibility.Public);
+        recipe.SetCookedWeight(420);
+        var privateProduct = Product.Create(author.Id, "Private ingredient", MeasurementUnit.G,
+            100, 100, 130, 2, 1, 29, 0, 0, visibility: Visibility.Private, unknownNutrients: ProductNutrient.Fiber);
+        recipe.AddStep(1, "Cook").AddProductIngredient(privateProduct.Id, ProductUnitQuantity.FromUnits(200));
+        context.Users.AddRange(owner, author);
+        context.Products.Add(privateProduct);
+        context.Recipes.Add(recipe);
+        var favorite = FavoriteRecipe.Create(owner.Id, recipe.Id);
+        context.FavoriteRecipes.AddRange(favorite, FavoriteRecipe.Create(author.Id, recipe.Id));
+        await context.SaveChangesAsync();
+        var details = new RecipeOverviewReadService(context);
+        RecipeOverviewReadItem item = (await details.GetByIdsWithUsageAsync([recipe.Id], owner.Id, includePublic: true))[recipe.Id];
+        favorite.UpdatePreferredServings(RecipeServingQuantity.FromServings(1.25), item.ServingRevision);
+        await context.SaveChangesAsync();
+        var query = new FavoriteRecipeQuery(context);
+        FavoriteRecipeReadModel saved = Assert.Single((await query.GetPageReadModelsAsync(owner.Id, 1, 10, search: null)).Items);
+        Assert.Equal(item.ServingRevision, saved.ServingRevision);
+        Assert.Equal(1.25, saved.PreferredServings);
+        Assert.Equal(420, saved.CookedWeightGrams);
+        Assert.Equal(260, saved.TotalCalories);
+        Assert.Equal(4, saved.TotalProteins);
+        Assert.Equal("fiberPerBase", Assert.Single(saved.UnknownNutrients));
+        Assert.Empty(saved.IngredientNames);
+        Assert.Equal(favorite.Id.Value, Assert.Single(await query.GetLinksAsync(owner.Id, [recipe.Id])).Id);
+
+        recipe.SetCookedWeight(500);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+        FavoriteRecipeReadModel changed = Assert.Single((await query.GetPageReadModelsAsync(owner.Id, 1, 10, search: null)).Items);
+        Assert.Null(changed.PreferredServings);
+        Assert.NotEqual(saved.ServingRevision, changed.ServingRevision, StringComparer.Ordinal);
+        Assert.Empty(context.ChangeTracker.Entries());
+    }
+
+    [RequiresDockerFact]
     public async Task FavoriteRecipePage_PreservesVisibilitySearchPagingAndStepImages() {
         await using FoodDiaryDbContext context = await databaseFixture.CreateDbContextAsync();
         var owner = User.Create($"favorite-page-{Guid.NewGuid():N}@example.com", "hash");

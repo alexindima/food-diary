@@ -7,4 +7,6 @@ namespace FoodDiary.Modules.Favorites.Application.FavoriteRecipes.Commands.AddFa
 public record AddFavoriteRecipeCommand(
     Guid? UserId,
     Guid RecipeId,
-    string? Name) : ICommand<Result<FavoriteRecipeModel>>, IUserRequest;
+    string? Name,
+    double? PreferredServings = null,
+    string? ExpectedServingRevision = null) : ICommand<Result<FavoriteRecipeModel>>, IUserRequest;

@@ -36,11 +36,11 @@ import type { PageOf } from '../../../../shared/models/page-of.data';
 import { type FavoriteProduct, type Product, ProductFilters, ProductType } from '../../../../shared/models/product.data';
 import type { FavoriteProductId, ProductId } from '../../../../shared/models/semantics/entity-id';
 import { entityId } from '../../../../shared/models/semantics/entity-id';
-import { isConsumedQuantity } from '../../../../shared/models/semantics/meal-quantity';
 import { resolvePaginationPage } from '../../../../shared/navigation/pagination-query.utils';
 import { ViewportService } from '../../../../shared/platform/viewport.service';
 import { NutritionDataInvalidationService } from '../../../../shared/state/nutrition-data-invalidation.service';
 import { afterOwnedDialogClosed } from '../../../../shared/ui/after-owned-dialog-closed';
+import { openFavoriteFoods } from '../../../meals/contracts/favorite-foods';
 import { QuickMealService } from '../../../meals/contracts/quick-meal';
 import { FavoriteProductService } from '../../api/favorite-product.service';
 import { ProductService } from '../../api/product.service';
@@ -57,10 +57,6 @@ import type {
     ProductListFiltersDialogData,
     ProductListFiltersDialogResult,
 } from '../../components/list/product-list-filters-dialog/product-list-filters-dialog.types';
-import {
-    ProductFavoritesPickerComponent,
-    type ProductFavoritesPickerData,
-} from '../../dialogs/product-favorites-picker/product-favorites-picker';
 import type { OpenFoodFactsProduct } from '../../models/open-food-facts.data';
 import { ProductFavoriteChangesService } from '../favorites/product-favorite-changes.service';
 import { productSearchSeed } from '../manage/product-search-seed';
@@ -548,74 +544,12 @@ export class ProductListFacade {
     }
 
     public openFavorites(): void {
-        const dialog = this.fdDialogService.open<ProductFavoritesPickerComponent, ProductFavoritesPickerData, boolean>(
-            ProductFavoritesPickerComponent,
-            {
-                size: 'md',
-                data: {
-                    repeat: favorite =>
-                        this.productService.getById(favorite.productId).pipe(
-                            map(product => {
-                                if (
-                                    product === null ||
-                                    !sameFavoriteMeasurement(product, favorite) ||
-                                    product.favoriteProductId !== favorite.id ||
-                                    (product.preferredPortionAmount ?? product.defaultPortionAmount) !== favorite.preferredPortionAmount
-                                ) {
-                                    return false;
-                                }
-                                return this.quickMealService.addProductWithUndo(product, favorite.preferredPortionAmount);
-                            }),
-                        ),
-                    remove: favorite =>
-                        this.favoriteProductService.remove(favorite.id).pipe(
-                            tap(() => {
-                                this.syncProductFavoriteState(favorite.productId, false, null);
-                                this.applyFavoriteCountDelta(-1);
-                                if (this.favoritesOnly()) {
-                                    this.reloadCurrentPage();
-                                }
-                            }),
-                            map(() => true),
-                        ),
-                    restore: favorite =>
-                        this.productService.getById(favorite.productId).pipe(
-                            switchMap(product => {
-                                if (product === null || !sameFavoriteMeasurement(product, favorite)) {
-                                    return of(false);
-                                }
-                                return this.favoriteProductService
-                                    .add(
-                                        favorite.productId,
-                                        favorite.name ?? undefined,
-                                        favorite.preferredPortionAmount,
-                                        product.measurementRevision ?? 0,
-                                    )
-                                    .pipe(
-                                        tap(restored => {
-                                            favorite.id = restored.id;
-                                            this.syncProductFavoriteState(
-                                                favorite.productId,
-                                                true,
-                                                restored.id,
-                                                restored.preferredPortionAmount,
-                                            );
-                                            this.applyFavoriteCountDelta(1);
-                                            if (this.favoritesOnly()) {
-                                                this.reloadCurrentPage();
-                                            }
-                                        }),
-                                        map(() => true),
-                                    );
-                            }),
-                        ),
-                },
+        openFavoriteFoods(this.fdDialogService, this.destroyRef, {
+            tab: 'products',
+            changed: () => {
+                this.requestOverview();
             },
-        );
-        const unregisterClose = this.destroyRef.onDestroy(() => {
-            dialog.close();
-        });
-        dialog.afterClosed().pipe(takeUntilDestroyed(this.destroyRef), finalize(unregisterClose)).subscribe();
+        }).subscribe();
     }
 
     public onProductFavoriteToggle(product: Product): void {
@@ -631,7 +565,7 @@ export class ProductListFacade {
         }
 
         this.favoriteProductService
-            .add(product.id, product.name, product.defaultPortionAmount, product.measurementRevision ?? 0)
+            .add(product.id, undefined, undefined, product.measurementRevision ?? 0)
             .pipe(
                 takeUntilDestroyed(this.destroyRef),
                 finalize(() => {
@@ -640,7 +574,12 @@ export class ProductListFacade {
             )
             .subscribe({
                 next: favorite => {
-                    this.syncProductFavoriteState(product.id, true, favorite.id, favorite.preferredPortionAmount);
+                    this.syncProductFavoriteState(
+                        product.id,
+                        true,
+                        favorite.id,
+                        favorite.hasPreferredPortion === true ? favorite.preferredPortionAmount : null,
+                    );
                     this.applyFavoriteCountDelta(1);
                     if (this.favoritesOnly() || (this.queryState !== null && this.productData.isLoading())) {
                         this.reloadCurrentPage();
@@ -908,12 +847,3 @@ type ProductSearchFormValues = {
     search: string | null;
     onlyMine: boolean;
 };
-
-function sameFavoriteMeasurement(product: Product, favorite: FavoriteProduct): boolean {
-    return (
-        isConsumedQuantity(favorite.preferredPortionAmount) &&
-        product.id === favorite.productId &&
-        product.baseUnit.toUpperCase() === favorite.baseUnit.toUpperCase() &&
-        (product.measurementRevision ?? 0) === (favorite.measurementRevision ?? 0)
-    );
-}

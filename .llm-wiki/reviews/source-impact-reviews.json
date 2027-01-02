@@ -88,6 +88,11 @@
           "reviewReason": "The existing recipe editor and detail flow consume the optional cookedWeightGrams property. Both user and admin SDKs were regenerated from the API and checked against the export. The existing SDK generation and Angular integration instructions still apply."
         },
         {
+          "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
+          "sha256": "10ea7c4c2c9d261157a1857ad469a06b190658e0855eefdcbb3b27dadde23225",
+          "reviewReason": "Reviewed SDK adapters and the user OpenAPI lookup and serving operations after retaining the original numeric product amount property and introducing an optional reset flag. The generated user SDK verified all 46 groups. The guide still describes how these feature adapters consume the user client."
+        },
+        {
           "path": "FoodDiary.Web.Client/projects/fd-ui-kit/AGENTS.md",
           "sha256": "c5e156f7c6aeda2ba3b3397e247b2b97f37c52fd6a4e6dc1e0cb7655002bfac8",
           "reviewReason": "The frontend and UI kit SCSS guides now illustrate grouped spacing with --fd-space-card-group-gap. The module boundaries, indexed routes and selectors, public component contracts and browser evidence requirements remain unchanged."
@@ -103,10 +108,10 @@
           "reviewReason": "Reviewed the optional Barcode query on GET products and the ProductService adapter. Both general search and exact barcode lookup still use the generated Products client with language context and paginated mapping. Checked the OpenAPI snapshots and regenerated user and bot SDKs. The documented ownership and generation workflow still applies."
         }
       ],
-      "reason": "Reviewed admin-meal-plan-editor.ts. Only the standalone FdUiCardSurfaceDirective import and registration changed. The editor still forwards original.revision as expectedRevision for replacement, omits it on creation and preserves the draft on a conflict. The module guidance remains accurate.",
+      "reason": "Reviewed SDK adapters and the user OpenAPI lookup and serving operations after retaining the original numeric product amount property and introducing an optional reset flag. The generated user SDK verified all 46 groups. The guide still describes how these feature adapters consume the user client.",
       "baseRef": "HEAD",
-      "gitHead": "5c5e802117801b787669fc5c8972adb4f7949c68",
-      "reviewedAtUtc": "2027-01-02T02:08:04.8874067Z"
+      "gitHead": "cec254a3fd707d75d8f62d67b829ae0fb174d872",
+      "reviewedAtUtc": "2027-01-02T07:23:52.7103167Z"
     },
     {
       "pageId": "module.mail-services",
@@ -207,14 +212,14 @@
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "529b29e0709b87a020a73e1a3c69f47cad9677e30f84226640598c2389e009bf",
-          "reviewReason": "Dietologist references the narrow Meals.Domain.Contracts project for meal identity and type. A no-tracking read model checks the entry and the client task owns the link, so meal mutations remain with Meals."
+          "sha256": "91b33607a92bdfeb36ae96d509b338df7301eb8935c453fb0662bf2a55bc18cd",
+          "reviewReason": "LookupFavoriteRecipesQueryHandler uses RecipeId for the bounded lookup of visible recipes. Favorites.Application now directly references Recipes.Domain.Contracts for that value type. ProductionProjectReferences_MatchDependencyMatrix and AllProductionProjects_AreCoveredByDependencyMatrix passed. The dependency follows the documented module boundaries and the existing index and review rules remain applicable."
         }
       ],
-      "reason": "Dietologist references the narrow Meals.Domain.Contracts project for meal identity and type. A no-tracking read model checks the entry and the client task owns the link, so meal mutations remain with Meals.",
+      "reason": "LookupFavoriteRecipesQueryHandler uses RecipeId for the bounded lookup of visible recipes. Favorites.Application now directly references Recipes.Domain.Contracts for that value type. ProductionProjectReferences_MatchDependencyMatrix and AllProductionProjects_AreCoveredByDependencyMatrix passed. The dependency follows the documented module boundaries and the existing index and review rules remain applicable.",
       "baseRef": "HEAD",
-      "gitHead": "b60b170a313a8b066ca2b7e9284de72bd15893c0",
-      "reviewedAtUtc": "2026-12-31T17:29:30.6761398Z"
+      "gitHead": "cec254a3fd707d75d8f62d67b829ae0fb174d872",
+      "reviewedAtUtc": "2027-01-02T07:16:57.9137674Z"
     },
     {
       "pageId": "system.architecture-health-index",
@@ -222,25 +227,20 @@
       "pageSha256": "196c55b777c88d8d8f3f1eb9014ea5e6284a7c73368b2df80d55865d11f8b75e",
       "sources": [
         {
-          "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "13d56eabfbf6ea595d913748becef0e25e871ac0ac23a20fbccc2fcb0bab2e40",
-          "reviewReason": "Checked the refreshed Meals and AI symbols, test references and Angular candidates. MealRepeatItems is exercised through its host. The project graph has zero dependency violations and zero cycle nodes. Candidate and reference metrics keep the documented interpretation."
-        },
-        {
           "path": "docs/architecture/module-dependencies.json",
           "sha256": "5ac96bc58d73d2e97f020ba4bf1ae44c317613f15385867f9e1834371408d041",
           "reviewReason": "WeeklyCheckIn.Application now references FeatureRollouts.Contracts in AssistantFeature and Usda.Contracts in AnalysisSnapshotBuilder. The matrix tests and dependency manifest agree on both. The index contains 1891 production edges and zero violations. The page now describes gaps based on indexed test references."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "529b29e0709b87a020a73e1a3c69f47cad9677e30f84226640598c2389e009bf",
-          "reviewReason": "Checked the Dietologist dependencies on Meals.Domain.Contracts against the executable project matrix. The regenerated graph reports no enforced drift. The documented cycle and dependency checks remain applicable."
+          "sha256": "91b33607a92bdfeb36ae96d509b338df7301eb8935c453fb0662bf2a55bc18cd",
+          "reviewReason": "LookupFavoriteRecipesQueryHandler uses RecipeId for the bounded lookup of visible recipes. Favorites.Application now directly references Recipes.Domain.Contracts for that value type. ProductionProjectReferences_MatchDependencyMatrix and AllProductionProjects_AreCoveredByDependencyMatrix passed. The dependency follows the documented module boundaries and the existing index and review rules remain applicable."
         }
       ],
-      "reason": "Checked the refreshed Meals and AI symbols, test references and Angular candidates. MealRepeatItems is exercised through its host. The project graph has zero dependency violations and zero cycle nodes. Candidate and reference metrics keep the documented interpretation.",
+      "reason": "LookupFavoriteRecipesQueryHandler uses RecipeId for the bounded lookup of visible recipes. Favorites.Application now directly references Recipes.Domain.Contracts for that value type. ProductionProjectReferences_MatchDependencyMatrix and AllProductionProjects_AreCoveredByDependencyMatrix passed. The dependency follows the documented module boundaries and the existing index and review rules remain applicable.",
       "baseRef": "HEAD",
-      "gitHead": "ce146a012b6699cbd54cf88ed3b3d9394700ad70",
-      "reviewedAtUtc": "2027-01-01T22:36:26.1652452Z"
+      "gitHead": "cec254a3fd707d75d8f62d67b829ae0fb174d872",
+      "reviewedAtUtc": "2027-01-02T07:16:58.1504338Z"
     },
     {
       "pageId": "system.backend-contract-index",
@@ -622,14 +622,14 @@
         },
         {
           "path": "Hosts/tests/FoodDiary.Web.Api.IntegrationTests/Snapshots/openapi-full-contract.json",
-          "sha256": "6d02815058d2ed69eeac486fae38cf3d3c54f5717f8873ce1a7da785d5022b3d",
-          "reviewReason": "Reviewed the user, bot and full OpenAPI contracts and the governance table. Recognition confirmation and repeat-selection are additional POST operations. Food clarifications extend recognition results, existing repeat remains available, and the new selection reuses the repeat-day undo receipt. The SDK generation and compatibility review procedures still apply."
+          "sha256": "e6c108248899af0204be619f165d1f4c9a9c9b1d4566c098af4e2c309f2ae9ed",
+          "reviewReason": "Reviewed the full snapshot after adding favorite lookups, recipe serving updates and explicit product portion reset. Comparing against HEAD returned 31 additive changes, zero structural breaks and zero behavioral restrictions. The documented snapshot comparison and approval process still applies."
         }
       ],
-      "reason": "Reviewed the user, bot and full OpenAPI contracts and the governance table. Recognition confirmation and repeat-selection are additional POST operations. Food clarifications extend recognition results, existing repeat remains available, and the new selection reuses the repeat-day undo receipt. The SDK generation and compatibility review procedures still apply.",
+      "reason": "Reviewed the full snapshot after adding favorite lookups, recipe serving updates and explicit product portion reset. Comparing against HEAD returned 31 additive changes, zero structural breaks and zero behavioral restrictions. The documented snapshot comparison and approval process still applies.",
       "baseRef": "HEAD",
-      "gitHead": "ce146a012b6699cbd54cf88ed3b3d9394700ad70",
-      "reviewedAtUtc": "2027-01-01T22:36:25.0247259Z"
+      "gitHead": "cec254a3fd707d75d8f62d67b829ae0fb174d872",
+      "reviewedAtUtc": "2027-01-02T07:23:53.6390949Z"
     },
     {
       "pageId": "workflow-architecture-health-review",
@@ -637,25 +637,20 @@
       "pageSha256": "f9280040ad9925e542da984707e554c27c0b988020f83e16a0c21ed937ea7f96",
       "sources": [
         {
-          "path": ".llm-wiki/generated/architecture-health-index.json",
-          "sha256": "13d56eabfbf6ea595d913748becef0e25e871ac0ac23a20fbccc2fcb0bab2e40",
-          "reviewReason": "Checked the refreshed Meals and AI symbols, test references and Angular candidates. MealRepeatItems is exercised through its host. The project graph has zero dependency violations and zero cycle nodes. Candidate and reference metrics keep the documented interpretation."
-        },
-        {
           "path": "docs/architecture/backend-modules.json",
           "sha256": "e06f7fda483b1778045c087e78f96d8bdbd66e6d444744e06148c743526e75e2",
           "reviewReason": "The matrix covers all 1892 production edges including the typed ProductId reference from Meals to Products.Domain.Contracts. The diary loads MealRepeatDayDialogComponent dynamically. Its absence from static selector consumers is consistent with the existing dynamic-use review steps."
         },
         {
           "path": "Tooling/tests/FoodDiary.ArchitectureTests/ProjectDependencyMatrixTests.cs",
-          "sha256": "529b29e0709b87a020a73e1a3c69f47cad9677e30f84226640598c2389e009bf",
-          "reviewReason": "Compared the Meals.Domain.Contracts dependencies with the project-reference rules for dietitian tasks. Dependency checks report no drift and the same matrix and health views still govern the review."
+          "sha256": "91b33607a92bdfeb36ae96d509b338df7301eb8935c453fb0662bf2a55bc18cd",
+          "reviewReason": "LookupFavoriteRecipesQueryHandler uses RecipeId for the bounded lookup of visible recipes. Favorites.Application now directly references Recipes.Domain.Contracts for that value type. ProductionProjectReferences_MatchDependencyMatrix and AllProductionProjects_AreCoveredByDependencyMatrix passed. The dependency follows the documented module boundaries and the existing index and review rules remain applicable."
         }
       ],
-      "reason": "Checked the refreshed Meals and AI symbols, test references and Angular candidates. MealRepeatItems is exercised through its host. The project graph has zero dependency violations and zero cycle nodes. Candidate and reference metrics keep the documented interpretation.",
+      "reason": "LookupFavoriteRecipesQueryHandler uses RecipeId for the bounded lookup of visible recipes. Favorites.Application now directly references Recipes.Domain.Contracts for that value type. ProductionProjectReferences_MatchDependencyMatrix and AllProductionProjects_AreCoveredByDependencyMatrix passed. The dependency follows the documented module boundaries and the existing index and review rules remain applicable.",
       "baseRef": "HEAD",
-      "gitHead": "ce146a012b6699cbd54cf88ed3b3d9394700ad70",
-      "reviewedAtUtc": "2027-01-01T22:36:28.8901329Z"
+      "gitHead": "cec254a3fd707d75d8f62d67b829ae0fb174d872",
+      "reviewedAtUtc": "2027-01-02T07:16:58.3930780Z"
     },
     {
       "pageId": "workflow-backend-contract-review",

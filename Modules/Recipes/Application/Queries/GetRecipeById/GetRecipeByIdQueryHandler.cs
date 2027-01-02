@@ -1,4 +1,6 @@
 using FoodDiary.Modules.Recipes.Application.Mappings;
+using FoodDiary.Mediator;
+using FoodDiary.Modules.Favorites.Contracts.FavoriteRecipes.Queries.ReadFavoriteRecipeOverview;
 using FoodDiary.Modules.Recipes.Domain.Contracts.ValueObjects.Ids;
 using FoodDiary.Application.Contracts.Common.Abstractions.Messaging;
 using FoodDiary.Application.Contracts.Common.Abstractions.Persistence;
@@ -20,7 +22,8 @@ public sealed class GetRecipeByIdQueryHandler(
     ICurrentUserAccessService currentUserAccessService,
     IReadSnapshotExecutor snapshots,
     IRecipePublicationQueue? publicationQueue = null,
-    RecipePublicationPreviewReader? previewReader = null)
+    RecipePublicationPreviewReader? previewReader = null,
+    ISender? sender = null)
     : IQueryHandler<GetRecipeByIdQuery, Result<RecipeModel>> {
     private static readonly ReadSnapshotBudget SnapshotBudget = new(TimeSpan.FromSeconds(15), MaximumQueries: 16);
 
@@ -65,6 +68,11 @@ public sealed class GetRecipeByIdQueryHandler(
             model = includeDraft
                 ? await RecipePublicationDraft.WithOwnerPreviewAsync(model, state, userId, previewReader, cancellationToken)
                 : RecipePublicationDraft.WithPublication(model, state, preview: null);
+        }
+        if (sender is not null) {
+            FavoriteRecipeOverviewModel favorites = await sender.Send(
+                new ReadFavoriteRecipeOverviewQuery(userId, [recipeId], IncludeSummary: false), cancellationToken);
+            model = model.WithFavorite(favorites.Items.SingleOrDefault());
         }
         return Result.Success(model);
     }

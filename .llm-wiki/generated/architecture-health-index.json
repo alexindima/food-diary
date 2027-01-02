@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "summary": {
-    "productionProjectEdges": 1895,
+    "productionProjectEdges": 1896,
     "dependencyViolations": 0,
     "unusedAllowances": 0,
     "untrackedProductionProjects": 0,
@@ -10,9 +10,9 @@
     "moduleHotspotReviewCandidates": 4,
     "ambiguousBackendContracts": 38,
     "unconsumedBackendContracts": 0,
-    "selectorUnreferencedComponents": 133,
+    "selectorUnreferencedComponents": 131,
     "routedStandaloneComponents": 79,
-    "componentsWithoutDirectSpecs": 343,
+    "componentsWithoutDirectSpecs": 346,
     "criticalSymbolsWithoutTestReferences": 67,
     "explicitDebtMarkers": 14
   },
@@ -1535,20 +1535,20 @@
       "specPath": null
     },
     {
+      "class": "FavoriteFoodsDialogComponent",
+      "selector": "fd-favorite-foods-dialog",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/favorite-foods-dialog/favorite-foods-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/favorite-foods-dialog/favorite-foods-dialog.html",
+      "specPath": null
+    },
+    {
       "class": "MealDetailComponent",
       "selector": "fd-meal-detail",
       "feature": "meals",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/detail/meal-detail/meal-detail.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/meals/components/detail/meal-detail/meal-detail.html",
       "specPath": "FoodDiary.Web.Client/src/app/features/meals/components/detail/meal-detail/meal-detail.spec.ts"
-    },
-    {
-      "class": "MealFavoritesPickerComponent",
-      "selector": "fd-meal-favorites-picker",
-      "feature": "meals",
-      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-favorites-picker/meal-favorites-picker.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-favorites-picker/meal-favorites-picker.html",
-      "specPath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-favorites-picker/meal-favorites-picker.spec.ts"
     },
     {
       "class": "MealListFiltersDialogComponent",
@@ -1653,14 +1653,6 @@
       "path": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-detail/product-detail.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-detail/product-detail.html",
       "specPath": "FoodDiary.Web.Client/src/app/features/products/components/detail/product-detail/product-detail.spec.ts"
-    },
-    {
-      "class": "ProductFavoritesPickerComponent",
-      "selector": "fd-product-favorites-picker",
-      "feature": "products",
-      "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-favorites-picker/product-favorites-picker.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-favorites-picker/product-favorites-picker.html",
-      "specPath": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-favorites-picker/product-favorites-picker.spec.ts"
     },
     {
       "class": "ProductListDialogComponent",
@@ -1773,14 +1765,6 @@
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-detail/recipe-detail.ts",
       "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-detail/recipe-detail.html",
       "specPath": "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-detail/recipe-detail.spec.ts"
-    },
-    {
-      "class": "RecipeFavoritesPickerComponent",
-      "selector": "fd-recipe-favorites-picker",
-      "feature": "recipes",
-      "path": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-favorites-picker/recipe-favorites-picker.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-favorites-picker/recipe-favorites-picker.html",
-      "specPath": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-favorites-picker/recipe-favorites-picker.spec.ts"
     },
     {
       "class": "RecipeImportPreviewComponent",
@@ -8387,6 +8371,69 @@
       "specPath": null
     },
     {
+      "class": "FavoriteFoodsDialogComponent",
+      "selector": "fd-favorite-foods-dialog",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/favorite-foods-dialog/favorite-foods-dialog.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/favorite-foods-dialog/favorite-foods-dialog.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/dialogs/favorite-foods-dialog/favorite-foods-dialog.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "FavoriteQuantityComponent",
+      "selector": "fd-favorite-quantity",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/favorite-foods-dialog/favorite-quantity.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/favorite-foods-dialog/favorite-quantity.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/dialogs/favorite-foods-dialog/favorite-foods-dialog.scss"
+      ],
+      "inputs": [
+        {
+          "name": "portion",
+          "type": "PortionRow",
+          "required": true
+        }
+      ],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "FavoriteRowsComponent",
+      "selector": "fd-favorite-rows",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/favorite-foods-dialog/favorite-rows.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/favorite-foods-dialog/favorite-rows.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/dialogs/favorite-foods-dialog/favorite-foods-dialog.scss"
+      ],
+      "inputs": [],
+      "outputs": [],
+      "specPath": null
+    },
+    {
+      "class": "FavoriteSummaryComponent",
+      "selector": "fd-favorite-summary",
+      "feature": "meals",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/favorite-foods-dialog/favorite-summary.ts",
+      "templatePath": "FoodDiary.Web.Client/src/app/features/meals/dialogs/favorite-foods-dialog/favorite-summary.html",
+      "stylePaths": [
+        "FoodDiary.Web.Client/src/app/features/meals/dialogs/favorite-foods-dialog/favorite-foods-dialog.scss"
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "apply",
+          "type": ""
+        }
+      ],
+      "specPath": null
+    },
+    {
       "class": "MealDayMacrosComponent",
       "selector": "fd-meal-day-macros",
       "feature": "meals",
@@ -9492,77 +9539,6 @@
       "stylePaths": [],
       "inputs": [],
       "outputs": [],
-      "specPath": null
-    },
-    {
-      "class": "FavoriteProductRowComponent",
-      "selector": "fd-favorite-product-row",
-      "feature": "products",
-      "path": "FoodDiary.Web.Client/src/app/features/products/components/favorite-product-row/favorite-product-row.ts",
-      "templatePath": "FoodDiary.Web.Client/src/app/features/products/components/favorite-product-row/favorite-product-row.html",
-      "stylePaths": [
-        "FoodDiary.Web.Client/src/app/features/products/components/favorite-product-row/favorite-product-row.scss"
-      ],
-      "inputs": [
-        {
-          "name": "product",
-          "type": "FavoriteProduct",
-          "required": true
-        },
-        {
-          "name": "removed",
-          "type": "",
-          "required": false
-        },
-        {
-          "name": "restoring",
-          "type": "",
-          "required": false
-        },
-        {
-          "name": "restoreFailed",
-          "type": "",
-          "required": false
-        },
-        {
-          "name": "focusRequested",
-          "type": "",
-          "required": false
-        },
-        {
-          "name": "removing",
-          "type": "",
-          "required": false
-        },
-        {
-          "name": "loading",
-          "type": "",
-          "required": false
-        },
-        {
-          "name": "disabled",
-          "type": "",
-          "required": false
-        }
-      ],
-      "outputs": [
-        {
-          "name": "remove",
-          "type": "FavoriteProduct"
-        },
-        {
-          "name": "restore",
-          "type": "FavoriteProduct"
-        },
-        {
-          "name": "focusHandled",
-          "type": ""
-        },
-        {
-          "name": "add",
-          "type": "FavoriteProduct"
-        }
-      ],
       "specPath": null
     },
     {

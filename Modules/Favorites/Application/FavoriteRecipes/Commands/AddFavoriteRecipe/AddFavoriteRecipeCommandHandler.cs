@@ -51,6 +51,10 @@ public sealed class AddFavoriteRecipeCommandHandler(
         }
 
         var favorite = FavoriteRecipe.Create(userId, recipeId, command.Name);
+        if (command.PreferredServings.HasValue && FavoriteRecipePortion.Apply(favorite, command.PreferredServings,
+            command.ExpectedServingRevision, recipe.ServingRevision) is { } error) {
+            return Result.Failure<FavoriteRecipeModel>(error);
+        }
         await favoriteRecipeRepository.AddAsync(favorite, cancellationToken);
 
         return Result.Success(favorite.ToModel(recipe));

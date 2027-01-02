@@ -1,4 +1,5 @@
 using FoodDiary.Modules.Meals.Domain.Contracts.ValueObjects.Ids;
+using FoodDiary.Modules.Products.Domain.Contracts.Enums;
 using FoodDiary.Results;
 using FoodDiary.Modules.Meals.Application.Abstractions.Models;
 using FoodDiary.Modules.Meals.Application.Abstractions.Common;
@@ -37,6 +38,9 @@ public sealed class FavoriteMealSourceReadService(IMealProjectionReadRepository 
                 meal.TotalProteins,
                 meal.TotalFats,
                 meal.TotalCarbs,
-                meal.ItemCount);
+                meal.ItemCount) {
+                    TotalFiber = meal.TotalFiber,
+                    UnknownNutrients = ProductNutrientFields.Format(meal.UnknownNutrients),
+                };
     }
 }

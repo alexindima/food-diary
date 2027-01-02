@@ -21,6 +21,7 @@ export interface FavoriteProductHttpResponse {
     defaultPortionAmount?: number;
     fatsPerBase?: number;
     fiberPerBase?: number;
+    hasPreferredPortion?: boolean;
     id?: string;
     imageUrl?: string | null;
     imageUrls?: Array<string>;

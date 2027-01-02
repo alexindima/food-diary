@@ -1,9 +1,0 @@
-@use '../../dialogs/item-select-dialog/picker-dialog';
-
-:host {
-    display: block;
-}
-
-fd-ui-dialog-shell {
-    @include picker-dialog.compact;
-}

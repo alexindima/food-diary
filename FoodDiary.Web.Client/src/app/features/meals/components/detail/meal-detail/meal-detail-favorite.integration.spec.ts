@@ -6,7 +6,6 @@ import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import { expect, it, onTestFinished, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
-import type { FavoriteMealHttpResponse } from '../../../../../shared/api/sdk/generated/model/favorite-meal-http-response';
 import { createEmptyProductSnapshot, type Meal, MealSourceType } from '../../../../../shared/models/meal.data';
 import { utcInstant } from '../../../../../shared/models/semantics/date-value';
 import { entityId } from '../../../../../shared/models/semantics/entity-id';
@@ -15,7 +14,6 @@ import type { MealDetailActionResult } from '../meal-detail-lib/meal-detail.type
 import { MealDetailComponent } from './meal-detail';
 
 const FAVORITES_URL = 'http://localhost:5300/api/v1/favorite-meals';
-const LOOKUP_LIMIT = 100;
 const CALORIES = 52;
 const SERVED_GRAMS = 100;
 const MEAL_ID = entityId<'meal'>('favorite-meal-detail');
@@ -23,16 +21,7 @@ const OLD_FAVORITE_ID = entityId<'favorite-meal'>('old-favorite');
 const replacement = {
     id: 'replacement-favorite',
     mealId: MEAL_ID,
-    createdAtUtc: '2026-11-21T10:15:00Z',
-    mealDate: '2026-11-20T09:00:00Z',
-    name: null,
-    mealType: 'BREAKFAST',
-    totalCalories: CALORIES,
-    totalProteins: 0,
-    totalFats: 0,
-    totalCarbs: 0,
-    itemCount: 1,
-} satisfies FavoriteMealHttpResponse;
+};
 const meal: Meal = {
     id: MEAL_ID,
     date: utcInstant('2026-11-20T09:00:00Z'),
@@ -82,11 +71,9 @@ it.each([
         statusText: 'Not Found',
     });
 
-    const lookup = http.expectOne(request => request.method === 'GET' && request.url === `${FAVORITES_URL}/page`);
-    expect(lookup.request.params.get('page')).toBe('1');
-    expect(lookup.request.params.get('limit')).toBe(String(LOOKUP_LIMIT));
-    const data = currentFavorite === null ? [] : [currentFavorite];
-    lookup.flush({ data, page: 1, limit: LOOKUP_LIMIT, totalItems: data.length, totalPages: 1 });
+    const lookup = http.expectOne(request => request.method === 'GET' && request.url === `${FAVORITES_URL}/lookup`);
+    expect(lookup.request.params.getAll('mealIds')).toEqual([meal.id]);
+    lookup.flush(currentFavorite === null ? [] : [currentFavorite]);
 
     if (currentFavorite !== null) {
         http.expectOne({ method: 'DELETE', url: `${FAVORITES_URL}/${currentFavorite.id}` }).flush(null, {

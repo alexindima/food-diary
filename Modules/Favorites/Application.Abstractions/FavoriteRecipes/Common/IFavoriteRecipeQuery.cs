@@ -6,6 +6,9 @@ using FoodDiary.Modules.Users.Domain.Contracts.ValueObjects.Ids;
 namespace FoodDiary.Modules.Favorites.Application.Abstractions.FavoriteRecipes.Common;
 
 public interface IFavoriteRecipeQuery {
+    Task<IReadOnlyList<FavoriteRecipeLinkReadModel>> GetLinksAsync(
+        UserId userId, IReadOnlyCollection<RecipeId> recipeIds, CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<FavoriteRecipeReadModel>> GetByRecipeIdsReadModelsAsync(UserId userId, IReadOnlyCollection<RecipeId> recipeIds, CancellationToken cancellationToken = default);
 
     Task<(IReadOnlyList<FavoriteRecipeReadModel> Items, int Total)> GetPageReadModelsAsync(

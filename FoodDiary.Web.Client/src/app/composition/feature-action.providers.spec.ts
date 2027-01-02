@@ -13,6 +13,7 @@ import { HydrationService } from '../features/hydration/api/hydration.service';
 import { HYDRATION_ACTIONS } from '../features/hydration/contracts/hydration-actions';
 import { FavoriteMealService } from '../features/meals/api/favorite-meal.service';
 import { MealService } from '../features/meals/api/meal.service';
+import { FAVORITE_PRODUCTS, FAVORITE_RECIPES } from '../features/meals/contracts/favorite-foods';
 import { FAVORITE_MEAL_ACTIONS, MEAL_ACTIONS } from '../features/meals/contracts/meal-actions';
 import { NutritionAssistantService } from '../features/nutrition-assistant/api/nutrition-assistant.service';
 import {
@@ -21,6 +22,7 @@ import {
     READ_ASSISTANT_CONSENT,
 } from '../features/nutrition-assistant/contracts/assistant-availability';
 import { PremiumBillingService } from '../features/premium/api/premium-billing.service';
+import { FavoriteProductService } from '../features/products/api/favorite-product.service';
 import { OpenFoodFactsService } from '../features/products/api/open-food-facts.service';
 import { ProductService } from '../features/products/api/product.service';
 import {
@@ -29,6 +31,7 @@ import {
     PRODUCT_PICKER,
     RECENT_PRODUCTS,
 } from '../features/products/contracts/product-lookup';
+import { FavoriteRecipeService } from '../features/recipes/api/favorite-recipe.service';
 import { RecipeService } from '../features/recipes/api/recipe.service';
 import { INGREDIENT_RECIPES, RECIPE_LOOKUP, RECIPE_PICKER } from '../features/recipes/contracts/recipe-lookup';
 import { ClientTasksService } from '../features/recommendations/api/client-tasks.service';
@@ -45,6 +48,7 @@ import { usdaFoodId } from '../shared/models/semantics/usda-food-id';
 import { FEATURE_ACTION_PROVIDERS } from './feature-action.providers';
 
 const HYDRATION_AMOUNT = 250;
+const FAVORITES_PAGE_SIZE = 10;
 const hydrationOwner = {
     getEntriesUtc: vi.fn(() => of([])),
     addEntry: vi.fn(() => of({ id: 'entry', timestampUtc: '2026-10-07T00:00:00Z', amountMl: HYDRATION_AMOUNT })),
@@ -56,6 +60,88 @@ const relationshipOwner = {
     updatePermissions: vi.fn(() => of(undefined)),
     revokeRelationship: vi.fn(() => of(undefined)),
 };
+
+describe('Saved portions composition', () => {
+    const standardAmount = 100;
+    const personalAmount = 125;
+    it.each([true, false])('restores a product with a personal portion only when explicitly saved (%s)', async hasPreferredPortion => {
+        const product = {
+            id: entityId<'favorite-product'>('saved'),
+            productId: entityId<'product'>('milk'),
+            createdAtUtc: utcInstant('2026-06-01T08:00:00Z'),
+            productName: 'Milk',
+            caloriesPerBase: 60,
+            proteinsPerBase: 4,
+            fatsPerBase: 3,
+            carbsPerBase: 5,
+            fiberPerBase: 0,
+            alcoholPerBase: 0,
+            qualityScore: 80,
+            qualityGrade: 'green' as const,
+            baseUnit: 'ML',
+            defaultPortionAmount: standardAmount,
+            isOwnedByCurrentUser: false,
+            preferredPortionAmount: hasPreferredPortion ? personalAmount : standardAmount,
+            hasPreferredPortion,
+            measurementRevision: 3,
+        };
+        const result = { ...product, id: entityId<'favorite-product'>('new-id') };
+        const owner = {
+            getPage: vi.fn(() => of({ data: [product] })),
+            add: vi.fn(() => of(result)),
+            remove: vi.fn(() => of(undefined)),
+            update: vi.fn(() => of(product)),
+        };
+        TestBed.configureTestingModule({ providers: [...FEATURE_ACTION_PROVIDERS, { provide: FavoriteProductService, useValue: owner }] });
+        const actions = TestBed.inject(FAVORITE_PRODUCTS);
+        await firstValueFrom(actions.page(2, FAVORITES_PAGE_SIZE, 'milk'));
+        expect(owner.getPage).toHaveBeenCalledExactlyOnceWith(2, FAVORITES_PAGE_SIZE, 'milk');
+        await firstValueFrom(actions.save(product, null));
+        expect(owner.update).toHaveBeenCalledExactlyOnceWith(product.id, null, null, {
+            expectedMeasurementRevision: 3,
+            preserveName: true,
+        });
+        const restored = await firstValueFrom(actions.restore(product));
+        expect(owner.add).toHaveBeenCalledExactlyOnceWith(
+            product.productId,
+            undefined,
+            hasPreferredPortion ? product.preferredPortionAmount : undefined,
+            product.measurementRevision,
+        );
+        await firstValueFrom(actions.remove(restored));
+        expect(owner.remove).toHaveBeenCalledExactlyOnceWith(result.id);
+    });
+
+    it('preserves the reviewed serving revision and personal title on recipe undo', async () => {
+        const recipe = {
+            id: entityId<'favorite-recipe'>('saved'),
+            recipeId: entityId<'recipe'>('source'),
+            createdAtUtc: utcInstant('2026-06-01T08:00:00Z'),
+            name: 'Lunch',
+            recipeName: 'Soup',
+            servings: 2,
+            ingredientCount: 3,
+            preferredServings: 0.75,
+            servingRevision: 'r2',
+        };
+        const owner = {
+            getPage: vi.fn(() => of({ data: [recipe] })),
+            add: vi.fn(() => of(recipe)),
+            remove: vi.fn(() => of(undefined)),
+            update: vi.fn(() => of(recipe)),
+        };
+        TestBed.configureTestingModule({ providers: [...FEATURE_ACTION_PROVIDERS, { provide: FavoriteRecipeService, useValue: owner }] });
+        const actions = TestBed.inject(FAVORITE_RECIPES);
+        await firstValueFrom(actions.page(1, FAVORITES_PAGE_SIZE, 'soup'));
+        expect(owner.getPage).toHaveBeenCalledExactlyOnceWith(1, FAVORITES_PAGE_SIZE, 'soup');
+        await firstValueFrom(actions.save(recipe, null));
+        expect(owner.update).toHaveBeenCalledExactlyOnceWith(recipe.id, null, recipe.servingRevision);
+        await firstValueFrom(actions.remove(recipe));
+        expect(owner.remove).toHaveBeenCalledExactlyOnceWith(recipe.id);
+        await firstValueFrom(actions.restore(recipe));
+        expect(owner.add).toHaveBeenCalledExactlyOnceWith(recipe.recipeId, recipe.name, recipe.preferredServings, recipe.servingRevision);
+    });
+});
 
 describe('Diary task composition', () => {
     it('reports a missing task as null when the assigned task is no longer active', async () => {
@@ -236,11 +322,11 @@ describe('Lazy meal and recipe actions', () => {
         TestBed.configureTestingModule({ providers: [...FEATURE_ACTION_PROVIDERS, { provide: FavoriteMealService, useValue: owner }] });
         const actions = TestBed.inject(FAVORITE_MEAL_ACTIONS);
 
-        expect(await firstValueFrom(actions.getLookupPage())).toEqual([favorite]);
+        expect(await firstValueFrom(actions.getLookupPage([source]))).toEqual([favorite]);
         expect(await firstValueFrom(actions.add(source))).toBe(favorite);
         await firstValueFrom(actions.remove(favorite.id));
 
-        expect(owner.getLookupPage).toHaveBeenCalledOnce();
+        expect(owner.getLookupPage).toHaveBeenCalledExactlyOnceWith([source]);
         expect(owner.add).toHaveBeenCalledExactlyOnceWith(source);
         expect(owner.remove).toHaveBeenCalledExactlyOnceWith(favorite.id);
     });
@@ -349,8 +435,10 @@ describe('Meal picker capabilities', () => {
         expect(products.queryOverview).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({ repeatPortionsOnly: true, recentLimit: limit, favoriteLimit: 0 }),
         );
-        expect(await firstValueFrom(picker.favorites(2, limit))).toBe(allProducts);
-        expect(products.queryOverview).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2, limit, favoritesOnly: true }));
+        expect(await firstValueFrom(picker.favorites(2, limit, 'Milk'))).toBe(allProducts);
+        expect(products.queryOverview).toHaveBeenLastCalledWith(
+            expect.objectContaining({ page: 2, limit, favoritesOnly: true, filters: { search: 'Milk' } }),
+        );
         await firstValueFrom(picker.products(1, limit, 'Milk'));
         expect(products.query).toHaveBeenCalledExactlyOnceWith(1, limit, { search: 'Milk' }, true);
         await firstValueFrom(picker.byBarcode(barcode, 1, limit));
@@ -368,8 +456,10 @@ describe('Meal picker capabilities', () => {
         };
         TestBed.configureTestingModule({ providers: [...FEATURE_ACTION_PROVIDERS, { provide: RecipeService, useValue: recipes }] });
         const picker = TestBed.inject(RECIPE_PICKER);
-        expect(await firstValueFrom(picker.scoped('favorites', 2, limit))).toBe(allRecipes);
-        expect(recipes.queryOverview).toHaveBeenCalledWith(expect.objectContaining({ scope: 'favorites', page: 2, limit }));
+        expect(await firstValueFrom(picker.scoped('favorites', 2, limit, 'Pudding'))).toBe(allRecipes);
+        expect(recipes.queryOverview).toHaveBeenCalledWith(
+            expect.objectContaining({ scope: 'favorites', page: 2, limit, filters: { search: 'Pudding' } }),
+        );
         expect(await firstValueFrom(picker.scoped('recent', 1, limit))).toBe(allRecipes);
         expect(recipes.queryOverview).toHaveBeenLastCalledWith(expect.objectContaining({ scope: 'recent', page: 1, limit }));
         await firstValueFrom(picker.recipes(1, limit, 'Pudding'));

@@ -8,18 +8,18 @@
     "localization": "English/Russian locale file presence and recursive JSON property counts"
   },
   "summary": {
-    "typescriptFiles": 3814,
-    "symbols": 1259,
+    "typescriptFiles": 3803,
+    "symbols": 1253,
     "routes": 123,
     "features": 48,
-    "specs": 1165,
+    "specs": 1156,
     "localeFiles": 5,
     "roles": {
       "ApiClient": 1,
-      "Component": 782,
+      "Component": 780,
       "Directive": 31,
-      "Facade": 120,
-      "Other": 62,
+      "Facade": 118,
+      "Other": 60,
       "Pipe": 8,
       "Service": 255
     }
@@ -1202,8 +1202,12 @@
         "DiaryTasksComponent",
         "DiaryTasksFacade",
         "DiaryWeekComponent",
-        "FavoriteMealRowComponent",
+        "FavoriteFoodsDialogComponent",
+        "FavoriteFoodsFacade",
         "FavoriteMealService",
+        "FavoriteQuantityComponent",
+        "FavoriteRowsComponent",
+        "FavoriteSummaryComponent",
         "MealAddComponent",
         "MealAiSessionsComponent",
         "MealContainerComponent",
@@ -1215,8 +1219,6 @@
         "MealDetailItemPreviewComponent",
         "MealDetailSummaryComponent",
         "MealEditComponent",
-        "MealFavoritesPickerComponent",
-        "MealFavoritesPickerFacade",
         "MealGeneralInfoComponent",
         "MealItemsListComponent",
         "MealItemsSectionComponent",
@@ -1287,7 +1289,6 @@
         "FoodDiary.Web.Client/src/app/features/meals/components/detail/meal-detail-summary/meal-detail-summary.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/components/detail/meal-detail/meal-detail-favorite.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/components/detail/meal-detail/meal-detail.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/meals/components/favorite-meal-row/favorite-meal-row.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-ai-sessions/meal-ai-sessions.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-general-info/meal-general-info.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/components/manage/meal-items-list/meal-items-list.spec.ts",
@@ -1304,8 +1305,6 @@
         "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-drawer.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-drawer.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-recipe-ownership.integration.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-favorites-picker/meal-favorites-picker.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-favorites-picker/meal-favorites-search-mutation.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-day-dialog/meal-repeat-day-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-repeat-dialog/meal-repeat-totals.spec.ts",
@@ -1320,7 +1319,7 @@
         "FoodDiary.Web.Client/src/app/features/meals/lib/ai/ai-meal-result.mapper.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/detail/meal-detail.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/detail/meal-repeat-preview.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/meals/lib/favorites/meal-favorites-picker.facade.spec.ts",
+        "FoodDiary.Web.Client/src/app/features/meals/lib/favorites/favorite-foods.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/list/diary-repeat-suggestion.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/list/meal-list-filter-chips.spec.ts",
         "FoodDiary.Web.Client/src/app/features/meals/lib/list/meal-list-query.spec.ts",
@@ -1438,7 +1437,6 @@
       "name": "products",
       "root": "FoodDiary.Web.Client/src/app/features/products",
       "symbols": [
-        "FavoriteProductRowComponent",
         "FavoriteProductService",
         "OpenFoodFactsSearchFacade",
         "OpenFoodFactsService",
@@ -1461,8 +1459,6 @@
         "ProductEditComponent",
         "ProductExternalFoodFacade",
         "ProductFavoriteChangesService",
-        "ProductFavoritesPickerComponent",
-        "ProductFavoritesPickerFacade",
         "ProductListBaseComponent",
         "ProductListDialogComponent",
         "ProductListDialogContentComponent",
@@ -1526,13 +1522,11 @@
         "FoodDiary.Web.Client/src/app/features/products/dialogs/product-ai-recognition-dialog/product-ai-recognition-lib/product-ai-recognition.helpers.spec.ts",
         "FoodDiary.Web.Client/src/app/features/products/dialogs/product-ai-recognition-dialog/product-ai-recognition-result/product-ai-recognition-result.spec.ts",
         "FoodDiary.Web.Client/src/app/features/products/dialogs/product-ai-recognition-dialog/product-recognition-photos/product-recognition-photos.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/products/dialogs/product-favorites-picker/product-favorites-picker.spec.ts",
         "FoodDiary.Web.Client/src/app/features/products/dialogs/product-list-dialog/product-list-dialog-content.spec.ts",
         "FoodDiary.Web.Client/src/app/features/products/dialogs/product-list-dialog/product-list-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/products/dialogs/product-portion-dialog/product-portion-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/products/dialogs/public-product-preview/public-product-preview.spec.ts",
         "FoodDiary.Web.Client/src/app/features/products/lib/detail/product-detail.facade.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/products/lib/favorites/product-favorites-picker.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/products/lib/list/product-list-filter-chips.spec.ts",
         "FoodDiary.Web.Client/src/app/features/products/lib/list/product-list-query.spec.ts",
         "FoodDiary.Web.Client/src/app/features/products/lib/list/product-list-route-state.facade.spec.ts",
@@ -1727,7 +1721,6 @@
         "CatalogPagerComponent",
         "CatalogPortionComponent",
         "CatalogResultsComponent",
-        "FavoriteRecipeRowComponent",
         "FavoriteRecipeService",
         "PublicCatalogFavoritesFacade",
         "PublicCategoryFilterComponent",
@@ -1756,8 +1749,6 @@
         "RecipeDetailSummaryComponent",
         "RecipeDevelopmentDraft",
         "RecipeEditComponent",
-        "RecipeFavoritesPickerComponent",
-        "RecipeFavoritesPickerFacade",
         "RecipeImportFacade",
         "RecipeImportPreviewComponent",
         "RecipeIngredientsComponent",
@@ -1820,7 +1811,6 @@
         "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-detail/recipe-detail.interactions.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-detail/recipe-detail.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/components/detail/recipe-publication-notice/recipe-publication-notice.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/recipes/components/favorite-recipe-row/favorite-recipe-row.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-filters-dialog/recipe-list-filters-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-list-results.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-basic-info/recipe-basic-info.spec.ts",
@@ -1849,8 +1839,6 @@
         "FoodDiary.Web.Client/src/app/features/recipes/components/public-steps/public-steps.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/dialogs/catalog-portion/catalog-portion.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/dialogs/public-recipe-qr-dialog/public-recipe-qr-dialog.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-favorites-picker/recipe-favorites-picker.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-favorites-picker/recipe-favorites-search-mutation.integration.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-language-dialog/recipe-language-dialog.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-select-dialog/recipe-select-dialog-content/recipe-select-dialog-content.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-select-dialog/recipe-select-dialog.spec.ts",
@@ -1861,7 +1849,6 @@
         "FoodDiary.Web.Client/src/app/features/recipes/lib/detail/recipe-cooking-amounts.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/lib/detail/recipe-detail.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/lib/detail/recipe-shopping-items.spec.ts",
-        "FoodDiary.Web.Client/src/app/features/recipes/lib/favorites/recipe-favorites-picker.facade.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/lib/list/recipe-list-filter-chips.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/lib/list/recipe-list-query.spec.ts",
         "FoodDiary.Web.Client/src/app/features/recipes/lib/public-catalog-favorites.spec.ts",
@@ -6849,7 +6836,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/meals/api/favorite-meal.service.ts",
-      "line": 20
+      "line": 18
     },
     {
       "name": "MealService",
@@ -6892,13 +6879,6 @@
       "selector": "fd-meal-detail",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/detail/meal-detail/meal-detail.ts",
       "line": 37
-    },
-    {
-      "name": "FavoriteMealRowComponent",
-      "role": "Component",
-      "selector": "fd-favorite-meal-row",
-      "path": "FoodDiary.Web.Client/src/app/features/meals/components/favorite-meal-row/favorite-meal-row.ts",
-      "line": 20
     },
     {
       "name": "MealAiSessionsComponent",
@@ -7034,11 +7014,32 @@
       "line": 22
     },
     {
-      "name": "MealFavoritesPickerComponent",
+      "name": "FavoriteFoodsDialogComponent",
       "role": "Component",
-      "selector": "fd-meal-favorites-picker",
-      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/meal-favorites-picker/meal-favorites-picker.ts",
-      "line": 44
+      "selector": "fd-favorite-foods-dialog",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/favorite-foods-dialog/favorite-foods-dialog.ts",
+      "line": 46
+    },
+    {
+      "name": "FavoriteQuantityComponent",
+      "role": "Component",
+      "selector": "fd-favorite-quantity",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/favorite-foods-dialog/favorite-quantity.ts",
+      "line": 20
+    },
+    {
+      "name": "FavoriteRowsComponent",
+      "role": "Component",
+      "selector": "fd-favorite-rows",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/favorite-foods-dialog/favorite-rows.ts",
+      "line": 20
+    },
+    {
+      "name": "FavoriteSummaryComponent",
+      "role": "Component",
+      "selector": "fd-favorite-summary",
+      "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/favorite-foods-dialog/favorite-summary.ts",
+      "line": 18
     },
     {
       "name": "MealRepeatDayChoicesComponent",
@@ -7174,11 +7175,11 @@
       "line": 25
     },
     {
-      "name": "MealFavoritesPickerFacade",
+      "name": "FavoriteFoodsFacade",
       "role": "Facade",
       "selector": null,
-      "path": "FoodDiary.Web.Client/src/app/features/meals/lib/favorites/meal-favorites-picker.facade.ts",
-      "line": 9
+      "path": "FoodDiary.Web.Client/src/app/features/meals/lib/favorites/favorite-foods.facade.ts",
+      "line": 47
     },
     {
       "name": "DiaryTasksFacade",
@@ -7699,13 +7700,6 @@
       "line": 48
     },
     {
-      "name": "FavoriteProductRowComponent",
-      "role": "Component",
-      "selector": "fd-favorite-product-row",
-      "path": "FoodDiary.Web.Client/src/app/features/products/components/favorite-product-row/favorite-product-row.ts",
-      "line": 27
-    },
-    {
       "name": "ProductCatalogComponent",
       "role": "Component",
       "selector": "fd-product-catalog",
@@ -7853,13 +7847,6 @@
       "line": 20
     },
     {
-      "name": "ProductFavoritesPickerComponent",
-      "role": "Component",
-      "selector": "fd-product-favorites-picker",
-      "path": "FoodDiary.Web.Client/src/app/features/products/dialogs/product-favorites-picker/product-favorites-picker.ts",
-      "line": 38
-    },
-    {
       "name": "ProductListDialogContentComponent",
       "role": "Component",
       "selector": "fd-product-list-dialog-content",
@@ -7909,13 +7896,6 @@
       "line": 8
     },
     {
-      "name": "ProductFavoritesPickerFacade",
-      "role": "Facade",
-      "selector": null,
-      "path": "FoodDiary.Web.Client/src/app/features/products/lib/favorites/product-favorites-picker.facade.ts",
-      "line": 9
-    },
-    {
       "name": "OpenFoodFactsSearchFacade",
       "role": "Facade",
       "selector": null,
@@ -7934,7 +7914,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/products/lib/list/product-list.facade.ts",
-      "line": 81
+      "line": 77
     },
     {
       "name": "ProductExternalFoodFacade",
@@ -8700,13 +8680,6 @@
       "line": 13
     },
     {
-      "name": "FavoriteRecipeRowComponent",
-      "role": "Component",
-      "selector": "fd-favorite-recipe-row",
-      "path": "FoodDiary.Web.Client/src/app/features/recipes/components/favorite-recipe-row/favorite-recipe-row.ts",
-      "line": 27
-    },
-    {
       "name": "RecipeListFiltersDialogComponent",
       "role": "Component",
       "selector": "fd-recipe-list-filters-dialog",
@@ -8938,13 +8911,6 @@
       "line": 16
     },
     {
-      "name": "RecipeFavoritesPickerComponent",
-      "role": "Component",
-      "selector": "fd-recipe-favorites-picker",
-      "path": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-favorites-picker/recipe-favorites-picker.ts",
-      "line": 38
-    },
-    {
       "name": "RecipeLanguageDialogComponent",
       "role": "Component",
       "selector": "fd-recipe-language-dialog",
@@ -9008,13 +8974,6 @@
       "line": 36
     },
     {
-      "name": "RecipeFavoritesPickerFacade",
-      "role": "Facade",
-      "selector": null,
-      "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/favorites/recipe-favorites-picker.facade.ts",
-      "line": 9
-    },
-    {
       "name": "RecipeListRouteStateFacade",
       "role": "Facade",
       "selector": null,
@@ -9026,14 +8985,14 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/public-catalog-favorites.facade.ts",
-      "line": 16
+      "line": 15
     },
     {
       "name": "PublicRecipesFacade",
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/public-recipes.facade.ts",
-      "line": 12
+      "line": 11
     },
     {
       "name": "RecipeClipboardSuggestion",
@@ -9054,7 +9013,7 @@
       "role": "Facade",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/features/recipes/lib/recipe-list.facade.ts",
-      "line": 85
+      "line": 93
     },
     {
       "name": "RecipeManageFacade",
@@ -10041,7 +10000,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/favorite-meals.service.ts",
-      "line": 55
+      "line": 62
     },
     {
       "name": "FavoriteProductsSdk",
@@ -10055,7 +10014,7 @@
       "role": "Service",
       "selector": null,
       "path": "FoodDiary.Web.Client/src/app/shared/api/sdk/generated/api/favorite-recipes.service.ts",
-      "line": 50
+      "line": 65
     },
     {
       "name": "FeaturesSdk",
@@ -10884,20 +10843,6 @@
       "line": 13
     },
     {
-      "name": "FavoritesPageState",
-      "role": "Other",
-      "selector": null,
-      "path": "FoodDiary.Web.Client/src/app/shared/ui/favorites/favorites-page-state.ts",
-      "line": 9
-    },
-    {
-      "name": "FavoritesPickerActions",
-      "role": "Other",
-      "selector": null,
-      "path": "FoodDiary.Web.Client/src/app/shared/ui/favorites/favorites-picker-actions.ts",
-      "line": 17
-    },
-    {
       "name": "FdPageContainerDirective",
       "role": "Directive",
       "selector": "[fdPageContainer]",
@@ -11604,8 +11549,8 @@
       "name": "app.json",
       "englishExists": true,
       "russianExists": true,
-      "englishProperties": 6618,
-      "russianProperties": 6618,
+      "englishProperties": 6657,
+      "russianProperties": 6657,
       "countsMatch": true
     },
     {

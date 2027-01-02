@@ -26,6 +26,9 @@ internal sealed class FavoriteRecipeConfiguration : IEntityTypeConfiguration<Fav
         builder.Property(e => e.Name)
             .HasMaxLength(500);
 
+        builder.Property(e => e.PreferredServingRevision)
+            .HasMaxLength(64);
+
         builder.Property(e => e.CreatedAtUtc)
             .HasColumnType("timestamp with time zone");
 

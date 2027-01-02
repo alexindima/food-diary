@@ -68,9 +68,13 @@ async function openCatalogAsync(page: Page, uiStyle: 'modern' | 'classic', pendi
         const response = await route.fetch({ url: new URL('/recipes', route.request().url()).href });
         await route.fulfill({ response });
     });
-    for (const path of ['/api/v1/recipes/public/categories', '/api/v1/favorite-recipes/page']) {
-        await page.route(`**${path}**`, async route => route.fulfill(createClientApiResponse(contract, 'GET', path)));
-    }
+    const categories = '/api/v1/recipes/public/categories';
+    await page.route(`**${categories}**`, async route => route.fulfill(createClientApiResponse(contract, 'GET', categories)));
+    await page.route('**/api/v1/favorite-recipes/lookup**', async route => {
+        const url = new URL(route.request().url());
+        expect(url.searchParams.getAll('recipeIds')).toContain(fixtureUuid('Омлет'));
+        await route.fulfill(jsonFixture(contract, 'GET', url.href, []));
+    });
     await page.route('**/api/v1/statistics/summary**', async route =>
         route.fulfill(jsonFixture(contract, 'GET', route.request().url(), summary)),
     );

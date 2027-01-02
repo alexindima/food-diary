@@ -112,7 +112,7 @@ async function installCatalogAsync(page: Page, language: string): Promise<void> 
     const empty = { data: [], page: 1, limit: 20, totalItems: 0, totalPages: 0 };
     for (const [path, data] of [
         ['/api/v1/features', { enabledFeatures: [] }],
-        ['/api/v1/favorite-recipes/page', empty],
+        ['/api/v1/favorite-recipes/lookup', []],
         ['/api/v1/recipes/public/categories', []],
         ['/api/v1/recipes/public', empty],
     ] as const) {

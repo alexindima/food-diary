@@ -194,19 +194,23 @@ describe('MealPickerCatalogFacade tabs and portions', () => {
 });
 
 describe('MealPickerCatalogFacade search and camera lifecycle', () => {
-    it('debounces unified search, restores its accumulated results after scan, and preserves the selected tab', () => {
+    it('debounces favorites search, restores its accumulated results after scan, and preserves the selected tab', () => {
         const { catalog, products, recipes, external } = setup();
         catalog.selectTab('favorites');
-        products.products.mockReturnValueOnce(of(page([PRODUCT], 1, 2))).mockReturnValueOnce(of(page([secondProduct], 2, 2)));
+        const preferredServings = 1.5;
+        recipes.scoped.mockReturnValueOnce(of(page([{ ...RECIPE, preferredServings }])));
+        products.favorites.mockReturnValueOnce(of(page([PRODUCT], 1, 2))).mockReturnValueOnce(of(page([secondProduct], 2, 2)));
         catalog.setSearch('mi');
         catalog.setSearch(' milk ');
         expect(products.products).not.toHaveBeenCalled();
         vi.advanceTimersByTime(DELAY);
-        expect(recipes.recipes).toHaveBeenCalledExactlyOnceWith(1, LIMIT, 'milk');
-        expect(products.products).toHaveBeenCalledExactlyOnceWith(1, LIMIT, 'milk');
+        expect(recipes.scoped).toHaveBeenLastCalledWith('favorites', 1, LIMIT, 'milk');
+        expect(products.favorites).toHaveBeenLastCalledWith(1, LIMIT, 'milk');
         expect(external).not.toHaveBeenCalled();
         catalog.loadMore();
         const entries = catalog.entries();
+        expect(entries[1]?.amount).toBe(preferredServings);
+        expect(products.favorites).toHaveBeenLastCalledWith(2, LIMIT, 'milk');
         expect(entries.map(item => item.key)).toEqual(['product-milk-v2', 'recipe-pudding-vabc', 'product-milk2-v2']);
         catalog.lookupBarcode(BARCODE);
         expect(catalog.entries()).toEqual([]);
@@ -214,10 +218,34 @@ describe('MealPickerCatalogFacade search and camera lifecycle', () => {
         expect(catalog.entries()).toBe(entries);
         expect(catalog.tab()).toBe('favorites');
         expect(catalog.search()).toBe(' milk ');
-        expect(products.products).toHaveBeenCalledTimes(2);
-        expect(recipes.recipes).toHaveBeenCalledOnce();
+        expect(products.products).not.toHaveBeenCalled();
+        expect(recipes.recipes).not.toHaveBeenCalled();
     });
 
+    it('never reuses global search rows or performs external lookups for a favorite search', () => {
+        const { catalog, products, recipes, external } = setup();
+        catalog.setSearch('milk');
+        vi.advanceTimersByTime(DELAY);
+        expect(catalog.entries()).toHaveLength(2);
+        catalog.selectTab('favorites');
+        products.favorites.mockReturnValue(of(page([])));
+        recipes.scoped.mockReturnValue(of(page([])));
+        catalog.setSearch('milk');
+        vi.advanceTimersByTime(DELAY);
+        expect(catalog.entries()).toEqual([]);
+        catalog.setSearch(BARCODE);
+        vi.advanceTimersByTime(DELAY);
+        expect(products.favorites).toHaveBeenLastCalledWith(1, LIMIT, BARCODE);
+        expect(products.byBarcode).not.toHaveBeenCalled();
+        expect(external).not.toHaveBeenCalled();
+        catalog.selectTab('recent');
+        catalog.setSearch('milk');
+        vi.advanceTimersByTime(DELAY);
+        expect(catalog.entries()).toHaveLength(2);
+    });
+});
+
+describe('Meal picker camera lifecycle', () => {
     it('cancels pending reads on camera open or new input and resumes a previously unsettled query', () => {
         const { catalog, products, recipes, external } = setup();
         const pending = new Subject<PageOf<Product>>();

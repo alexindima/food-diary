@@ -62,7 +62,7 @@ export function snapshotNutrients(fields?: string[] | null): Pick<Product, 'unkn
         : {};
 }
 
-export function readProductNutrient(product: Product, field: ProductNutrient): number | null {
+export function readProductNutrient(product: Pick<Product, ProductNutrient | 'unknownNutrients'>, field: ProductNutrient): number | null {
     return product.unknownNutrients?.includes(field) === true ? null : product[field];
 }
 
@@ -163,6 +163,7 @@ export type ProductOverview = {
 };
 
 export type FavoriteProduct = {
+    hasPreferredPortion?: boolean;
     imageUrls?: string[];
     measurementRevision?: number;
     baseAmount?: number;

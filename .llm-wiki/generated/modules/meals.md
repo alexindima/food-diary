@@ -122,11 +122,12 @@ Source: `Modules/Meals/Presentation/Controllers/PlannedMealsController.cs`
 - DTO/read-model/projection types: 13
 - Enums: 5
 - Exported repository-shaped contracts: 7
-- Contracts referencing domain entities: 6
+- Contracts referencing domain entities: 7
 - `IMealDayRepeatStore` references `Meal` in `Modules/Meals/Application.Abstractions/Common/IMealDayRepeatStore.cs`
 - `IMealReadRepository` references `Meal` in `Modules/Meals/Application.Abstractions/Common/IMealReadRepository.cs`
 - `IMealRecognitionReceiptRepository` references `Meal`, `MealRecognitionReceipt` in `Modules/Meals/Application.Abstractions/Common/IMealRecognitionReceiptRepository.cs`
 - `IMealWriteRepository` references `Meal` in `Modules/Meals/Application.Abstractions/Common/IMealWriteRepository.cs`
+- `MealSummaryReadModel` references `Meal` in `Modules/Meals/Application.Abstractions/Models/MealSummaryReadModel.cs`
 - `PlannedMealEntry` references `Meal`, `MealItem` in `Modules/Meals/Application.Abstractions/Models/PlannedMealEntry.cs`
 - `PlannedProductEntry` references `Meal`, `MealItem` in `Modules/Meals/Application.Abstractions/Models/PlannedProductEntry.cs`
 - `class MealErrors`

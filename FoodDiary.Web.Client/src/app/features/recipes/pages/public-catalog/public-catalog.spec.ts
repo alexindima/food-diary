@@ -78,7 +78,13 @@ beforeEach(() => {
                 { provide: CatalogDiaryFacade, useValue: { busy: diaryBusy, chooseAsync } },
                 {
                     provide: PublicCatalogFavoritesFacade,
-                    useValue: { savedIds: signal(new Set()), busyIds: signal(new Set()), message: signal(null), toggleAsync: vi.fn() },
+                    useValue: {
+                        savedIds: signal(new Set()),
+                        busyIds: signal(new Set()),
+                        message: signal(null),
+                        toggleAsync: vi.fn(),
+                        showRecipes: vi.fn(),
+                    },
                 },
             ],
         },

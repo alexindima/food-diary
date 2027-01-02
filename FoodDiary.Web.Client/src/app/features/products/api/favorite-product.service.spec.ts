@@ -115,6 +115,16 @@ describe('FavoriteProductService writes', () => {
         });
     });
 
+    it('clears the personal portion while retaining the favorite and reviewed unit', async () => {
+        const favorite = createFavoriteProduct();
+        const options = { expectedMeasurementRevision: 2, preserveName: true };
+        const reset = firstValueFrom(service.update(favorite.id, null, null, options));
+        const request = httpMock.expectOne(`${BASE_URL}/${favorite.id}`);
+        expect(request.request.body).toEqual({ name: null, resetPreferredPortion: true, ...options });
+        request.flush({ ...favorite, hasPreferredPortion: false, preferredPortionAmount: favorite.defaultPortionAmount });
+        await expect(reset).resolves.toMatchObject({ hasPreferredPortion: false, preferredPortionAmount: favorite.defaultPortionAmount });
+    });
+
     it('should remove favorite product', () => {
         service.remove(entityId<'favorite-product'>('favorite-1')).subscribe();
 

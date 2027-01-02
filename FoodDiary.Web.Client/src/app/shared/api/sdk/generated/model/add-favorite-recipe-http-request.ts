@@ -9,6 +9,8 @@
  */
 
 export interface AddFavoriteRecipeHttpRequest {
+    expectedServingRevision?: string | null;
     name?: string | null;
+    preferredServings?: number | null;
     recipeId?: string;
 }

@@ -16,6 +16,7 @@ export const RECIPE_PUBLICATION_STATUSES = ['Pending', 'NeedsReview', 'ChangesRe
 export type RecipePublicationStatus = (typeof RECIPE_PUBLICATION_STATUSES)[number];
 
 export type Recipe = {
+    preferredServings?: number | null;
     unknownNutrients?: string[] | null;
     revision?: string | null;
     servingRevision?: string | null;
@@ -93,6 +94,11 @@ export type RecipeOverview = {
 };
 
 export type FavoriteRecipe = {
+    preferredServings?: number | null;
+    cookedWeightGrams?: number | null;
+    servingRevision?: string | null;
+    unknownNutrients?: string[] | null;
+    totalAlcohol?: number;
     id: FavoriteRecipeId;
     recipeId: RecipeId;
     name?: string | null;

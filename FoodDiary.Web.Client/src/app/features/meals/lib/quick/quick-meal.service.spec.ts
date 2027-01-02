@@ -217,6 +217,36 @@ describe('QuickMealService preview translations', () => {
     });
 });
 
+describe('QuickMealService favorite portions', () => {
+    it('commits replacements and additions together, keeps the draft details and undoes them together', () => {
+        service.addProduct(product, CUSTOM_PRODUCT_AMOUNT);
+        service.updateDetails({ comment: 'Lunch' });
+        const before = service.items();
+        const existing = requiredItem(before, 0);
+        const dish = { type: 'recipe' as const, recipe, amount: 1, key: `recipe-${recipe.id}` };
+        const initial = service.createDefaultDetails();
+        expect(service.applyFavoritePortions(before, [{ ...existing, amount: DEFAULT_PORTION_AMOUNT }, dish], initial)).toBe(true);
+        expect(service.items().map(item => item.amount)).toEqual([DEFAULT_PORTION_AMOUNT, 1]);
+        expect(service.details().comment).toBe('Lunch');
+        expect(service.applyFavoritePortions(before, [existing], initial)).toBe(false);
+        service.undoLast();
+        expect(service.items()).toEqual(before);
+        expect(service.details().comment).toBe('Lunch');
+    });
+
+    it('seeds a new draft on the chosen date and rejects the whole batch if any portion is invalid', () => {
+        const initial = service.createDefaultDetails(new Date('2026-08-12T14:05:00'));
+        const dish = { type: 'recipe' as const, recipe, amount: 1, key: `recipe-${recipe.id}` };
+        const bad = { type: 'product' as const, product, amount: 0, key: `product-${product.id}` };
+        expect(service.applyFavoritePortions(service.items(), [dish, bad], initial)).toBe(false);
+        expect(service.items()).toEqual([]);
+        expect(service.applyFavoritePortions(service.items(), [dish], initial)).toBe(true);
+        expect(service.details()).toMatchObject({ date: '2026-08-12', time: '14:05' });
+        service.undoLast();
+        expect(service.items()).toEqual([]);
+    });
+});
+
 describe('QuickMealService inline undo', () => {
     it('applies the whole picker result with a single undo and rejects an overflowing batch as a whole', () => {
         service.addProduct(product, CUSTOM_PRODUCT_AMOUNT);

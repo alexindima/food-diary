@@ -25,4 +25,5 @@ export interface FavoriteMealHttpResponse {
     totalFats?: number;
     totalFiber?: number;
     totalProteins?: number;
+    unknownNutrients?: Array<string> | null;
 }
