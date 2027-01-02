@@ -1,4 +1,8 @@
-import type { ItemSelection } from '../../../../shared/dialogs/item-select-dialog/item-select-dialog-lib/item-select-dialog.types';
+import type {
+    ItemSelectDialogData,
+    ItemSelection,
+    ItemSelectResult,
+} from '../../../../shared/dialogs/item-select-dialog/item-select-dialog-lib/item-select-dialog.types';
 import { roundToEven } from '../../../../shared/lib/nutrition-form.utils';
 import { type Product, readProductNutrient } from '../../../../shared/models/product.data';
 import type { PersonalPlanDraft } from '../../models/personal-plan';
@@ -21,6 +25,46 @@ export type PlanFood = Exclude<ItemSelection, { type: 'Text' }>;
 export type DraftItem = { day: number; mealType: MealSlot; food: PlanFood; amount: number | null };
 export type Nutrition = Record<NutritionKey, number | null>;
 
+type PlanPickerTarget = { day: number; mealType: MealSlot; initialTab: PlanFood['type'] };
+
+export function planPickerOptions(rows: DraftItem[], { day, mealType, initialTab }: PlanPickerTarget): ItemSelectDialogData {
+    const slot = rows.filter(row => row.day === day && row.mealType === mealType);
+    const common = { initialTab, lockInitialTab: true, plan: true };
+    if (initialTab === 'Product') {
+        const blockedProductIds = slot.flatMap(({ food }) => (food.type === 'Product' ? [food.product.id] : []));
+        return { ...common, multiple: true, blockedProductIds, maxItems: MAX_PRODUCTS - blockedProductIds.length, maxAmount: MAX_AMOUNT };
+    }
+    const current = slot.find(row => row.food.type === 'Recipe')?.food;
+    return {
+        ...common,
+        maxAmount: MAX_SERVINGS,
+        occupiedRecipe: current?.type === 'Recipe' ? { id: current.recipe.id, name: current.recipe.name } : undefined,
+    };
+}
+
+export function addPlanSelection(
+    rows: DraftItem[],
+    { day, mealType, initialTab }: PlanPickerTarget,
+    selection: Exclude<ItemSelectResult, { type: 'Text' }>,
+): DraftItem[] {
+    const foods = selection.type === 'Multiple' ? selection.items : [selection];
+    if (initialTab === 'Recipe' && foods.length !== 1) {
+        return rows;
+    }
+    let staged = rows;
+    for (const food of foods) {
+        if (food.type !== initialTab || (food.amount !== undefined && !validAmount({ day, mealType, food, amount: food.amount }))) {
+            return rows;
+        }
+        const next = addFood(staged, day, mealType, food);
+        if (next === staged) {
+            return rows;
+        }
+        staged = next;
+    }
+    return staged;
+}
+
 export function addFood(rows: DraftItem[], day: number, mealType: MealSlot, food: PlanFood): DraftItem[] {
     const slot = rows.filter(row => row.day === day && row.mealType === mealType);
     if (food.type === 'Product') {
@@ -32,13 +76,13 @@ export function addFood(rows: DraftItem[], day: number, mealType: MealSlot, food
             return rows;
         }
         const { defaultPortionAmount, baseAmount } = food.product;
-        return [...rows, { day, mealType, food, amount: defaultPortionAmount > 0 ? defaultPortionAmount : baseAmount }];
+        return [...rows, { day, mealType, food, amount: food.amount ?? (defaultPortionAmount > 0 ? defaultPortionAmount : baseAmount) }];
     }
     const current = slot.find(row => row.food.type === 'Recipe');
     if (current?.food.type === 'Recipe' && current.food.recipe.id === food.recipe.id) {
         return rows;
     }
-    return [...rows.filter(row => row !== current), { day, mealType, food, amount: 1 }];
+    return [...rows.filter(row => row !== current), { day, mealType, food, amount: food.amount ?? 1 }];
 }
 
 export function copyDay(rows: DraftItem[], from: number, to: number): DraftItem[] {

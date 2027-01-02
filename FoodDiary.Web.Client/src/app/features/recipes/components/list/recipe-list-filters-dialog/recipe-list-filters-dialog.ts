@@ -43,6 +43,7 @@ export class RecipeListFiltersDialogComponent {
 
     private readonly language = injectCurrentLanguage();
     protected readonly library = 'scope' in this.data ? this.data : null;
+    protected readonly perServing = this.library !== null || ('perServing' in this.data && this.data.perServing === true);
     protected sortBy: string = this.library?.sortBy ?? 'newest';
     protected readonly sortOptions = computed(() => {
         this.language();

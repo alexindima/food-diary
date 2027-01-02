@@ -93,6 +93,69 @@ public sealed partial class RecipePostgresApiFlowTests(PostgresApiWebApplication
     }
 
     [RequiresDockerFact]
+    public async Task RecipesOverview_PickerExcludesBeforePagingAndKeepsServingRevisionsAsync() {
+        using HttpClient client = factory.CreateClient();
+        AuthenticationResponseCookies.ApplyBrowserSession(client, await RegisterAndGetBrowserSessionAsync(client));
+        Guid ingredientId = (await CreateIngredientProductAsync(client)).Id;
+        Guid first = await CreateRecipeAsync(client, ingredientId, "Picker A");
+        Guid second = await CreateRecipeAsync(client, ingredientId, "Picker B");
+        string servingRevision = await ReadServingRevisionAsync(client, second);
+        using HttpResponseMessage favorite = await client.PostAsJsonAsync("/api/v1/favorite-recipes",
+            new AddFavoriteRecipeHttpRequest(second, "Picker favorite"));
+        favorite.EnsureSuccessStatusCode();
+        _ = await PostMeasuredMealAsync(client, new { recipeId = second, amount = 1, expectedRecipeRevision = servingRevision });
+
+        const string url = "/api/v1/recipes/overview?picker=true&includePublic=false&limit=1&sortBy=name";
+        string excludeFirst = $"{url}&excludedRecipeId={first}";
+        JsonElement overview = await client.GetFromJsonAsync<JsonElement>(excludeFirst);
+        JsonElement row = Assert.Single(overview["allRecipes"]["data"].EnumerateArray());
+        JsonElement recent = Assert.Single(overview["recentItems"].EnumerateArray());
+        Assert.Multiple(
+            () => Assert.Equal(1, overview["allRecipes"]["totalItems"].GetInt32()),
+            () => Assert.Equal(1, overview["allRecipes"]["totalPages"].GetInt32()),
+            () => Assert.Empty(overview["favoriteItems"].EnumerateArray()),
+            () => Assert.Equal(2, overview.GetProperty("mineTotalCount").GetInt32()));
+        Assert.All(new[] { row, recent }, item => Assert.Multiple(
+            () => Assert.Equal(second, item.GetProperty("id").GetGuid()),
+            () => Assert.True(item.GetProperty("isFavorite").GetBoolean()),
+            () => Assert.Equal(servingRevision, item.GetProperty("servingRevision").GetString()),
+            () => Assert.Null(item.GetProperty("revision").GetString()),
+            () => Assert.Empty(item.GetProperty("steps").EnumerateArray()),
+            () => Assert.Empty(item.GetProperty("images").EnumerateArray()),
+            () => Assert.Equal(400, item.GetProperty("totalCalories").GetDouble()),
+            () => Assert.Equal(2, item.GetProperty("servings").GetInt32())));
+
+        foreach (string suffix in new[] { "", "&scope=recent", "&scope=favorites" }) {
+            JsonElement filtered = await client.GetFromJsonAsync<JsonElement>(
+                $"{excludeFirst}&caloriesFrom=200&caloriesTo=200{suffix}");
+            JsonElement hit = Assert.Single(filtered["allRecipes"]["data"].EnumerateArray());
+            Assert.Equal(second, hit.GetProperty("id").GetGuid());
+            Assert.Equal(servingRevision, hit.GetProperty("servingRevision").GetString());
+        }
+        JsonElement excluded = await client.GetFromJsonAsync<JsonElement>($"{url}&excludedRecipeId={second}");
+        Assert.Empty(excluded["recentItems"].EnumerateArray());
+        JsonElement normal = await client.GetFromJsonAsync<JsonElement>("/api/v1/recipes/overview?includePublic=false&caloriesFrom=400");
+        Assert.All(normal["allRecipes"]["data"].EnumerateArray(), item => Assert.NotEmpty(item.GetProperty("steps").EnumerateArray()));
+        Assert.Equal(2, normal["allRecipes"]["totalItems"].GetInt32());
+    }
+
+    [RequiresDockerFact]
+    public async Task RecipesOverview_PickerDistinguishesUnknownCaloriesFromZeroAsync() {
+        using HttpClient client = factory.CreateClient();
+        AuthenticationResponseCookies.ApplyBrowserSession(client, await RegisterAndGetBrowserSessionAsync(client));
+        Guid unknown = await CreateSingleIngredientRecipeAsync(client, "Unknown", new { textName = "Salt", amountText = "a pinch", amount = 0 });
+        Guid zeroSource = (await CreateMeasuredProductAsync(client, "Zero", calories: 0)).GetProperty("id").GetGuid();
+        Guid zero = await CreateSingleIngredientRecipeAsync(client, "Zero", new { productId = zeroSource, amount = 100 });
+        const string url = "/api/v1/recipes/overview?picker=true&includePublic=false";
+        JsonElement overview = await client.GetFromJsonAsync<JsonElement>(url);
+        JsonElement incomplete = overview["allRecipes"]["data"].EnumerateArray().Single(x => x.GetProperty("id").GetGuid() == unknown);
+        Assert.Equal(1, incomplete.GetProperty("missingIngredientCount").GetInt32());
+        Assert.Equal(JsonValueKind.Null, incomplete.GetProperty("totalCalories").ValueKind);
+        JsonElement filtered = await client.GetFromJsonAsync<JsonElement>(url + "&caloriesTo=0");
+        Assert.Equal(zero, Assert.Single(filtered["allRecipes"]["data"].EnumerateArray()).GetProperty("id").GetGuid());
+    }
+
+    [RequiresDockerFact]
     public async Task RecipesOverview_AcceptsTheFullRecipeNameAndRejectsLongerSearchesAsync() {
         using HttpClient client = factory.CreateClient();
         AuthenticationResponseCookies.ApplyBrowserSession(client, await RegisterAndGetBrowserSessionAsync(client));

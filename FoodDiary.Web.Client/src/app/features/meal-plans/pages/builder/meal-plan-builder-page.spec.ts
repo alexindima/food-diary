@@ -16,6 +16,7 @@ import { MealPlanService } from '../../api/meal-plan.service';
 import type { PlanBuilderFacade } from '../../lib/builder/plan-builder.facade';
 import {
     addFood,
+    addPlanSelection,
     buildDraft,
     copyDay,
     type DraftItem,
@@ -73,6 +74,26 @@ const productRow: DraftItem = { day: 1, mealType: 'Breakfast', food: product, am
 const recipeRow: DraftItem = { day: 1, mealType: 'Breakfast', food: recipe, amount: 1 };
 
 describe('Meal plan builder data', () => {
+    it('rejects the entire selection when any product conflicts or servings are invalid', () => {
+        const rows = [productRow, recipeRow];
+        const newFood = { ...product, product: { ...milk, id: entityId<'product'>('tea') }, amount: milk.baseAmount };
+        expect(
+            addPlanSelection(
+                rows,
+                { day: 1, mealType: 'Breakfast', initialTab: 'Product' },
+                {
+                    type: 'Multiple',
+                    items: [newFood, { ...product, amount: milk.baseAmount }],
+                },
+            ),
+        ).toBe(rows);
+        expect(addPlanSelection(rows, { day: 1, mealType: 'Breakfast', initialTab: 'Recipe' }, newFood)).toBe(rows);
+        expect(addPlanSelection(rows, { day: 1, mealType: 'Lunch', initialTab: 'Recipe' }, { ...recipe, amount: 1.25 })).toBe(rows);
+        expect(addPlanSelection(rows, { day: 1, mealType: 'Lunch', initialTab: 'Product' }, { ...product, amount: MAX_AMOUNT + 1 })).toBe(
+            rows,
+        );
+    });
+
     it('falls back to the base amount and original measurement revision for a legacy product', () => {
         const legacy = { ...milk, defaultPortionAmount: 0, measurementRevision: undefined };
         const rows = addFood([], 1, 'Breakfast', { type: 'Product', product: legacy });
@@ -198,6 +219,61 @@ describe('Meal plan builder safeguards', () => {
         },
         PICKER_TEST_TIMEOUT_MS,
     );
+});
+
+describe('Meal plan builder selection', () => {
+    it('keeps chosen quantities and exposes only constraints from the active slot before picking again', async () => {
+        const { vm, open } = setup();
+        const tea = { ...milk, id: entityId<'product'>('tea') };
+        const items = [
+            { ...product, amount: milk.baseAmount },
+            { ...product, product: tea, amount: milk.defaultPortionAmount },
+        ];
+        open.mockReset()
+            .mockReturnValueOnce({ afterClosed: () => of({ type: 'Multiple', items }) })
+            .mockReturnValueOnce({ afterClosed: () => of({ ...recipe, amount: 2 }) })
+            .mockReturnValue({ afterClosed: () => of(null) });
+        await vm.pickAsync('Lunch', 'Product');
+        await vm.pickAsync('Lunch', 'Recipe');
+        expect(vm.draft()?.products).toMatchObject([
+            { productId: milk.id, amount: milk.baseAmount, expectedUnit: MeasurementUnit.ML, expectedRevision: milk.measurementRevision },
+            { productId: tea.id, amount: milk.defaultPortionAmount },
+        ]);
+        expect(vm.draft()?.meals).toMatchObject([{ recipeId: oats.id, servings: 2 }]);
+        await vm.pickAsync('Lunch', 'Product');
+        expect(open.mock.lastCall?.[1]).toMatchObject({
+            data: {
+                plan: true,
+                multiple: true,
+                blockedProductIds: [milk.id, tea.id],
+                maxItems: MAX_PRODUCTS - items.length,
+                maxAmount: MAX_AMOUNT,
+            },
+        });
+        await vm.pickAsync('Lunch', 'Recipe');
+        expect(open.mock.lastCall?.[1]).toMatchObject({ data: { plan: true, occupiedRecipe: { id: oats.id, name: oats.name } } });
+        await vm.pickAsync('Dinner', 'Product');
+        expect(open.mock.lastCall?.[1]).toMatchObject({ data: { blockedProductIds: [], maxItems: MAX_PRODUCTS } });
+    });
+
+    it('does not reopen a full product slot and leaves its recipe available', async () => {
+        const { vm, open, error } = setup();
+        const items = Array.from({ length: MAX_PRODUCTS }, (_, n) => ({
+            ...product,
+            product: { ...milk, id: entityId<'product'>(String(n)) },
+            amount: milk.baseAmount,
+        }));
+        open.mockReset()
+            .mockReturnValueOnce({ afterClosed: () => of({ type: 'Multiple', items }) })
+            .mockReturnValueOnce({ afterClosed: () => of(recipe) });
+        await vm.pickAsync('Lunch', 'Product');
+        await vm.pickAsync('Lunch', 'Product');
+        expect(open).toHaveBeenCalledOnce();
+        expect(error).toHaveBeenCalledExactlyOnceWith('MEAL_PLANS.BUILDER.PRODUCT_LIMIT');
+        await vm.pickAsync('Lunch', 'Recipe');
+        expect(vm.draft()?.meals).toHaveLength(1);
+        expect(vm.draft()?.products).toHaveLength(MAX_PRODUCTS);
+    });
 
     it('retains a single recipe and reports only duplicate products', async () => {
         const { vm, open, error } = setup();

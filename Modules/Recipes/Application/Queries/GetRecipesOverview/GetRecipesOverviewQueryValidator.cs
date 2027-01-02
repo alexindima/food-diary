@@ -9,6 +9,8 @@ public sealed class GetRecipesOverviewQueryValidator : AbstractValidator<GetReci
     public GetRecipesOverviewQueryValidator() {
         RuleFor(x => x.Search).MaximumLength(Recipe.NameMaxLength).WithErrorCode("Validation.Invalid");
         RuleFor(x => x.Scope).Must(scope => scope is null or "mine" or "favorites" or "recent").WithErrorCode("Validation.Invalid");
+        RuleFor(x => x.ExcludedRecipeId).Must((query, id) => id is null || (query.Picker && id != Guid.Empty))
+            .WithErrorCode("Validation.Invalid");
         RuleFor(x => x.SortBy).Must(sort => sort is "newest" or "fastest" or "name").WithErrorCode("Validation.Invalid");
         RuleFor(x => x.CaloriesFrom).Must(IsValidEnergy).WithErrorCode("Validation.Invalid");
         RuleFor(x => x.CaloriesTo).Must(IsValidEnergy).WithErrorCode("Validation.Invalid")

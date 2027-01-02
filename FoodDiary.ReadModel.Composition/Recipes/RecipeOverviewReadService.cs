@@ -53,7 +53,7 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
             if (hits.Length == 0) { return ([], totalItems); }
             RecipeId[] ids = Array.ConvertAll(hits, hit => hit.Id);
             Dictionary<RecipeId, RecipeOverviewReadRow> selected = await ProjectRows(
-                    query.AsNoTracking().Where(recipe => Enumerable.Contains(ids, recipe.Id)), userId)
+                    query.AsNoTracking().Where(recipe => Enumerable.Contains(ids, recipe.Id)), userId, filters.Picker)
                 .ToDictionaryAsync(row => row.Id, cancellationToken);
             IReadOnlyDictionary<Guid, double?> pageMasses = await ReadNestedMassesAsync(selected.Values, userId, cancellationToken);
             return (Array.ConvertAll(hits, hit => ToReadItem(selected[hit.Id], userId, pageMasses, hit.Suggestion)), totalItems);
@@ -61,7 +61,7 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
             totalItems = await query.AsNoTracking().CountAsync(cancellationToken);
             rows = await ProjectRows(ApplyOrdering(query.AsNoTracking(), filters.SortBy, recentIds).AsNoTracking()
                     .Skip((pageNumber - 1) * pageSize)
-                    .Take(pageSize), userId)
+                    .Take(pageSize), userId, filters.Picker)
                 .ToListAsync(cancellationToken);
         }
 
@@ -147,6 +147,9 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
     };
 
     private IQueryable<Recipe> ApplyFilters(IQueryable<Recipe> query, RecipeQueryFilters filters, UserId viewer) {
+        if (filters.ExcludedRecipeId is { } excluded) {
+            query = query.AsNoTracking().Where(recipe => recipe.Id != excluded);
+        }
         if (filters.Language is not null) { query = query.AsNoTracking().Where(r => r.Language == filters.Language); }
         if (!string.IsNullOrWhiteSpace(filters.Search)) {
             string normalized = $"%{EscapeLikePattern(filters.Search.Trim())}%";
@@ -219,8 +222,8 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
         return query;
     }
 
-    private IQueryable<RecipeOverviewReadRow> ProjectRows(IQueryable<Recipe> query, UserId currentUserId) =>
-        query.AsNoTracking().Select(recipe => new RecipeOverviewReadRow(
+    private IQueryable<RecipeOverviewReadRow> ProjectRows(IQueryable<Recipe> query, UserId currentUserId, bool picker = false) =>
+        picker ? ProjectPickerRows(query, currentUserId) : query.AsNoTracking().Select(recipe => new RecipeOverviewReadRow(
             recipe.Id, recipe.UserId, context.Users.AsNoTracking().Where(user => user.Id == recipe.UserId).Select(user => user.FirstName).FirstOrDefault(), recipe.Language, recipe.LanguageConfirmed, recipe.Name, recipe.Description, recipe.Comment,
             recipe.Category, recipe.ImageUrl, recipe.ImageAssetId, recipe.PrepTime, recipe.CookTime,
             recipe.Servings, recipe.CookedWeightGrams, recipe.TotalCalories, recipe.TotalProteins, recipe.TotalFats, recipe.TotalCarbs,
@@ -278,6 +281,49 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
                         })
                         .ToList()) { Images = step.Images.OrderBy(image => image.Position).Select(image => new RecipeImageReadItem(image.ImageAssetId.Value, image.ImageUrl)).ToList() })
                 .ToList(), recipe.Images.OrderBy(image => image.Position).Select(image => new RecipeImageReadItem(image.ImageAssetId.Value, image.ImageUrl)).ToList()));
+
+    // Only the page's scalar ingredient facts are needed to recalculate live nutrition and serving
+    // revisions. Keep the same order as the detail reader without materializing steps or galleries.
+    private IQueryable<RecipeOverviewReadRow> ProjectPickerRows(IQueryable<Recipe> query, UserId viewer) =>
+        query.AsNoTracking().Select(recipe => new RecipeOverviewReadRow(
+            recipe.Id, recipe.UserId, AuthorName: null, recipe.Language, recipe.LanguageConfirmed, recipe.Name, Description: null, Comment: null,
+            recipe.Category, recipe.ImageUrl, recipe.ImageAssetId, recipe.PrepTime, recipe.CookTime,
+            recipe.Servings, recipe.CookedWeightGrams, recipe.TotalCalories, recipe.TotalProteins, recipe.TotalFats, recipe.TotalCarbs,
+            recipe.TotalFiber, recipe.TotalAlcohol, recipe.IsNutritionAutoCalculated,
+            recipe.ManualCalories, recipe.ManualProteins, recipe.ManualFats, recipe.ManualCarbs,
+            recipe.ManualFiber, recipe.ManualAlcohol, recipe.Visibility, 0, recipe.CreatedOnUtc,
+            Array.Empty<RecipeOverviewStepReadItem>(), Array.Empty<RecipeImageReadItem>()) {
+                PickerIngredients = recipe.Steps
+                    .SelectMany(step => step.Ingredients, (step, item) => new { step.StepNumber, Item = item })
+                    .OrderBy(row => row.StepNumber).ThenBy(row => row.Item.Position)
+                    .SelectMany(row => context.Products.AsNoTracking().Where(product => product.Id == row.Item.ProductId).DefaultIfEmpty(),
+                        (row, product) => new RecipeOverviewIngredientReadItem(
+                            Guid.Empty, row.Item.Amount, ProductId: null, ProductName: null,
+                            product != null && (product.UserId == viewer || product.Visibility == Visibility.Public)
+                                ? product.BaseUnit.ToString() : null,
+                            product != null ? product.BaseAmount : null,
+                            product != null ? product.CaloriesPerBase : null,
+                            product != null ? product.ProteinsPerBase : null,
+                            product != null ? product.FatsPerBase : null,
+                            product != null ? product.CarbsPerBase : null,
+                            product != null ? product.FiberPerBase : null,
+                            product != null ? product.AlcoholPerBase : null,
+                            NestedRecipeId: null, NestedRecipeName: null,
+                            row.Item.NestedRecipe != null ? row.Item.NestedRecipe.Servings : null,
+                            row.Item.NestedRecipe != null ? row.Item.NestedRecipe.TotalCalories : null,
+                            row.Item.NestedRecipe != null ? row.Item.NestedRecipe.TotalProteins : null,
+                            row.Item.NestedRecipe != null ? row.Item.NestedRecipe.TotalFats : null,
+                            row.Item.NestedRecipe != null ? row.Item.NestedRecipe.TotalCarbs : null,
+                            row.Item.NestedRecipe != null ? row.Item.NestedRecipe.TotalFiber : null,
+                            row.Item.NestedRecipe != null ? row.Item.NestedRecipe.TotalAlcohol : null,
+                            ProductIsAccessible: true, NestedRecipeIsAccessible: true) {
+                                UnknownNutrients = (product != null ? product.UnknownNutrients : ProductNutrient.None)
+                                    | (row.Item.NestedRecipe != null ? row.Item.NestedRecipe.UnknownNutrients : ProductNutrient.None)
+                                    | (row.Item.TextName != null ? ProductNutrientFields.All : ProductNutrient.None),
+                                NestedRecipeMissingIngredientCount = row.Item.NestedRecipe != null ? row.Item.NestedRecipe.MissingIngredientCount : 0,
+                            })
+                    .ToList(),
+            });
 
     private async Task<IReadOnlyDictionary<Guid, double?>> ReadNestedMassesAsync(
         IEnumerable<RecipeOverviewReadRow> rows, UserId viewer, CancellationToken cancellationToken) {
@@ -354,13 +400,17 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
             Suggestion = suggestion,
             AuthorName = string.IsNullOrWhiteSpace(row.AuthorName) ? null : row.AuthorName.Trim(),
             CookedWeightGrams = row.CookedWeightGrams,
+            IsPickerSummary = row.PickerIngredients is not null,
+            IngredientWeightGrams = row.PickerIngredients is not null && row.CookedWeightGrams is null
+                ? RecipeServingRevision.TotalGrams(row.PickerIngredients.Select(item => (item.Amount, item.ProductBaseUnit)))
+                : null,
             LanguageConfirmed = row.LanguageConfirmed,
             Language = row.Language,
             MissingIngredientCount = row.IsNutritionAutoCalculated
-                ? (int)Math.Min(int.MaxValue, row.Steps.SelectMany(step => step.Ingredients).Sum(ingredient => (long)ingredient.MissingIngredientCount))
+                ? (int)Math.Min(int.MaxValue, row.Ingredients.Sum(ingredient => (long)ingredient.MissingIngredientCount))
                 : 0,
             UnknownNutrients = row.IsNutritionAutoCalculated
-                ? row.Steps.SelectMany(step => step.Ingredients).Aggregate(ProductNutrient.None, (mask, item) => mask | item.UnknownNutrients)
+                ? row.Ingredients.Aggregate(ProductNutrient.None, (mask, item) => mask | item.UnknownNutrients)
                 : ProductNutrient.None,
             Images = row.Images,
         };
@@ -409,14 +459,14 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
                     row.ManualCarbs, row.ManualFiber, row.ManualAlcohol), stored);
         }
         return RecipeNutritionPolicy.Calculate(
-            row.Steps.SelectMany(step => step.Ingredients).Select(ingredient => RecipeNutritionIngredient.FromStoredSources(
+            row.Ingredients.Select(ingredient => RecipeNutritionIngredient.FromStoredSources(
                 ingredient.Amount, ingredient.ProductBaseAmount,
                 new RecipeNutritionValues(ingredient.ProductCaloriesPerBase, ingredient.ProductProteinsPerBase, ingredient.ProductFatsPerBase,
                     ingredient.ProductCarbsPerBase, ingredient.ProductFiberPerBase, ingredient.ProductAlcoholPerBase),
                 ingredient.NestedRecipeServings,
                 new RecipeNutritionValues(ingredient.NestedRecipeTotalCalories, ingredient.NestedRecipeTotalProteins, ingredient.NestedRecipeTotalFats,
                     ingredient.NestedRecipeTotalCarbs, ingredient.NestedRecipeTotalFiber, ingredient.NestedRecipeTotalAlcohol))), stored,
-            row.Steps.SelectMany(step => step.Ingredients).Any(ingredient => ingredient.UnknownNutrients != ProductNutrient.None || ingredient.NestedRecipeMissingIngredientCount > 0));
+            row.Ingredients.Any(ingredient => ingredient.UnknownNutrients != ProductNutrient.None || ingredient.NestedRecipeMissingIngredientCount > 0));
     }
     private static string EscapeLikePattern(string value) {
         return value
@@ -457,6 +507,9 @@ internal sealed class RecipeOverviewReadService(ICompositionReadContext context)
         Visibility Visibility,
         int UsageCount,
         DateTime CreatedOnUtc,
-        IReadOnlyList<RecipeOverviewStepReadItem> Steps, IReadOnlyList<RecipeImageReadItem> Images);
+        IReadOnlyList<RecipeOverviewStepReadItem> Steps, IReadOnlyList<RecipeImageReadItem> Images) {
+        public IReadOnlyList<RecipeOverviewIngredientReadItem>? PickerIngredients { get; init; }
+        public IEnumerable<RecipeOverviewIngredientReadItem> Ingredients => PickerIngredients ?? Steps.SelectMany(step => step.Ingredients);
+    }
 
 }

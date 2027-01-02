@@ -1,0 +1,21 @@
+<div class="results" [attr.aria-busy]="loading()">
+    @for (entry of rows(); track entry.key) {
+        @if ($index === boundary()) {
+            <h4>{{ 'ITEM_PICKER.CATALOG' | translate }}</h4>
+        }
+        <fd-item-picker-row [entry]="entry" />
+    }
+    @if (pending()) {
+        @for (line of [1, 2, 3, 4]; track line) {
+            <fd-skeleton variant="rect" height="var(--fd-size-control-xl)" />
+        }
+    }
+</div>
+<p role="status" [hidden]="!empty()">{{ 'ITEM_PICKER.EMPTY' | translate }}</p>
+<div class="retry" role="alert" [hidden]="!failed()">
+    {{ 'MEAL_PICKER.ERROR' | translate }}
+    <fd-ui-button size="sm" variant="secondary" (click)="catalog.retry()">{{ 'MEAL_PICKER.RETRY' | translate }}</fd-ui-button>
+</div>
+<fd-ui-button variant="secondary" [fullWidth]="true" [hidden]="!more()" [loading]="loading()" (click)="catalog.loadMore()">{{
+    'MEAL_PICKER.MORE' | translate
+}}</fd-ui-button>

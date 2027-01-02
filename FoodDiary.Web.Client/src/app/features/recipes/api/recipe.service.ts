@@ -27,6 +27,8 @@ export type RecipeOverviewQuery = {
     includePublic?: boolean;
     recentLimit?: number;
     favoriteLimit?: number;
+    picker?: boolean;
+    excludedRecipeId?: string;
 };
 
 @Service()
@@ -97,6 +99,7 @@ export class RecipeService {
                     favoriteLimit,
                     scope: query.scope,
                     sortBy: query.sortBy,
+                    ...(query.picker === true ? { picker: true, excludedRecipeId: query.excludedRecipeId } : {}),
                 },
                 'body',
                 false,

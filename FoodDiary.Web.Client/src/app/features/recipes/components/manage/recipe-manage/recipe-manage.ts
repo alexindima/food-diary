@@ -34,6 +34,7 @@ import { endWith, filter, takeUntil } from 'rxjs';
 
 import { PageBodyComponent } from '../../../../../components/shared/page-body/page-body';
 import { PageHeaderComponent } from '../../../../../components/shared/page-header/page-header';
+import type { ItemSelectResult } from '../../../../../shared/dialogs/item-select-dialog/item-select-dialog-lib/item-select-dialog.types';
 import type { UnsavedEditor } from '../../../../../shared/forms/unsaved-editor';
 import { MANUAL_NUTRITION_MAX_CALORIES, MANUAL_NUTRITION_MAX_NUTRIENT } from '../../../../../shared/lib/nutrition.constants';
 import { patchSignalFormModel } from '../../../../../shared/lib/signal-form-model.utils';
@@ -43,7 +44,7 @@ import { LocalizedTourDefinitionService } from '../../../../../shared/tours/loca
 import { FdPageContainerDirective } from '../../../../../shared/ui/layout/page-container.directive';
 import type { RecipeSuggestion } from '../../../contracts/recipe-suggestion';
 import { detectRecipeLanguage, hasSubstantiallyChangedRecipeText, recipeLanguageText } from '../../../lib/recipe-language.utils';
-import { RecipeManageFacade } from '../../../lib/recipe-manage.facade';
+import { ingredientPickerDefaults, RecipeManageFacade } from '../../../lib/recipe-manage.facade';
 import { RecipeBasicInfoComponent } from '../recipe-basic-info/recipe-basic-info';
 import { RecipeNotesComponent } from '../recipe-basic-info/recipe-notes';
 import { injectRecipeImportPreview, RECIPE_IMPORT_PREVIEW } from '../recipe-import-preview/recipe-import-preview';
@@ -405,36 +406,50 @@ export class RecipeManageComponent implements UnsavedEditor {
     }
     protected onProductSelectClick(event: StepIngredientSelectEvent, adding = false): void {
         const { stepIndex, ingredientIndex, itemType } = event;
-        const target = {
-            patchValue: (value: Partial<IngredientFormValues>): void => {
-                this.stepFormManager.patchIngredient({ stepIndex, ingredientIndex }, value);
-            },
-        };
         if (itemType === 'Text') {
-            this.recipeManageFacade.applyItemSelection(target, { type: 'Text', name: '' });
-            this.recipeSignalForm().markAsDirty();
-            this.updateSummaryFromCurrentForm();
+            this.applyIngredientSelection(event, adding, { type: 'Text', name: '' });
             return;
         }
         const recipe = this.source();
+        const previous = this.steps[stepIndex]?.ingredients[ingredientIndex];
         this.recipeManageFacade
-            .openItemSelectionDialog(
-                itemType,
-                this.recipe()?.id ?? null,
-                !adding && typeof this.steps[stepIndex]?.ingredients[ingredientIndex]?.textName === 'string',
-            )
+            .openItemSelectionDialog({
+                ...ingredientPickerDefaults(previous),
+                contextName: this.recipeFormModel().name.trim(),
+                excludedRecipeId: this.recipe()?.id ?? null,
+                maxAmount: RECIPE_MAX_INGREDIENT_AMOUNT,
+                multiple: adding,
+                initialTab: adding ? undefined : itemType,
+            })
             .pipe(takeUntil(this.recipeChanges.pipe(filter(current => current !== recipe))), takeUntilDestroyed(this.destroyRef))
             .subscribe(selection => {
                 if (selection === null || this.source() !== recipe) {
                     return;
                 }
-                if (adding) {
-                    this.stepFormManager.addIngredientToStep(stepIndex);
-                }
-                this.recipeManageFacade.applyItemSelection(target, selection, this.steps[stepIndex]?.ingredients[ingredientIndex]);
-                this.recipeSignalForm().markAsDirty();
-                this.updateSummaryFromCurrentForm();
+                this.applyIngredientSelection(event, adding, selection);
             });
+    }
+
+    private applyIngredientSelection(event: StepIngredientSelectEvent, adding: boolean, selection: ItemSelectResult): void {
+        const { stepIndex, ingredientIndex } = event;
+        if (selection.type === 'Multiple') {
+            if (!adding || selection.items.length === 0) {
+                return;
+            }
+            this.stepFormManager.addPickedIngredients(stepIndex, selection.items);
+        } else {
+            if (adding) {
+                this.stepFormManager.addIngredientToStep(stepIndex);
+            }
+            const target = {
+                patchValue: (value: Partial<IngredientFormValues>): void => {
+                    this.stepFormManager.patchIngredient(event, value);
+                },
+            };
+            this.recipeManageFacade.applyItemSelection(target, selection, this.steps[stepIndex]?.ingredients[ingredientIndex]);
+        }
+        this.recipeSignalForm().markAsDirty();
+        this.updateSummaryFromCurrentForm();
     }
 
     protected onIngredientTextChange(event: {

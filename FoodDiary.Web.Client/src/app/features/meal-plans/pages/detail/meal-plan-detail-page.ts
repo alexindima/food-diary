@@ -212,7 +212,7 @@ export class MealPlanDetailPageComponent {
             if (this.destroyRef.destroyed || this.menu.plan() !== plan || this.dismiss !== null) {
                 return;
             }
-            const ref = this.dialogs.open<PlanRecipePickerComponent, unknown, RecipeId>(picker, { size: 'md' });
+            const ref = this.dialogs.open<PlanRecipePickerComponent, unknown, RecipeId>(picker, { size: 'lg' });
             this.watch(ref, plan.id, recipeId => {
                 void this.planRecipeAsync({ recipeId, planId: plan.id, day });
             });

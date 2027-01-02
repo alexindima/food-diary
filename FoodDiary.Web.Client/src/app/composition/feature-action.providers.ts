@@ -24,13 +24,22 @@ import type { ProductService } from '../features/products/api/product.service';
 import {
     EXTERNAL_BARCODE_LOOKUP,
     type ExternalBarcodeLookup,
+    INGREDIENT_PRODUCTS,
+    type IngredientProducts,
     PRODUCT_PICKER,
     type ProductPicker,
     RECENT_PRODUCTS,
     type RecentProducts,
 } from '../features/products/contracts/product-lookup';
 import type { RecipeService } from '../features/recipes/api/recipe.service';
-import { RECIPE_LOOKUP, RECIPE_PICKER, type RecipeLookup, type RecipePicker } from '../features/recipes/contracts/recipe-lookup';
+import {
+    INGREDIENT_RECIPES,
+    type IngredientRecipes,
+    RECIPE_LOOKUP,
+    RECIPE_PICKER,
+    type RecipeLookup,
+    type RecipePicker,
+} from '../features/recipes/contracts/recipe-lookup';
 import type { ClientTasksService } from '../features/recommendations/api/client-tasks.service';
 import { DIARY_TASKS, type DiaryTasks } from '../features/recommendations/contracts/diary-tasks';
 import { DAILY_NUTRITION, type DailyNutrition } from '../features/statistics/contracts/daily-nutrition';
@@ -135,6 +144,20 @@ export const FEATURE_ACTION_PROVIDERS: Provider[] = [
         (run): RecentProducts =>
             limit =>
                 run(service => service.getRecent(limit)),
+    ),
+    provideFeatureActions(
+        INGREDIENT_PRODUCTS,
+        loadProductsAsync,
+        (run): IngredientProducts =>
+            query =>
+                run(service => service.queryOverview({ ...query, favoriteLimit: 0 })),
+    ),
+    provideFeatureActions(
+        INGREDIENT_RECIPES,
+        loadRecipesAsync,
+        (run): IngredientRecipes =>
+            query =>
+                run(service => service.queryOverview({ ...query, picker: true, favoriteLimit: 0 })),
     ),
     provideFeatureActions(PRODUCT_PICKER, loadProductsAsync, (run): ProductPicker => ({
         recentPortions: limit =>

@@ -41,7 +41,15 @@ import {
 } from '../../shared/models/semantics/meal-quantity';
 import { ViewportService } from '../../shared/platform/viewport.service';
 import { PrivacyConsentFacade } from '../../shared/privacy/privacy-consent.facade';
-import { RECENT_PRODUCTS, type RecentProducts } from '../products/contracts/product-lookup';
+import {
+    EXTERNAL_BARCODE_LOOKUP,
+    INGREDIENT_PRODUCTS,
+    type IngredientProducts,
+    PRODUCT_PICKER,
+    RECENT_PRODUCTS,
+    type RecentProducts,
+} from '../products/contracts/product-lookup';
+import { INGREDIENT_RECIPES, type IngredientRecipes, RECIPE_PICKER } from '../recipes/contracts/recipe-lookup';
 import { DIARY_TASKS, type DiaryTasks } from '../recommendations/contracts/diary-tasks';
 import { DAILY_NUTRITION, type DailyNutrition } from '../statistics/contracts/daily-nutrition';
 import { MealService } from './api/meal.service';
@@ -103,11 +111,23 @@ function setupEditorRoutes({
         update: vi.fn<MealService['update']>(),
     };
     vi.stubGlobal('matchMedia', (media: string) => ({ matches: false, media }));
+    const emptyPage = { data: [], page: 1, limit: 10, totalPages: 0, totalItems: 0 };
     TestBed.configureTestingModule({
         providers: [
             ...(tasks === undefined ? [] : [{ provide: DIARY_TASKS, useValue: tasks }]),
             { provide: DAILY_NUTRITION, useValue: vi.fn<DailyNutrition>().mockReturnValue(of(null)) },
             { provide: RECENT_PRODUCTS, useValue: vi.fn<RecentProducts>().mockReturnValue(of(recentProducts)) },
+            { provide: PRODUCT_PICKER, useValue: { recentPortions: vi.fn().mockReturnValue(of(recentProducts)) } },
+            { provide: RECIPE_PICKER, useValue: { scoped: vi.fn().mockReturnValue(of(emptyPage)) } },
+            { provide: EXTERNAL_BARCODE_LOOKUP, useValue: vi.fn() },
+            {
+                provide: INGREDIENT_PRODUCTS,
+                useValue: vi.fn<IngredientProducts>().mockReturnValue(of({ recentItems: [], allProducts: emptyPage })),
+            },
+            {
+                provide: INGREDIENT_RECIPES,
+                useValue: vi.fn<IngredientRecipes>().mockReturnValue(of({ recentItems: [], allRecipes: emptyPage })),
+            },
             { provide: UserService, useValue: { user: signal({ id: 'meal-editor-user' }) } },
             provideRouter(
                 [
@@ -679,7 +699,7 @@ describe('Returning to the meal diary after saving a meal', () => {
 
         expect(api.queryOverview).toHaveBeenCalledTimes(2);
         expect(retryingOverview.observed).toBe(true);
-        expect(diary.querySelector('fd-meal-list-day fd-page-skeleton [aria-busy="true"]')).toBeInstanceOf(HTMLElement);
+        expect(diary.querySelector('fd-meal-list-day [aria-busy="true"] fd-page-skeleton[role="status"]')).toBeInstanceOf(HTMLElement);
         expect(diary.querySelector('fd-error-state')).toBeNull();
 
         retryingOverview.next({ ...DIARY, allMeals: { ...DIARY.allMeals, data: [saved], totalItems: 1 } });
@@ -1444,6 +1464,33 @@ async function waitForRecognitionReviewAsync(harness: RouterTestingHarness, food
     });
 }
 
+describe('Routed meal item replacement', () => {
+    it('returns to the original quantity when cancelling a replacement in the common picker', async () => {
+        const api = setupEditorRoutes();
+        const harness = await RouterTestingHarness.create(MEAL_URL);
+        const editor = requireEditor(harness, 'fd-meal-edit');
+        const original = openMealQuantityEditor(harness, editor);
+        enterMealQuantity(mealQuantityInput(original), CORRECTED_AMOUNT);
+        harness.detectChanges();
+        const source = original.querySelector<HTMLButtonElement>('.meal-manual-item-dialog__source-selector');
+        if (source === null) {
+            throw new Error('Expected an editable product');
+        }
+        source.click();
+        harness.detectChanges();
+        expect(original.querySelector('fd-item-select-dialog')).toBeTruthy();
+        expect(original.querySelector('input[type="number"]')).toBeNull();
+        expect(original.textContent).not.toContain('MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_SAVE');
+        expect(original.querySelector<HTMLButtonElement>('fd-ui-button.item-picker__confirm button')?.disabled).toBe(true);
+        nativeEditorButton(original, 'COMMON.CANCEL').click();
+        harness.detectChanges();
+        expect(mealQuantityInput(original).valueAsNumber).toBe(CORRECTED_AMOUNT);
+        expect(original.textContent).toContain('Green apple');
+        nativeEditorButton(original, 'PRODUCT_MANAGE.CANCEL_BUTTON').click();
+        expect(api.update).not.toHaveBeenCalled();
+    });
+});
+
 describe('Routed meal manual item cancellation', () => {
     it('keeps the saved meal editable after cancelling the empty item picker twice', async () => {
         const api = setupEditorRoutes();
@@ -1456,24 +1503,10 @@ describe('Routed meal manual item cancellation', () => {
         expect(addItem.closest('[hidden]')).toBeNull();
 
         addItem.click();
-        const draft = await waitForEmptyMealItemPickerAsync(harness);
-        const draftAmount = mealQuantityInput(draft);
-        expect(draftAmount.value).toBe('');
-        enterMealQuantity(draftAmount, PRODUCT_AMOUNT);
-        harness.detectChanges();
-        expect(nativeEditorButton(draft, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_SAVE').disabled).toBe(true);
-        nativeEditorButton(draft, 'PRODUCT_MANAGE.CANCEL_BUTTON').click();
-        await vi.waitFor(() => {
-            expect(draft.isConnected).toBe(false);
-        });
+        await cancelEmptyMealPickerAsync(harness);
 
         addItem.click();
-        const reopenedDraft = await waitForEmptyMealItemPickerAsync(harness);
-        expect(mealQuantityInput(reopenedDraft).value).toBe('');
-        nativeEditorButton(reopenedDraft, 'PRODUCT_MANAGE.CANCEL_BUTTON').click();
-        await vi.waitFor(() => {
-            expect(reopenedDraft.isConnected).toBe(false);
-        });
+        await cancelEmptyMealPickerAsync(harness);
         harness.detectChanges();
         const itemNames = Array.from(editor.querySelectorAll('.meal-manage__ai-summary-name'), item => item.textContent.trim());
         expect(itemNames).toEqual(['Green apple']);
@@ -1578,27 +1611,21 @@ describe('Routed meal recipe quantity validation', () => {
     });
 });
 
-async function waitForEmptyMealItemPickerAsync(harness: RouterTestingHarness): Promise<HTMLElement> {
-    const http = TestBed.inject(HttpTestingController);
-    const dialog = await vi.waitFor(() => {
+async function cancelEmptyMealPickerAsync(harness: RouterTestingHarness): Promise<void> {
+    const close = await vi.waitFor(() => {
         harness.detectChanges();
-        const panel = document.querySelector('fd-meal-manual-item-dialog');
-        if (!(panel instanceof HTMLElement)) {
-            throw new Error('Expected the manual item dialog');
+        const panel = document.querySelector('fd-meal-manual-item-dialog fd-meal-picker');
+        const button = panel?.querySelector<HTMLButtonElement>('button[aria-label="COMMON.CLOSE"]');
+        if (panel === null || button === null || button === undefined) {
+            throw new Error('Expected the manual meal picker');
         }
-        expect(panel.querySelector('fd-item-select-dialog')).toBeTruthy();
-        return panel;
+        expect(panel.querySelector<HTMLButtonElement>('fd-meal-picker-summary .bottom button')?.disabled).toBe(true);
+        return button;
     });
-    http.expectOne(request => request.url.endsWith('/products/overview') && request.method === 'GET').flush({
-        allProducts: { data: [], page: 1, limit: 10, totalPages: 0, totalItems: 0 },
-        recentItems: [],
-        favoriteItems: [],
-        favoriteTotalCount: 0,
+    close.click();
+    await vi.waitFor(() => {
+        expect(close.isConnected).toBe(false);
     });
-    harness.detectChanges();
-    expect(dialog.textContent).toContain('PRODUCT_LIST.NO_PRODUCTS_FOUND');
-    expect(nativeEditorButton(dialog, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_SAVE').disabled).toBe(true);
-    return dialog;
 }
 
 describe('Routed meal manual nutrition warning', () => {

@@ -3,7 +3,8 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import { userFixture } from '../../src/testing/api-fixtures';
 import { installClientAuthApiAsync } from '../support/auth-flow-fixtures';
 import { createClientApiResponse, createOwnedRecipe } from '../support/client-api-fixtures';
-import { jsonFixture, OpenApiFixtures } from '../support/openapi-fixtures.mjs';
+import { installRecipePickerAsync } from '../support/ingredient-picker';
+import { OpenApiFixtures } from '../support/openapi-fixtures.mjs';
 
 const api = new OpenApiFixtures();
 const narrow = 320;
@@ -16,19 +17,7 @@ async function installFiltersApiAsync(page: Page): Promise<void> {
     await page.route(/\/api\/v1\/(?:goals|meal-plans(?:\/active)?|products(?:\/overview)?)(?:\?|$)/u, async route =>
         route.fulfill(createClientApiResponse(api, 'GET', new URL(route.request().url()).pathname)),
     );
-    await page.route(
-        url => url.pathname === '/api/v1/recipes',
-        async route =>
-            route.fulfill(
-                jsonFixture(api, 'GET', route.request().url(), {
-                    page: 1,
-                    limit: 20,
-                    totalItems: 1,
-                    totalPages: 1,
-                    data: [createOwnedRecipe()],
-                }),
-            ),
-    );
+    await installRecipePickerAsync(page, api, createOwnedRecipe());
 }
 
 async function expectLayoutAsync(page: Page, dialog: Locator): Promise<void> {
@@ -73,7 +62,7 @@ for (const uiStyle of ['modern', 'classic'] as const) {
             const filters = page.locator('fd-item-select-dialog').getByRole('button', { name: /Фильтры/u });
             await filters.click();
             const dialog = page.locator(`fd-${kind}-list-filters-dialog .fd-ui-dialog`);
-            const title = dialog.getByRole('heading', { name: kind === 'recipe' ? 'Калорийность рецепта' : 'Калорийность', exact: true });
+            const title = dialog.getByRole('heading', { name: kind === 'recipe' ? 'Калорийность порции' : 'Калорийность', exact: true });
             await expect(title).toBeVisible();
             await expectLayoutAsync(page, dialog);
             await page.setViewportSize({ width: phone, height });
@@ -90,7 +79,16 @@ for (const uiStyle of ['modern', 'classic'] as const) {
             await expect(dialog.getByRole('alert')).toHaveCount(1);
             await expect(to).toHaveAttribute('aria-invalid', 'true');
             await from.fill('50');
+            const applied = page.waitForRequest(request => {
+                const url = new URL(request.url());
+                return (
+                    url.pathname === `/api/v1/${kind}s/overview` &&
+                    url.searchParams.get('caloriesFrom') === '50' &&
+                    url.searchParams.get('caloriesTo') === '100'
+                );
+            });
             await apply.click();
+            await applied;
             await expect(dialog).toBeHidden();
             await filters.click();
             await expect(from).toHaveValue('50');

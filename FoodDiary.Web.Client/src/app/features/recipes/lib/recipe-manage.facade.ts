@@ -13,6 +13,7 @@ import { ItemSelectDialogComponent } from '../../../shared/dialogs/item-select-d
 import type {
     ItemSelectDialogData,
     ItemSelection,
+    ItemSelectResult,
 } from '../../../shared/dialogs/item-select-dialog/item-select-dialog-lib/item-select-dialog.types';
 import { type LiteralMessage, translatedMessage } from '../../../shared/i18n/translated-message';
 import { NUTRIENT_ROUNDING_FACTOR } from '../../../shared/lib/nutrition.constants';
@@ -49,6 +50,26 @@ export type RecipeIngredientSelectionTarget = {
 };
 
 export type RecipeStepsNutritionState = readonly StepFormValues[];
+
+export function ingredientPickerDefaults(previous: IngredientFormValues | undefined): ItemSelectDialogData {
+    if (previous === undefined) {
+        return {};
+    }
+    const name = previous.textName?.trim();
+    const parsed = parseRecipeAmount(previous.amountText ?? '');
+    return {
+        lockInitialTab: name !== undefined,
+        initialQuery: name,
+        initialAmount: parsed?.amount ?? previous.amount ?? undefined,
+        requiredUnit: parsed?.unit,
+        initialProductUnit: previous.food?.baseUnit,
+        initialRecipeId: previous.nestedRecipeId ?? undefined,
+    };
+}
+
+function recipeSelectionAmount(previous?: IngredientFormValues): number | null {
+    return previous !== undefined && previous.nestedRecipeId !== null ? previous.amount : 1;
+}
 
 function productSelectionAmount(product: NonNullable<IngredientFormValues['food']>, previous?: IngredientFormValues): number | null {
     if (previous === undefined) {
@@ -100,14 +121,10 @@ export class RecipeManageFacade {
     public readonly globalError = translatedMessage(this.translateService, this.errorMessage);
     public readonly isSubmitting = signal(false);
 
-    public openItemSelectionDialog(
-        initialTab: 'Product' | 'Recipe',
-        excludedRecipeId: string | null = null,
-        lockInitialTab = true,
-    ): Observable<ItemSelection | null> {
-        const dialog = this.dialogService.open<ItemSelectDialogComponent, ItemSelectDialogData, ItemSelection | null>(
+    public openItemSelectionDialog(options: ItemSelectDialogData): Observable<ItemSelectResult | null> {
+        const dialog = this.dialogService.open<ItemSelectDialogComponent, ItemSelectDialogData, ItemSelectResult | null>(
             ItemSelectDialogComponent,
-            { size: 'lg', data: { initialTab, lockInitialTab, excludedRecipeId, allowText: true } },
+            { size: 'lg', data: { allowText: true, ...options } },
         );
         let closed = false;
         return dialog.afterClosed().pipe(
@@ -154,7 +171,7 @@ export class RecipeManageFacade {
                 nestedRecipe: null,
                 nestedRecipeId: null,
                 nestedRecipeName: null,
-                amount: productSelectionAmount(food, previous),
+                amount: selection.amount ?? productSelectionAmount(food, previous),
             });
             return;
         }
@@ -170,7 +187,7 @@ export class RecipeManageFacade {
             nestedRecipe: recipe,
             nestedRecipeId: recipe.id,
             nestedRecipeName: recipe.name,
-            amount: previous !== undefined && previous.nestedRecipeId !== null ? previous.amount : 1,
+            amount: selection.amount ?? recipeSelectionAmount(previous),
         });
     }
 

@@ -19,7 +19,7 @@ export class AssistantRecipePicker {
     public async pickAsync(): Promise<Recipe | null> {
         const dialog = this.dialogs.open<ItemSelectDialogComponent, ItemSelectDialogData, ItemSelection | null>(ItemSelectDialogComponent, {
             size: 'lg',
-            data: { initialTab: 'Recipe', lockInitialTab: true },
+            data: { initialTab: 'Recipe', lockInitialTab: true, hideAmount: true },
         });
         const item = await firstValueFrom(afterOwnedDialogClosed(dialog, this.destroyed), { defaultValue: null });
         return item?.type === 'Recipe' ? item.recipe : null;

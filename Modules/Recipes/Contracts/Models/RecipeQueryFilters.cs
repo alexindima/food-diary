@@ -14,4 +14,6 @@ public sealed record RecipeQueryFilters(
     RecipeServingFilters? Serving = null,
     UserId? FavoriteOwnerId = null,
     IReadOnlyList<RecipeId>? RecentIds = null,
-    bool SearchIngredients = false);
+    bool SearchIngredients = false,
+    bool Picker = false,
+    RecipeId? ExcludedRecipeId = null);

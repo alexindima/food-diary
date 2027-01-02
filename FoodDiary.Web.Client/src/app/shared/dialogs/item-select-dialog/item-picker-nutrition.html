@@ -1,0 +1,14 @@
+<div class="values" [class.total]="total()">
+    <strong
+        ><small [hidden]="!total()">{{ 'ITEM_PICKER.TOTAL' | translate }}</small>
+        {{ (values().calories | localizedNumber: language()) || '—' }} {{ 'GENERAL.UNITS.KCAL' | translate }}</strong
+    >
+    <div class="macros">
+        @for (m of macros; track m.field) {
+            <span
+                ><b [class]="m.field">{{ m.label | translate }}</b> {{ (values()[m.field] | localizedNumber: language() : 0 : 1) || '—' }}
+                {{ 'GENERAL.UNITS.G' | translate }}</span
+            >
+        }
+    </div>
+</div>

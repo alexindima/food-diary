@@ -8,8 +8,8 @@ public static class RecipeOverviewReadMappings {
     public static RecipeModel ToModel(
         this RecipeOverviewReadItem recipe,
         bool isFavorite = false,
-        Guid? favoriteRecipeId = null) =>
-        new RecipeModel(
+        Guid? favoriteRecipeId = null) {
+        var model = new RecipeModel(
             recipe.Id.Value,
             recipe.Name,
             recipe.Description,
@@ -49,7 +49,10 @@ public static class RecipeOverviewReadMappings {
             MissingIngredientCount = recipe.MissingIngredientCount,
             UnknownNutrients = ProductNutrientFields.Format(recipe.UnknownNutrients),
             Images = recipe.Images.Select(image => new RecipeImageModel(image.ImageAssetId, image.ImageUrl)).ToList(),
-        }.WithEditRevision();
+        };
+        // A summary has a serving revision for use in other meals and recipes, never an editor revision.
+        return recipe.IsPickerSummary ? model : model.WithEditRevision();
+    }
 
     private static RecipeStepModel ToStepModel(RecipeOverviewStepReadItem step, bool isOwner) =>
         new(

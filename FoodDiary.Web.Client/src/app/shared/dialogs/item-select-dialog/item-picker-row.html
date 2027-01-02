@@ -1,0 +1,94 @@
+<div class="item-picker-row" [class.picked]="selected()" [class.open]="expanded()" [class.blocked]="reason()">
+    <div class="line">
+        <!-- A composite food preview needs two independently operable targets, details and selection. -->
+        <button
+            type="button"
+            class="item-picker-row__details"
+            [disabled]="!!reason()"
+            [attr.aria-expanded]="selection.options().hideAmount ? null : expanded()"
+            (click)="select()"
+        >
+            @if (preview(); as url) {
+                <img alt="" loading="lazy" [src]="url" (error)="failures.markFailed(url)" />
+            } @else {
+                <span class="fallback" [class.recipe]="data().isRecipe"
+                    ><fd-ui-icon [name]="data().isRecipe ? 'menu_book' : 'restaurant'"
+                /></span>
+            }
+            <span class="description">
+                <strong>{{ data().name }} <fd-ui-icon name="star" size="sm" [hidden]="!data().favorite" /></strong>
+                <span class="caption">
+                    <span [hidden]="!data().brand">{{ data().brand }} · </span>
+                    <span class="recipe" [hidden]="!data().isRecipe"
+                        ><fd-ui-icon name="menu_book" size="sm" /> {{ 'MEAL_PICKER.RECIPE' | translate }} ·
+                    </span>
+                    {{ (data().calories | localizedNumber: language() : 0 : 1) || '—' }} {{ 'GENERAL.UNITS.KCAL' | translate }}
+                    <span [hidden]="!data().isRecipe">{{ 'ITEM_PICKER.PER_SERVING' | translate }}</span>
+                    <span [hidden]="data().isRecipe"
+                        >/ {{ data().base | localizedNumber: language() : 0 : 3 }} {{ data().unit | translate }}</span
+                    >
+                </span>
+                @if (reason(); as hint) {
+                    <small>{{ hint | translate }}</small>
+                }
+            </span>
+            <span class="quantity" [class.invalid]="invalid()" [hidden]="!selected() || selection.options().hideAmount">
+                <span [hidden]="expanded()"
+                    >{{ (amount() | localizedNumber: language() : 0 : 3) || '—' }} {{ data().unit | translate }}</span
+                >
+                <fd-ui-icon size="sm" [name]="expanded() ? 'expand_less' : 'expand_more'" />
+            </span>
+        </button>
+        <button
+            type="button"
+            class="item-picker-row__toggle"
+            [disabled]="!!reason()"
+            [attr.aria-label]="reason() ?? action() | translate: { name: data().name }"
+            [attr.aria-pressed]="!!selected()"
+            (click)="select(true)"
+        >
+            <fd-ui-icon [name]="reason() ? 'block' : selected() ? 'check' : 'add'" />
+        </button>
+    </div>
+    @if (expanded()) {
+        <div class="details">
+            <fd-item-picker-nutrition [values]="values()" />
+            <div class="adjust">
+                <fd-ui-button
+                    size="sm"
+                    variant="secondary"
+                    icon="remove"
+                    [disabled]="(amount() ?? 0) <= step()"
+                    [disabledReason]="'ITEM_PICKER.MIN_AMOUNT' | translate"
+                    [ariaLabel]="'PRODUCT_LIST.PORTION_DECREASE' | translate"
+                    (click)="selection.step(entry(), -1)"
+                />
+                <fd-ui-input
+                    type="number"
+                    inputMode="decimal"
+                    appearance="quantity"
+                    autocomplete="off"
+                    [ariaLabel]="'ITEM_PICKER.AMOUNT' | translate: { name: data().name }"
+                    [localizedNumber]="true"
+                    [selectOnFocus]="true"
+                    [suffixText]="data().unit | translate"
+                    [step]="whole() ? 1 : 'any'"
+                    [value]="amount()"
+                    (valueChange)="selection.change(entry().key, $event)"
+                />
+                <fd-ui-button
+                    size="sm"
+                    variant="secondary"
+                    icon="add"
+                    [disabled]="(amount() ?? 0) >= selection.max()"
+                    [disabledReason]="'ITEM_PICKER.MAX_AMOUNT' | translate"
+                    [ariaLabel]="'PRODUCT_LIST.PORTION_INCREASE' | translate"
+                    (click)="selection.step(entry(), 1)"
+                />
+            </div>
+        </div>
+        <small class="warning" role="alert" [hidden]="!invalid()">{{
+            (whole() ? 'ITEM_PICKER.WHOLE' : 'ITEM_PICKER.RANGE') | translate: { max: selection.max() | localizedNumber: language() }
+        }}</small>
+    }
+</div>

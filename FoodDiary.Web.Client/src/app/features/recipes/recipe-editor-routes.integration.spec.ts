@@ -44,7 +44,9 @@ import { utcInstant } from '../../shared/models/semantics/date-value';
 import { entityId } from '../../shared/models/semantics/entity-id';
 import { BrowserClipboardService } from '../../shared/platform/browser-clipboard.service';
 import { ViewportService } from '../../shared/platform/viewport.service';
+import { INGREDIENT_PRODUCTS, type IngredientProducts } from '../products/contracts/product-lookup';
 import { RecipeService } from './api/recipe.service';
+import { INGREDIENT_RECIPES, type IngredientRecipes } from './contracts/recipe-lookup';
 import { RecipeNavigationService } from './lib/recipe-navigation.service';
 import routes from './recipe.routes';
 
@@ -132,6 +134,16 @@ beforeEach(() => {
             { provide: ViewportService, useValue: { isMobile: signal(true) } },
             { provide: UserService, useValue: { user: signal({ id: 'recipe-editor-owner', timeZoneId: 'UTC' }) } },
             { provide: DAILY_NUTRITION, useValue: vi.fn().mockReturnValue(of(null)) },
+            { provide: INGREDIENT_RECIPES, useValue: vi.fn<IngredientRecipes>().mockReturnValue(of(OVERVIEW)) },
+            {
+                provide: INGREDIENT_PRODUCTS,
+                useValue: vi.fn<IngredientProducts>().mockReturnValue(
+                    of({
+                        recentItems: [],
+                        allProducts: { data: [], page: 1, limit: PAGE_SIZE, totalPages: 0, totalItems: 0 },
+                    }),
+                ),
+            },
             {
                 provide: RecipeService,
                 useValue: {
@@ -1434,7 +1446,7 @@ it('closes the current ingredient picker when a pending browser Back opens anoth
     }).toEqual({ pickerOpen: false, ingredients: ['Basil'] });
 
     const replacementPicker = openRecipeIngredientPicker(harness);
-    const search = replacementPicker.querySelector('fd-product-list-dialog input');
+    const search = replacementPicker.querySelector('fd-ui-input.item-picker__search input');
     if (!(search instanceof HTMLInputElement)) {
         throw new Error('Expected the replacement recipe ingredient search');
     }

@@ -2,6 +2,7 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { installClientAuthApiAsync } from '../support/auth-flow-fixtures';
 import { createClientApiResponse, createOwnedProduct, createOwnedRecipe, createUser } from '../support/client-api-fixtures';
+import { chooseIngredientAsync, installRecipePickerAsync } from '../support/ingredient-picker';
 import { OpenApiFixtures } from '../support/openapi-fixtures.mjs';
 
 const REVISION_LENGTH = 64;
@@ -81,10 +82,6 @@ async function installMealPlanApiAsync(page: Page, language = 'en'): Promise<voi
             await route.fallback();
             return;
         }
-        if (path === '/api/v1/recipes') {
-            await route.fulfill({ json: { data: [recipe], page: 1, limit: 20, totalPages: 1, totalItems: 1 } });
-            return;
-        }
         if (path === '/api/v1/meal-plans/preview') {
             await route.fulfill({ json: { plan, ingredients: [] } });
             return;
@@ -99,6 +96,7 @@ async function installMealPlanApiAsync(page: Page, language = 'en'): Promise<voi
         }
         await route.fulfill(createClientApiResponse(api, request.method(), path));
     });
+    await installRecipePickerAsync(page, api, recipe);
 }
 
 async function openCatalogAsync(page: Page, language = 'en'): Promise<void> {
@@ -114,13 +112,10 @@ test('creates a personal week with a recipe and product from the meal plan catal
     await editor.locator('input').first().fill('My menu');
     const breakfast = editor.locator('fd-builder-slot').first();
     await breakfast.getByRole('button', { name: 'Product', exact: true }).click();
-    await page.getByRole('listitem').filter({ hasText: 'Greek yogurt' }).click();
+    await chooseIngredientAsync(page, 'Greek yogurt');
     await breakfast.locator('input').first().fill('200');
     await breakfast.getByRole('button', { name: 'Recipe', exact: true }).click();
-    await page
-        .locator('fd-recipe-select-dialog')
-        .getByRole('button', { name: /Roasted vegetable bowl/u })
-        .click();
+    await chooseIngredientAsync(page, 'Roasted vegetable bowl');
     await expect(breakfast).toContainText('510');
     await page.screenshot({ path: testInfo.outputPath('desktop.png') });
     await page.setViewportSize({ width: PHONE_WIDTH, height: 800 });
@@ -158,7 +153,7 @@ test('copies a product to a free day in the Russian mobile builder', async ({ pa
     const editor = page.locator('fd-meal-plan-builder-page');
     const breakfast = editor.locator('fd-builder-slot').first();
     await breakfast.getByRole('button', { name: 'Продукт', exact: true }).click();
-    await page.getByRole('listitem').filter({ hasText: 'Greek yogurt' }).click();
+    await chooseIngredientAsync(page, 'Greek yogurt');
     await editor.getByRole('button', { name: 'Копировать день' }).click();
     await page.getByRole('menuitem', { name: 'День 5' }).click();
     await expect(editor.getByRole('heading', { name: 'День 5' })).toBeVisible();

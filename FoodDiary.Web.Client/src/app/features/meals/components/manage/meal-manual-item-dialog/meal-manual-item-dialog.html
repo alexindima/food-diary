@@ -1,16 +1,16 @@
 @if (picker) {
     <fd-meal-picker [context]="picker" />
+} @else if (showPicker()) {
+    <fd-item-select-dialog
+        [embedded]="true"
+        [options]="pickerOptions()"
+        (foodSelected)="onFoodSelected($event)"
+        (cancelled)="cancelPicker()"
+    />
 } @else {
     <fd-ui-dialog size="lg" [title]="titleKey | translate" [closeAriaLabel]="'COMMON.CLOSE' | translate">
         <div class="meal-manual-item-dialog fd-stack fd-gap-card-group">
-            @if (showPicker()) {
-                <fd-item-select-dialog
-                    [embedded]="true"
-                    [allowRecipeCreation]="false"
-                    (productSelected)="onProductSelected($event)"
-                    (recipeSelected)="onRecipeSelected($event)"
-                />
-            } @else if (selectedItem(); as item) {
+            @if (selectedItem(); as item) {
                 <section class="meal-manual-item-dialog__section">
                     <h3 class="meal-manual-item-dialog__label">{{ sourceTypeLabelKey() | translate }}</h3>
                     <button
@@ -43,7 +43,7 @@
                 [placeholder]="amountPlaceholderKey() | translate"
                 [error]="amountError()"
             />
-            @if (selectedItem() && !showPicker()) {
+            @if (selectedItem()) {
                 <strong aria-live="polite"
                     >{{ 'MEAL_PICKER.PER_PORTION' | translate }} {{ (portionCalories() | localizedNumber: language()) || '—' }}
                     {{ 'GENERAL.UNITS.KCAL' | translate }}</strong

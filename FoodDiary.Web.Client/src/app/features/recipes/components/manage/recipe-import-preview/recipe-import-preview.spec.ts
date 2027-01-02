@@ -102,6 +102,16 @@ describe('Imported ingredient selection', () => {
         expect(open).not.toHaveBeenCalled();
         expect(preview['ingredients']()[1]?.unitKey).toBe('RECIPE_MANAGE.STEP_SERVINGS_UNIT');
         await preview['linkProductAsync'](rice);
+        expect(open.mock.calls[0]?.[1]).toMatchObject({
+            data: {
+                initialTab: 'Product',
+                lockInitialTab: true,
+                initialQuery: 'Rice',
+                initialAmount: QUANTITY,
+                requiredUnit: MeasurementUnit.G,
+                hideAmount: true,
+            },
+        });
         expect(preview['steps']()).toEqual(steps);
         await preview['linkProductAsync'](rice);
         expect(preview['steps']()[0]?.ingredients).toMatchObject([salt, sauce, { productId: 'rice', amount: QUANTITY }]);

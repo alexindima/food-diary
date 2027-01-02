@@ -4,6 +4,7 @@ import type { MealPlanHttpResponse } from '../../src/app/shared/api/sdk/generate
 import { userFixture } from '../../src/testing/api-fixtures';
 import { installClientAuthApiAsync } from '../support/auth-flow-fixtures';
 import { createClientApiResponse, createOwnedRecipe } from '../support/client-api-fixtures';
+import { chooseIngredientAsync, installRecipePickerAsync } from '../support/ingredient-picker';
 import { fixtureUuid, jsonFixture, OpenApiFixtures } from '../support/openapi-fixtures.mjs';
 
 const api = new OpenApiFixtures();
@@ -69,10 +70,7 @@ async function installPickerApiAsync(page: Page): Promise<void> {
         url => url.pathname === endpoint,
         async route => route.fulfill(jsonFixture(api, 'GET', endpoint, { ...onePage, data: [{ ...summary, totalRecipes: 2 }] })),
     );
-    await page.route(
-        url => url.pathname === '/api/v1/recipes',
-        async route => route.fulfill(jsonFixture(api, 'GET', route.request().url(), { ...onePage, data: [recipe] })),
-    );
+    await installRecipePickerAsync(page, api, recipe);
     await page.route(
         url => url.pathname === `/api/v1/recipes/${recipe.id}`,
         async route => route.fulfill(jsonFixture(api, 'GET', route.request().url(), recipe)),
@@ -117,13 +115,6 @@ async function expectOneGapAsync(day: Locator): Promise<void> {
     expect(gap.actual).toBeCloseTo(gap.expected);
 }
 
-async function chooseRecipeAsync(page: Page): Promise<void> {
-    await page
-        .locator('fd-recipe-select-dialog')
-        .getByRole('button', { name: /Гранола/u })
-        .click();
-}
-
 async function checkPickerLayoutAsync(page: Page, kind: 'product' | 'recipe'): Promise<void> {
     const isProduct = kind === 'product';
     const slot = page.locator('fd-builder-slot').first();
@@ -131,15 +122,21 @@ async function checkPickerLayoutAsync(page: Page, kind: 'product' | 'recipe'): P
     const picker = page.locator('fd-item-select-dialog');
     await expect(picker.getByRole('heading', { name: isProduct ? 'Выбор продукта' : 'Выбор рецепта' })).toBeVisible();
     const footer = picker.locator('.fd-ui-dialog__footer');
-    await expect(footer).toBeVisible({ visible: isProduct });
+    await expect(footer).toBeVisible();
+    const confirm = footer.locator('fd-ui-button.item-picker__confirm button');
+    await expect(confirm).toBeDisabled();
     const filter = picker.getByRole('button', { name: 'Фильтры', exact: true });
-    const row = picker.locator(`.${kind}-select__item`).first();
+    const row = picker.locator('.item-picker-row').filter({ hasText: isProduct ? 'Greek yogurt' : recipe.name });
     await expect(row).toBeVisible();
+    await expect(row.locator('.quantity')).toBeHidden();
+    await expect(picker.getByRole('alert')).toHaveCount(0);
     for (const width of [narrow, phone, tablet, desktop]) {
         await page.setViewportSize({ width, height });
         await expectFitsAsync(picker.locator('.fd-ui-dialog__body'));
         await expectFitsAsync(row);
-        const searchBox = await picker.locator('input').first().boundingBox();
+        await expectFitsAsync(footer);
+        await expect(confirm).toBeInViewport({ ratio: 1 });
+        const searchBox = await picker.locator('fd-ui-input.item-picker__search input').boundingBox();
         const buttonBox = await filter.boundingBox();
         if (searchBox === null || buttonBox === null) {
             throw new Error('Missing search or filter control');
@@ -147,19 +144,22 @@ async function checkPickerLayoutAsync(page: Page, kind: 'product' | 'recipe'): P
         expect(buttonBox.x).toBeGreaterThanOrEqual(searchBox.x + searchBox.width);
         expect(buttonBox.y + buttonBox.height / 2).toBeCloseTo(searchBox.y + searchBox.height / 2, 0);
         expect(buttonBox.height).toBeGreaterThanOrEqual(touch);
-        if (width <= phone) {
-            expect(buttonBox.width).toBe(touch);
-        } else {
-            expect(buttonBox.width).toBeGreaterThan(touch);
-        }
-        await expect(row.locator(`.${kind}-select__action`)).toHaveCSS('width', '32px');
+        expect(buttonBox.width).toBeGreaterThanOrEqual(touch);
+        const toggle = await row.locator('button.item-picker-row__toggle').boundingBox();
+        expect(toggle?.width).toBeGreaterThanOrEqual(touch);
+        expect(toggle?.height).toBeGreaterThanOrEqual(touch);
     }
     await page.setViewportSize({ width: phone, height });
     await filter.click();
     await expect(page.locator('.fd-ui-dialog')).toHaveCount(2);
     await page.locator('.fd-ui-dialog__close-button').last().click();
     await expect(page.locator('.fd-ui-dialog')).toHaveCount(1);
-    await row.click();
+    await row.locator('button.item-picker-row__toggle').click();
+    await expect(row.locator('button.item-picker-row__details')).toHaveAttribute('aria-expanded', 'true');
+    await expect(confirm).toBeEnabled();
+    await expectFitsAsync(row);
+    await expectFitsAsync(footer);
+    await confirm.click();
     await expect(picker).toHaveCount(0);
 }
 
@@ -206,7 +206,7 @@ for (const uiStyle of ['modern', 'classic'] as const) {
             await installPickerApiAsync(page);
         });
 
-        test('keeps both food pickers aligned with usable filters and only a product footer', async ({ page }) => {
+        test('keeps both food pickers aligned with usable filters and a shared confirmation footer', async ({ page }) => {
             await page.goto('/meal-plans/new');
             await checkPickerLayoutAsync(page, 'product');
             await checkPickerLayoutAsync(page, 'recipe');
@@ -230,7 +230,7 @@ for (const uiStyle of ['modern', 'classic'] as const) {
             await page.setViewportSize({ width: phone, height });
             await page.locator('.overview input').fill(summary.name);
             await breakfast.getByRole('button', { name: 'Рецепт', exact: true }).click();
-            await chooseRecipeAsync(page);
+            await chooseIngredientAsync(page, recipe.name);
             const copy = day.getByRole('button', { name: 'Копировать день' });
             await expect(copy).toBeVisible();
             await expectOneGapAsync(day);
@@ -253,7 +253,7 @@ for (const uiStyle of ['modern', 'classic'] as const) {
             await expect(page.locator('html')).toHaveAttribute('data-ui-style', uiStyle);
             await page.getByRole('radio', { name: 'День', exact: true }).click();
             await page.getByRole('button', { name: 'Добавить рецепт' }).click();
-            await chooseRecipeAsync(page);
+            await chooseIngredientAsync(page, recipe.name);
             const dialog = page.locator('fd-recipe-plan-dialog');
             const picker = dialog.locator('fd-recipe-plan-picker');
             await expect(picker.locator('fd-ui-select')).toContainText(summary.name);

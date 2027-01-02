@@ -115,6 +115,8 @@ export interface GetRecipesOverviewRequestParams {
     hasImage?: boolean;
     scope?: string;
     sortBy?: string;
+    picker?: boolean;
+    excludedRecipeId?: string;
 }
 
 export interface GetRecipesPublicRequestParams {
@@ -929,6 +931,8 @@ export class RecipesSdk extends BaseService {
         const hasImage = requestParameters?.hasImage;
         const scope = requestParameters?.scope;
         const sortBy = requestParameters?.sortBy;
+        const picker = requestParameters?.picker;
+        const excludedRecipeId = requestParameters?.excludedRecipeId;
 
         let localVarQueryParameters = new OpenApiHttpParams(this.encoder);
 
@@ -987,6 +991,16 @@ export class RecipesSdk extends BaseService {
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Scope', <any>scope, QueryParamStyle.Form, true);
 
         localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'SortBy', <any>sortBy, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(localVarQueryParameters, 'Picker', <any>picker, QueryParamStyle.Form, true);
+
+        localVarQueryParameters = this.addToHttpParams(
+            localVarQueryParameters,
+            'ExcludedRecipeId',
+            <any>excludedRecipeId,
+            QueryParamStyle.Form,
+            true,
+        );
 
         let localVarHeaders = this.defaultHeaders;
 

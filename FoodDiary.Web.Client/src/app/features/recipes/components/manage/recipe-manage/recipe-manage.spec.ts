@@ -64,6 +64,7 @@ const RECIPE_INSTRUCTION_LIMIT = 4000;
 const RECIPE_STEP_TITLE_LIMIT = 256;
 const RECIPE_INT_MAX = 2_147_483_647;
 const FRACTIONAL_RECIPE_MINUTES = 1.5;
+const HALF_SERVING = 0.5;
 const RECIPE_INGREDIENT_AMOUNT_LIMIT = 1_000_000;
 
 const previewImport = vi.fn(
@@ -381,6 +382,55 @@ describe('Recipe editor validation during step changes', () => {
     });
 });
 
+describe('Recipe editor ingredient picker', () => {
+    it('adds a mixed selection once in order with the chosen product quantity and recipe servings', async () => {
+        const milk = createProduct({ name: 'Milk', baseUnit: MeasurementUnit.ML });
+        const sauce = createRecipe({ name: 'Sauce' });
+        const items = [
+            { type: 'Product', product: milk, amount: SELECTED_PRODUCT_DEFAULT_AMOUNT },
+            { type: 'Recipe', recipe: sauce, amount: HALF_SERVING },
+        ];
+        const { component, facade } = await setupComponentAsync({
+            openItemSelectionDialog: vi.fn().mockReturnValue(of({ type: 'Multiple', items })),
+        });
+        component['recipeSignalForm'].name().value.set(UPDATED_RECIPE_NAME);
+        facade.calculateAutoSummary.mockClear();
+        component['pickIngredient']();
+        expect(facade.openItemSelectionDialog).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                multiple: true,
+                contextName: UPDATED_RECIPE_NAME,
+                maxAmount: RECIPE_INGREDIENT_AMOUNT_LIMIT,
+            }),
+        );
+        expect(component['steps'][0]?.ingredients).toMatchObject([
+            { productId: milk.id, food: milk, foodName: milk.name, amount: SELECTED_PRODUCT_DEFAULT_AMOUNT },
+            { nestedRecipeId: sauce.id, nestedRecipe: sauce, foodName: sauce.name, amount: HALF_SERVING },
+        ]);
+        expect(component['recipeSignalForm']().dirty()).toBe(true);
+        expect(facade.calculateAutoSummary).toHaveBeenCalledOnce();
+    });
+
+    it('seeds a text ingredient search with its name and a compatible unit without mutating the row on cancel', async () => {
+        const { component, facade } = await setupComponentAsync({ openItemSelectionDialog: vi.fn().mockReturnValue(of(null)) });
+        component['addTextIngredient']();
+        const row = { stepIndex: 0, ingredientIndex: 0 };
+        component['onIngredientTextChange']({ ...row, field: 'textName', value: 'Milk' });
+        component['onIngredientTextChange']({ ...row, field: 'amountText', value: '150 ml' });
+        component['onProductSelectClick']({ ...row, itemType: 'Product' });
+        expect(facade.openItemSelectionDialog).toHaveBeenCalledWith(
+            expect.objectContaining({
+                initialTab: 'Product',
+                lockInitialTab: true,
+                initialQuery: 'Milk',
+                requiredUnit: MeasurementUnit.ML,
+                initialAmount: SELECTED_PRODUCT_DEFAULT_AMOUNT,
+            }),
+        );
+        expect(component['steps'][0]?.ingredients).toMatchObject([{ textName: 'Milk', amountText: '150 ml' }]);
+    });
+});
+
 describe('Recipe editor ingredient controls', () => {
     it('only appends a product on confirmed selection and moves it without changing other steps', async () => {
         const selection: ItemSelection = { type: 'Product', product: createProduct() };
@@ -406,7 +456,11 @@ describe('Recipe editor ingredient controls', () => {
     it('adds a text row and reports an overlong imported amount on blur', async () => {
         const { component, facade } = await setupComponentAsync();
         component['addTextIngredient']();
-        expect(facade.applyItemSelection).toHaveBeenCalledWith(expect.anything(), { type: 'Text', name: '' });
+        expect(facade.applyItemSelection).toHaveBeenCalledWith(
+            expect.anything(),
+            { type: 'Text', name: '' },
+            component['steps'][0]?.ingredients[0],
+        );
         const row = { stepIndex: 0, ingredientIndex: 0 };
         component['onIngredientTextChange']({ ...row, field: 'textName', value: 'Salt' });
         component['onIngredientTextChange']({ ...row, field: 'amountText', value: 'x'.repeat(RECIPE_TEXT_AMOUNT_MAX_LENGTH + 1) });
@@ -1360,7 +1414,14 @@ describe('RecipeManageComponent steps and ingredients', () => {
         component['addIngredientToStep'](0);
         component['onProductSelectClick']({ stepIndex: 0, ingredientIndex: 0, itemType: 'Recipe' });
 
-        expect(facade.openItemSelectionDialog).toHaveBeenCalledWith('Recipe', null, false);
+        expect(facade.openItemSelectionDialog).toHaveBeenCalledWith(
+            expect.objectContaining({
+                initialTab: 'Recipe',
+                excludedRecipeId: null,
+                lockInitialTab: false,
+                multiple: false,
+            }),
+        );
         expect(facade.applyItemSelection).toHaveBeenCalledTimes(1);
         expect(facade.calculateAutoSummary).toHaveBeenCalled();
         expect(component['steps'][0]?.ingredients[0]?.foodName).toBe(selectedProduct.name);

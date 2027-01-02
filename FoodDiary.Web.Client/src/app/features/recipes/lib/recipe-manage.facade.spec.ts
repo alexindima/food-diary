@@ -260,13 +260,21 @@ it('never interprets nested servings as grams, and uses the default portion for 
 });
 
 describe('RecipeManageFacade selection', () => {
+    it('prefers explicitly selected quantities over a previous row or a default portion', () => {
+        const target = createIngredientSelectionTarget();
+        facade.applyItemSelection(target, { type: 'Product', product: createNutritionProduct(), amount: INGREDIENT_AMOUNT });
+        expect(target.value.amount).toBe(INGREDIENT_AMOUNT);
+        facade.applyItemSelection(target, { type: 'Recipe', recipe: createRecipe(), amount: 2 }, target.value);
+        expect(target.value.amount).toBe(2);
+    });
+
     it('opens item selection dialog and normalizes undefined dialog result to null', async () => {
         const afterClosed = of(void 0);
         dialogService.open.mockReturnValue({
             afterClosed: () => afterClosed,
         });
 
-        const result$ = facade.openItemSelectionDialog('Recipe');
+        const result$ = facade.openItemSelectionDialog({ initialTab: 'Recipe', lockInitialTab: true, excludedRecipeId: null });
         const result = await firstValueFrom(result$);
 
         expect(dialogService.open).toHaveBeenCalledTimes(1);

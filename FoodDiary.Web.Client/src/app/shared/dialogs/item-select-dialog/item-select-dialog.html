@@ -1,61 +1,106 @@
-@if (embedded()) {
-    <div class="meal-item-select fd-stack fd-gap-card-item">
-        <ng-container [ngTemplateOutlet]="picker" />
-        <div [hidden]="!showCreateAction()">
-            <fd-ui-button variant="secondary" fill="outline" icon="add" (click)="onCreateAction()">
-                {{ createActionLabelKey() | translate }}
-            </fd-ui-button>
-        </div>
-    </div>
-} @else {
-    <fd-ui-dialog size="sm" bodyScrollInset="edge" [title]="titleKey | translate" [closeAriaLabel]="'COMMON.CLOSE' | translate">
-        <div class="meal-item-select fd-stack fd-gap-card-item">
-            <ng-container [ngTemplateOutlet]="picker" />
-            <div [hidden]="!canUseText()">
-                <fd-ui-button variant="secondary" fill="text" icon="add" (click)="useText()">
-                    {{ 'RECIPE_MANAGE.USE_AS_TEXT' | translate: { name: textQuery().trim() } }}
+<fd-ui-dialog
+    size="lg"
+    bodyScrollInset="edge"
+    [title]="titleKey() | translate"
+    [subtitle]="config().contextName"
+    [closeAriaLabel]="'COMMON.CLOSE' | translate"
+>
+    <div #picker class="item-picker">
+        <div class="item-picker__tools">
+            <div class="search-line" [hidden]="reviewing()">
+                <fd-ui-input
+                    class="item-picker__search"
+                    type="text"
+                    inputMode="search"
+                    floatLabel="always"
+                    prefixIcon="search"
+                    [formField]="search"
+                    [ariaLabel]="'ITEM_PICKER.SEARCH' | translate"
+                    [placeholder]="searchLabel() | translate"
+                    [suffixButtonIcon]="query() ? 'close' : undefined"
+                    [suffixButtonAriaLabel]="'MEAL_PICKER.CLEAR' | translate"
+                    (suffixButtonClicked)="query.set('')"
+                />
+                <fd-ui-button
+                    class="favorite"
+                    [variant]="favorites() ? 'primary' : 'secondary'"
+                    [fill]="favorites() ? 'solid' : 'outline'"
+                    [ariaPressed]="favorites()"
+                    [icon]="favorites() ? 'star' : 'star_border'"
+                    [ariaLabel]="'MEAL_PICKER.TABS.FAVORITES' | translate"
+                    (click)="favorites.set(!favorites())"
+                >
+                    <span>{{ 'MEAL_PICKER.TABS.FAVORITES' | translate }}</span>
+                </fd-ui-button>
+                <fd-ui-button
+                    icon="filter_list"
+                    [hidden]="activeTab() === 'all'"
+                    [variant]="filterActive() ? 'primary' : 'secondary'"
+                    [fill]="filterActive() ? 'solid' : 'outline'"
+                    [ariaLabel]="'ITEM_PICKER.FILTERS' | translate"
+                    (click)="filters.open(activeTab())"
+                />
+            </div>
+            @if (!config().lockInitialTab && !reviewing()) {
+                <fd-ui-segmented-toggle
+                    size="compact"
+                    appearance="soft"
+                    [fullWidth]="true"
+                    [stackOnNarrow]="false"
+                    [shrinkItems]="true"
+                    [ariaLabel]="titleKey() | translate"
+                    [options]="tabs"
+                    [selectedValue]="activeTab()"
+                    (selectedValueChange)="activeTab.set($event); review.set(false)"
+                    (optionReselected)="review.set(false)"
+                />
+            }
+            @if (config().occupiedRecipe; as current) {
+                <p>{{ 'ITEM_PICKER.OCCUPIED' | translate: { name: current.name } }}</p>
+            }
+            <p [hidden]="!config().requiredUnit">{{ 'ITEM_PICKER.UNITS' | translate: { unit: requiredUnit() | translate } }}</p>
+            @if (error(); as message) {
+                <p role="alert">{{ message | translate }}</p>
+            }
+            <div class="heading">
+                <h3><fd-ui-icon size="sm" [name]="headingIcon()" /> {{ heading() | translate }}</h3>
+                <fd-ui-button
+                    size="sm"
+                    fill="text"
+                    [hidden]="!count()"
+                    [icon]="reviewing() ? 'arrow_back' : 'checklist'"
+                    [ariaPressed]="reviewing()"
+                    (click)="review.set(!review())"
+                >
+                    {{ (reviewing() ? 'MEAL_PICKER.BACK' : 'ITEM_PICKER.CHOSEN') | translate: { count: count() } }}
                 </fd-ui-button>
             </div>
         </div>
-        @if (activeTab() === 'Product') {
-            <div fdUiDialogFooter class="fd-ui-actions fd-ui-actions--end">
-                <fd-ui-button variant="primary" fill="solid" icon="add" (click)="onCreateAction()">
-                    {{ createActionLabelKey() | translate }}
-                </fd-ui-button>
-            </div>
-        }
-    </fd-ui-dialog>
-}
-
-<ng-template #picker>
-    @if (!isInitialTabLocked) {
-        <fd-ui-tabs
-            mode="selection"
-            class="meal-item-select__tabs"
-            [ariaLabel]="titleKey | translate"
-            [tabs]="tabs"
-            [selectedValue]="activeTab()"
-            (selectedValueChange)="onTabChange($event)"
-        />
-    }
-    <div #content class="meal-item-select__content">
-        @if (productOpened()) {
-            <fd-product-list-dialog
-                [hidden]="activeTab() !== 'Product'"
-                [embedded]="true"
-                (searchChanged)="queries.Product.set($event)"
-                (productSelected)="onProductSelected($event)"
-            />
-        }
-        @if (recipeOpened()) {
-            <fd-recipe-select-dialog
-                [hidden]="activeTab() !== 'Recipe'"
-                [embedded]="true"
-                [excludedRecipeId]="excludedRecipeId"
-                (searchChanged)="queries.Recipe.set($event)"
-                (recipeSelected)="onRecipeSelected($event)"
-                (createRecipeRequested)="onCreateRecipeRequested()"
-            />
-        }
+        <fd-item-picker-results [reviewing]="reviewing()" />
+        <div class="extra" [hidden]="!showCreate() && !canUseText()">
+            <fd-ui-button size="sm" variant="secondary" fill="text" icon="add" [hidden]="!showCreate()" (click)="createProduct()">{{
+                'PRODUCT_LIST.ADD_PRODUCT_BUTTON' | translate
+            }}</fd-ui-button>
+            <fd-ui-button size="sm" fill="text" [hidden]="!canUseText()" (click)="useText()">{{
+                'RECIPE_MANAGE.USE_AS_TEXT' | translate: { name: text() }
+            }}</fd-ui-button>
+        </div>
     </div>
-</ng-template>
+    <div fdUiDialogFooter class="picker-footer">
+        @if (showTotals()) {
+            <fd-item-picker-nutrition aria-live="polite" [hidden]="selection.invalid()" [total]="true" [values]="selection.total()" />
+        }
+        <fd-ui-button class="fix" size="sm" variant="secondary" fill="text" [hidden]="!selection.invalid()" (click)="review.set(true)">{{
+            'ITEM_PICKER.FIX' | translate
+        }}</fd-ui-button>
+        <fd-ui-button class="cancel" fill="text" variant="secondary" (click)="cancel()">{{ 'COMMON.CANCEL' | translate }}</fd-ui-button>
+        <fd-ui-button
+            class="item-picker__confirm"
+            [disabled]="!selection.confirmed().length"
+            [disabledReason]="(selection.invalid() ? 'ITEM_PICKER.FIX' : 'ITEM_PICKER.NONE') | translate"
+            (click)="confirm()"
+        >
+            {{ confirmKey() | translate }} <span class="count" [hidden]="!config().multiple || !count()">{{ count() }}</span>
+        </fd-ui-button>
+    </div>
+</fd-ui-dialog>

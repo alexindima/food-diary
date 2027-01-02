@@ -1,6 +1,7 @@
 import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { signal } from '@angular/core';
 
+import type { PickedFood } from '../../../../../shared/dialogs/item-select-dialog/item-select-dialog-lib/item-select-dialog.types';
 import { requiredAt } from '../../../../../shared/lib/required-at';
 import type { Recipe } from '../../../../../shared/models/recipe.data';
 import type { IngredientFormValues, StepFormValues } from './recipe-manage.types';
@@ -73,10 +74,24 @@ export class RecipeStepFormManager {
         this.applyStepOrder(order);
     }
 
-    public addIngredientToStep(stepIndex: number): void {
+    public addPickedIngredients(stepIndex: number, items: PickedFood[]): void {
+        const ingredients = items.map(item =>
+            item.type === 'Product'
+                ? createRecipeIngredientValue({ food: item.product, amount: item.amount })
+                : createRecipeIngredientValue({
+                      nestedRecipe: item.recipe,
+                      nestedRecipeId: item.recipe.id,
+                      nestedRecipeName: item.recipe.name,
+                      amount: item.amount,
+                  }),
+        );
+        this.addIngredientToStep(stepIndex, ingredients);
+    }
+
+    public addIngredientToStep(stepIndex: number, added: IngredientFormValues[] = [createRecipeIngredientValue()]): void {
         this.updateStep(stepIndex, step => ({
             ...step,
-            ingredients: [...step.ingredients, createRecipeIngredientValue()],
+            ingredients: [...step.ingredients, ...added],
         }));
     }
 

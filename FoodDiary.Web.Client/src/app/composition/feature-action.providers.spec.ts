@@ -23,9 +23,14 @@ import {
 import { PremiumBillingService } from '../features/premium/api/premium-billing.service';
 import { OpenFoodFactsService } from '../features/products/api/open-food-facts.service';
 import { ProductService } from '../features/products/api/product.service';
-import { EXTERNAL_BARCODE_LOOKUP, PRODUCT_PICKER, RECENT_PRODUCTS } from '../features/products/contracts/product-lookup';
+import {
+    EXTERNAL_BARCODE_LOOKUP,
+    INGREDIENT_PRODUCTS,
+    PRODUCT_PICKER,
+    RECENT_PRODUCTS,
+} from '../features/products/contracts/product-lookup';
 import { RecipeService } from '../features/recipes/api/recipe.service';
-import { RECIPE_LOOKUP, RECIPE_PICKER } from '../features/recipes/contracts/recipe-lookup';
+import { INGREDIENT_RECIPES, RECIPE_LOOKUP, RECIPE_PICKER } from '../features/recipes/contracts/recipe-lookup';
 import { ClientTasksService } from '../features/recommendations/api/client-tasks.service';
 import { DIARY_TASKS } from '../features/recommendations/contracts/diary-tasks';
 import { DAILY_NUTRITION } from '../features/statistics/contracts/daily-nutrition';
@@ -303,6 +308,25 @@ describe('Lazy entitlement and nutrition actions', () => {
 
 describe('Meal picker capabilities', () => {
     const limit = 10;
+    it('uses one overview per ingredient type without fetching a second list of favorites or full recipes', async () => {
+        const products = { queryOverview: vi.fn(() => of({ recentItems: [], allProducts: { data: [] } })) };
+        const recipes = { queryOverview: vi.fn(() => of({ recentItems: [], allRecipes: { data: [] } })) };
+        TestBed.configureTestingModule({
+            providers: [
+                ...FEATURE_ACTION_PROVIDERS,
+                { provide: ProductService, useValue: products },
+                { provide: RecipeService, useValue: recipes },
+            ],
+        });
+        const common = { page: 2, limit, recentLimit: 1, includePublic: false, filters: { search: 'milk' } };
+        const productQuery = { ...common, favoritesOnly: true };
+        const recipeQuery = { ...common, scope: 'favorites' as const, excludedRecipeId: 'recipe-1' };
+        await firstValueFrom(TestBed.inject(INGREDIENT_PRODUCTS)(productQuery));
+        await firstValueFrom(TestBed.inject(INGREDIENT_RECIPES)(recipeQuery));
+        expect(products.queryOverview).toHaveBeenCalledExactlyOnceWith({ ...productQuery, favoriteLimit: 0 });
+        expect(recipes.queryOverview).toHaveBeenCalledExactlyOnceWith({ ...recipeQuery, picker: true, favoriteLimit: 0 });
+    });
+
     it('uses diary portions and the complete favorite product page, keeping external lookup independent', async () => {
         const barcode = '0012345678905';
         const recentItems = [{ lastPortionAmount: 90 }];

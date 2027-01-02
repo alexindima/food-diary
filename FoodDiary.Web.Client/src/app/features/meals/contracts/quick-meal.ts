@@ -1,5 +1,6 @@
 // Deliberate public surface; consumers must provide scoped facades at their owner.
 export { isConsumedQuantity as validProductAmount } from '../../../shared/models/semantics/meal-quantity';
+export { resolveQuickProductAmount } from '../lib/quick/quick-meal.config';
 export type { QuickMealItem } from '../lib/quick/quick-meal.service';
 export { QuickMealService } from '../lib/quick/quick-meal.service';
 export { scaledMealItemNutrition, scaledRecipeNutrition } from '../lib/quick/quick-meal-nutrition';

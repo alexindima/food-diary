@@ -1,0 +1,53 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+:host [hidden] {
+    display: none;
+}
+.values,
+.macros {
+    display: flex;
+    align-items: center;
+    gap: var(--fd-space-card-item-gap);
+    flex-wrap: wrap;
+    font-variant-numeric: tabular-nums;
+}
+strong {
+    font-size: var(--fd-text-body-sm-size);
+}
+small {
+    color: var(--fd-color-text-muted);
+    font-size: var(--fd-text-caption-size);
+    font-weight: var(--fd-text-body-weight);
+}
+.macros {
+    color: var(--fd-color-text-muted);
+    font-size: var(--fd-text-caption-size);
+}
+span {
+    white-space: nowrap;
+}
+.proteins {
+    color: var(--fd-color-nutrition-proteins-text);
+}
+.fats {
+    color: var(--fd-color-nutrition-fats-text);
+}
+.carbs {
+    color: var(--fd-color-nutrition-carbs-text);
+}
+.total {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--fd-space-card-tight-gap);
+}
+.total strong {
+    font-size: var(--fd-text-body-size);
+}
+@container (max-width: 36rem) {
+    .values,
+    .macros {
+        gap: var(--fd-space-card-inline-gap);
+    }
+}

@@ -40,7 +40,9 @@ public static class RecipeHttpQueryMappings {
                 NormalizeNonNegative(query.CaloriesTo),
                 query.HasImage,
                 SanitizeText(query.Scope),
-                query.SortBy);
+                query.SortBy,
+                query.Picker,
+                query.ExcludedRecipeId);
         }
     }
 

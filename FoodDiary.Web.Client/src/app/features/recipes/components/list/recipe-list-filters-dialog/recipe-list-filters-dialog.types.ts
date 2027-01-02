@@ -1,6 +1,7 @@
 import type { RecipeListQuery } from '../../../lib/list/recipe-list-query';
 
 export type RecipeListFiltersDialogData = {
+    perServing?: boolean;
     onlyMine: boolean;
     category: string | null;
     maxTotalTime: number | null;

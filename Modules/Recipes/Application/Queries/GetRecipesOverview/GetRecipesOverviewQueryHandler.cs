@@ -69,7 +69,8 @@ public sealed class GetRecipesOverviewQueryHandler(
             filters,
             cancellationToken);
 
-        int mineTotalCount = !options.IncludePublic && !HasFilters(filters)
+        int mineTotalCount = !options.IncludePublic && !HasFilters(filters) && filters.ExcludedRecipeId is null &&
+            filters.RecentIds is null && filters.FavoriteOwnerId is null
             ? totalItems
             : await recipeOverviewReadService.CountOwnedAsync(options.UserId, cancellationToken);
         IReadOnlyList<RecipeOverviewReadItem> recentItems = [];
@@ -92,7 +93,7 @@ public sealed class GetRecipesOverviewQueryHandler(
         RecipeModel[] allModels = ToRecipeModels(items, favoritesByRecipeId);
         RecipeModel[] recentModels = ToRecipeModels(recentItems, favoritesByRecipeId);
         IReadOnlyDictionary<RecipeId, RecipePublicationState> states =
-            await RecipePublicationDraft.GetOwnedStatesAsync(allModels.Concat(recentModels), publicationQueue, cancellationToken);
+            await RecipePublicationDraft.GetOwnedStatesAsync(allModels.Concat(recentModels), filters.Picker ? null : publicationQueue, cancellationToken);
         var allPaged = new PagedResponse<RecipeModel>(
             allModels.Select(model => RecipePublicationDraft.WithPublication(model, states)).ToList(),
             options.PageNumber,
@@ -104,6 +105,7 @@ public sealed class GetRecipesOverviewQueryHandler(
     }
 
     private static bool ShouldLoadPreview(RecipeOverviewOptions options) => options.Scope switch {
+        null when options.Filters.Picker => options.PageNumber == 1 && !HasFilters(options.Filters),
         null => string.IsNullOrWhiteSpace(options.Filters.Search),
         "mine" => options.PageNumber == 1 && !HasFilters(options.Filters),
         _ => false,
@@ -123,21 +125,23 @@ public sealed class GetRecipesOverviewQueryHandler(
             PaginationPolicy.NormalizePage(query.Page),
             PaginationPolicy.NormalizePageSize(query.Limit, defaultPageSize: 1),
             Math.Clamp(query.RecentLimit, 1, 50),
-            Math.Clamp(query.FavoriteLimit, 0, 50),
+            query.Picker ? 0 : Math.Clamp(query.FavoriteLimit, 0, 50),
             query.Scope,
-            query.Scope is null ? query.IncludePublic : query.Scope is "favorites" or "recent",
+            query.Scope is null || query.Picker ? query.IncludePublic && query.Scope is not "mine" : query.Scope is "favorites" or "recent",
             new RecipeQueryFilters(
                 query.Search,
                 query.Category,
                 query.MaxTotalTime,
-                query.Scope is null ? query.CaloriesFrom : null,
-                query.Scope is null ? query.CaloriesTo : null,
+                query.Scope is null && !query.Picker ? query.CaloriesFrom : null,
+                query.Scope is null && !query.Picker ? query.CaloriesTo : null,
                 query.HasImage,
                 query.SortBy,
-                Serving: query.Scope is null ? null : new RecipeServingFilters(
+                Serving: query.Scope is null && !query.Picker ? null : new RecipeServingFilters(
                     MaxCaloriesPerServing: query.CaloriesTo, MinCaloriesPerServing: query.CaloriesFrom),
                 FavoriteOwnerId: query.Scope is "favorites" ? userId : null,
-                SearchIngredients: query.Scope is not null));
+                SearchIngredients: query.Scope is not null && !query.Picker,
+                Picker: query.Picker,
+                ExcludedRecipeId: query.ExcludedRecipeId is { } id ? new RecipeId(id) : null));
 
     private static RecipeModel[] ToRecipeModels(
         IEnumerable<RecipeOverviewReadItem> recipes,

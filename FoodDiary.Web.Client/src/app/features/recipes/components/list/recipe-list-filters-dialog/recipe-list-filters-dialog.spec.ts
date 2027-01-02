@@ -115,6 +115,14 @@ describe('RecipeListFiltersDialogComponent', () => {
 });
 
 describe('RecipeListFiltersDialogComponent rendered filters', () => {
+    it('labels the picker range per serving without switching to library filters', () => {
+        createComponent({ ...DEFAULT_DIALOG_DATA, perServing: true });
+        const root = fixture.nativeElement as HTMLElement;
+        expect(root.textContent).toContain('RECIPE_LIST.PER_SERVING');
+        expect(root.textContent).toContain('RECIPE_LIST.FILTER_MY_RECIPES');
+        expect(root.textContent).not.toContain('RECIPE_LIST.FILTER_NUTRITION');
+    });
+
     it.each([-1, 0, FRACTIONAL_RECIPE_TIME, MAX_RECIPE_TIME + 1])(
         'rejects and then applies a corrected maximum time after entering %s',
         value => {

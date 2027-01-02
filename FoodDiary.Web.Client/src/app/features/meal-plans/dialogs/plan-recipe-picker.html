@@ -1,3 +1,1 @@
-<fd-ui-dialog [title]="'RECIPE_SELECT_DIALOG.TITLE' | translate">
-    <fd-recipe-select-dialog [embedded]="true" (recipeSelected)="ref.close($event.id)" />
-</fd-ui-dialog>
+<fd-item-select-dialog [embedded]="true" [options]="options" (foodSelected)="select($event)" (cancelled)="ref.close()" />

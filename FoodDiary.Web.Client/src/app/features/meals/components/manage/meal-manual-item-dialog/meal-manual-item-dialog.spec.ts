@@ -11,6 +11,10 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../../testing/translate-testing.module';
 import { ItemSelectDialogComponent } from '../../../../../shared/dialogs/item-select-dialog/item-select-dialog';
+import type {
+    ItemSelectDialogData,
+    PickedFood,
+} from '../../../../../shared/dialogs/item-select-dialog/item-select-dialog-lib/item-select-dialog.types';
 import { MealSourceType } from '../../../../../shared/models/meal.data';
 import { MeasurementUnit, type Product, ProductType, ProductVisibility } from '../../../../../shared/models/product.data';
 import { type Recipe, RecipeVisibility } from '../../../../../shared/models/recipe.data';
@@ -27,10 +31,10 @@ import { MealManualItemDialogComponent, type MealManualItemDialogData } from './
 
 @Component({ selector: 'fd-item-select-dialog', template: '' })
 class ItemSelectStub {
-    public readonly allowRecipeCreation = input(true);
     public readonly embedded = input(false);
-    public readonly productSelected = output<Product>();
-    public readonly recipeSelected = output<Recipe>();
+    public readonly options = input.required<ItemSelectDialogData>();
+    public readonly foodSelected = output<PickedFood>();
+    public readonly cancelled = output();
 }
 
 const PRODUCT_DEFAULT_PORTION_AMOUNT = 125;
@@ -69,7 +73,7 @@ describe('MealManualItemDialogComponent recipe selection', () => {
         });
         await firstValueFrom(translate.use('en'));
         const picker = fixture.debugElement.query(By.directive(ItemSelectStub)).componentInstance as ItemSelectStub;
-        picker.recipeSelected.emit(recipe);
+        picker.foodSelected.emit({ type: 'Recipe', recipe, amount: 1 });
         fixture.detectChanges();
 
         const host = fixture.nativeElement as HTMLElement;
@@ -114,13 +118,14 @@ describe('MealManualItemDialogComponent product selection', () => {
         }
         enterAndBlurQuantity(amountInput, '37.25');
         const picker = reopenEmbeddedPicker(fixture);
-        expect(dialogAction(host, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_SAVE').disabled).toBe(true);
+        expect(host.textContent).not.toContain('MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_SAVE');
+        expect(picker.options()).toMatchObject({ initialTab: 'Product', initialAmount: 37.25, initialProductUnit: MeasurementUnit.G });
         component['save']();
         expect(dialogRef.close).not.toHaveBeenCalled();
         const refreshed = { ...product, preferredPortionAmount: 200, measurementRevision: 3, caloriesPerBase: 120 };
-        picker.productSelected.emit(refreshed);
+        picker.foodSelected.emit({ type: 'Product', product: refreshed, amount: 37.25 });
         fixture.detectChanges();
-        expect(amountInput.valueAsNumber).toBe(37.25);
+        expect(host.querySelector<HTMLInputElement>('input[type="number"]')?.valueAsNumber).toBe(37.25);
         dialogAction(host, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_SAVE').click();
         expect(dialogRef.close).toHaveBeenCalledWith(expect.objectContaining({ product: refreshed, amount: 37.25 }));
     });
@@ -135,10 +140,14 @@ describe('MealManualItemDialogComponent product selection', () => {
         await firstValueFrom(translate.use('en'));
         const host = fixture.nativeElement as HTMLElement;
         const product = { ...createProduct(), caloriesPerBase: 0 };
-        reopenEmbeddedPicker(fixture).productSelected.emit({ ...product, unknownNutrients: ['caloriesPerBase'] });
+        reopenEmbeddedPicker(fixture).foodSelected.emit({
+            type: 'Product',
+            product: { ...product, unknownNutrients: ['caloriesPerBase'] },
+            amount: 125,
+        });
         fixture.detectChanges();
         expect(host.querySelector('.meal-manual-item-dialog__source-meta')?.textContent).toBe('— kcal / 100 g');
-        reopenEmbeddedPicker(fixture).productSelected.emit(product);
+        reopenEmbeddedPicker(fixture).foodSelected.emit({ type: 'Product', product, amount: 125 });
         fixture.detectChanges();
         expect(host.querySelector('.meal-manual-item-dialog__source-meta')?.textContent).toBe('0 kcal / 100 g');
         expect(host.querySelector('.fd-ui-dialog__title')?.textContent).toBe('MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_TITLE');
@@ -147,9 +156,10 @@ describe('MealManualItemDialogComponent product selection', () => {
 
     it('keeps the add title and action after selecting a new product', async () => {
         const { fixture } = await setupComponentAsync();
-        embeddedPicker(fixture).productSelected.emit(createProduct());
+        embeddedPicker(fixture).foodSelected.emit({ type: 'Product', product: createProduct(), amount: 40 });
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector<HTMLInputElement>('input[type="number"]')?.valueAsNumber).toBe(40);
         expect(host.querySelector('.fd-ui-dialog__title')?.textContent).toBe('MEAL_MANAGE.MANUAL_ITEM_DIALOG_TITLE');
         expect(dialogAction(host, 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_SAVE').disabled).toBe(false);
     });
@@ -176,11 +186,25 @@ describe('MealManualItemDialogComponent portion selection', () => {
         const picker = reopenEmbeddedPicker(fixture);
         component['save']();
         expect(dialogRef.close).not.toHaveBeenCalled();
-        picker.recipeSelected.emit({ ...recipe });
+        expect(picker.options()).toMatchObject({ initialTab: 'Recipe', initialRecipeId: recipe.id, initialAmount: amount });
+        picker.foodSelected.emit({ type: 'Recipe', recipe: { ...recipe }, amount });
         fixture.detectChanges();
         expect(lookup).not.toHaveBeenCalled();
         component['save']();
         expect(dialogRef.close).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ amount, recipeMass: UNKNOWN_SERVING_MASS }));
+    });
+
+    it('converts selected servings to grams once and reopens a measured recipe in servings', async () => {
+        const { fixture, component } = await setupComponentAsync();
+        const recipe = createRecipe();
+        embeddedPicker(fixture).foodSelected.emit({ type: 'Recipe', recipe, amount: 1.5 });
+        fixture.detectChanges();
+        expect(component['amountModel']()).toBe(120);
+        const picker = reopenEmbeddedPicker(fixture);
+        expect(picker.options()).toMatchObject({ initialTab: 'Recipe', initialRecipeId: recipe.id, initialAmount: 1.5 });
+        picker.foodSelected.emit({ type: 'Recipe', recipe, amount: 0.75 });
+        fixture.detectChanges();
+        expect(component['amountModel']()).toBe(60);
     });
 
     it('prefers the saved portion in the picker just as in the product catalogue', async () => {
@@ -352,6 +376,20 @@ function createRecipe(): Recipe {
 }
 
 describe('MealManualItemDialogComponent asynchronous serving weight', () => {
+    it('converts the most recent serving count if the recipe is reselected while loading its mass', async () => {
+        const { component, fixture } = await setupComponentAsync();
+        const weight = new Subject<ServingMassResult>();
+        const recipe = createRecipe();
+        vi.spyOn(TestBed.inject(RecipeServingWeightService), 'loadServingMass').mockReturnValue(weight);
+        embeddedPicker(fixture).foodSelected.emit({ type: 'Recipe', recipe, amount: 1 });
+        fixture.detectChanges();
+        reopenEmbeddedPicker(fixture).foodSelected.emit({ type: 'Recipe', recipe, amount: 0.75 });
+        fixture.detectChanges();
+        weight.next(servingMassFromObservation(RECIPE_SERVING_WEIGHT));
+        await fixture.whenStable();
+        expect(component['amountModel']()).toBe(60);
+    });
+
     it.each([RECIPE_SERVING_WEIGHT, null])('blocks amount editing and save until weight resolves to %s', async servingWeight => {
         const { component, fixture, dialogRef } = await setupComponentAsync();
         const weight = new Subject<ServingMassResult>();
@@ -390,10 +428,14 @@ describe('MealManualItemDialogComponent asynchronous serving weight', () => {
         const { component, fixture } = await setupComponentAsync();
         const weight = new Subject<ServingMassResult>();
         vi.spyOn(TestBed.inject(RecipeServingWeightService), 'loadServingMass').mockReturnValue(weight);
-        embeddedPicker(fixture).recipeSelected.emit(createRecipe());
+        embeddedPicker(fixture).foodSelected.emit({ type: 'Recipe', recipe: createRecipe(), amount: 1 });
         fixture.detectChanges();
         if (action === 'product') {
-            reopenEmbeddedPicker(fixture).productSelected.emit(createProduct());
+            reopenEmbeddedPicker(fixture).foodSelected.emit({
+                type: 'Product',
+                product: createProduct(),
+                amount: PRODUCT_DEFAULT_PORTION_AMOUNT,
+            });
             weight.next(servingMassFromObservation(RECIPE_SERVING_WEIGHT));
             expect(component['amountModel']()).toBe(PRODUCT_DEFAULT_PORTION_AMOUNT);
             expect(component['recipe']()).toBeNull();
@@ -518,10 +560,20 @@ describe('MealManualItemDialogComponent validation and selection boundaries', ()
         const { fixture, dialogRef } = await setupComponentAsync({ product, amount: PRODUCT_DEFAULT_PORTION_AMOUNT });
         const host = fixture.nativeElement as HTMLElement;
         expect(host.querySelector('.meal-manual-item-dialog__source-name')?.textContent).toBe(product.name);
-        expect(reopenEmbeddedPicker(fixture).embedded()).toBe(true);
+        const picker = reopenEmbeddedPicker(fixture);
+        expect(picker.embedded()).toBe(true);
+        expect(host.querySelector('input[type="number"]')).toBeNull();
+        picker.cancelled.emit();
+        fixture.detectChanges();
+        expect(dialogRef.close).not.toHaveBeenCalled();
         expect(host.querySelector<HTMLInputElement>('input[type="number"]')?.valueAsNumber).toBe(PRODUCT_DEFAULT_PORTION_AMOUNT);
 
         dialogAction(host, 'PRODUCT_MANAGE.CANCEL_BUTTON').click();
+        expect(dialogRef.close).toHaveBeenCalledExactlyOnceWith(null);
+    });
+    it('closes the empty editor when the initial selection is cancelled', async () => {
+        const { fixture, dialogRef } = await setupComponentAsync();
+        embeddedPicker(fixture).cancelled.emit();
         expect(dialogRef.close).toHaveBeenCalledExactlyOnceWith(null);
     });
     it.each([null, 0, -1])('keeps the fallback amount when serving weight is %s', async weight => {
@@ -543,7 +595,7 @@ describe('Meal item picker legacy portions', () => {
         expect(host.querySelector<HTMLInputElement>('input[type="number"]')?.valueAsNumber).toBe(LEGACY_AMOUNT);
 
         const replacement = { ...createProduct(), id: entityId<'product'>('replacement-product'), name: 'Pear' };
-        reopenEmbeddedPicker(fixture).productSelected.emit(replacement);
+        reopenEmbeddedPicker(fixture).foodSelected.emit({ type: 'Product', product: replacement, amount: PRODUCT_DEFAULT_PORTION_AMOUNT });
         fixture.detectChanges();
         expect(host.querySelector('.meal-manual-item-dialog__source-name')?.textContent).toBe(replacement.name);
         expect(host.querySelector<HTMLInputElement>('input[type="number"]')?.valueAsNumber).toBe(PRODUCT_DEFAULT_PORTION_AMOUNT);
@@ -571,7 +623,7 @@ describe('Meal item picker legacy portions', () => {
             const picker = fixture.debugElement.query(By.directive(ItemSelectStub)).componentInstance as ItemSelectStub;
             expect(picker.embedded()).toBe(true);
             const product = { ...createProduct(), baseAmount, defaultPortionAmount };
-            picker.productSelected.emit(product);
+            fixture.componentInstance['onProductSelected'](product);
             fixture.detectChanges();
 
             expect(host.querySelector('.meal-manual-item-dialog__source-name')?.textContent).toBe(product.name);

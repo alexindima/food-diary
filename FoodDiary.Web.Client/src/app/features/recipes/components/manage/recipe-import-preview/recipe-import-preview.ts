@@ -82,7 +82,14 @@ export class RecipeImportPreviewComponent {
         }
         const picker = this.dialogs.open<ItemSelectDialogComponent, ItemSelectDialogData, ItemSelection | null>(ItemSelectDialogComponent, {
             size: 'lg',
-            data: { initialTab: 'Product', lockInitialTab: true },
+            data: {
+                initialTab: 'Product',
+                lockInitialTab: true,
+                initialQuery: item.textName.trim(),
+                initialAmount: amount.amount,
+                requiredUnit: amount.unit,
+                hideAmount: true,
+            },
         });
         const selection = await firstValueFrom(afterOwnedDialogClosed(picker, this.owner), { defaultValue: null });
         if (selection?.type !== 'Product' || this.owner.destroyed) {

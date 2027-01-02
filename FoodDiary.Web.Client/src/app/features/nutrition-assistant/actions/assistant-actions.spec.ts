@@ -301,7 +301,7 @@ describe('Assistant recipe selection', () => {
         expect(await picker.pickAsync()).toEqual(recipe);
         expect(await picker.pickAsync()).toBeNull();
         expect(await picker.pickAsync()).toBeNull();
-        expect(open.mock.calls[0]?.[1]).toMatchObject({ data: { initialTab: 'Recipe', lockInitialTab: true } });
+        expect(open.mock.calls[0]?.[1]).toMatchObject({ data: { initialTab: 'Recipe', lockInitialTab: true, hideAmount: true } });
     });
     it('closes an outstanding picker when its owner is destroyed', async () => {
         const closed = new Subject<unknown>();

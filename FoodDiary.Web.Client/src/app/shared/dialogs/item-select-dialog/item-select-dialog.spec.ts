@@ -1,28 +1,22 @@
-import { signal } from '@angular/core';
-import type { ComponentFixture } from '@angular/core/testing';
-import { ComponentFixtureAutoDetect, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService } from '@ngx-translate/core';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
-import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
-import { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
-import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
+import type { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
 import { of, Subject } from 'rxjs';
-import { describe, expect, it, type Mock, onTestFinished, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
+import { stubScrollIntoView } from '../../../../testing/dom-testing';
 import { APP_SEARCH_DEBOUNCE_MS } from '../../../config/runtime-ui.tokens';
-import { QuickMealService } from '../../../features/meals/contracts/quick-meal';
-import { OpenFoodFactsService } from '../../../features/products/api/open-food-facts.service';
-import { ProductService } from '../../../features/products/api/product.service';
-import { RecipeService } from '../../../features/recipes/api/recipe.service';
-import { NavigationService } from '../../../services/navigation.service';
+import { INGREDIENT_PRODUCTS } from '../../../features/products/contracts/product-lookup';
+import { INGREDIENT_RECIPES } from '../../../features/recipes/contracts/recipe-lookup';
 import { MeasurementUnit, type Product, ProductType, ProductVisibility } from '../../models/product.data';
 import { type Recipe, RecipeVisibility } from '../../models/recipe.data';
 import { utcInstant } from '../../models/semantics/date-value';
 import { entityId } from '../../models/semantics/entity-id';
-import { ViewportService } from '../../platform/viewport.service';
 import { ItemSelectDialogComponent } from './item-select-dialog';
-import type { ItemSelectDialogData, ItemSelection } from './item-select-dialog-lib/item-select-dialog.types';
+import { ItemPickerSelection, pickerNutrition } from './item-select-dialog-lib/item-picker-selection';
+import type { ItemSelectDialogData, ItemSelectResult } from './item-select-dialog-lib/item-select-dialog.types';
 
 const BASE_AMOUNT = 100;
 const DEFAULT_PORTION_AMOUNT = 100;
@@ -65,344 +59,34 @@ const recipe: Recipe = {
     isOwnedByCurrentUser: true,
     isNutritionAutoCalculated: true,
     steps: [],
+    totalCalories: 300,
+    totalProteins: 12,
+    totalFats: 4,
+    totalCarbs: 54,
 };
 
-function configureComponent(
-    options: {
-        dialogData?: unknown;
-        dialogRef?: { close: ReturnType<typeof vi.fn> };
-        dialogService?: { open: ReturnType<typeof vi.fn> };
-    } = {},
-): ComponentFixture<ItemSelectDialogComponent> {
+const fruit = { type: 'Product', key: `product:${product.id}`, product } as const;
+const breakfast = { type: 'Recipe', key: `recipe:${recipe.id}`, recipe } as const;
+const confirm = '.item-picker__confirm button';
+const quantity = '.adjust input';
+const details = '.item-picker-row__details';
+const toggle = '.item-picker-row__toggle';
+
+type Queries = { products: ReturnType<typeof vi.fn>; recipes: ReturnType<typeof vi.fn> };
+function setup(): Queries {
     TestBed.resetTestingModule();
-    TestBed.configureTestingModule({
-        imports: [ItemSelectDialogComponent],
-        providers: [
-            provideTranslateService({ lang: 'en' }),
-            { provide: ComponentFixtureAutoDetect, useValue: false },
-            { provide: FD_UI_DIALOG_DATA, useValue: options.dialogData ?? null },
-            { provide: FdUiDialogService, useValue: options.dialogService ?? { open: vi.fn() } },
-            ...(options.dialogRef !== undefined ? [{ provide: FdUiDialogRef, useValue: options.dialogRef }] : []),
-        ],
-    });
-    return TestBed.createComponent(ItemSelectDialogComponent);
-}
-
-describe('ItemSelectDialogComponent', () => {
-    it('offers text only for a nonempty valid ingredient query and uses the recipe title', () => {
-        const component = configureComponent({ dialogData: { allowText: true } }).componentInstance;
-        expect(component['titleKey']).toBe('RECIPE_MANAGE.INGREDIENT_PICKER_TITLE');
-        expect(component['canUseText']()).toBe(false);
-        component['queries'].Product.set('   ');
-        expect(component['canUseText']()).toBe(false);
-        component['queries'].Product.set('Salt');
-        expect(component['canUseText']()).toBe(true);
-        const overlongNameLength = 257;
-        component['queries'].Product.set('x'.repeat(overlongNameLength));
-        expect(component['canUseText']()).toBe(false);
-        expect(configureComponent().componentInstance['titleKey']).toBe('MEAL_MANAGE.ITEM_SELECT_DIALOG.TITLE');
-    });
-
-    it('uses trimmed search text only when the caller enables text ingredients', () => {
-        const dialogRef = { close: vi.fn() };
-        const component = configureComponent({ dialogRef, dialogData: { allowText: true } }).componentInstance;
-        component['queries'].Product.set('  Tomatoes  ');
-        component['useText']();
-        expect(dialogRef.close).toHaveBeenCalledWith({ type: 'Text', name: 'Tomatoes' });
-        dialogRef.close.mockClear();
-        const mealPicker = configureComponent({ dialogRef }).componentInstance;
-        mealPicker['queries'].Product.set('Tomatoes');
-        mealPicker['useText']();
-        expect(dialogRef.close).not.toHaveBeenCalled();
-    });
-
-    it('uses product tab by default and recipe tab from dialog data', () => {
-        expect(configureComponent().componentInstance['activeTab']()).toBe('Product');
-        expect(configureComponent({ dialogData: { initialTab: 'Recipe' } }).componentInstance['activeTab']()).toBe('Recipe');
-    });
-
-    it.each(['Product', 'Recipe'] as const)('locks the %s tab and names its dialog', initialTab => {
-        const component = configureComponent({ dialogData: { initialTab, lockInitialTab: true } }).componentInstance;
-        expect(component['activeTab']()).toBe(initialTab);
-        expect(component['isInitialTabLocked']).toBe(true);
-        expect(component['titleKey']).toBe(`MEAL_MANAGE.ITEM_SELECT_DIALOG.${initialTab.toUpperCase()}_TITLE`);
-    });
-
-    it('closes dialog with selected product in dialog mode', () => {
-        const dialogRef = { close: vi.fn() };
-        const component = configureComponent({ dialogRef }).componentInstance;
-
-        component['onProductSelected'](product);
-
-        expect(dialogRef.close).toHaveBeenCalledWith({ type: 'Product', product });
-    });
-
-    it('updates active tab from tabs output and ignores unknown values', () => {
-        const component = configureComponent().componentInstance;
-
-        component['onTabChange']('Recipe');
-        component['onTabChange']('Unknown');
-
-        expect(component['activeTab']()).toBe('Recipe');
-    });
-
-    it('emits selection in embedded mode', () => {
-        const fixture = configureComponent();
-        const component = fixture.componentInstance;
-        const productSelected = vi.fn();
-        const recipeSelected = vi.fn();
-        fixture.componentRef.setInput('embedded', true);
-        component['productSelected'].subscribe(productSelected);
-        component['recipeSelected'].subscribe(recipeSelected);
-
-        component['onProductSelected'](product);
-        component['onRecipeSelected'](recipe);
-
-        expect(productSelected).toHaveBeenCalledWith(product);
-        expect(recipeSelected).toHaveBeenCalledWith(recipe);
-    });
-
-    it('emits create recipe request in embedded mode', () => {
-        const fixture = configureComponent();
-        const component = fixture.componentInstance;
-        const createRecipeRequested = vi.fn();
-        fixture.componentRef.setInput('embedded', true);
-        component['createRecipeRequested'].subscribe(createRecipeRequested);
-
-        component['onCreateRecipeRequested']();
-
-        expect(createRecipeRequested).toHaveBeenCalledTimes(1);
-    });
-
-    it('opens product creation dialog and completes with created product', () => {
-        const dialogRef = { close: vi.fn() };
-        const dialogService = { open: vi.fn().mockReturnValue({ afterClosed: () => of(product) }) };
-        const component = configureComponent({ dialogRef, dialogService }).componentInstance;
-
-        component['onCreateAction']();
-
-        expect(dialogService.open).toHaveBeenCalled();
-        expect(dialogRef.close).toHaveBeenCalledWith({ type: 'Product', product });
-    });
-});
-
-describe('Rendered ingredient picker', () => {
-    it('loads a tab on first use and preserves the selected recipe page when returning to it', () => {
-        const { recipes, query, queryOverview } = configureRenderedPicker();
-        recipes.mockImplementation((page, limit) => of({ data: [recipe], page, totalPages: 2, totalItems: limit + 1, limit }));
-        openRenderedPicker({ initialTab: 'Recipe' });
-        const host = requiredPickerElement(document, 'fd-item-select-dialog', HTMLElement);
-        expect(query).not.toHaveBeenCalled();
-        expect(queryOverview).not.toHaveBeenCalled();
-        pickerButton(host, 'PAGINATION.NEXT').click();
-        TestBed.tick();
-        expect(recipes).toHaveBeenCalledTimes(2);
-
-        pickerButton(host, 'MEAL_MANAGE.ITEM_SELECT_DIALOG.PRODUCTS_TAB').click();
-        TestBed.tick();
-        expect(requiredPickerElement(host, 'fd-recipe-select-dialog', HTMLElement).hidden).toBe(true);
-        pickerButton(host, 'MEAL_MANAGE.ITEM_SELECT_DIALOG.RECIPES_TAB').click();
-        TestBed.tick();
-        expect(requiredPickerElement(host, 'fd-recipe-select-dialog', HTMLElement).hidden).toBe(false);
-        const current = requiredPickerElement(host, 'fd-recipe-select-dialog button[aria-current="page"]', HTMLButtonElement);
-        expect(current.textContent.trim()).toBe('2');
-        expect(recipes).toHaveBeenCalledTimes(2);
-    });
-
-    it('retains independent search and scroll positions and uses text from the visible search', () => {
-        const { recipes } = configureRenderedPicker();
-        TestBed.inject(TranslateService).setTranslation('en', { RECIPE_MANAGE: { USE_AS_TEXT: 'Use {{name}} as text' } });
-        const ref = openRenderedPicker({ allowText: true });
-        const picked = vi.fn<(selection: ItemSelection | null | undefined) => void>();
-        ref.afterClosed().subscribe(picked);
-        const host = requiredPickerElement(document, 'fd-item-select-dialog', HTMLElement);
-        const body = requiredPickerElement(host, '.fd-ui-dialog__body', HTMLElement);
-        expect(recipes).not.toHaveBeenCalled();
-
-        changeSearch(host, 'fd-product-list-dialog input', '  Smoked paprika  ');
-        const productScroll = 80;
-        body.scrollTop = productScroll;
-        expect(pickerButton(host, 'Use Smoked paprika as text').closest('[hidden]')).toBeNull();
-        pickerButton(host, 'MEAL_MANAGE.ITEM_SELECT_DIALOG.RECIPES_TAB').click();
-        TestBed.tick();
-        expect(requiredPickerElement(host, 'fd-product-list-dialog', HTMLElement).hidden).toBe(true);
-        expect(body.scrollTop).toBe(0);
-        expect(pickerButton(host, 'Use as text').closest('[hidden]')).not.toBeNull();
-
-        changeSearch(host, 'fd-recipe-select-dialog input', '  Dill  ');
-        const recipeScroll = 45;
-        body.scrollTop = recipeScroll;
-        pickerButton(host, 'MEAL_MANAGE.ITEM_SELECT_DIALOG.PRODUCTS_TAB').click();
-        TestBed.tick();
-        expect(body.scrollTop).toBe(productScroll);
-        expect(requiredPickerElement(host, 'fd-product-list-dialog input', HTMLInputElement).value.trim()).toBe('Smoked paprika');
-        expect(pickerButton(host, 'Use Smoked paprika as text').closest('[hidden]')).toBeNull();
-        pickerButton(host, 'MEAL_MANAGE.ITEM_SELECT_DIALOG.RECIPES_TAB').click();
-        TestBed.tick();
-        expect(body.scrollTop).toBe(recipeScroll);
-        expect(requiredPickerElement(host, 'fd-recipe-select-dialog input', HTMLInputElement).value.trim()).toBe('Dill');
-        pickerButton(host, 'Use Dill as text').click();
-        expect(picked).toHaveBeenCalledExactlyOnceWith({ type: 'Text', name: 'Dill' });
-    });
-});
-
-describe('Embedded ingredient picker', () => {
-    it('selects products and existing recipes without closing the parent meal dialog', async () => {
-        const parent = { close: vi.fn() };
-        configureRenderedPicker(parent);
-        const fixture = TestBed.createComponent(ItemSelectDialogComponent);
-        fixture.componentRef.setInput('embedded', true);
-        fixture.componentRef.setInput('allowRecipeCreation', false);
-        const pickedProduct = vi.fn<(selection: Product) => void>();
-        const pickedRecipe = vi.fn<(selection: Recipe) => void>();
-        fixture.componentInstance.productSelected.subscribe(pickedProduct);
-        fixture.componentInstance.recipeSelected.subscribe(pickedRecipe);
-        fixture.detectChanges();
-        const host = fixture.nativeElement as HTMLElement;
-        expect(pickerButton(host, 'PRODUCT_LIST.ADD_PRODUCT_BUTTON').closest('[hidden]')).toBeNull();
-
-        await vi.waitFor(() => {
-            fixture.detectChanges();
-            expect(host.querySelector('.product-select__item button')).not.toBeNull();
-        });
-        const existingProduct = requiredPickerElement(host, '.product-select__item button', HTMLButtonElement);
-        existingProduct.click();
-        expect(pickedProduct).toHaveBeenCalledExactlyOnceWith(product);
-        expect(pickedRecipe).not.toHaveBeenCalled();
-
-        pickerButton(host, 'MEAL_MANAGE.ITEM_SELECT_DIALOG.RECIPES_TAB').click();
-        fixture.detectChanges();
-        expect(pickerButton(host, 'RECIPE_SELECT_DIALOG.ADD_RECIPE_BUTTON').closest('[hidden]')).not.toBeNull();
-        const existingRecipe = requiredPickerElement(host, '.recipe-select__item', HTMLButtonElement);
-        expect(existingRecipe.textContent).toContain(recipe.name);
-        existingRecipe.click();
-        expect(pickedRecipe).toHaveBeenCalledExactlyOnceWith(recipe);
-        expect(parent.close).not.toHaveBeenCalled();
-    });
-});
-
-describe('Rendered item picker product creation', () => {
-    it('keeps the picker open when product creation is cancelled and returns the next created product', () => {
-        configureRenderedPicker();
-        const openCreation = vi.fn();
-        const closeCreation = vi.fn();
-        openCreation
-            .mockReturnValueOnce({ afterClosed: () => of(null) })
-            .mockReturnValueOnce({ afterClosed: () => of(product), close: closeCreation });
-        const ref = openRenderedPicker({}, openCreation);
-        const picked = vi.fn<(selection: ItemSelection | null | undefined) => void>();
-        ref.afterClosed().subscribe(picked);
-        const host = requiredPickerElement(document, 'fd-item-select-dialog', HTMLElement);
-        const add = pickerButton(host, 'PRODUCT_LIST.ADD_PRODUCT_BUTTON');
-        add.click();
-        expect(host.isConnected).toBe(true);
-        expect(picked).not.toHaveBeenCalled();
-
-        add.click();
-        expect(picked).toHaveBeenCalledExactlyOnceWith({ type: 'Product', product });
-        expect(host.isConnected).toBe(false);
-        expect(closeCreation).not.toHaveBeenCalled();
-    });
-
-    it('disposes pending product creation when the parent picker closes', () => {
-        configureRenderedPicker();
-        const openCreation = vi.fn();
-        const creation = new Subject<Product | null>();
-        const closeCreation = vi.fn(() => {
-            creation.next(null);
-            creation.complete();
-        });
-        openCreation.mockReturnValue({ afterClosed: () => creation, close: closeCreation });
-        const ref = openRenderedPicker({}, openCreation);
-        const picked = vi.fn<(selection: ItemSelection | null | undefined) => void>();
-        ref.afterClosed().subscribe(picked);
-        const host = requiredPickerElement(document, 'fd-item-select-dialog', HTMLElement);
-        pickerButton(host, 'PRODUCT_LIST.ADD_PRODUCT_BUTTON').click();
-        expect(creation.observed).toBe(true);
-
-        ref.close(null);
-        expect(host.isConnected).toBe(false);
-        expect(creation.observed).toBe(false);
-        expect(closeCreation).toHaveBeenCalledOnce();
-        creation.next(product);
-        expect(picked).toHaveBeenCalledExactlyOnceWith(null);
-    });
-});
-
-describe('Rendered item picker recipe actions', () => {
-    it('selects an existing recipe without offering unsupported recipe creation in the standalone ingredient picker', () => {
-        configureRenderedPicker();
-        const openCreation = vi.fn();
-        const ref = openRenderedPicker({ initialTab: 'Recipe', lockInitialTab: true, allowText: true }, openCreation);
-        const picked = vi.fn<(selection: ItemSelection | null | undefined) => void>();
-        ref.afterClosed().subscribe(picked);
-        const host = requiredPickerElement(document, 'fd-item-select-dialog', HTMLElement);
-        const existingRecipe = requiredPickerElement(host, '.recipe-select__item', HTMLButtonElement);
-        expect(existingRecipe.textContent).toContain(recipe.name);
-
-        expect(host.querySelector('.fd-ui-dialog--has-footer')).toBeNull();
-        expect(host.querySelector('.fd-ui-dialog__footer')?.childElementCount).toBe(0);
-        const unsupportedCreate = Array.from(host.querySelectorAll('button')).find(
-            button => button.closest('[hidden]') === null && button.textContent.includes('RECIPE_SELECT_DIALOG.ADD_RECIPE_BUTTON'),
-        );
-        unsupportedCreate?.click();
-        expect(picked).not.toHaveBeenCalled();
-        expect(host.isConnected).toBe(true);
-        expect(unsupportedCreate).toBeUndefined();
-
-        existingRecipe.click();
-        expect(picked).toHaveBeenCalledExactlyOnceWith({ type: 'Recipe', recipe });
-        expect(openCreation).not.toHaveBeenCalled();
-        expect(host.isConnected).toBe(false);
-    });
-
-    it('emits the configured recipe creation request from the rendered embedded picker', () => {
-        configureRenderedPicker();
-        const openCreation = vi.spyOn(TestBed.inject(FdUiDialogService), 'open');
-        const fixture = TestBed.createComponent(ItemSelectDialogComponent);
-        fixture.componentRef.setInput('embedded', true);
-        fixture.componentRef.setInput('allowRecipeCreation', true);
-        const createRequested = vi.fn<() => void>();
-        fixture.componentInstance.createRecipeRequested.subscribe(createRequested);
-        fixture.detectChanges();
-        const host = fixture.nativeElement as HTMLElement;
-
-        pickerButton(host, 'MEAL_MANAGE.ITEM_SELECT_DIALOG.RECIPES_TAB').click();
-        fixture.detectChanges();
-        const addRecipe = pickerButton(host, 'RECIPE_SELECT_DIALOG.ADD_RECIPE_BUTTON');
-        expect(addRecipe.closest('[hidden]')).toBeNull();
-        addRecipe.click();
-
-        expect(createRequested).toHaveBeenCalledOnce();
-        expect(openCreation).not.toHaveBeenCalled();
-    });
-});
-
-function configureRenderedPicker(parent?: { close: ReturnType<typeof vi.fn> }): {
-    query: Mock<ProductService['query']>;
-    queryOverview: Mock<ProductService['queryOverview']>;
-    recipes: Mock<RecipeService['queryForPicker']>;
-} {
-    const query = vi.fn<ProductService['query']>().mockReturnValue(of(pickerPage([product])));
-    const queryOverview = vi
-        .fn<ProductService['queryOverview']>()
-        .mockReturnValue(of({ allProducts: pickerPage([product]), recentItems: [], favoriteItems: [], favoriteTotalCount: 0 }));
-    const recipes = vi.fn<RecipeService['queryForPicker']>().mockReturnValue(of(pickerPage([recipe])));
+    stubScrollIntoView();
     vi.stubGlobal('matchMedia', vi.fn().mockReturnValue({ matches: false }));
+    const products = vi.fn().mockReturnValue(of({ recentItems: [], allProducts: pickerPage([product]) }));
+    const recipes = vi.fn().mockReturnValue(of({ recentItems: [], allRecipes: pickerPage([recipe]) }));
     TestBed.configureTestingModule({
         imports: [ItemSelectDialogComponent],
         providers: [
             provideRouter([]),
             provideTranslateService({ lang: 'en' }),
             { provide: APP_SEARCH_DEBOUNCE_MS, useValue: 0 },
-            { provide: NavigationService, useValue: {} },
-            { provide: QuickMealService, useValue: {} },
-            { provide: ViewportService, useValue: { isMobile: signal(false) } },
-            { provide: FdUiToastService, useValue: { error: vi.fn() } },
-            ...(parent === undefined ? [] : [{ provide: FdUiDialogRef, useValue: parent }]),
-            { provide: OpenFoodFactsService, useValue: { search: vi.fn<OpenFoodFactsService['search']>().mockReturnValue(of([])) } },
-            { provide: ProductService, useValue: { query, queryOverview } },
-            { provide: RecipeService, useValue: { queryForPicker: recipes } },
+            { provide: INGREDIENT_PRODUCTS, useValue: products },
+            { provide: INGREDIENT_RECIPES, useValue: recipes },
         ],
     });
     const dialogs = TestBed.inject(FdUiDialogService);
@@ -410,9 +94,8 @@ function configureRenderedPicker(parent?: { close: ReturnType<typeof vi.fn> }): 
         dialogs.closeAll();
         vi.unstubAllGlobals();
     });
-    return { query, queryOverview, recipes };
+    return { products, recipes };
 }
-
 function pickerPage<T>(data: T[]): { data: T[]; page: number; totalPages: number; totalItems: number; limit: number } {
     return { data, page: 1, totalPages: 1, totalItems: data.length, limit: data.length };
 }
@@ -420,9 +103,9 @@ function pickerPage<T>(data: T[]): { data: T[]; page: number; totalPages: number
 function openRenderedPicker(
     data: ItemSelectDialogData,
     openCreation?: ReturnType<typeof vi.fn>,
-): FdUiDialogRef<ItemSelectDialogComponent, ItemSelection | null> {
+): FdUiDialogRef<ItemSelectDialogComponent, ItemSelectResult | null> {
     const providers = openCreation === undefined ? [] : [{ provide: FdUiDialogService, useValue: { open: openCreation } }];
-    const ref = TestBed.inject(FdUiDialogService).open<ItemSelectDialogComponent, ItemSelectDialogData, ItemSelection | null>(
+    const ref = TestBed.inject(FdUiDialogService).open<ItemSelectDialogComponent, ItemSelectDialogData, ItemSelectResult | null>(
         ItemSelectDialogComponent,
         { data, providers },
     );
@@ -437,16 +120,6 @@ function changeSearch(host: HTMLElement, selector: string, value: string): void 
     TestBed.tick();
 }
 
-function pickerButton(host: HTMLElement, label: string): HTMLButtonElement {
-    const found = Array.from(host.querySelectorAll('button')).find(button =>
-        button.textContent.replaceAll(/\s+/g, ' ').trim().endsWith(label),
-    );
-    if (found === undefined) {
-        throw new Error(`Missing picker control: ${label}`);
-    }
-    return found;
-}
-
 function requiredPickerElement<T extends HTMLElement>(host: ParentNode, selector: string, type: new () => T): T {
     const element = host.querySelector(selector);
     if (!(element instanceof type)) {
@@ -454,3 +127,181 @@ function requiredPickerElement<T extends HTMLElement>(host: ParentNode, selector
     }
     return element;
 }
+
+function rendered(
+    data: ItemSelectDialogData,
+    creation?: ReturnType<typeof vi.fn>,
+): Queries & {
+    host: HTMLElement;
+    ref: ReturnType<typeof openRenderedPicker>;
+    click: (selector: string) => void;
+    picked: ReturnType<typeof vi.fn>;
+} {
+    const queries = setup();
+    const ref = openRenderedPicker(data, creation);
+    const picked = vi.fn();
+    ref.afterClosed().subscribe(picked);
+    const host = requiredPickerElement(document, 'fd-item-select-dialog', HTMLElement);
+    function click(selector: string): void {
+        requiredPickerElement(host, selector, HTMLButtonElement).click();
+        TestBed.tick();
+    }
+    return { host, ref, click, picked, ...queries };
+}
+
+describe('Combined ingredient picker', () => {
+    it('keeps edited portions across searches, type switches and review, then returns a single ordered batch', () => {
+        const { host, click, picked, recipes } = rendered({ multiple: true, allowText: true, contextName: 'Breakfast' });
+        expect(host.textContent).toContain('Breakfast');
+        click(details);
+        changeSearch(host, quantity, '150');
+        changeSearch(host, '.item-picker__search input', 'porr');
+        click('fd-ui-segmented-toggle button[value="recipes"]');
+        expect(recipes.mock.lastCall?.[0]).toMatchObject({ filters: { search: 'porr' } });
+        click(toggle);
+        expect(picked).not.toHaveBeenCalled();
+        click('.heading button');
+        expect(host.querySelectorAll(details)).toHaveLength(2);
+        expect(requiredPickerElement(host, '.picker-footer', HTMLElement).textContent).toContain('228');
+        click(confirm);
+        expect(picked).toHaveBeenCalledExactlyOnceWith({
+            type: 'Multiple',
+            items: [
+                { type: 'Product', product, amount: 150 },
+                { type: 'Recipe', recipe, amount: 1 },
+            ],
+        });
+    });
+    it('lets the user remove the last selection without losing the search', () => {
+        const { host, click, picked } = rendered({ initialTab: 'Product', multiple: true });
+        click(toggle);
+        click('.heading button');
+        click(toggle);
+        expect(host.querySelectorAll('.picked')).toHaveLength(0);
+        click(confirm);
+        expect(picked).not.toHaveBeenCalled();
+        click('.cancel button');
+        expect(picked).toHaveBeenCalledExactlyOnceWith(null);
+    });
+    it('accepts text only if enabled, trimmed and no chosen foods would be lost', () => {
+        const { host, click, picked } = rendered({ allowText: true, multiple: true });
+        const text = '.extra fd-ui-button:last-child';
+        const input = '.item-picker__search input';
+        const tooLong = 257;
+        changeSearch(host, input, 'a'.repeat(tooLong));
+        expect(requiredPickerElement(host, text, HTMLElement).hidden).toBe(true);
+        changeSearch(host, input, '   ');
+        expect(requiredPickerElement(host, text, HTMLElement).hidden).toBe(true);
+        changeSearch(host, input, '  vanilla  ');
+        click(`${text} button`);
+        expect(picked).toHaveBeenCalledExactlyOnceWith({ type: 'Text', name: 'vanilla' });
+    });
+    it('locks recipe-only mode and requires whole servings for plans', () => {
+        const { host, click, products, picked } = rendered({ initialTab: 'Recipe', lockInitialTab: true, plan: true });
+        expect(host.querySelector('fd-ui-segmented-toggle')).toBeNull();
+        expect(products).not.toHaveBeenCalled();
+        click(details);
+        changeSearch(host, quantity, '1.5');
+        click(confirm);
+        expect(picked).not.toHaveBeenCalled();
+        changeSearch(host, quantity, '2');
+        click(confirm);
+        expect(picked).toHaveBeenCalledExactlyOnceWith({ type: 'Recipe', recipe, amount: 2 });
+    });
+    it('emits only the confirmed selection when embedded', () => {
+        setup();
+        const fixture = TestBed.createComponent(ItemSelectDialogComponent);
+        fixture.componentRef.setInput('embedded', true);
+        fixture.componentRef.setInput('options', { initialTab: 'Recipe', hideAmount: true });
+        const picked = vi.fn();
+        fixture.componentInstance.foodSelected.subscribe(picked);
+        fixture.detectChanges();
+        const host = fixture.nativeElement as HTMLElement;
+        requiredPickerElement(host, details, HTMLButtonElement).click();
+        fixture.detectChanges();
+        expect(host.querySelector(quantity)).toBeNull();
+        expect(picked).not.toHaveBeenCalled();
+        requiredPickerElement(host, confirm, HTMLButtonElement).click();
+        expect(picked).toHaveBeenCalledExactlyOnceWith({ type: 'Recipe', recipe, amount: 1 });
+    });
+});
+
+describe('Creating a product while choosing ingredients', () => {
+    it('preserves other ingredients on cancel and adds the newly created food for review', () => {
+        const created = { ...product, id: entityId<'product'>('other') };
+        const open = vi
+            .fn()
+            .mockReturnValueOnce({ afterClosed: () => of(null) })
+            .mockReturnValueOnce({ afterClosed: () => of(created) });
+        const { click, picked } = rendered({ multiple: true }, open);
+        click(toggle);
+        click('.extra button');
+        expect(picked).not.toHaveBeenCalled();
+        click('.extra button');
+        click(confirm);
+        expect(picked).toHaveBeenCalledExactlyOnceWith({
+            type: 'Multiple',
+            items: [
+                { type: 'Product', product, amount: 100 },
+                { type: 'Product', product: created, amount: 100 },
+            ],
+        });
+    });
+    it('closes pending child dialogs when the parent is destroyed', () => {
+        const creation = new Subject<Product | null>();
+        const close = vi.fn();
+        const { click, ref } = rendered({}, vi.fn().mockReturnValue({ afterClosed: () => creation, close }));
+        click('.extra button');
+        ref.close();
+        TestBed.tick();
+        expect(close).toHaveBeenCalledOnce();
+        expect(creation.observed).toBe(false);
+    });
+});
+
+describe('Selection constraints', () => {
+    it('uses preferred portions and only applies manual recipe totals to manual recipes', () => {
+        const selection = new ItemPickerSelection();
+        const preferredPortionAmount = 70;
+        selection.select({ ...fruit, product: { ...product, preferredPortionAmount, lastPortionAmount: 30 } });
+        expect(selection.confirmed()[0]?.amount).toBe(preferredPortionAmount);
+        const manualCalories = 80;
+        const auto = { ...recipe, manualCalories };
+        expect(pickerNutrition({ ...breakfast, recipe: auto }, 1).calories).toBe((recipe.totalCalories ?? 0) / SERVINGS);
+        expect(pickerNutrition({ ...breakfast, recipe: { ...auto, isNutritionAutoCalculated: false } }, 1).calories).toBe(
+            manualCalories / SERVINGS,
+        );
+    });
+    it('rejects incompatible units, occupied slots, excluded recipes, duplicate products and extra items', () => {
+        const selection = new ItemPickerSelection();
+        selection.options.set({ requiredUnit: MeasurementUnit.ML });
+        expect(selection.blocked(fruit)).toBe('ITEM_PICKER.WRONG_UNIT');
+        selection.options.set({ blockedProductIds: [product.id], occupiedRecipe: recipe });
+        expect(selection.blocked(fruit)).toBe('ITEM_PICKER.ALREADY');
+        expect(selection.blocked(breakfast)).toBe('ITEM_PICKER.ALREADY');
+        selection.options.set({ excludedRecipeId: recipe.id });
+        selection.select(breakfast);
+        expect(selection.portions()).toHaveLength(0);
+        selection.options.set({ multiple: true, maxItems: 1 });
+        selection.select(fruit);
+        expect(selection.blocked(breakfast)).toBe('ITEM_PICKER.LIMIT');
+        expect(selection.blocked(fruit)).toBeNull();
+    });
+    it('validates every row, including collapsed ones, and keeps missing nutrition distinct from zero', () => {
+        const selection = new ItemPickerSelection();
+        selection.options.set({ multiple: true, initialProductUnit: MeasurementUnit.G, initialAmount: 50, maxAmount: 300 });
+        selection.select(fruit);
+        selection.select(breakfast);
+        const servingCalories = 150;
+        expect(selection.total().calories).toBe(CALORIES / 2 + servingCalories);
+        for (const value of [null, 0, -1, selection.max() + 1, Number.NaN, Number.POSITIVE_INFINITY]) {
+            selection.change(fruit.key, value);
+            expect(selection.confirmed()).toHaveLength(0);
+        }
+        selection.change(fruit.key, BASE_AMOUNT);
+        selection.step(breakfast, -1);
+        expect(selection.total().calories).toBe(CALORIES + servingCalories / 2);
+        expect(pickerNutrition({ ...breakfast, recipe: { ...recipe, totalCalories: 0 } }, 1).calories).toBe(0);
+        expect(pickerNutrition({ ...breakfast, recipe: { ...recipe, unknownNutrients: ['Calories'] } }, 1).calories).toBeNull();
+    });
+});

@@ -21500,6 +21500,13 @@
               "MaxLength": 64
             },
             {
+              "Name": "ExcludedRecipeId",
+              "Location": "query",
+              "Required": false,
+              "Type": "string",
+              "Format": "uuid"
+            },
+            {
               "Name": "FavoriteLimit",
               "Location": "query",
               "Required": false,
@@ -21549,6 +21556,13 @@
               "Default": "1",
               "Minimum": 1,
               "Maximum": 10000
+            },
+            {
+              "Name": "Picker",
+              "Location": "query",
+              "Required": false,
+              "Type": "boolean",
+              "Default": "false"
             },
             {
               "Name": "RecentLimit",

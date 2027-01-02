@@ -11,14 +11,14 @@ import { SessionEventsService } from '../../../../shared/auth/session-events.ser
 import type { ItemSelectDialogComponent } from '../../../../shared/dialogs/item-select-dialog/item-select-dialog';
 import type {
     ItemSelectDialogData,
-    ItemSelection,
+    ItemSelectResult,
 } from '../../../../shared/dialogs/item-select-dialog/item-select-dialog-lib/item-select-dialog.types';
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { afterOwnedDialogClosed } from '../../../../shared/ui/after-owned-dialog-closed';
 import { NUTRITION_GOAL_LOOKUP } from '../../../goals/contracts/nutrition-goal-lookup';
 import { PersonalPlanFacade } from '../personal-plan.facade';
 import {
-    addFood,
+    addPlanSelection,
     buildDraft,
     copyDay,
     type DraftItem,
@@ -28,6 +28,7 @@ import {
     type Nutrition,
     PLAN_DAYS,
     type PlanFood,
+    planPickerOptions,
     totals,
     validAmount,
 } from './plan-draft';
@@ -140,16 +141,21 @@ export class PlanBuilderFacade {
         if (this.busy() || this.plan.preview() !== null) {
             return;
         }
-        const day = this.day();
+        const target = { day: this.day(), mealType, initialTab };
+        const data = planPickerOptions(this.rows(), target);
+        if (data.maxItems !== undefined && data.maxItems <= 0) {
+            this.toast.error(this.translate.instant('MEAL_PLANS.BUILDER.PRODUCT_LIMIT'));
+            return;
+        }
         this.picking.set(true);
         try {
             const { ItemSelectDialogComponent: picker } = await import('../../../../shared/dialogs/item-select-dialog/item-select-dialog');
             if (this.destroy.destroyed || !this.picking()) {
                 return;
             }
-            const dialog = this.dialogs.open<ItemSelectDialogComponent, ItemSelectDialogData, ItemSelection | null>(picker, {
+            const dialog = this.dialogs.open<ItemSelectDialogComponent, ItemSelectDialogData, ItemSelectResult | null>(picker, {
                 size: 'lg',
-                data: { initialTab, lockInitialTab: true },
+                data,
             });
             this.closePicker = (): void => {
                 dialog.close();
@@ -165,8 +171,8 @@ export class PlanBuilderFacade {
                     if (item === null || item === undefined || item.type === 'Text' || !this.picking()) {
                         return;
                     }
-                    const rows = addFood(this.rows(), day, mealType, item);
-                    if (rows === this.rows() && item.type === 'Product') {
+                    const rows = addPlanSelection(this.rows(), target, item);
+                    if (initialTab === 'Product' && rows === this.rows()) {
                         this.toast.error(this.translate.instant('MEAL_PLANS.BUILDER.DUPLICATE'));
                     }
                     this.rows.set(rows);

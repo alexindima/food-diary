@@ -13,6 +13,10 @@ import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
 import { map } from 'rxjs';
 
 import { ItemSelectDialogComponent } from '../../../../../shared/dialogs/item-select-dialog/item-select-dialog';
+import type {
+    ItemSelectDialogData,
+    PickedFood,
+} from '../../../../../shared/dialogs/item-select-dialog/item-select-dialog-lib/item-select-dialog.types';
 import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../../shared/i18n/localized-number.pipe';
 import { readRecipeCalories, recipeNutrientPerServing } from '../../../../../shared/lib/recipe-nutrition-display.utils';
@@ -109,7 +113,7 @@ export class MealManualItemDialogComponent {
         this.data.edit === true ? 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_EDIT_SAVE' : 'MEAL_MANAGE.MANUAL_ITEM_DIALOG_SAVE';
     protected readonly showPicker = signal(this.data.item.product === null && this.data.item.recipe === null);
     private readonly recipeMass = signal<ServingMassResult>(this.data.item.recipeMass);
-    private readonly requestedRecipe = signal<{ recipe: Recipe } | undefined>(undefined);
+    private readonly requestedRecipe = signal<{ recipe: Recipe; servings: number } | undefined>(undefined);
     private readonly servingWeight = rxResource({
         params: this.requestedRecipe,
         stream: ({ params, abortSignal }) =>
@@ -117,8 +121,8 @@ export class MealManualItemDialogComponent {
                 map(
                     acceptCurrentResourceResult({ params, abortSignal }, this.requestedRecipe, mass => {
                         this.recipeMass.set(mass);
-                        if (mass.kind === 'known' && this.amountModel() === 1) {
-                            this.amount().value.set(mass.gramsPerServing);
+                        if (mass.kind === 'known' && this.amountModel() === params.servings) {
+                            this.amount().value.set(displayRecipeServings(recipeServings(params.servings), mass).value);
                         }
                     }),
                 ),
@@ -144,6 +148,19 @@ export class MealManualItemDialogComponent {
             ? displayRecipeServings(recipeServings(MAXIMUM_CONSUMED_QUANTITY), this.recipeMass()).value
             : MAXIMUM_CONSUMED_QUANTITY,
     );
+    protected readonly pickerOptions = computed<ItemSelectDialogData>(() => {
+        const recipe = this.recipe();
+        const amount = this.amountModel();
+        const valid = amount !== null && Number.isFinite(amount) && amount > 0 && amount <= this.maximumAmount();
+        const original = recipe === this.data.item.recipe ? this.data.item.originalRecipeServings : undefined;
+        return {
+            initialTab: this.sourceType() === MealSourceType.Recipe ? 'Recipe' : 'Product',
+            initialRecipeId: recipe?.id,
+            initialProductUnit: this.product()?.baseUnit,
+            initialAmount: valid ? (recipe === null ? amount : recipeServingsFromInput(amount, this.recipeMass(), original)) : undefined,
+            maxAmount: MAXIMUM_CONSUMED_QUANTITY,
+        };
+    });
     protected readonly amount = form(this.amountModel, path => {
         disabled(path, { when: () => this.showPicker() || this.isLoadingRecipeAmount() });
         required(path);
@@ -228,31 +245,51 @@ export class MealManualItemDialogComponent {
         this.showPicker.set(true);
     }
 
-    protected onProductSelected(product: Product): void {
+    protected cancelPicker(): void {
+        if (this.selectedItem() === null) {
+            this.cancel();
+            return;
+        }
+        this.showPicker.set(false);
+    }
+
+    protected onFoodSelected(item: PickedFood): void {
+        if (item.type === 'Product') {
+            this.onProductSelected(item.product, item.amount);
+        } else {
+            this.onRecipeSelected(item.recipe, item.amount);
+        }
+    }
+
+    protected onProductSelected(product: Product, amount?: number): void {
         this.showPicker.set(false);
         const current = this.product();
         this.product.set(product);
         if (current?.id === product.id && current.baseUnit === product.baseUnit) {
+            if (amount !== undefined) {
+                this.amount().value.set(amount);
+            }
             return;
         }
         this.resetServingWeight();
         this.sourceType.set(MealSourceType.Product);
         this.recipe.set(null);
-        this.amount().value.set(resolveQuickProductAmount(product));
+        this.amount().value.set(amount ?? resolveQuickProductAmount(product));
     }
 
-    protected onRecipeSelected(recipe: Recipe): void {
+    protected onRecipeSelected(recipe: Recipe, servings = 1): void {
         this.showPicker.set(false);
         const current = this.recipe();
         this.recipe.set(recipe);
-        if (current?.id === recipe.id && current.servingRevision === recipe.servingRevision) {
+        if (current?.id === recipe.id && current.servingRevision === recipe.servingRevision && !this.isLoadingRecipeAmount()) {
+            this.amount().value.set(displayRecipeServings(recipeServings(servings), this.recipeMass()).value);
             return;
         }
         this.resetServingWeight();
         this.sourceType.set(MealSourceType.Recipe);
         this.product.set(null);
-        this.amount().value.set(1);
-        this.requestedRecipe.set({ recipe });
+        this.amount().value.set(servings);
+        this.requestedRecipe.set({ recipe, servings });
     }
 
     private resetServingWeight(): void {

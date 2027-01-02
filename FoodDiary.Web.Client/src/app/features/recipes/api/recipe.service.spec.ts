@@ -452,6 +452,34 @@ describe('RecipeService defaults', () => {
 });
 
 describe('RecipeService overview', () => {
+    it('requests serving summaries and excludes the recipe under edit before paging', async () => {
+        const excludedRecipeId = '66d3b4f1-d384-4cd6-8701-c794152f273e';
+        const pending = firstValueFrom(
+            service.queryOverview({
+                page: 1,
+                limit: DEFAULT_PAGE_LIMIT,
+                picker: true,
+                excludedRecipeId,
+                filters: { caloriesTo: RECIPE_TOTAL_CALORIES },
+                scope: 'favorites',
+            }),
+        );
+        const req = httpMock.expectOne(r => r.url === `${BASE_URL}/overview` && r.method === 'GET');
+        expect(req.request.params.get('picker')).toBe('true');
+        expect(req.request.params.get('excludedRecipeId')).toBe(excludedRecipeId);
+        expect(req.request.params.get('caloriesTo')).toBe(String(RECIPE_TOTAL_CALORIES));
+        expect(req.request.params.get('scope')).toBe('favorites');
+        const summary = { ...MOCK_RECIPE, servingRevision: 'v2' };
+        req.flush({
+            recentItems: [],
+            favoriteItems: [],
+            favoriteTotalCount: 0,
+            allRecipes: { ...MOCK_PAGE, data: [summary] },
+        });
+        const result = await pending;
+        expect(result.allRecipes.data).toEqual([summary]);
+    });
+
     it('should query overview with trimmed search, includePublic flag, and custom limits', async () => {
         const pending = firstValueFrom(
             service.queryOverview({
@@ -471,6 +499,8 @@ describe('RecipeService overview', () => {
         expect(req.request.params.get('recentLimit')).toBe(String(OVERRIDE_OVERVIEW_RECENT_LIMIT));
         expect(req.request.params.get('favoriteLimit')).toBe(String(OVERRIDE_OVERVIEW_FAVORITE_LIMIT));
         expect(req.request.params.get('search')).toBe('salad');
+        expect(req.request.params.has('picker')).toBe(false);
+        expect(req.request.params.has('excludedRecipeId')).toBe(false);
         req.flush({
             recentItems: [],
             favoriteItems: [],

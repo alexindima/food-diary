@@ -1,0 +1,29 @@
+:host,
+.results,
+.retry {
+    display: grid;
+    min-width: 0;
+    gap: var(--fd-space-card-inline-gap);
+}
+:host {
+    gap: var(--fd-space-card-item-gap);
+}
+:host [hidden] {
+    display: none;
+}
+p,
+.retry,
+h4 {
+    color: var(--fd-color-text-muted);
+    font-size: var(--fd-text-body-sm-size);
+    margin: 0;
+    padding: var(--fd-space-card-item-gap);
+}
+.retry,
+p {
+    text-align: center;
+    justify-items: center;
+}
+fd-item-picker-row:not(:has(.picked)) + fd-item-picker-row:not(:has(.picked)) {
+    border-top: 1px solid var(--fd-color-border);
+}

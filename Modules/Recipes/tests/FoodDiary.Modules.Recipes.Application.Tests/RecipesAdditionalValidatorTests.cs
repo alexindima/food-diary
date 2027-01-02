@@ -95,6 +95,16 @@ public class RecipesAdditionalValidatorTests {
     }
 
     [Fact]
+    public async Task GetRecipesOverview_OnlyPickerMayExcludeANonemptyRecipeId() {
+        var validator = new GetRecipesOverviewQueryValidator();
+        var query = new GetRecipesOverviewQuery(Guid.NewGuid(), 1, 10, Search: null, IncludePublic: true,
+            Picker: true, ExcludedRecipeId: Guid.NewGuid());
+        (await validator.TestValidateAsync(query)).ShouldNotHaveAnyValidationErrors();
+        (await validator.TestValidateAsync(query with { Picker = false })).ShouldHaveValidationErrorFor(x => x.ExcludedRecipeId);
+        (await validator.TestValidateAsync(query with { ExcludedRecipeId = Guid.Empty })).ShouldHaveValidationErrorFor(x => x.ExcludedRecipeId);
+    }
+
+    [Fact]
     public async Task GetRecipesOverview_RejectsUnknownScopeSortAndInvertedServingRange() {
         TestValidationResult<GetRecipesOverviewQuery> result = await new GetRecipesOverviewQueryValidator().TestValidateAsync(
             new GetRecipesOverviewQuery(Guid.NewGuid(), 1, 10, Search: null, IncludePublic: false,
