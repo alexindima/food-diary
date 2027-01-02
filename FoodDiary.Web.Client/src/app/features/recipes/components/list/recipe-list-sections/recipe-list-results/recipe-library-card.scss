@@ -12,10 +12,6 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    background: var(--fd-bg-surface);
-    border: var(--fd-border-muted);
-    border-radius: var(--fd-radius-card);
-    box-shadow: var(--fd-shadow-sm);
     overflow: hidden;
     isolation: isolate;
 }
@@ -378,6 +374,8 @@
     }
 
     @media #{variables.$media-phone-up} {
+        // Compact rows share the grid's continuous surface.
+        background: transparent;
         border: 0;
         border-radius: 0;
         box-shadow: none;

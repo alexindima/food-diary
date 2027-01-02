@@ -52,10 +52,6 @@
     gap: var(--fd-space-card-item-gap);
     min-height: 4.75rem;
     padding: var(--fd-space-card-section-gap);
-    border-radius: var(--fd-radius-card);
-    border: var(--fd-border-default);
-    background: var(--fd-bg-surface-raised);
-    box-shadow: var(--fd-shadow-sm);
     font-weight: var(--fd-font-weight-bold);
 
     @include highlighted {

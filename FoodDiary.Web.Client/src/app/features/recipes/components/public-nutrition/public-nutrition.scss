@@ -1,8 +1,5 @@
 .nutrition {
     container: nutrition / inline-size;
-    background: var(--fd-bg-surface);
-    border: var(--fd-border-muted);
-    border-radius: var(--fd-radius-card);
     padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
 }
 .nutrition header {

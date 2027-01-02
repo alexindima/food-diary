@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCardSurfaceDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { fdUiAddLocalDays, fdUiParseLocalDate } from 'fd-ui-kit/date/fd-ui-date.utils';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
@@ -21,7 +22,7 @@ const PREVIEW_COUNT = 2;
 
 @Component({
     selector: 'fd-quick-meal-panel',
-    imports: [FdUiButtonComponent, FdUiIconComponent, TranslatePipe, LocalizedNumberPipe],
+    imports: [FdUiCardSurfaceDirective, FdUiButtonComponent, FdUiIconComponent, TranslatePipe, LocalizedNumberPipe],
     templateUrl: './quick-meal-panel.html',
     styleUrl: './quick-meal-panel.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

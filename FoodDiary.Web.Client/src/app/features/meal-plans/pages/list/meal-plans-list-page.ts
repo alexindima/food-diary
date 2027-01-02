@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { convertToParamMap, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiHintDirective } from 'fd-ui-kit';
+import { FdUiCardSurfaceDirective, FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
 import type { FdUiDialogRef } from 'fd-ui-kit/dialog/fd-ui-dialog-ref';
@@ -37,6 +37,7 @@ function firstQueryValue(value: string | string[] | undefined): string | undefin
 @Component({
     selector: 'fd-meal-plans-list-page',
     imports: [
+        FdUiCardSurfaceDirective,
         TranslatePipe,
         FdUiHintDirective,
         FdUiButtonComponent,

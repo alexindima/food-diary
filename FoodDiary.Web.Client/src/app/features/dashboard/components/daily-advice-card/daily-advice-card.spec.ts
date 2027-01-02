@@ -6,6 +6,22 @@ import type { DailyAdvice } from '../../../../shared/models/daily-advice.data';
 import { DailyAdviceCardComponent } from './daily-advice-card';
 
 describe('DailyAdviceCardComponent', () => {
+    it('keeps the widget surface when the advice replaces the skeleton', async () => {
+        const { fixture } = await setupComponentAsync(null);
+        const host = fixture.nativeElement as HTMLElement;
+        fixture.componentRef.setInput('isLoading', true);
+        fixture.detectChanges();
+        const panel = host.querySelector('section.fd-ui-card-surface--widget');
+        expect(panel).toBeInstanceOf(HTMLElement);
+        expect(panel?.querySelector('fd-skeleton')).toBeInstanceOf(HTMLElement);
+        fixture.componentRef.setInput('advice', createAdvice());
+        fixture.componentRef.setInput('isLoading', false);
+        fixture.detectChanges();
+        expect(host.querySelector('section.fd-ui-card-surface--widget')).toBe(panel);
+        expect(panel?.querySelector('fd-skeleton')).toBeNull();
+        expect(panel?.querySelector('p.daily-advice-card__text')?.textContent).toBe('Eat more vegetables');
+    });
+
     it('renders the localized category after the advice, outside the heading', async () => {
         const { fixture } = await setupComponentAsync(createAdvice({ tag: '  Food-Safety ' }));
 

@@ -11,11 +11,7 @@
     --fast: var(--fd-color-primary-600);
     --food: var(--fd-color-teal-700);
     &__hero {
-        border: var(--fd-border-muted);
-        border-radius: var(--fd-radius-card);
-        background: var(--fd-bg-surface-raised);
         overflow: hidden;
-        box-shadow: var(--fd-shadow-sm);
     }
     &__alert {
         display: grid;

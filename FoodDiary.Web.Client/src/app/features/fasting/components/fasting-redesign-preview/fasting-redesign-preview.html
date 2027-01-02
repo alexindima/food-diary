@@ -2,7 +2,7 @@
     @let mode = displayedProtocol().mode;
     @let active = session();
     @let busy = isSessionMutationPending();
-    <section class="fasting-redesign__hero" data-tour-id="fasting-timer">
+    <section fdUiCardSurface class="fasting-redesign__hero" data-tour-id="fasting-timer">
         <div class="landscape">
             <fd-fasting-panorama [minuteOfDay]="minute()" [eating]="showFood()" />
             <fd-fasting-heading

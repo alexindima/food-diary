@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCardSurfaceDirective } from 'fd-ui-kit';
 import { FdUiCheckboxComponent } from 'fd-ui-kit/checkbox/fd-ui-checkbox';
 
 export type AdminRecipeModerationCategory = { value: string; label: string };
 
 @Component({
     selector: 'fd-admin-recipe-moderation-rule-categories',
-    imports: [FdUiCheckboxComponent, TranslatePipe],
+    imports: [FdUiCardSurfaceDirective, FdUiCheckboxComponent, TranslatePipe],
     templateUrl: './admin-recipe-moderation-rule-categories.html',
     styleUrl: './admin-recipe-moderation-rule-categories.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

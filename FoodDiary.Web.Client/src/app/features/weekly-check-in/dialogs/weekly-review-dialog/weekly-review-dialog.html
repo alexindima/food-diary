@@ -10,12 +10,12 @@
     </section>
 
     <section class="weekly-review-dialog__metrics" [attr.aria-label]="'WEEKLY_CHECK_IN.METRICS_ARIA' | translate">
-        <div class="weekly-review-dialog__metric">
+        <div fdUiCardSurface class="weekly-review-dialog__metric">
             <fd-ui-icon name="calendar_today" />
             <strong>{{ data.review.daysLogged }} / 7</strong>
             <span>{{ 'WEEKLY_CHECK_IN.METRICS.DAYS' | translate }}</span>
         </div>
-        <div class="weekly-review-dialog__metric">
+        <div fdUiCardSurface class="weekly-review-dialog__metric">
             <fd-ui-icon name="local_fire_department" />
             <strong
                 >{{ data.review.daysLogged > 0 ? (data.week.avgDailyCalories | localizedNumber: language()) : '—' }}
@@ -23,7 +23,7 @@
             >
             <span>{{ 'WEEKLY_CHECK_IN.METRICS.LOGGED_AVERAGE' | translate }}</span>
         </div>
-        <div class="weekly-review-dialog__metric">
+        <div fdUiCardSurface class="weekly-review-dialog__metric">
             <fd-ui-icon name="fitness_center" />
             <strong
                 >{{ data.review.daysLogged > 0 ? (data.week.avgProteins | localizedNumber: language() : 0 : 1) : '—' }}
@@ -31,7 +31,7 @@
             >
             <span>{{ 'WEEKLY_CHECK_IN.METRICS.PROTEIN' | translate }}</span>
         </div>
-        <div class="weekly-review-dialog__metric">
+        <div fdUiCardSurface class="weekly-review-dialog__metric">
             <fd-ui-icon name="water_drop" />
             <strong
                 >{{ data.week.totalHydrationMl > 0 ? (data.week.avgDailyHydrationMl | localizedNumber: language()) : '—' }}
@@ -67,7 +67,7 @@
         }
     </dl>
     @if (data.goal; as goal) {
-        <section class="weekly-review-dialog__focus">
+        <section fdUiCardSurface class="weekly-review-dialog__focus">
             <span class="fd-ui-helper-text">{{ 'WEEKLY_CHECK_IN.PAGE.GOAL' | translate }}</span>
             <strong>{{
                 (goal.targetDays === 3 ? 'WEEKLY_CHECK_IN.GOAL.ACTIVE_TITLE_THREE' : 'WEEKLY_CHECK_IN.GOAL.ACTIVE_TITLE_OTHER')

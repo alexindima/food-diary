@@ -15,6 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { form, FormField, FormRoot, maxLength, readonly, required } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCardSurfaceDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiTextareaComponent } from 'fd-ui-kit/textarea/fd-ui-textarea';
 import { firstValueFrom } from 'rxjs';
@@ -26,7 +27,7 @@ const MAX_REPLY_LENGTH = 10000;
 
 @Component({
     selector: 'fd-admin-mail-reply',
-    imports: [FormField, FormRoot, RouterLink, TranslatePipe, FdUiButtonComponent, FdUiTextareaComponent],
+    imports: [FdUiCardSurfaceDirective, FormField, FormRoot, RouterLink, TranslatePipe, FdUiButtonComponent, FdUiTextareaComponent],
     templateUrl: './admin-mail-reply.html',
     styleUrl: './admin-mail-reply.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

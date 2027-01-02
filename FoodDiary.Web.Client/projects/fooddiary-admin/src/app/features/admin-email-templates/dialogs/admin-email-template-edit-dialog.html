@@ -7,6 +7,7 @@
 >
     <form method="post" class="email-template-edit-dialog fd-grid fd-gap-card-group" [formRoot]="form">
         <section
+            fdUiCardSurface
             class="template-meta fd-grid fd-gap-card-group fd-align-center"
             [attr.aria-label]="'ADMIN_EMAIL_TEMPLATE.METADATA' | translate"
         >
@@ -16,7 +17,11 @@
         </section>
 
         <div class="template-workspace fd-grid fd-gap-card-group">
-            <section class="template-editor fd-grid fd-gap-card-group" [attr.aria-label]="'ADMIN_EMAIL_TEMPLATE.EDITOR' | translate">
+            <section
+                fdUiCardSurface
+                class="template-editor fd-grid fd-gap-card-group"
+                [attr.aria-label]="'ADMIN_EMAIL_TEMPLATE.EDITOR' | translate"
+            >
                 <fd-ui-input [label]="'ADMIN_EMAIL_TEMPLATE.SUBJECT' | translate" [formField]="form.subject" />
 
                 <div class="editor-grid fd-grid fd-gap-card-group">
@@ -25,7 +30,7 @@
                 </div>
             </section>
 
-            <aside class="template-preview fd-grid" [attr.aria-label]="'ADMIN_EMAIL_TEMPLATE.PREVIEW_FRAME' | translate">
+            <aside fdUiCardSurface class="template-preview fd-grid" [attr.aria-label]="'ADMIN_EMAIL_TEMPLATE.PREVIEW_FRAME' | translate">
                 <div class="preview-header fd-row fd-justify-between fd-gap-card-group">
                     <div>
                         <h3 class="preview-title">{{ 'ADMIN_EMAIL_TEMPLATE.PREVIEW' | translate }}</h3>

@@ -28,7 +28,7 @@
     <p class="fd-ui-helper-text">{{ 'ADMIN_MEAL_PLANS.RECIPE_HELP' | translate }}</p>
     <div class="fd-grid fd-gap-card-group">
         @for (day of form.days; track day; let dayIndex = $index) {
-            <section class="plan-day fd-grid fd-gap-card-group">
+            <section fdUiCardSurface class="plan-day fd-grid fd-gap-card-group">
                 <h2 class="fd-ui-section-title">{{ 'ADMIN_MEAL_PLANS.DAY' | translate: { number: dayIndex + 1 } }}</h2>
                 <div class="fd-grid fd-gap-card-group">
                     @for (meal of day.meals; track meal; let mealIndex = $index) {

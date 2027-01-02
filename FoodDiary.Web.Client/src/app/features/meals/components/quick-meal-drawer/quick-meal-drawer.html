@@ -1,6 +1,11 @@
 @if (shouldRender()) {
     @if (isInline()) {
-        <div class="quick-meal quick-meal--inline fd-grid fd-gap-card-section" role="region" [attr.aria-labelledby]="titleId">
+        <div
+            fdUiCardSurface="widget"
+            class="quick-meal quick-meal--inline fd-grid fd-gap-card-section"
+            role="region"
+            [attr.aria-labelledby]="titleId"
+        >
             <div class="fd-row fd-justify-between fd-gap-card-item">
                 <div>
                     <div class="fd-ui-card-title" [id]="titleId">{{ 'QUICK_MEAL.TITLE' | translate }}</div>

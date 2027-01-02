@@ -1,3 +1,4 @@
+@use 'card-surface';
 @use 'variables' as variables;
 
 // Loading and ready states share the same column tracks and heading row.
@@ -20,10 +21,7 @@
         grid-template-columns: minmax(0, 1fr);
 
         @media #{variables.$media-phone-up} {
-            border-radius: var(--fd-radius-card);
-            background: var(--fd-bg-surface);
-            box-shadow: var(--fd-shadow-sm);
-            border: var(--fd-border-muted);
+            @include card-surface.surface;
             overflow: hidden;
             gap: 0;
 

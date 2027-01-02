@@ -1,7 +1,11 @@
 <!-- eslint-disable @angular-eslint/template/prefer-static-string-properties -- Bind control IDs to avoid duplicate host IDs and preserve label associations. -->
 <fd-admin-catalog-filter [appliedFilters]="params()" [categories]="categories()" [showLocale]="false" [showState]="true" />
 <div class="achievements-layout">
-    <section class="definition-list fd-grid fd-gap-card-section" [attr.aria-label]="'ADMIN_ACHIEVEMENTS.DEFINITIONS' | translate">
+    <section
+        fdUiCardSurface
+        class="definition-list fd-grid fd-gap-card-section"
+        [attr.aria-label]="'ADMIN_ACHIEVEMENTS.DEFINITIONS' | translate"
+    >
         <div class="fd-row fd-wrap fd-justify-between fd-align-center fd-gap-actions">
             <h2>{{ 'ADMIN_ACHIEVEMENTS.DEFINITIONS' | translate }}</h2>
             <fd-ui-button
@@ -19,7 +23,7 @@
         } @else {
             @for (definition of pageItems(); track definition.id) {
                 <!-- Rich definition cards retain a semantic button; fd-ui-button is intended for action labels. -->
-                <button class="definition-card" type="button" [disabled]="isSaving()" (click)="edit(definition)">
+                <button fdUiCardSurface class="definition-card" type="button" [disabled]="isSaving()" (click)="edit(definition)">
                     <fd-ui-icon class="definition-icon" [name]="definition.icon" />
                     <span class="definition-body">
                         <strong>{{ definition.titleEn }}</strong>
@@ -47,7 +51,7 @@
         </div>
     </section>
 
-    <form method="post" class="editor fd-grid fd-gap-card-group" [formRoot]="form" (submit)="save()">
+    <form fdUiCardSurface method="post" class="editor fd-grid fd-gap-card-group" [formRoot]="form" (submit)="save()">
         <div>
             <h2>{{ (editingId() === null ? 'ADMIN_ACHIEVEMENTS.NEW' : 'ADMIN_ACHIEVEMENTS.EDIT') | translate }}</h2>
             <p>{{ 'ADMIN_ACHIEVEMENTS.HELP' | translate }}</p>

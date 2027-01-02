@@ -14,7 +14,14 @@ import {
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { applyEach, disabled, form, FormField, FormRoot, max, maxLength, min, pattern, required } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiCheckboxComponent, FdUiInputComponent, FdUiSelectComponent, FdUiTextareaComponent } from 'fd-ui-kit';
+import {
+    FdUiButtonComponent,
+    FdUiCardSurfaceDirective,
+    FdUiCheckboxComponent,
+    FdUiInputComponent,
+    FdUiSelectComponent,
+    FdUiTextareaComponent,
+} from 'fd-ui-kit';
 import { finalize, tap } from 'rxjs';
 
 import { adminId } from '../../../shared/models/semantics/admin-meaning';
@@ -57,6 +64,7 @@ const emptyModel = (): EditorModel => ({
 @Component({
     selector: 'fd-admin-meal-plan-editor',
     imports: [
+        FdUiCardSurfaceDirective,
         FormField,
         FormRoot,
         TranslatePipe,

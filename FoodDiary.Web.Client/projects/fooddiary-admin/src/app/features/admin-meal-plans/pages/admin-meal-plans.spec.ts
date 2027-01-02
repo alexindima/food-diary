@@ -43,6 +43,17 @@ beforeEach(async () => {
 });
 
 describe('AdminMealPlansComponent editor selection', () => {
+    it('keeps the shared surface on the native plan article and each editable day', async () => {
+        const host = fixture.nativeElement as HTMLElement;
+        expect(host.querySelector('article.fd-ui-card-surface > h2')?.textContent).toContain(plan.name);
+        api.get.mockReturnValueOnce(of(plan));
+        fixture.componentInstance['edit'](plan);
+        await settlePlansAsync();
+
+        expect(host.querySelector('article.plan-day')).toBeNull();
+        expect(host.querySelectorAll('section.plan-day.fd-ui-card-surface')).toHaveLength(plan.durationDays);
+    });
+
     it('preserves a new editor draft and create target when an earlier Edit detail arrives', () => {
         const pending = new Subject<CatalogPlan>();
         api.get.mockReturnValue(pending);

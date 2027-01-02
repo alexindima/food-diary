@@ -8,10 +8,6 @@
 }
 .panel {
     @include layout.panel;
-    border: var(--fd-border-muted);
-    border-radius: var(--fd-radius-card);
-    background: var(--fd-bg-surface-raised);
-    box-shadow: var(--fd-shadow-sm);
     color: var(--fd-color-text-muted);
 }
 header,

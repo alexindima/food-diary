@@ -39,7 +39,7 @@
             <ng-template fdUiCardContent>
                 <div class="fd-stack fd-gap-page-card">
                     @if (client(); as person) {
-                        <section class="hero" data-tour-id="client-dashboard-profile">
+                        <section fdUiCardSurface class="hero" data-tour-id="client-dashboard-profile">
                             <img class="scene" src="assets/images/dietologist-client.svg" alt="" />
                             <div class="identity">
                                 @if (person.permissions.shareProfile && person.profileImage) {

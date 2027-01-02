@@ -24,6 +24,7 @@ import {
     FdUiCardContentDirective,
     fdUiCardLoading,
     FdUiCardSkeletonDirective,
+    FdUiCardSurfaceDirective,
     FdUiDropdownComponent,
     FdUiLevelIndicatorComponent,
 } from 'fd-ui-kit';
@@ -43,6 +44,7 @@ import { LessonReaderContentsComponent, TAKEAWAY_INDEX } from '../lesson-reader-
 @Component({
     selector: 'fd-lesson-detail-content',
     imports: [
+        FdUiCardSurfaceDirective,
         FdUiCardComponent,
         FdUiCardContentDirective,
         FdUiCardSkeletonDirective,

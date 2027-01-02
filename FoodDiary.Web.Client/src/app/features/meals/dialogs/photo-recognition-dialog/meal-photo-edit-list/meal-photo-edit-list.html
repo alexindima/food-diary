@@ -1,4 +1,4 @@
-<div class="photo-ai-dialog__edit-list fd-stack fd-gap-card-item" cdkDropList (cdkDropListDropped)="onDrop($event)">
+<div fdUiCardSurface class="photo-ai-dialog__edit-list fd-stack fd-gap-card-item" cdkDropList (cdkDropListDropped)="onDrop($event)">
     @for (item of items(); track item.id; let i = $index) {
         @let error = itemErrors()[i] ?? null;
         <div class="photo-ai-dialog__edit-row fd-grid fd-gap-card-item fd-align-center" cdkDrag>

@@ -107,10 +107,6 @@
     }
 
     &__builder-panel {
-        border: var(--fd-border-width) solid var(--fd-color-border-subtle);
-        border-radius: var(--fd-radius-md);
-        background: var(--fd-color-surface);
-
         summary {
             padding: var(--fd-space-card-group-gap);
             cursor: pointer;

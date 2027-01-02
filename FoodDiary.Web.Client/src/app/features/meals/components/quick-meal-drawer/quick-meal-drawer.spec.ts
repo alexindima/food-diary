@@ -378,9 +378,17 @@ describe('QuickMealDrawerComponent portion controls', () => {
         TestBed.inject(FdUiDialogService).open = open;
         component['editPortion'](item);
         component['editPortion'](item);
-        expect(open).toHaveBeenCalledOnce();
+        await vi.waitFor(() => {
+            expect(open).toHaveBeenCalledOnce();
+        });
         result.next(undefined);
+        await vi.waitFor(() => {
+            expect(component['editingItemKey']()).toBeNull();
+        });
         component['editPortion'](item);
+        await vi.waitFor(() => {
+            expect(open).toHaveBeenCalledTimes(2);
+        });
         component['remove'](item.key);
         expect(close).toHaveBeenCalledOnce();
         result.next(1);
@@ -631,6 +639,7 @@ describe('QuickMealDrawerComponent native draft controls', () => {
         fixture.detectChanges();
         const host = fixture.nativeElement as HTMLElement;
         const body = host.querySelector('.quick-meal__body');
+        expect(host.querySelector('.quick-meal--inline.fd-ui-card-surface--widget[role="region"]')).toBeInstanceOf(HTMLDivElement);
         expect(host.querySelector('.quick-meal--inline [aria-live="polite"]')).not.toBeNull();
         expect(host.textContent).toContain('QUICK_MEAL.PREVIEW_EMPTY');
 

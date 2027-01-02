@@ -201,7 +201,7 @@ describe('AdminBillingComponent payment precision', () => {
         const host = fixture.nativeElement as HTMLElement;
         const amounts = (): string[] =>
             Array.from(host.querySelectorAll('.admin-billing__revenue-card dd'), cell => cell.textContent.trim());
-        expect(host.querySelector('.admin-billing__revenue-card h3')?.textContent).toBe('BHD');
+        expect(host.querySelector('article.admin-billing__revenue-card.fd-ui-card-surface h3')?.textContent).toBe('BHD');
         expect(amounts()).toEqual(['7.991', '0.00', '0.00', '0.00', '7.991', '0.00', '0.00', '7.991', '1', '1/1']);
 
         await firstValueFrom(TestBed.inject(TranslateService).use('ru'));

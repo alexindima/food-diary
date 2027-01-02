@@ -1,7 +1,13 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiCardComponent, FdUiCardContentDirective, fdUiCardLoading, FdUiCardSkeletonDirective } from 'fd-ui-kit';
+import {
+    FdUiCardComponent,
+    FdUiCardContentDirective,
+    fdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    FdUiCardSurfaceDirective,
+} from 'fd-ui-kit';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { FdUiInlineAlertComponent } from 'fd-ui-kit/inline-alert/fd-ui-inline-alert';
 
@@ -12,6 +18,7 @@ import type { OpenFoodFactsProduct } from '../../../../models/open-food-facts.da
 @Component({
     selector: 'fd-product-list-off-section',
     imports: [
+        FdUiCardSurfaceDirective,
         FdUiCardComponent,
         FdUiCardContentDirective,
         FdUiCardSkeletonDirective,

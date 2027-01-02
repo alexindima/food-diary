@@ -37,7 +37,7 @@
                     />
                 } @else if (!plan() && !isActive()) {
                     <div class="mode-selection fd-stack fd-gap-page-card">
-                        <div class="welcome" data-tour-id="fasting-timer">
+                        <div fdUiCardSurface class="welcome" data-tour-id="fasting-timer">
                             <fd-fasting-panorama [minuteOfDay]="minute()" />
                             <div>
                                 <h2>{{ 'FASTING.WIZARD.CHOOSE' | translate }}</h2>

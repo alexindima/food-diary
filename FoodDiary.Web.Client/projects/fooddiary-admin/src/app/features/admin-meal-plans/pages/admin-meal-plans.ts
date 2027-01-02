@@ -2,7 +2,7 @@ import { UpperCasePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiButtonComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiCardSurfaceDirective } from 'fd-ui-kit';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
 import { AdminMealPlansFacade } from '../lib/admin-meal-plans.facade';
@@ -11,7 +11,14 @@ import { AdminMealPlanEditorComponent } from './admin-meal-plan-editor';
 
 @Component({
     selector: 'fd-admin-meal-plans',
-    imports: [UpperCasePipe, TranslatePipe, AdminLoadErrorComponent, FdUiButtonComponent, AdminMealPlanEditorComponent],
+    imports: [
+        FdUiCardSurfaceDirective,
+        UpperCasePipe,
+        TranslatePipe,
+        AdminLoadErrorComponent,
+        FdUiButtonComponent,
+        AdminMealPlanEditorComponent,
+    ],
     templateUrl: './admin-meal-plans.html',
     styleUrl: './admin-meal-plans.scss',
     providers: [AdminMealPlansFacade],

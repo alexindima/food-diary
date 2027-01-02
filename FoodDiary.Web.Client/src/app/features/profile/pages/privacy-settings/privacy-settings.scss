@@ -1,3 +1,4 @@
+@use 'card-surface';
 @use 'variables' as variables;
 
 .privacy-settings {
@@ -13,10 +14,8 @@
     box-sizing: border-box;
     margin-block-start: var(--fd-space-page-card-gap);
     padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
-    border: var(--fd-border-default);
-    border-radius: var(--fd-radius-card);
-    background: linear-gradient(106deg, transparent 43%, var(--fd-bg-brand-tint)), var(--fd-bg-surface-raised);
-    box-shadow: var(--fd-shadow-sm);
+    @include card-surface.surface;
+    --fd-bg-card-surface: linear-gradient(106deg, transparent 43%, var(--fd-bg-brand-tint)), var(--fd-bg-surface-raised);
     overflow: hidden;
 
     &::before,

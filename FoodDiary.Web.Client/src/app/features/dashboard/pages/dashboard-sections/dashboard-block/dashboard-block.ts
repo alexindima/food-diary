@@ -1,6 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, contentChild, inject, input, TemplateRef } from '@angular/core';
-import { FdUiCardComponent, FdUiCardContentDirective, FdUiCardSkeletonDirective } from 'fd-ui-kit';
+import { FdUiCardComponent, FdUiCardContentDirective, FdUiCardSkeletonDirective, FdUiCardSurfaceDirective } from 'fd-ui-kit';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
 import { DashboardBlockHostDirective } from '../../dashboard-lib/dashboard-block-host.directive';
@@ -21,7 +21,14 @@ const BLOCK_ICONS: Record<DashboardBlockId, string> = {
 
 @Component({
     selector: 'fd-dashboard-block',
-    imports: [FdUiIconComponent, NgTemplateOutlet, FdUiCardComponent, FdUiCardContentDirective, FdUiCardSkeletonDirective],
+    imports: [
+        FdUiCardSurfaceDirective,
+        FdUiIconComponent,
+        NgTemplateOutlet,
+        FdUiCardComponent,
+        FdUiCardContentDirective,
+        FdUiCardSkeletonDirective,
+    ],
     templateUrl: './dashboard-block.html',
     styleUrl: './dashboard-block.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

@@ -11,7 +11,7 @@
 </fd-ui-card>
 @if (block.ariaPressed !== null) {
     <div class="dashboard-edit-choice" aria-hidden="true">
-        <div class="choice fd-row fd-align-center fd-gap-card-item">
+        <div fdUiCardSurface="widget" class="choice fd-row fd-align-center fd-gap-card-item">
             <span class="choice__symbol fd-place-center"><fd-ui-icon [name]="icon()" /></span>
             <div class="choice__copy fd-stack fd-gap-card-tight">
                 <strong class="fd-ui-body-sm">{{ block.ariaLabel }}</strong>

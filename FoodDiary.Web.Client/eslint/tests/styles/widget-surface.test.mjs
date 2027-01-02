@@ -83,9 +83,16 @@ test('Stylelint rejects copying either shared surface and existing widget mixins
         `.copy { ${widget}; }`,
         `.standard { ${standard}; }`,
         `.advice { ${widget.replace('background:', 'background: var(--illustration),')}; }`,
-        `.nested { ${widget.replace('border:', '&__child { border:')}; } }`,
+        '.nested { border: var(--fd-border-default); &__child { border-radius: var(--fd-radius-card); background: var(--fd-bg-card-surface); } }',
         `.different { ${standard.replace('--fd-shadow-sm', '--fd-shadow-lg')}; }`,
         '.partial { border: var(--fd-border-default); border-radius: var(--fd-radius-card); }',
+        '.meal-list { border: var(--fd-border-default); border-radius: var(--fd-radius-card); background: var(--fd-bg-surface); }',
+        '.report__revenue-card { padding: var(--fd-space-card-group-gap); border-radius: var(--fd-radius-lg); border: var(--fd-border-default); background-color: var(--fd-color-white); }',
+        '.control { border: var(--fd-border-default); border-radius: var(--fd-radius-button); background: var(--fd-bg-surface); }',
+        '.art { background: radial-gradient(red, transparent), var(--fd-bg-card-surface); }',
+        '.message { border: var(--fd-border-dashed); border-radius: var(--fd-radius-card); background: var(--fd-bg-status-info); }',
+        '.report { &__card { border-radius: var(--fd-radius-lg); border: var(--fd-border-default); background: var(--fd-bg-surface); } }',
+        '.measures { border: var(--fd-border-default); border-radius: var(--fd-radius-card); box-shadow: var(--fd-shadow-sm); }',
     ].join('\n');
     for (const file of [
         widgets[0],
@@ -99,6 +106,12 @@ test('Stylelint rejects copying either shared surface and existing widget mixins
             [
                 [2, 1],
                 [3, 1],
+                [4, 1],
+                [6, 1],
+                [8, 1],
+                [9, 1],
+                [13, 11],
+                [14, 1],
             ],
             file,
         );

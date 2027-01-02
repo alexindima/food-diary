@@ -23,6 +23,8 @@ describe('ProductListOffSectionComponent', () => {
         component['productOpen'].subscribe(handler);
 
         const row = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.product-list__off-card');
+        expect(row).toBeInstanceOf(HTMLButtonElement);
+        expect(row?.classList.contains('fd-ui-card-surface')).toBe(true);
         row?.click();
 
         expect(handler).toHaveBeenCalledWith(product);

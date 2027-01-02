@@ -51,13 +51,16 @@ describe('AdminAchievementsComponent', () => {
 
     it('renders definitions and switches to versioned edit mode', () => {
         const host = fixture.nativeElement as HTMLElement;
-        const card = host.querySelector<HTMLButtonElement>('.definition-card');
+        const card = host.querySelector<HTMLButtonElement>(
+            'section.definition-list.fd-ui-card-surface button.definition-card.fd-ui-card-surface',
+        );
+        expect(card).toBeInstanceOf(HTMLButtonElement);
         expect(card?.textContent).toContain('20 meals');
 
         card?.click();
         fixture.detectChanges();
 
-        const keyInput = host.querySelector<HTMLInputElement>('form input');
+        const keyInput = host.querySelector<HTMLInputElement>('form.editor.fd-ui-card-surface input');
         expect(keyInput?.disabled).toBe(true);
         expect(host.textContent).toContain('ADMIN_ACHIEVEMENTS.EDIT');
     });

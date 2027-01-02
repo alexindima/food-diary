@@ -18,7 +18,7 @@
 } @else if (result(); as data) {
     <p>{{ 'ADMIN_AUDIT.TOTAL' | translate }}: {{ data.totalItems }}</p>
     @for (entry of data.items; track entry.id) {
-        <article>
+        <article fdUiCardSurface>
             <h2>{{ entry.action }}</h2>
             <p>{{ entry.createdAtUtc | adminUtcDateTime: 'medium' }} · {{ entry.targetType }} · {{ entry.targetId }}</p>
             <p>

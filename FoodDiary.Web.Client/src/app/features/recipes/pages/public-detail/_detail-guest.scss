@@ -1,3 +1,4 @@
+@use 'card-surface';
 @use 'public-showcase' as showcase;
 
 .recipe-shortcuts {
@@ -37,11 +38,8 @@
         }
 
         fd-public-recipe-gallery {
+            @include card-surface.surface(widget);
             padding: var(--fd-space-card-section-gap);
-            background: var(--fd-bg-surface);
-            border: var(--fd-border-muted);
-            box-shadow: var(--fd-shadow-lg);
-            border-radius: var(--fd-radius-xl);
         }
 
         .recipe-category {

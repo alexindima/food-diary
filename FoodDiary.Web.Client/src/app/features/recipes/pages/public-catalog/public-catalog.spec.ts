@@ -7,7 +7,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { FdUiSelectComponent } from 'fd-ui-kit';
 import { firstValueFrom, of, Subject, throwError } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, assert, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideTranslateTesting } from '../../../../../testing/translate-testing.module';
 import { AuthService } from '../../../../services/auth.service';
@@ -497,8 +497,10 @@ it.each([true, false])('reserves the summary and only the signed-in footer while
     const harness = await RouterTestingHarness.create('/explore?match=0');
     harness.detectChanges();
     const root = harness.routeNativeElement;
-    expect(root?.querySelector('.catalog-summary--loading')).toBeInstanceOf(HTMLElement);
-    const footer = root?.querySelector('fd-public-recipe-card-skeleton .catalog-result');
+    assert.instanceOf(root, HTMLElement);
+    expect(root.querySelector('.catalog-summary--loading')).toBeInstanceOf(HTMLElement);
+    expect(root.querySelector('fd-public-recipe-card-skeleton .catalog-card.fd-ui-card-surface')).toBeInstanceOf(HTMLDivElement);
+    const footer = root.querySelector('fd-public-recipe-card-skeleton .catalog-result');
     expect(footer).toBeInstanceOf(HTMLElement);
     expect(footer?.hasAttribute('hidden')).toBe(!owner);
 
@@ -507,15 +509,16 @@ it.each([true, false])('reserves the summary and only the signed-in footer while
     pending.complete();
     await harness.fixture.whenStable();
     harness.detectChanges();
-    expect(root?.querySelector('.catalog-summary--loading')).toBeNull();
-    const result = root?.querySelector('fd-public-recipe-card .catalog-result');
+    expect(root.querySelector('.catalog-summary--loading')).toBeNull();
+    expect(root.querySelector('fd-public-recipe-card article.catalog-card.fd-ui-card-surface')).toBeInstanceOf(HTMLElement);
+    const result = root.querySelector('fd-public-recipe-card .catalog-result');
     expect(result).toBeInstanceOf(HTMLElement);
     expect(result?.hasAttribute('hidden')).toBe(!owner);
     if (owner) {
         diaryBusy.set(true);
         harness.detectChanges();
         expect(result?.hasAttribute('hidden')).toBe(false);
-        expect(root?.querySelector('.catalog-add button:disabled')).toBeInstanceOf(HTMLButtonElement);
+        expect(root.querySelector('.catalog-add button:disabled')).toBeInstanceOf(HTMLButtonElement);
     }
 });
 it('waits for the budget and refreshes stale portions without retrying the diary write', async () => {

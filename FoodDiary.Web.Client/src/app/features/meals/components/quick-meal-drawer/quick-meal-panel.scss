@@ -5,6 +5,7 @@
     container-type: inline-size;
 }
 .draft-panel {
+    border-color: color-mix(in srgb, var(--fd-color-primary) 24%, var(--fd-bg-surface-raised));
     anchor-name: --fd-fixed-action-bar;
     position: relative;
     --draft-expand-width: 7.25rem;
@@ -20,9 +21,6 @@
         var(--fd-bg-surface-raised) 30%,
         color-mix(in srgb, var(--fd-color-primary) 5%, var(--fd-bg-surface-raised))
     );
-    border: 1px solid color-mix(in srgb, var(--fd-color-primary) 24%, var(--fd-bg-surface-raised));
-    border-radius: var(--fd-radius-panel);
-    box-shadow: var(--fd-shadow-md);
     font-size: var(--fd-text-body-sm-size);
     color: var(--fd-color-text);
     line-height: var(--fd-text-body-sm-line-height);

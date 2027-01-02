@@ -1,4 +1,4 @@
-import { getTemplateAttributes } from '../../utils/template-attributes.js';
+import { getTemplateAttributes, getTemplateLayoutNames } from '../../utils/template-attributes.js';
 
 const host = 'fd-ui-card';
 const slot = 'fdUiCardSlot';
@@ -144,7 +144,34 @@ function checkPageSkeleton(context, node) {
     context.report({ node, messageId: 'manualSkeleton' });
 }
 
+function isSurfaceProperty(property) {
+    return ['background', 'backgroundcolor', 'border', 'borderradius', 'boxshadow'].includes(
+        property.trim().replaceAll('-', '').toLowerCase(),
+    );
+}
+
+function checkSurfaceStyles(context, node, attributes) {
+    const frame =
+        node.name === host &&
+        attributes.some(attribute => key(attribute) === 'layout' && (attribute.value?.ast?.value ?? attribute.value) === 'frame');
+    const ownsSurface = node.name === host || attributes.some(attribute => key(attribute) === surface);
+    for (const attribute of attributes) {
+        const name = key(attribute);
+        const classes = getTemplateLayoutNames(attribute, 'class');
+        if (classes.some(token => /^fd-ui-card-surface(?:--|$)/.test(token))) {
+            context.report({ loc: location(context, attribute), messageId: 'surfaceClass' });
+        }
+        if (frame && name === 'surface') {
+            context.report({ loc: location(context, attribute), messageId: 'frameSurface' });
+        }
+        if (ownsSurface && (classes.includes('fd-ui-surface') || getTemplateLayoutNames(attribute, 'style').some(isSurfaceProperty))) {
+            context.report({ loc: location(context, attribute), messageId: 'surfaceOverride' });
+        }
+    }
+}
+
 function checkSurfaces(context, node, attributes) {
+    checkSurfaceStyles(context, node, attributes);
     let hasSurface = false;
     for (const attribute of attributes) {
         const name = key(attribute);
@@ -195,6 +222,9 @@ export default {
             staticSlot: 'Use a static fdUiCardSlot="header" or fdUiCardSlot="footer".',
             duplicate: 'Provide only one "{{name}}" slot per card.',
             headerConflict: 'Choose a custom header slot or the simple title, meta and fdUiCardActions header.',
+            surfaceClass: 'Apply fdUiCardSurface instead of assigning its implementation classes.',
+            surfaceOverride: 'Let the card own the surface. Keep decorative artwork in the feature stylesheet.',
+            frameSurface: 'A loading frame has no surface. Apply fdUiCardSurface to the native card inside the frame.',
             surfaceHost: 'Use fdUiCardSurface once on a native element. On fd-ui-card use the surface input instead.',
             invalidValue: 'Choose a supported value for `{{name}}` ({{choices}}).',
             loadingPlacement: 'Place `{{name}}` on an ng-template directly inside fd-ui-card with a loading input.',

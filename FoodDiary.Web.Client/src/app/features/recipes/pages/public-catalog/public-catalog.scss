@@ -29,10 +29,6 @@
 }
 .catalog-panel {
     padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
-    border: var(--fd-border-muted);
-    box-shadow: var(--fd-shadow-sm);
-    border-radius: var(--fd-radius-card);
-    background: var(--fd-bg-surface);
     text-align: end;
     .catalog-filters {
         display: grid;

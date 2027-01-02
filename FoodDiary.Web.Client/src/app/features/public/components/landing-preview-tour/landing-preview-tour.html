@@ -3,7 +3,7 @@
         <div #summaryBlock class="landing-preview__summary fd-min-w-0">
             <fd-day-nutrition-summary #summary [data]="preview().heroSummaryCard" [interactive]="true" [demo]="true" />
         </div>
-        <div class="landing-preview__meals fd-stack fd-min-w-0 fd-gap-card-section">
+        <div fdUiCardSurface="widget" class="landing-preview__meals fd-stack fd-min-w-0 fd-gap-card-section">
             <fd-meals-preview
                 titleKey="MEALS_PREVIEW.TITLE"
                 viewAllKey="MEALS_PREVIEW.VIEW_ALL"

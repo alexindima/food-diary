@@ -125,11 +125,12 @@ describe('mail message HTTP details', () => {
         expect(fixture.componentInstance['recordRows']()).toMatchObject([{ sourceIp: '192.0.2.1', count: 1 }]);
         expect(host.querySelector('.mail-badge--dmarc')?.textContent.trim()).toBe('DMARC');
         expect(host.querySelector('.mail-details__meta')?.textContent.trim()).toBe('ADMIN_MAIL_INBOX.TO: -');
-        expect(host.querySelector('.dmarc-report tbody tr')?.textContent).toContain('192.0.2.1');
+        expect(host.querySelector('.dmarc-report.fd-ui-card-surface tbody tr')?.textContent).toContain('192.0.2.1');
         expect(host.querySelector('.dmarc-report__warning')?.textContent).toContain('ADMIN_MAIL_INBOX.DMARC_UNVERIFIED_WARNING');
         selectBodyMode(fixture, 'ADMIN_MAIL_INBOX.VIEW_RAW');
         fixture.detectChanges();
-        expect(host.querySelector('pre.mail-body--source')?.textContent).toBe(rawMime);
+        expect(host.querySelector('details.mail-technical.fd-ui-card-surface > summary')).toBeInstanceOf(HTMLElement);
+        expect(host.querySelector('pre.mail-body--source.fd-ui-card-surface')?.textContent).toBe(rawMime);
         expect(onRead).not.toHaveBeenCalled();
         requests.expectNone({ method: 'POST', url: `${url}/read` });
         requests.verify();

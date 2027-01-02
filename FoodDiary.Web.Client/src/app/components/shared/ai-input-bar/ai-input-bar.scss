@@ -44,11 +44,6 @@
     }
 
     &__composer {
-        border: var(--fd-border-default);
-        border-radius: var(--fd-radius-card);
-        background: var(--fd-bg-surface-raised);
-        box-shadow: var(--ai-input-composer-shadow, var(--fd-shadow-sm));
-
         @media (forced-colors: none) {
             &:where(:not(.ai-input-bar__composer--inline)):has(:where(.ai-input-bar__input:focus-visible)) {
                 border-color: var(--ai-entry-ink);

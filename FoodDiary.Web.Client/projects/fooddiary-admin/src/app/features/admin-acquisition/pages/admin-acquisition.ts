@@ -8,6 +8,7 @@ import {
     FdUiCardContentDirective,
     fdUiCardLoading,
     FdUiCardSkeletonDirective,
+    FdUiCardSurfaceDirective,
     FdUiInputComponent,
     FdUiSelectComponent,
 } from 'fd-ui-kit';
@@ -54,6 +55,7 @@ type CampaignUrlBuilderModel = {
 @Component({
     selector: 'fd-admin-acquisition',
     imports: [
+        FdUiCardSurfaceDirective,
         AdminDataTableComponent,
         AdminDataTableRowComponent,
         FdUiSelectComponent,

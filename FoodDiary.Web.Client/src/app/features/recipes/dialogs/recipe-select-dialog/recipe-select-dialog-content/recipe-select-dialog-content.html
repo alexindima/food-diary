@@ -6,6 +6,7 @@
             @for (item of rows(); track item.recipe.id) {
                 <button
                     type="button"
+                    fdUiCardSurface
                     class="recipe-select__item fd-grid fd-gap-card-item fd-align-center"
                     (click)="recipeSelected.emit(item.recipe)"
                 >

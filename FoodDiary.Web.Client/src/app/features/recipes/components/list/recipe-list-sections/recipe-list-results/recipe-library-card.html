@@ -1,7 +1,7 @@
 @let r = recipe();
 @let info = facts();
 @let photo = gallery.displayImage();
-<article class="cookbook-card" [class.compact]="compact()">
+<article fdUiCardSurface class="cookbook-card" [class.compact]="compact()">
     <div class="cover" [style.background-image]="placeholder()">
         @if (photo && !failed()) {
             <!-- Photo preview and recipe details are independent keyboard targets. -->

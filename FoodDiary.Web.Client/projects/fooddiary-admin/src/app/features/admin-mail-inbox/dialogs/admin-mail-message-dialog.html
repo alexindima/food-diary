@@ -30,7 +30,7 @@
                 }}</fd-ui-button>
             }
 
-            <details class="mail-technical">
+            <details fdUiCardSurface class="mail-technical">
                 <summary class="fd-ui-body-sm">{{ 'ADMIN_MAIL_INBOX.TECHNICAL_DETAILS' | translate }}</summary>
                 <dl class="mail-fields fd-grid fd-gap-card-section">
                     <div class="fd-grid fd-gap-card-inline">
@@ -65,7 +65,11 @@
             </details>
 
             @if (message.dmarcReport; as report) {
-                <section class="dmarc-report fd-grid fd-gap-card-section" [attr.aria-label]="'ADMIN_MAIL_INBOX.DMARC_SUMMARY' | translate">
+                <section
+                    fdUiCardSurface
+                    class="dmarc-report fd-grid fd-gap-card-section"
+                    [attr.aria-label]="'ADMIN_MAIL_INBOX.DMARC_SUMMARY' | translate"
+                >
                     <p class="dmarc-report__warning" role="alert" [hidden]="report.isSourceVerified === true">
                         {{ 'ADMIN_MAIL_INBOX.DMARC_UNVERIFIED_WARNING' | translate }}
                     </p>
@@ -144,13 +148,14 @@
             />
 
             @if (selectedBodyMode() === 'preview' && content().previewHtml) {
-                <article class="mail-body mail-body--formatted" dir="auto" [innerHTML]="content().previewHtml"></article>
+                <article fdUiCardSurface class="mail-body mail-body--formatted" dir="auto" [innerHTML]="content().previewHtml"></article>
             } @else if (selectedBodyMode() === 'html' || selectedBodyMode() === 'raw') {
-                <pre class="mail-body mail-body--source">{{
+                <pre fdUiCardSurface class="mail-body mail-body--source">{{
                     (selectedBodyMode() === 'html' ? message.htmlBody : message.rawMime) || ('ADMIN_MAIL_INBOX.NO_BODY' | translate)
                 }}</pre>
             } @else {
                 <article
+                    fdUiCardSurface
                     class="mail-body mail-body--text"
                     dir="auto"
                     [textContent]="content().textBody || ('ADMIN_MAIL_INBOX.NO_BODY' | translate)"

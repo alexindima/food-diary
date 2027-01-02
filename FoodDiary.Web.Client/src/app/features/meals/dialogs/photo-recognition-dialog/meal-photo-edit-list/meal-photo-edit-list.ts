@@ -1,7 +1,7 @@
 import { type CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiCardSurfaceDirective, FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
 
 import { aiEditableItemError } from '../../../../../shared/lib/ai-photo-edit.utils';
 import type {
@@ -14,7 +14,7 @@ import type {
 
 @Component({
     selector: 'fd-meal-photo-edit-list',
-    imports: [DragDropModule, TranslatePipe, FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent],
+    imports: [FdUiCardSurfaceDirective, DragDropModule, TranslatePipe, FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent],
     templateUrl: './meal-photo-edit-list.html',
     styleUrl: '../meal-photo-recognition-dialog.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

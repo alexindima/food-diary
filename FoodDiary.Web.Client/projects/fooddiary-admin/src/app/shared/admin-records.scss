@@ -11,9 +11,6 @@ form:not(.admin-filter-bar) {
 article {
     padding: var(--fd-space-card-wide-gap);
     margin-block: var(--fd-space-card-group-gap);
-    background: var(--fd-color-surface);
-    border: 1px solid var(--fd-color-border);
-    border-radius: var(--fd-radius-lg);
     overflow-wrap: anywhere;
 }
 h2 {

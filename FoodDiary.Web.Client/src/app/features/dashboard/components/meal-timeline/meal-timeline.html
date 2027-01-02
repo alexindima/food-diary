@@ -9,7 +9,7 @@
         </fd-ui-button>
     </div>
     @if (entries().length) {
-        <ol class="meal-timeline__list">
+        <ol fdUiCardSurface class="meal-timeline__list">
             @for (entry of entries(); track entry.meal?.id ?? entry.slot) {
                 <li
                     class="meal-timeline__row"

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signa
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { disabled, email, form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCardSurfaceDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCheckboxComponent } from 'fd-ui-kit/checkbox/fd-ui-checkbox';
 import { FdUiDialogComponent } from 'fd-ui-kit/dialog/fd-ui-dialog';
@@ -34,6 +35,7 @@ type TestEmailFormModel = {
 @Component({
     selector: 'fd-admin-email-template-edit-dialog',
     imports: [
+        FdUiCardSurfaceDirective,
         AdminTemplateHistoryComponent,
         TranslatePipe,
         FormField,

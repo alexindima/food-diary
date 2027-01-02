@@ -1,6 +1,6 @@
 @let undo = draft.undoKind();
 @if (visible() && (draft.hasItems() || undo)) {
-    <div class="draft-panel" role="region" [attr.aria-label]="'QUICK_MEAL.TITLE' | translate">
+    <div fdUiCardSurface class="draft-panel" role="region" [attr.aria-label]="'QUICK_MEAL.TITLE' | translate">
         @if (draft.hasItems()) {
             @let details = draft.details();
             <!-- This dialog trigger contains a responsive grid of photos, meal details and nutrients. -->

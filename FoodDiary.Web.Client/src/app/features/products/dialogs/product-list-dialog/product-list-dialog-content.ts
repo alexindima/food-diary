@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { createImageFailureState, FdUiHintDirective } from 'fd-ui-kit';
+import { createImageFailureState, FdUiCardSurfaceDirective, FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { FdUiLoaderComponent } from 'fd-ui-kit/loader/fd-ui-loader';
@@ -10,7 +10,7 @@ import type { ProductSelectItemViewModel } from './product-list-dialog.types';
 
 @Component({
     selector: 'fd-product-list-dialog-content',
-    imports: [TranslatePipe, FdUiHintDirective, FdUiButtonComponent, FdUiIconComponent, FdUiLoaderComponent],
+    imports: [FdUiCardSurfaceDirective, TranslatePipe, FdUiHintDirective, FdUiButtonComponent, FdUiIconComponent, FdUiLoaderComponent],
     templateUrl: './product-list-dialog-content.html',
     styleUrl: './product-list-dialog.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

@@ -3,7 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { form, FormField, FormRoot, maxLength } from '@angular/forms/signals';
 import { ActivatedRoute, convertToParamMap, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiInputComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiCardSurfaceDirective, FdUiInputComponent } from 'fd-ui-kit';
 import { map } from 'rxjs';
 
 import { AdminLoadErrorComponent } from '../../../shared/feedback/admin-load-error';
@@ -24,6 +24,7 @@ type AuditPageQuery = Record<string, string | number> & { page: number };
 @Component({
     selector: 'fd-admin-audit',
     imports: [
+        FdUiCardSurfaceDirective,
         AdminUtcDateTimePipe,
         TranslatePipe,
         RouterLink,

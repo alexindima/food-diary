@@ -34,10 +34,6 @@
 
 .meal-plan-card {
     position: relative;
-    border-radius: var(--fd-radius-panel);
-    border: var(--fd-border-muted);
-    background: var(--fd-bg-surface-raised);
-    box-shadow: var(--fd-shadow-sm);
 
     &:has(a:hover) {
         box-shadow: var(--fd-shadow-md);

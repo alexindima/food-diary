@@ -1,9 +1,7 @@
 @use 'variables' as variables;
 
 .photo-ai-dialog {
-    --photo-ai-card-radius: var(--fd-radius-card);
     --photo-ai-field-radius: var(--fd-radius-input);
-    --photo-ai-surface: var(--fd-color-surface-raised);
     --photo-ai-surface-muted: var(--fd-color-surface);
     --photo-ai-border: var(--fd-color-border-photo-ai);
     padding-right: 0;
@@ -200,9 +198,6 @@
 
 .photo-ai-dialog__edit-list {
     padding: var(--fd-space-card-section-gap);
-    border-radius: var(--photo-ai-card-radius);
-    border: var(--fd-border-width) solid var(--photo-ai-border);
-    background: var(--photo-ai-surface);
 }
 
 .photo-ai-dialog__edit-row {
@@ -300,10 +295,7 @@
 }
 
 .photo-ai-dialog__table {
-    border: var(--fd-border-width) solid var(--photo-ai-border);
-    border-radius: var(--photo-ai-card-radius);
     overflow: hidden;
-    background: var(--photo-ai-surface);
 }
 
 .photo-ai-dialog__table-head,
@@ -336,9 +328,6 @@
 .photo-ai-dialog__nutrition {
     margin-top: var(--fd-space-card-profile-gap);
     padding: var(--fd-space-surface-padding);
-    border: var(--fd-border-width) solid var(--photo-ai-border);
-    border-radius: var(--photo-ai-card-radius);
-    background: var(--photo-ai-surface);
 }
 
 .photo-ai-dialog__nutrition-title {

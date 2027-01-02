@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCardSurfaceDirective } from 'fd-ui-kit';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
@@ -17,7 +18,7 @@ const MODES = [
 
 @Component({
     selector: 'fd-fasting-mode-cards',
-    imports: [FastingModeArtComponent, FdUiIconComponent, TranslatePipe],
+    imports: [FdUiCardSurfaceDirective, FastingModeArtComponent, FdUiIconComponent, TranslatePipe],
     templateUrl: './fasting-mode-cards.html',
     styleUrl: './fasting-mode-cards.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

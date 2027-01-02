@@ -14,10 +14,6 @@
     &__rail {
         box-sizing: border-box;
         min-width: 0;
-        border: var(--fd-border-default);
-        border-radius: var(--fd-radius-card);
-        background: var(--fd-color-surface-raised);
-        box-shadow: var(--fd-shadow-sm);
         padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
         overflow-wrap: anywhere;
     }
@@ -31,7 +27,8 @@
         min-height: 11.25rem;
         --reader-art-width: min(30%, 17.5rem);
         padding-inline-end: calc(var(--reader-art-width) + var(--fd-space-card-group-gap));
-        background: linear-gradient(110deg, var(--fd-color-surface-raised) 38%, var(--fd-bg-brand-tint)), var(--fd-color-surface-raised);
+        --fd-bg-card-surface:
+            linear-gradient(110deg, var(--fd-color-surface-raised) 38%, var(--fd-bg-brand-tint)), var(--fd-color-surface-raised);
     }
 
     &__art {

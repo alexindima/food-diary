@@ -1,5 +1,5 @@
 <div class="fasting-redesign__lower-grid">
-    <section class="panel" data-tour-id="fasting-stats">
+    <section fdUiCardSurface class="panel" data-tour-id="fasting-stats">
         <header>
             <h2><fd-ui-icon name="calendar_today" size="sm" />{{ 'FASTING.REDESIGN.RHYTHM_TITLE' | translate }}</h2>
             <span>{{ range() }}</span>
@@ -53,7 +53,7 @@
             <p class="week-empty">{{ emptyWeekKey() | translate }}</p>
         }
     </section>
-    <section class="panel" data-tour-id="fasting-history">
+    <section fdUiCardSurface class="panel" data-tour-id="fasting-history">
         <header>
             <h2><fd-ui-icon name="history" />{{ 'FASTING.REDESIGN.RECENT_TITLE' | translate }}</h2>
             <fd-ui-button size="xs" fill="text" icon="north_east" iconSize="sm" (click)="historyRequested.emit()">{{

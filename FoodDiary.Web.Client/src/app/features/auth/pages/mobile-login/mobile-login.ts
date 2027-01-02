@@ -1,10 +1,11 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, ElementRef, inject } from '@angular/core';
+import { FdUiCardSurfaceDirective } from 'fd-ui-kit';
 
 import { AuthComponent } from '../../components/auth/auth';
 
 @Component({
     selector: 'fd-mobile-login',
-    imports: [AuthComponent],
+    imports: [FdUiCardSurfaceDirective, AuthComponent],
     templateUrl: './mobile-login.html',
     styleUrl: './mobile-login.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

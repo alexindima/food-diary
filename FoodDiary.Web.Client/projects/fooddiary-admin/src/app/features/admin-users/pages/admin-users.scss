@@ -91,12 +91,6 @@
     padding: var(--fd-space-card-group-gap);
 }
 
-:host(fd-admin-users-table) {
-    border: var(--fd-border-default);
-    border-radius: var(--fd-radius-xl);
-    background: var(--fd-bg-surface-elevated);
-}
-
 .users-table__summary {
     padding: var(--fd-space-card-group-gap);
     border-bottom: var(--fd-border-default);

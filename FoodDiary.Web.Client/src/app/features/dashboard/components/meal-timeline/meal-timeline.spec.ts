@@ -25,6 +25,11 @@ function renderTimeline(meal: Meal): { host: HTMLElement; update: (meal: Meal) =
     return { host: fixture.nativeElement as HTMLElement, update };
 }
 describe('Meal timeline', () => {
+    it('keeps the card surface on the ordered list and the heading outside it', () => {
+        const { host } = renderTimeline(nutritionMealFixture());
+        expect(host.querySelector('.meal-timeline__header + ol.fd-ui-card-surface')).toBeInstanceOf(HTMLOListElement);
+    });
+
     it('keeps the same meal expanded across favorite updates and drops expansion as the meal changes', () => {
         const meal = nutritionMealFixture({ qualityGrade: 'green', qualityScore: 90 });
         const { host, update } = renderTimeline(meal);

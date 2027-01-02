@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, untracked } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { FdUiCardSurfaceDirective } from 'fd-ui-kit';
 
 import { DayNutritionSummaryComponent } from '../../../../components/shared/day-nutrition-summary/day-nutrition-summary';
 import { MealsPreviewComponent } from '../../../../components/shared/meals-preview/meals-preview';
@@ -19,6 +20,7 @@ import { buildLandingPreviewContent } from './landing-preview-tour-data.mapper';
 @Component({
     selector: 'fd-landing-preview-tour',
     imports: [
+        FdUiCardSurfaceDirective,
         TranslatePipe,
         DayNutritionSummaryComponent,
         NutritionWeeklyTrendCardComponent,

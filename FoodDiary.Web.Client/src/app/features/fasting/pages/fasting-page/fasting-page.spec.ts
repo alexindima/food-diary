@@ -62,20 +62,29 @@ let tourService: { start: ReturnType<typeof vi.fn> };
 let dialogData: FastingHistoryDialogData | FastingSessionDetailsDialogData;
 let dialogRef: { close: ReturnType<typeof vi.fn> };
 
+function expectLoadingSurfaces(): void {
+    const placeholders = pageHost().querySelectorAll('fd-page-skeleton .fd-ui-card-surface[data-skeleton]');
+    expect(Array.from(placeholders, item => item.getAttribute('data-skeleton'))).toEqual(['timer', 'week', 'history']);
+    expect(pageHost().querySelectorAll('fd-page-skeleton .ring')).toHaveLength(WEEK_DAYS);
+    expect(pageHost().querySelector('fd-fasting-redesign-preview')).toBeNull();
+}
+
+function expectOverviewSurfaces(): void {
+    expect(pageHost().querySelector('section.fasting-redesign__hero.fd-ui-card-surface')).toBeInstanceOf(HTMLElement);
+    expect(pageHost().querySelectorAll('.fasting-redesign__lower-grid > section.panel.fd-ui-card-surface')).toHaveLength(2);
+}
+
 describe('FastingPageComponent rendered workflow', () => {
     beforeEach(createComponentAsync);
 
     it('shows loading before revealing the fasting start action and protocol settings', () => {
         facade.isLoading.set(true);
         fixture.detectChanges();
-
-        const placeholders = pageHost().querySelectorAll('fd-page-skeleton [data-skeleton]');
-        expect(Array.from(placeholders, item => item.getAttribute('data-skeleton'))).toEqual(['timer', 'week', 'history']);
-        expect(pageHost().querySelectorAll('fd-page-skeleton .ring')).toHaveLength(WEEK_DAYS);
-        expect(pageHost().querySelector('fd-fasting-redesign-preview')).toBeNull();
+        expectLoadingSurfaces();
 
         facade.isLoading.set(false);
         fixture.detectChanges();
+        expectOverviewSurfaces();
         pageButton('FASTING.START_FAST').click();
         pageButton('FASTING.REDESIGN.CHANGE_PROTOCOL').click();
 
@@ -164,7 +173,9 @@ describe('FastingPageComponent first visit', () => {
         const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
         facade.plan.set(null);
         fixture.detectChanges();
-        expect(pageHost().querySelector('fd-fasting-mode-cards')).toBeInstanceOf(HTMLElement);
+        expect(pageHost().querySelector('.welcome.fd-ui-card-surface')).toBeInstanceOf(HTMLElement);
+        const choices = pageHost().querySelectorAll('fd-fasting-mode-cards button.mode-card.fd-ui-card-surface');
+        expect(Array.from(choices, choice => choice.getAttribute('data-mode'))).toEqual(['intermittent', 'extended', 'cyclic']);
         pageButton('FASTING.TOUR.START_TOUR').click();
         const [definition] = requiredItem(tourService.start.mock.calls, 0) as [FdTourDefinition];
         expect(definition.steps.map(step => step.id)).toEqual(['timer', 'help']);

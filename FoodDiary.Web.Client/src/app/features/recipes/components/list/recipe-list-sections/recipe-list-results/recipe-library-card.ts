@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, outp
 import { TranslatePipe } from '@ngx-translate/core';
 import {
     FdUiButtonComponent,
+    FdUiCardSurfaceDirective,
     FdUiHintDirective,
     FdUiIconComponent,
     FdUiMenuComponent,
@@ -21,6 +22,7 @@ import { canWeighRecipe } from '../../../../lib/recipe-weight';
 @Component({
     selector: 'fd-recipe-library-card',
     imports: [
+        FdUiCardSurfaceDirective,
         DecimalPipe,
         TranslatePipe,
         FdUiButtonComponent,

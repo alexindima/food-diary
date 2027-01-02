@@ -14,14 +14,6 @@ fd-user-manage-security-card {
         }
     }
 
-    &__card {
-        padding: 0;
-        border-radius: var(--fd-radius-card);
-        background: transparent;
-        border: none;
-        box-shadow: var(--fd-shadow-none);
-    }
-
     &__card-icon {
         width: var(--fd-size-control-toolbar);
         height: var(--fd-size-control-toolbar);
@@ -80,14 +72,6 @@ fd-user-manage-security-card {
         @media #{variables.$media-tablet} {
             grid-template-columns: 1fr;
         }
-    }
-
-    &__avatar-block {
-        padding: 0;
-        border-radius: 0;
-        background: transparent;
-        border: none;
-        box-shadow: var(--fd-shadow-none);
     }
 
     &__avatar {

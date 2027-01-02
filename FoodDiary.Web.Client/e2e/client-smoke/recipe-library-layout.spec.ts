@@ -8,6 +8,7 @@ const contract = new OpenApiFixtures();
 const touchWidth = 40;
 const touchHeight = 44;
 const tablet = 820;
+const groupedListStart = 768;
 const sidebarStart = 769;
 const desktop = 1440;
 const desktopColumns = 3;
@@ -148,10 +149,15 @@ for (const style of ['modern', 'classic'] as const) {
             }
             await page.locator('.recipe-views button:visible').click();
             await expect(card).toHaveClass(/compact/u);
-            for (const width of [wide, phone, tablet, desktop]) {
+            await page.mouse.move(0, 0);
+            for (const width of [wide, phone, groupedListStart - 1, groupedListStart, tablet, desktop]) {
                 await page.setViewportSize({ width, height });
                 await expect(card.locator('.time:visible,.inline-time:visible')).toHaveCount(1);
                 await expect(card.locator('.inline-time')).toBeVisible();
+                const grouped = width >= groupedListStart;
+                await expect(grouped ? grid : card).toHaveCSS('border-top-style', 'solid');
+                await expect(grouped ? card : grid).toHaveCSS('background-image', 'none');
+                await expect(grouped ? card : grid).toHaveCSS('box-shadow', 'none');
             }
         });
 

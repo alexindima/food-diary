@@ -19,7 +19,13 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { form, hidden, max, maxLength, min, required, validate } from '@angular/forms/signals';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiHintDirective, FdUiIconComponent, FdUiPreventUnloadDirective, FdUiSegmentedToggleComponent } from 'fd-ui-kit';
+import {
+    FdUiCardSurfaceDirective,
+    FdUiHintDirective,
+    FdUiIconComponent,
+    FdUiPreventUnloadDirective,
+    FdUiSegmentedToggleComponent,
+} from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiFormDirective } from 'fd-ui-kit/form/fd-ui-form.directive';
 import { fdUiCoerceInputTextValue, FdUiInputComponent, type FdUiInputValue } from 'fd-ui-kit/input/fd-ui-input';
@@ -83,6 +89,7 @@ import { RECIPE_MANAGE_TOUR } from './recipe-manage-tour';
 @Component({
     selector: 'fd-recipe-manage',
     imports: [
+        FdUiCardSurfaceDirective,
         NgTemplateOutlet,
         TranslatePipe,
         FdUiHintDirective,

@@ -1,5 +1,5 @@
 @if (lessons().length) {
-    <div class="lessons-list__grid">
+    <div fdUiCardSurface class="lessons-list__grid">
         @for (lesson of lessons(); track lesson.id) {
             <button type="button" class="lesson-card fd-ui-body" [disabled]="isLoading()" (click)="lessonOpen.emit(lesson.id)">
                 <span class="lesson-card__icon" [style.--category-color]="lesson.topic?.color">
@@ -24,17 +24,21 @@
         }
     </div>
 } @else if (!isLoading() && !hasError() && !hasNext()) {
-    <div class="lessons-list__empty fd-stack fd-align-center fd-gap-card-section">
-        <fd-ui-icon name="school" size="xl" />
-        <span role="status">{{ (canReset() ? 'LESSONS.EMPTY' : 'LESSONS.NO_ARTICLES') | translate }}</span>
-        <fd-ui-button variant="secondary" fill="outline" size="sm" [hidden]="!canReset()" (click)="resetFilters.emit()">
-            {{ 'LESSONS.RESET' | translate }}
-        </fd-ui-button>
-    </div>
+    <fd-ui-card layout="stack">
+        <div class="lessons-list__empty fd-stack fd-align-center fd-gap-card-section">
+            <fd-ui-icon name="school" size="xl" />
+            <span role="status">{{ (canReset() ? 'LESSONS.EMPTY' : 'LESSONS.NO_ARTICLES') | translate }}</span>
+            <fd-ui-button variant="secondary" fill="outline" size="sm" [hidden]="!canReset()" (click)="resetFilters.emit()">
+                {{ 'LESSONS.RESET' | translate }}
+            </fd-ui-button>
+        </div>
+    </fd-ui-card>
 }
 @if (hasError()) {
-    <div class="lessons-list__empty fd-stack fd-align-center fd-gap-card-section">
-        <span role="alert">{{ 'LESSONS.LOAD_ERROR' | translate }}</span>
-        <fd-ui-button (click)="retry.emit()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
-    </div>
+    <fd-ui-card layout="stack">
+        <div class="lessons-list__empty fd-stack fd-align-center fd-gap-card-section">
+            <span role="alert">{{ 'LESSONS.LOAD_ERROR' | translate }}</span>
+            <fd-ui-button (click)="retry.emit()">{{ 'ERRORS.RETRY' | translate }}</fd-ui-button>
+        </div>
+    </fd-ui-card>
 }

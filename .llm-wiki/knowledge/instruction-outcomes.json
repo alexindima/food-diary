@@ -5405,6 +5405,63 @@
       "policyFingerprint": "22acd16ce8ab68d265d3579ebbb02ed7ebd0288da6ce72846da26748f963302d",
       "previousEventHash": "0f5ca8ed685bdaee800f7c8a8937675f23c4f062dd569ecfc9aec4b5011183fb",
       "eventHash": "f7a342d07b37b851fb66a7752f210c55790b2ab8cd149a8d194f4fcf76d1129c"
+    },
+    {
+      "schemaVersion": 2,
+      "eventId": "3578260e7a904cd0b451f810bb4adc72",
+      "workspace": ".artifacts/llm-wiki/tasks/card-surfaces-5c5e",
+      "recordedAtUtc": "2027-01-02T03:17:26.8822586Z",
+      "completionFingerprint": "c6d698227efc9d1cd2451fa1eef73ac250875f4573ba3cea5059eb63c6042631",
+      "retrospectiveHash": "6e794bb07fa96be677e34335eed0dcb4aeebe04ccc4662ae45662728cb54c994",
+      "instructionSetFingerprint": "6a666997c28baeb2a7d62978ccc604a718def5b485a7f96f03f6d72ebe532ae4",
+      "sources": [
+        {
+          "path": "AGENTS.md",
+          "fingerprint": "4d66ae282a44e5bb078e92b88e4ef619bc718a908744a34002a1b67b8be30114"
+        },
+        {
+          "path": "FoodDiary.Web.Client/AGENTS.md",
+          "fingerprint": "24ee4b79497a5c717a8ff8b67c54bd7cdb06ad9bb78bc699dce57bc5a065b1b6"
+        },
+        {
+          "path": "FoodDiary.Web.Client/eslint/AGENTS.md",
+          "fingerprint": "da91083d016b50ffac7b4d33347ec834386f42345ff1e749257ccf05d38c4cda"
+        },
+        {
+          "path": "FoodDiary.Web.Client/projects/fooddiary-admin/AGENTS.md",
+          "fingerprint": "973d85ff39c3cf4f86a52463237a53ec84f313f3eedbfca6e9cb201a88d5da96"
+        },
+        {
+          "path": "FoodDiary.Web.Client/src/app/AGENTS.md",
+          "fingerprint": "8b6385621170cecb815d041c32d0d9581767972c153d8395fa328a707c21e865"
+        },
+        {
+          "path": "FoodDiary.Web.Client/src/app/features/AGENTS.md",
+          "fingerprint": "a6d97182073a246c9dc9fa52882726d72824b550ffdcee3c3f587716611c33b7"
+        }
+      ],
+      "taskSignals": {
+        "riskLevel": "critical",
+        "complexityScore": 80,
+        "complexityBandUpperBound": 100,
+        "cohortKey": "critical|complexity<=100",
+        "modelRouteId": "unrouted",
+        "contextStrategyId": "default"
+      },
+      "outcome": {
+        "score": 93.75,
+        "quality": "good",
+        "readinessScore": 100.0,
+        "confidenceScore": 90.0,
+        "critiqueScore": 85.0,
+        "verificationScore": 100.0,
+        "repairAttempts": 0,
+        "falseNegativeCount": 0
+      },
+      "success": true,
+      "policyFingerprint": "22acd16ce8ab68d265d3579ebbb02ed7ebd0288da6ce72846da26748f963302d",
+      "previousEventHash": "f7a342d07b37b851fb66a7752f210c55790b2ab8cd149a8d194f4fcf76d1129c",
+      "eventHash": "7212652702fd8ab504389b6e919e0f2b3eb36768445cc7d465e4a3e8d70071e6"
     }
   ]
 }

@@ -6,6 +6,7 @@
         <!-- The entire image, name and amount form one repeat target. The kit has no multi-line photo button. -->
         <button
             type="button"
+            fdUiCardSurface
             class="recent-products__item"
             [attr.aria-label]="'PRODUCT_LIST.REPEAT_LABEL' | translate: { name: product.name, amount, unit }"
             (click)="repeat.emit(product)"

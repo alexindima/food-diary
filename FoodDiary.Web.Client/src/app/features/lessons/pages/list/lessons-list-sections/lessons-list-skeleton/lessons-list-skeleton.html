@@ -1,6 +1,6 @@
 <div class="catalogue-placeholder fd-stack fd-gap-page-card">
     @if (showRecommendation()) {
-        <div class="academy-progress">
+        <div fdUiCardSurface class="academy-progress">
             <fd-skeleton class="book-placeholder" height="100%" variant="rect" />
             <div class="line fd-ui-body-sm"><fd-skeleton width="9em" height=".8em" /></div>
             <div class="academy-progress__title">
@@ -16,7 +16,7 @@
     }
     <div class="categories">
         @for (width of ['50%', '64%', '72%', '55%']; track width) {
-            <div class="category">
+            <div fdUiCardSurface class="category">
                 <div class="line"><fd-skeleton height=".85em" [width]="width" /></div>
                 <div class="category__counts line"><fd-skeleton height="var(--fd-size-progress-height-sm)" /></div>
             </div>
@@ -27,7 +27,7 @@
             <fd-skeleton width="4.5em" />
             <fd-skeleton class="filter-placeholder" height="var(--fd-size-switch-track-height)" borderRadius="var(--fd-radius-pill)" />
         </div>
-        <div class="lessons-list__grid">
+        <div fdUiCardSurface class="lessons-list__grid">
             @for (slot of articleSlots; track slot) {
                 <div class="lesson-card">
                     <fd-skeleton class="lesson-card__icon" height="100%" variant="rect" />

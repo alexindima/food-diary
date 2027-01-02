@@ -18,7 +18,7 @@
         </ng-template>
         <ng-template fdUiCardContent>
             @if (failed()) {
-                <div class="catalog-state" role="alert">
+                <div fdUiCardSurface class="catalog-state" role="alert">
                     <fd-ui-icon name="error_outline" size="xl" />
                     <h2>{{ 'PUBLIC_RECIPES.ERROR' | translate }}</h2>
                     <p>{{ 'PUBLIC_RECIPES.CATALOG_UI.ERROR_HINT' | translate }}</p>
@@ -57,7 +57,7 @@
                         </section>
                     } @empty {
                         @let state = empty();
-                        <div class="catalog-state" role="status">
+                        <div fdUiCardSurface class="catalog-state" role="status">
                             <fd-ui-icon name="search_off" size="xl" />
                             <h2>{{ `${key}${state.title}` | translate }}</h2>
                             <p>{{ `${key}${state.hint}` | translate }}</p>

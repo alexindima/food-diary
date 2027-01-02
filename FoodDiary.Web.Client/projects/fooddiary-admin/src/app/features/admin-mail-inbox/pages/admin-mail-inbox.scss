@@ -29,24 +29,6 @@
     background: var(--fd-bg-surface-muted);
 }
 
-.mail-details {
-    padding: var(--fd-space-card-group-gap);
-    border: var(--fd-border-default);
-    border-radius: var(--fd-radius-md);
-    background: var(--fd-color-white);
-}
-
-.mail-details__meta {
-    color: var(--fd-color-text-muted);
-}
-
-.mail-details__status {
-    padding: calc(var(--fd-space-card-inline-gap) / 2) var(--fd-space-card-item-gap);
-    border-radius: var(--fd-radius-pill);
-    background: var(--fd-bg-status-info);
-    color: var(--fd-color-primary-700);
-}
-
 .mail-badge {
     display: inline-flex;
     align-items: center;

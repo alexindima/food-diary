@@ -3,7 +3,7 @@ import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { disabled, form, FormField, FormRoot, max, min, pattern, required, validate } from '@angular/forms/signals';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiCheckboxComponent, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiCardSurfaceDirective, FdUiCheckboxComponent, FdUiIconComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiInputComponent } from 'fd-ui-kit/input/fd-ui-input';
 import { FdUiPaginationComponent } from 'fd-ui-kit/pagination/fd-ui-pagination';
@@ -50,6 +50,7 @@ const EMPTY_MODEL: CreateAdminAchievementDefinitionRequest = {
 @Component({
     selector: 'fd-admin-achievements',
     imports: [
+        FdUiCardSurfaceDirective,
         FdUiCheckboxComponent,
         FdUiIconComponent,
         AdminCatalogFilterComponent,

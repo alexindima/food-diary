@@ -1,6 +1,7 @@
 @for (choice of choices(); track choice.mode) {
     <!-- Each choice is a single illustrated target with a title, explanation and example schedule. -->
     <button
+        fdUiCardSurface
         class="mode-card"
         type="button"
         [attr.data-mode]="choice.mode"

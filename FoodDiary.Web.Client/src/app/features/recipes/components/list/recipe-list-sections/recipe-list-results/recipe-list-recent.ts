@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiCardSurfaceDirective } from 'fd-ui-kit';
 
 import { injectCurrentLanguage } from '../../../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../../../shared/i18n/localized-number.pipe';
@@ -13,7 +13,7 @@ import type { RecipeCardViewModel } from '../../../../lib/recipe-list.types';
 
 @Component({
     selector: 'fd-recipe-list-recent',
-    imports: [TranslatePipe, FdUiButtonComponent, LocalizedNumberPipe],
+    imports: [FdUiCardSurfaceDirective, TranslatePipe, FdUiButtonComponent, LocalizedNumberPipe],
     templateUrl: './recipe-list-recent.html',
     styleUrl: './recipe-list-results.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

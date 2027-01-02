@@ -2,7 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, untracked } from '@angular/core';
 import { convertToParamMap } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiTabsComponent } from 'fd-ui-kit';
+import { FdUiCardSurfaceDirective, FdUiTabsComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiPaginationComponent } from 'fd-ui-kit/pagination/fd-ui-pagination';
 
@@ -19,6 +19,7 @@ import { AdminBillingRecordsComponent } from './admin-billing-records';
 @Component({
     selector: 'fd-admin-billing',
     imports: [
+        FdUiCardSurfaceDirective,
         FdUiTabsComponent,
         AdminBillingRecordsComponent,
         AdminPeriodControlComponent,

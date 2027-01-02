@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiCardSurfaceDirective, FdUiIconComponent } from 'fd-ui-kit';
 import { FdUiDialogComponent } from 'fd-ui-kit/dialog/fd-ui-dialog';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
 
@@ -20,7 +20,15 @@ export type WeeklyReviewDialogData = {
 
 @Component({
     selector: 'fd-weekly-review-dialog',
-    imports: [MeasurementValuePipe, MeasurementUnitPipe, LocalizedNumberPipe, TranslatePipe, FdUiDialogComponent, FdUiIconComponent],
+    imports: [
+        FdUiCardSurfaceDirective,
+        MeasurementValuePipe,
+        MeasurementUnitPipe,
+        LocalizedNumberPipe,
+        TranslatePipe,
+        FdUiDialogComponent,
+        FdUiIconComponent,
+    ],
     templateUrl: './weekly-review-dialog.html',
     styleUrl: './weekly-review-dialog.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

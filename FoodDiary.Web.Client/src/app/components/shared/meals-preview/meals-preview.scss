@@ -1,3 +1,5 @@
+@use 'card-surface';
+
 .meals-preview__title {
     min-width: 0;
     margin: 0;
@@ -19,11 +21,12 @@
 }
 
 .meals-preview__placeholder {
-    border: var(--fd-border-default);
-    border-radius: var(--fd-radius-card);
-    background: color-mix(in srgb, var(--fd-color-primary-600) 3%, var(--fd-color-surface));
     color: var(--fd-color-text);
     transition: border-color 0.15s ease;
+
+    &:where(:not(.meals-preview__placeholder--inline)) {
+        @include card-surface.surface;
+    }
 
     &--expanded {
         border-color: var(--fd-color-primary-600);

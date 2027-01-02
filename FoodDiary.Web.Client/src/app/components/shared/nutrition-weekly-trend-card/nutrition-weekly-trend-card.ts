@@ -9,6 +9,7 @@ import {
     FdUiButtonComponent,
     FdUiCardHeaderDirective,
     FdUiCardHeadingComponent,
+    FdUiCardSurfaceDirective,
     FdUiIconComponent,
     FdUiSegmentedToggleComponent,
     type FdUiSegmentedToggleOption,
@@ -66,6 +67,7 @@ const INSIGHT_CONFIG: Record<NutritionInsightKind, InsightConfig> = {
 @Component({
     selector: 'fd-nutrition-weekly-trend-card',
     imports: [
+        FdUiCardSurfaceDirective,
         FdUiCardHeaderDirective,
         FdUiCardHeadingComponent,
         NutritionTrendDayComponent,

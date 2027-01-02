@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCardSurfaceDirective } from 'fd-ui-kit';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { FdUiLoaderComponent } from 'fd-ui-kit/loader/fd-ui-loader';
 
@@ -12,7 +13,7 @@ import type { RecipeSelectItemViewModel } from '../recipe-select-dialog-lib/reci
 
 @Component({
     selector: 'fd-recipe-select-dialog-content',
-    imports: [TranslatePipe, FdUiIconComponent, FdUiLoaderComponent],
+    imports: [FdUiCardSurfaceDirective, TranslatePipe, FdUiIconComponent, FdUiLoaderComponent],
     templateUrl: './recipe-select-dialog-content.html',
     styleUrl: '../recipe-select-dialog.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

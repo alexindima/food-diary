@@ -63,10 +63,7 @@ h2 {
     display: grid;
     gap: var(--fd-space-card-item-gap);
     padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
-    border: var(--fd-border-muted);
-    border-radius: var(--fd-radius-card);
-    background: linear-gradient(115deg, var(--fd-color-surface) 20%, var(--fd-bg-brand-tint-subtle)), var(--fd-color-surface);
-    box-shadow: var(--fd-shadow-sm);
+    --fd-bg-card-surface: linear-gradient(115deg, var(--fd-color-surface) 20%, var(--fd-bg-brand-tint-subtle)), var(--fd-color-surface);
 }
 .scene {
     position: absolute;

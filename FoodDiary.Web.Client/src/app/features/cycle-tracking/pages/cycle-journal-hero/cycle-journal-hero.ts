@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCardSurfaceDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
@@ -10,7 +11,7 @@ import { buildJournalHero } from './cycle-journal-hero.model';
 
 @Component({
     selector: 'fd-cycle-journal-hero',
-    imports: [CycleSceneComponent, TranslatePipe, FdUiButtonComponent, FdUiIconComponent],
+    imports: [FdUiCardSurfaceDirective, CycleSceneComponent, TranslatePipe, FdUiButtonComponent, FdUiIconComponent],
     templateUrl: './cycle-journal-hero.html',
     styleUrl: './cycle-journal-hero.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

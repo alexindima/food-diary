@@ -43,10 +43,6 @@
 
 .choice {
     color: var(--fd-color-text);
-    background: var(--fd-bg-surface-raised);
-    border: var(--fd-border-strong);
-    border-radius: var(--fd-radius-card);
-    box-shadow: var(--fd-shadow-md);
     box-sizing: border-box;
     padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     min-block-size: var(--fd-size-control-touch);

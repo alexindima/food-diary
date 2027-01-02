@@ -13,7 +13,7 @@
 }
 
 .meals {
-    @include skeleton.panel;
+    @include skeleton.panel(default);
     @include layout.list;
 }
 

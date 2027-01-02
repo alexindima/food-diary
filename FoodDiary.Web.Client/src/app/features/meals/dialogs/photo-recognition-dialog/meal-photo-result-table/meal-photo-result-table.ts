@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCardSurfaceDirective } from 'fd-ui-kit';
 
 import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../../shared/i18n/localized-number.pipe';
@@ -7,7 +8,7 @@ import type { RecognizedItemView } from '../meal-photo-recognition-dialog-lib/me
 
 @Component({
     selector: 'fd-meal-photo-result-table',
-    imports: [TranslatePipe, LocalizedNumberPipe],
+    imports: [FdUiCardSurfaceDirective, TranslatePipe, LocalizedNumberPipe],
     templateUrl: './meal-photo-result-table.html',
     styleUrl: '../meal-photo-recognition-dialog.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

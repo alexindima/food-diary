@@ -8,6 +8,7 @@ import {
     FdUiCardContentDirective,
     fdUiCardLoading,
     FdUiCardSkeletonDirective,
+    FdUiCardSurfaceDirective,
     FdUiIconComponent,
     FdUiPaginationComponent,
 } from 'fd-ui-kit';
@@ -25,6 +26,7 @@ import { CatalogPagerComponent } from './catalog-pager';
 @Component({
     selector: 'fd-catalog-results',
     imports: [
+        FdUiCardSurfaceDirective,
         FdUiCardComponent,
         FdUiCardContentDirective,
         FdUiCardSkeletonDirective,

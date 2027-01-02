@@ -116,7 +116,7 @@ it('keeps the catalogue usable when restoring or updating the browser URL fails'
 });
 
 describe('LessonListFacade unread filter', () => {
-    it('keeps the recommendation, categories and rows in place while switching unread in both directions', async () => {
+    it('keeps the recommendation and categories but hides stale rows until the unread filter resolves', async () => {
         const page = cachedPage();
         const all = {
             ...page,
@@ -136,13 +136,15 @@ describe('LessonListFacade unread filter', () => {
             expect(facade.isLoading()).toBe(true);
             expect(facade.page().nextLesson).toEqual(all.nextLesson);
             expect(facade.catalogue().availableCategories).toEqual(all.availableCategories);
-            expect(facade.lessons()).toEqual(unreadOnly ? all.items : unread.items);
+            expect(facade.hasCurrentPage()).toBe(false);
+            expect(facade.lessons()).toEqual([]);
             expect(current().page).toBe(1);
 
             const result = unreadOnly ? unread : { ...all, page: 1 };
             pending.next(result);
             pending.complete();
             await settleAsync();
+            expect(facade.hasCurrentPage()).toBe(true);
             expect(facade.page()).toEqual(result);
         }
     });

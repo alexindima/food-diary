@@ -10,6 +10,7 @@ import { calendarDate } from '../../../../shared/models/semantics/date-value';
 import { WeeklyReviewDialogComponent, type WeeklyReviewDialogData } from './weekly-review-dialog';
 
 const EXPECTED_INSIGHT_COUNT = 3;
+const EXPECTED_METRIC_COUNT = 4;
 const SAVED_GOAL: NonNullable<WeeklyReviewDialogData['goal']> = {
     id: 'goal-1',
     weekStart: calendarDate('2026-10-05'),
@@ -84,6 +85,8 @@ describe('WeeklyReviewDialogComponent', () => {
         const root = fixture.nativeElement as HTMLElement;
 
         expect(root.querySelectorAll('.weekly-review-dialog__insight')).toHaveLength(EXPECTED_INSIGHT_COUNT);
+        expect(root.querySelectorAll('.weekly-review-dialog__metric.fd-ui-card-surface')).toHaveLength(EXPECTED_METRIC_COUNT);
+        expect(root.querySelector('section.weekly-review-dialog__focus.fd-ui-card-surface')).toBeInstanceOf(HTMLElement);
         expect(root.textContent).toContain('WEEKLY_CHECK_IN.GOAL.ACTIVE_TITLE_THREE');
         expect(root.textContent).not.toContain('WEEKLY_CHECK_IN.FOCUS.LOGGING_DESCRIPTION');
         expectMeasurements(root, fixture);

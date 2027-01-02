@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCardSurfaceDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 
 import { injectCurrentLanguage } from '../../../../../shared/i18n/inject-current-language';
@@ -17,7 +18,7 @@ const nutrients = [
 
 @Component({
     selector: 'fd-product-locked-summary',
-    imports: [TranslatePipe, LocalizedNumberPipe, FdUiButtonComponent, ProductThumbnailComponent],
+    imports: [FdUiCardSurfaceDirective, TranslatePipe, LocalizedNumberPipe, FdUiButtonComponent, ProductThumbnailComponent],
     templateUrl: './product-locked-summary.html',
     styleUrl: './product-locked-summary.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

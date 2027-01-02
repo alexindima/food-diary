@@ -103,6 +103,19 @@ test('prevents competing headers and duplicate projection slots in either order'
     }
 });
 
+test('reserves surface classes for the directive and keeps the frame transparent', () => {
+    check('<article class="fd-ui-card-surface"></article>', [['surfaceClass', 1, 10]]);
+    check('<ol [class.fd-ui-card-surface--widget]="raised()"></ol>', [['surfaceClass', 1, 5]]);
+    check('<fd-ui-card layout="frame" surface="widget" />', [['frameSurface', 1, 28]]);
+    check('<section fdUiCardSurface class="fd-ui-surface"></section>', [['surfaceOverride', 1, 26]]);
+    check('<div fdUiCardSurface [style.border-radius.px]="8"></div>', [['surfaceOverride', 1, 22]]);
+    check('<fd-ui-card style="box-shadow: none" />', [['surfaceOverride', 1, 13]]);
+    check(`<fd-ui-card layout="frame"><ol fdUiCardSurface class="results"></ol></fd-ui-card>
+        <button fdUiCardSurface style="min-width: 0"></button>
+        <article fdUiCardSurface [style.background-image]="art()"></article>
+        <div [style.borderRadius.px]="size()"></div>`);
+});
+
 test('keeps native surfaces distinct from card inputs and allows runtime variants', () => {
     check(`<article fdUiCardSurface></article><section fdUiCardSurface="default"></section>
         <div fdUiCardSurface="widget"></div><main [fdUiCardSurface]="surface()"></main>

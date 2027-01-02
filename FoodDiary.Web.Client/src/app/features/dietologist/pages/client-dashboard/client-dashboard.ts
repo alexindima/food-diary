@@ -19,7 +19,14 @@ import { disabled, form, FormField, maxLength, required, validate } from '@angul
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FdTourService } from 'fd-tour';
-import { FdUiCardContentDirective, fdUiCardLoading, FdUiCardSkeletonDirective, FdUiCheckboxComponent, FdUiHintDirective } from 'fd-ui-kit';
+import {
+    FdUiCardContentDirective,
+    fdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    FdUiCardSurfaceDirective,
+    FdUiCheckboxComponent,
+    FdUiHintDirective,
+} from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiDateInputComponent } from 'fd-ui-kit/date-input/fd-ui-date-input';
@@ -150,6 +157,7 @@ type DashboardRequest = { clientId: ClientSummary['userId']; period: DashboardPe
 @Component({
     selector: 'fd-client-dashboard',
     imports: [
+        FdUiCardSurfaceDirective,
         FdUiCardContentDirective,
         FdUiCardSkeletonDirective,
         PageHeaderComponent,

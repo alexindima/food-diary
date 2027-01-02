@@ -2,7 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSign
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiCardComponent, FdUiCardContentDirective, fdUiCardLoading, FdUiCardSkeletonDirective, FdUiHintDirective } from 'fd-ui-kit';
+import {
+    FdUiCardComponent,
+    FdUiCardContentDirective,
+    fdUiCardLoading,
+    FdUiCardSkeletonDirective,
+    FdUiCardSurfaceDirective,
+    FdUiHintDirective,
+} from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 import { map } from 'rxjs';
@@ -37,6 +44,7 @@ function cardCover(plan: MealPlanCardViewModel, failed: ReadonlySet<string>): { 
 @Component({
     selector: 'fd-meal-plan-list-content',
     imports: [
+        FdUiCardSurfaceDirective,
         FdUiCardComponent,
         FdUiCardContentDirective,
         FdUiCardSkeletonDirective,

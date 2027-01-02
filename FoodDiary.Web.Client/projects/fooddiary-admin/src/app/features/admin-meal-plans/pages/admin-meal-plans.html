@@ -18,7 +18,7 @@
 } @else {
     <div class="fd-grid fd-gap-card-group">
         @for (plan of plans(); track plan.id) {
-            <article class="plan-day fd-grid fd-gap-card-section">
+            <article fdUiCardSurface class="plan-day fd-grid fd-gap-card-section">
                 <h2 class="fd-ui-card-title">{{ plan.name }}</h2>
                 <p>{{ plan.description }}</p>
                 <p>

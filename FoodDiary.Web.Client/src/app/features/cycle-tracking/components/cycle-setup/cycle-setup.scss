@@ -14,14 +14,11 @@
         isolation: isolate;
         overflow: hidden;
         padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
-        border: var(--fd-border-default);
-        border-radius: var(--fd-radius-card);
-        background: linear-gradient(
+        --fd-bg-card-surface: linear-gradient(
             105deg,
             var(--fd-bg-surface-raised) 40%,
             color-mix(in srgb, var(--fd-color-primary-500) 7%, var(--fd-bg-surface-raised))
         );
-        box-shadow: var(--fd-shadow-sm);
 
         @media #{variables.$media-phone-up} {
             // Leave room for the flower above the landscape independently of the card insets.

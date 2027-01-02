@@ -16,7 +16,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiFocusWhenDirective, FdUiTextEnterDirective } from 'fd-ui-kit';
+import { FdUiCardSurfaceDirective, FdUiFocusWhenDirective, FdUiTextEnterDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiDialogService } from 'fd-ui-kit/dialog/fd-ui-dialog.service';
@@ -45,6 +45,7 @@ const PERCENT_SCALE = 100;
 @Component({
     selector: 'fd-shopping-list-manage-controls',
     imports: [
+        FdUiCardSurfaceDirective,
         FdUiFocusWhenDirective,
         FdUiTextEnterDirective,
         TranslatePipe,

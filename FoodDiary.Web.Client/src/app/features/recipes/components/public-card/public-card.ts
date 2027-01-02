@@ -2,7 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output } from '@angular/core';
 import { type Params, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiCardSurfaceDirective, FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
 
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { recipeCategoryKey } from '../../../../shared/models/recipe-category';
@@ -57,7 +57,7 @@ function portionSummary(nutrition: CatalogNutrition | null, remaining: CatalogNu
 
 @Component({
     selector: 'fd-public-recipe-card',
-    imports: [DecimalPipe, RouterLink, TranslatePipe, FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent],
+    imports: [FdUiCardSurfaceDirective, DecimalPipe, RouterLink, TranslatePipe, FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent],
     templateUrl: './public-card.html',
     styleUrl: './public-card.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

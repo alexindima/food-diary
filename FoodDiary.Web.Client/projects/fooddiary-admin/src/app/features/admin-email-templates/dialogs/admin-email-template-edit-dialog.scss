@@ -7,9 +7,6 @@
 .template-meta {
     grid-template-columns: minmax(16rem, 1fr) minmax(8rem, 12rem) auto;
     padding: var(--fd-space-card-group-gap);
-    border: var(--fd-border-default);
-    border-radius: var(--fd-radius-panel);
-    background: var(--fd-color-surface-muted);
 }
 
 .template-workspace {
@@ -20,9 +17,6 @@
 .template-editor,
 .template-preview {
     min-width: 0;
-    border: var(--fd-border-default);
-    border-radius: var(--fd-radius-panel);
-    background: var(--fd-color-surface-raised);
 }
 
 .template-editor {

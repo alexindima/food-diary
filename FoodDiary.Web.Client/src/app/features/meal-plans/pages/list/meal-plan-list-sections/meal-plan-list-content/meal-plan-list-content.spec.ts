@@ -51,6 +51,7 @@ describe('MealPlanListContentComponent', () => {
             throw new Error('Missing bookmark');
         }
         expect(button.getAttribute('aria-pressed')).toBe(String(!isCurated));
+        expect(button.closest('article.meal-plan-card.fd-ui-card-surface')).toBeInstanceOf(HTMLElement);
         expect(button.closest('a')).toBeNull();
         button.click();
         expect(toggle).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: 'plan-1' }));
@@ -66,6 +67,7 @@ describe('Loading meal plans', () => {
 
         expect(element.querySelector('.meal-plans-list__loading')).not.toBeNull();
         expect(element.querySelector('fd-page-skeleton [inert] fd-skeleton')).toBeInstanceOf(HTMLElement);
+        expect(element.querySelector('.meal-plans-list__loading .meal-plan-card.fd-ui-card-surface')).toBeInstanceOf(HTMLDivElement);
         expect(element.querySelector('button,a')).toBeNull();
     });
 

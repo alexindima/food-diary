@@ -47,11 +47,7 @@
     list-style: none;
     padding-inline-start: var(--fd-space-card-padding-x);
     padding-inline-end: 0;
-    border: var(--fd-border-default);
-    border-radius: var(--fd-radius-card);
-    background: var(--fd-bg-surface);
     color: var(--fd-color-text);
-    box-shadow: var(--fd-shadow-xs);
 
     &:not(:has(.meal-timeline__time)) {
         --rail: var(--node);

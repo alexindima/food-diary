@@ -21,7 +21,6 @@
         @extend %product-list-no-results;
         padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
         border: var(--fd-border-dashed);
-        border-radius: var(--fd-radius-card);
         background: var(--fd-bg-list-empty);
     }
 
@@ -56,9 +55,6 @@
         color: var(--fd-color-text);
         text-align: start;
         padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
-        border-radius: var(--fd-radius-lg);
-        background: var(--fd-bg-surface-raised);
-        border: var(--fd-border-strong);
         cursor: pointer;
         transition:
             background 0.15s ease,

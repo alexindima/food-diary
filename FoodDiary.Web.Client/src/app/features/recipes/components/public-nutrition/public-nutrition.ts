@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiCardSurfaceDirective, FdUiHintDirective, FdUiIconComponent } from 'fd-ui-kit';
 
 import { injectCurrentLanguage } from '../../../../shared/i18n/inject-current-language';
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
@@ -8,7 +8,7 @@ import type { PublicRecipe } from '../../models/public-recipe.data';
 
 @Component({
     selector: 'fd-public-nutrition',
-    imports: [LocalizedNumberPipe, TranslatePipe, FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent],
+    imports: [FdUiCardSurfaceDirective, LocalizedNumberPipe, TranslatePipe, FdUiButtonComponent, FdUiHintDirective, FdUiIconComponent],
     templateUrl: './public-nutrition.html',
     styleUrl: './public-nutrition.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

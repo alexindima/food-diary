@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiActivateDirective, FdUiTableSortHeaderComponent } from 'fd-ui-kit';
+import { FdUiActivateDirective, FdUiCardSurfaceDirective, FdUiTableSortHeaderComponent } from 'fd-ui-kit';
 import { FdUiPaginationComponent } from 'fd-ui-kit/pagination/fd-ui-pagination';
 
 import { visibleAdminTableColumns } from '../../../shared/table/admin-table';
@@ -14,6 +14,7 @@ import { AdminUsersTableCellComponent } from './admin-users-table-cell';
     templateUrl: './admin-users-table.html',
     styleUrl: './admin-users.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
+    hostDirectives: [FdUiCardSurfaceDirective],
 })
 export class AdminUsersTableComponent {
     public readonly users = input.required<AdminUser[]>();

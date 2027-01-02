@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCardSurfaceDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
@@ -17,7 +18,14 @@ const emptyLabels = {
 
 @Component({
     selector: 'fd-recipe-list-results',
-    imports: [TranslatePipe, FdUiButtonComponent, FdUiIconComponent, RecipeLibraryCardComponent, RecipeListRecentComponent],
+    imports: [
+        FdUiCardSurfaceDirective,
+        TranslatePipe,
+        FdUiButtonComponent,
+        FdUiIconComponent,
+        RecipeLibraryCardComponent,
+        RecipeListRecentComponent,
+    ],
     templateUrl: './recipe-list-results.html',
     styleUrl: './recipe-results-view.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

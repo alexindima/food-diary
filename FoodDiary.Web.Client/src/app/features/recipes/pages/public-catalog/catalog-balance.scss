@@ -16,10 +16,6 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--fd-space-card-content-gap);
     padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
-    border: var(--fd-border-muted);
-    box-shadow: var(--fd-shadow-sm);
-    border-radius: var(--fd-radius-card);
-    background-color: var(--fd-bg-surface-raised);
     background-image:
         var(--balance-art),
         linear-gradient(

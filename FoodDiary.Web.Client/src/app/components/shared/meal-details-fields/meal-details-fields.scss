@@ -1,3 +1,5 @@
+@use 'card-surface';
+
 :host {
     display: block;
     min-width: 0;
@@ -10,9 +12,7 @@
 
 .meal-details-fields--surface {
     padding: var(--fd-space-card-item-gap);
-    border-radius: var(--fd-radius-card);
-    background: var(--fd-bg-surface-raised-blend);
-    border: var(--fd-border-subtle);
+    @include card-surface.surface;
 }
 
 .meal-details-fields__date-time {

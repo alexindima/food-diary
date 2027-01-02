@@ -55,7 +55,7 @@
     }
     <fd-page-body>
         <ng-container [ngTemplateOutlet]="owner() && mobile() ? searchControls : null" />
-        <section class="catalog-panel" [hidden]="!expanded()" [attr.aria-label]="filterLabel">
+        <section fdUiCardSurface class="catalog-panel" [hidden]="!expanded()" [attr.aria-label]="filterLabel">
             <div class="catalog-filters">
                 <fd-ui-select
                     [formField]="filterForm.maxTotalTime"

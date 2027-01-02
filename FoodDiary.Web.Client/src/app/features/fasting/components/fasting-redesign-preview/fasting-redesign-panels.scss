@@ -12,10 +12,6 @@
         border-radius: 50%;
     }
     &__panel {
-        border: var(--fd-border-muted);
-        border-radius: var(--fd-radius-card);
-        background: var(--fd-bg-surface-raised);
-        box-shadow: var(--fd-shadow-sm);
         min-width: 0;
         padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
 

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { FdUiCardSurfaceDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
@@ -47,6 +48,7 @@ const DEFAULT_CYCLIC_FAST_HOURS = 16;
 @Component({
     selector: 'fd-fasting-redesign-preview',
     imports: [
+        FdUiCardSurfaceDirective,
         FastingHeadingComponent,
         FastingStripComponent,
         FastingRedesignHistoryComponent,

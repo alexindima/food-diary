@@ -5,20 +5,11 @@
     position: relative;
 }
 
-.lessons-list__grid,
-.lessons-list__empty {
-    border: var(--fd-border-default);
-    border-radius: var(--fd-radius-card);
-    background: var(--fd-bg-surface-raised);
-    box-shadow: var(--fd-shadow-sm);
-}
-
 .lessons-list__grid {
     padding-inline: var(--fd-space-card-padding-x);
 }
 
 .lessons-list__empty {
-    padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
     text-align: center;
     color: var(--fd-color-text-muted);
 }

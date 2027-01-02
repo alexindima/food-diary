@@ -17,14 +17,11 @@
     gap: var(--fd-space-card-item-gap);
     min-height: 10.5rem;
     box-sizing: border-box;
-    border: var(--fd-border-default);
-    border-radius: var(--fd-radius-card);
-    background: linear-gradient(
+    --fd-bg-card-surface: linear-gradient(
         110deg,
         var(--fd-bg-surface-raised) 40%,
         color-mix(in srgb, var(--fd-color-primary-500) 7%, var(--fd-bg-surface-raised))
     );
-    box-shadow: var(--fd-shadow-sm);
 
     &__illustration {
         position: absolute;

@@ -1,7 +1,6 @@
-@mixin panel {
+@use 'card-surface';
+
+@mixin panel($variant: widget) {
+    @include card-surface.surface($variant);
     padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
-    background: var(--fd-bg-card-surface);
-    border-radius: var(--fd-radius-card);
-    border: var(--fd-border-strong);
-    box-shadow: var(--fd-shadow-sm);
 }

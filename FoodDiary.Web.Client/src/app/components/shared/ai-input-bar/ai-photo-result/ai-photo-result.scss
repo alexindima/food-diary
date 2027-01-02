@@ -1,15 +1,19 @@
+@use 'card-surface';
+
 .ai-photo-result {
     container: meal-result / inline-size;
     gap: var(--fd-space-card-content-gap);
     padding: var(--fd-space-card-content-gap) var(--fd-space-card-padding-x);
-    border: var(--fd-border-muted);
-    border-radius: var(--fd-radius-card);
-    background: var(--fd-bg-surface);
     color: var(--fd-color-text);
     min-width: 0;
+
+    &:not(.ai-photo-result--modal) {
+        @include card-surface.surface;
+    }
 }
 .ai-photo-result--modal {
     max-height: 92dvh;
+    border: var(--fd-border-muted);
     border-radius: var(--fd-radius-dialog);
     overflow: hidden;
     background: var(--fd-color-dialog-surface);

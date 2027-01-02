@@ -18,10 +18,6 @@
     gap: var(--fd-space-card-item-gap);
     min-width: 0;
     padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
-    border: var(--fd-border-muted);
-    border-radius: var(--fd-radius-card);
-    background: var(--fd-bg-surface);
-    box-shadow: var(--fd-shadow-sm);
 }
 
 .recent-recipes__open {

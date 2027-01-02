@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiSelectComponent } from 'fd-ui-kit';
+import { FdUiCardSurfaceDirective, FdUiSelectComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiPaginationComponent } from 'fd-ui-kit/pagination/fd-ui-pagination';
 import { map } from 'rxjs';
@@ -42,6 +42,7 @@ const REVISION_CONFLICT_STATUS = 409;
 @Component({
     selector: 'fd-admin-recipe-moderation',
     imports: [
+        FdUiCardSurfaceDirective,
         AdminDataTableComponent,
         AdminDataTableRowComponent,
         AdminLoadErrorComponent,

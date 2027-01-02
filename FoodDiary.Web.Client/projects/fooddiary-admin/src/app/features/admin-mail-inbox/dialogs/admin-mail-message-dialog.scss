@@ -33,9 +33,6 @@
 
 .mail-technical {
     padding: var(--fd-space-card-section-gap) var(--fd-space-card-group-gap);
-    border: var(--fd-border-default);
-    border-radius: var(--fd-radius-md);
-    background: var(--fd-bg-surface-muted);
 
     summary {
         min-height: var(--fd-size-control-sm);
@@ -97,8 +94,7 @@
 
 .dmarc-report {
     padding: var(--fd-space-card-group-gap);
-    border: var(--fd-border-width) solid var(--fd-color-border-status-success);
-    border-radius: var(--fd-radius-md);
+    border-color: var(--fd-color-border-status-success);
     background: var(--fd-bg-status-success);
 }
 
@@ -146,9 +142,6 @@
     margin: 0;
     padding: var(--fd-space-card-wide-gap);
     overflow: auto;
-    border: var(--fd-border-default);
-    border-radius: var(--fd-radius-md);
-    background: var(--fd-bg-surface);
     color: var(--fd-color-text-strong);
     font-family: var(--fd-font-family-base);
     font-size: var(--fd-text-body-size);

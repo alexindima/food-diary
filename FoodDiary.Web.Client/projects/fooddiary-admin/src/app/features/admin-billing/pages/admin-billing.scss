@@ -22,15 +22,12 @@
 
 .admin-billing__revenue-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
     gap: var(--fd-space-card-section-gap);
 }
 
 .admin-billing__revenue-card {
     padding: var(--fd-space-card-group-gap);
-    border: var(--fd-border-default);
-    border-radius: var(--fd-radius-lg);
-    background: var(--fd-color-white);
 
     dl {
         display: grid;
@@ -40,8 +37,9 @@
 
     dl div {
         display: flex;
+        flex-wrap: wrap;
         justify-content: space-between;
-        gap: var(--fd-space-card-group-gap);
+        gap: var(--fd-space-card-tight-gap) var(--fd-space-card-group-gap);
     }
 
     dt {
@@ -50,6 +48,8 @@
 
     dd {
         margin: 0;
+        margin-inline-start: auto;
+        overflow-wrap: anywhere;
         font-variant-numeric: tabular-nums;
     }
 }

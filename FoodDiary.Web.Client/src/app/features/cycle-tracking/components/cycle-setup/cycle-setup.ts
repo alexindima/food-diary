@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { type FieldTree, FormField } from '@angular/forms/signals';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiHintDirective } from 'fd-ui-kit';
+import { FdUiCardSurfaceDirective, FdUiHintDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiCardComponent } from 'fd-ui-kit/card/fd-ui-card';
 import { FdUiCheckboxComponent } from 'fd-ui-kit/checkbox/fd-ui-checkbox';
@@ -37,6 +37,7 @@ function setupCalendar(): Pick<CurrentLocalDayService, 'today'> {
 @Component({
     selector: 'fd-cycle-setup',
     imports: [
+        FdUiCardSurfaceDirective,
         TranslatePipe,
         FormField,
         FdUiFormDirective,

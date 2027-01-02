@@ -48,12 +48,17 @@ describe('LessonsListGridComponent', () => {
         expect(open).toHaveBeenCalledOnce();
     });
 
-    it('renders empty state when lessons are empty', () => {
+    it('uses one shared card for empty results and retry feedback', () => {
         const fixture = createComponent({ lessons: [] });
         const element = getElement(fixture);
 
-        expect(element.querySelector('.lessons-list__empty')).not.toBeNull();
+        expect(element.querySelectorAll('.fd-ui-card-surface')).toHaveLength(1);
+        expect(element.querySelector('fd-ui-card .lessons-list__empty [role="status"]')).toBeInstanceOf(HTMLElement);
         expect(element.querySelector('.lesson-card')).toBeNull();
+        fixture.componentRef.setInput('hasError', true);
+        fixture.detectChanges();
+        expect(element.querySelectorAll('.fd-ui-card-surface')).toHaveLength(1);
+        expect(element.querySelector('fd-ui-card .lessons-list__empty [role="alert"]')).toBeInstanceOf(HTMLElement);
     });
 
     it('renders lessons and emits opened lesson id', () => {
@@ -70,7 +75,7 @@ describe('LessonsListGridComponent', () => {
 
     it('uses a native button for keyboard activation and exposes read status', () => {
         const fixture = createComponent();
-        const row = getElement(fixture).querySelector('button.lesson-card');
+        const row = getElement(fixture).querySelector('.lessons-list__grid.fd-ui-card-surface > button.lesson-card');
         expect(row?.getAttribute('type')).toBe('button');
         expect(row?.textContent).toContain('LESSONS.STATUS_COMPLETED');
     });

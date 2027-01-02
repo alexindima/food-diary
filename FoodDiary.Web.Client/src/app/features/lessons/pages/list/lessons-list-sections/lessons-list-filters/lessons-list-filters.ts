@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiDropdownComponent, FdUiFocusWhenDirective, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiCardSurfaceDirective, FdUiDropdownComponent, FdUiFocusWhenDirective, FdUiIconComponent } from 'fd-ui-kit';
 import { fdUiCoerceInputTextValue, FdUiInputComponent, type FdUiInputValue } from 'fd-ui-kit/input/fd-ui-input';
 
 import { injectCurrentLanguage } from '../../../../../../shared/i18n/inject-current-language';
@@ -12,7 +12,15 @@ const CARDS_WITHOUT_MENU = 4;
 
 @Component({
     selector: 'fd-lessons-list-filters',
-    imports: [TranslatePipe, FdUiButtonComponent, FdUiDropdownComponent, FdUiFocusWhenDirective, FdUiIconComponent, FdUiInputComponent],
+    imports: [
+        FdUiCardSurfaceDirective,
+        TranslatePipe,
+        FdUiButtonComponent,
+        FdUiDropdownComponent,
+        FdUiFocusWhenDirective,
+        FdUiIconComponent,
+        FdUiInputComponent,
+    ],
     templateUrl: './lessons-list-filters.html',
     styleUrl: './lessons-list-filters.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

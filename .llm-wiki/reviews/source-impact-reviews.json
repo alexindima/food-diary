@@ -88,14 +88,14 @@
           "reviewReason": "The existing recipe editor and detail flow consume the optional cookedWeightGrams property. Both user and admin SDKs were regenerated from the API and checked against the export. The existing SDK generation and Angular integration instructions still apply."
         },
         {
-          "path": "FoodDiary.Web.Client/api-sdk/user.openapi.json",
-          "sha256": "b697ce12099ed13d215447ab705dfbc62a78cb6a96956740d4100b90472e6d7c",
-          "reviewReason": "Reviewed the user, bot and full OpenAPI contracts and the governance table. Recognition confirmation and repeat-selection are additional POST operations. Food clarifications extend recognition results, existing repeat remains available, and the new selection reuses the repeat-day undo receipt. The SDK generation and compatibility review procedures still apply."
-        },
-        {
           "path": "FoodDiary.Web.Client/projects/fd-ui-kit/AGENTS.md",
           "sha256": "c5e156f7c6aeda2ba3b3397e247b2b97f37c52fd6a4e6dc1e0cb7655002bfac8",
           "reviewReason": "The frontend and UI kit SCSS guides now illustrate grouped spacing with --fd-space-card-group-gap. The module boundaries, indexed routes and selectors, public component contracts and browser evidence requirements remain unchanged."
+        },
+        {
+          "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-meal-plans/pages/admin-meal-plan-editor.ts",
+          "sha256": "6011dba632cc88b9f2423e968529e6859024152f3961c87ec9f55ba8d2315d79",
+          "reviewReason": "Reviewed admin-meal-plan-editor.ts. Only the standalone FdUiCardSurfaceDirective import and registration changed. The editor still forwards original.revision as expectedRevision for replacement, omits it on creation and preserves the draft on a conflict. The module guidance remains accurate."
         },
         {
           "path": "FoodDiary.Web.Client/src/app/features/products/api/product.service.ts",
@@ -103,10 +103,10 @@
           "reviewReason": "Reviewed the optional Barcode query on GET products and the ProductService adapter. Both general search and exact barcode lookup still use the generated Products client with language context and paginated mapping. Checked the OpenAPI snapshots and regenerated user and bot SDKs. The documented ownership and generation workflow still applies."
         }
       ],
-      "reason": "Reviewed the user, bot and full OpenAPI contracts and the governance table. Recognition confirmation and repeat-selection are additional POST operations. Food clarifications extend recognition results, existing repeat remains available, and the new selection reuses the repeat-day undo receipt. The SDK generation and compatibility review procedures still apply.",
+      "reason": "Reviewed admin-meal-plan-editor.ts. Only the standalone FdUiCardSurfaceDirective import and registration changed. The editor still forwards original.revision as expectedRevision for replacement, omits it on creation and preserves the draft on a conflict. The module guidance remains accurate.",
       "baseRef": "HEAD",
-      "gitHead": "ce146a012b6699cbd54cf88ed3b3d9394700ad70",
-      "reviewedAtUtc": "2027-01-01T22:36:23.9213712Z"
+      "gitHead": "5c5e802117801b787669fc5c8972adb4f7949c68",
+      "reviewedAtUtc": "2027-01-02T02:08:04.8874067Z"
     },
     {
       "pageId": "module.mail-services",

@@ -6,7 +6,6 @@
 }
 .shopping-list {
     &__summary {
-        border: var(--fd-border-default);
         background:
             url('/assets/images/shopping-basket.svg') right bottom / min(48%, 30rem) 100% no-repeat,
             linear-gradient(
@@ -14,8 +13,6 @@
                 var(--fd-bg-surface-raised) 32%,
                 color-mix(in srgb, var(--fd-color-primary-500) 7%, var(--fd-bg-surface-raised))
             );
-        border-radius: var(--fd-radius-card);
-        box-shadow: var(--fd-shadow-sm);
         padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
         margin-bottom: var(--fd-space-page-card-gap);
     }

@@ -3,7 +3,7 @@
         <fd-page-skeleton class="meal-plans-list__loading">
             <div class="meal-plans-list__grid fd-grid fd-gap-page-card">
                 @for (placeholder of placeholders; track placeholder) {
-                    <div class="meal-plan-card" data-skeleton="meal-plan-card">
+                    <div fdUiCardSurface class="meal-plan-card" data-skeleton="meal-plan-card">
                         <div class="meal-plan-card__body">
                             <fd-skeleton variant="rect" height="100%" borderRadius="0" />
                             <div class="meal-plan-card__info fd-stack fd-gap-card-inline">
@@ -32,7 +32,7 @@
         } @else {
             <div class="meal-plans-list__grid fd-grid fd-gap-page-card">
                 @for (plan of planCards(); track plan.id) {
-                    <article class="meal-plan-card">
+                    <article fdUiCardSurface class="meal-plan-card">
                         <a
                             class="meal-plan-card__body"
                             queryParamsHandling="merge"

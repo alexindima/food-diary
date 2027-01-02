@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiCardFooterDirective, FdUiLevelIndicatorComponent } from 'fd-ui-kit';
+import { FdUiCardFooterDirective, FdUiCardSurfaceDirective, FdUiLevelIndicatorComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
@@ -9,7 +9,14 @@ import type { LessonListItemViewModel, LessonProgressViewModel } from '../../../
 
 @Component({
     selector: 'fd-lessons-list-progress',
-    imports: [FdUiCardFooterDirective, TranslatePipe, FdUiButtonComponent, FdUiIconComponent, FdUiLevelIndicatorComponent],
+    imports: [
+        FdUiCardSurfaceDirective,
+        FdUiCardFooterDirective,
+        TranslatePipe,
+        FdUiButtonComponent,
+        FdUiIconComponent,
+        FdUiLevelIndicatorComponent,
+    ],
     templateUrl: './lessons-list-progress.html',
     styleUrl: './lessons-list-progress.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

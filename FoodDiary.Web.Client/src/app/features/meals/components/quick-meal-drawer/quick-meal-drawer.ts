@@ -15,7 +15,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FdUiDateInputComponent, FdUiHintDirective, FdUiIconComponent, FdUiTimeInputComponent } from 'fd-ui-kit';
+import { FdUiCardSurfaceDirective, FdUiDateInputComponent, FdUiHintDirective, FdUiIconComponent, FdUiTimeInputComponent } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiConfirmDialogComponent, type FdUiConfirmDialogData } from 'fd-ui-kit/dialog/fd-ui-confirm-dialog';
 import { FdUiDialogComponent } from 'fd-ui-kit/dialog/fd-ui-dialog';
@@ -81,6 +81,7 @@ type QuickMealEditOperation = {
 @Component({
     selector: 'fd-quick-meal-drawer',
     imports: [
+        FdUiCardSurfaceDirective,
         NgTemplateOutlet,
         LocalizedNumberPipe,
         TranslatePipe,

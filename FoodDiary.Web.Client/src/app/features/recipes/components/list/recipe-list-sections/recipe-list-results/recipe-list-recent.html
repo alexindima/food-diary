@@ -1,6 +1,6 @@
 <div class="recent-recipes" role="list" [attr.aria-label]="'RECIPE_LIST.RECENT_RECIPES' | translate">
     @for (item of recentCards(); track item.recipe.id) {
-        <div class="recent-recipes__item" role="listitem">
+        <div fdUiCardSurface class="recent-recipes__item" role="listitem">
             <!-- A native content button keeps the independent add action outside its click target. -->
             <button type="button" class="recent-recipes__open fd-ui-body-sm" (click)="recipeOpen.emit(item.recipe)">
                 <span class="recent-recipes__image" [style.background-image]="item.placeholder">

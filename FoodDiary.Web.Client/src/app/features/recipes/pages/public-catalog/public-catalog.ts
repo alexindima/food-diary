@@ -17,7 +17,7 @@ import { form, FormField } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { HTTP_STATUS } from 'fd-api/http-status';
-import { FdUiButtonComponent, FdUiIconComponent, FdUiInputComponent, FdUiSelectComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiCardSurfaceDirective, FdUiIconComponent, FdUiInputComponent, FdUiSelectComponent } from 'fd-ui-kit';
 import { FdUiToastService } from 'fd-ui-kit/toast/fd-ui-toast.service';
 import { debounceTime, map, type Observable, of, skip, switchMap } from 'rxjs';
 
@@ -64,6 +64,7 @@ const FAST = '15';
 @Component({
     selector: 'fd-public-recipe-catalog',
     imports: [
+        FdUiCardSurfaceDirective,
         ActiveFiltersComponent,
         CatalogBalanceComponent,
         CatalogIntroComponent,

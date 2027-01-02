@@ -2,6 +2,7 @@
     @for (option of cards(); track option.value) {
         <button
             type="button"
+            fdUiCardSurface
             class="category"
             [attr.aria-pressed]="selectedCategory() === option.value"
             [style.--category-color]="option.color"
@@ -20,6 +21,7 @@
         <div #origin class="categories__anchor">
             <button
                 type="button"
+                fdUiCardSurface
                 class="category category--more"
                 aria-haspopup="dialog"
                 [attr.aria-expanded]="expanded()"

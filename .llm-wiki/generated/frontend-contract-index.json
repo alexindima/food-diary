@@ -8,7 +8,7 @@
     "apiCalls": 394,
     "templatesWithTranslations": 602,
     "translationKeys": 3162,
-    "consumerEdges": 2383,
+    "consumerEdges": 2384,
     "consumedComponents": 577,
     "unconsumedComponents": 210
   },
@@ -54815,6 +54815,18 @@
       "inputsUsed": [
         "layout",
         "loading"
+      ],
+      "outputsHandled": []
+    },
+    {
+      "component": "FdUiCardComponent",
+      "selector": "fd-ui-card",
+      "componentPath": "FoodDiary.Web.Client/projects/fd-ui-kit/src/lib/card/fd-ui-card.ts",
+      "consumerFeature": "lessons",
+      "consumerPath": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-grid/lessons-list-grid.html",
+      "occurrences": 2,
+      "inputsUsed": [
+        "layout"
       ],
       "outputsHandled": []
     },

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, linkedSignal, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { FdUiButtonComponent, FdUiIconComponent } from 'fd-ui-kit';
+import { FdUiButtonComponent, FdUiCardSurfaceDirective, FdUiIconComponent } from 'fd-ui-kit';
 
 import { MealSlotControls } from '../../../../components/shared/meals-preview/meal-slot-controls';
 import { MealsPreviewEntryComponent } from '../../../../components/shared/meals-preview/meals-preview-entry/meals-preview-entry';
@@ -11,6 +11,7 @@ import { MealTimelineEntryComponent } from './meal-timeline-entry/meal-timeline-
 @Component({
     selector: 'fd-meal-timeline',
     imports: [
+        FdUiCardSurfaceDirective,
         UserDateTimePipe,
         TranslatePipe,
         FdUiButtonComponent,

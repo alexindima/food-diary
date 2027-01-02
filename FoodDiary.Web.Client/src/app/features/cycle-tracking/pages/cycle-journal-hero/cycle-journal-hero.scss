@@ -10,14 +10,11 @@
     isolation: isolate;
     overflow: hidden;
     padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
-    border: var(--fd-border-default);
-    border-radius: var(--fd-radius-card);
-    background: linear-gradient(
+    --fd-bg-card-surface: linear-gradient(
         105deg,
         var(--fd-bg-surface-raised) 30%,
         color-mix(in srgb, var(--fd-color-primary-500) 13%, var(--fd-bg-surface-raised))
     );
-    box-shadow: var(--fd-shadow-sm);
 
     @container (width > 48rem) {
         // Keep space for the illustration and settings while the journal loads.

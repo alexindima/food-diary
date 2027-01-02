@@ -78,6 +78,7 @@ describe('Dashboard passkey promotion', () => {
         expect(promotion.create).toHaveBeenCalledOnce();
         status.set('creating');
         fixture.detectChanges();
+        expect(host.querySelector('[role="region"]')?.hasAttribute('aria-busy')).toBe(false);
         expect(create.getAttribute('aria-busy')).toBe('true');
         for (const action of ['create', 'snooze', 'dismiss']) {
             const control = button(host, action);

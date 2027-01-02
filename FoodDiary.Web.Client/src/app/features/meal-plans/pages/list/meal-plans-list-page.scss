@@ -21,9 +21,6 @@
         padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
         --illustration-width: min(40%, 280px);
         padding-inline-end: var(--illustration-width);
-        border: var(--fd-border-muted);
-        border-radius: var(--fd-radius-panel);
-        box-shadow: var(--fd-shadow-sm);
         background:
             url('/assets/images/meal-plans/hero.svg') right bottom / var(--illustration-width) auto no-repeat,
             linear-gradient(115deg, var(--fd-bg-surface-raised) 30%, var(--fd-bg-brand-tint));

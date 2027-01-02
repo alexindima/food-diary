@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, type Signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCardSurfaceDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
@@ -35,7 +36,7 @@ const WEEK_DAYS = 7;
 const COMPLETE = 100;
 @Component({
     selector: 'fd-fasting-redesign-history',
-    imports: [TranslatePipe, LocalizedNumberPipe, FdUiButtonComponent, FdUiIconComponent],
+    imports: [FdUiCardSurfaceDirective, TranslatePipe, LocalizedNumberPipe, FdUiButtonComponent, FdUiIconComponent],
     templateUrl: './fasting-redesign-history.html',
     styleUrl: './fasting-redesign-history.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

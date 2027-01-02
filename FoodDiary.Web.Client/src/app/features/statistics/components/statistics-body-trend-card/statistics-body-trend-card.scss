@@ -1,3 +1,5 @@
+@use 'card-surface';
+
 :host {
     display: block;
     container-type: inline-size;
@@ -75,9 +77,7 @@
     .measures {
         grid-template-columns: 1fr;
         gap: 0;
-        border: var(--fd-border-default);
-        border-radius: var(--fd-radius-card);
-        box-shadow: var(--fd-shadow-sm);
+        @include card-surface.surface;
         overflow: hidden;
     }
     fd-ui-card {

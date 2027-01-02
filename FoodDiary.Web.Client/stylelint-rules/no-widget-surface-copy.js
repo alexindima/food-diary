@@ -1,22 +1,50 @@
 import stylelint from 'stylelint';
 
-import { hasDeclarations } from './has-declarations.js';
-
 const ruleName = 'food-diary/no-widget-surface-copy';
 const messages = stylelint.utils.ruleMessages(ruleName, {
     rejected: 'Use fd-ui-card or fdUiCardSurface for the shared card border, radius, background and shadow.',
     internal: 'Use the fd-ui-card inputs or public --fd-card-* properties instead of styling internal card classes.',
 });
 
-const surface = (border, shadow) =>
-    new Map([
-        ['border', `var(--fd-border-${border})`],
-        ['border-radius', 'var(--fd-radius-card)'],
-        ['background', 'var(--fd-bg-card-surface)'],
-        ['box-shadow', `var(--fd-shadow-${shadow})`],
-    ]);
-const widget = surface('strong', 'lg');
-const standard = surface('default', 'sm');
+// A dashboard widget can have a decorative gradient. A list or admin card can
+// have a flat fill and no shadow. Neither needs a second copy of the shell.
+function surfaceDeclarations(rule) {
+    const declarations = new Map();
+    for (const node of rule.nodes) {
+        if (node.type === 'decl') {
+            declarations.set(node.prop, node.value.replaceAll(/\s/g, ''));
+        }
+    }
+    return declarations;
+}
+
+function copiesSurface(rule) {
+    const declarations = surfaceDeclarations(rule);
+    const radius = declarations.get('border-radius');
+    const background = declarations.get('background') ?? declarations.get('background-color') ?? '';
+    if (!radius) {
+        return false;
+    }
+    const border = declarations.get('border');
+    const shadow = declarations.get('box-shadow');
+    const cardRadius = radius === 'var(--fd-radius-card)';
+    if (cardRadius && background.includes('var(--fd-bg-card-surface)') && (border || shadow)) {
+        return true;
+    }
+    if (!/^var\(--fd-border-(?:default|strong|muted|subtle)\)$/.test(border)) {
+        return false;
+    }
+    return copiesFlatSurface(rule, { radius, cardRadius, border, background, shadow });
+}
+
+function copiesFlatSurface(rule, { radius, cardRadius, border, background, shadow }) {
+    const namedCard = rule.selectors.some(selector => /(?:^|[.&_-])(?:card|panel|tile)(?:--|$)/.test(selector));
+    const neutral = background === 'var(--fd-color-white)' || /^var\(--fd-(?:bg|color)-surface(?:-raised|-solid)?\)$/.test(background);
+    return (
+        (cardRadius && (Boolean(shadow) || (neutral && border === 'var(--fd-border-default)'))) ||
+        (namedCard && neutral && radius.startsWith('var(--fd-radius-'))
+    );
+}
 const internal = /\.fd-ui-card(?:__|--load(?:ing|able)\b|--layout-frame(?![\w-])|-surface(?:--widget)?(?![\w-]))/;
 
 function selectsCardPart(rule) {
@@ -42,7 +70,7 @@ const ruleFunction = enabled => (root, result) => {
         if (selectsCardPart(rule)) {
             stylelint.utils.report({ ruleName, result, node: rule, message: messages.internal });
         }
-        if (hasDeclarations(rule, widget) || hasDeclarations(rule, standard)) {
+        if (copiesSurface(rule)) {
             stylelint.utils.report({ ruleName, result, node: rule, message: messages.rejected });
         }
     });

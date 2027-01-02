@@ -7,6 +7,7 @@ import {
     FdUiCardContentDirective,
     fdUiCardLoading,
     FdUiCardSkeletonDirective,
+    FdUiCardSurfaceDirective,
     FdUiSelectComponent,
     FdUiSwitchComponent,
 } from 'fd-ui-kit';
@@ -20,6 +21,7 @@ import { searchBudget, snackLimit } from '../../lib/catalog-nutrition';
 @Component({
     selector: 'fd-catalog-balance',
     imports: [
+        FdUiCardSurfaceDirective,
         FdUiCardComponent,
         FdUiCardContentDirective,
         FdUiCardSkeletonDirective,

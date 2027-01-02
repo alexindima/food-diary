@@ -1,3 +1,4 @@
+@use 'card-surface';
 @use 'variables' as variables;
 
 .product-ai-dialog__values-heading {
@@ -151,11 +152,9 @@
 
     fd-product-recognition-review,
     .product-ai-dialog__guidance {
+        @include card-surface.surface;
         min-width: 0;
         padding: var(--fd-space-card-padding-y) var(--fd-space-card-padding-x);
-        background: var(--fd-bg-surface-raised);
-        border: var(--fd-border-muted);
-        border-radius: var(--fd-radius-card);
     }
 
     fd-product-recognition-review {

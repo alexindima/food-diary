@@ -11,7 +11,7 @@
                 [style.--reader-header-height.px]="position().toolbarHeight"
                 [style.--reader-viewport-height.px]="position().viewportHeight"
             >
-                <header class="lesson-detail__hero">
+                <header fdUiCardSurface class="lesson-detail__hero">
                     <div class="lesson-detail__meta-row fd-row">
                         <span class="lesson-detail__category">{{ lesson.categoryLabel ?? (lesson.categoryLabelKey | translate) }}</span>
                         <span class="lesson-detail__meta-item">
@@ -94,7 +94,7 @@
                     <div [style.width.%]="position().progress"></div>
                 </div>
                 <div #readingArea class="lesson-detail__reader">
-                    <div class="lesson-detail__main">
+                    <div fdUiCardSurface class="lesson-detail__main">
                         <div
                             class="lesson-detail__content"
                             [class.lesson-detail__content--serif]="serif()"
@@ -133,7 +133,7 @@
                             (showTakeaway)="jump(takeawayIndex)"
                         />
                     </div>
-                    <aside class="lesson-detail__rail" [hidden]="!hasContents()">
+                    <aside fdUiCardSurface class="lesson-detail__rail" [hidden]="!hasContents()">
                         <fd-lesson-reader-contents [article]="text" [active]="active()" (navigate)="jump($event)" />
                     </aside>
                 </div>

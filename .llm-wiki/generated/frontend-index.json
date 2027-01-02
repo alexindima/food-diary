@@ -2937,7 +2937,7 @@
       "role": "Component",
       "selector": "fd-admin-achievements",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-achievements/pages/admin-achievements.ts",
-      "line": 70
+      "line": 71
     },
     {
       "name": "AdminAcquisitionService",
@@ -2972,7 +2972,7 @@
       "role": "Component",
       "selector": "fd-admin-acquisition",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-acquisition/pages/admin-acquisition.ts",
-      "line": 76
+      "line": 78
     },
     {
       "name": "AdminAiPromptsService",
@@ -2986,7 +2986,7 @@
       "role": "Component",
       "selector": "fd-admin-ai-prompt-context",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-ai-prompts/components/admin-ai-prompt-context.ts",
-      "line": 13
+      "line": 14
     },
     {
       "name": "AdminAiPromptVariablesComponent",
@@ -3056,7 +3056,7 @@
       "role": "Component",
       "selector": "fd-admin-audit",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-audit/pages/admin-audit.ts",
-      "line": 41
+      "line": 42
     },
     {
       "name": "AdminAuthService",
@@ -3147,7 +3147,7 @@
       "role": "Component",
       "selector": "fd-admin-billing",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-billing/pages/admin-billing.ts",
-      "line": 38
+      "line": 39
     },
     {
       "name": "AdminBugsService",
@@ -3294,7 +3294,7 @@
       "role": "Component",
       "selector": "fd-admin-email-template-edit-dialog",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-email-templates/dialogs/admin-email-template-edit-dialog.ts",
-      "line": 52
+      "line": 54
     },
     {
       "name": "AdminEmailTemplatesFacade",
@@ -3350,7 +3350,7 @@
       "role": "Component",
       "selector": "fd-admin-lesson-edit-dialog",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-lessons/dialogs/admin-lesson-edit-dialog.ts",
-      "line": 72
+      "line": 74
     },
     {
       "name": "AdminLessonsFacade",
@@ -3385,7 +3385,7 @@
       "role": "Component",
       "selector": "fd-admin-mail-reply",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/components/admin-mail-reply.ts",
-      "line": 34
+      "line": 35
     },
     {
       "name": "AdminMailboxViewsComponent",
@@ -3399,7 +3399,7 @@
       "role": "Component",
       "selector": "fd-admin-mail-message-dialog",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-mail-inbox/dialogs/admin-mail-message-dialog.ts",
-      "line": 47
+      "line": 49
     },
     {
       "name": "AdminMailInboxPreferences",
@@ -3455,14 +3455,14 @@
       "role": "Component",
       "selector": "fd-admin-meal-plan-editor",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-meal-plans/pages/admin-meal-plan-editor.ts",
-      "line": 73
+      "line": 81
     },
     {
       "name": "AdminMealPlansComponent",
       "role": "Component",
       "selector": "fd-admin-meal-plans",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-meal-plans/pages/admin-meal-plans.ts",
-      "line": 20
+      "line": 27
     },
     {
       "name": "AdminModerationService",
@@ -3511,7 +3511,7 @@
       "role": "Component",
       "selector": "fd-admin-recipe-moderation-rule-categories",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-moderation/components/admin-recipe-moderation-rule-categories.ts",
-      "line": 14
+      "line": 15
     },
     {
       "name": "AdminRecipeModerationRuleHistoryComponent",
@@ -3560,7 +3560,7 @@
       "role": "Component",
       "selector": "fd-admin-recipe-moderation",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-moderation/pages/admin-recipe-moderation.ts",
-      "line": 60
+      "line": 61
     },
     {
       "name": "AdminOutgoingEmailsService",
@@ -3791,7 +3791,7 @@
       "role": "Component",
       "selector": "fd-admin-users-table",
       "path": "FoodDiary.Web.Client/projects/fooddiary-admin/src/app/features/admin-users/pages/admin-users-table.ts",
-      "line": 18
+      "line": 19
     },
     {
       "name": "AdminUsersComponent",
@@ -4120,7 +4120,7 @@
       "role": "Component",
       "selector": "fd-ai-input-bar",
       "path": "FoodDiary.Web.Client/src/app/components/shared/ai-input-bar/ai-input-bar.ts",
-      "line": 84
+      "line": 92
     },
     {
       "name": "AiClarificationsComponent",
@@ -4533,7 +4533,7 @@
       "role": "Component",
       "selector": "fd-media-card",
       "path": "FoodDiary.Web.Client/src/app/components/shared/media-card/media-card.ts",
-      "line": 9
+      "line": 11
     },
     {
       "name": "NoticeBannerComponent",
@@ -4603,7 +4603,7 @@
       "role": "Component",
       "selector": "fd-nutrition-weekly-trend-card",
       "path": "FoodDiary.Web.Client/src/app/components/shared/nutrition-weekly-trend-card/nutrition-weekly-trend-card.ts",
-      "line": 83
+      "line": 85
     },
     {
       "name": "PageBodyComponent",
@@ -4680,7 +4680,7 @@
       "role": "Component",
       "selector": "fd-skeleton-card",
       "path": "FoodDiary.Web.Client/src/app/components/shared/skeleton-card/skeleton-card.ts",
-      "line": 12
+      "line": 13
     },
     {
       "name": "SkeletonComponent",
@@ -4960,7 +4960,7 @@
       "role": "Component",
       "selector": "fd-mobile-login",
       "path": "FoodDiary.Web.Client/src/app/features/auth/pages/mobile-login/mobile-login.ts",
-      "line": 12
+      "line": 13
     },
     {
       "name": "PasswordResetComponent",
@@ -5009,7 +5009,7 @@
       "role": "Component",
       "selector": "fd-cycle-setup",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/components/cycle-setup/cycle-setup.ts",
-      "line": 64
+      "line": 65
     },
     {
       "name": "CycleDayChoicesComponent",
@@ -5205,14 +5205,14 @@
       "role": "Component",
       "selector": "fd-cycle-journal-hero",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-journal-hero/cycle-journal-hero.ts",
-      "line": 18
+      "line": 19
     },
     {
       "name": "CycleJournalSkeletonComponent",
       "role": "Component",
       "selector": "fd-cycle-journal-skeleton",
       "path": "FoodDiary.Web.Client/src/app/features/cycle-tracking/pages/cycle-journal-skeleton/cycle-journal-skeleton.ts",
-      "line": 14
+      "line": 15
     },
     {
       "name": "CycleNutritionComparisonComponent",
@@ -5380,7 +5380,7 @@
       "role": "Component",
       "selector": "fd-meal-timeline",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/components/meal-timeline/meal-timeline.ts",
-      "line": 25
+      "line": 26
     },
     {
       "name": "TdeeBalanceComponent",
@@ -5583,7 +5583,7 @@
       "role": "Component",
       "selector": "fd-dashboard-block",
       "path": "FoodDiary.Web.Client/src/app/features/dashboard/pages/dashboard-sections/dashboard-block/dashboard-block.ts",
-      "line": 34
+      "line": 41
     },
     {
       "name": "DashboardCycleBlockComponent",
@@ -5758,7 +5758,7 @@
       "role": "Component",
       "selector": "fd-client-dashboard",
       "path": "FoodDiary.Web.Client/src/app/features/dietologist/pages/client-dashboard/client-dashboard.ts",
-      "line": 191
+      "line": 199
     },
     {
       "name": "ClientAccessSummaryComponent",
@@ -6171,7 +6171,7 @@
       "role": "Component",
       "selector": "fd-fasting-mode-cards",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-protocol-dialog/fasting-mode-cards.ts",
-      "line": 25
+      "line": 26
     },
     {
       "name": "FastingPresetsComponent",
@@ -6220,14 +6220,14 @@
       "role": "Component",
       "selector": "fd-fasting-redesign-history",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-history.ts",
-      "line": 43
+      "line": 44
     },
     {
       "name": "FastingRedesignInsightsComponent",
       "role": "Component",
       "selector": "fd-fasting-redesign-insights",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-insights.ts",
-      "line": 17
+      "line": 18
     },
     {
       "name": "FastingRedesignNoteComponent",
@@ -6241,7 +6241,7 @@
       "role": "Component",
       "selector": "fd-fasting-redesign-preview",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/components/fasting-redesign-preview/fasting-redesign-preview.ts",
-      "line": 64
+      "line": 66
     },
     {
       "name": "FastingStripComponent",
@@ -6311,14 +6311,14 @@
       "role": "Component",
       "selector": "fd-fasting-page-skeleton",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page-skeleton.ts",
-      "line": 13
+      "line": 14
     },
     {
       "name": "FastingPageComponent",
       "role": "Component",
       "selector": "fd-fasting-page",
       "path": "FoodDiary.Web.Client/src/app/features/fasting/pages/fasting-page/fasting-page.ts",
-      "line": 107
+      "line": 115
     },
     {
       "name": "GamificationService",
@@ -6514,14 +6514,14 @@
       "role": "Component",
       "selector": "fd-lesson-detail-content",
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-content/lesson-detail-content.ts",
-      "line": 63
+      "line": 65
     },
     {
       "name": "LessonDetailSkeletonComponent",
       "role": "Component",
       "selector": "fd-lesson-detail-skeleton",
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/detail/lesson-detail-sections/lesson-detail-skeleton/lesson-detail-skeleton.ts",
-      "line": 13
+      "line": 14
     },
     {
       "name": "LessonReaderActionsComponent",
@@ -6556,7 +6556,7 @@
       "role": "Component",
       "selector": "fd-lessons-list-filters",
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-filters/lessons-list-filters.ts",
-      "line": 20
+      "line": 28
     },
     {
       "name": "LessonsListGridComponent",
@@ -6570,14 +6570,14 @@
       "role": "Component",
       "selector": "fd-lessons-list-progress",
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-progress/lessons-list-progress.ts",
-      "line": 17
+      "line": 24
     },
     {
       "name": "LessonsListSkeletonComponent",
       "role": "Component",
       "selector": "fd-lessons-list-skeleton",
       "path": "FoodDiary.Web.Client/src/app/features/lessons/pages/list/lessons-list-sections/lessons-list-skeleton/lessons-list-skeleton.ts",
-      "line": 18
+      "line": 19
     },
     {
       "name": "MealPlanService",
@@ -6822,7 +6822,7 @@
       "role": "Component",
       "selector": "fd-meal-plan-list-content",
       "path": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/list/meal-plan-list-sections/meal-plan-list-content/meal-plan-list-content.ts",
-      "line": 56
+      "line": 64
     },
     {
       "name": "MealPlanListFiltersComponent",
@@ -6836,7 +6836,7 @@
       "role": "Component",
       "selector": "fd-meal-plans-list-page",
       "path": "FoodDiary.Web.Client/src/app/features/meal-plans/pages/list/meal-plans-list-page.ts",
-      "line": 60
+      "line": 61
     },
     {
       "name": "FavoriteMealService",
@@ -7011,14 +7011,14 @@
       "role": "Component",
       "selector": "fd-quick-meal-drawer",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-drawer.ts",
-      "line": 102
+      "line": 103
     },
     {
       "name": "QuickMealPanelComponent",
       "role": "Component",
       "selector": "fd-quick-meal-panel",
       "path": "FoodDiary.Web.Client/src/app/features/meals/components/quick-meal-drawer/quick-meal-panel.ts",
-      "line": 29
+      "line": 30
     },
     {
       "name": "QuickMealSummaryComponent",
@@ -7123,7 +7123,7 @@
       "role": "Component",
       "selector": "fd-meal-photo-result-table",
       "path": "FoodDiary.Web.Client/src/app/features/meals/dialogs/photo-recognition-dialog/meal-photo-result-table/meal-photo-result-table.ts",
-      "line": 18
+      "line": 19
     },
     {
       "name": "MealPhotoAnalysisStatusComponent",
@@ -7732,21 +7732,21 @@
       "role": "Component",
       "selector": "fd-product-list-empty-state",
       "path": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-sections/product-list-empty-state/product-list-empty-state.ts",
-      "line": 18
+      "line": 19
     },
     {
       "name": "ProductListGroupsComponent",
       "role": "Component",
       "selector": "fd-product-list-groups",
       "path": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-sections/product-list-groups/product-list-groups.ts",
-      "line": 20
+      "line": 21
     },
     {
       "name": "ProductListOffSectionComponent",
       "role": "Component",
       "selector": "fd-product-list-off-section",
       "path": "FoodDiary.Web.Client/src/app/features/products/components/list/product-list-sections/product-list-off-section/product-list-off-section.ts",
-      "line": 31
+      "line": 38
     },
     {
       "name": "ProductListPaginationComponent",
@@ -7767,7 +7767,7 @@
       "role": "Component",
       "selector": "fd-product-locked-summary",
       "path": "FoodDiary.Web.Client/src/app/features/products/components/manage/product-locked-summary/product-locked-summary.ts",
-      "line": 25
+      "line": 26
     },
     {
       "name": "ProductManageFormComponent",
@@ -8341,7 +8341,7 @@
       "role": "Component",
       "selector": "fd-landing-preview-tour",
       "path": "FoodDiary.Web.Client/src/app/features/public/components/landing-preview-tour/landing-preview-tour.ts",
-      "line": 34
+      "line": 36
     },
     {
       "name": "LandingStepsComponent",
@@ -8698,21 +8698,21 @@
       "role": "Component",
       "selector": "fd-recipe-library-card-skeleton",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-library-card-skeleton.ts",
-      "line": 12
+      "line": 13
     },
     {
       "name": "RecipeLibraryCardComponent",
       "role": "Component",
       "selector": "fd-recipe-library-card",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-library-card.ts",
-      "line": 37
+      "line": 39
     },
     {
       "name": "RecipeListRecentSkeletonComponent",
       "role": "Component",
       "selector": "fd-recipe-list-recent-skeleton",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-list-recent-skeleton.ts",
-      "line": 13
+      "line": 14
     },
     {
       "name": "RecipeListRecentComponent",
@@ -8726,7 +8726,7 @@
       "role": "Component",
       "selector": "fd-recipe-list-results",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/list/recipe-list-sections/recipe-list-results/recipe-list-results.ts",
-      "line": 25
+      "line": 33
     },
     {
       "name": "RecipeBasicInfoComponent",
@@ -8775,7 +8775,7 @@
       "role": "Component",
       "selector": "fd-recipe-manage",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/manage/recipe-manage/recipe-manage.ts",
-      "line": 112
+      "line": 119
     },
     {
       "name": "RecipeNutritionBreakdownComponent",
@@ -8838,7 +8838,7 @@
       "role": "Component",
       "selector": "fd-public-recipe-card-skeleton",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/components/public-card/public-card-skeleton.ts",
-      "line": 12
+      "line": 13
     },
     {
       "name": "PublicRecipeCardComponent",
@@ -8943,7 +8943,7 @@
       "role": "Component",
       "selector": "fd-recipe-select-dialog-content",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/dialogs/recipe-select-dialog/recipe-select-dialog-content/recipe-select-dialog-content.ts",
-      "line": 20
+      "line": 21
     },
     {
       "name": "RecipeSelectDialogComponent",
@@ -9097,7 +9097,7 @@
       "role": "Component",
       "selector": "fd-catalog-balance",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-balance.ts",
-      "line": 37
+      "line": 39
     },
     {
       "name": "CatalogIntroComponent",
@@ -9118,14 +9118,14 @@
       "role": "Component",
       "selector": "fd-catalog-results",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/catalog-results.ts",
-      "line": 45
+      "line": 47
     },
     {
       "name": "PublicRecipeCatalogComponent",
       "role": "Component",
       "selector": "fd-public-recipe-catalog",
       "path": "FoodDiary.Web.Client/src/app/features/recipes/pages/public-catalog/public-catalog.ts",
-      "line": 91
+      "line": 92
     },
     {
       "name": "PublicRecipeDetailComponent",
@@ -9342,7 +9342,7 @@
       "role": "Component",
       "selector": "fd-shopping-list-manage-controls",
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-manage-controls/shopping-list-manage-controls.ts",
-      "line": 65
+      "line": 66
     },
     {
       "name": "ShoppingListPageComponent",
@@ -9356,7 +9356,7 @@
       "role": "Component",
       "selector": "fd-shopping-list-skeleton",
       "path": "FoodDiary.Web.Client/src/app/features/shopping-lists/pages/shopping-list-page/shopping-list-skeleton.ts",
-      "line": 14
+      "line": 15
     },
     {
       "name": "StatisticsService",
@@ -9636,7 +9636,7 @@
       "role": "Component",
       "selector": "fd-weekly-review-dialog",
       "path": "FoodDiary.Web.Client/src/app/features/weekly-check-in/dialogs/weekly-review-dialog/weekly-review-dialog.ts",
-      "line": 28
+      "line": 36
     },
     {
       "name": "WeeklyAnalysisFacade",

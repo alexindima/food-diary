@@ -663,6 +663,8 @@ describe('Admin users filters and pagination', () => {
         const pending = new Subject<PagedResponse<AdminUser>>();
         usersService.getUsers.mockReturnValueOnce(pending);
 
+        const table = root.querySelector('fd-admin-users-table.fd-ui-card-surface');
+        expect(table).toBeInstanceOf(HTMLElement);
         expect(root.querySelector('.summary')?.textContent).toContain('Accounts found: 21');
         expect(root.querySelector('fd-ui-pagination nav')).not.toBeNull();
 
@@ -680,6 +682,7 @@ describe('Admin users filters and pagination', () => {
         fixture.detectChanges();
 
         expect(root.querySelector('.summary')?.textContent).toContain('Accounts found: 1');
+        expect(root.querySelector('fd-admin-users-table.fd-ui-card-surface')).toBe(table);
         expect(root.querySelector('.users-table-scroll[inert]')).toBeNull();
     });
 

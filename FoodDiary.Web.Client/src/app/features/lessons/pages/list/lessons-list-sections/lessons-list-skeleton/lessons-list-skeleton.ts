@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { FdUiCardSurfaceDirective } from 'fd-ui-kit';
 
 import { SkeletonComponent } from '../../../../../../components/shared/skeleton/skeleton';
 import { LESSON_PAGE_SIZE } from '../../../../lib/list/lesson-list.facade';
 
 @Component({
     selector: 'fd-lessons-list-skeleton',
-    imports: [SkeletonComponent],
+    imports: [FdUiCardSurfaceDirective, SkeletonComponent],
     templateUrl: './lessons-list-skeleton.html',
     styleUrls: [
         '../lessons-list-progress/lessons-list-progress.scss',

@@ -1,6 +1,6 @@
 <fd-page-skeleton>
     <div class="fd-stack fd-gap-page-card">
-        <div class="placeholder" data-skeleton="timer">
+        <div fdUiCardSurface class="placeholder" data-skeleton="timer">
             <div class="landscape">
                 <div class="fd-stack fd-gap-card-item">
                     <div class="caption"><fd-skeleton width="9rem" height="1em" /></div>
@@ -21,7 +21,7 @@
             </div>
         </div>
         <div class="lower-grid">
-            <div class="placeholder panel" data-skeleton="week">
+            <div fdUiCardSurface class="placeholder panel" data-skeleton="week">
                 <div class="heading"><fd-skeleton width="8rem" /></div>
                 <div class="week">
                     @for (day of [1, 2, 3, 4, 5, 6, 7]; track day) {
@@ -41,7 +41,7 @@
                     }
                 </div>
             </div>
-            <div class="placeholder panel" data-skeleton="history">
+            <div fdUiCardSurface class="placeholder panel" data-skeleton="history">
                 <div class="heading history-heading"><fd-skeleton /><fd-skeleton /></div>
                 <div>
                     @for (entry of [1, 2, 3]; track entry) {

@@ -2,6 +2,7 @@ import { UpperCasePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCardSurfaceDirective } from 'fd-ui-kit';
 import { FdUiButtonComponent } from 'fd-ui-kit/button/fd-ui-button';
 import { FdUiDialogComponent } from 'fd-ui-kit/dialog/fd-ui-dialog';
 import { FD_UI_DIALOG_DATA } from 'fd-ui-kit/dialog/fd-ui-dialog-data';
@@ -29,6 +30,7 @@ export type AdminMailMessageDialogData = {
 @Component({
     selector: 'fd-admin-mail-message-dialog',
     imports: [
+        FdUiCardSurfaceDirective,
         AdminDataTableComponent,
         AdminDataTableRowComponent,
         AdminMailReplyComponent,

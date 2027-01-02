@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCardSurfaceDirective } from 'fd-ui-kit';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
 import { LocalizedNumberPipe } from '../../../../shared/i18n/localized-number.pipe';
@@ -8,7 +9,7 @@ import type { FastingMessageViewModel } from '../../lib/fasting-page.types';
 
 @Component({
     selector: 'fd-fasting-redesign-insights',
-    imports: [TranslatePipe, LocalizedNumberPipe, FdUiIconComponent],
+    imports: [FdUiCardSurfaceDirective, TranslatePipe, LocalizedNumberPipe, FdUiIconComponent],
     templateUrl: './fasting-redesign-insights.html',
     styleUrl: './fasting-redesign-panels.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

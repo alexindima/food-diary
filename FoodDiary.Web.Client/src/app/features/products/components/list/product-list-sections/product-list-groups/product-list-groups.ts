@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { FdUiCardSurfaceDirective } from 'fd-ui-kit';
 import { FdUiIconComponent } from 'fd-ui-kit/icon/fd-ui-icon';
 
 import { injectCurrentLanguage } from '../../../../../../shared/i18n/inject-current-language';
@@ -12,7 +13,7 @@ import type { ProductCardViewModel } from '../../product-list.types';
 
 @Component({
     selector: 'fd-product-list-groups',
-    imports: [TranslatePipe, FdUiIconComponent, LocalizedNumberPipe, ProductThumbnailComponent],
+    imports: [FdUiCardSurfaceDirective, TranslatePipe, FdUiIconComponent, LocalizedNumberPipe, ProductThumbnailComponent],
     templateUrl: './product-list-groups.html',
     styleUrl: './product-list-groups.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
