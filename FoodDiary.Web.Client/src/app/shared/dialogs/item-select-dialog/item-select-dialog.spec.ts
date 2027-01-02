@@ -12,7 +12,6 @@ import { describe, expect, it, type Mock, onTestFinished, vi } from 'vitest';
 
 import { APP_SEARCH_DEBOUNCE_MS } from '../../../config/runtime-ui.tokens';
 import { QuickMealService } from '../../../features/meals/contracts/quick-meal';
-import { FavoriteProductService } from '../../../features/products/api/favorite-product.service';
 import { OpenFoodFactsService } from '../../../features/products/api/open-food-facts.service';
 import { ProductService } from '../../../features/products/api/product.service';
 import { RecipeService } from '../../../features/recipes/api/recipe.service';
@@ -401,10 +400,6 @@ function configureRenderedPicker(parent?: { close: ReturnType<typeof vi.fn> }): 
             { provide: ViewportService, useValue: { isMobile: signal(false) } },
             { provide: FdUiToastService, useValue: { error: vi.fn() } },
             ...(parent === undefined ? [] : [{ provide: FdUiDialogRef, useValue: parent }]),
-            {
-                provide: FavoriteProductService,
-                useValue: { getLookupPage: vi.fn<FavoriteProductService['getLookupPage']>().mockReturnValue(of([])) },
-            },
             { provide: OpenFoodFactsService, useValue: { search: vi.fn<OpenFoodFactsService['search']>().mockReturnValue(of([])) } },
             { provide: ProductService, useValue: { query, queryOverview } },
             { provide: RecipeService, useValue: { queryForPicker: recipes } },
